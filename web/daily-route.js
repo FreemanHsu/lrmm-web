@@ -94,10 +94,19 @@ const rows={
  '160:057':[101,[24,27,74,94],102,[173,177,135,143],[27,84]],
  '160:161':[102,[232,234,69,82],101,[61,70,223,227],[232,75]],
  '161:160':[101,[62,72,229,231],102,[223,229,73,84],[67,229]],
- '161:017':[102,[154,167,25,31],103,[34,38,164,169],[160,31]]
+ '161:017':[102,[154,167,25,31],103,[34,38,164,169],[160,31]],
+ '014:023:alt':[102,[60,71,225,237],103,[86,92,42,48],[67,229]],
+ '023:014:alt':[103,[89,97,29,36],102,[67,73,222,228],[93,36]],
+ '035:036:alt':[102,[133,143,35,40],104,[220,223,217,222],[138,40]],
+ '036:038:alt':[101,[24,28,54,64],102,[219,225,68,72],[28,59]],
+ '036:035:alt':[104,[220,227,225,229],102,[133,142,41,45],[223,225]],
+ '038:036:alt':[102,[226,231,66,73],101,[29,36,56,62],[226,70]],
+ '082:083:alt':[103,[194,195,55,57],103,[145,147,76,80],[194,56]],
+ '083:082:alt':[103,[149,150,77,79],103,[190,192,54,58],[149,78]]
 };
 const neighbors=new Map();
 for(const key of Object.keys(rows)){
+ if(key.endsWith(':alt'))continue;
  const [from,to]=key.split(':');
  if(!neighbors.has(from))neighbors.set(from,[]);
  neighbors.get(from).push(to);
@@ -237,17 +246,22 @@ function itinerary(map,destination){
  }
  return [];
 }
-function edge(map,destination){
+function edge(map,destination,alternate=false){
+ if(typeof alternate!=='boolean')return null;
  const site=landmarks.get(destination);
  if(site&&site.map===map){
+  if(alternate)return null;
   const {x,y}=site,radius=site.meeting?0:site.practice?2:4;
   return Object.freeze({from:map,to:map,destination,kind:site.meeting?'meeting':site.practice?'practice':'supply',
    anchor:Object.freeze({x,y}),radius,bounds:Object.freeze([x-radius,x+radius,y-radius,y+radius])});
  }
  const to=itinerary(map,destination)[1];
  if(!to)return null;
- const [attr,bounds,arrivalLayer,arrival]=rows[map+':'+to];
- return Object.freeze({from:map,to,destination,attr,bounds:Object.freeze([...bounds]),arrivalLayer,arrival:Object.freeze([...arrival])});
+ const row=rows[map+':'+to+(alternate?':alt':'')];
+ if(!row)return null;
+ const [attr,bounds,arrivalLayer,arrival]=row;
+ return Object.freeze({from:map,to,destination,attr,bounds:Object.freeze([...bounds]),arrivalLayer,
+  arrival:Object.freeze([...arrival]),...(alternate?{alternate:true}:{})});
 }
 // Static map annotations share the planner's gate and landmark definitions.
 function markers(map){
@@ -258,10 +272,18 @@ function markers(map){
  for(const [destination,site] of landmarks)if(site.map===map){
   result.push({destination,x:site.x,y:site.y,label:site.label});
  }
+ // Append after landmarks so existing minimap numbers remain stable.
+ for(const to of neighbors.get(map)||[]){
+  const row=rows[map+':'+to+':alt'];
+  if(row){const [x,y]=row[4];result.push({to,x,y,alternate:true})}
+ }
  return result;
 }
-const canonical=e=>e&&equal(e,edge(e.from,e.destination));
+const canonical=e=>e&&equal(e,edge(e.from,e.destination,e.alternate));
 const pointEdge=e=>e.kind==='supply'||e.kind==='practice'||e.kind==='meeting';
+function landingMatches(e,map,cell){
+ return !!canonical(e)&&!pointEdge(e)&&map===e.to&&pair(cell)&&inBox({x:cell[0],y:cell[1]},e.arrival);
+}
 function read(frame,e){
  if(!canonical(e)||!frame||!N||!C)return null;
  const {live,world,data,nav,sim,collision}=frame,p=collision?.projection;
@@ -384,7 +406,7 @@ function bind(r,e){
    actors.every((old,i)=>{const m=fresh.members[i];return old.actor===m.actor&&old.motion===m.motion&&old.pet===m.pet&&
     old.state===JSON.stringify(actorState(m.actor))&&old.motionState===JSON.stringify(m.motion)&&old.petState===JSON.stringify(petState(m.pet))});
  };
- return Object.freeze({[CONTEXT]:true,...refs,epoch:stamp.epoch,generation:stamp.generation,entry_generation:stamp.entry,
+ return Object.freeze({[CONTEXT]:true,edge:e,...refs,epoch:stamp.epoch,generation:stamp.generation,entry_generation:stamp.entry,
   collisionRevision:stamp.revision,actors:Object.freeze(actors.map(m=>Object.freeze({actor:m.actor,motion:m.motion,pet:m.pet}))),current});
 }
 function nativePlan(r,goal){
@@ -470,7 +492,7 @@ function plan(frame,e){
   // 082→083: the edge cell (194,199) left the player on floor two.
   // Both verified crossings used the central marker. Keep the full exit
   // mask for the waiting check above, but never aim at an unverified edge.
-  const marker=e.from==='082'&&e.to==='083'?rows['082:083'][4]:null;
+  const marker=e.from==='082'&&e.to==='083'?rows[e.alternate?'082:083:alt':'082:083'][4]:null;
   const landing=p=>!marker||p.x===marker[0]&&p.y===marker[1];
   const {safe,cost,nearest}=costs(r,e,p=>destination(p)&&landing(p)),id=safe.id(from),before=cost[id];
   if(!Number.isFinite(before))return {status:'no-route',reason:'no-current-gate-path',edge:e};
@@ -519,7 +541,7 @@ function plan(frame,e){
 }
 function valid(frame,p,actualPlan){
  try{
-  if(p?.status!=='ok'||p.context?.[CONTEXT]!==true||!canonical(p.edge)||!p.context.current(frame))return false;
+  if(p?.status!=='ok'||p.context?.[CONTEXT]!==true||p.context.edge!==p.edge||!canonical(p.edge)||!p.context.current(frame))return false;
   const r=read(frame,p.edge);
   if(!r||!pathsValid(r,actualPlan)||!same(actualPlan.target,p.goal))return false;
   const sorted=a=>[...a].sort((a,b)=>a.slot-b.slot);
@@ -532,6 +554,6 @@ function valid(frame,p,actualPlan){
   });
  }catch(_){return false}
 }
-const api=Object.freeze({edge,plan,valid,arrived,atExit,itinerary,landmarkLabel,markers,withinNpcRange});
+const api=Object.freeze({edge,plan,valid,arrived,atExit,landingMatches,itinerary,landmarkLabel,markers,withinNpcRange});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.DailyRoute=api;
 })(typeof window==='object'?window:globalThis);

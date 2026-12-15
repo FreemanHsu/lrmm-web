@@ -84,7 +84,7 @@
   _route(map){
    if(!this.overlay)return;
    const names=this.assets.maps,route=root.DailyRoute.itinerary(map,this.destination.value);
-   const exits=root.DailyRoute.markers(map).filter(m=>m.to&&names[m.to]).map(m=>names[m.to].name);
+   const exits=root.DailyRoute.markers(map).filter(m=>m.to&&!m.alternate&&names[m.to]).map(m=>names[m.to].name);
    if(route.length<2){
     if(exits.length)this.status.textContent='本图步行出口　'+exits.join('、');
     return;

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'docs/evidence/client-phase-9'
 S0 = ROOT / 'research/s0'
 REGISTRIES = ('map-registered-regions.json', 'map-frontier.json')
+ALTERNATE_GATES = frozenset((90, 198, 297, 324, 351, 369, 666, 693))
 # Append new {"maps":{"NNN":{"sha256":"..."}}} registries here after review.
 ADDITIONAL_REGISTRIES = ('map-travel.json',)
 BASE = set('002 003 006 014 017 023 025 057 059 063 111 112 113 114 130'.split())
@@ -71,12 +72,14 @@ def read_routes(script, gates):
     source = {(g['origin'], g['attr'], g['destination'], g['layer']): k for k, g in gates.items()}
     selected, pairs = set(), set()
     for line in table.strip().splitlines():
-        match = re.fullmatch(r"\s*'(\d{3}):(\d{3})':(\[.*\]),?", line)
+        match = re.fullmatch(r"\s*'(\d{3}):(\d{3})(:alt)?':(\[.*\]),?", line)
         require(match, f'无法核对步行表 {line[:36]}')
-        a, b, raw = match.groups()
+        a, b, extra, raw = match.groups()
         attr, bounds, layer, arrival, pin = json.loads(raw)
         key = source.get((str(int(a)), str(attr), str(int(b)), str(layer)))
-        require(key is not None and (a, b) not in pairs, f'未知或重复步行方向 {a}→{b}')
+        require(key is not None and key not in selected and (a, b, extra) not in pairs and
+                (not extra or (a, b, None) in pairs), f'未知或重复步行方向 {a}→{b}')
+        require((key in ALTERNATE_GATES) == bool(extra), f'常用与备选门不符 {a}→{b}')
         g = gates[key]
         require(bounds == json.loads(g['exit_bounds']) and arrival == json.loads(g['arrival_bounds'])
                 and len(pin) == 2 and all(lo <= n <= hi for n, lo, hi in zip(pin, bounds[::2], bounds[1::2])),
@@ -84,7 +87,7 @@ def read_routes(script, gates):
         require(int(g['open_cells']) and int(g['lip_cells']) and
                 set(json.loads(g['issues'])) <= {'no_exact_reverse'}, f'不具备普通步行条件 {key}')
         selected.add(key)
-        pairs.add((a, b))
+        pairs.add((a, b, extra))
     return selected
 
 
@@ -251,6 +254,8 @@ def generate():
     original = {int(k.split(':')[1]) for k in trace['web_gates']}
     graph = validate_gates(gates, zones, original)
     selected = read_routes((ROOT / 'web/daily-route.js').read_text(encoding='utf-8'), gates)
+    require(selected - original == ALTERNATE_GATES and original <= selected,
+            '现行步行门应覆盖历史门和四组双向备选门')
     walk = reached(graph, '057')
     require(len(walk) == 32 and walk == {z for z in zones if maps[z]['round_trip'] == '1'}
             and reached(graph, '111') == set('111 112 113 114'.split()), '历史步行组不符')
@@ -283,7 +288,7 @@ def generate():
 |六期扩展|22|13 图完成玩法，5 图仅途经或探路，036、038、086、087 仅静态|
 |步行图|36|057 组 32 图、111 组 4 图。130 无普通门|
 |未登记|164|35 图涉及普通门，129 图无普通门。传送或特殊入口须另核|
-|[有向门](coverage-gates.tsv)|140|步行表 80，登记图另有 8 条备选。未登记图有 26 条静态合格、26 条异常|
+|[有向门](coverage-gates.tsv)|140|步行表 88，含原 80 条与新增 8 条备选。未登记图有 26 条静态合格、26 条异常|
 |[两支探险队](coverage-expeditions.tsv)|59|脚本调用单列，29 个去程、30 个回程。只读首轮不计到达，不加入步行表|
 
 ## 逐图

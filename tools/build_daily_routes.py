@@ -17,12 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # Pinned s_gate.MYD byte offsets. Preserve the original BFS tie-breaking order.
 LEGACY = (207, 72, 45, 432, 36, 54, 27, 144, 135, 459, 450, 180, 189, 99,
           81, 234, 225, 495, 522, 0, 18, 63, 882, 900, 891, 909, 918, 927)
-# Only the reviewed reciprocal routes. Never infer a reverse gate. Use one
-# matching pair for 035/036, 036/038 and 082/083, which have two crossings.
+# Preserve the existing defaults for pairs with more than one crossing.
 FRONTIER = (9, 108, 117, 126, 153, 162, 171, 216, 243, 252, 261, 270, 279,
             288, 306, 315, 333, 342, 360, 378, 387, 396, 405, 414, 423, 441,
             468, 477, 486, 504, 513, 531, 540, 549, 630, 639, 648, 657, 675,
             684, 702, 711, 720, 729, 738, 747, 756, 990, 1071, 1080, 1089, 1098)
+ALTERNATE = (90, 198, 297, 324, 351, 369, 666, 693)
 
 
 def read_gates(image):
@@ -38,10 +38,16 @@ def read_gates(image):
     chosen = [rows[pos // 9] for pos in LEGACY + FRONTIER]
     if len({(a, b) for a, _, b, _ in chosen}) != len(chosen):
         raise ValueError('Duplicate route')
-    for a, attr, b, layer in chosen:
-        if sum(src == a and key == attr for src, key, _, _ in rows) != 1 or (b, layer, a, attr) not in chosen:
-            raise ValueError(f'Ambiguous or unpaired route {a}/{attr}')
-    return chosen
+    extra = [rows[pos // 9] for pos in ALTERNATE]
+    defaults = {(a, b) for a, _, b, _ in chosen}
+    alternatives = {(a, b) for a, _, b, _ in extra}
+    if not alternatives <= defaults or len(alternatives) != len(extra) or set(extra) & set(chosen):
+        raise ValueError('Invalid alternate route')
+    for group in (chosen, extra):
+        for a, attr, b, layer in group:
+            if sum(src == a and key == attr for src, key, _, _ in rows) != 1 or (b, layer, a, attr) not in group:
+                raise ValueError(f'Ambiguous or unpaired route {a}/{attr}')
+    return chosen + extra
 
 
 def adjacent(i):
@@ -109,11 +115,14 @@ def generate(rows, map_root, specs):
     maps = {z: inspect_map((map_root / f'{z:03}.xmp').read_bytes(), specs[f'{z:03}'], keys)
             for z, keys in layers.items()}
     lines = []
+    seen = set()
     for a, attr, b, layer in rows:
         source, _, pin = maps[a][attr]
         arrival = maps[b][layer][1]
         data = json.dumps([attr, source, layer, arrival, pin], separators=(',', ':'))
-        lines.append(f" '{a:03}:{b:03}':{data}")
+        suffix = ':alt' if (a, b) in seen else ''
+        seen.add((a, b))
+        lines.append(f" '{a:03}:{b:03}{suffix}':{data}")
     return 'const rows={\n' + ',\n'.join(lines) + '\n};'
 
 

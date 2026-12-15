@@ -56,6 +56,9 @@ class ClientWorldCoverageTests(unittest.TestCase):
             self.assertIn('足球场级别与返程仅静态', row[10])
         self.assertEqual({int(g['s_gate偏移']) for g in self.gates}, set(range(0, 1260, 9)))
         self.assertEqual(sum(g['六期步行表'] == '1' for g in self.gates), 80)
+        self.assertEqual(sum(g['现行步行表'] == '1' for g in self.gates), 88)
+        self.assertEqual({int(g['s_gate偏移']) for g in self.gates if g['六期步行表']!=g['现行步行表']},
+                         {90,198,297,324,351,369,666,693})
         self.assertEqual(sum(g['静态异常'] != '-' for g in self.gates), 26)
         self.assertEqual(sum(g['精确反向偏移'] == '-' for g in self.gates), 18)
         self.assertEqual({(g['源图'], g['目标图']) for g in self.gates if g['地图级反向'] == '0'},
@@ -101,7 +104,10 @@ class ClientWorldCoverageTests(unittest.TestCase):
             return coverage.read_routes('const rows={\n' + body + '\n};', self.sources)
         good = "'002:063':[101,[233,238,84,104],104,[43,45,188,195],[233,89]]"
         self.assertEqual(parse(good), {0})
-        for bad in [good.replace('104,[43', '104,[48'), good + ',\n' + good,
+        with self.assertRaisesRegex(ValueError, '常用与备选门不符'):
+            parse("'014:023':[102,[60,71,225,237],103,[86,92,42,48],[67,229]]")
+        extra = good.replace('002:063','002:063:alt')
+        for bad in [extra, good+',\n'+extra, good.replace('104,[43', '104,[48'), good + ',\n' + good,
                     good.replace('002:063', '094:095'), good.replace('233,89', '0,0')]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 parse(bad)

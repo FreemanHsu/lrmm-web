@@ -705,14 +705,44 @@ async function travelToTeleporter(coast=false){
 }
 let dailyWalking=false,dailyWalkId=0,dailyPaintKey='',dailyMap=null;
 function dailyFrame(){return {live,world:liveWorld,data,nav,sim,collision:live.collision?.current}}
-function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-destination').value)}
+// A second gate is a choice for this hop only, never a global route preference.
+let dailyGateChoice=null;
+function gateCurrent(map,destination){
+ const c=dailyGateChoice;
+ return !!c&&live.ready&&c.world===liveWorld&&c.epoch===live.epoch&&c.generation===live.generation&&
+  c.entry===live.entryGeneration&&c.map===map&&c.destination===destination;
+}
+function alternateGate(map,destination){
+ return gateCurrent(map,destination)&&dailyGateChoice.alternate;
+}
+window.dailyRouteAlternate=alternateGate;
+function dailyEdge(){
+ const map=liveWorld?.map,id=el('daily-destination').value;
+ return window.DailyRoute?.edge(map,id,alternateGate(map,id));
+}
+function paintGateOptions(edge){
+ const gate=el('daily-gate'),routes=window.DailyRoute;
+ const paired=live.ready&&edge&&!edge.kind&&routes.edge(edge.from,edge.destination,true)?.alternate;
+ gate.hidden=!paired;gate.disabled=!paired||dailyWalking;
+ if(!paired){dailyGateChoice=null;gate.value='main';return}
+ const pins=routes.markers(edge.from);
+ const label=alternate=>{
+  const i=pins.findIndex(m=>m.to===edge.to&&!!m.alternate===alternate);
+  return (alternate?'备选':'常用')+' · 小图 '+(i+1)+'（'+pins[i].x+'，'+pins[i].y+'）';
+ };
+ el('daily-gate-main').textContent=label(false);
+ el('daily-gate-other').textContent=label(true);
+ gate.value=edge.alternate?'other':'main';
+ dailyGateChoice={world:liveWorld,epoch:live.epoch,generation:live.generation,entry:live.entryGeneration,
+  map:edge.from,destination:edge.destination,alternate:!!edge.alternate};
+}
 // Only a local landmark has an arrival prompt. Earlier maps share the same
 // destination but must still guide the player to the current map's exit.
 function dailyRouteText(edge){
  const label=edge.kind&&window.DailyRoute.landmarkLabel(edge.from,edge.destination);
  const steps=edge.kind?[]:window.DailyRoute.itinerary(edge.from,edge.destination);
  const risk=edge.to==='131'?'危险！峡谷入口附近有高等级怪物，可能遭到围攻。阵亡可能损失经验。':
-  edge.to==='035'?'前往哨兵途中可能遇袭，请先检查生命和补给。':
+  edge.to==='035'?'白色荒野可能遇袭。毒骨龙基础等级 93，请先检查生命和补给。':
   edge.from==='031'||steps.includes('031')?'危险！鲁狄斯南部可能遭到围攻，阵亡可能损失经验。请先核对生命、补给和返程。':
   edge.from==='086'&&edge.to==='085'?'留意地下6层的变异肥肥，返回5层还可能遇到暗恶灵。请先核对生命和补给。':
   edge.to==='085'?'危险！地下5层落点可能立即遭暗恶灵围攻。请先核对生命和补给。':
@@ -807,9 +837,15 @@ function dailyRouteText(edge){
  };
  const next=regionName(edge.to);
  const path=steps.map(regionName);
+ let landing='';
+ if(window.DailyRoute.edge(edge.from,edge.destination,true)?.alternate){
+  const [left,right,top,bottom]=edge.arrival;
+  landing=(edge.alternate?'备选出口尚未实走。':'')+
+   `预计落点横坐标 ${left}–${right}，纵坐标 ${top}–${bottom}。`;
+ }
  return {
   button:'步行到本图出口',target:next.endsWith('入口')?next:next+'出口',
-  hint:risk+`${path.join(' → ')}。每次只走到本图出口，切图后请再次选择继续。`,
+  hint:risk+landing+`${path.join(' → ')}。每次只走到本图出口，切图后请再次选择继续。`,
   arrival:'本次步行结束，请核对当前位置。'
  };
 }
@@ -823,8 +859,10 @@ function dailyRouteUnavailable(destination){
  return '当前没有通往该目的地的步行路线。';
 }
 function paintDailyRoute(){
- const edge=dailyEdge(),ready=live.ready&&!!edge,key=JSON.stringify([live.ready,liveWorld?.map,el('daily-destination').value,dailyWalking]);
- if(key===dailyPaintKey)return;dailyPaintKey=key;
+ const edge=dailyEdge(),ready=live.ready&&!!edge,key=JSON.stringify([live.ready,liveWorld?.map,el('daily-destination').value,
+  live.epoch,live.generation,live.entryGeneration,dailyWalking,edge?.alternate]);
+ if(key===dailyPaintKey&&(!dailyGateChoice||dailyGateChoice.world===liveWorld))return;dailyPaintKey=key;
+ paintGateOptions(edge);
  if(live.ready&&liveWorld?.map){
   if(dailyMap&&dailyMap!==liveWorld.map&&!dailyWalking){
    el('daily-route-status').textContent='已切换地图。请按当前位置重新选择路线。';
@@ -943,10 +981,15 @@ function dailyExitObserver(edge,id,guard){
     if(live.epoch!==epoch+1)return 'connection-changed';
     if(live.ready){
      const p=live.collision?.current?.projection,proof=liveWorld?.owner_motion_eligibility;
-     return liveWorld!==world&&liveWorld?.map===edge.to&&data.map===edge.to&&liveWorld.player?.name===name&&liveWorld.player?.type===type&&
+     const entered=liveWorld!==world&&liveWorld?.map===edge.to&&data.map===edge.to&&liveWorld.player?.name===name&&liveWorld.player?.type===type&&
       live.entryGeneration===entry+1&&live.collision?.status==='active'&&p?.status==='active'&&p.map===edge.to&&p.epoch===live.epoch&&
       p.entry_generation===live.entryGeneration&&proof?.epoch===live.epoch&&proof.entry_generation===live.entryGeneration&&
-      dailyIdle()&&!live.pending.size&&!live.movingPost?'entered-map':'connection-changed';
+      dailyIdle()&&!live.pending.size&&!live.movingPost;
+     if(!entered)return 'connection-changed';
+     if(!window.DailyRoute.edge(edge.from,edge.destination,true)?.alternate)return 'entered-map';
+     // Use the new server entry cell. The old marker and actor animation
+     // cannot distinguish two doors leading to the same map.
+     return window.DailyRoute.landingMatches(edge,liveWorld.map,liveWorld.player.cell)?'entered-gate':'landing-unknown';
     }
     if(!['transitioning','online'].includes(characterSelectionPhase))return 'connection-changed';
    }
@@ -988,7 +1031,9 @@ async function startDailyRoute(){
    onCancel:message=>{if(id===dailyWalkId)el('daily-route-status').textContent=message},
    waitForExit:dailyExitObserver(edge,id,path.guard),
    onStep:step=>{el('daily-route-status').textContent=`正在前往${route.target}（第${step}段）。可停止后续导航。`;window.paintWalkStep?.(route.target,step)}});
-  if(id===dailyWalkId)el('daily-route-status').textContent=result==='entered-map'?`已进入${worlds[edge.to]?.label||edge.to}。本次步行结束，如需继续请再次选择步行。`:
+  if(id===dailyWalkId)el('daily-route-status').textContent=result==='entered-gate'?`已进入${regionName(edge.to)}，所选出口与落点相符。本次步行结束。`:
+   result==='landing-unknown'?`已进入${regionName(edge.to)}，所选出口的落点待核。已停止导航，请查看当前位置。`:
+   result==='entered-map'?`已进入${worlds[edge.to]?.label||edge.to}。本次步行结束，如需继续请再次选择步行。`:
    result==='waiting-map'?'仍在等待服务器切图。请核对当前地图，不会自动续走或补发移动。':
    result==='connection-changed'?'地图或连接已变化。同步后请查看当前地图，按上方路线继续步行。':route.arrival;
  }catch(error){if(id===dailyWalkId)el('daily-route-status').textContent=error.message}
@@ -1003,7 +1048,15 @@ window.dailyRoutePaint=paintDailyRoute;
 el('daily-route-start').onclick=()=>startDailyRoute();
 el('daily-route-preview').onclick=()=>previewDailyRoute();
 el('daily-route-stop').onclick=()=>{travelGeneration++;dailyWalkId++;dailyWalking=false;el('daily-route-status').textContent='已停止后续导航；当前已发送的移动段仍由服务器完成。';paintDailyRoute();window.finishWalk?.()};
-el('daily-destination').onchange=()=>{travelGeneration++;el('daily-route-status').textContent='目的地已选择，请查看路线或开始步行。';paintDailyRoute()};
+el('daily-gate').onchange=()=>{
+ const gate=el('daily-gate'),destination=el('daily-destination').value;
+ if(dailyWalking||gate.disabled||gate.hidden||!gateCurrent(liveWorld?.map,destination)||
+    !['main','other'].includes(gate.value)){dailyPaintKey='';paintDailyRoute();return}
+ dailyGateChoice.alternate=gate.value==='other';
+ travelGeneration++;marker=null;
+ el('daily-route-status').textContent='已切换出口，请重新查看路线。尚未发送移动。';paintDailyRoute();
+};
+el('daily-destination').onchange=()=>{travelGeneration++;dailyGateChoice=null;dailyPaintKey='';el('daily-route-status').textContent='目的地已选择，请查看路线或开始步行。';paintDailyRoute()};
 el('live-coast').onclick=()=>travelToTeleporter(true).catch(()=>{});
 el('live-travel').onclick=()=>travelToTeleporter().catch(()=>{});
 

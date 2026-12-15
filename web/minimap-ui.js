@@ -80,10 +80,10 @@
    this.name.textContent='当前地图';this.position.textContent='坐标：待同步';
    this.status.textContent=message;this.legend.hidden=true;this.legend.textContent='● 自己';this.lastPaint=null;
   }
-  paintMarkers(data,destination,hasPets){
+  paintMarkers(data,destination,hasPets,alternate){
    const routes=root.DailyRoute,ctx=this.ctx;
    if(!routes||data.width!==256||data.height!==256)return;
-   const edge=routes.edge(data.map,destination),labels=[this.terrain.native?(hasPets?'■ 自己 ▪ 出战宠物':'■ 自己'):'● 自己'];
+   const edge=routes.edge(data.map,destination,alternate),labels=[this.terrain.native?(hasPets?'■ 自己 ▪ 出战宠物':'■ 自己'):'● 自己'];
    let highlighted=-1;
    ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
    const markers=routes.markers(data.map);
@@ -102,11 +102,11 @@
     ctx.strokeStyle='#d6f5e8';ctx.lineWidth=1.5;ctx.stroke();
    });
    markers.forEach((m,i)=>{
-    const active=m.to?m.to===edge?.to:m.destination===edge?.destination;
+    const active=m.to?m.to===edge?.to&&!!m.alternate===!!edge.alternate:m.destination===edge?.destination;
     if(active)highlighted=i+1;
     const p=badges[i];
     const label=m.to?'往'+(root.MAP_WORLDS?.[m.to]?.label||root.FRONTIER_MAPS?.[m.to]?.label||m.to):m.label;
-    labels.push(`${i+1} ${label}${active?'（本段目标）':''}`);
+    labels.push(`${i+1} ${label}${m.alternate?' · 备选':''}${active?'（本段目标）':''}`);
     ctx.beginPath();ctx.arc(p.x,p.y,10,0,Math.PI*2);
     ctx.fillStyle=active?'#94ffed':'#173636';ctx.fill();
     ctx.strokeStyle=active?'#173636':'#d6f5e8';ctx.lineWidth=1.5;ctx.stroke();
@@ -198,7 +198,8 @@
    if(!this.terrain){this.blank('当前地图缩略图暂不可用。');return;}
    const destination=this.destination?.value,{native,project,mark}=this.terrain;
    const p=project(player.pos),pets=native?activePets(world,frame.pets).map(a=>project(a.pos)):[];
-   const key=[p.x,p.y,player.cell.x,player.cell.y,destination,...pets.flatMap(q=>[q.x,q.y])].join(',');
+   const alternate=!!root.dailyRouteAlternate?.(data.map,destination);
+   const key=[p.x,p.y,player.cell.x,player.cell.y,destination,alternate,...pets.flatMap(q=>[q.x,q.y])].join(',');
    if(this.lastPaint===key)return;
    const title=`${data.label} · 地图 ${data.map}`,position=`坐标：(${player.cell.x}, ${player.cell.y})`;
    if(this.name.textContent!==title)this.name.textContent=title;
@@ -212,7 +213,7 @@
     ctx.imageSmoothingEnabled=false;
     ctx.drawImage(this.atlas,0,native.y,280,140,0,0,width,height);
    }else ctx.drawImage(this.terrain.image,0,0);
-   this.paintMarkers(data,destination,pets.length>0);
+   this.paintMarkers(data,destination,pets.length>0,alternate);
    if(native){
     for(const pet of pets)mark(ctx,pet,2);
     mark(ctx,p,3);

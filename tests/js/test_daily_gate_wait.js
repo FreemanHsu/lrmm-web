@@ -55,13 +55,45 @@ function fixture([from,to,x,y,u,v]=cases[0],before=false){
    live.ready=false;live.epoch++;ctx.e={phase:'transitioning'};vm.runInContext(phase,ctx);
    ctx.travelGeneration++;ctx.liveWorld=null;live.collision.current=null;
   },
-  enter(){
-   live.entryGeneration++;ctx.data=next;ctx.liveWorld={map:to,player:{...player,entity_id:9},owner_motion_eligibility:{epoch:live.epoch,entry_generation:live.entryGeneration}};
+  enter(cell=D.edge(from,to).arrival.filter((_,i)=>i%2===0)){
+   live.entryGeneration++;ctx.data=next;ctx.liveWorld={map:to,player:{...player,entity_id:9,cell},owner_motion_eligibility:{epoch:live.epoch,entry_generation:live.entryGeneration}};
    live.collision.current={projection:{...projection,epoch:live.epoch,map:to,entry_generation:live.entryGeneration,map_sha256:C.resource(next)}};
    ctx.characterSelectionPhase='online';live.ready=true;
   }};
 }
 (async()=>{
+ const twins=[['014','023',67,229,67,228],['023','014',93,36,93,37],
+  ['035','036',138,40,138,41],['036','035',223,225,223,224],
+  ['036','038',28,59,29,59],['038','036',226,70,225,70],
+  ['082','083',194,56,193,56],['083','082',149,78,148,78]];
+ for(const row of twins){
+  const [from,to]=row,x=fixture(row,true),gate=x.el('daily-gate');
+  x.ctx.paintDailyRoute();assert(!gate.hidden&&!gate.disabled);
+  assert.equal(gate.value,'main');
+  const choose=()=>{gate.value='other';gate.onchange();assert.equal(x.ctx.dailyEdge().alternate,true)};
+  choose();assert.equal(x.sends,0);
+  x.live.epoch++;x.ctx.paintDailyRoute();
+  assert.equal(gate.value,'main');assert.equal(x.ctx.dailyEdge().attr,D.edge(from,to).attr);
+  x.live.epoch--;x.ctx.paintDailyRoute();choose();
+  const walk=x.start();assert.equal(x.sends,1);assert(gate.disabled);
+  assert.equal(x.ctx.dailyEdge().attr,D.edge(from,to,true).attr);
+  gate.value='main';gate.onchange();assert.equal(gate.value,'other');
+  const goal=x.ctx.activePartyMove.plan.target;
+  const metadata=x.live.collision.current.metadata;
+  assert.equal(new DataView(metadata.buffer,metadata.byteOffset).getUint16((goal.x*256+goal.y)*2,true),D.edge(from,to,true).attr);
+  x.reach();await x.wake();assert.match(x.hud,/等待服务器切图/);
+  x.leave();x.enter(D.edge(from,to,true).arrival.filter((_,i)=>i%2===1));await x.wake();await walk;
+  assert.equal(x.sends,1);assert(gate.hidden);assert.equal(gate.value,'main');
+  assert.match(x.status,/已进入.*落点相符/);
+  for(const cell of [D.edge(from,to).arrival.filter((_,i)=>i%2===0),null,['1',2]]){
+   const bad=fixture(row);
+   bad.ctx.paintDailyRoute();bad.el('daily-gate').value='other';bad.el('daily-gate').onchange();
+   const wait=bad.start();
+   bad.leave();bad.enter(cell);await bad.wake();await wait;
+   assert.match(bad.status,/落点待核/);assert.doesNotMatch(bad.status,/落点相符/);assert.equal(bad.sends,0);
+  }
+ }
+ console.log('Eight alternate exits: single final segment, no in-flight edits, reset after entry.');
  for(const row of cases){
   const x=fixture(row);
   x.ctx.previewDailyRoute();assert.match(x.status,/等待服务器切图/);assert.equal(x.sends,0);assert.equal(x.timers,0);

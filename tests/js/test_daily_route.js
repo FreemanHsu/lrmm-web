@@ -124,8 +124,8 @@ for(const [map,destination,start,to] of [
  assert(p.remaining<p.previousRemaining-1e-6,'actual native target must strictly decrease fresh gate cost');
 }
 assert.equal(D.edge('999','057'),null);assert.equal(D.edge('023','003').to,'006');assert.equal(D.edge('057','057'),null);
-// The selected 80 directed rows from original s_gate.MYD. The alternate
-// entrances and NPC-only travel are deliberately absent.
+// Keep all 80 historical directions as defaults. Extra crossings must never
+// change the first hop of an existing itinerary.
 const gates=[
  ['057',101,'003',103],['003',102,'006',103],['006',101,'023',104],
  ['003',101,'017',102],['017',101,'059',102],['059',101,'023',101],['023',102,'014',103],
@@ -148,7 +148,7 @@ for(const [a,attr,b,layer] of gates)for(const [from,code,to,label] of [[a,attr,b
  assert.deepEqual(edge.bounds,box(cells));
  const regions=dataFor(to).region_metadata.ordered_regions.filter(r=>r.label===label);
  assert.deepEqual(edge.arrival,box(regions.flatMap(r=>[[r.xmin,r.ymin],[r.xmax,r.ymax]])));
- const pins=D.markers(from).filter(m=>m.to===to);
+ const pins=D.markers(from).filter(m=>m.to===to&&!m.alternate);
  assert.equal(pins.length,1);
  const {x,y}=pins[0],id=x*256+y;
  assert.equal(metadata.readUInt16LE(id*2),code,'marker must lie on the real exit attribute');
@@ -177,6 +177,45 @@ for(const [map,destination,expected] of [
 assert.equal(D.edge('057','111'),null);assert.equal(D.edge('111','057'),null);
 assert.equal(D.edge('023','014').attr,102);
 assert.equal(D.edge('014','023').attr,103);
+for(const [a,attr,b,layer] of [['014',102,'023',103],['035',102,'036',104],
+                              ['036',101,'038',102],['082',103,'083',103]]){
+ for(const [from,code,to,label] of [[a,attr,b,layer],[b,layer,a,attr]]){
+  const first=D.edge(from,to),second=D.edge(from,to,true);
+  assert.notEqual(first.attr,code,'alternate must be distinct');
+  assert.equal(second.attr,code);assert.equal(second.arrivalLayer,label);
+  assert.equal(second.alternate,true);
+  for(const [selected,other] of [[first,second],[second,first]]){
+   const [left,right,top,bottom]=selected.arrival;
+   for(const cell of [[left,top],[right,bottom]]){
+    assert(D.landingMatches(selected,to,cell));
+    assert(!D.landingMatches(other,to,cell));
+    assert(!D.landingMatches(selected,from,cell));
+    assert(!D.landingMatches({...other,arrival:selected.arrival},to,cell));
+   }
+   for(const cell of [null,[left,top,0],[left,String(top)],[left-1,top],[right,bottom+1]]){
+    assert(!D.landingMatches(selected,to,cell));
+   }
+  }
+  const markers=D.markers(from).filter(m=>m.to===to);
+  assert.equal(markers.length,2);
+  assert(!markers[0].alternate);assert(markers[1].alternate);
+  const {x,y}=markers[1],f=frame(from,{x,y});
+  f.live.motion.get(0).position_valid=true;
+  assert(D.atExit(f,second));assert(!D.atExit(f,first));
+  assert.equal(D.plan(f,second).status,'at-exit');
+  assert(!D.atExit(f,{...second,arrivalLayer:first.arrivalLayer}));
+  const [l,r,t,bottom]=D.edge(to,from,true).arrival;
+  const current=frame(from,{x:l,y:t}),plan=D.plan(current,second);
+  assert.equal(plan.status,'ok',from);
+  const move=actual(current,plan);
+  assert(D.valid(current,plan,move));
+  assert(!D.valid(current,{...plan,edge:first},move),'a plan cannot switch gates');
+ }
+}
+assert.equal(D.edge('057','003',true),null);
+assert.equal(D.edge('057','supply',true),null);
+assert.equal(D.edge('023','014','yes'),null);
+assert.equal(D.edge('023','boxing-rabbit',true).attr,103);
 const walkMaps=Object.keys(require('../../tools/map-frontier.json').maps);
 const travelMaps=Object.keys(require('../../tools/map-travel.json').maps);
 assert.equal(walkMaps.length,22);

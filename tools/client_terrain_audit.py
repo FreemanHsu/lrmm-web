@@ -11,13 +11,14 @@ sys.path.insert(0, str(ROOT / 'gateway'))
 from map_collision import MapCollisionSession, load_collision
 from map_regions import NativeCounterOperation
 
-# Inbound layers and current outbound destination/attribute, including the
-# secondary arrival in 038 as a stress case, never as a selectable exit.
+# The original suites exercise the primary exits from every arrival layer.
 CASES = {'031': ({101: '067', 102: '033'}, {'067': 101, '033': 102}),
          '038': ({101: '036', 102: '036', 103: '060'}, {'036': 101, '060': 103})}
 
 
-# Both selectable directions plus the unselected arrival layer 103 on floors 2 and 3.
+# Exercise both crossings explicitly with --crossings.
+CROSSINGS = {'014':{102}, '023':{103}, '035':{102}, '036':{101,104},
+             '038':{102}, '082':{103}, '083':{103}}
 CAVERN = {
     '081': ({101: '082', 102: '060'}, {'082': 101, '060': 102}),
     '082': ({101: '083', 102: '081', 103: '083'}, {'083': 101, '081': 102}),
@@ -27,7 +28,7 @@ CAVERN = {
     '086': ({101: '085', 102: '087'}, {'085': 101, '087': 102}),
     '087': ({101: '086'}, {'086': 101}),
 }
-NPC_COUNTS = {'031': 4, '038': 3, '081': 0, '082': 0, '083': 0, '084': 4,
+NPC_COUNTS = {'014':4, '023':2, '035':2, '036':2, '031': 4, '038': 3, '081': 0, '082': 0, '083': 0, '084': 4,
               '085': 1, '086': 1, '087': 1}
 
 
@@ -57,19 +58,26 @@ def verify(zone, version, flags, attrs, regions):
     return delta
 
 
-def fixture(zone):
+def fixture(zone, *, crossings=False):
     data, integrity = cache(zone)
     version = next(r for r in table('research/s0/h/client-maps.tsv') if r['id'] == zone)
     server = next(r for r in table('research/s0/c/maps.csv') if r['id'] == zone)
     grid, flags, sha = load_collision(data, zone)
-    if zone in CAVERN:
+    identical = zone not in CASES
+    if identical:
         check(sha == server['sha256'] and version['changed_segments'] == '', f'{zone} map difference')
     else:
         check(sha != server['sha256'], f'{zone} expected map difference')
     check(sha == version['client_sha256'] and version['web_pin'] == 'match',
           f'{zone} version')
     gates = [r for r in table('research/s0/c/gates.csv') if r['status'] == 'verified']
-    incoming, outgoing = CAVERN[zone] if zone in CAVERN else CASES[zone]
+    if crossings:
+        incoming = {int(r['layer']):r['origin'].zfill(3) for r in gates if r['destination'].zfill(3)==zone}
+        outgoing = [(r['destination'].zfill(3),int(r['attr'])) for r in gates if r['origin'].zfill(3)==zone]
+        check(set(incoming)=={a for _,a in outgoing} and CROSSINGS[zone]<=set(incoming), 'gate pairing')
+    else:
+        incoming, primary = CAVERN[zone] if zone in CAVERN else CASES[zone]
+        outgoing = primary.items()
     arrivals, exits = [], []
     for layer, source in incoming.items():
         row, = [r for r in gates if r['origin'].zfill(3) == source and
@@ -79,8 +87,8 @@ def fixture(zone):
                  for r in data['region_metadata']['ordered_regions'] if r['label'] == layer]
         check(boxes == [bounds] == json.loads(server['layers'])[str(layer)], f'{zone} layer {layer}')
         arrivals.append(dict(layer=layer, source=source, attr=int(row['attr']), bounds=bounds,
-                             cells=int(row['arrival_cells']), alternate=(zone, layer) in {('038', 102), ('082', 103), ('083', 103)}))
-    for to, attr in outgoing.items():
+                             cells=int(row['arrival_cells']), alternate=layer in CROSSINGS.get(zone,())))
+    for to, attr in outgoing:
         row, = [r for r in gates if r['origin'].zfill(3) == zone and
                 r['destination'].zfill(3) == to and int(r['attr']) == attr]
         exits.append(dict(to=to, attr=attr, bounds=json.loads(row['exit_bounds']),
@@ -98,10 +106,11 @@ def fixture(zone):
         for x, y in centers:
             grid.apply_native(NativeCounterOperation('npc_place', x, y))
         projection, current, attrs = local._collision_projection(grid, len(centers), False)
-        delta = () if zone in CAVERN else verify(zone, version, current, attrs, data['region_metadata']['ordered_regions'])
+        delta = () if identical else verify(zone, version, current, attrs, data['region_metadata']['ordered_regions'])
         projections[mode] = projection
     return dict(data={k: data[k] for k in ('map', 'width', 'height', 'region_metadata')},
-                allowObstructedArrival=zone in CAVERN, places=places, integrity=integrity,
+                allowObstructedArrival=zone in CAVERN or crossings, places=places, integrity=integrity,
+                secondary=sorted(CROSSINGS.get(zone,())),
                 delta=delta, arrivals=arrivals, exits=exits, projections=projections)
 
 
@@ -112,7 +121,7 @@ const D = require('./web/daily-route.js'), N = require('./web/navigation.js');
 const C = require('./web/map-collision.js');
 const input = JSON.parse(require('node:fs').readFileSync(0,'utf8'));
 const {data, delta} = input, map = data.map;
-assert.equal(input.integrity, globalThis.FRONTIER_MAPS[map].integrity);
+if(!['014','023'].includes(map))assert.equal(input.integrity, globalThis.FRONTIER_MAPS[map].integrity);
 const results = [];
 for (const [mode, projection] of Object.entries(input.projections)) {
   const collision = C.decode(projection, data, 1);
@@ -125,7 +134,7 @@ for (const [mode, projection] of Object.entries(input.projections)) {
   const world = {map, player:{entity_id:1, type:0, name:'offline', hp:10, status:0},
     owner_motion_eligibility:{epoch:1, entry_generation:1}};
   for (const exit of input.exits) {
-    const edge = D.edge(map, exit.to);
+    const edge = D.edge(map, exit.to, input.secondary.includes(exit.attr));
     for (const [key,value] of Object.entries(exit)) assert.deepEqual(edge[key], value);
     // Identical stationary solo frames at a shared cell produce the same suffix.
     // Keep only the resulting native path, never reuse a live dispatch proof.
@@ -153,14 +162,11 @@ for (const [mode, projection] of Object.entries(input.projections)) {
       return path;
     }
     for (const entry of input.arrivals) {
-      const from = D.edge(entry.source,map);
+      const from = D.edge(entry.source,map,entry.alternate);
       assert.equal(from.to,map);
-      if (entry.alternate) assert.notEqual(from.arrivalLayer,entry.layer);
-      else {
-        assert.equal(from.attr,entry.attr);
-        assert.equal(from.arrivalLayer,entry.layer);
-        assert.deepEqual(from.arrival,entry.bounds);
-      }
+      assert.equal(from.attr,entry.attr);
+      assert.equal(from.arrivalLayer,entry.layer);
+      assert.deepEqual(from.arrival,entry.bounds);
       const lengths = [], counts = [], ends = new Set(), blocked = [];
       let clearance = Infinity;
       const [left,right,top,bottom] = entry.bounds;
@@ -203,14 +209,16 @@ console.log(JSON.stringify(results));
 def audit(cases=CASES):
     rows = []
     for zone in cases:
-        run = subprocess.run(['node', '-e', NODE], cwd=ROOT, input=json.dumps(fixture(zone)),
+        data = fixture(zone,crossings=cases is CROSSINGS)
+        run = subprocess.run(['node', '-e', NODE], cwd=ROOT, input=json.dumps(data),
                              text=True, stdout=subprocess.PIPE, check=True, timeout=120)
         rows.extend(json.loads(run.stdout))
     return rows
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] not in ([], ['--cavern']):
-        raise SystemExit('usage: client_terrain_audit.py [--cavern]')
-    for row in audit(CAVERN if sys.argv[1:] else CASES):
+    suites = {():CASES, ('--cavern',):CAVERN, ('--crossings',):CROSSINGS}
+    if tuple(sys.argv[1:]) not in suites:
+        raise SystemExit('usage: client_terrain_audit.py [--cavern | --crossings]')
+    for row in audit(suites[tuple(sys.argv[1:])]):
         print(json.dumps(row))
