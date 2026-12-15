@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[八 BQ](evidence/client-phase-8/skills.md#L570) 乙与简在北部中途停步，实服选怪提示随怪物位置更新。没有施法。返回 057 后均已独立重登和下线。接续按[任务页](tasks/CLIENT-7-10.md)。
+
 [东海岸](evidence/client-phase-9/stage-acceptance.md#L1243) 乙和简到神树及飞天猪活动区，回城独立重登。未发出对话或宠技请求。当前记录在[任务页](tasks/CLIENT-7-10.md)。
 
 [九 BQ](evidence/client-phase-9/travel.md#L133) 057 末次落点后来变成受阻格，邻格步行可保存。[八 BN](evidence/client-phase-8/skills.md#L551) 乙简在北部互见，核位后乙的三宠归属正确，两端均回城重登。
