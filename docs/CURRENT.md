@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-16
 
+[联合检查点](evidence/client-7-10-checkpoint.md) 五账号六角色均在 057，独立重登后已下线，三名会员中甲为唯一会长。宠物技能预览补位置版本复查。全量回归通过，双端攻击宠技与其他原服缺证仍待验证。
+
 [七 AS](evidence/client-phase-7/stage-acceptance.md#L707) 乙在 160 手动靠近一段，简旁观，未攻击，均已回城、重登及退出。出口格保护在离线地图验证。
 
 [九 BT](evidence/client-phase-9/stage-acceptance.md#L1280) 已走马吉利塔东部两处活动区。乙与简未交战，回城重登存档相符，均已离线。

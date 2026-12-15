@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-16
 
+[联合检查点](evidence/client-7-10-checkpoint.md)及[最新末代](tasks/CLIENT-7-10.md)优先。五端均已释放。移交时保留旧邀请、建角和奖励记录。网络意图未变，宠技选取和确认都要核主人、施法宠、目标的位置版本。
+
 [七 AS](evidence/client-phase-7/stage-acceptance.md#L707) 核位后灵球在约 360 ms 后移动，不能使用此前坐标。重新确认视野和主人代次后再选择。接续先核[任务页](tasks/CLIENT-7-10.md)。
 
 [东部 160](evidence/client-phase-9/stage-acceptance.md#L1280) 新增 441、1071 实走记录，只计途经。乙简最新存档及核账命令见[任务页](tasks/CLIENT-7-10.md)。

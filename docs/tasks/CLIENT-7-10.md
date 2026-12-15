@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 16 日 [联合检查点](../evidence/client-7-10-checkpoint.md)为本节最新状态。接续先核 Git、来宾、转发、租约、未决和 `python3 -B tools/review_december_checkpoint.py --runtime`。以下旧记录仅查历史，不再用旧末代核当前环境。joint-audit-04 下甲乙丙简丁戊依次为 A-final、B-final、C-final、D-final、E-final，芬莉为 C-finnagain。六角色在 057，五端末代 2158、876、445、285、176 均离线且已释放。旧未决保留。八 BT、BU 未发技能，七至十均有实服缺证，联合 Goal 仍进行中。
+
 12 月 16 日 [七 AS](../evidence/client-phase-7/stage-acceptance.md#L707)。先核 Git、来宾、转发、租约和 `python3 -B tools/review_guarded_approach.py --runtime`，其余只查历史。五端在 057，甲 9bq-01/A-final（155，103），乙 7as-01/B-final 852/16（176，143），简 7as-01/C-final 418/16（174，139），丁 7ar-02/D-final（118，99），戊 7aq-01/E-relog（117，99）。离线末代 2153、854、420、279、171，旧限制保留。实测靠近未攻击，核位后目标已移动，未施法。
 
 12 月 16 日 [九 BT](../evidence/client-phase-9/stage-acceptance.md#L1280)。接续先核 Git、运行盘、转发、租约及 `python3 -B tools/review_east_practice.py --runtime`。下方为历史。五端均在 057，甲 9bq-01/A-final（155，103），乙 8bs-01/B-final 844/16（173，139），简 8bs-01/C-final 410/16（176，139），丁 7ar-02/D-final（118，99），戊 7aq-01/E-relog（117，99）。离线末代 2153、846、412、279、171。原限制保留。两处东部路标实走，八格内无可选目标，未发起宠技。
