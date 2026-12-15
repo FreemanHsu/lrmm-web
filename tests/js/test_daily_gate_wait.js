@@ -9,6 +9,7 @@ const slice=(s,a,b)=>{assert(s.indexOf(b)>s.indexOf(a)&&s.indexOf(a)>=0);return 
 const ui=slice(source,'const regionName=','const worlds=')+
  slice(source,'const WALK_FRAME_LIMIT_MS=',"el('live-delay').onchange=");
 const phase=slice(source,'  characterSelectionPhase=e.phase;','  const state=e.state||');
+const ready=slice(source,"if(e.type==='ready'){effects.active(true);"," else if((e.type==='character_color'");
 const hud=slice(shell," const walk=$('walk-hud');"," const tracker=$('tracked-quest')");
 const cases=[['023','014',164,35,164,36],['063','002',40,193,41,193],['002','063',233,94,232,94],
  ['060','081',213,136,212,136],['083','084',144,126,143,126],
@@ -33,7 +34,9 @@ function fixture([from,to,x,y,u,v]=cases[0],before=false){
   canvas:{width:1280,height:720},camera:null,marker:null,
   window:{DailyRoute:{...D,plan(...args){plans++;return D.plan(...args)}}},document:{hidden:false},travelGeneration:0,followCamera:false,
   characterSelectionPhase:'online',activePartyMove:null,requireRewardIdle(){},performance:{now:()=>now},
-  setTimeout(fn,ms){if(ms===100)timers.push(fn);else assert.equal(ms,8000)},clearTimeout(){},
+  setTimeout(fn,ms){if(ms===100)timers.push(fn);else assert.equal(ms,8000);return fn},
+  clearTimeout(fn){const i=timers.indexOf(fn);if(i>=0)timers.splice(i,1)},
+  effects:{active(){}},
   moveProgress:()=>done?'reached':'pending',
   command(goal,options,ignored,validate){
    assert.equal(++sends,1,'no retry or cross-map movement');
@@ -44,6 +47,7 @@ function fixture([from,to,x,y,u,v]=cases[0],before=false){
  return {ctx,live,el,get sends(){return sends},get plans(){return plans},get timers(){return timers.length},
   get status(){return el('daily-route-status').textContent},get hud(){return el('walk-details').textContent},
   start:()=>ctx.startDailyRoute(),
+  notify(){ctx.e={type:'ready'};vm.runInContext(ready,ctx)},
   async wake(ms=100){now+=ms;ctx.recordWalkFrame();assert(timers.length);timers.shift()();await tick()},
   reach(){
    const goal=ctx.activePartyMove.plan.target;
@@ -63,6 +67,35 @@ function fixture([from,to,x,y,u,v]=cases[0],before=false){
   }};
 }
 (async()=>{
+ // Snapshot readiness can arrive between two movement checks. A wakeup
+ // must neither schedule another walk nor override a manual cancellation.
+ for(const before of [false,true]){
+  const x=fixture(cases[0],before),walk=x.start();
+  x.notify();await tick();
+  assert.equal(x.timers,1,'same entry did not skip the movement wait');
+  x.leave();x.notify();await tick();
+  assert.equal(x.timers,1,'phase without a ready snapshot cannot finish');
+  x.enter();x.notify();x.notify();await tick();
+  assert.equal(x.el('daily-destination').disabled,false,'new map still waits for polling timer');
+  assert.equal(x.timers,0);assert.match(x.status,/已进入/);
+  assert.equal(x.sends,Number(before));await walk;
+ }
+ for(const action of ['stop','hidden','pending','replaced','wrong entry','unconfirmed']){
+  const x=fixture(cases[0],true),walk=x.start();
+  x.leave();await x.wake();x.enter();
+  if(action==='stop')x.el('walk-stop').onclick();
+  if(action==='hidden'){x.ctx.document.hidden=true;x.ctx.walkVisibilityChanged()}
+  if(action==='pending')x.live.pending.add(0);
+  if(action==='replaced')x.ctx.liveWorld.player.name='someone else';
+  if(action==='wrong entry')x.live.entryGeneration++;
+  if(action==='unconfirmed')x.live.movementUncertain={epoch:x.live.epoch};
+  x.notify();await tick();
+  assert.equal(x.timers,0);assert.equal(x.sends,1);
+  assert.doesNotMatch(x.status,/已进入/);
+  assert.match(x.status,/停止|已隐藏|地图或连接已变化/,action);
+  if(action==='stop')assert.match(x.hud,/已停止后续导航/);
+  await walk;
+ }
  const twins=[['014','023',67,229,67,228],['023','014',93,36,93,37],
   ['035','036',138,40,138,41],['036','035',223,225,223,224],
   ['036','038',28,59,29,59],['038','036',226,70,225,70],

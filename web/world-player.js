@@ -543,7 +543,7 @@ function liveEvent(e){
   if(e.phase!=='online'){window.quickbarIntegration?.clear();window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.entry(e.phase);el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);effects.active(false);avatar.clear();el('appearance-status').textContent='连接变化，等待服务器外观状态';travelGeneration++;paused=true;accumulator=0;if(e.phase==='transitioning'){liveWorld=null;remoteActors.clear()}if(liveMode)el('status').textContent='连接未就绪，已暂停移动；重新入图后替换旧状态';}
   el('live-connect').disabled=!['offline','failed'].includes(e.phase);el('character-login').disabled=!['offline','failed'].includes(e.phase);el('live-disconnect').disabled=e.phase==='offline';
   el('live-fault').disabled=e.phase!=='online';
- }else if(e.type==='ready'){effects.active(true);window.Experience?.phase('ready')}
+ }else if(e.type==='ready'){effects.active(true);window.Experience?.phase('ready');activeWalk?.onEntry?.()}
  else if((e.type==='character_color'||e.type==='inventory'||e.type==='equipment_delta'&&e.scope==='own'&&e.actor===liveWorld?.player.entity_id&&e.epoch===live.epoch)&&liveWorld){
   const epoch=live.epoch,generation=live.generation,world=liveWorld;
   const valid=()=>live.ready&&live.epoch===epoch&&live.generation===generation&&liveWorld===world;
@@ -636,6 +636,18 @@ function checkWalkView(){
  const message=document.hidden?walkHiddenMessage:gap===null||gap>WALK_FRAME_LIMIT_MS?walkFrameMessage(gap):null;
  if(message){cancelWalkForView(message);throw Error(message)}
 }
+// Wake only the old map's exit check. The normal observer still verifies
+// identity, cancellation, collisions and motion before releasing the route.
+function waitForWalkTick(walk,epoch){
+ return new Promise(resolve=>{
+  const finish=()=>{walk.onEntry=null;resolve()};
+  const timer=setTimeout(finish,100);
+  walk.onEntry=()=>{
+   if(!live.ready||live.epoch===epoch||walk.exitToken===undefined)return;
+   clearTimeout(timer);finish();
+  };
+ });
+}
 async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSegments=64,maxMs=600000,allowTransition=false,waitForExit=null,validatePlan=null,observeSegment=null,guard=()=>true}){
  const token=++travelGeneration,epoch=live.epoch,world=liveWorld,started=performance.now();
  const walk={token,onCancel,cancelled:null};activeWalk=walk;
@@ -664,7 +676,8 @@ async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSeg
   if(completion)movement.observedByRoute=true;
   onStep?.(step+1);const end=performance.now()+15000;
   while(true){
-   await new Promise(r=>setTimeout(r,100));
+   if(waitForExit&&allowTransition)await waitForWalkTick(walk,epoch);
+   else await new Promise(r=>setTimeout(r,100));
    // A phase change also cancels local movement. Report the transition
    // without treating it as a player's stop or carrying a step across maps.
    if(allowTransition&&changed()&&!walk.cancelled)return waitForExit?await waitForExit(walk):'connection-changed';
@@ -1015,7 +1028,7 @@ function dailyExitObserver(edge,id,guard){
     window.paintWalkWait?.(dailyExitPending);
    }
    if(performance.now()>=end)return 'waiting-map';
-   await new Promise(resolve=>setTimeout(resolve,100));
+   await waitForWalkTick(walk,epoch);
   }
  };
 }
@@ -1065,7 +1078,12 @@ async function startDailyRoute(){
 window.dailyRoutePaint=paintDailyRoute;
 el('daily-route-start').onclick=()=>startDailyRoute();
 el('daily-route-preview').onclick=()=>previewDailyRoute();
-el('daily-route-stop').onclick=()=>{travelGeneration++;dailyWalkId++;dailyWalking=false;el('daily-route-status').textContent='已停止后续导航；当前已发送的移动段仍由服务器完成。';paintDailyRoute();window.finishWalk?.()};
+el('daily-route-stop').onclick=()=>{
+ travelGeneration++;dailyWalkId++;dailyWalking=false;
+ paintDailyRoute();
+ el('daily-route-status').textContent='已停止后续导航；当前已发送的移动段仍由服务器完成。';
+ window.finishWalk?.();
+};
 el('daily-gate').onchange=()=>{
  const gate=el('daily-gate'),destination=el('daily-destination').value;
  if(dailyWalking||gate.disabled||gate.hidden||!gateCurrent(liveWorld?.map,destination)||
