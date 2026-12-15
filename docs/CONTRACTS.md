@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-16 游戏世界与任务
 
+[F03、F13](evidence/client-phase-7/stage-acceptance.md#L707) 手动靠近只派发选中成员的移动。普通目标格不能保证每段都避开出口。S2、S3 逐个核成员的代次、位置和经过格，拒绝后不转成攻击或整队移动。
+
 [F13 选怪提示](evidence/client-phase-8/skills.md#L597) 例如施法宠（179，92）与静止飞天猪（167，88）相距 12 格。取两轴差的最大值，距离相同时选较小实例号。名称和格子只供查看，S6 施法仍须以当前代次和位置另行校验。
 
 [东海岸](evidence/client-phase-9/stage-acceptance.md#L1243) 先进入视野的宠物缺 owner_entry_generation 时，后到同号主人不补绑。zone_connections 按当前连接对象累计，包含换区。神树路线和选怪提示均未新增操作或协议。

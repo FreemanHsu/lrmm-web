@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 16 日 [七 AS](../evidence/client-phase-7/stage-acceptance.md#L707)。先核 Git、来宾、转发、租约和 `python3 -B tools/review_guarded_approach.py --runtime`，其余只查历史。五端在 057，甲 9bq-01/A-final（155，103），乙 7as-01/B-final 852/16（176，143），简 7as-01/C-final 418/16（174，139），丁 7ar-02/D-final（118，99），戊 7aq-01/E-relog（117，99）。离线末代 2153、854、420、279、171，旧限制保留。实测靠近未攻击，核位后目标已移动，未施法。
+
 12 月 16 日 [九 BT](../evidence/client-phase-9/stage-acceptance.md#L1280)。接续先核 Git、运行盘、转发、租约及 `python3 -B tools/review_east_practice.py --runtime`。下方为历史。五端均在 057，甲 9bq-01/A-final（155，103），乙 8bs-01/B-final 844/16（173，139），简 8bs-01/C-final 410/16（176，139），丁 7ar-02/D-final（118，99），戊 7aq-01/E-relog（117，99）。离线末代 2153、846、412、279、171。原限制保留。两处东部路标实走，八格内无可选目标，未发起宠技。
 
 12 月 16 日接续[八 BR](../evidence/client-phase-8/skills.md#L597)。先核 Git、运行盘、转发、账号独占和 `python3 -B tools/review_shore_hints.py --runtime`。下方各轮只作历史。全员在 057，甲 9bq-01/A-final（155，103），乙 8br-01/B-final 836/18（173，81），简 8br-01/C-final 402/18（174，87），丁 7ar-02/D-final（118，99），戊 7aq-01/E-relog（117，99）。离线末代 2153、838、404、279、171，原限制照存。乙简东海岸互见，七次距离提示核实，没有施法。战斗窗遮挡小地图时先拖开或用 N。

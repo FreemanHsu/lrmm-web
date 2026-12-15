@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-16
 
+[七 AS](evidence/client-phase-7/stage-acceptance.md#L707) 乙在 160 手动靠近一段，简旁观，未攻击，均已回城、重登及退出。出口格保护在离线地图验证。
+
 [九 BT](evidence/client-phase-9/stage-acceptance.md#L1280) 已走马吉利塔东部两处活动区。乙与简未交战，回城重登存档相符，均已离线。
 
 [八 BR](evidence/client-phase-8/skills.md#L597) 乙、简重走东海岸，选怪失败时可见最近静止怪物的名称和格子。两端回城后各自重登、核账及下线。最新五端记录见[任务页](tasks/CLIENT-7-10.md)。

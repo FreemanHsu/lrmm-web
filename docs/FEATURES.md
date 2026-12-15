@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[F03、F13](evidence/client-phase-7/stage-acceptance.md#L707) 手动靠近一段会检查主人与出战宠物的路线，可能经过出口时停止提交。普通地面有实服双端记录，出口反例仅离线。
+
 [F03、F12](evidence/client-phase-9/stage-acceptance.md#L1280) 马吉利塔东部的两处活动区可步行，原服双端已往返。六期实玩图，本次仅途经。
 
 [F05、F13](evidence/client-phase-8/stage-acceptance.md#L765) 宠技选怪失败时显示当前视野内最近静止怪物的名称、坐标与距离。乙实服观察七次，未成功施法。

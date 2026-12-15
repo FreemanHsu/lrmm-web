@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[靠近目标](evidence/client-phase-7/stage-acceptance.md#L707) 单段移动复用连续追击的出口检查。选中的编组和原生路线经 command 的提交前回调再核。地图导航、自由点击和攻击各走原入口。
+
 [宠技选怪](evidence/client-phase-8/skills.md#L597) 名称、坐标和距离均来自本次扫描选中的同一实体。提示刷新不生成预览，不把格子写入步行导航。
 
 [神树路线](evidence/client-phase-9/stage-acceptance.md#L1269) 使用 NPC 窗口已有任务判断，地图或窗口快照不同步时等待，不从按钮状态推断服务器权限。宠技选怪提示只保留失败时的页面上下文，后续绘制不修改当前目标。
