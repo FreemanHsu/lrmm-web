@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+I28–67 补[组队离场](../evidence/client-phase-7/party.md#L182)，I68–89 补[入会答复乱序](../evidence/client-phase-10/guild-research.md#L185)。前者有双端实测，后者为隔离测试。宠技选怪距离和任务簿可见数属网页提示，不能替代原服技能结果或任务击杀信号。
+
 I28–67 补[组队通知](../evidence/client-phase-7/party.md#L172)与[交易结算](../evidence/client-phase-7/trade.md#L187)。I106–112 补[节日脚本](../evidence/client-phase-10/events.md#L383)的计时、扣款、材料与移动。均区分原件分支、网页保护和实服证据。没有把脚本入口当成活动已开放。
 
 [回避术](../evidence/client-phase-8/skills.md#L325) 实服双端只证实确认后的动作和效果时序。抵挡图层和其余模板单列合成证据。[I89 公会仓库](../evidence/client-phase-10/events.md#L337) 数量与个人回执已核原件，会长本人单瓶存入、取回、重登已验。未开放一般会员存取。352 条目录和 A–I 计数不变。

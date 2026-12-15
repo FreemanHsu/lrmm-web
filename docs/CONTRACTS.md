@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[宠技](evidence/client-phase-8/skills.md#L367)的主人来源为 13 位，结果怪物目标为 10 位。移动入场可见怪物用 13 位，不能由[任务簿可见数](evidence/client-phase-9/quest-review.md#L296)推断可攻击。组队与公会本地截止不产生拒绝回执。[入会答复](evidence/client-phase-10/guild-research.md#L185)的发送进度与当前名单分开，未新增接口。
+
 [交易迟到回执](evidence/client-phase-7/trade.md#L187)中的 late_evidence 只随本人原交易出现，断开后不跨连接恢复，不改变未决。[怪物普攻](evidence/client-phase-8/skills.md#L356)中可选 incoming_miss 仅在原连接和本次入图有效。例 `{"entry_generation":9,"evasion_observed":true}` 表示未命中且收包时观察到回避术，不能据此结算免伤。[组队](evidence/client-phase-7/party.md#L172)无编号通知不能代替新名单。任务簿和节日提示不新增请求。
 
 [十 AI 至 AK](evidence/client-phase-10/events.md#L337) 沿用 POST `/api/guild/store` 的 epoch、entry_generation、revision。原查询不加字段。仅匹配的会长在 vault_item 为 deposit 或 withdraw 时可传同名 action 和 token。首次 token 为 null，guild_store_preview 返回短期 token、action、slot、count。确认只回传 action 和票，不传格位、数量或角色。guild_store_result 为 mismatch 表示清单不符且未发物品请求，relogin 表示两份更新到达。独立重登查看后 guild_store_check 才可能是 stored 或 returned。后两种结果只给请求人，均不向公会频道广播。缺结果不得推断成功或重试。
