@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [九 BQ](../evidence/client-phase-9/stage-acceptance.md#L1226)、[八 BN](../evidence/client-phase-8/stage-acceptance.md#L726)。先核 Git、租约、共享转发和 `python3 -B tools/review_north_observers.py --runtime`，更早的命令只跑历史部分。均在 057，甲 9bq-01/A-final 2151/9（155，103），乙 8bn-03/B-final 790/16（177，84），简 8bn-03/C-final 359/11（173，84）。三人依次 107902677、286955031、32993852 GP。丁 7ar-02/D-final，戊 7aq-01/E-relog。五端离线末代 2153、792、361、279、171，未新增未决。保留旧邀请、初礼、交易和仓库交接原记录。四程已用完，换格原因未证。003 未施法。
+
 12 月 15 日 [十 AZ](../evidence/client-phase-10/events.md#L501) 2fb1ef3c。先核 Git、租约、共享转发和 `python3 -B tools/review_member_delivery.py --runtime`。九 BP 及更早仅运行历史部分。甲 10az-02-finish/A-result，2146/4，简 10az-02-delivered/C-result，351/4，均在 057（117，99）。甲 107902677 GP，格 21 超级药水 9，简 32993852 GP，格 12 同物 6。乙、丁、戊沿用下段。五端离线 2148、781、353、279、171，未新增未决，历史限制保留。仅一瓶交接已完成，原双端与共享进度须保留，勿重做。九 BP 四程额度用尽，落点差异未解。
 
 12 月 15 日 [九 BN–BP](../evidence/client-phase-9/stage-acceptance.md#L1167) 0b0200f0。先核 Git、租约、转发，运行 `python3 -B tools/review_town_returns.py --runtime`。较早命令不要加 --runtime。甲 9bp-01/A-saved，2128/13，057（91，112），107902677 GP。四次城内传送各 500 GP 已用尽，第四次即时落点（158，104）与重登同城异格，保留差异。乙 9bo-02/B-saved，779/10（94，113）。丙简 9bo-01/C-saved，336/10（89，109）。分开回 057 后已独立重登，各一张卷轴已用。丁 7ar-02/D-final（118，99），戊 7aq-01/E-relog（117，99）。五端离线末行 2130、781、338、279、171。公会甲会长、乙简会员。保留旧归还、成交、未答与滚动收费凭据。用户明确同意后续任务内虚拟资产不另逐笔询问，仍保留玩家确认、前像、隔离、对账和不重发。八 X 野外施法未做。

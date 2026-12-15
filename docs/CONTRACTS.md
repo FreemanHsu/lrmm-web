@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[F03 当前格](evidence/client-phase-9/travel.md#L133) 碰撞投影须与地图、宽高、连接及入图代次一致。观察行走阻挡位时使用 x × 高度 + y。部分网格没有阻挡报告仍不保证可走。S2 要区分到达与后续占位，S4 独立核对扣费。
+
 [九 BN](evidence/client-phase-9/stage-acceptance.md#L1167) 普通卷轴要求 position_valid 严格为真，position_requires_resync 如有须为假。motion_revision 可以缺省，有值须为非负安全整数。各端独立验证当前主人记录，未增加网络字段。
 
 [八 BL](evidence/client-phase-8/stage-acceptance.md#L704) movingPost 表示仍在提交，结束后若 movementUncertain 仍在，四槽等待集合为空也不能授权同会话核位或装备变更。位置报告、宠物当前属性和移动 HTTP 回应各自核对。

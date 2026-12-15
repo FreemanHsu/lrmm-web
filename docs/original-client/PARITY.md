@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[F03、F12](../evidence/client-phase-9/travel.md#L133) 五城配置与实到格交叉核对，受阻文字属网页辅助。[F05](../evidence/client-phase-8/skills.md#L551) 北部核位后重新绑定三宠，移动中的怪物未作为静止施法样本。
+
 [F03、F12、W27](../evidence/client-phase-9/stage-acceptance.md#L1201) 甲四城各一笔，末次重登换格。乙与简独立卷轴回城与消耗已核。传送前预览和重登提示属于网页校验。
 
 [B09、F03、F13](../evidence/client-phase-8/stage-acceptance.md#L704) 网页回放主人和三宠的移动报告与血蓝。未新增原版画面、三宠跨区战斗或服务器结算证据。

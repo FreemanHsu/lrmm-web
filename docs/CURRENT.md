@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[九 BQ](evidence/client-phase-9/travel.md#L133) 057 末次落点后来变成受阻格，邻格步行可保存。[八 BN](evidence/client-phase-8/skills.md#L551) 乙简在北部互见，核位后乙的三宠归属正确，两端均回城重登。
+
 [十 AZ](evidence/client-phase-10/events.md#L501) 跨人领取已核。甲和简重登在兵斌附近，背包各 9、6 瓶，仓空。已分别下线。接续按[任务页](tasks/CLIENT-7-10.md)。
 
 [九 BO、BP](evidence/client-phase-9/stage-acceptance.md#L1201) 乙与简各一张卷轴，独立重登均回 057。甲四城收费四次，合计 2000 GP。第四程即时落点与重登同城异格，原因未证。五端下线。

@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[小地图当前位置](docs/evidence/client-phase-9/travel.md#L133)会提示到达后观察到的受阻格。[北部双端实走](docs/evidence/client-phase-8/skills.md#L551)核了停步、三宠归属和回城重登。
+
 [隔离公会单瓶交接](docs/evidence/client-phase-10/events.md#L501)已实测。会长和指定会员分开重登，核对药水总量、空仓和限制解除。普通启动仍不开放交接。
 
 [回城前核对](docs/evidence/client-phase-9/stage-acceptance.md#L1167) 移动期间回城卷轴预览会失效。停稳后重新预览，若已提交请先对账。 [四城实测](docs/evidence/client-phase-9/stage-acceptance.md#L1201)记录每笔 500 GP 的落点，重新登录后请核对实际坐标。

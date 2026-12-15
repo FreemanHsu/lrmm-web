@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[F03、F12](evidence/client-phase-9/travel.md#L133) 当前格阻挡提示覆盖小地图及读屏名称。[F05](evidence/client-phase-8/skills.md#L551) 北部双端未能预览宠技，未记录施法。
+
 [F03、F12](evidence/client-phase-9/stage-acceptance.md#L1167) 主人位置失效、同格新报告或移动待确认都会撤下卷轴预览。四档键盘确认与隔离写锁回归，未增加实走地图。 [安全城内传送](evidence/client-phase-9/stage-acceptance.md#L1201)四条实走方向已补，重登位置差异待核。
 
 [F03、F13](evidence/client-phase-8/stage-acceptance.md#L704) 丢失移动响应时，战斗区和装备入口提示重新登录。三槽属性和头像按当前代次重建，部分回执、四条回执和重复事件均已回放。

@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[九 BQ](evidence/client-phase-9/stage-acceptance.md#L1226) 场景将当前主人运动和碰撞投影交给小地图。通行位随占位更新，坐标由移动记录决定。受阻提示没有写入或重试路径。
+
 [九 BN](evidence/client-phase-9/stage-acceptance.md#L1167) 浏览器预览绑定当前主人位置记录和运动版本。操作组先撤下过期预览，再让其他面板读取锁。网关在取得写锁后复验自己的记录，不读取前端对象标识。
 
 [八 BL](evidence/client-phase-8/stage-acceptance.md#L704) BattleHUD 在路线未改变时也识别移动提交和未决的转换。背包核位复用战斗区入口，穿脱确认还会独立检查当前连接。
