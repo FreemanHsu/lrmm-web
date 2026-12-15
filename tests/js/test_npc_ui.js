@@ -66,6 +66,37 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   Object.assign(ui.world,old);
  }
  // Neither a stale click nor a post-combat resync may open an unreviewed service.
+ {
+  const original={...npc},caps=ui.capabilities;
+  for(const [resource,hint] of [[343,/消耗宠物/],[1049,/限时传送/],[1057,/随机物品/],[1058,/领取宠物/],
+   [1059,/消耗材料/],[1060,/随机物品/],[1061,/扣除金币/],[1062,/消耗材料/],[1595,/任务进度/],
+   ...[344,345,346,347,348,349].map(id=>[id,/跨区传送/])]){
+   const option={id:2,text:'旧选项'};
+   npc.resource=resource;
+   ui.capabilities={[resource]:{open:true,choices:[2]}};
+   ui.paint();
+   assert.equal(nodes.get('npc-open').disabled,true,String(resource));
+   assert.match(nodes.get('npc-coverage').textContent,hint);
+   assert.equal(ui.directTalk(npc),false);
+   live.motion.set(0,{...motion,position_requires_resync:true});
+   await assert.rejects(ui.open(),hint);
+   live.motion.set(0,motion);
+   ui.flow={dialog:{npc:32,resource,text:'旧对话',options:[option]}};
+   ui.paint();
+   assert.equal(nodes.get('npc-options').children[0].disabled,true);
+   assert.match(nodes.get('npc-route-hint').textContent,hint);
+   await assert.rejects(ui.select(option),/只能查看/);
+   assert.deepEqual(posts,[]);
+   npc.resource=281;ui.paint();
+   assert.match(nodes.get('npc-status').textContent,/节日活动暂不能办理/);
+   ui.flow={};ui.paint();
+   assert.doesNotMatch(nodes.get('npc-status').textContent,/节日活动/);
+   nodes.get('npc-status').textContent='已选择商人，可查看商品或出售物品。';
+   ui.paint();
+   assert.match(nodes.get('npc-status').textContent,/已选择商人/);
+  }
+  Object.assign(npc,original);ui.capabilities=caps;
+ }
  for(const [resource,hint] of [[70,/公会事务/],[38,/城战/],[43,/包裹/],[229,/对战区域/],
     [290,/活动/],[1147,/活动/],[555,/活动/],[9000,/尚未接入/]]){
   npc.resource=resource;ui.paint();

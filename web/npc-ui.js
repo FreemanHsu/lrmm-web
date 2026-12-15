@@ -35,6 +35,18 @@ const cityFares=new Map([[229,['057',162,96]],[230,['059',91,153]],
 const fareChoice=(d,o)=>d.resource===281?o.id===5:cityFares.has(d.resource)&&[2,3,4,5].includes(o.id);
 const trialLocations=new Map([[290,['057',71,90]],[291,['059',126,123]],
  [292,['060',93,145]],[293,['063',66,147]],[294,['067',212,142]]]);
+// These scripts have no matched birth rows. An old menu or a stale capability
+// cannot establish event availability, an eligible speaker or a safe return.
+const seasonalRisks=new Map([
+ [343,'可能消耗宠物'],[1049,'涉及限时传送，返程未核实'],
+ [1057,'可能领取随机物品'],[1058,'可能领取宠物'],[1059,'可能消耗材料'],
+ [1060,'可能领取随机物品'],[1061,'可能扣除金币'],[1062,'可能消耗材料'],
+ [1595,'可能改变限时任务进度']
+]);
+function seasonalHint(resource){
+ const risk=seasonalRisks.get(resource)??(resource>=344&&resource<=349?'涉及跨区传送，返程未核实':'');
+ return risk?'节日活动的时间与资格尚未确认。'+risk+'，暂不能办理。':'';
+}
 function specialHint(resource){
  if(fieldReaders.has(resource))return fieldReaders.get(resource)[3];
  if(trialLocations.has(resource)&&resource!==290)return '只读 · 可查看三类体验道具。此处不提供领取，不会扣除领取次数。';
@@ -43,6 +55,7 @@ function specialHint(resource){
  return '';
 }
 function specialSpeaker(world,n){
+ if(seasonalHint(n?.resource))return false;
  if(!specialHint(n?.resource))return true;
  const [map,x,y]=fieldReaders.get(n.resource)??trialLocations.get(n.resource)??cityFares.get(n.resource);
  return world?.map===map&&Number.isSafeInteger(n.entry_generation)&&n.entry_generation>0&&
@@ -75,6 +88,7 @@ function regionHint(world,d){
  return '';
 }
 function specialChoice(world,d,o){
+ if(seasonalHint(d.resource))return false;
  if(regionMaps.has(d.resource))return regionCurrent(world,d)&&d.region_menu.choices.includes(o.id)&&
    d.text_encoding_valid===true&&o.text_encoding_valid===true&&d.options.includes(o);
  if(!specialHint(d.resource))return true;
@@ -124,6 +138,8 @@ function treeRestriction(world,resource){
  return Object.hasOwn(q,'2')&&q[2]!==1?'神树任务状态待核对。请按 Q 查看日志。':'';
 }
 function unavailable(resource){
+ const risk=seasonalHint(resource);
+ if(risk)return risk;
  if(fieldReaders.has(resource))return '当前无法查看，请确认地图和人物位置后重新选择。';
  if(resource>=70&&resource<=74||[93,128].includes(resource))
   return '公会事务暂不可办。可在「社交 → 公会」查看自己的公会记录。';
@@ -167,6 +183,8 @@ function walkingClue(world,d,select){
  return {key,text:place+'（'+point.x+'，'+point.y+'）'};
 }
 function travelHint(map,d){
+ const risk=seasonalHint(d?.resource);
+ if(risk)return risk;
  if(d?.resource===281||cityFares.has(d?.resource)){
   const pricing=window.fareUI?.hint?.(d);
   if(pricing)return pricing;
@@ -200,6 +218,15 @@ class NpcUI {
  clear(){this.generation++;this.receipts.clear();this.world=null;this.flow={};this.selected=null;this.busy=false;this.status('连接变化，对话已失效。');this.paint()}
  sync(state){this.generation++;this.receipts.clear();this.world=state.world;this.flow=state.npc_session||{};this.capabilities=state.npc_capabilities||{};this.selected=null;this.busy=false;this.status('靠近NPC后选择对话。');this.paint()}
  status(text){this.$('npc-status').textContent=text}
+ paintStatus(){
+  const speaker=this.flow.dialog||this.world?.entities?.[this.selected];
+  const risk=this.v.live.ready&&!this.flow.pending&&!this.flow.uncertain&&seasonalHint(speaker?.resource);
+  // Merchants and pet services also own this footer. Clear only our warning.
+  const note=this.$('npc-status'),text='节日活动暂不能办理。';
+  if(risk){
+   if(!note.textContent.endsWith(text))note.textContent=text;
+  }else if(note.textContent===text||note.textContent==='已选择NPC，'+text)note.textContent='';
+ }
  async run(fn){
   if(this.busy)return;const generation=this.generation,epoch=this.v.live.epoch,stateVersion=this.stateVersion;
   const valid=()=>generation===this.generation&&epoch===this.v.live.epoch;
@@ -393,7 +420,8 @@ class NpcUI {
   const hit=this.hitAt(x,y);
   if(!hit)return false;
   this.selected=hit.key;
-  this.status(this.capabilities[hit.resource]?.open===true?'已选择NPC；靠近后点击“对话”。':unavailable(hit.resource));
+  this.status(seasonalHint(hit.resource)?'已选择NPC，节日活动暂不能办理。':this.capabilities[hit.resource]?.open===true&&specialSpeaker(this.world,hit)?
+   '已选择NPC，靠近后点击“对话”。':unavailable(hit.resource));
   this.paint();return true;
  }
  // Only the existing open action is eligible. Never choose a menu line,
@@ -475,6 +503,7 @@ class NpcUI {
   const signature=JSON.stringify(npcs.map((n,i)=>[n.key,n.resource,n.cell,labels[i]]));
   if(this.listSignature!==signature){this.listSignature=signature;$('npc-list').replaceChildren(new Option('请选择…',''),...npcs.map((n,i)=>new Option(labels[i],n.key)))}
   if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('npc-list').value=this.selected||'';
+  this.paintStatus();
   const npc=this.world?.entities[this.selected],treeStage=treeRestriction(this.world,npc?.resource),canOpen=this.capabilities[npc?.resource]?.open===true&&specialSpeaker(this.world,npc)&&!treeStage&&(npc?.resource!==300||this.world?.map==='113');
   const approaching=this.walking&&waitForArrival(npc?.resource);
   $('npc-open').disabled=!!approaching||!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!canOpen;
