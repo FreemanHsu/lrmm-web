@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+**I28、I59–60、I89**　[右键邀请](../evidence/client-phase-7/party.md#L205)的图、灰态与点击区各有编号。已核版本的主分派表不含独立组队分支，不能据此否定网页实服收件。[公会柜台](../evidence/client-phase-10/events.md#L423)原件确认职级范围和持有人检查，指定会员转移仅离线核对。未改变原目录计数。
+
 F07、F08 补[两种兑换资格的原服拒绝](../evidence/client-phase-8/advanced.md#L69)，不推算 B98–107 的改名、交易或保护结果。F12 补[天空之城同名人物](../evidence/client-phase-9/sky.md#L62)。I68–112 相关的[PK 场与足球场](../evidence/client-phase-10/events.md#L398)仅核脚本及禁用保护。
 
 I28–67 补[组队离场](../evidence/client-phase-7/party.md#L182)，I68–89 补[入会答复乱序](../evidence/client-phase-10/guild-research.md#L185)。前者有双端实测，后者为隔离测试。宠技选怪距离和任务簿可见数属网页提示，不能替代原服技能结果或任务击杀信号。

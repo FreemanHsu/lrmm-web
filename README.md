@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+**公会仓库**　[会长本人存取](docs/evidence/client-phase-10/events.md#L352)已有原服独立重登证据。[指定会员接收一瓶药水](docs/evidence/client-phase-10/events.md#L423)只完成离线验收，默认关闭。公会面板显示接收对象、数量变化及确认剩余时间。
+
 在「NPC 与旅行」选择马吉利塔的宠物兑换B或C，可步行查看升降或原级资格。两处均需 150 级，网页仅提供问询。见[玩家指南](docs/WORLD-LOOP.md)。
 
 组队邀请人离开视野后，旧答复按钮会消失。宠技选怪会提示最近静止怪物到施法宠的距离。见[玩家指南](docs/WORLD-LOOP.md)与[四阶段复核](docs/evidence/client-7-10-review.md)。

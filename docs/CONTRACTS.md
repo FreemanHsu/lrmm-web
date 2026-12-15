@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+**公会交接（专用，原服未实测）**　沿用 `/api/guild/store`。仅当前会员的 `guild_members` 可给出 `vault_item` 为 reserve、give 或 take 和对方 `vault_peer`。请求只含 epoch、entry_generation、revision、action、token。首次 token 为空，私有预览返回 token、action、slot、count、peer。对象、金额、数量和仓位均不从网页提交。准备确认返回 reserved，双回执为 relogin，清单不符为 mismatch。另次本人查看的 `guild_delivery_check` 依次为 stored、received、delivered、delivered，最后两次各属不同当事人。公开状态不得含私有令牌、背包、进度文件或清单。见[七步样例](evidence/client-phase-10/events.md#L423)。
+
 [兑换资格](evidence/client-phase-8/advanced.md#L69)的脱敏样例为人物 33 级、地图 057、资源 981、等级要求 150、可选项为空。742 同样限首屏。原服发起与关闭走现有 NPC 对话，能力 open 为 true、choices 为空。高等级答复即便有分类也不能提交。S5 待核资格、费用和宠物实例。
 
 [宠技](evidence/client-phase-8/skills.md#L367)的主人来源为 13 位，结果怪物目标为 10 位。移动入场可见怪物用 13 位，不能由[任务簿可见数](evidence/client-phase-9/quest-review.md#L296)推断可攻击。组队与公会本地截止不产生拒绝回执。[入会答复](evidence/client-phase-10/guild-research.md#L185)的发送进度与当前名单分开，未新增接口。
