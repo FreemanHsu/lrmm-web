@@ -102,6 +102,7 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  {
   const original={...npc},caps=ui.capabilities,map=ui.world.map;
   for(const [resource,zone,hint] of [[274,'070',/PK场.*指定城镇/],[275,'071',/PK大厅.*复活点/],[276,'071',/PK大厅.*复活点/],
+    [1154,'104',/哨兵.*未核实兑换/],[1155,'104',/哨兵.*未核实兑换/],
     [225,'057',/GP场.*资格/],...[721,722,723,724,725,741].map(id=>[id,'057',/足球场.*5000.*体验/]),
     ...[726,727,728,729,730].map(id=>[id,String(id-539),/足球场.*PK场/])]){
    Object.assign(npc,{resource,entry_generation:13});

@@ -58,12 +58,14 @@ function fieldHint(resource){
  return '';
 }
 function restrictedHint(resource){
+ if(resource===1154||resource===1155)return '天空之城的哨兵只提供问候，未核实兑换服务。请勿交宠。';
  const back=returnHint(resource)||fieldHint(resource);
  if(back)return back;
  const risk=seasonalRisks.get(resource)??(resource>=344&&resource<=349?'涉及跨区传送，返程未核实':'');
  return risk?'节日活动的时间与资格尚未确认。'+risk+'，暂不能办理。':'';
 }
 function restrictedStatus(resource){
+ if(resource===1154||resource===1155)return '未核实兑换服务，暂不能办理。';
  if(returnHint(resource))return '返程尚未核实，暂不能传送。';
  if(fieldHint(resource))return '入场资格尚未核实，暂不能办理。';
  return restrictedHint(resource)?'节日活动暂不能办理。':'';

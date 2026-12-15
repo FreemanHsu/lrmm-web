@@ -57,11 +57,13 @@ def verify(page,out,report):
             visible(page,'#npc-close',scroll=True).hover()
             scene(page,report['scenes'],out,f'{width}x{height}-return-{rid}','#npc-panel')
             assert not page.evaluate('__offlineForbidden')
-        for rid,labels,risk in [(225,['GP足球场','GP训练场'],'等级资格'),
+        for rid,labels,risk in [(1154,['兑换系统'],'哨兵'),(1155,['宠物兑换A'],'哨兵'),
+                                (225,['GP足球场','GP训练场'],'等级资格'),
                                 (721,['入场券','兑换','体验'],'5000 面国旗'),
                                 (741,['入场券','兑换','体验'],'领取次数'),
                                 (726,['马吉利塔','贝赫鲁','黑尔斯波','米格瑞塔','鲁狄斯','PK场'],'PK场')]:
-            page.evaluate(FIXTURE,dict(resource=rid,title='历史菜单',labels=labels,first=2))
+            sky=rid in (1154,1155)
+            page.evaluate(FIXTURE,dict(resource=rid,zone='104' if sky else '057',title='历史菜单',labels=labels,first=2))
             front(page,'npc-panel')
             assert page.locator('#npc-open').is_disabled()
             assert not page.locator('#npc-options button:enabled').count()
@@ -69,7 +71,8 @@ def verify(page,out,report):
             assert risk in hint.inner_text()
             assert hint.evaluate('n=>n.scrollWidth<=n.clientWidth+1 && !scrollY')
             assert '未核实' in visible(page,'#npc-status',scroll=True).inner_text()
-            scene(page,report['scenes'],out,f'{width}x{height}-football-{rid}','#npc-panel')
+            group='sentry' if sky else 'football'
+            scene(page,report['scenes'],out,f'{width}x{height}-{group}-{rid}','#npc-panel')
             assert not page.evaluate('__offlineForbidden')
         # Even an old capability and dialogue arriving together cannot authorize seasonal actions.
         for rid,risk in [(343,'消耗宠物'),(349,'跨区传送'),(1049,'限时传送'),(1061,'扣除金币'),(1595,'任务进度')]:

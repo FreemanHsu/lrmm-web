@@ -58,3 +58,12 @@
 - `python3 -B tools/review_sky_routes.py --check` 只用已入库表，核对 64 行及两种方向。另加 `--client-root "$LRMM_CLIENT_ROOT"` 逐图读取本机客户端和 S0-D 同一份只读快照。只核静态几何。
 - 在已设定原件目录 LRMM_CLIENT_ROOT 和只读快照 LRMM_QUEST_IMAGE 时，分别对 [任务图](../../../tests/assets/test_quest_journal.py)、[材料分支](../../../tests/assets/test_stone_sources.py)、[天空脚本与地图](../../../tests/assets/test_sky_sources.py) 运行 `.venv/bin/python -B -m unittest discover -s tests/assets -p 'test_sky_sources.py'` 等相应文件。分别通过 1、2、9 项。测试不执行 Lua。
 - `node tests/js/test_quest_state_ui.js` 和四档 Chrome [任务窗](../../../tests/browser/test_tree_journal_offline.py) 的 tree-journal-9y-01、02 通过。最终 02 用时 14.854 秒，检查 56 次原图载入、分堆、等级、数量更新、未同步与无网络写入。829 个缓存文件均已核长度和摘要。
+
+## 九 AZ · 天空之城二层的两处兑换标牌
+
+|1707 原服|客户端独立|自研服适配|
+|---|---|---|
+|104 未登记，未进入。057 的[宠物兑换B、C](../client-phase-8/advanced.md#L69)有等级答复。不能从名称推算另一处也可兑换。|[资源检查](../../../tests/assets/test_pet_exchange_sources.py)对照 [D087.1、D087.2](../../../research/s0/d/npcs.tsv#L542) 与原脚本。[对话页](../../../web/npc-ui.js)拒绝旧能力和旧选择。|S2、S5、S6 待联调，分别表示显示名、出生、对话与实际业务。|
+
+- 104 的 1154（167，83）名为兑换系统，1155（168，173）名为宠物兑换A。D087 的固定原件摘要以 477db89f 开头。第 1–20、22–41 行各在首次问候调用一次 SetRandom，按随机值分别列出五种问候及一个错误分支，六处均只返回编号零的正文。没有后续选项。未把文本中的石像线索当作接取、进度或完成。
+- 网关未登记两人的能力。网页收到旧菜单也不能开始对话、重新同步位置或选择后续。四档隔离 Chrome 159.0.8154.59，special-menus-9az-01 副本缺既有 T716 测试报告，补入同一文件后 02 用时 60.105 秒，104 图通过，新增 8 图。原件回归合计 17 项。未增加可玩地图、任务、怪物或实服时长。

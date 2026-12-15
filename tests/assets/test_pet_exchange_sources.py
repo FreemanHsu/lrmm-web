@@ -1,9 +1,12 @@
 """Pinned S0-D pet exchange. Inspect Lua 5.1 instructions, never execute them."""
+import hashlib
 import os
+import re
 import unittest
 
 from test_arena_return_sources import IMG, fields, rows, script
 from npc_policy import SPECIAL_READS, capabilities
+from scan import debug
 
 PINS = {
     742: ('D106', '7247f51bd45445ab1d15aeaf24eb8ae5a02d50bd6f843fcd6b8fdf19daf23dc7'),
@@ -12,6 +15,25 @@ PINS = {
 
 
 class PetExchange(unittest.TestCase):
+    @unittest.skipUnless(os.getenv('LRMM_QUEST_IMAGE') == IMG, 'Requires the pinned S0-D snapshot')
+    def test_sky_labels_do_not_grant_a_third_exchange(self):
+        index, = [r for r in rows('d/scripts.tsv') if r['id']=='D087']
+        raw = debug('cat '+index['source'][5:])
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         '477db89f57204b5b713fbe97de1d31b540bbd8623739a0f4c72c056ccc32f1e9')
+        functions = raw.decode('gb18030').split('function NPC_QUEST_')
+        actors = {int(r['id']):r for r in rows('d/npcs.tsv')}
+        for i,(rid,x,y,label) in enumerate(((1154,167,83,'兑换系统'),(1155,168,173,'宠物兑换A')),1):
+            row = actors[rid]
+            self.assertEqual((row['name'],row['zone'],int(row['x']),int(row['y']),row['functions']),
+                             (label,'104',x,y,f'D087.{i}'))
+            self.assertNotIn(str(rid),capabilities())
+            body = functions[i]
+            self.assertTrue(body.startswith(f'{rid}(cnum,reqNumber)'))
+            self.assertEqual(re.findall(r'\b([A-Za-z_]\w*)\(',body),['SetRandom'])
+            self.assertEqual(body.count('return '),6)
+            self.assertEqual(body.count('return 1, 0, "'),6)
+
     def test_locations_and_effects(self):
         actors = {int(r['id']): r for r in rows('d/npcs.tsv')}
         calls = rows('d/calls.tsv')
