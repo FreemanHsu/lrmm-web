@@ -61,12 +61,14 @@ function validRows(rows){
   new Set(rows.map(r=>r.kind+':'+r.id)).size===rows.length;
 }
 class AreaDamagePresentation {
- constructor(lowPack,areaPack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='fireball-low/',soundEnabled=false,volume=1}={}){
+ constructor(lowPack,areaPack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='fireball-low/',soundEnabled=false,volume=1,petArt=root.petTargetPresentation}={}){
   this.pack=H.validPack(lowPack)?lowPack:null;this.areaPack=validPack(areaPack)?areaPack:null;
   this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;this.context=null;this.contextIdentity=null;this.seenContext=null;
   this.seen=new Set();this.instances=[];this.caster=null;this.sounds=new Set();this.soundStates=new Map();
   this.soundEnabled=soundEnabled===true;this.volume=1;this.setVolume(volume);this.destroyed=false;
-  this.limitations=new Set(['center_state2_partial_action4_suppressed','target_action4_only_verified_419_idle','resist14_visual_unverified']);
+  this.resist=petArt?.resistanceLayer?.()||null;
+  this.limitations=new Set(['center_state2_partial_action4_suppressed','target_action4_only_verified_419_idle']);
+  if(!this.resist)this.limitations.add('resist14_visual_unverified');
   if(!this.pack||!this.areaPack)this.limitations.add('invalid_asset_pack');
  }
  reset(context){
@@ -92,10 +94,13 @@ class AreaDamagePresentation {
   const current=bindingMap(bindings);let created=false;
   for(const row of operation.results){
    const b=row.target&&current.get(row.target.key);
-   if(row.kind!==4||row.raw_result!==1||!b||!sameTarget(row.target,b)||!cell(b.ownerCell)||!cell(b.targetCell)||!uint(b.targetDirection,7)||typeof b.dead!=='boolean')continue;
+   if(row.kind!==4||(row.raw_result===14&&!this.resist)||!b||!sameTarget(row.target,b)||!cell(b.ownerCell)||!cell(b.targetCell)||!uint(b.targetDirection,7)||typeof b.dead!=='boolean')continue;
    const instance={requestId:id,actors:Object.fromEntries(actorFields.map(k=>[k,b[k]])),
     family:this.pack.families[this.areaPack.target_families[operation.level].low_family],center:sameTarget(operation.target,b),
     tick:0,lastLogicTick:b.logicTick,effects:[],targetPoseState:null};
+   // 41ae7e plays the selected fire chain on both results. 41aefa adds
+   // etcspl007 independently, without asserting a hit or a hurt pose.
+   if(row.raw_result===14)instance.resistance={spec:this.resist,step:0,timer:0,completed:false,removed:false};
    this.instances.push(instance);this._create(instance,1,b,time);
    if(instance.center){const spec=this.areaPack.effects[0];instance.ground={spec,step:0,timer:0,completed:false,removed:false}}
    this.caster={instance,direction:direction(b.ownerCell,b.targetCell),cancelled:false};created=true;
@@ -108,7 +113,7 @@ class AreaDamagePresentation {
    step:0,timer:0,reverse:false,completed:false,completedTick:null,removed:false,error:0,residual:0,started:time,
    pos:offsetFoot(spec.motion?binding.caster:spec.attach===1?binding.caster:binding.actor,spec.offset)};
   instance.effects.push(effect);
-  if(!instance.center&&spec.posture===2&&!binding.dead&&binding.resource===419&&binding.targetAction4Steps===12&&binding.targetAction===0)instance.targetPoseState={ticks:0};
+  if(!instance.resistance&&!instance.center&&spec.posture===2&&!binding.dead&&binding.resource===419&&binding.targetAction4Steps===12&&binding.targetAction===0)instance.targetPoseState={ticks:0};
   this._playSound(instance,effect);
  }
  _complete(instance,effect,binding,time){
@@ -137,11 +142,12 @@ class AreaDamagePresentation {
    const binding=current.get(instance.actors.key);if(binding.logicTick<=instance.lastLogicTick)continue;
    instance.lastLogicTick=binding.logicTick;instance.tick++;advanced=true;
    if(instance.targetPoseState&&++instance.targetPoseState.ticks>=24)instance.targetPoseState=null;
-   const ground=instance.ground;
-   if(ground&&!ground.removed){
-    if(ground.completed)ground.removed=true;
-    else for(let call=0;call<ground.spec.timer_calls_per_tick;call++){
-     if(++ground.timer>=ground.spec.ticks_per_step){ground.timer=0;if(++ground.step>=ground.spec.completion_step){ground.step=0;ground.completed=true}}
+   const {ground,resistance}=instance;
+   for(const layer of [ground,resistance]){
+    if(!layer||layer.removed)continue;
+    if(layer.completed)layer.removed=true;
+    else for(let call=0;call<layer.spec.timer_calls_per_tick&&!layer.completed;call++){
+     if(++layer.timer>=layer.spec.ticks_per_step){layer.timer=0;if(++layer.step>=layer.spec.completion_step){layer.step=0;layer.completed=true}}
     }
    }
    // Successors enter only the next actual phase, never a draw or wallclock catch-up.
@@ -161,7 +167,7 @@ class AreaDamagePresentation {
      }else if(++effect.step>=effect.steps.length-1){effect.step=0;if(!spec.motion)this._complete(instance,effect,binding,time)}
     }
    }
-   if(!instance.targetPoseState&&instance.effects.every(e=>e.removed)&&(!ground||ground.removed)&&
+   if(!instance.targetPoseState&&instance.effects.every(e=>e.removed)&&(!ground||ground.removed)&&(!resistance||resistance.removed)&&
     (this.caster?.instance!==instance||this.caster.cancelled||instance.tick>=30)){
     this.instances=this.instances.filter(i=>i!==instance);if(this.caster?.instance===instance)this.caster=null;
    }
@@ -201,7 +207,14 @@ class AreaDamagePresentation {
  drawTargetAfterBody(ctx,binding,camera){
   if(!this._live()||!binding)return false;let drawn=false;
   // Host calls once after each target body in its normal Y-sorted actor traversal.
-  for(const i of [...this.instances])if(i.actors.key===binding.key&&this._retainOne(i,binding))drawn=this._drawEffects(i,2,ctx,binding,camera)||drawn;
+  for(const i of [...this.instances])if(i.actors.key===binding.key&&this._retainOne(i,binding)){
+   drawn=this._drawEffects(i,2,ctx,binding,camera)||drawn;
+   const r=i.resistance;
+   if(r&&!r.removed){
+    const step=r.spec.steps[r.step];
+    if(step.visible)drawn=r.spec.draw(ctx,r.spec.frames[step.frame],binding.actor.pos,camera)||drawn;
+   }
+  }
   return drawn;
  }
  setSoundEnabled(enabled){this.soundEnabled=enabled===true;if(!this.soundEnabled)this._stopSounds()}

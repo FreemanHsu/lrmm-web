@@ -25,8 +25,8 @@ function operation(bindings,id='one'){return {kind:'area_stun',skill:11,level:1,
 function audioHarness(play=s=>s.onplaying()){
  const sounds=[];return {sounds,audioFactory:url=>{const s={url,plays:0,pauses:0,currentTime:1,play(){this.plays++;return play(this)},pause(){this.pauses++}};sounds.push(s);return s}};
 }
-function setup({pack=syntheticPack(),audio=audioHarness()}={}){
- let now=0;const context={world:{map:'112'},epoch:7,generation:3},bindings=[binding(),binding(17)],p=new Presentation(pack,{now:()=>now,audioFactory:audio.audioFactory});p.reset(context);
+function setup({pack=syntheticPack(),audio=audioHarness(),petArt}={}){
+ let now=0;const context={world:{map:'112'},epoch:7,generation:3},bindings=[binding(),binding(17)],p=new Presentation(pack,{now:()=>now,audioFactory:audio.audioFactory,petArt});p.reset(context);
  return {p,context,bindings,audio,time:t=>now=t,start:(id='one',op=operation(bindings,id),bs=bindings)=>p.observe(op,context,bs)};
 }
 const effect=(s,resource,index=0)=>s.p.instances[index]?.effects.find(e=>e.pack.resource===resource),camera={x:0,y:0};
@@ -51,12 +51,33 @@ let groups=0;async function test(name,run){await run();groups++;console.log('PAS
   assert.equal(s.audio.sounds.length,2);assert(s.audio.sounds.every(a=>a.url==='area-stun/0092.wav'&&a.plays===1));
   assert(s.start('two'));assert.equal(s.p.instances.length,4);assert.equal(s.audio.sounds.length,4);
  });
- await test('synthetic: empty/resisted/unbound receipts consumed without phantom success or later replay',()=>{
+ await test('synthetic: empty, missing resistance art and unbound receipts cannot replay as success',()=>{
   for(const make of [s=>[],s=>[row(s.bindings[0],14)],s=>[{...row(s.bindings[0]),target:null}],s=>[row({...s.bindings[0],entry_generation:99})],s=>[{kind:3,id:16,raw_result:1,target:null}]]){
    const s=setup(),op=operation(s.bindings);op.results=make(s);s.p.setSoundEnabled(true);assert.equal(s.start('one',op),false);assert.equal(s.p.instances.length,0);assert.equal(s.p.pose(),null);assert.equal(s.audio.sounds.length,0);assert.equal(s.start(),false);
   }
   const s=setup(),op=operation(s.bindings);op.results=[row(s.bindings[0],14),row(s.bindings[1])];assert(s.start('one',op));assert.equal(s.p.instances.length,1);assert.equal(effect(s,'ef411'),undefined);assert.equal(s.p.pose().direction,3);
   const d=setup();assert.equal(d.start('one',operation(d.bindings),[...d.bindings,...d.bindings]),false);
+ });
+ await test('synthetic: resisted center retains ground, one sound and no stun successor',()=>{
+  const petArt={resistanceLayer:()=>({resource:'ef308',pass:1,creation_sound:0,timer_calls_per_tick:1,ticks_per_step:2,completion_step:29})};
+  const s=setup({petArt}),op=operation(s.bindings);
+  op.results=[row(s.bindings[1]),row(s.bindings[0],14)];
+  s.p.setSoundEnabled(true);
+  assert(s.start('one',op));assert(!s.start('one',op));
+  assert.equal(s.p.pose().direction,7);
+  assert.equal(effect(s,'ef150',1).pack.script,'spl212');
+  assert.equal(effect(s,'ef150',1).pack.successor_trigger,null);
+  assert(effect(s,'ef411',1));assert(effect(s,'ef308',1));assert(!effect(s,'ef308'));
+  for(const ms of [850,875,1000,1025,1400]){s.time(ms);s.p.targetCompletedCheck(s.bindings)}
+  assert.equal(effect(s,'ef308',1).step,28);assert(!effect(s,'ef161',1));assert(effect(s,'ef161'));
+  assert.deepEqual(s.audio.sounds.map(a=>a.url),['area-stun/0092.wav','area-stun/0092.wav','area-stun/0093.wav']);
+  s.time(1450);s.p.targetCompletedCheck(s.bindings);assert(effect(s,'ef308',1).completed);
+  s.time(1475);s.p.targetCompletedCheck(s.bindings);assert.equal(s.p.instances.length,1);
+  const d=setup({petArt}),bad=operation(d.bindings);
+  bad.results=[row(d.bindings[0],14),row(d.bindings[0])];assert(!d.start('one',bad));
+  bad.results.pop();assert(d.start('one',bad));assert(!effect(d,'ef161'));
+  d.bindings[0].entry_generation++;d.p.targetCompletedCheck(d.bindings);assert(!d.p.instances.length);
+  assert(!d.start('one',bad));
  });
  await test('synthetic: invalid per-row bindings and absent center do not suppress unrelated valid rows',()=>{
   for(const edit of [b=>b.key='4:1024',b=>b.resource=0,b=>b.entry_generation=0,b=>delete b.actor,b=>b.ownerCell.x=256,b=>b.targetCell.y=-1,b=>b.targetDirection=8,b=>delete b.dead]){
@@ -113,6 +134,29 @@ let groups=0;async function test(name,run){await run();groups++;console.log('PAS
   s.p.destroy();resolves.forEach(resolve=>resolve());await Promise.resolve();assert.equal(s.p.sounds.size,0);assert(audio.sounds.every(a=>a.pauses));
   const m=setup();m.start();m.p.setSoundEnabled(true);assert.equal(m.audio.sounds.length,0);m.time(850);m.p.targetCompletedCheck(m.bindings);assert.equal(m.audio.sounds.length,2);m.p.setVolume(2);assert(m.audio.sounds.every(a=>a.volume===1));assert.equal(m.p.setVolume(NaN),false);m.p.setSoundEnabled(false);assert(m.audio.sounds.every(a=>a.pauses));m.p.setSoundEnabled(true);assert.equal(m.audio.sounds.length,2);
   const f=setup({audio:audioHarness(()=>Promise.reject(Error('blocked')))});f.p.setSoundEnabled(true);f.start();await Promise.resolve();await Promise.resolve();assert.equal(f.p.sounds.size,0);assert.equal(f.p.instances.length,2);
+ });
+ if(process.env.AREA_STUN_PACK_DIR&&process.env.PET_TARGET_PACK_DIR)await test('original resisted row: every RGB555 overlay frame and timing boundary',()=>{
+  const PetArt=require('../../web/pet-target-presentation.js');
+  const data=require(path.resolve(process.env.PET_TARGET_PACK_DIR,'pet-target-assets.js'));
+  const petArt=new PetArt(data),pack=require(path.resolve(process.env.AREA_STUN_PACK_DIR,'area-stun-assets.js'));
+  const s=setup({petArt,pack}),op=operation(s.bindings);
+  op.results=[row(s.bindings[1],14)];assert(s.start('one',op));assert(!effect(s,'ef411'));
+  for(let step=0;step<29;step++){
+   s.time(step*50);s.p.targetCompletedCheck(s.bindings);
+   const c=canvas(),b=s.bindings[1];
+   s.p.draw(1,c,b,camera);
+   const frameIndex=Math.max(0,Math.min(step-16,8)),frame=data.effects.ef308.frames[frameIndex];
+   assert.equal(effect(s,'ef308').step,step);
+   if(!frameIndex){assert.equal(c.writes.length,1);continue}
+   assert.deepEqual(c.writes.at(-1),[450+frame.x,400+frame.y,54,16]);assert.equal(frame.pixels.length,599);
+   for(const [x,y,color] of frame.pixels){
+    const i=((400+frame.y+y)*1000+450+frame.x+x)*4;
+    assert.deepEqual(Array.from(c.data.subarray(i,i+4)),[...[10,5,0].map(shift=>Math.floor(((color>>shift)&31)*255/31)),255]);
+   }
+  }
+  assert.equal(petArt.instances.length,0);assert(!effect(s,'ef161'));
+  petArt.destroy();assert.equal(petArt.resistanceLayer(),null);
+  assert.equal(new PetArt(null).resistanceLayer(),null);
  });
  if(process.env.AREA_STUN_PACK_DIR)await test('original pack: manifest hashes and all37 frames/669944 pixels use native sparse composition',()=>{
   const dir=path.resolve(process.env.AREA_STUN_PACK_DIR),pack=require(path.join(dir,'area-stun-assets.js')),manifest=require(path.join(dir,'manifest.json'));

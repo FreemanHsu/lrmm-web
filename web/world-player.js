@@ -491,7 +491,7 @@ function liveEvent(e){
    if(binding&&fireball?.observe(e.operation,healContext,binding)){fireballTarget={...e.operation.target};if(liveWorld.player.type===0)sim.player.direction=fireball.casterPose()?.direction??sim.player.direction}
    else if(binding&&lowFireball?.observe(e.operation,healContext,lowFireballBinding(e.operation.target))){healContext.lowFireballTarget={...e.operation.target};sim.player.direction=lowFireball.casterPose(avatar.current)?.direction??sim.player.direction}
   }else if(e.operation.kind==='area_damage'){
-   const bindings=(e.operation.results||[]).filter(row=>row.kind===4&&row.raw_result===1&&row.target).map(row=>lowFireballBinding(row.target)).filter(Boolean);
+   const bindings=(e.operation.results||[]).filter(row=>row.kind===4&&[1,14].includes(row.raw_result)&&row.target).map(row=>lowFireballBinding(row.target)).filter(Boolean);
    if(window.areaDamagePresentation?.observe(e.operation,healContext,bindings)){
     healContext.areaDamageTargets=bindings.map(({key,resource,entry_generation})=>({key,resource,entry_generation}));
     if(liveWorld.player.type===0)sim.player.direction=window.areaDamagePresentation.casterPose()?.direction??sim.player.direction;
@@ -503,7 +503,7 @@ function liveEvent(e){
     sim.player.direction=window.areaHealPresentation.casterPose(liveWorld.player.type,avatar.current)?.direction??sim.player.direction;
    }
   }else if(e.operation.kind==='area_stun'){
-   const bindings=(e.operation.results||[]).filter(row=>row.kind===4&&row.raw_result===1&&row.target).map(row=>fireballBinding(row.target)).filter(binding=>binding&&!binding.dead);
+   const bindings=(e.operation.results||[]).filter(row=>row.kind===4&&[1,14].includes(row.raw_result)&&row.target).map(row=>fireballBinding(row.target)).filter(binding=>binding&&!binding.dead);
    if(window.areaStunPresentation?.observe(e.operation,healContext,bindings)){
     healContext.areaStunTargets=bindings.map(({key,resource,entry_generation})=>({key,resource,entry_generation}));
     if(liveWorld.player.type===0)sim.player.direction=window.areaStunPresentation.casterPose()?.direction??sim.player.direction;

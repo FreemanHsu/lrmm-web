@@ -1,4 +1,4 @@
-/* Fixed area-stun 11/lv1 successful rows only. No gameplay mutation or requests.
+/* Fixed area-stun 11/lv1 successful and resisted rows. No gameplay mutation or requests.
  * Synthetic lifecycle tests are separate from original asset verification. */
 (function(root){
 'use strict';
@@ -81,8 +81,9 @@ function bindingMap(bindings){
  return map;
 }
 class AreaStunPresentation {
- constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='area-stun/'}={}){
+ constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='area-stun/',petArt=root.petTargetPresentation}={}){
   this.pack=validPack(pack)?pack:null;this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;
+  this.resist=petArt?.resistanceLayer?.()||null;
   this.context=null;this.contextIdentity=null;this.seenContext=null;this.seen=new Set();this.instances=[];this.caster=null;
   this.sounds=new Set();this.soundStates=new Map();this.soundEnabled=false;this.volume=1;this.destroyed=false;
  }
@@ -110,12 +111,17 @@ class AreaStunPresentation {
   // Freeze every supported row before creating effects; retain server row order.
   for(const row of operation.results){
    const binding=current.get(row.target?.key);
-   if(row.raw_result!==1||!row.target||!identity(binding)||!sameIdentity(row.target,binding)||
+   const resisted=row.raw_result===14;
+   if((resisted&&!this.resist)||!row.target||!identity(binding)||!sameIdentity(row.target,binding)||
     !cell(binding.ownerCell)||!cell(binding.targetCell)||!uint(binding.targetDirection,7)||typeof binding.dead!=='boolean')continue;
    const instance={requestId:id,started,tick:0,target:{key:binding.key,resource:binding.resource,entry_generation:binding.entry_generation,actor:binding.actor},
     effects:[],successorCreated:false,lastTargetCheck:-1};
-   this.instances.push(instance);this._createEffect(instance,0);
-   if(sameIdentity(operation.target,binding))this._createEffect(instance,2);
+   // spl212 shares slot zero with spl210, but never starts the second slot.
+   const first=this.pack.effects[0];
+   this.instances.push(instance);
+   this._createEffect(instance,resisted?{...first,script:'spl212',successor_trigger:null}:first);
+   if(sameIdentity(operation.target,binding))this._createEffect(instance,this.pack.effects[2]);
+   if(resisted)this._createEffect(instance,this.resist);
    this.caster={started,tick:0,direction:direction(binding.ownerCell,binding.targetCell),cancelled:false};created=true;
   }
   // Consumed empty/unbound receipts cannot replay later when an actor appears.
@@ -150,7 +156,10 @@ class AreaStunPresentation {
    instance.lastTargetCheck=tick;
    // Only an actual owner update creates the successor. Do not backdate audio
    // or fabricate missed owner phases after a paused page resumes.
-   if(instance.effects[0].completed&&!instance.successorCreated){instance.successorCreated=true;this._createEffect(instance,1)}
+   const first=instance.effects[0];
+   if(first.completed&&first.pack.successor_trigger===2&&!instance.successorCreated){
+    instance.successorCreated=true;this._createEffect(instance,this.pack.effects[1]);
+   }
    for(const effect of instance.effects)if(effect.completed&&tick>effect.completedTick)effect.removed=true;
   }
   this.instances=this.instances.filter(instance=>!instance.effects.every(effect=>effect.removed));
@@ -171,7 +180,8 @@ class AreaStunPresentation {
    for(const effect of instance.effects){
     if(effect.removed||effect.pack.pass!==pass)continue;
     const step=effect.pack.steps[effect.step];
-    if((step.flags&0xf0)>0x10)drawn=drawFrame(ctx,effect.pack.frames[step.frame],binding.actor.pos,camera)||drawn;
+    const paint=effect.pack===this.resist?this.resist.draw:drawFrame;
+    if((step.flags&0xf0)>0x10)drawn=paint(ctx,effect.pack.frames[step.frame],binding.actor.pos,camera)||drawn;
    }
   }
   return drawn;
@@ -202,8 +212,8 @@ class AreaStunPresentation {
   if(this._soundExpired(state,this.now())){this._releaseSound(sound,true);return}
   state.playing=true;
  }
- _createEffect(instance,index){
-  const effect={pack:this.pack.effects[index],createdTick:instance.tick,step:0,completed:false,completedTick:null,removed:false};
+ _createEffect(instance,pack){
+  const effect={pack,createdTick:instance.tick,step:0,completed:false,completedTick:null,removed:false};
   instance.effects.push(effect);this._playSound(instance,effect);
  }
  _playSound(instance,effect){
