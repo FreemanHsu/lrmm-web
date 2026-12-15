@@ -26,11 +26,11 @@ def read(actor,start,end):
     return events
 
 
-def session(run,actor,start,end,expected):
+def session(run,actor,start,end,expected,*,revision='d5a4f095',handoffs=None):
     pages = [r for r in timeline(run) if r['seat']==actor]
     events = read(actor,start,end)
     version, = rows(pages,'start')
-    check(all(version['web'][name]==digest('d5a4f095','web/'+name)
+    check(all(version['web'][name]==digest(revision,'web/'+name)
               for name in (*FILES,'daily-route.js','pet-target-ui.js','npc-ui.js','minimap-ui.js')),'client')
     check((version['epoch'],rows(pages,'offset')[0]['offset'])==start and
           [r['epoch'] for r in rows(pages,'released')]==[end[0]-1],'leases')
@@ -56,7 +56,8 @@ def session(run,actor,start,end,expected):
     audits = rows(pages,'audit')
     # gateway/client.py counts zone connections since this client was built,
     # including handoffs. This is not a count of simultaneously open sockets.
-    handoffs = {802:2,806:2,807:2,371:2,372:3,373:3} if run=='9br-02' else {}
+    if handoffs is None:
+        handoffs = {802:2,806:2,807:2,371:2,372:3,373:3} if run=='9br-02' else {}
     for r in audits:
         phase = 'online' if r['map'] else 'offline'
         count = handoffs.get(r['epoch'],1) if r['map'] else 0

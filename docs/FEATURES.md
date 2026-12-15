@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[F05、F13](evidence/client-phase-8/stage-acceptance.md#L765) 宠技选怪失败时显示当前视野内最近静止怪物的名称、坐标与距离。乙实服观察七次，未成功施法。
+
 [F03、F12、F13](evidence/client-phase-9/stage-acceptance.md#L1269) 神树的路线提示和对话检查共用任务条件。出战宠物选怪未命中后按当前距离刷新提示，不会自动施法。
 
 [F03、F12](evidence/client-phase-9/travel.md#L133) 当前格阻挡提示覆盖小地图及读屏名称。[F05](evidence/client-phase-8/skills.md#L551) 北部双端未能预览宠技，未记录施法。

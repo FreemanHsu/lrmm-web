@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[宠技选怪](docs/evidence/client-phase-8/skills.md#L597) 超出八格时可看最近静止怪物的名称、坐标和距离。若战斗窗挡住小地图，可拖开标题栏或按 N。
+
 [东海岸路线](docs/evidence/client-phase-9/stage-acceptance.md#L1243) 已走通往返。选择神树时可查看任务条件，确认对话仍需符合当前日志。
 
 [小地图当前位置](docs/evidence/client-phase-9/travel.md#L133)会提示到达后观察到的受阻格。[北部双端实走](docs/evidence/client-phase-8/skills.md#L551)核了停步、三宠归属和回城重登。
