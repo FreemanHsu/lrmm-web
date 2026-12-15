@@ -9,7 +9,8 @@ from pet_summon_session import SAFE_INTEGER, strict_equal
 from quest_action_profile import intent
 from quest_guild import AWARD_TEXT
 from quest_guild_late import COSTS, EXPERIENCE, FRUIT, REWARDS, addition, stacks
-from quest_guild_tracks import SILENT_ACCEPT, PET_DELIVERY
+from quest_guild_hunt import REWARD_PETS, _first_free
+from quest_guild_tracks import SILENT_ACCEPT, PET_DELIVERY, pet_slot
 
 NOTICE = '上次任务结果待核对。请保留原记录，核对任务、物品和奖励，不要再次提交。'
 OPEN = ('pending', 'unconfirmed', 'conflict')
@@ -64,6 +65,25 @@ def check_items(r):
     require(strict_equal(seen.get('item'),addition(pocket,award) if award else None))
 
 
+def check_pet(r):
+    quest, expected = r['quest'], r['expected']
+    pet = r['observed'].get('pet')
+    if r['action'] != 'submit' or quest not in PET_DELIVERY:
+        require(pet is None)
+        return
+    require(type(pet) is dict)
+    if quest == 143:
+        require(strict_equal(pet, expected['source']))
+        return
+    slot = _first_free(expected['roster']) if quest == 139 else pet_slot(quest, expected)
+    resource, level = REWARD_PETS[quest]
+    # The journal retains the observed digest, not the original packet.
+    raw_hash = pet.get('raw_hash')
+    require(type(raw_hash) is str and re.fullmatch('[0-9a-f]{64}', raw_hash))
+    require(strict_equal(pet, dict(storage=1, slot=slot, resource=resource,
+                                  level=level, variant=1, raw_hash=raw_hash)))
+
+
 def check_terminal(r):
     status, action, quest, seen = r['status'],r['action'],r['quest'],r['observed']
     if status in OPEN:
@@ -81,14 +101,13 @@ def check_terminal(r):
                 and all(seen.get(k) is None for k in ('experience','growth','item','pet')))
         return
     check_items(r)
+    check_pet(r)
     if action=='gather':
         require(quest==140 and seen.get('item') and seen.get('quest') is None)
         return
     require(action in ('accept','submit') and strict_equal(seen.get('quest'),
             dict(quest=quest,state=1 if action=='accept' else 2)))
     if action=='submit':
-        if quest in PET_DELIVERY:
-            require(type(seen.get('pet')) is dict)
         if quest==138:
             require(dialog.get('text')==AWARD_TEXT.format(name=r['expected']['hero']['name']))
         xp = {138:600,139:8000,**EXPERIENCE}.get(quest)

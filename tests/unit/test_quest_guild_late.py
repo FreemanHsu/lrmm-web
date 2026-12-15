@@ -12,6 +12,7 @@ from npc import npc_dialog
 from quest_action_profile import intent, profile
 from quest_guild_late import MENUS, REPLIES, FRUIT, REFUSAL, check_menu
 import test_quest_guild as guild
+from quest_pet_journal_cases import check_pet_history
 from test_quest_action_session import dialog, update
 
 
@@ -419,6 +420,7 @@ class GuildLateDispatch(unittest.IsolatedAsyncioTestCase):
                 await self.receive(packet)
             self.assertEqual(self.operation()['status'], 'confirmed')
             self.assertEqual(self.operation()['observed']['pet']['resource'], 61 if q == 143 else 29)
+            check_pet_history(self, q)
         self.assertNotIn('1:4', self.b.world['pets'])
         self.assertEqual(self.b.world['pets']['1:0']['resource'], 29)
         self.assertFalse(self.aborted)
