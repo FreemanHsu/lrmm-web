@@ -79,6 +79,19 @@ let groups=0;async function test(name,run){await run();groups++;console.log('PAS
   d.bindings[0].entry_generation++;d.p.targetCompletedCheck(d.bindings);assert(!d.p.instances.length);
   assert(!d.start('one',bad));
  });
+ await test('synthetic: wide returned rows can play, wide centers and aliased keys cannot',()=>{
+  for(const id of [1024,8191]){
+   const s=setup(),wide=binding(id),bindings=[...s.bindings,wide];
+   const op=operation(bindings);
+   assert(!s.start('one',{...op,target:target(wide)},bindings));
+   assert(!s.start('one',op,[binding(id&1023)]));
+   assert(!s.start('one',op,bindings));
+   const fresh=operation(bindings,'two');
+   assert(s.start('two',fresh,bindings));assert.equal(s.p.instances.length,3);
+   assert(effect(s,'ef150',2));assert(!effect(s,'ef411',2));
+   wide.entry_generation++;s.p.retainTargets(bindings);assert.equal(s.p.instances.length,2);
+  }
+ });
  await test('synthetic: invalid per-row bindings and absent center do not suppress unrelated valid rows',()=>{
   for(const edit of [b=>b.key='4:1024',b=>b.resource=0,b=>b.entry_generation=0,b=>delete b.actor,b=>b.ownerCell.x=256,b=>b.targetCell.y=-1,b=>b.targetDirection=8,b=>delete b.dead]){
    const s=setup(),op=operation(s.bindings);edit(s.bindings[0]);assert(s.start('one',op));assert.deepEqual(s.p.instances.map(i=>i.target.key),['4:17']);assert.equal(effect(s,'ef411'),undefined);

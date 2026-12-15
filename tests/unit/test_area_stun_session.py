@@ -77,6 +77,30 @@ class AreaStunSessionTests(unittest.IsolatedAsyncioTestCase):
         await self.receive(bytes(body))
         return self.b.world['entities'][f'4:{entity}']
 
+    async def test_moving_wide_secondary_is_receive_only_and_generation_bound(self):
+        async def moving(entity):
+            await self.receive(struct.pack('<BHHB4BIH5xHHB', 0x6c, (4 << 13) | entity,
+                                           (89 << 5) | 5, 0, *self.cell, *self.cell, 100, 5, 100, 100, 0))
+            return self.b.world['entities'][f'4:{entity}']
+        for entity in (1024, 2048, 8191):
+            monster = await moving(entity)
+            self.assertNotIn('skill_observations', monster)
+        await self.submit()
+        await moving(2048)  # ID reused while waiting for the list.
+        await moving(2049)  # Not present when the outgoing center was frozen.
+        await self.area(rows=((4,1024,1), (4,8191,14), (4,2048,1), (4,2049,14)))
+        await self.mp()
+        self.assertEqual(self.result()['status'], 'confirmed')
+        targets = [row['target'] for row in self.result()['results']]
+        self.assertEqual([t and t['key'] for t in targets], ['4:1024','4:8191',None,None])
+        self.assertTrue(self.observation('4:1024')['reported_success'])
+        for entity in (2048, 2049, 8191):
+            self.assertFalse(self.observation(f'4:{entity}')['reported_success'])
+        await self.end(target=1024)
+        self.assertTrue(self.observation('4:1024')['end_observed'])
+        self.assertFalse(self.observation('4:8191')['end_observed'])
+        self.assertEqual(len(self.frames), 1)
+
     async def test_actual_write_lock_wire_mp_then95_and_non_target_assets(self):
         before = deepcopy(self.b.world)
         self.assertEqual(self.b.area_stun_capability_view(), PROFILE)

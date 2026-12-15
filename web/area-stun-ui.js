@@ -6,7 +6,7 @@ const int=(x,max=65535)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 // T773 original rules + t774-area-stun-config-01, fixed 11/lv1 only.
 const capability=x=>exact(x,['skill','level','target','mp_cost','max_distance','target_range','cooldown_ms','duration_ms'])&&x.skill===11&&x.level===1&&x.target==='monster'&&x.mp_cost===110&&x.max_distance===4&&x.target_range===4&&x.cooldown_ms===6000&&x.duration_ms===4500;
-const target=x=>exact(x,['key','resource','entry_generation'])&&typeof x.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(x.key)&&Number(x.key.slice(2))<=1023&&int(x.resource)&&x.resource>0&&int(x.entry_generation,Number.MAX_SAFE_INTEGER)&&x.entry_generation>0;
+const target=(x,maxId=1023)=>exact(x,['key','resource','entry_generation'])&&typeof x.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(x.key)&&Number(x.key.slice(2))<=maxId&&int(x.resource)&&x.resource>0&&int(x.entry_generation,Number.MAX_SAFE_INTEGER)&&x.entry_generation>0;
 const identity=x=>({key:x.key,resource:x.resource,entry_generation:x.entry_generation});
 const sameTarget=(a,b)=>!!a&&!!b&&['key','resource','entry_generation'].every(k=>a[k]===b[k]);
 const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>int(n,255));
@@ -18,7 +18,7 @@ const labels={pending:'群体昏迷术已提交，等待服务器确认；发送
 const refusals={2:'主人 MP 不足。',3:'目标距离不满足要求。',4:'共享冷却尚未结束。',5:'关系或目标条件不满足。',6:'当前禁止施放。',7:'目标不可用。',8:'地图或射线条件不满足。',9:'技能不可用，需恢复技能状态。'};
 function result(row){
  return exact(row,['kind','id','raw_result','target'])&&int(row.kind,4)&&int(row.id,8191)&&int(row.raw_result,255)&&
-  (row.target===null||row.kind===4&&target(row.target)&&row.target.key==='4:'+row.id);
+  (row.target===null||row.kind===4&&target(row.target,8191)&&row.target.key==='4:'+row.id);
 }
 function receipt(op){
  const keys=['kind','request_id','skill','level','target','expected','status','mp_observed','area_observed','results','epoch'];

@@ -183,6 +183,19 @@ test('empty confirmed list is processed zero objects, while missing list does no
  x.event(receipt(r.body,'confirmed'));r.resolve({});await p;
  assert.equal(x.ui.busy,false);assert.match(x.node('results').textContent,/服务器返回 0 个对象.*不代表未扣费/);assert.match(x.node('status').textContent,/已处理此次施放/);
 });
+test('wide secondary is displayed, never offered as a center, and expires on replacement',async()=>{
+ for(const id of [1024,8191]){
+  const s=state(),key='4:'+id,m=s.world.entities[key]={...monster(),id,key},x=setup(s);
+  x.choose(m);assert.equal(x.ui.select(),false);assert.equal(x.calls.length,0);
+  x.choose(s.world.entities['4:17']);assert(x.ui.select());const done=x.ui.confirm(),r=x.calls[0];
+  const rows=[row(),row(id,14,{key,resource:m.resource,entry_generation:m.entry_generation})];
+  x.event({...receipt(r.body,'confirmed'),results:rows});r.resolve({});await done;
+  assert.match(x.node('results').textContent,/抵挡；归属当前怪物/);
+  x.ui.world.entities[key].entry_generation++;x.ui.paint();
+  assert.match(x.node('results').textContent,/抵挡；未归属当前实体/);
+  assert.equal(x.calls.length,1);
+ }
+});
 test('all resisted list can confirm cost and processing without claiming per-target success',async()=>{
  const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];x.event({...receipt(r.body,'confirmed'),results:[row(17,14)]});r.resolve({});await p;
  assert.equal(x.ui.busy,false);assert.match(x.node('results').textContent,/抵挡/);assert.doesNotMatch(x.node('results').textContent,/服务器成功指示/);

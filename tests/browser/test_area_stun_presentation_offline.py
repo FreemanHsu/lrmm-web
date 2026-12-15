@@ -17,14 +17,17 @@ def verify(page,out,r,width=1440):
   const s=__fireState,w=s.world,e=w.entities['4:23'];
   s.area_stun_capability={skill:11,level:1,target:'monster',mp_cost:110,max_distance:4,target_range:4,cooldown_ms:6000,duration_ms:4500};
   w.skills=w.skills.filter(row=>row.skill!==11);w.skills.push({skill:11,level:1,allocated_sp:20});
-  for(const id of [24,25])w.entities['4:'+id]={...e,key:'4:'+id,id,entry_generation:900000+id,cell:[e.cell[0]+id-23,e.cell[1]+1]};
+  for(const [id,dx] of [[24,1],[8191,2]]){
+   const cell=[e.cell[0]+dx,e.cell[1]+1];
+   w.entities['4:'+id]={...e,key:'4:'+id,id,entry_generation:900000+id,cell,target:cell.slice()};
+  }
   await __seedFire();window.__visualMs=0;areaStunPresentation.now=()=>__visualMs;window.__sounds=[];
   areaStunPresentation.audioFactory=url=>{const a={url,play(){this.plays=(this.plays||0)+1;return Promise.resolve()},pause(){this.stopped=true},currentTime:0};__sounds.push(a);return a};
   window.__draws=[];const draw=areaStunPresentation.draw.bind(areaStunPresentation);
   areaStunPresentation.draw=(pass,ctx,binding,camera)=>{const ok=draw(pass,ctx,binding,camera);if(ok)__draws.push('pass'+pass+':'+binding.key);return ok};
   const body=gameplay.drawEntity.bind(gameplay);gameplay.drawEntity=(e,p)=>{__draws.push('body:'+e.key);return body(e,p)};
   __receipt=(status='pending')=>{const b=__calls.at(-1).body,identity=e=>({key:e.key,resource:e.resource,entry_generation:e.entry_generation}),rows=worldPreview.liveWorld.entities;
-   return {kind:'area_stun',epoch:b.epoch,request_id:b.request_id,skill:11,level:1,target:structuredClone(b.target),expected:{mp:130,cost:110},status,mp_observed:status==='confirmed',area_observed:status==='confirmed',started_ms:123,results:status==='confirmed'?[{kind:4,id:23,raw_result:1,target:identity(rows['4:23'])},{kind:4,id:24,raw_result:1,target:identity(rows['4:24'])},{kind:4,id:25,raw_result:14,target:identity(rows['4:25'])},{kind:4,id:26,raw_result:1,target:null}]:[],...(status==='confirmed'?{raw_result:1}:{})}};
+   return {kind:'area_stun',epoch:b.epoch,request_id:b.request_id,skill:11,level:1,target:structuredClone(b.target),expected:{mp:130,cost:110},status,mp_observed:status==='confirmed',area_observed:status==='confirmed',started_ms:123,results:status==='confirmed'?[{kind:4,id:23,raw_result:1,target:identity(rows['4:23'])},{kind:4,id:24,raw_result:1,target:identity(rows['4:24'])},{kind:4,id:8191,raw_result:14,target:identity(rows['4:8191'])},{kind:4,id:26,raw_result:1,target:null}]:[],...(status==='confirmed'?{raw_result:1}:{})}};
  }''');page.wait_for_load_state('networkidle')
  def check(js,label):assert page.evaluate(js),label;r['checks'].append(label)
  tick='''async ms=>{__visualMs=ms;__draws=[];worldPreview.render();await new Promise(resolve=>requestAnimationFrame(resolve))}'''
@@ -35,26 +38,27 @@ def verify(page,out,r,width=1440):
  page.evaluate('''()=>{__fireEvent({type:'skill_operation',operation:__receipt()});__fireEvent({type:'vitals',actor_kind:3,index:11,value:20});window.__confirmed=__receipt('confirmed');__fireEvent({type:'skill_operation',operation:__confirmed})}''')
  check('!!areaStunPresentation.pack && areaStunPresentation.instances.length===3 && areaStunPresentation.casterPose()?.action===3','normal confirmed multi-target event creates two success chains and one resisted target')
  check('__sounds.length===3 && __sounds.every(s=>s.url==="area-stun/0092.wav"&&s.plays===1)','each supported target creates its own first sound once')
+ check('document.querySelector("#area-stun-results").textContent.includes("抵挡；归属当前怪物")&&__calls.length===1&&__calls[0].body.target.key==="4:23"','wide resisted row is displayed without a second cast or a change of center')
  page.locator('#skills-toggle').click();page.evaluate(tick,500)
  check('__draws.includes("pass4:4:23")&&!__draws.includes("pass4:4:24")&&__draws.indexOf("pass4:4:23")<__draws.indexOf("body:4:23")','only the returned center gets original ground pass before entity bodies')
- check('[23,24,25].every(id=>__draws.indexOf("body:4:"+id)>=0&&__draws.indexOf("body:4:"+id)<__draws.indexOf("pass1:4:"+id))','each target plays its own first layer after the body')
+ check('[23,24,8191].every(id=>__draws.indexOf("body:4:"+id)>=0&&__draws.indexOf("body:4:"+id)<__draws.indexOf("pass1:4:"+id))','each target plays its own first layer after the body')
  page.locator('#world').screenshot(path=str(out/'area-stun-center-and-targets.png'))
  page.evaluate('''()=>{window.__actor=worldPreview.remoteActors.get('4:23').player;const e=worldPreview.liveWorld.entities['4:23'];__fireEvent({type:'entity',entity:{...e,area_skill_observations:{epoch:worldPreview.live.epoch,target:{key:e.key,resource:e.resource,entry_generation:e.entry_generation},complete:false,reported_success:false,end_observed:true,sequence:10}}});__fireEvent({type:'skill_operation',operation:__confirmed})}''')
  page.evaluate(tick,850)
  check('worldPreview.remoteActors.get("4:23").player===__actor&&__sounds.length===3&&areaStunPresentation.instances.every(i=>i.effects.find(e=>e.pack.resource==="ef150").completed)&&!areaStunPresentation.instances.some(i=>i.effects.some(e=>e.pack.resource==="ef161"))','server end and repeated renders preserve actors without creating successors or replaying')
  logical(850)
  page.evaluate(tick,850)
- check('areaStunPresentation.instances[2].effects.map(e=>e.pack.script).join(",")==="spl212,etcspl007"&&__draws.includes("pass1:4:25")','resisted row has only the short impact and the resistance overlay')
+ check('areaStunPresentation.instances[2].effects.map(e=>e.pack.script).join(",")==="spl212,etcspl007"&&__draws.includes("pass1:4:8191")','resisted row has only the short impact and the resistance overlay')
  check('__sounds.length===5&&__sounds.slice(3).every(s=>s.url==="area-stun/0093.wav")&&areaStunPresentation.instances.slice(0,2).every(i=>i.effects.find(e=>e.pack.resource==="ef161")?.createdTick===34)','actual target update creates each successor and sound at850ms')
  logical(875);logical(1000)
  check('areaStunPresentation.instances[0].effects.find(e=>e.pack.resource==="ef411").completed','ground effect completes at1000ms via its two timer calls')
  logical(1025)
  check('areaStunPresentation.instances[0].effects.find(e=>e.pack.resource==="ef411").removed','next actual owner phase removes the completed ground effect')
  page.evaluate(tick,1375)
- check('areaStunPresentation.instances.slice(0,2).every(i=>i.effects.find(e=>e.pack.resource==="ef161")?.step===10)&&__draws.includes("pass1:4:25")&&!__draws.some(x=>["pass1:4:23","pass1:4:24"].includes(x))','only resistance is visible during the hidden part of both success chains')
+ check('areaStunPresentation.instances.slice(0,2).every(i=>i.effects.find(e=>e.pack.resource==="ef161")?.step===10)&&__draws.includes("pass1:4:8191")&&!__draws.some(x=>["pass1:4:23","pass1:4:24"].includes(x))','only resistance is visible during the hidden part of both success chains')
  page.locator('#world').screenshot(path=str(out/'area-stun-resisted.png'))
  page.evaluate(tick,1400)
- check('areaStunPresentation.instances.slice(0,2).every(i=>i.effects.find(e=>e.pack.resource==="ef161")?.step===11)&&[23,24,25].every(id=>__draws.includes("pass1:4:"+id))&&!__draws.some(x=>x.startsWith("pass4:"))','both successors become visible at1400ms and completed ground effect is released')
+ check('areaStunPresentation.instances.slice(0,2).every(i=>i.effects.find(e=>e.pack.resource==="ef161")?.step===11)&&[23,24,8191].every(id=>__draws.includes("pass1:4:"+id))&&!__draws.some(x=>x.startsWith("pass4:"))','both successors become visible at1400ms and completed ground effect is released')
  logical(1450);logical(1475)
  check('areaStunPresentation.instances.map(i=>i.target.key).join(",")==="4:23,4:24"&&__sounds.length===5','resistance ends without creating an extra stun or sound')
  page.locator('#world').screenshot(path=str(out/'area-stun-two-successors.png'))

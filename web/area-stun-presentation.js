@@ -56,8 +56,8 @@ function drawFrame(ctx,frame,position,camera){
  }
  ctx.putImageData(region,left,top);return true;
 }
-function targetIdentity(target){
- return !!target&&typeof target.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(target.key)&&Number(target.key.slice(2))<=1023&&
+function targetIdentity(target,maxId=8191){
+ return !!target&&typeof target.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(target.key)&&Number(target.key.slice(2))<=maxId&&
   uint(target.resource,65535)&&target.resource>0&&uint(target.entry_generation)&&target.entry_generation>0;
 }
 function identity(binding){return targetIdentity(binding)&&!!binding.actor&&typeof binding.actor==='object'}
@@ -101,7 +101,7 @@ class AreaStunPresentation {
  observe(operation,context,bindings){
   if(!this._live()||!this.pack||context!==this.context||!operation||operation.kind!=='area_stun'||operation.skill!==11||operation.level!==1||
    operation.status!=='confirmed'||operation.prior_session||operation.epoch!==context.epoch||operation.mp_observed!==true||operation.area_observed!==true||
-   operation.raw_result!==1||operation.snapshot===true||['http','snapshot','history'].includes(operation.source)||!targetIdentity(operation.target)||
+   operation.raw_result!==1||operation.snapshot===true||['http','snapshot','history'].includes(operation.source)||!targetIdentity(operation.target,1023)||
    !validRows(operation.results)||!Array.isArray(bindings))return false;
   const id=operation.request_id;
   if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(id)||this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
