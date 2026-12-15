@@ -36,10 +36,27 @@ class CounterTests(unittest.TestCase):
         self.assertEqual(evidence['outputs']['counter-assets.js'], hashlib.sha256(javascript(p).encode()).hexdigest())
 
     def test_source_pixel_pairs_against_independent_native_register_oracle(self):
-        pairs = {(p[3],p[2]) for f in self.pack['frames'] for p in f['pixels']}
+        pairs = {(p[3],p[2]) for resource in [self.pack,*self.pack['lower'].values()]
+                 for f in resource['frames'] for p in f['pixels']}
         for color, keep in pairs:
             for background in (0,0x20,0x7e0,0xffff,0xf800,0x1f,0x4208):
                 self.assertEqual(blend_rgb565(color,keep,background), native_oracle(color,keep,background))
+
+    def test_lower_level_scripts_and_hidden_layers(self):
+        from protocol import crypt, TABLE
+        for level,(ef,sp,extra,cool) in enumerate([(414,4,10,4000),(414,10,20,4000),
+                                                  (290,20,32,5000),(290,32,45,5000)],1):
+            file = CLIENT/f'data/script/spl{119+level}.sct'
+            script = crypt(file.read_bytes(),123,TABLE[500]).decode('gb18030').splitlines()
+            self.assertEqual(list(map(int,script[0].split('\t')[2:])),
+                             [ef,1,1,1,1,8,15,1,0,level*10,sp,extra,cool])
+            self.assertEqual([list(map(int,row.split('\t'))) for row in script[1:13]],
+                             [[n,0,0,0,0,0] for n in (1,1,2,0,1,0,2,0,1,0,91,ef)])
+        self.assertEqual(self.pack['lower']['ef414']['steps'],[-1]*8+[0,0,1,1,1,2,2,2])
+        self.assertEqual(self.pack['lower']['ef290']['steps'],[i//2 for i in range(18)])
+        raw = javascript(self.pack).encode()
+        self.assertEqual(json.loads((ROOT/'assets-manifest.json').read_text())['files']['counter/counter-assets.js'],
+                         dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest()))
 
     def test_partial_and_wrong_original_assets_fail_closed(self):
         raw = (CLIENT/'data/sprite/ef270.an').read_bytes()

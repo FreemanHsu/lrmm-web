@@ -103,8 +103,11 @@ class RemotePresence {
   const self=e===t&&e.kind===3&&e.type===0&&e.status===0&&event.raw_result===1;
   const shield=self&&event.skill===7&&event.level===1;
   const evasion=e===t&&e.kind===3&&playerKind(e.type)&&e.status===0&&event.raw_result===1&&event.skill===1&&[1,2,3].includes(event.level);
+  const counter=e===t&&e.kind===3&&playerKind(e.type)&&e.status===0&&event.raw_result===1&&
+   event.skill===3&&Number.isInteger(event.level)&&event.level>=1&&event.level<=5?
+   root.counterPresentation?.durationMs?.(event.level,e.type):null;
   const cast={name,start:performance.now(),world:w,generation:e.entry_generation,
-   stream:live.generation,epoch:live.epoch,heal,shield,evasion,casterType:e.type,poseStopped:false,
+   stream:live.generation,epoch:live.epoch,heal,shield,evasion,counter,counterLevel:event.level,casterType:e.type,poseStopped:false,
    target:event.target,targetGeneration:t.entry_generation,entry:live.entryGeneration};
   if(e.kind===3&&t.kind===4&&e.status!==1&&event.skill===8&&event.raw_result===1&&[1,3].includes(event.level)){
    const binding=this.fireBinding(e,t);
@@ -183,11 +186,11 @@ class RemotePresence {
  castFrame(e,action){
   const cast=this.casts.get(e.key);if(!cast)return null;
   const age=performance.now()-cast.start,{liveWorld:w,live}=this.view;
-  const duration=cast.heal?2075:cast.shield?1475:cast.evasion?1025:(cast.fire||cast.pet)?5000:1300;
+  const duration=cast.counter||(cast.heal?2075:cast.shield?1475:cast.evasion?1025:(cast.fire||cast.pet)?5000:1300);
   if(!live.ready||!w||!Number.isFinite(age)||age<0||age>=duration||cast.world!==w||
      cast.entry!==live.entryGeneration||cast.epoch!==live.epoch||cast.stream!==live.generation||
-     this.doc.hidden||e.status===1||(cast.heal||cast.evasion)&&e.type!==cast.casterType||cast.shield&&e.type!==0||
-     (cast.shield||cast.evasion)&&e.status!==0||cast.generation!==e.entry_generation||
+     this.doc.hidden||e.status===1||(cast.heal||cast.evasion||cast.counter)&&e.type!==cast.casterType||cast.shield&&e.type!==0||
+     (cast.shield||cast.evasion||cast.counter)&&e.status!==0||cast.generation!==e.entry_generation||
      w.entities[cast.target]?.entry_generation!==cast.targetGeneration||e.kind!==3&&!ownerOf(w,e)||
      w.entities[cast.target].kind<3&&!ownerOf(w,w.entities[cast.target])){
    this.casts.delete(e.key);return null;
@@ -274,7 +277,7 @@ class RemotePresence {
   if(hero){
    const {avatar,effects}=this.hero(e);
    if(avatar.current){
-    const timeline=frame?.cast.heal?root.selfHealPresentation:
+    const timeline=frame?.cast.counter?root.counterPresentation:frame?.cast.heal?root.selfHealPresentation:
      frame?.cast.shield?root.ownerShieldPresentation:frame?.cast.evasion?root.selfEvasionPresentation:null;
     const pose=frame&&!frame.cast.poseStopped?
      timeline?.poseAt?.(frame.tick,e.type,avatar.current)??frame.cast.fire?.casterPose(avatar.current):null;
@@ -286,6 +289,7 @@ class RemotePresence {
    if(frame?.cast.heal)root.selfHealPresentation?.drawAt?.(frame.tick,ctx,a.pos,camera);
    if(frame?.cast.shield)root.ownerShieldPresentation?.drawAt?.(frame.tick,ctx,a.pos,camera);
    if(frame?.cast.evasion)root.selfEvasionPresentation?.drawAt?.(frame.tick,ctx,a.pos,camera);
+   if(frame?.cast.counter)root.counterPresentation?.drawAt?.(frame.tick,ctx,a.pos,camera,frame.cast.counterLevel);
    if(frame?.binding)frame.cast.fire.drawCasterAfterBody(ctx,frame.binding,camera);
    this.drawTarget(ctx,e);
   }else{

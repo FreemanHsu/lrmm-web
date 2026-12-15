@@ -191,6 +191,25 @@ const load=async image=>{image.onload();await Promise.resolve()};
  dodge({});assert.equal(scene.castFrame({...current(),type:3},0),null);
  assert.equal(scene.casts.size,0);assert.equal(JSON.stringify(liveWorld.player),context);
  delete window.selfEvasionPresentation;
+ const counterTicks=[];
+ window.counterPresentation={
+  durationMs:(level,type)=>[0,775,775,875,875,1675][level],
+  poseAt:()=>null,
+  drawAt:(tick,c,at,cam,level)=>{assert.equal(at,actor().pos);counterTicks.push([tick,level])}
+ };
+ const counter=patch=>{emit('skill_broadcast',{...self,skill:3,level:1,...patch,id:++next});draw(current())};
+ for(const bad of [{level:0},{level:6},{level:'1'},{raw_result:14},{target_entry_generation:2}])counter(bad);
+ assert.deepEqual(counterTicks,[]);
+ for(const level of [1,2,3,4,5]){
+  const end=[0,775,775,875,875,1675][level];
+  globals.performance.now=()=>4000;counter({level});
+  globals.performance.now=()=>4000+end-25;draw(current());
+  globals.performance.now=()=>4000+end;draw(current());
+  assert.deepEqual(counterTicks,[[0,level],[end/25-1,level]]);
+  assert.equal(scene.casts.size,0);counterTicks.length=0;
+ }
+ counter({});assert.equal(scene.castFrame({...current(),type:1},0),null);
+ delete window.counterPresentation;
  globals.performance.now=()=>1000;
  const monster={kind:4,id:56,key:'4:56',entry_generation:14,status:0,hp:60,resource:99,cell:[4,6],direction:0};
  enter(monster);

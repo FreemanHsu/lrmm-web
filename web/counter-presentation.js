@@ -1,4 +1,4 @@
-/* Original skill3/lv5 only: spl124, ef270, WAV91. No gameplay state or requests. */
+/* Original skill 3: spl120..124, EF414/290/270, WAV91. Presentation only. */
 (function(root){
 'use strict';
 const PROFILE='counter3lv5-ef270-rgb565-or-v1',MAX_REQUESTS=256;
@@ -9,9 +9,16 @@ function validPack(pack){
  const actor=pack.actor,sound=pack.sound;
  if(!actor||actor.type!==0||actor.action!==3||actor.direction!==0||!Array.isArray(actor.step_ms)||actor.step_ms.length!==20||actor.step_ms.some((v,i)=>v!==(i%2?25:50)))return false;
  if(!sound||sound.id!==91||sound.url!=='0091.wav'||sound.sample_rate!==22050||sound.sample_frames!==29805||sound.channels!==2||sound.sample_width!==2)return false;
- return Array.isArray(pack.frames)&&pack.frames.length===17&&pack.frames.every((frame,index)=>{
+ return validFrames(pack.frames,17,188844);
+}
+function validLower(effect,steps,count,cap){
+ return Array.isArray(effect?.steps)&&effect.steps.length===steps.length&&
+  steps.every((v,i)=>effect.steps[i]===v)&&validFrames(effect.frames,count,cap)?effect:null;
+}
+function validFrames(frames,count,cap){
+ return Array.isArray(frames)&&frames.length===count&&frames.every(frame=>{
   if(!frame||![frame.x,frame.y,frame.width,frame.height].every(Number.isInteger)||!Array.isArray(frame.pixels))return false;
-  if(frame.width<1||frame.height<1||frame.width>=512||frame.height>=512||frame.pixels.length>188844)return false;
+  if(frame.width<1||frame.height<1||frame.width>=512||frame.height>=512||frame.pixels.length>cap)return false;
   return frame.pixels.every(pixel=>{
    if(!Array.isArray(pixel)||pixel.length!==4||!pixel.every(Number.isInteger))return false;
    const [x,y,keep,color]=pixel;
@@ -30,6 +37,8 @@ function blend(source,keep,destination){
 class CounterPresentation {
  constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='counter/'}={}){
   this.pack=validPack(pack)?pack:null;this.now=now;this.audioFactory=audioFactory;
+  this.ef414=validLower(this.pack?.lower?.ef414,[-1,-1,-1,-1,-1,-1,-1,-1,0,0,1,1,1,2,2,2],3,15488);
+  this.ef290=validLower(this.pack?.lower?.ef290,Array.from({length:18},(_,i)=>i>>1),9,34669);
   this.baseUrl=baseUrl;this.context=null;this.seen=new Set();this.current=null;
   this.sounds=new Set();this.soundStates=new Map();this.soundEnabled=false;this.volume=1;this.destroyed=false;
  }
@@ -41,29 +50,45 @@ class CounterPresentation {
   const snapshot=this.context?.world?.skill_operation;
   if(snapshot?.kind==='self_effect'&&snapshot.status!=='pending'&&typeof snapshot.request_id==='string')this.seen.add(snapshot.request_id);
  }
+ effect(level){
+  if(this.destroyed||!Number.isInteger(level)||level<1||level>5)return null;
+  return level<=2?this.ef414:level<=4?this.ef290:this.pack;
+ }
+ durationMs(level,type){
+  const effect=this.effect(level);
+  return effect?25*Math.max((effect.steps.length-1)*2+1,type===2||type===3?32:30):null;
+ }
  observe(operation,context){
-  if(this.destroyed||!this.pack||context==null||context!==this.context||!operation||operation.kind!=='self_effect'||operation.skill!==3||operation.level!==5||operation.target!=='self'||operation.status!=='confirmed'||(operation.prior_session!==undefined&&operation.prior_session!==false))return false;
+  if(context==null||context!==this.context||!operation||operation.kind!=='self_effect'||operation.skill!==3||operation.target!=='self'||operation.status!=='confirmed'||(operation.prior_session!==undefined&&operation.prior_session!==false))return false;
+  const level=operation.level,type=context.world?.player?.type,duration=this.durationMs(level,type);
+  if(!duration)return false;
   if(!Number.isSafeInteger(context.epoch)||context.epoch<0||operation.epoch!==context.epoch||operation.raw_result!==1||
    !['mp_observed','success_observed','effect_observed'].every(key=>operation[key]===true))return false;
   const expected=operation.expected;
-  const cost=50;
+  const cost=level*10;
   if(!expected||!Number.isInteger(expected.mp)||expected.mp<cost||expected.mp>65535||expected.cost!==cost||expected.effect!==3)return false;
   const id=operation.request_id;
   if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(id)||this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
   const started=this.now();if(!Number.isFinite(started))return false;
   this._expirePendingSounds(started);
-  this.seen.add(id);this.current={started,tick:0,poseCancelled:false};this._playSound(this.current);return true;
+  this.seen.add(id);this.current={started,tick:0,level,type,limit:duration/25,poseCancelled:false};this._playSound(this.current);return true;
  }
  _tick(){
   this._expirePendingSounds();
   const instance=this.current;if(!instance)return null;
   const time=this.now();
   if(Number.isFinite(time))instance.tick=Math.max(instance.tick,Math.floor(Math.max(0,time-instance.started)/25));
-  if(instance.tick>=67){this.current=null;return null}
+  if(instance.tick>=instance.limit||instance.type!==this.context.world?.player?.type){this.current=null;return null}
   return instance.tick;
  }
- pose(){
-  const tick=this._tick();if(tick===null||tick>=30||this.current.poseCancelled)return null;
+ pose(...binding){
+  const tick=this._tick();if(tick===null||this.current.poseCancelled||binding.length&&this.current.type!==binding[0])return null;
+  return this.poseAt(tick,...binding);
+ }
+ poseAt(tick,type,atlas){
+  if(this.destroyed||!this.pack||!Number.isInteger(tick)||tick<0)return null;
+  if(arguments.length>1)return root.LowFireballPresentation?.helpers?.castPose?.(type,0,tick,atlas)??null;
+  if(tick>=30)return null;
   let elapsed=tick*25;
   for(let step=0;step<this.pack.actor.step_ms.length;step++){
    const duration=this.pack.actor.step_ms[step];
@@ -75,9 +100,16 @@ class CounterPresentation {
  cancelPose(){if(this.current)this.current.poseCancelled=true}
  draw(ctx,position,camera){
   const tick=this._tick();if(tick===null)return;
+  this.drawAt(tick,ctx,position,camera,this.current.level);
+ }
+ drawAt(tick,ctx,position,camera,level){
+  const effect=this.effect(level);
+  if(!effect||!Number.isInteger(tick)||tick<0)return;
+  const end=(effect.steps.length-1)*2;
+  if(tick>end)return;
   if(!position||!camera||![position.x,position.y,camera.x,camera.y].every(Number.isFinite))return;
-  const step=tick>=66?0:Math.floor(tick/2),frame=this.pack.frames[this.pack.steps[step]];
-  if(frame.width===0||frame.height===0)return;
+  const step=tick===end?0:Math.floor(tick/2),frame=effect.frames[effect.steps[step]];
+  if(!frame)return; // EF414 starts with eight disabled layers.
   const x=Math.round(position.x-camera.x+frame.x),y=Math.round(position.y-camera.y+frame.y);
   const left=Math.max(0,x),top=Math.max(0,y),right=Math.min(ctx.canvas.width,x+frame.width),bottom=Math.min(ctx.canvas.height,y+frame.height);
   if(right<=left||bottom<=top)return;
@@ -106,7 +138,8 @@ class CounterPresentation {
  }
  _stopSounds(){for(const sound of [...this.sounds])this._releaseSound(sound,true)}
  _soundExpired(state,time){
-  return this.destroyed||state.context!==this.context||state.instance.tick>=67||(Number.isFinite(time)&&time-state.instance.started>=1675);
+  return this.destroyed||state.context!==this.context||state.instance.tick>=state.instance.limit||
+   (Number.isFinite(time)&&time-state.instance.started>=state.instance.limit*25);
  }
  _expirePendingSounds(time=this.now()){
   for(const [sound,state] of this.soundStates){

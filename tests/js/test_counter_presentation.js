@@ -51,6 +51,38 @@ await test('sound91 respects opt-in, dedupe, volume, reset and asynchronous expi
  a.set(1675);a.p.pose();assert.equal(s.pauses,1);resolve();await new Promise(setImmediate);assert.equal(a.p.sounds.size,0);
  a.set(2000);a.start({request_id:'three'});const fresh=audio.sounds[1];fresh.onplaying();a.set(4000);a.p.pose();assert.equal(fresh.pauses,0);a.p.reset(null);assert.equal(fresh.pauses,1);assert.equal(fresh.currentTime,0);
 });
+await test('all self-cast levels keep independent time, hidden layers, receipt cost and sound lifetime',()=>{
+ const p=pack(),low={steps:[-1,-1,-1,-1,-1,-1,-1,-1,0,0,1,1,1,2,2,2],frames:p.frames.slice(0,3)};
+ p.lower={ef414:low,ef290:{steps:p.steps.slice(0,18),frames:p.frames.slice(0,9)}};
+ for(const level of [1,2,3,4,5]){
+  const audio=audioHarness(()=>{}),a=setup(p,audio),cast={level,expected:{mp:60,cost:level*10,effect:3}};
+  a.p.setSoundEnabled(true);
+  assert.equal(a.start({...cast,expected:{...cast.expected,cost:9}}),false);
+  assert.equal(a.start(cast),true);assert.equal(a.start(cast),false);
+  const limit=[0,31,31,35,35,67][level];
+  for(let tick=0;tick<=limit;tick++){
+   a.set(tick*25);const c=canvas();a.p.draw(c,point,point);
+   const visible=tick<limit&&(level>2||tick>=16&&tick<30);
+   assert.equal(c.reads.length,+visible);
+   assert.equal(!!a.p.current,tick<limit);
+   assert.equal(a.p.sounds.size,+(tick<limit));
+   if(visible){
+    const index=level<3?(tick<20?0:tick<26?1:2):tick===limit-1?0:Math.floor(tick/4);
+    assert.equal(c.data[0],((index+1)<<3)|((index+1)>>2));
+   }
+  }
+  const out=canvas();a.p.drawAt(level<3?16:0,out,point,point,level);
+  assert.equal(out.reads.length,1);assert.equal(a.p.current,null);
+  assert.equal(audio.sounds.length,1);assert.equal(audio.sounds[0].pauses,1);
+ }
+ const b=setup(p);b.context.world={player:{type:3}};
+ assert.equal(b.start({level:1,expected:{mp:60,cost:10,effect:3}}),true);
+ b.set(775);const tail=canvas();b.p.draw(tail,point,point);
+ assert.equal(tail.reads.length,0);assert.ok(b.p.current);
+ b.set(800);b.p.draw(tail,point,point);assert.equal(b.p.current,null);
+ low.steps[0]=0;
+ assert.equal(setup(p).start({level:1,expected:{mp:60,cost:10,effect:3}}),false);
+});
 if(process.argv[2])await test('actual pinned ef270 package and every rendered frame',()=>{
  const assetScope={window:{}};vm.runInNewContext(fs.readFileSync(process.argv[2],'utf8'),assetScope);const asset=assetScope.window.LRMM_COUNTER,a=setup(asset);assert.equal(a.start(),true);
  assert.equal(asset.frames.length,17);assert.equal(asset.frames.reduce((n,f)=>n+f.pixels.length,0),188844);
