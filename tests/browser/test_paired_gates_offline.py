@@ -5,6 +5,20 @@ from experience_controls import front
 from test_cavern_routes_offline import enter, fixture, ROOT, run_page, close, SOURCE, VIEWPORTS
 
 
+def markers(page):
+    # Observe the preview diamond on the real canvas, without a test-only player API.
+    return page.evaluate("""()=>{
+      const ctx=document.querySelector('#world').getContext('2d'), stroke=ctx.stroke;
+      let count=0;
+      ctx.stroke=function(...args){
+        if(this.strokeStyle==='#aaf5d3')count++;
+        return stroke.apply(this,args);
+      };
+      try{worldPreview.render();return count}
+      finally{delete ctx.stroke}
+    }""")
+
+
 def verify(page,out,report):
     page.set_default_timeout(5000)
     selector = page.locator('#daily-gate')
@@ -27,6 +41,7 @@ def verify(page,out,report):
             page.set_viewport_size(dict(width=width,height=height))
             destination.select_option(zone)
             assert selector.is_hidden()
+            assert markers(page)==0
             destination.select_option(to)
             assert selector.input_value()=='main'
             numbers = []
@@ -35,6 +50,7 @@ def verify(page,out,report):
                 selector.hover()
                 selector.select_option(value)
                 assert selector.input_value()==value
+                assert markers(page)==0
                 label = selector.locator('option:checked').inner_text()
                 number = label.split('小图 ')[1].split('（')[0]
                 numbers.append(number)
@@ -51,6 +67,7 @@ def verify(page,out,report):
                     assert '毒骨龙' in text
                 page.locator('#daily-route-preview').click()
                 assert '已标出' in status.inner_text(),(zone,to,value,status.inner_text())
+                assert markers(page)==1
                 page.locator('#daily-route-start').click(trial=True)
                 page.locator('#npc-panel').screenshot(path=out/f'{width}-{zone}-{to}-{value}-route.png')
                 close(page,'npc-panel')
@@ -66,6 +83,8 @@ def verify(page,out,report):
                 front(page,'npc-panel')
             assert numbers[0]!=numbers[1]
             assert landings[0]!=landings[1]
+            destination.select_option(zone)
+            assert markers(page)==0
             report['checks'].append(dict(zone=zone,to=to,width=width,height=height,markers=numbers))
         close(page,'npc-panel')
 

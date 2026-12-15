@@ -706,7 +706,11 @@ async function travelToTeleporter(coast=false){
 let dailyWalking=false,dailyWalkId=0,dailyPaintKey='',dailyMap=null;
 function dailyFrame(){return {live,world:liveWorld,data,nav,sim,collision:live.collision?.current}}
 // A second gate is a choice for this hop only, never a global route preference.
-let dailyGateChoice=null;
+let dailyGateChoice=null,dailyPreviewMarker=null;
+function clearDailyPreview(){
+ if(dailyPreviewMarker&&marker===dailyPreviewMarker)marker=null;
+ dailyPreviewMarker=null;
+}
 function gateCurrent(map,destination){
  const c=dailyGateChoice;
  return !!c&&live.ready&&c.world===liveWorld&&c.epoch===live.epoch&&c.generation===live.generation&&
@@ -862,6 +866,7 @@ function paintDailyRoute(){
  const edge=dailyEdge(),ready=live.ready&&!!edge,key=JSON.stringify([live.ready,liveWorld?.map,el('daily-destination').value,
   live.epoch,live.generation,live.entryGeneration,dailyWalking,edge?.alternate]);
  if(key===dailyPaintKey&&(!dailyGateChoice||dailyGateChoice.world===liveWorld))return;dailyPaintKey=key;
+ clearDailyPreview();
  paintGateOptions(edge);
  if(live.ready&&liveWorld?.map){
   if(dailyMap&&dailyMap!==liveWorld.map&&!dailyWalking){
@@ -1004,6 +1009,7 @@ function dailyExitObserver(edge,id,guard){
  };
 }
 function previewDailyRoute(){
+ clearDailyPreview();
  travelGeneration++;const edge=dailyEdge();if(!edge||!dailyIdle()){el('daily-route-status').textContent=live.movementUncertain?live.movementRecoveryMessage():'请结束当前操作并等待结果，再查看路线。';return}
  const checked=window.DailyRoute.plan(dailyFrame(),edge);
  if(checked.status==='at-exit'){
@@ -1013,6 +1019,7 @@ function previewDailyRoute(){
  if(checked.status==='no-route'&&checked.reason==='blocked-origin'){el('daily-route-status').textContent=blockedWalkMessage;return}
  if(checked.status!=='ok'){el('daily-route-status').textContent='暂无安全下一段；未发送移动，可手动调整位置后重新规划。';return}
  const p=N.gridToWorld(checked.goal.x,checked.goal.y);camera={x:p.x-canvas.width/2,y:p.y-canvas.height/2};followCamera=false;marker={...checked.goal,valid:true};
+ dailyPreviewMarker=marker;
  el('daily-route-status').textContent='已标出下一段可通行路线。沿途可能遇袭，点击步行才出发。';
 }
 function checkedDailyPath(edge){
@@ -1053,7 +1060,7 @@ el('daily-gate').onchange=()=>{
  if(dailyWalking||gate.disabled||gate.hidden||!gateCurrent(liveWorld?.map,destination)||
     !['main','other'].includes(gate.value)){dailyPaintKey='';paintDailyRoute();return}
  dailyGateChoice.alternate=gate.value==='other';
- travelGeneration++;marker=null;
+ travelGeneration++;
  el('daily-route-status').textContent='已切换出口，请重新查看路线。尚未发送移动。';paintDailyRoute();
 };
 el('daily-destination').onchange=()=>{travelGeneration++;dailyGateChoice=null;dailyPaintKey='';el('daily-route-status').textContent='目的地已选择，请查看路线或开始步行。';paintDailyRoute()};

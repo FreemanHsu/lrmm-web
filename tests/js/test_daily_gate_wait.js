@@ -30,6 +30,7 @@ function fixture([from,to,x,y,u,v]=cases[0],before=false){
  const el=id=>{if(!nodes.has(id))nodes.set(id,{hidden:true,value:to,textContent:'',click(){this.onclick()}});return nodes.get(id)};
  let now=0,sends=0,plans=0,done=false;
  const ctx={live,liveWorld:world,sim,nav,data,N,Uint8Array,el,$:el,worlds:{[from]:data,[to]:next},stack:[],
+  canvas:{width:1280,height:720},camera:null,marker:null,
   window:{DailyRoute:{...D,plan(...args){plans++;return D.plan(...args)}}},document:{hidden:false},travelGeneration:0,followCamera:false,
   characterSelectionPhase:'online',activePartyMove:null,requireRewardIdle(){},performance:{now:()=>now},
   setTimeout(fn,ms){if(ms===100)timers.push(fn);else assert.equal(ms,8000)},clearTimeout(){},
@@ -67,6 +68,24 @@ function fixture([from,to,x,y,u,v]=cases[0],before=false){
   ['036','038',28,59,29,59],['038','036',226,70,225,70],
   ['082','083',194,56,193,56],['083','082',149,78,148,78]];
  for(const row of twins){
+  {
+   const [from,to]=row,x=fixture(row,true),gate=x.el('daily-gate'),dest=x.el('daily-destination');
+   const preview=()=>{
+    x.ctx.paintDailyRoute();gate.value='other';gate.onchange();
+    x.ctx.previewDailyRoute();assert(x.ctx.marker?.valid);assert.equal(x.sends,0);
+   };
+   preview();dest.value=from;dest.onchange();
+   assert.equal(x.ctx.marker,null,'destination change left the previous gate visible');
+   dest.value=to;dest.onchange();
+   preview();x.live.epoch++;x.ctx.paintDailyRoute();assert.equal(x.ctx.marker,null);
+   x.live.epoch--;x.ctx.paintDailyRoute();
+   preview();x.live.pending.add(0);x.ctx.previewDailyRoute();assert.equal(x.ctx.marker,null);
+   x.live.pending.clear();
+   preview();const manual={x:10,y:20,valid:true};x.ctx.marker=manual;
+   gate.value='main';gate.onchange();
+   assert.equal(x.ctx.marker,manual,'switching gates erased a manual target');
+   assert.equal(x.sends,0);
+  }
   const [from,to]=row,x=fixture(row,true),gate=x.el('daily-gate');
   x.ctx.paintDailyRoute();assert(!gate.hidden&&!gate.disabled);
   assert.equal(gate.value,'main');

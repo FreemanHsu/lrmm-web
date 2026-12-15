@@ -216,6 +216,52 @@ assert.equal(D.edge('057','003',true),null);
 assert.equal(D.edge('057','supply',true),null);
 assert.equal(D.edge('023','014','yes'),null);
 assert.equal(D.edge('023','boxing-rabbit',true).attr,103);
+// Walk from the other door's landing to the selected door, updating all four
+// reported starts independently. Synthetic actors, original map masks.
+let crossings=0,segments=0;
+for(const [a,b] of [['014','023'],['035','036'],['036','038'],['082','083']]){
+ for(const [from,to] of [[a,b],[b,a]])for(const alternate of [true,false]){
+  const edge=D.edge(from,to,alternate),other=D.edge(from,to,!alternate);
+  const [l,,t]=D.edge(to,from,!alternate).arrival;
+  const f=frame(from,{x:l,y:t},{petCount:3}),members=[f.sim.player,...f.sim.pets];
+  const metadata=new DataView(f.collision.metadata.buffer);
+  for(const m of f.live.motion.values())m.position_valid=true;
+  for(let n=0;;n++){
+   const plan=D.plan(f,edge);
+   if(plan.status==='at-exit'){
+    assert(D.atExit(f,edge));assert(!D.atExit(f,other));
+    assert.equal(metadata.getUint16(f.nav.id(f.sim.player.cell)*2,true),edge.attr);
+    crossings++;segments+=n;
+    break;
+   }
+   assert.equal(plan.status,'ok',from+' '+edge.attr+' '+n+' '+plan.reason);
+   const p=actual(f,plan);
+   assert(n<64&&D.valid(f,plan,p)&&plan.remaining<plan.previousRemaining);
+   assert.equal(p.actors.length,4);
+   if(!n){
+    for(const pet of f.sim.pets){
+     pet.generation++;
+     assert(!D.valid(f,plan,p),'pet replacement invalidates the entire planned move');
+     pet.generation--;
+    }
+    assert(D.valid(f,plan,p));
+   }
+   for(const {slot,target:[x,y]} of p.actors){
+    const actor=members[slot],m=f.live.motion.get(slot);
+    m.cell=[actor.cell.x,actor.cell.y];m.target=[x,y];actor.motionRevision=++m.motion_revision;
+    const route=f.sim.plan(actor,{x,y});assert.equal(route.status,'ok');
+    assert(route.path.every(q=>{
+     const code=metadata.getUint16(f.nav.id(q)*2,true);
+     return code<100||code===edge.attr;
+    }));
+   }
+   for(let i=0;i<1000&&N.partyMoveProgress(p,members)==='moving';i++)for(const actor of members)f.sim.move(actor);
+   assert.equal(N.partyMoveProgress(p,members),'reached');
+  }
+ }
+}
+assert.equal(crossings,16);
+console.log('Paired gates with three pets:',{crossings,segments});
 const walkMaps=Object.keys(require('../../tools/map-frontier.json').maps);
 const travelMaps=Object.keys(require('../../tools/map-travel.json').maps);
 assert.equal(walkMaps.length,22);
