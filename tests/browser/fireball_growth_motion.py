@@ -51,6 +51,14 @@ def _core(before,after,rows,events,body,reply,phase):
     require(phase in ('idle','summon','attack','recall'),'Closed motion phase')
     require(all(equal(before[k],after[k]) for k in ('epoch','entry_generation','retry')),'Same actual entry/retry')
     require(integer(before['epoch'],1) and integer(before['entry_generation'],1),'True entry integers')
+    # Keep the archived schema exact. A new snapshot requires both ends
+    # and every roster / wire event to identify the same map entry.
+    marker='pet_roster_entry_generation'
+    binding={}
+    if marker in before['world'] or marker in after['world']:
+        require(all(equal(s['world'].get(marker),before['entry_generation']) for s in (before,after)),
+                'Roster must refer to the observed entry')
+        binding['entry_generation']=before['entry_generation']
     require(clock(before['bridge_ms']) and clock(after['bridge_ms']) and 0<=after['bridge_ms']-before['bridge_ms']<=600000,'Actual bounded motion clocks')
     require(before['pending'] is None and after['pending'] is None and before['delay_ms']==after['delay_ms']==0,'No pending explicit motion or artificial delay')
     old=motions(before);actual=motions(after);expected=deepcopy(old)
@@ -108,14 +116,14 @@ def _core(before,after,rows,events,body,reply,phase):
             e=pet_events[pet_index];pet_index+=1
             require(integer(e.get('sequence'),1) and e['sequence']>last_sequence,'Actual increasing lifecycle SSE sequence');last_sequence=e['sequence']
             want=dict(revision=post['revision'],pets=_rows(post['records']),opcode=op,sequence=e['sequence'],received_ms=t,actors_added=added,actors_removed=removed,pending_cancelled_slots=[])
-            require(e['bridge_ms']>=t and equal(payload(e),want),'Exact lifecycle/seed/removal SSE projection')
+            require(e['bridge_ms']>=t and equal(payload(e),{**want,**binding}),'Exact lifecycle/seed/removal SSE projection')
             observations.append(dict(raw=deepcopy(row),actors_added=added,actors_removed=removed))
         if op==0x76:
             require(phase=='attack','Automatic76 requires same cumulative attack proof')
             u=decode_update(raw);require(u is not None and u['slot']==1 and 1 in expected,'Only complete current active0 automatic76')
             previous=expected[1];require(integer(previous.get('generation'),1) and integer(previous.get('motion_revision',0)),'Current automatic76 generation/revision')
             u.update(generation=previous['generation'],motion_revision=previous.get('motion_revision',0)+1,position_valid=u['cell']==u['target'],position_requires_resync=False,position_source='wire_76',received_ms=t,delay_ms=0)
-            require(wire_index<len(wire) and wire[wire_index]['bridge_ms']>=t and equal(payload(wire[wire_index]),u),'Exact automatic76 wire SSE');wire_index+=1;expected[1]=u
+            require(wire_index<len(wire) and wire[wire_index]['bridge_ms']>=t and equal(payload(wire[wire_index]),{**u,**binding}),'Exact automatic76 wire SSE');wire_index+=1;expected[1]=u
             observations.append(dict(raw=deepcopy(row),wire_update=deepcopy(u)))
     require(pet_index==len(pet_events) and wire_index==len(wire),'No extra motion/lifecycle SSE')
     require(equal(_rows(life.snapshot()['records']),after['world']['pets']),'Exact final lifecycle')
@@ -130,7 +138,9 @@ def _core(before,after,rows,events,body,reply,phase):
         command=OwnerMotionCommands();command.epoch=before['epoch'];command.entry=before['entry_generation'];command.sequence=oldelig['generation']
         ticket=command.reserve('attack');reserve=command.view(old[0]);command.gate(ticket);command.sent(ticket);sent=command.view(expected[0])
         require(len(commands)==2 and equal(payload(commands[0]),{'state':reserve}) and equal(payload(commands[1]),{'state':sent}) and equal(newelig,sent),'Actual reserve/sent owner command provenance')
-        require(len(attacks)==1 and equal(payload(attacks[0]),{'actor':0,'target':body['target']}) and commands[1]['id']<attacks[0]['id'],'Original attack_requested after sent; no inferred dead-target exception')
+        requested={'actor':0,'target':body['target']}
+        if binding:requested['target_entry_generation']=target['entry_generation']
+        require(len(attacks)==1 and equal(payload(attacks[0]),requested) and commands[1]['id']<attacks[0]['id'],'Original attack_requested after sent; no inferred dead-target exception')
     else:
         require(not commands and not attacks and equal(oldelig,newelig),'No new owner command in nonattack phase')
     if tracker:
