@@ -203,6 +203,46 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
   f.live.epoch++;f.live.generation++;f.live.ready=true;f.ui.sync(f.snapshot({...opened(),result:result(50)}));
   f.calls[0].reject(Error('late'));f.calls[1].reject(Error('late close'));await Promise.all([old,closed]);assert.equal(f.ui.busy,false);assert.match(f.node('result').textContent,/50%/);assert.equal(f.refreshes,0);
  });
+ await check('five verified service menus explain the available pages without a quote or request',async()=>{
+  for(const [resource,map] of [[16,'057'],[17,'057'],[28,'057'],[19,'060'],[21,'067']]){
+   const f=fixture(empty()),s=f.snapshot();
+   s.world.map=map;s.world.entities['5:7'].resource=resource;
+   s.pet_synthesis_capabilities={[resource]:{open:true,query:true,read_only:true,map,name:'合成助手'}};
+   f.ui.sync(s);
+   assert.doesNotMatch(f.node('status').textContent,/关闭或变化/);
+   f.selectNPC();
+   const text=f.node('status').textContent;
+   assert.match(text,/宠物复活服务.*合成技能.*J.*改名.*卖宠/);
+   assert.doesNotMatch(text,/GP|%|报价/);
+   assert.equal(f.node('window').hidden,true);
+   f.live.ready=false;f.ui.paint();
+   assert.doesNotMatch(f.node('status').textContent,/改名/);
+   assert.equal(f.calls.length,0);
+  }
+ });
+ await check('same NPC handle and resource cannot reopen after replacement, even before repaint',async()=>{
+  const legacy=fixture(empty());
+  legacy.selectNPC();
+  const entities=legacy.ui.world.entities;
+  entities['5:7']={...entities['5:7']};
+  void legacy.ui.open();
+  assert.equal(legacy.calls.length,0);
+  assert.equal(legacy.node('open').disabled,true);
+  for(const mutate of [
+   (n,f)=>n.entry_generation++,
+   (n,f)=>f.live.generation++,
+   (n,f)=>f.live.epoch++,
+   (n,f)=>n.resource=String(n.resource),
+   (n,f)=>n.id=8,
+   (n,f)=>f.ui.capabilities[28].open=1
+  ]){
+   const f=fixture(empty()),n=f.ui.world.entities['5:7'];
+   n.entry_generation=7;f.selectNPC();mutate(n,f);
+   void f.ui.open();assert.equal(f.calls.length,0);
+   f.ui.paint();assert.equal(f.node('open').disabled,true);
+   assert.doesNotMatch(f.node('status').textContent,/改名/);
+  }
+ });
  await check('selected NPC replacement clears the stale selection',async()=>{
   const f=fixture(empty());f.selectNPC();f.ui.capabilities[16]={open:true,query:true,read_only:true,map:'057',name:'合成助手'};f.ui.world.entities['5:7'].resource=16;f.ui.event({type:'entity',epoch:3});assert.equal(f.node('list').value,'');assert.equal(f.node('open').disabled,true);await f.ui.open();assert.equal(f.calls.length,0);
  });
