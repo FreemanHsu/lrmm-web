@@ -169,7 +169,13 @@ class PlayerTradeSession:
                 and self._trade_previous['request_id'] == t.request_id
                 and self._trade_previous['owner'] == self.world['player']['name']
                 and self.world.get('pets_snapshot_complete') is True):
-            result['matches_preimage'] = strict_equal(assets(self.world), self._trade_previous['before'])
+            # Show only the owner's current difference. A matching offer
+            # cannot attest a terminal receipt or the other side's save.
+            diff = check_record_image(self._trade_previous, assets(self.world), None)
+            result['matches_preimage'] = diff['matches_before']
+            if enabled:
+                result['asset_changes'] = {k: diff[k] for k in (
+                    'gold_delta', 'pocket_changes', 'equipment_changes')}
         return deepcopy(result)
 
     def _trade_publish(self):

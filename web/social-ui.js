@@ -1029,7 +1029,18 @@
    if(!v){this.add(node,'p','进入游戏后可查看交易。');return}
    this.add(node,'h3',(v.peer?.name?v.peer.name+' · ':'')+(statuses[v.status]||'请同步核对'));
    if(v.reason)this.add(node,'p',v.reason);
-   if(v.matches_preimage!==undefined)this.add(node,'p',v.matches_preimage?'本端与原前像一致，仍须双方重登核对。':'本端资产已变化，仍须双方重登核对。');
+   if(v.status==='unconfirmed'&&v.locked===true&&!v.peer&&v.request_id&&typeof v.matches_preimage==='boolean'){
+    const d=v.asset_changes;
+    const valid=d&&Number.isInteger(d.gold_delta)&&Math.abs(d.gold_delta)<=4200000000&&
+     Number.isInteger(d.pocket_changes)&&d.pocket_changes>=0&&d.pocket_changes<=80&&
+     Number.isInteger(d.equipment_changes)&&d.equipment_changes>=0&&d.equipment_changes<=15&&
+     v.matches_preimage===!(d.gold_delta||d.pocket_changes||d.equipment_changes);
+    if(valid){
+     const gold=(d.gold_delta>0?'+':'')+d.gold_delta;
+     this.add(node,'p','与确认交易前相比，金币 '+gold+'，背包变化 '+d.pocket_changes+' 格，装备变化 '+d.equipment_changes+' 格。');
+    }else if(d===undefined)this.add(node,'p',v.matches_preimage?'本端资产与确认前一致。':'本端资产已变化。');
+    this.add(node,'p','仅供本人核对。交易结果仍未确认，请双方分别重登核对，勿重发。');
+   }
    if(!v.peer)return;
    // Keep the last offers for reconciliation. Losing sight of a peer
    // does not cancel a request or release an asset lock.

@@ -48,6 +48,31 @@ function grouped(){
 }
 (async()=>{
  {
+  const {el,event,calls,target}=fixture();
+  const text=()=>el('social-trade').children.map(n=>n.textContent).join('|');
+  const base={status:'unconfirmed',peer:null,allowed:[],locked:true,request_id:'sealed',matches_preimage:false};
+  const delta={gold_delta:9,pocket_changes:1,equipment_changes:0};
+  let revision=20;
+  const publish=(changes,patch)=>event(revision++,{...base,asset_changes:changes,...patch});
+  publish(delta);
+  assert.match(text(),/金币 \+9，背包变化 1 格，装备变化 0 格/);
+  assert.match(text(),/仍未确认/);
+  assert.doesNotMatch(text(),/sealed|Other|已成交/);
+  publish({gold_delta:-4,pocket_changes:0,equipment_changes:2});
+  assert.match(text(),/金币 -4，背包变化 0 格，装备变化 2 格/);
+  for(const patch of [{gold_delta:'9'},{gold_delta:0.5},{gold_delta:-4200000001},
+    {pocket_changes:81},{pocket_changes:-1},{equipment_changes:16},{equipment_changes:null}]){
+   publish({...delta,...patch});
+   assert.doesNotMatch(text(),/背包变化/);assert.match(text(),/勿重发/);
+  }
+  for(const patch of [{matches_preimage:true},{locked:false},{request_id:null},{peer:target},{status:'idle'}]){
+   publish(delta,patch);
+   assert.doesNotMatch(text(),/背包变化/);
+  }
+  publish(undefined);assert.match(text(),/本端资产已变化/);
+  assert.equal(calls.length,0);
+ }
+ {
   const {ui,el,party,calls,window}=fixture(),panel=el('social-party');
   const text=()=>panel.children.map(n=>n.textContent).join('');
   const timers=new Map();

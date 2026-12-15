@@ -302,11 +302,24 @@ class Exchange(unittest.IsolatedAsyncioTestCase):
         self.a.recv(balance(405))
         self.a.recv(notice(9, 7))
         self.assertEqual(self.a.snapshot['status'], 'unconfirmed')
+        self.assertNotIn('asset_changes', self.a.snapshot)
         self.a.recv(b'\x85\7\0')
         self.a.recv(notice(9, 7))
         self.a.invalidate_player_trade()
         restarted = Host(self.root, 4)
         self.assertTrue(restarted.snapshot['matches_preimage'])
+        sealed = restarted.file.read_bytes()
+        restarted.world['player']['gold'] = 395
+        self.assertEqual(restarted.snapshot['asset_changes'],
+                         dict(gold_delta=-5, pocket_changes=0, equipment_changes=0))
+        row = restarted.world['inventory']['pocket'].pop('7')
+        restarted.world['inventory']['equipment']['2'] = dict(row, slot=2)
+        self.assertEqual(restarted.snapshot['asset_changes'],
+                         dict(gold_delta=-5, pocket_changes=1, equipment_changes=1))
+        self.assertEqual(restarted.file.read_bytes(), sealed)
+        self.assertFalse(restarted.snapshot['matches_preimage'])
+        self.assertEqual(restarted.snapshot['status'], 'unconfirmed')
+        self.assertEqual(restarted.snapshot['allowed'], [])
         with self.assertRaises(ValueError):
             restarted.check_player_trade_idle()
         with self.assertRaises(ValueError):
@@ -794,6 +807,8 @@ class StandalonePair(unittest.IsolatedAsyncioTestCase):
         a, b = [await self.enter(i, restart=True) for i in (0, 1)]
         self.assertEqual(a._trade_store.value, prior)
         self.assertTrue(a.player_trade_snapshot()['matches_preimage'])
+        self.assertEqual(a.player_trade_snapshot()['asset_changes'],
+                         dict(gold_delta=0, pocket_changes=0, equipment_changes=0))
         self.assertEqual(a.player_trade_snapshot()['allowed'], [])
         self.assertEqual(b.player_trade_snapshot()['status'], 'idle')
         await self.check_blocked(a)
@@ -817,6 +832,16 @@ class StandalonePair(unittest.IsolatedAsyncioTestCase):
             host.set_phase('offline')
         a, b = [await self.enter(i, restart=True, settled=True) for i in (0, 1)]
         self.assertFalse(a.player_trade_snapshot()['matches_preimage'])
+        self.assertEqual(a.state()['player_trade']['asset_changes'],
+                         dict(gold_delta=9, pocket_changes=1, equipment_changes=0))
+        for host in (self.a, self.b, b, self.c):
+            self.assertNotIn('asset_changes', host.player_trade_snapshot())
+        a.world['pets_snapshot_complete'] = False
+        self.assertNotIn('asset_changes', a.player_trade_snapshot())
+        a.world['pets_snapshot_complete'] = True
+        a.ready = False
+        self.assertNotIn('asset_changes', a.player_trade_snapshot())
+        a.ready = True
         report = reconcile_trade(a._trade_store.value, b._trade_store.value,
                                  a.world, b.world, independent_reentry=True)
         self.assertEqual(report['status'], 'unknown')
@@ -865,6 +890,7 @@ class StandalonePair(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(s['peer'])
         self.assertIsNone(s['request_id'])
         self.assertNotIn('matches_preimage', s)
+        self.assertNotIn('asset_changes', s)
         self.assertEqual(s['mine'], dict(items=[], gold=0))
         self.assertEqual(s['theirs'], dict(items=[], gold=0))
         self.assertEqual(s['allowed'], [])

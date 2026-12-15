@@ -293,6 +293,12 @@ async (withAvatar=false) => {
    // Replace only the synthetic world projection before the next trade event.
    w.entities[peer.key]={...w.entities[peer.key],entry_generation:target.entry_generation+Number(changed)};
   },
+  async pendingComparison(amount){
+   player_trade={...exchange('idle'),status:'unconfirmed',locked:true,allowed:[],
+    request_id:'sealed',matches_preimage:amount===0,
+    asset_changes:{gold_delta:amount,pocket_changes:amount?1:0,equipment_changes:0}};
+   await emit('player_trade',{player_trade});
+  },
   async trade(status,amount){
    player_trade=exchange(status,amount);
    await emit('player_trade',{player_trade});

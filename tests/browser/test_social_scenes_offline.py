@@ -678,6 +678,14 @@ def exercise(page, out, report, size):
     assert not panel.locator('button,input,select').count()
     assert page.evaluate('socialUI.trade.locked && !socialUI.review')
     shot('trade-peer-replaced')
+    for amount in (0,-9):
+        page.evaluate('socialFixture.pendingComparison',amount)
+        text=panel.inner_text()
+        assert f'金币 {amount}，背包变化 {int(bool(amount))} 格' in text and '勿重发' in text,text
+        assert '交易结果仍未确认' in text and 'East' not in text and 'sealed' not in text
+        assert not panel.locator('button,input,select,.social-offers').count()
+        assert panel.evaluate('n=>n.scrollWidth<=n.clientWidth+1&&!scrollY')
+        shot('trade-pending-'+str(abs(amount)))
     close(page, 'chat-panel')
     page.evaluate("socialFixture.trade('cancelled')")
     page.evaluate("socialFixture.tradeAppearance(false)")
