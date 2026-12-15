@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[宠技预览](docs/evidence/client-phase-8/skills.md#L635) 会在主人、施法宠或目标的位置更新时撤销。根据窗口提示等三方停稳后再选。
+
 [宠技选怪](docs/evidence/client-phase-8/skills.md#L597) 超出八格时可看最近静止怪物的名称、坐标和距离。若战斗窗挡住小地图，可拖开标题栏或按 N。
 
 [东海岸路线](docs/evidence/client-phase-9/stage-acceptance.md#L1243) 已走通往返。选择神树时可查看任务条件，确认对话仍需符合当前日志。

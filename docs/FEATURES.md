@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[F13 宠技](evidence/client-phase-8/skills.md#L635) 主人、施法宠、目标的位置报告更新都会撤销旧选择。双端见怪物起步，未发送施法。原格更新由离线反例覆盖。
+
 [F03、F13](evidence/client-phase-7/stage-acceptance.md#L707) 手动靠近一段会检查主人与出战宠物的路线，可能经过出口时停止提交。普通地面有实服双端记录，出口反例仅离线。
 
 [F03、F12](evidence/client-phase-9/stage-acceptance.md#L1280) 马吉利塔东部的两处活动区可步行，原服双端已往返。六期实玩图，本次仅途经。

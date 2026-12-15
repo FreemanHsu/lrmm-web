@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[F13 宠物技能](../evidence/client-phase-8/skills.md#L635) 两端在 160 见同一灵球起步。网页撤销预览，未发技能。原格刷新也撤销是网页保护逻辑，原版表现和原服结算仍缺证。
+
 [F03、F13](../evidence/client-phase-7/stage-acceptance.md#L707) 手动靠近的出口保护属网页防误操作。002、003 用原图与合成目标，160 用实服双端走一段。
 
 [F03、F12](../evidence/client-phase-9/stage-acceptance.md#L1280) 东部两处路标来自既有实战位置，属网页辅助。实走 057 与 160 两个方向，未新增战斗目标。
