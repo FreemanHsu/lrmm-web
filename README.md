@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[隔离公会单瓶交接](docs/evidence/client-phase-10/events.md#L501)已实测。会长和指定会员分开重登，核对药水总量、空仓和限制解除。普通启动仍不开放交接。
+
 [回城前核对](docs/evidence/client-phase-9/stage-acceptance.md#L1167) 移动期间回城卷轴预览会失效。停稳后重新预览，若已提交请先对账。 [四城实测](docs/evidence/client-phase-9/stage-acceptance.md#L1201)记录每笔 500 GP 的落点，重新登录后请核对实际坐标。
 
 [战斗与背包核位](docs/evidence/client-phase-8/stage-acceptance.md#L704) 「移动待核对 · 请重新登录」出现时，正常退出后再登录，检查当前队伍和位置。
@@ -34,7 +36,7 @@
 
 [反击术实测与回放](docs/evidence/client-phase-8/skills.md#L391)已覆盖一级城内双端施放和五档离线展示。旧资源缓存请按清单更新。四阶段进度和未通过项见[联合复核](docs/evidence/client-7-10-review.md)。
 
-[小地图](docs/evidence/client-phase-9/quest-review.md#L367) 收起时会清掉旧坐标与标记。已在马吉利塔验证重开读数。[公会仓库交接](docs/evidence/client-phase-10/events.md#L458) 仍限离线验证。
+[小地图](docs/evidence/client-phase-9/quest-review.md#L367) 收起时会清掉旧坐标与标记。已在马吉利塔验证重开读数。[公会仓库交接](docs/evidence/client-phase-10/events.md#L458) 的离线保护已复验。
 
 [交易记录与隐私](docs/evidence/client-phase-7/trade.md#L198) 现在可以在后续交易开始结算后复查上一笔凭据。当前结果待核时仍禁止补发。
 
@@ -48,7 +50,7 @@
 
 [九阶段双出口](docs/evidence/client-phase-9/stage-acceptance.md#L998)　在「NPC 与旅行」里选目的地。如果有两个出口，可以先对照小图编号和预计落点，再决定从哪一处走。八个备选方向已做离线检查，尚未实走。
 
-**公会仓库**　[会长本人存取](docs/evidence/client-phase-10/events.md#L352)已有原服独立重登证据。[指定会员接收一瓶药水](docs/evidence/client-phase-10/events.md#L423)只完成离线验收，默认关闭。公会面板显示接收对象、数量变化及确认剩余时间。
+**公会仓库**　[会长本人存取](docs/evidence/client-phase-10/events.md#L352)已有原服独立重登证据。[指定会员接收一瓶药水](docs/evidence/client-phase-10/events.md#L501)已在隔离公会验证，默认关闭。公会面板显示接收对象、数量变化及确认剩余时间。
 
 在「NPC 与旅行」选择马吉利塔的宠物兑换B或C，可步行查看升降或原级资格。两处均需 150 级，网页仅提供问询。见[玩家指南](docs/WORLD-LOOP.md)。
 

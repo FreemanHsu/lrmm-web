@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[十 AZ](evidence/client-phase-10/events.md#L501) 跨人领取已核。甲和简重登在兵斌附近，背包各 9、6 瓶，仓空。已分别下线。接续按[任务页](tasks/CLIENT-7-10.md)。
+
 [九 BO、BP](evidence/client-phase-9/stage-acceptance.md#L1201) 乙与简各一张卷轴，独立重登均回 057。甲四城收费四次，合计 2000 GP。第四程即时落点与重登同城异格，原因未证。五端下线。
 
 [八 BL](evidence/client-phase-8/stage-acceptance.md#L704) 战斗与背包在移动结果未知时显示重新登录，已复验七 AP 和十 AX 的三宠信息。没有新增原服操作。

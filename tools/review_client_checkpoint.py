@@ -91,7 +91,7 @@ def check_seat(case, read=snapshot):
     return player
 
 
-def check_runtime(root, tails=TAILS):
+def check_runtime(root, tails=TAILS, *, member_delivery=False):
     dirs = dict(A=root, B=root/'expansion/account/runtime',
                 **{k: root/'client-7-10'/folder/'runtime'
                    for k, folder in [('C', 'observer'), ('D', 'founder'), ('E', 'outside')]})
@@ -114,12 +114,14 @@ def check_runtime(root, tails=TAILS):
           reward['persistence']['state'] == 'unverified' and
           all(reward['postcondition'][k]['state'] == 'visible_targets_match'
               for k in ('destination_entry', 'reentry')), 'starter history')
-    for seat, count, busy in [('A', 9, 0), ('B', 3, 1)]:
+    history = [('A', 12, 0), ('B', 3, 1), ('C', 4, 0)] if member_delivery else [('A', 9, 0), ('B', 3, 1)]
+    for seat, count, busy in history:
         store = journal(seat, 'guild-store')
         statuses = [r['status'] for r in store]
         check(len(store) == count and statuses[-1] == 'released_request' and
               statuses.count('busy') == busy and statuses.count('released_request') == count - busy,
               'guild store history')
+    for seat in ('A', 'B'):
         check(journal(seat, 'player-trade')['status'] == 'confirmed', 'trade history')
     check([(r['epoch'], r['reply']) for r in journal('A', 'guild-invite')] ==
           [(1717, 0), (1722, None)], 'old invitations')

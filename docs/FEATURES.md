@@ -42,7 +42,7 @@ F03、F13、B56、B58 [群体技能](evidence/client-phase-8/skills.md#L426)增�
 
 F03、F13、B48 [反击术](evidence/client-phase-8/skills.md#L391)五档演出均有离线回归，一级本人和同格旁观有本轮原服证据，战斗反伤未验。
 
-F01、F09 [神树提示点实走](evidence/client-phase-9/quest-review.md#L346)和重开小地图坐标核对。F14–16、I89 [交接](evidence/client-phase-10/events.md#L458)在双方末次核账前保持冻结，未做会员领取实测。
+F01、F09 [神树提示点实走](evidence/client-phase-9/quest-review.md#L346)和重开小地图坐标核对。F14–16、I89 [交接](evidence/client-phase-10/events.md#L458)在双方末次核账前保持冻结，[十 AZ](evidence/client-phase-10/events.md#L501) 已核一瓶由会长交存、会员领取和两端解锁。
 
 F15、K30 [七 AJ](evidence/client-phase-7/trade.md#L226) 纯金币成交、第三端隔离、两端刷新和三端独立存档通过。双方均收到原服终态。
 

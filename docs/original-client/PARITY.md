@@ -54,7 +54,7 @@ I59、I60 [七 AK](../evidence/client-phase-7/party.md#L216)补区域邀请和�
 
 B48、F03、F13 [技能 3](../evidence/client-phase-8/skills.md#L391)一级至五级共用音效 91。EF414 前八步不绘制，EF290 和 EF270 按各自时间线播放。1707 只新验了一级本人及旁观，未对照原版实机帧序或实际反伤。
 
-F01、F09 [神树提示点](../evidence/client-phase-9/quest-review.md#L346) 保留原文，周边实走和重登只证实对照人物。小地图按 40 张原图复核。F14–16、I89 [仓库交接](../evidence/client-phase-10/events.md#L458)两端复核只属客户端保护，原服跨人存取待验。
+F01、F09 [神树提示点](../evidence/client-phase-9/quest-review.md#L346) 保留原文，周边实走和重登只证实对照人物。小地图按 40 张原图复核。F14–16、I89 [仓库交接](../evidence/client-phase-10/events.md#L458)两端复核属于客户端保护。[十 AZ](../evidence/client-phase-10/events.md#L501) 在 1707 已核单瓶跨人存取、空仓与重登，没有新增原版画面。
 
 [七 AJ](../evidence/client-phase-7/trade.md#L226) 本次纯金币成交时两侧各有一次 BE，均无背包更新，第三端没有交易包。未据此推断其他金额、物品或版本的费用。
 
