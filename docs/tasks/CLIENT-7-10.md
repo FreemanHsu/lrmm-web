@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [八 BI、BJ、BK](../evidence/client-phase-8/gate-ready.md)。回归版本 f13cef1c。接续先查 `python3 -B tools/review_gate_disconnect.py --runtime`。两轮正常折返用 `python3 -B tools/review_gate_ready.py` 查历史。甲 8bk-01/A-final，2093/18，057（177，84）。五端离线末行 2095、772、332、259、166，旧仓库释放请求、回程费凭据和未答邀请保留。乙和丙简仍按 8x-01/B-hold、C-hold 在 006，同次入图封存。丁 8az-02/D-final、戊 8bd-02/E-final。未重复乙问路和合成。八 X、九 AI 的限制不变。
+
 12 月 15 日 [八 BH](../evidence/client-phase-8/pet-vitals.md#L90) 只读九 K 历史非满血出入图与重登，四档回放通过。当前末行、核验命令、限制仍按下段八 BF。不得用 9k-01 替换乙 006 封存现场。
 
 12 月 15 日 [八 BF、BG](../evidence/client-phase-8/stage-acceptance.md#L666) 7bf813bf。恢复先运行 `python3 -B tools/review_pet_entry_frames.py --runtime`，历史工具不附 --runtime。甲 8bf-01/A-final 2070，057（117，99），九 BK 后仅城内步行，旧回程费凭据未动。乙与丙简仍按 8x-01/B-hold、C-hold 在 006 同次入图封存，丁 8az-02/D-final，戊 8bd-02/E-final。五端末行 2072、772、332、259、166 全离线。无新增未决，保留历史未答邀请和已释放仓库记录。乙 8z-01 仅重放，不能替代现时账本。乙问路与合成一次性授权均已用，八 X 和九 AI 的额外风险仍待确认。

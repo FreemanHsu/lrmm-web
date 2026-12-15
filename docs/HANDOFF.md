@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[八 BK](evidence/client-phase-8/gate-ready.md) 609d92a8 实服，f13cef1c 修复独立加载兼容性。按[任务页](tasks/CLIENT-7-10.md)复查五端。合入时保留自研 world-scene 和相机提取，按顺序接回 world-player 的步行与切图就绪事件。主线 889a1420 六组隔离 JS 共 26 项通过，联调待验。
+
 [八 BF、BG](evidence/client-phase-8/pet-vitals.md#L40) 甲最新 8bf-01，先按[任务页](tasks/CLIENT-7-10.md)核末态。自研 4c1549db 与 889a1420 均未改本次网关入图和网页连接文件。接入时保留独立连接层，沿用同一组队头像与面板，逐入图验证宠物身份。
 
 [七 AO](evidence/client-phase-7/combat.md#L110) 渲染统一从 GameplayUI.action 读取动作。自研 4c1549db 相对基线未改 gameplay-ui 和 remote-presence。新服待核帧内换目标。

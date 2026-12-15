@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[三宠出城与返程](docs/evidence/client-phase-8/gate-ready.md) 在「NPC 与旅行」选择马吉利塔北部。切图后重新选择目的地，想原路返回就选「马吉利塔 · 返回城镇」。
+
 [三宠与切图](docs/evidence/client-phase-8/pet-vitals.md#L40) 跟随队伍步行后，宠物头像可能显示「位置待确认」。可在宠物窗分别查看每只的当前与上限血蓝。
 
 [地图与通行](docs/evidence/client-phase-9/stage-acceptance.md#L1104) 切图前校验两份地形数据。点到禁止通行的格子时可在消息栏查看原因，目标格受阻时不发移动。

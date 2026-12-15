@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[八 BJ](evidence/client-phase-8/gate-ready.md) 步行到出口后，新场景就绪即检查是否到达。手动停止时画面保留停止结果。
+
 [八 BF、BG](evidence/client-phase-8/pet-vitals.md#L40) 过图时暂时隐藏旧队伍读数。即使重复使用槽号和召唤代次，旧事件也不能收回新宠物或清除它的移动等待。
 
 [七 AO](evidence/client-phase-7/combat.md#L110) 多人连续出手时，旧目标离场不再中断新目标上的攻击动作。
