@@ -96,6 +96,31 @@ function positionSetup(){
  return {...x,doc,game,panel,motion,control,source,requests,listeners,press,click,s,hud,
   replace:()=>{source={...source}},notify:(target=source)=>notify([{target}])};
 }
+test('finishing a successful walk releases gear even without another world update',()=>{
+ const x=positionSetup();
+ x.motion.cell=[...x.motion.target];x.hud.motionChanged(x.game.v.sim);x.choose();
+ assert(!x.node('confirm').disabled);
+ x.live.movingPost={};x.live.movementUncertain={epoch:x.live.epoch};
+ x.hud.motionChanged(x.game.v.sim);
+ assert(x.node('confirm').disabled);assert.doesNotMatch(x.node('status').textContent,/重新登录/);
+ x.live.movingPost=null;x.live.movementUncertain=null;
+ x.hud.motionChanged(x.game.v.sim);assert(!x.node('confirm').disabled);
+});
+test('lost move response blocks gear changes even after a stationary projection',async()=>{
+ const x=positionSetup();
+ x.choose();x.press();
+ x.live.movementUncertain={epoch:x.live.epoch};
+ x.hud.paint();x.click();
+ assert(x.control.disabled);assert.match(x.control.textContent,/重新登录/);
+ assert.match(x.control.title,/正常退出/);
+ assert.doesNotMatch(x.node('preview').textContent,/重新入图/);
+ assert.equal(x.requests.length,0);
+ x.motion.cell=[...x.motion.target];x.hud.paint();x.ui.paint();
+ assert(x.node('confirm').disabled);assert.match(x.ui.gate(),/重新登录/);
+ await x.ui.confirm();assert.equal(x.calls.length,0);
+ x.live.movementUncertain=null;x.motion.position_requires_resync=true;x.hud.paint();
+ assert.match(x.control.textContent,/重新入图/);assert(!x.control.disabled);
+});
 test('bag position shortcut delegates only to the HUD and discards previous gear selection',async()=>{
  const x=positionSetup();
  x.choose();assert(x.ui.choice);assert(x.node('confirm').disabled);

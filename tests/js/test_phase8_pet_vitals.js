@@ -144,8 +144,18 @@ const roster=(p,changes={})=>emit('owner_pets',{opcode:0xbc,revision:live.ownerR
  Object.assign(live.motion.get(0),{cell:[9,10],position_valid:true});
  const hud=window.BattleHUD.mount(game),button=focus.children.find(n=>n.id==='battle-position');
  hud.paint();assert.equal(button.hidden,true);
+ live.movementUncertain={epoch:live.epoch};live.movingPost={};
+ hud.motionChanged(game.v.sim);assert(button.hidden);
+ live.movingPost=null;hud.motionChanged(game.v.sim);
+ assert(!button.hidden&&button.disabled);assert.match(button.textContent,/重新登录/);
+ assert.match(button.title,/正常退出/);button.onclick();assert.equal(calls.length,0);
+ live.movementUncertain=null;hud.motionChanged(game.v.sim);assert(button.hidden);
  await emit('pet_position_uncertain',{...revoke,generation:2});
  hud.paint();assert.equal(button.hidden,false);assert.match(button.textContent,/宠3位置待确认/);
+ live.movementUncertain={epoch:live.epoch};
+ button.onclick();assert.match(notes.at(-1),/重新登录/);
+ hud.motionChanged(game.v.sim);assert(button.disabled);
+ live.movementUncertain=null;hud.motionChanged(game.v.sim);assert(!button.disabled);
  assert.equal(calls.length,0);
  for(const dead of [{hp:0},{hp:81,status:1}]){
   Object.assign(game.world.player,dead);

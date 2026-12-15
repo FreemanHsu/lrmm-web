@@ -48,7 +48,8 @@ function positionGate(game){
  if(!live.ready||!w||!m||!player)return '等待角色同步';
  if(w.player.hp===0||w.player.status===1)return '角色已死亡，请返回复活点。';
  if(!(w.player.hp>0))return '等待角色同步';
- if(live.movementUncertain||game.attackUncertain||game.attackFlight||live.movingPost||live.pending.size||
+ if(live.movementUncertain&&!live.movingPost)return live.movementRecoveryMessage?.()||'移动结果待核对，请正常退出并重新登录。';
+ if(game.attackUncertain||game.attackFlight||live.movingPost||live.pending.size||
     game.busy||game.statItemBusy||w.combat?.target||game.fighting.size||root.fireballUI?.busy||
     game.v.quickbarConsumableGate?.()!==''||game.v.fireballGate?.()!=='')return '请先停战并等待操作确认';
  if(player.route?.length||player.segment||sim.updates?.length)return '请等待走完当前移动';
@@ -165,17 +166,18 @@ function mount(game){
   guidance(live,w,active);
   const f=root.fireballUI,profile=f?.getProfile(),preview=f?.preview;
   const pending=game.attackUncertain||live.movementUncertain;
-  const gate=pending?'结果未明，请同步核对，勿重发。':!rows.length?'等待连接同步。':
+  const relog=live.ready&&live.movementUncertain&&!live.movingPost&&w?.player?.hp>0&&w.player.status!==1;
+  const gate=relog?positionGate(game):live.movingPost?'正在发送移动，请稍候。':pending?'结果未明，请同步核对，勿重发。':!rows.length?'等待连接同步。':
     !profile?'请在技能面板查看火球术等级。':f.gate();
   const message=game.attackBlock()||(!chosen.length?'请选择成员':live.pending?.size?'移动待确认':
    !m?(Object.values(w.entities).some(e=>e.kind===4)?'请选择怪物':''):m.hp===0||m.status===1?'目标已死亡，请重选':game.attackFlight?'等待请求确认':
    game.busy?'等待操作完成':rows[0]?.hp===0?'请先复活':'');
   set(command,[active&&!game.targetReplaced?'攻击目标 '+game.name(active.resource)+' #'+active.id:'',message].filter(Boolean).join(' · '));
   const issue=positionIssue(game);
-  reposition.hidden=!issue;
-  reposition.disabled=requested===live.epoch;
-  set(reposition,issue&&issue!=='主人'?issue+'位置待确认 · 重新入图':'重新入图核对位置');
-  reposition.title=issue?issue+'位置待确认。走完后重新连接当前角色，刷新队伍位置并清除原目标，不会自动攻击或施法。':'';
+  reposition.hidden=!issue&&!relog;
+  reposition.disabled=!!relog||requested===live.epoch;
+  set(reposition,relog?'移动待核对 · 请重新登录':issue&&issue!=='主人'?issue+'位置待确认 · 重新入图':'重新入图核对位置');
+  reposition.title=relog?positionGate(game):issue?issue+'位置待确认。走完后重新连接当前角色，刷新队伍位置并清除原目标，不会自动攻击或施法。':'';
   cast.hidden=!!preview;confirm.hidden=!preview;confirm.disabled=!!gate;
   set(confirm,'确认火球术 · '+(profile?.mp_cost??'?')+' MP');
   cast.disabled=!!gate;cancel.hidden=!preview;
@@ -196,7 +198,9 @@ function mount(game){
    const source=document.getElementById('battle-aggressor');
    if(source)source.disabled=true;
   }
-  const flags=[sim.player,...sim.pets].map(a=>a.route?.length||a.segment?'1':'0').join('');
+  const {live}=game.v;
+  const flags=[sim.player,...sim.pets].map(a=>a.route?.length||a.segment?'1':'0').join('')+
+   (live.movingPost?'…':live.movementUncertain?'?':'');
   if(flags!==lastMotion||nextHintAt!==Infinity&&performance.now()>=nextHintAt){lastMotion=flags;paint()}
  }
  return {paint,motionChanged};
