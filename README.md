@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+打开任务簿可以查看材料是否足够，以及哪些交付需要先核对。交易结果未明时，重登可看本人资产变化。详见[玩家指南](docs/WORLD-LOOP.md)和[实服接取及重登记录](docs/evidence/client-phase-9/quest-review.md#L259)。
+
 [玩家指南](docs/WORLD-LOOP.md)补充报价变化与邀请对象离场时的处理。[联合复核](docs/evidence/client-7-10-review.md)区分实服证据、浏览器回放和重启检查。
 
 [宠物施法双端复验](docs/evidence/client-phase-8/skills.md#L266)记录了三级遮蔽术的实际耗魔、旁观画面和重登核对。[玩家指南](docs/WORLD-LOOP.md)说明如何选择施法宠和辨认结束通知。

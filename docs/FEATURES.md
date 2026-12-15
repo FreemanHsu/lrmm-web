@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[F09 任务](evidence/client-phase-9/quest-review.md#L259)补罗伊接取、重登和多格材料路线。[玩家交易](evidence/client-phase-7/trade.md#L177)新增未决时的本人差额，只在本机隔离重启验证。原服独立撤回与缺终态仍待证。
+
 [七 X](evidence/client-phase-7/trade.md#L168)、[九 AS](evidence/client-phase-9/quest-review.md#L249)、[十 AH](evidence/client-phase-10/events.md#L327) 补充交易报价、交宠记录和公会邀请的错误处理。未新增交易类型或公会权限。
 
 [八 AI 至 AL](evidence/client-phase-8/skills.md#L266) 补充 F13 的宠物自施和 F03 的同格旁观。三类目标都在收到结果时核对施法宠。宠物作为受术者已跑四模板回放，主人受术动作仍限迪特。

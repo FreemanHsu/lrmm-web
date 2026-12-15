@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[七 Y](evidence/client-phase-7/trade.md#L177) 的 player_trade.asset_changes 可选。仅本人在重进入图、已就绪、无当前对端且有未决前像时附加。gold_delta 是本端当前金币减确认前金币，pocket_changes 与 equipment_changes 是内容变化的格数。例 `{"gold_delta":9,"pocket_changes":1,"equipment_changes":0}` 保持 unconfirmed、locked，allowed 为空。缺失时不推断数值。另一角色不见差额，S5、S7 另核服务端交易号及双方终态。
+
 [九 AS](evidence/client-phase-9/quest-review.md#L249) 不增加端点。143 的 observed.pet 与 expected.source 相同，139 和 144 记录 storage、slot、resource、level、variant、raw_hash。七 X 沿用 expected_item 和 expected_gold。十 AH 不用实体移除事件改写 invite_uncertain。
 
 [宠物自施](evidence/client-phase-8/skills.md#L266) 沿用 pet_positive_self。结果样例为 status=result_observed、mp_observed=true、raw_result=1、effect_observed=false。本人实时事件 pet_effect_end 带 epoch、entry_generation、owner_id、slot、pet_generation、skill=18、effect=5。槽位从零起算，身份只在当前入场有效。原服结束事件缺请求号和开始时间，不更新效果、冷却或历史结果，不转发给旁观。S6 待核生效区间及请求关联。
