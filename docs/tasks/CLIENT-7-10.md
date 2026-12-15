@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 17:51。[八 BB 至 BD](../evidence/client-phase-8/skills.md#L516) 6c12bfd6，先运行 `python3 -B tools/review_area_pair.py --runtime`，旧检查点不带 --runtime。甲戊最新 8bd-02/A-final 2048、E-final 164，在 057（117，99），戊临时前置已逐项恢复。乙丙仍为 8x-01/B-hold、C-hold 在 006，丁 8az-02/D-final。五端运行末代 2050、772、332、259、166 均离线。无新增未决，历史邀请与已释放凭据保留，网关、租约和操作窗口已退出，保留共享转发。乙单次问路和合成已执行，不重放。八 X 返城、九 AI 四城尚未获对应风险确认。
+
 12 月 15 日 17:24。[九 BI](../evidence/client-phase-9/quest-review.md#L399) 71e2a841 补 161–163 只读任务页。本机已核 862 项缓存。本节没有登录或资产变化。五端末态、未决与接续核对命令沿用八 AZ。
 
 12 月 15 日 17:14。[八 BA](../evidence/client-phase-8/skills.md#L496) eafad97e 只做离线广播与动作。八 AZ 的 50d04040 全量通过。五端沿用下段的核对命令、未决与末代，未再登录。乙问路和合成的一次授权已经执行完，八 X、九 AI 等待各自的批准。

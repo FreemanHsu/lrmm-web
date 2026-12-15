@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[群疗样本](evidence/client-phase-8/skills.md#L516) 本人 skill_operation 收到 mp_observed=true、area_observed=false 时仍是 pending。后续 confirmed 只有一行，名义 81，净增零。HTTP 成功不结束等待，3500 ms 为本地只读兜底，无新协议或重试。
+
 [群体旁观](evidence/client-phase-8/skills.md#L496) skill_area_broadcast 复用可见施法者和中心的双代次绑定。仅传施法标签所需的 skill、level、raw_result 与双方标识，不附逐目标名单、数值、请求号和截止时间。中心可能不在名单内。
 
 [主人冷却](evidence/client-phase-8/skills.md#L463) 由当前网关 skill_cooldown_until 和 bridgeNow 计算。skill_operation 的 request_id 不能为空，operation.epoch 应与事件代次一致。问题事件不覆盖旧收据和截止。历史结果不能解锁当前请求。换技能不以新技能配置重算。

@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[八 BD](evidence/client-phase-8/skills.md#L516) 已在 1707 核对群疗本人和旁观实例。两轮临时条件均恢复，双方独立登录核对一致。实服群攻与实际多人增血待验。
+
 [九 BI](evidence/client-phase-9/quest-review.md#L399) 补三张新手原页，目录与任务簿共 228 个标题、73 张原页。日志无独立击杀数。
 
 [八 BA](evidence/client-phase-8/skills.md#L496) eafad97e 隔离附近群体广播，四模板独立回放通过。最近全量为 50d04040。最近实服仍是八 AZ，五端离线，乙丙保留原入场记录。

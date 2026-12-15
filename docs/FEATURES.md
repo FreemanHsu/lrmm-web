@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+F03、F13、B45 [双端群疗](evidence/client-phase-8/skills.md#L516) 已核一行结果和可见施法。群体昏迷及爆裂火焰的事件等待经离线验证。
+
 F09 [新手任务簿](evidence/client-phase-9/quest-review.md#L399) 区分狩猎标题、合成图示和变异猪獠牙数量。原服日志中没有个人击杀数。
 
 F03、F13、B45、B56–58 [群体旁观](evidence/client-phase-8/skills.md#L496)覆盖群体昏迷、群体治疗和爆裂火焰。四模板动作已回放，双端实服待验。
