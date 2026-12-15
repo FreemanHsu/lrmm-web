@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[九 BN](evidence/client-phase-9/stage-acceptance.md#L1167) 共用窗口先撤下失效的回城预览再重绘其他操作，保留 S2 场景提取。自研需独立核对主人位置、消耗、目标地图与跨区结果。 甲第四笔按落地及扣费确认，跨登录坐标持续性另列。乙、简的 006 同次入图记录已由独立存档接续。
+
 [八 BL](evidence/client-phase-8/stage-acceptance.md#L704) 保留自研场景共用的战斗卡提取。HUD 监听移动请求开始和结束，再由背包同步核位控件。交接时分别复验普通步行、位置失效、移动响应缺失与死亡。
 
 [十 AX](evidence/client-phase-10/stage-acceptance.md#L949) 接续先核[账号和未决](tasks/CLIENT-7-10.md)。保留并行场景提取，接入原有渲染循环的两处 syncMovement。聊天和公会共用移动状态，只有当前本人可见的草稿留在本页。

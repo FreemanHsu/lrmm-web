@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[九 BO、BP](evidence/client-phase-9/stage-acceptance.md#L1201) 乙与简各一张卷轴，独立重登均回 057。甲四城收费四次，合计 2000 GP。第四程即时落点与重登同城异格，原因未证。五端下线。
+
 [八 BL](evidence/client-phase-8/stage-acceptance.md#L704) 战斗与背包在移动结果未知时显示重新登录，已复验七 AP 和十 AX 的三宠信息。没有新增原服操作。
 
 [十 AX](evidence/client-phase-10/stage-acceptance.md#L949) 甲在 057（125，99）重登，名单仍是三人、一位会长。丢失步行响应后的私聊、公会草稿与名单保护已实测，五端均下线。接续查[最新记录](tasks/CLIENT-7-10.md)。

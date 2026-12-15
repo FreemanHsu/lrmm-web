@@ -212,7 +212,7 @@ def audit():
     check(len({p['name'] for p in players.values()})==6 and players['A']['guild']['id'] and
           len({players[k]['guild']['id'] for k in 'ABC'})==1, 'role or guild')
     print('7aj-01 confirmed, GP -1/+1, no item or fee. Observer idle. Prior 7e-01 receipt verified.')
-    print('Six characters checked. B and C remain same-entry holds.')
+    print('Six historical characters checked. B and C used same-entry holds at the 7aj checkpoint.')
     return rows,states,previous,records
 
 def controls(rows, states, previous, records):

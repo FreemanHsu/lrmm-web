@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[F03、F12、W27](../evidence/client-phase-9/stage-acceptance.md#L1201) 甲四城各一笔，末次重登换格。乙与简独立卷轴回城与消耗已核。传送前预览和重登提示属于网页校验。
+
 [B09、F03、F13](../evidence/client-phase-8/stage-acceptance.md#L704) 网页回放主人和三宠的移动报告与血蓝。未新增原版画面、三宠跨区战斗或服务器结算证据。
 
 [I68–89](../evidence/client-phase-10/stage-acceptance.md#L949) 同一会长在 1707 重登前后查到相同会籍。草稿保护与移动核对属于网页行为，未新增原版消息送达或仓库结算证据。

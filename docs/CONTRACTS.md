@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[九 BN](evidence/client-phase-9/stage-acceptance.md#L1167) 普通卷轴要求 position_valid 严格为真，position_requires_resync 如有须为假。motion_revision 可以缺省，有值须为非负安全整数。各端独立验证当前主人记录，未增加网络字段。
+
 [八 BL](evidence/client-phase-8/stage-acceptance.md#L704) movingPost 表示仍在提交，结束后若 movementUncertain 仍在，四槽等待集合为空也不能授权同会话核位或装备变更。位置报告、宠物当前属性和移动 HTTP 回应各自核对。
 
 [十 AX](evidence/client-phase-10/stage-acceptance.md#L949) 聊天和社交共用 movementReason，空串只解除移动限制。好友、名单和公会操作仍各自验证当前角色、修订与权限。离开页面不保存草稿。连接未收到移动 HTTP 结果时，即使四个位置事件齐全，也不得重试或靠同会话刷新解除保护。

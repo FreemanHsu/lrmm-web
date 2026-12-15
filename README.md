@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[回城前核对](docs/evidence/client-phase-9/stage-acceptance.md#L1167) 移动期间回城卷轴预览会失效。停稳后重新预览，若已提交请先对账。 [四城实测](docs/evidence/client-phase-9/stage-acceptance.md#L1201)记录每笔 500 GP 的落点，重新登录后请核对实际坐标。
+
 [战斗与背包核位](docs/evidence/client-phase-8/stage-acceptance.md#L704) 「移动待核对 · 请重新登录」出现时，正常退出后再登录，检查当前队伍和位置。
 
 [走动时的聊天与公会](docs/evidence/client-phase-10/stage-acceptance.md#L949) 移动结果待核对时，发送和会员名单刷新会暂停。草稿只保留在当前页，刷新或离开前请自行保存。
