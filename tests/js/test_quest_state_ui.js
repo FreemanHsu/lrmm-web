@@ -2,6 +2,35 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 {
  const {entries,caption}=require('../../web/quest-journal.js');
+ const teeth={slot:5,item:8423,count:2};
+ const w={quests_snapshot_complete:true,quests:{161:1,162:1,163:1},inventory:{pocket:{5:teeth}},
+  combat:{events:[{damage:10}]},drops:{1:{item:8423,count:8}}};
+ assert.deepEqual(entries({},{163:{name:'猎杀',sheet:true}}),[]);
+ assert.match(caption('161',1,w),/购买新手皮甲/);
+ assert.match(caption('162',1,w),/狩猎.*合成.*请勿/);
+ assert.match(caption('163',1,w),/一枚.*背包.*2 枚/);
+ for(const id of ['161','162','163']){
+  const read=()=>caption(id,w.quests[id],w);
+  const before=read();
+  assert.match(before,/最多.*999 枚/);
+  assert.match(before,/日志不显示个人击杀数/);
+  w.combat.events.push({damage:99});w.drops[2]={item:8423,count:1};
+  assert.equal(read(),before);
+  assert.equal(caption(id,2,w),'任务状态待核实。');
+  w.quests_snapshot_complete=false;assert.equal(read(),'任务状态待核实。');
+  w.quests_snapshot_complete=true;w.quests[id]=3;assert.equal(read(),'任务状态待核实。');
+  w.quests[id]=2;assert.match(read(),/^日志已结束.*奖励.*另行核对/);
+  assert.doesNotMatch(read(),/999|背包|点击|前往/);
+  delete w.quests[id];assert.equal(caption(id,1,w),'任务状态待核实。');
+ }
+ w.quests[163]=1;
+ w.inventory.pocket[7]={...teeth,slot:7,count:4};
+ assert.match(caption('163',1,w),/背包.*6 枚/);
+ w.inventory.pocket[7].slot=5;
+ assert.match(caption('163',1,w),/背包数量待同步/);
+}
+{
+ const {entries,caption}=require('../../web/quest-journal.js');
  assert.deepEqual(entries({},{109:{name:'兰克西斯的测试',sheet:true}}),[]);
  for(const [i,label] of ['20 级，标题写 30 级','55 级运动猫','75 级斯凯波','90 级翁克来斯','100 级风特思'].entries()){
   const id=String(109+i),w={quests_snapshot_complete:true,quests:{[id]:1}};

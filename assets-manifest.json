@@ -1425,9 +1425,21 @@
       "bytes": 32429,
       "sha256": "7ac9e4d3dd04f2b9373cc7514272e46631d391969ccdb4cacb610c6d52627718"
     },
+    "quest-journal/161.png": {
+      "bytes": 34771,
+      "sha256": "4ccd3d3534409b1d53223f409dee0314ff5820d8e7966ae811bb58c691d662c9"
+    },
+    "quest-journal/162.png": {
+      "bytes": 33645,
+      "sha256": "cf49e4a6b452d8fb05a085794f9e89971a048e0cb0928c125864deba15df8d2e"
+    },
+    "quest-journal/163.png": {
+      "bytes": 39897,
+      "sha256": "88e8fada64371d42a6c2c5d89f8675b4087f921e2e2fd70769a2d56fe350985d"
+    },
     "quest-journal/catalog.js": {
-      "bytes": 16210,
-      "sha256": "2bf650b9f58219eb11822f31d96ab13b22f4d18f95d53f40994b624e794e1a9a"
+      "bytes": 16249,
+      "sha256": "611d1b414b72922029fd7050f19e4b204ae2372110c5373a6b034dc8f94c71a2"
     },
     "native-hud/chatoutline.png": {
       "bytes": 3488,

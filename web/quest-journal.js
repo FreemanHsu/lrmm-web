@@ -440,7 +440,24 @@
   ['112','脚本检查 90 级翁克来斯，并扣九种强化道具各 5 件。'],
   ['113','图页正文与清单的宠物名称不一致。脚本检查 100 级风特思，扣九种强化道具各 10 件。']
  ]);
+ // The starter exit asks to end three existing rows together. The script
+ // does not read kill counts, and its tooth debit is separate from the log.
+ const starter=id=>['161','162','163'].includes(id);
+ function starterText(id,state,w){
+  if(w?.quests_snapshot_complete!==true||w.quests?.[id]!==state||![1,2].includes(state))
+   return '任务状态待核实。';
+  if(state===2)return '日志已结束。日志不显示个人击杀数。奖励和物品扣除请另行核对。';
+  let note;
+  if(id==='161')note='原图要求购买新手皮甲。本服未核实购买条件和图示奖励。';
+  if(id==='162')note='目录写狩猎，原图要求带回合成宠物。请勿据此消耗宠物。';
+  if(id==='163'){
+   const totals=pocketTotals(w);
+   note='原图要求一枚变异猪的獠牙。'+(totals?'背包现有 '+(totals.get(8423)||0)+' 枚。':'背包数量待同步。');
+  }
+  return note+'\n日志不显示个人击杀数。新手村首次奖励传送可能扣除最多 999 枚变异猪的獠牙。';
+ }
  function caption(id,state,world,family=0){
+  if(starter(id))return starterText(id,state,world);
   if(priest.has(id)){
    if(world?.quests_snapshot_complete!==true||world.quests?.[id]!==state||![1,2].includes(state))
     return '任务状态待核实。';
@@ -480,7 +497,7 @@
    const note=document.createElement('figcaption');
    guide=null;
    if(row.sheet||priest.has(row.id)||tree.has(row.id)||stones.has(row.id)||profession(row.id)||advanced.has(row.id)||
-      legacy.has(row.id)||['107','146','169','170'].includes(row.id)){
+      legacy.has(row.id)||starter(row.id)||['107','146','169','170'].includes(row.id)){
     guide=note;note.style.whiteSpace='pre-line';refreshGuide();
    }
    if(!row.sheet){
