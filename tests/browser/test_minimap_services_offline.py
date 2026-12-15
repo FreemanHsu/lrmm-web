@@ -30,6 +30,32 @@ def verify(page, out, report):
 
     check_meeting(page, out, report)
     check_pet_routes(page, out, report)
+    check_reopen(page, out, report)
+
+
+def check_reopen(page, out, report):
+    # Reopen synchronously before the next render, as in the 9bf town walk.
+    # Use the synthetic scene only. No movement request or real login.
+    for width,height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width,height=height))
+        toggle = page.locator('#minimap-toggle')
+        toggle.click()
+        page.wait_for_function("document.querySelector('#minimap-panel').hidden")
+        result = page.evaluate("""()=>{
+            const v=worldPreview, ui=minimapUI, terrain=ui.terrain;
+            v.render();
+            document.querySelector('#minimap-toggle').click();
+            const now={open:!ui.panel.hidden, blank:ui.canvas.hidden && ui.legend.hidden,
+                text:ui.position.textContent, label:ui.canvas.getAttribute('aria-label')};
+            v.render();
+            return {...now, reused:terrain===ui.terrain, visible:!ui.canvas.hidden,
+                restored:ui.position.textContent};
+        }""")
+        assert result==dict(open=True,blank=True,text='坐标：待同步',label='等待当前地图与位置',
+                            reused=True,visible=True,restored='坐标：(112, 115)'),result
+        assert page.locator('#minimap-position').is_visible()
+        page.screenshot(path=out/f'{width}-reopened.png',clip=dict(x=0,y=0,width=320,height=240))
+        report['checks'].append(dict(town='057', width=width, height=height, reopened=True))
 
 
 def check_pet_routes(page, out, report):

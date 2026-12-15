@@ -186,8 +186,10 @@
     this.blank('当前位置尚未同步。');return;
    }
    if(this.panel.hidden){
-    if(this.lastPaint!==null)this.leave();
-    this.lastPaint=null;return;
+    // Reopening can expose the old canvas before the next scene frame.
+    // Drop the marker and coordinates once, retaining the terrain cache.
+    if(this.lastPaint!==null)this.blank('正在同步当前位置。');
+    return;
    }
    if(!this.terrain||this.terrain.data!==data||this.terrain.ground!==ground){
     const native=this.nativeMap(data);

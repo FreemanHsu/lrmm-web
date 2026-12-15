@@ -62,7 +62,15 @@ assert.deepEqual(arcs().at(-1).slice(1,3),[88,178]);
 const firstPaint=contexts[0].calls.length;ui.paint(frame);assert.equal(contexts[0].calls.length,firstPaint,'unchanged position reuses terrain and visible paint');
 ui.paint({...frame,player:actor(1,0)});
 assert.equal(nodes['minimap-position'].textContent,'坐标：(1, 0)');assert.deepEqual(arcs().at(-1).slice(1,3),[164,140]);assert.equal(created,1);
-nodes['minimap-panel'].hidden=true;ui.paint({...frame,player:actor(2,0)});nodes['minimap-panel'].hidden=false;ui.paint({...frame,player:actor(2,0)});
+nodes['minimap-panel'].hidden=true;ui.paint({...frame,player:actor(2,0)});
+blank();
+const folded=contexts[0].calls.length;
+ui.paint({...frame,player:actor(3,0)});
+assert.equal(contexts[0].calls.length,folded,'folded frames do not clear repeatedly');
+nodes['minimap-panel'].hidden=false;
+blank(); // Opening the window precedes the next scene paint.
+ui.paint({...frame,player:actor(2,0)});
+assert.equal(created,1,'terrain remains cached across a fold');
 assert.equal(nodes['minimap-position'].textContent,'坐标：(2, 0)');assert.deepEqual(arcs().at(-1).slice(1,3),[240,102]);
 for(const change of [{ready:false},{liveMode:false},{epoch:8},{generation:4},{world:{}},{data:{...map,map:'111'}},{player:actor(4,0)},{player:actor(-1,0)},{player:{cell:{x:0,y:0},pos:{x:NaN,y:0}}}]){
  ui.paint({...frame,...change});blank();ui.paint(frame);assert.equal(nodes['minimap-canvas'].hidden,false);
