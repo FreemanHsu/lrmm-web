@@ -1609,6 +1609,8 @@ const allocationSharedGate=(storageOwner=false,petStatOwner=false,revivalOwner=f
  if(!petPositiveOwner&&window.petPositiveUI?.busy)return '请先结束遮蔽术选择或同步结果';
  if(!petTargetOwner&&window.petTargetUI?.busy)return '请先结束宠物技能选择或同步结果';
  if(!returnOwner&&window.returnScrollUI?.busy)return '请先结束回城卷轴选择或同步结果';
+ if(live.movingPost)return '正在发送移动，请稍候。';
+ if(live.movementUncertain)return live.movementRecoveryMessage?.()||'移动结果待核对，请正常退出并重新登录。';
  if(!synergyOwner&&window.synergyUpgradeUI?.busy)return '请先结束共鸣升级选择或同步结果';
  if(!enchantOwner&&window.equipmentEnchantUI?.busy)return '请先结束附加属性选择或同步结果';
  if(!dyeOwner&&window.dyeItemUI?.busy)return '请先结束染色选择或同步结果';
@@ -1804,7 +1806,13 @@ function paintActionGroup(){
  // the full group, including its latest movement-dependent controls.
  motionPaintContext=null;
  actionPainting=true;
- try{for(const paint of actionPaints)paint();window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();paintReturnScrollSource();paintTargetSkillTitles();window.battleHUD?.paint()}finally{actionPainting=false}
+ try{
+  // Earlier siblings read the scroll's busy flag before its own paint.
+  window.returnScrollUI?.revokeStalePreview?.();
+  for(const paint of actionPaints)paint();
+  window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();
+  paintReturnScrollSource();paintTargetSkillTitles();window.battleHUD?.paint();
+ }finally{actionPainting=false}
 }
 for(const [index,ui] of actionUIs.entries())ui.paint=()=>{
  if(actionPainting)return;

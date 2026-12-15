@@ -109,6 +109,8 @@ class ReturnScrollSession:
                 or not valid_cell(motion.get('cell')) or not valid_cell(motion.get('target'))
                 or motion['cell'] != motion['target']
                 or motion.get('position_valid') is not True
+                or motion.get('position_requires_resync', False) is not False
+                or ('motion_revision' in motion and not integer(motion['motion_revision']))
                 or self.motion_proof is not True or self.motion_attack_tainted is not False
                 or ordinary_return_scroll(source, obj['source_slot']) is None
                 or source != obj['expected']):
@@ -123,7 +125,7 @@ class ReturnScrollSession:
              'equipment_slots', 'equipment_items')} for key, row in pets.items()}
         return (p['name'], p['entity_id'], self.owner_pet_context,
                 identities, deepcopy(getattr(self.client, 'character', None)),
-                deepcopy(motion['cell']))
+                deepcopy(motion['cell']), motion.get('motion_revision'))
 
     def _return_scroll_finish(self, operation, status):
         if operation is not self._return_scroll_pending or operation['use'].status not in ACTIVE:
@@ -299,6 +301,7 @@ class ReturnScrollSession:
             obj = deepcopy(obj)
             self.check_return_scroll_idle()
             before = self._return_scroll_before(obj)
+            owner_motion = self.latest[0]
             self._return_scroll_other_idle()
             if len(self._return_scroll_requests) >= 256:
                 raise ValueError('操作记录已达上限，请重新建立会话')
@@ -318,7 +321,9 @@ class ReturnScrollSession:
                     return False
                 try:
                     after = self._return_scroll_before(obj)
-                    if (after[:2] != before[:2] or after[2] is not before[2]
+                    # A new owner report may name the same cell after a change of intent.
+                    if (self.latest[0] is not owner_motion
+                            or after[:2] != before[:2] or after[2] is not before[2]
                             or after[3:] != before[3:]):
                         return False
                     self._return_scroll_other_idle(operation)

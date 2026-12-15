@@ -53,16 +53,32 @@ class ReturnScrollUI {
  readWorld(){this.world=this.scrollSnapshot()}
  owner(w=this.world){const p=w?.player,s=p?.stats;return !!p&&typeof p.name==='string'&&!!p.name&&uint(p.entity_id,8191)&&cell(p.cell)&&(!Object.hasOwn(p,'status')||p.status===0)&&Array.isArray(s)&&s.length===14&&s.every(n=>uint(n,65535))&&p.hp===s[10]&&p.max_hp===s[12]&&p.hp>0&&p.hp<=p.max_hp&&s[11]<=s[13]}
  getProfile(){const list=this.capabilities?.profiles;return exact(this.capabilities,['profiles'])&&Array.isArray(list)&&list.length===1&&profile(list[0])?copy(list[0]):null}
+ positionGate(w){
+  const l=this.v.live,m=this.motion();
+  if(l.movingPost)return '正在发送移动，请稍候。';
+  if(l.movementUncertain)return l.movementRecoveryMessage?.()||'移动结果待核对，请正常退出并重新登录。';
+  if(l.pending?.size)return '等待队伍移动确认。';
+  if(w?.combat?.target||!cell(m?.cell)||!cell(m.target)||m.position_valid!==true||
+     Object.hasOwn(m,'position_requires_resync')&&m.position_requires_resync!==false||
+     Object.hasOwn(m,'motion_revision')&&!uint(m.motion_revision)||!same(m.cell,m.target))
+   return '请先停止移动和战斗，等待位置同步。停步后若仍未同步，请点击“重新入图核对位置”。';
+  return '';
+ }
  gate(w=this.world){
   if(!this.v.live.ready||!this.snapshotReady||!this.bound(w)||!map(w.map)||!object(w.inventory?.pocket)||!object(w.inventory?.equipment)||w.pets_snapshot_complete!==true||w.skills_snapshot_complete!==true)return '等待当前连接及完整背包、宠物和技能同步。';
   if(this.flight||this.operation&&this.operation.status!=='confirmed')return '请先核对本次回城结果；结果未明时不要重复提交。';
   if(!this.owner(w))return '等待角色存活状态同步。';
-  const motion=this.motion();
-  if(w.combat?.target||!cell(motion?.cell)||!cell(motion?.target)||motion.position_valid===false||!same(motion.cell,motion.target))return '请先停止移动和战斗，等待位置同步。停步后若仍未同步，请点击“重新入图核对位置”。';
+  const position=this.positionGate(w);
+  if(position)return position;
   if(typeof this.v.returnScrollGate!=='function')return '等待共享操作状态同步。';
   const reason=this.v.returnScrollGate();return reason===''?'':typeof reason==='string'?reason:'请等待其他操作完成。';
  }
- previewValid(){const p=this.preview;return !!p&&this.current(p)&&this.owner()&&same(p.from,{map:this.world.map,cell:this.motion()?.cell})&&record(p.expected,this.world.inventory?.pocket?.[p.source_slot])&&same(p.profile,this.getProfile())}
+ previewValid(){
+  const p=this.preview,m=this.motion();
+  return !!p&&this.current(p)&&this.owner()&&!this.positionGate(this.world)&&
+   p.motion===m&&p.revision===m.motion_revision&&same(p.from,{map:this.world.map,cell:m.cell})&&
+   record(p.expected,this.world.inventory?.pocket?.[p.source_slot])&&same(p.profile,this.getProfile());
+ }
  canSelectSource(value,expected){
   const w=this.scrollSnapshot(),slot=slotNumber(value),item=slot===null?null:w?.inventory?.pocket?.[slot];
   return !this.gate(w)&&source(item)&&item.slot===slot&&!!this.getProfile()&&(expected===undefined||record(item,expected));
@@ -71,7 +87,10 @@ class ReturnScrollUI {
   this.readWorld();this.paint();if(this.gate())return false;
   const slot=slotNumber(value);
   const item=slot===null?null:this.world.inventory.pocket[slot],pr=this.getProfile();this.preview=null;
-  if(this.canSelectSource(value,expected))this.preview={...this.context(),source_slot:slot,expected:copy(item),profile:pr};
+  if(this.canSelectSource(value,expected)){
+   const motion=this.motion();
+   this.preview={...this.context(),source_slot:slot,expected:copy(item),profile:pr,motion,revision:motion.motion_revision};
+  }
   this.note='';this.paint();return !!this.preview;
  }
  cancel(){this.preview=null;this.note=this.flight?'已收起预览；已发送请求不能撤销。':'已取消预览，未发送回城请求。';this.paint()}
@@ -145,8 +164,13 @@ class ReturnScrollUI {
   }
   if(this.current(token))this.paint();return true;
  }
+ revokeStalePreview(){
+  if(!this.preview||this.previewValid())return;
+  this.preview=null;
+  this.note=this.positionGate(this.world)?'预览已取消，未发送回城请求。':'源物品、角色、位置或连接已变化，请重新选择。';
+ }
  paint(){
-  if(this.preview&&!this.previewValid()){this.preview=null;this.note='源物品、角色、位置或连接已变化，请重新选择。'}
+  this.revokeStalePreview();
   const p=this.preview,gate=this.gate();this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;
   this.$('preview').textContent=p?`使用 ${p.profile.name}，消耗 1 张，返回服务器保存的村庄。失败也可能消耗卷轴；发出后不可撤销。`:'从背包选择普通回城卷轴，预览后确认使用 1 张；取消不发送请求。';
   const op=this.operation,evidence=op?(op.observed.source85?'已观测到卷轴减少 1 张。':op.observed.entry_inventory?'未见旧连接的单独消费消息，但正常新入图已确认消耗后态。':'尚未取得完整消费证据，不能据此认为没有消耗。'):'';

@@ -89,6 +89,35 @@ test('snapshots clone capability and receipt, read source changes only for a fre
 test('same-map handoff still needs the new entry and terminal receipt',async()=>{
  const x=setup();x.select();const done=x.ui.confirm(),r=x.calls[0],op=receipt(r.body,'confirmed');op.to.map='003';op.to.cell=[20,183];x.sync(nextState(op));assert.equal(x.ui.operation.status,'confirmed');r.resolve({});await done;
 });
+test('scroll preview needs the same stationary evidence until explicit use',async()=>{
+ const cases=[
+  x=>x.live.movementUncertain={epoch:3},x=>x.live.movingPost={},
+  x=>x.live.pending=new Set([2]),x=>delete x.m.position_valid,
+  x=>x.m.position_valid=1,x=>x.m.position_requires_resync=true,x=>x.m.position_requires_resync=0,
+  x=>x.m.motion_revision++,x=>x.m.motion_revision=null,
+  x=>x.live.motion.set(0,{...x.m})];
+ for(const change of cases){
+  const x=setup();x.m={...x.s.latest[0],motion_revision:2};
+  x.live.motion=new Map([[0,x.m]]);
+  assert(x.select());change(x);
+  assert.equal(await x.ui.confirm(),false);
+  assert.equal(x.calls.length,0);assert.equal(x.ui.preview,null);assert(x.node('confirm').disabled);
+  assert(!x.ui.busy);assert.equal(x.s.world.inventory.pocket[7].count,99);
+ }
+});
+test('loss requires login and a fresh choice, and never resolves a pending scroll',async()=>{
+ const x=setup();assert(x.select());
+ x.live.movementUncertain={epoch:3};x.ui.paint();
+ assert.match(x.node('status').textContent,/重新登录/);
+ assert.doesNotMatch(x.node('status').textContent,/重新入图/);
+ assert(!x.select());x.live.movementUncertain=null;x.ui.paint();
+ assert(x.node('confirm').disabled);assert(x.select());
+ const done=x.ui.confirm(),r=x.calls[0];
+ x.live.movementUncertain={epoch:3};x.ui.paint();
+ assert(x.ui.busy);assert.match(x.node('status').textContent,/回城结果/);
+ r.reject(Error('lost'));await done;await x.ui.confirm();
+ assert.equal(x.calls.length,1);assert(x.ui.busy);
+});
 test('fresh stationary motion after walking replaces the entry cell when matching receipt',async()=>{
  const x=setup();x.live.motion=new Map([[0,{slot:0,cell:[80,90],target:[80,90],position_valid:true}]]);
  assert.equal(x.ui.canSelectSource(7),true);x.select();const done=x.ui.confirm(),r=x.calls[0],op=receipt(r.body);op.from.cell=[80,90];x.event(op);assert.equal(x.ui.operation.status,'pending');assert.deepEqual(copy(x.ui.operation.from.cell),[80,90]);assert.deepEqual(x.s.world.player.cell,[20,183]);r.resolve({});await done;
