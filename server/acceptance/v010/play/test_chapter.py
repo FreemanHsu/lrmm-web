@@ -80,6 +80,21 @@ class TestChapter(TestCase):
                       ('023',197,357),('025',101,4418),('052',259,8624),('033',109,8624)]:
             self.assertGreater(dict(c.MOBS[z,k]['Drops'])[x],0)
 
+    def test_nearest(self):
+        for lv in range(1,50):
+            z,k=c.nearest(lv)
+            m=c.MOBS[z,k]
+            self.assertFalse(m['Boss'])
+            self.assertEqual(lv<=20,m['Level']<=20)
+            if lv<=20:
+                self.assertLessEqual(m['Level'],lv)
+            walk(z,*m['Cell'])
+        self.assertEqual([lv for lv in range(1,50) if c.nearest(lv)==('017',53)],[5,6])
+        with self.assertRaises(AssertionError):
+            c.nearest(50)
+        with self.assertRaises(AssertionError):
+            c.verify_flow([dict(event='training',level=6,zone='025',kind=101)],20,0,0,True)
+
     def test_all_destinations(self):
         for _,zone,kind in c.TRAIN:
             walk(zone,*c.MOBS[zone,kind]['Cell'])

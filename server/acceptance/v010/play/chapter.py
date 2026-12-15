@@ -61,6 +61,17 @@ def route(origin, dest):
     return legs
 
 
+def nearest(level):
+    # Same stage partition, early-level limit and stable publication order
+    # as simRun.nearest. This selector only applies between quest objectives.
+    assert 1<=level<50
+    lower,upper=(1,20) if level<=20 else (21,50)
+    m=min((m for m in CAT['encounters'] if lower<=m['Level']<=upper
+           and not m['Boss'] and (level>20 or m['Level']<=level)),
+          key=lambda m:abs(m['Level']-level))
+    return m['Zone'],m['Kind']
+
+
 def validate():
     assert len(TASK)==len(set(plan(50)))
     directions={f'{r[0]}+{r[1]}' for r in CAT['companions']['recipes']}
@@ -90,7 +101,7 @@ def validate():
         assert not mob['Boss'] and abs(mob['Level']-lv)<=4
 
 
-def verify_flow(rows, cap, final_xp, kills):
+def verify_flow(rows, cap, final_xp, kills, nearest_mode=False):
     """Each XP delta belongs to exactly one UI action, including bounty repeats."""
     paid=Counter()
     by_zone=Counter()
@@ -100,9 +111,20 @@ def verify_flow(rows, cap, final_xp, kills):
     source_xp=Counter()
     xp=0
     sequence=[]
+    selection=None
+    training=0
     for r in rows:
         event=r['event']
+        if event=='training':
+            assert nearest_mode
+            selection=nearest(r['level'])
+            assert selection==(r['zone'],r['kind'])
+            training+=1
+            continue
         if event=='kill':
+            if r['kind']==53:
+                assert nearest_mode and selection==('017',53) and r['zone']=='017'
+            selection=None
             assert r['reward']>0
             by_zone[r['zone']]+=1
             by_species[r['kind']]+=1
@@ -135,7 +157,10 @@ def verify_flow(rows, cap, final_xp, kills):
     assert tuple(sequence)==plan(cap) and not accepted
     assert final_xp==xp and sum(by_zone.values())==kills
     assert all(by_zone[z]>0 for z in ('001','183','251','252'))
-    assert not by_species[53]
+    if nearest_mode:
+        assert training>0
+    else:
+        assert not by_species[53]
     return dict(kills_by_map=dict(by_zone),kills_by_kind=dict(by_species),
                 kill_xp_by_map=dict(source_xp),xp_by_action=dict(earned),
                 top_map_kill_share=max(by_zone.values())/kills, rounds=dict(paid))
@@ -147,6 +172,7 @@ class Chapter(Game):
         self.paid=Counter()
         self.books=set()
         self.last_service=-100
+        self.nearest_mode=False
 
     def progress(self):
         super().progress()
@@ -221,7 +247,11 @@ class Chapter(Game):
     def reach(self,goal):
         self.progress()
         while self.level<goal:
-            _,z,k=next(r for r in TRAIN if self.level<r[0])
+            if self.nearest_mode:
+                z,k=nearest(self.level)
+                self.mark('training',level=self.level,zone=z,kind=k)
+            else:
+                _,z,k=next(r for r in TRAIN if self.level<r[0])
             self.fight(z,k)
 
     def gather(self,item,count,z,k,anchor=None):
@@ -433,11 +463,11 @@ def milestones(rows,cap,total):
     return result
 
 
-def summary(folder,cap,xp,kills):
+def summary(folder,cap,xp,kills,nearest_mode=False):
     active=replay(folder)
     assert active>0
     with (folder/'events.jsonl').open() as f:
-        flow=verify_flow((json.loads(line) for line in f),cap,xp,kills)
+        flow=verify_flow((json.loads(line) for line in f),cap,xp,kills,nearest_mode)
     with (folder/'levels.jsonl').open() as f:
         thresholds=[json.loads(line) for line in f]
         pace=milestones(thresholds,cap,active)
@@ -452,7 +482,7 @@ def summary(folder,cap,xp,kills):
                 thresholds=pace,**flow)
 
 
-def run(browser,cap):
+def run(browser,cap,nearest_mode=False):
     folder=ui.ART
     clock=Clock(folder)
     p=ui.open_page(browser)
@@ -467,11 +497,12 @@ def run(browser,cap):
     assert campaign.level(p)==1 and battle.xp(p)==market.gold(p)==0
     assert not pets.roster(p) and not game['bag'] and not game['grants'] and not game['quests']['states']
     g=Chapter(p,clock,folder)
+    g.nearest_mode=nearest_mode
     g.streams_before_login=streams
     clock.begin(cid)
     try:
         try:
-            g.mark('fresh',until=cap)
+            g.mark('fresh',until=cap,nearest=nearest_mode)
             g.progress()
             g.explore(cap)
         finally:
@@ -488,8 +519,8 @@ def run(browser,cap):
         assert all(final['world']['game']['quests']['states'][str(n)]==2 for n in plan(cap))
         assert ui.paths['/api/characters/select']==ui.paths['/api/login']==1
         ui.shot(p,'chapter-finish')
-        data=summary(folder,cap,xp,g.kills)
-        proof=dict(level=g.level,quests=sorted(g.paid),until=cap,kills=g.kills,xp=xp,
+        data=summary(folder,cap,xp,g.kills,nearest_mode)
+        proof=dict(nearest=nearest_mode,level=g.level,quests=sorted(g.paid),until=cap,kills=g.kills,xp=xp,
                    streams=ui.paths['/api/events']-streams,**data)
         (folder/'chapter.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n')
         return [proof]
@@ -503,9 +534,11 @@ def run(browser,cap):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--until',type=int,choices=(20,50),default=20)
+    parser.add_argument('--nearest',action='store_true',
+                        help='use the simulation level selector for filler encounters')
     args=parser.parse_args()
     validate()
-    launch(lambda browser:run(browser,args.until),
+    launch(lambda browser:run(browser,args.until,args.nearest),
            {'A':(os.environ.pop('S1_USER_A'),os.environ.pop('S1_PASS_A'))},'chapter')
 
 
