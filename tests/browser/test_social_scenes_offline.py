@@ -279,6 +279,40 @@ def exercise(page, out, report, size):
         assert label in guild.inner_text() and '已提交' not in guild.inner_text()
         assert not guild.locator('input,button').count()
     shot('guild-invite-uncertain')
+    # An old confirmation must disappear as soon as its counterpart is replaced.
+    for status,label in [('invite','确认发出入会邀请'),('decline','确认拒绝入会邀请')]:
+        page.evaluate('socialFixture.invitation',status)
+        if status=='invite':
+            close(page,'chat-panel')
+            settle(page)
+            page.locator('#world').click(position=page.evaluate('socialFixture.heroPoint()'),button='right')
+            menu.wait_for(state='visible')
+            if hero.count():
+                hero.click()
+            visible(page,menu.get_by_role('button',name='邀请加入公会',exact=True)).click()
+        else:
+            assert guild.is_visible() and guild.locator('[data-admission="核对拒绝入会邀请"]').count(), page.evaluate("""()=>{
+                const a=socialUI.admission,w=worldPreview.liveWorld;
+                return {tab:socialUI.tab,hidden:document.querySelector('#chat-panel').hidden,
+                        state:a?.status,gen:a?.generation,owner:w.player.guild.rank,peer:w.entities[a?.key]?.entry_generation,
+                        valid:a&&socialUI.canDeclineGuild(a),remaining:socialUI.guildClock.remaining(),
+                        text:document.querySelector('#social-guild').innerText.slice(0,120)};
+            }""")
+            visible(page,'[data-admission="核对拒绝入会邀请"]',scroll=True).click()
+        selector=f'[data-admission="{label}"]'
+        current=visible(page,selector,scroll=True)
+        current.focus()
+        before=page.evaluate('socialFixture.posts.length')
+        page.keyboard.down('Space')
+        page.evaluate('socialFixture.guildAppearance()')
+        assert not guild.locator(selector).count()
+        assert not page.locator('#social-notice').is_visible()
+        assert page.evaluate('!socialUI.admissionDraft')
+        page.keyboard.up('Space')
+        assert page.evaluate('socialFixture.posts.length')==before
+        shot('guild-lost-'+status)
+        assert not page.evaluate('socialUI.admissionDraft')
+        assert not guild.locator(selector).count()
     page.evaluate("socialFixture.departed()")
     assert '已离会' in guild.inner_text() and not guild.locator('input,button').count(), guild.inner_text()
     shot('guild-departed')

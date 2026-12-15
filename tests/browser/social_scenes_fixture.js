@@ -281,6 +281,14 @@ async (withAvatar=false) => {
    chat.channels.party_revision=party.capabilities.leave?party.revision:null;
    await publishChat();
   },
+  async guildAppearance(){
+   target.entry_generation=++peer.entry_generation;
+   await emit('entity',{entity:peer});
+   if(w.entities[peer.key]?.entry_generation!==peer.entry_generation)throw Error('Replacement not projected');
+   chat.contacts.peers[0].generation=peer.entry_generation;
+   chat.contacts.revision=++serial;
+   await publishChat();
+  },
   tradeAppearance(changed){
    // Replace only the synthetic world projection before the next trade event.
    w.entities[peer.key]={...w.entities[peer.key],entry_generation:target.entry_generation+Number(changed)};

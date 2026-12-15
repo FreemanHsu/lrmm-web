@@ -228,6 +228,12 @@
     // The world reducer has already replaced or removed the remote entity.
     // Leadership binds the visible object. Trade binds name, key and appearance.
     const key=e.type==='entity'?e.entity?.key:e.key;
+    const a=this.admission;
+    if(a?.key===key&&(a?.status==='invite'||a?.status==='decline')&&!this.guildPeerCurrent(a)){
+     // Retire the local preview only. A confirmed write still needs its reply.
+     if(this.admissionFlight)this.admissionFlight.lostPeer=true;
+     this.admissionDraft=null;this.paintGuild();this.alert();
+    }
     if(this.trade?.locked&&this.trade.peer?.key===key&&!this.tradePeerCurrent()){
      this.paintTrade();this.alert();
     }
@@ -262,13 +268,17 @@
    const p=this.party;
    return !!(p?.active&&integer(p.capacity,2,Number.MAX_SAFE_INTEGER)&&p.members.length>=p.capacity);
   }
+  guildPeerCurrent(a){
+   const e=this.binding?.world.entities?.[a.key];
+   return e?.kind===3&&e.key===a.key&&e.name===(a.status==='invite'?a.target:a.leader)&&
+    integer(a.generation,1,Number.MAX_SAFE_INTEGER)&&e.entry_generation===a.generation;
+  }
   canGuildInvite(e){
    const a=this.admission,v=this.guild?.view;
    return !!(a?.status==='invite'&&this.current()&&a.owner===a.leader&&
     this.binding.world.player?.guild?.rank===12&&this.binding.world.map===a.map&&v?.revision===a.revision&&
     v.name===a.name&&v.members.some(m=>m.leader&&m.online&&m.name===a.owner)&&
-    this.matchesRoster(v)&&!this.admissionFlight&&e?.kind===3&&
-    e.name===a.target&&e.key===a.key&&e.entry_generation===a.generation&&this.binding.world.entities[a.key]===e);
+    this.matchesRoster(v)&&!this.admissionFlight&&this.guildPeerCurrent(a)&&this.binding.world.entities[a.key]===e);
   }
   guildInvite(e){
    if(!this.canGuildInvite(e))return;
@@ -784,9 +794,9 @@
    };
   }
   canDeclineGuild(a){
-   const w=this.binding?.world,p=w?.player,e=w?.entities?.[a.key];
+   const w=this.binding?.world,p=w?.player;
    return this.current()&&!!p&&p.name===a.owner&&p.name===a.target&&p.guild?.rank===4&&p.guild.name===a.name&&
-    w.map===(a.map??'057')&&e?.kind===3&&e.name===a.leader&&e.entry_generation===a.generation;
+    w.map===(a.map??'057')&&this.guildPeerCurrent(a);
   }
   async admissionAction(view,token){
    if(!this.current()||view!==this.admission||this.tab!=='guild'||this.admissionFlight||
@@ -813,6 +823,7 @@
     if(this.admissionFlight!==ticket||!this.current()||this.admission!==view)return;
     if(token!==null)this.admission={...view,status:pending};
     else if(view.status!=='list'&&this.tab==='guild'&&/^[0-9a-f]{32}$/.test(reply?.token)&&
+            (!invite||!ticket.lostPeer&&this.guildPeerCurrent(view))&&
             (view.status!=='decline'||this.guildClock.remaining()!==0)){
      this.admissionDraft={view,token:reply.token};
     }

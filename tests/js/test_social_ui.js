@@ -129,6 +129,69 @@ function grouped(){
   assert(!panel.contains(field)&&!panel.children.some(n=>n.id==='guild-text'||n.id==='guild-messages'),problem);
   await send.onclick();assert.equal(calls.length,0);
  }
+ for(const leader of [false,true])for(const loss of ['removed','key','name','generation','kind'])for(const late of [false,true]){
+  const {ui,c,el,calls,target}=fixture();
+  Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:leader?12:4}});
+  c.world.map='057';ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const base={epoch:3,entry_generation:8,owner:'West',name:'Pines',revision:2};
+  const view={...base,status:leader?'invite':'decline',leader:leader?'West':'Other',target:leader?'Other':'West',
+   key:target.key,generation:4,map:'057'};
+  const state={type:'guild_state',epoch:3,entry_generation:8,guild_invite:view};
+  if(leader){
+   state.guild_members={...base,status:'available',duties:[]};
+   state.guild_view={...base,mode:'member',channel:true,sequence:0,messages:[],
+    members:[{name:'West',leader:true,online:true},{name:'Third',leader:false,online:false}]};
+  }
+  ui.event(state);
+  const panel=el('social-guild'),label=leader?'确认发出入会邀请':'确认拒绝入会邀请';
+  if(leader)ui.guildInvite(target);else panel.find('核对拒绝入会邀请').onclick();
+  assert.equal(calls.length,1);
+  const preview=async()=>{calls[0].resolve({token:'e'.repeat(32)});await new Promise(setImmediate)};
+  if(!late)await preview();
+  const button=panel.find(label);if(!late)assert(button);
+  ui.event({type:'entity_removed',epoch:3,key:'3:99'});
+  assert.equal(panel.find(label),button);
+  const key=target.key;
+  if(loss==='removed')delete c.world.entities[key];
+  else c.world.entities[key]={...target,...{key:{key:'3:99'},name:{name:'New'},generation:{entry_generation:5},kind:{kind:1}}[loss]};
+  ui.event(loss==='removed'?{type:'entity_removed',epoch:3,key}:{type:'entity',epoch:3,entity:{key}});
+  if(late){
+   // Even if a delayed world snapshot shows the old appearance again, the
+   // pending preview was withdrawn at disappearance. Do not reuse its token.
+   c.world.entities[key]=target;
+   await preview();
+   assert(!panel.find(label));assert(!ui.admissionDraft);
+   delete c.world.entities[key];
+   ui.event({type:'entity_removed',epoch:3,key});
+  }
+  assert(!panel.find(label),[leader,loss,late].join('/'));
+  assert(!ui.admissionDraft);assert(!el('social-notice').textContent);
+  if(leader)assert(ui.guild.view);
+  button?.onclick();assert.equal(calls.length,1);
+ }
+ for(const outcome of ['response','missing']){
+  const {ui,c,el,calls}=fixture();
+  Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:4}});
+  c.world.map='057';ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const view={epoch:3,entry_generation:8,owner:'West',name:'Pines',leader:'Other',target:'West',
+   key:'3:9',generation:4,map:'057',revision:2,status:'decline'};
+  const send=v=>ui.event({type:'guild_state',epoch:3,entry_generation:8,guild_invite:v});
+  send(view);
+  const panel=el('social-guild');
+  panel.find('核对拒绝入会邀请').onclick();
+  calls[0].resolve({token:'e'.repeat(32)});await new Promise(setImmediate);
+  const confirm=panel.find('确认拒绝入会邀请');
+  confirm.onclick();assert.equal(calls.length,2);
+  delete c.world.entities[view.key];
+  ui.event({type:'entity_removed',epoch:3,key:view.key});
+  assert(ui.admissionFlight);assert(!panel.contains(confirm));
+  if(outcome==='missing')calls[1].reject(Error('lost'));else calls[1].resolve({status:'sent_unconfirmed'});
+  await new Promise(setImmediate);
+  assert.equal(ui.admission.status,'invite_uncertain');
+  send(view);assert.equal(ui.admission.status,'invite_uncertain');
+  confirm.onclick();assert.equal(calls.length,2);
+  send({...view,status:'declined'});assert.equal(ui.admission.status,'declined');
+ }
  for(const loss of ['generation','owner','guild','map','rank','missing']){
   const {ui,c,el,calls}=fixture();
   const p=c.world.player;
