@@ -181,6 +181,46 @@ test('range advice uses the visible stationary monster and caster, never an endp
  delete w.entities['4:9'];x.ui.paint();assert.doesNotMatch(status(),/泡泡龙|113，103/);
  assert.equal(x.calls.length,0);assert.equal(x.ui.monster(),null);
 });
+test('motion reports at the same cell retire a held pick and a preview without sending',async()=>{
+ for(const [source,reason] of [
+  [x=>x.live.motion.get(0),/主人位置/],
+  [x=>x.live.motion.get(1),/施法宠位置/],
+  [x=>x.ui.monster(),/目标位置/]
+ ]){
+  const x=setup();x.view.pickMonster=()=>assert.fail('stale press changed the target');
+  const m=source(x);
+  m.motion_revision=0;
+  const down=x.ui.candidate();assert.ok(down);
+  m.motion_revision++;
+  assert.equal(x.ui.pick(down),false);
+  assert.ok(x.ui.select());
+  m.motion_revision++;
+  await x.ui.confirm();
+  assert.equal(x.ui.preview,null);assert.equal(x.calls.length,0);
+  assert.match(x.ui.note,reason);assert.ok(x.node('confirm').disabled);
+  assert.ok(x.ui.select());x.ui.cancel();
+  delete m.motion_revision;
+  assert.ok(x.ui.select());
+  m.motion_revision=0;x.ui.paint();assert.equal(x.ui.preview,null);
+  for(const bad of [-1,false,null,1.5,Number.MAX_SAFE_INTEGER+1]){
+   m.motion_revision=bad;assert.equal(x.ui.select(),false);assert.equal(x.ui.candidate(),null);
+  }
+ }
+ const x=setup();assert.ok(x.ui.select());
+ x.live.motion.get(2).motion_revision=1;x.ui.paint();assert.ok(x.ui.preview);
+ x.ui.world.pets['0:0'].stats[11]++;x.ui.paint();
+ assert.match(x.ui.note,/施法宠 MP/);assert.equal(x.calls.length,0);
+});
+test('8bt movement after a preview clears confirmation even if the monster returns',async()=>{
+ const x=setup(),m=x.ui.monster();
+ Object.assign(x.live.motion.get(1),{cell:[35,100],target:[35,100],motion_revision:0});
+ Object.assign(m,{cell:[35,93],motion_revision:0});
+ assert.ok(x.ui.select());assert.equal(x.node('confirm').disabled,false);
+ x.now+=117;Object.assign(m,{target:[39,96],motion_revision:1});x.ui.paint();
+ assert.match(x.ui.note,/目标已开始移动/);
+ m.target=[35,93];m.motion_revision=2;
+ await x.ui.confirm();assert.equal(x.calls.length,0);assert.equal(x.ui.preview,null);
+});
 test('pet movement and target movement report separate reasons, never pick while previewing',()=>{
  const x=setup();x.view.pickMonster=()=>assert.fail('selection changed');
  assert.ok(x.ui.select());assert.equal(x.ui.pick(),false);assert.ok(x.ui.preview);

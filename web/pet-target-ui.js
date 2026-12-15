@@ -8,6 +8,9 @@ const uint=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=ma
 const time=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
 const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>uint(n,255));
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// Legacy reports can omit the revision. A subsequent numbered report,
+// including zero at the same cell, supersedes that original observation.
+const validRevision=m=>!!m&&(!Object.hasOwn(m,'motion_revision')||uint(m.motion_revision));
 const distanceFrom=(origin,cell)=>Math.max(Math.abs(origin[0]-cell[0]),Math.abs(origin[1]-cell[1]));
 const families={
  '269:16':{skill:20,level:2,mp_cost:10,cooldown_ms:5000,variant:0,name:'虚弱术'},
@@ -95,10 +98,10 @@ class PetTargetUI {
  }
  position(slot,generation){
   const m=this.v.live.motion?.get(slot);
-  return m?.slot===slot&&m.generation===generation&&m.position_valid===true&&m.position_requires_resync!==true&&cell(m.cell)&&cell(m.target)&&equal(m.cell,m.target)&&m.opcode!==0x7b&&m.opcode!==0x7c?m.cell:null;
+  return validRevision(m)&&m.slot===slot&&m.generation===generation&&m.position_valid===true&&m.position_requires_resync!==true&&cell(m.cell)&&cell(m.target)&&equal(m.cell,m.target)&&m.opcode!==0x7b&&m.opcode!==0x7c?m.cell:null;
  }
  stationary(m){
-  return cell(m.cell)&&(Object.hasOwn(m,'target')?cell(m.target)&&equal(m.cell,m.target):!Object.hasOwn(m,'deadline'));
+  return validRevision(m)&&cell(m.cell)&&(Object.hasOwn(m,'target')?cell(m.target)&&equal(m.cell,m.target):!Object.hasOwn(m,'deadline'));
  }
  positionMessage(row,m){
   if(this.v.live.pending?.size)return '移动尚未确认，请等本段走完。';
@@ -169,8 +172,11 @@ class PetTargetUI {
  positions(row=this.selected(),m=this.monster()){
   if(!row||!m)return null;
   const owner=this.position(0,0),pet=this.position(row.caster.slot+1,row.caster.generation);
-  const stationary=this.stationary(m);
-  return owner&&pet&&stationary?{owner:copy(owner),pet:copy(pet),target:copy(m.cell)}:null;
+  if(!owner||!pet||!this.stationary(m))return null;
+  const motion=this.v.live.motion;
+  return {owner:copy(owner),pet:copy(pet),target:copy(m.cell),
+   ownerRevision:motion.get(0).motion_revision,petRevision:motion.get(row.caster.slot+1).motion_revision,
+   targetRevision:m.motion_revision};
  }
  remaining(row=this.selected()){
   const now=typeof this.v.live.bridgeNow==='function'?this.v.live.bridgeNow():null;
@@ -206,10 +212,23 @@ class PetTargetUI {
   this.preview={...this.context(),caster:copy(row.caster),target:identity(m),profile:copy(row.profile),positions:this.positions(row,m),mp:p.stats[11],name:typeof p.name==='string'?p.name:'宠物 '+p.resource,targetName:this.monsterName(m)};
   this.note='';this.paint();return true;
  }
- previewValid(){
+ previewIssue(){
   const p=this.preview,row=this.selected(),m=this.monster();
-  return !!p&&this.current(p)&&!!row&&!!m&&sameCaster(p.caster,row.caster)&&sameTarget(p.target,identity(m))&&equal(p.profile,row.profile)&&equal(p.positions,this.positions(row,m))&&p.mp===this.world.pets['0:'+row.caster.slot]?.stats?.[11]&&!this.gate();
+  if(!p||!this.current(p))return '连接已变化，请重新预览。';
+  if(!row||!sameCaster(p.caster,row.caster)||!equal(p.profile,row.profile))return '施法宠或技能已变化，请重新预览。';
+  if(!m||!sameTarget(p.target,identity(m)))return '目标已变化，请重新选择并预览。';
+  const old=p.positions,now=this.positions(row,m);
+  if(!now){
+   if(cell(m.cell)&&cell(m.target)&&!equal(m.cell,m.target))return '目标已开始移动，预览已取消。';
+   return '位置待确认，请停稳后重新预览。';
+  }
+  if(!equal(old.owner,now.owner)||old.ownerRevision!==now.ownerRevision)return '主人位置已更新，请重新预览。';
+  if(!equal(old.pet,now.pet)||old.petRevision!==now.petRevision)return '施法宠位置已更新，请重新预览。';
+  if(!equal(old.target,now.target)||old.targetRevision!==now.targetRevision)return '目标位置已更新，请重新预览。';
+  if(p.mp!==this.world.pets['0:'+row.caster.slot]?.stats?.[11])return '施法宠 MP 已变化，请重新预览。';
+  return this.gate()?'施放条件已变化，请重新预览。':'';
  }
+ previewValid(){return !!this.preview&&!this.previewIssue()}
  cancel(){if(!this.preview&&!this.flight)return;this.preview=null;this.note=this.flight?'已收起预览；已发送请求不能撤销。':'已取消预览，未发送宠技请求。';this.paint()}
  matches(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameCaster(a.caster,b.caster)&&sameTarget(a.target,b.target)}
  applyOperation(op){
@@ -313,7 +332,10 @@ class PetTargetUI {
    choice.replaceChildren(...options);
   }
   choice.value=stale||this.selectedSlot===null?'':String(this.selectedSlot);choice.disabled=!this.bound()||this.v.live.ready!==true||!!this.flight||!rows.length;
-  if(this.preview&&!this.previewValid()){this.preview=null;this.note='施法宠、目标、位置、MP 或连接已变化，请重新预览。'}
+  if(this.preview){
+   const reason=this.previewIssue();
+   if(reason){this.preview=null;this.note=reason}
+  }
   // Separate drag source remains usable before a monster is selected. The
   // existing preview/confirm buttons keep their casting and keyboard behavior.
   const select=this.$('select');

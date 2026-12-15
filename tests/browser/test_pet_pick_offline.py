@@ -74,10 +74,21 @@ def verify(page,out,r):
              document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;
         })&&scrollY===0""")
         page.screenshot(path=out/f'{width}.png')
+        page.evaluate("""()=>{
+          const m=gameplay.world.entities['4:23'];
+          m.motion_revision=(m.motion_revision??0)+1;
+          petTargetUI.paint();
+        }""")
+        assert confirm.is_disabled() and preview.is_enabled()
+        assert '目标位置' in status.inner_text() and '重新预览' in status.inner_text()
+        preview.click()
+        assert confirm.is_enabled()
         page.evaluate("""()=>{const m=gameplay.world.entities['4:23'];
           m.target=[m.cell[0]+1,m.cell[1]];petTargetUI.paint()}""")
         assert confirm.is_disabled() and preview.is_disabled()
         assert '目标尚无静止位置' in page.locator('#pet-target-status').text_content()
+        assert '目标已开始移动' in status.inner_text()
+        page.screenshot(path=out/f'{width}-moving.png')
         near.click()
         assert page.evaluate("!petTargetUI.busy && __calls.length===0")
         r['checks'].append(dict(width=width,height=height,requests=0))
