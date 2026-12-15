@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+**F03、F12 双出口**　[九 BA、BB](../evidence/client-phase-9/stage-acceptance.md#L998) 从原件重建四组相邻地图的备用出口。网页增加本段选门和入图核对。仅旧常用门有对应入图回放，不推断原版界面相同或备选方向已实测。
+
 **I28、I59–60、I89**　[右键邀请](../evidence/client-phase-7/party.md#L205)的图、灰态与点击区各有编号。已核版本的主分派表不含独立组队分支，不能据此否定网页实服收件。[公会柜台](../evidence/client-phase-10/events.md#L423)原件确认职级范围和持有人检查，指定会员转移仅离线核对。未改变原目录计数。
 
 F07、F08 补[两种兑换资格的原服拒绝](../evidence/client-phase-8/advanced.md#L69)，不推算 B98–107 的改名、交易或保护结果。F12 补[天空之城同名人物](../evidence/client-phase-9/sky.md#L62)。I68–112 相关的[PK 场与足球场](../evidence/client-phase-10/events.md#L398)仅核脚本及禁用保护。

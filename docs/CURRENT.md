@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+12 月 15 日。[九 BA、BB](evidence/client-phase-9/stage-acceptance.md#L998) 四组双门已接入。当前登记 40 图，36 张步行图的有向出口从 80 增至 88。未增加实服计数或消耗。
+
 **12 月 15 日**　[七 AE](evidence/client-phase-7/party.md#L205)核对原版组队菜单分派。[十 AQ 至 AT](evidence/client-phase-10/events.md#L423)增加指定公会会员接收单瓶药水及柜台确认时限。两名会员在 006，未做实服交接。新增证据均为原件核对、历史复读或离线模拟。
 
 [八 AR](evidence/client-phase-8/advanced.md#L69) 甲在 057 实测原级与升降两处兑换资格，33 级均未达标。两条回复、刷新及独立存档已核对。对战区域、足球场和天空哨兵仍只作[原件与网页检查](evidence/client-7-10-review.md)。

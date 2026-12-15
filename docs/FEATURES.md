@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+**日常路线**　湿地与草原、白色荒野与双子峡谷、双子峡谷与沙漠岔道、劳吉塔地下二三层均可双向选择出口。选门只更新路线和小图，走动需单独确认。[四组八向验证](evidence/client-phase-9/stage-acceptance.md#L998)。
+
 **F14、F16，I28、I59–60、I89**　[原版菜单](evidence/client-phase-7/party.md#L205)首次邀请发送点仍未证实。网页双端收件已实测。[公会柜台](evidence/client-phase-10/events.md#L423)支持独立准备、交存、领取与双方核对的隔离验证，普通启动关闭。实服仍限会长本人单瓶往返证据。
 
 F07、F08 与 F12 增补[两处宠物兑换资格](evidence/client-phase-8/advanced.md#L69)及[天空哨兵](evidence/client-phase-9/sky.md#L62)的同名差异。F14、F15 的两线差异见[七 AD](evidence/client-phase-7/stage-acceptance.md#L604)。
