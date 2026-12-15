@@ -2,7 +2,7 @@
 from argparse import ArgumentParser
 
 from offline_page import ROOT, run_page
-from test_social_scenes_offline import FIXTURE, SOURCES, VIEWPORTS, close, scene, seed, settle, visible
+from test_social_scenes_offline import FIXTURE, SOURCES, VIEWPORTS, close, scene, seed, settle, tab, visible
 
 
 MOTION="""async ()=>{
@@ -16,6 +16,56 @@ MOTION="""async ()=>{
   throw Error('not a same-appearance motion');
  return {key:next.key,name:next.name,entry_generation:next.entry_generation};
 }"""
+
+
+def check_pending(page,out,report,width):
+    page.evaluate('socialFixture.reset()')
+    start=page.evaluate('socialFixture.posts.length')
+    page.evaluate("socialFixture.party('invitation')")
+    page.locator('#social-notice').click()
+    panel=page.locator('#social-party')
+    panel.wait_for(state='visible')
+    decline=panel.locator('[data-party-action="decline"]')
+    decline.focus()
+    page.keyboard.down('Space')
+    page.evaluate("""()=>{
+      const l=worldPreview.live;
+      l.movementUncertain={epoch:l.epoch};l.movingPost={epoch:l.epoch};
+      worldPreview.render();
+    }""")
+    page.keyboard.up('Space')
+    assert decline.is_disabled() and '正在发送移动' in panel.inner_text()
+    page.evaluate('worldPreview.live.movingPost=null')
+    settle(page)
+    assert '移动结果待核对' in panel.inner_text() and '本地答复还剩' in panel.inner_text()
+    assert panel.locator('[data-party-action]:disabled').count()==2
+    assert not page.evaluate('socialUI.uncertain || socialUI.flight')
+    scene(page,report['scenes'],out,f'{width}-blocked-party')
+    page.evaluate("socialFixture.party('repeat')")
+    assert decline.is_disabled()
+    # Start another independent offline projection with a draft in progress.
+    page.evaluate("""async ()=>{
+      worldPreview.live.movementUncertain=null;
+      socialFixture.reset();await socialFixture.trade('open',5);
+    }""")
+    tab(page,'trade')
+    gold=page.locator('#trade-gold')
+    gold.fill('7')
+    page.evaluate("""()=>{
+      const l=worldPreview.live;
+      l.movingPost={epoch:l.epoch};l.movementUncertain={epoch:l.epoch};worldPreview.render();
+    }""")
+    update=page.locator('[data-trade-action="gold"]')
+    assert update.is_disabled() and gold.input_value()=='7'
+    scene(page,report['scenes'],out,f'{width}-blocked-trade')
+    page.evaluate("""()=>{
+      const l=worldPreview.live;
+      l.movingPost=null;l.movementUncertain=null;worldPreview.render();
+    }""")
+    assert update.is_enabled() and gold.input_value()=='7'
+    assert page.evaluate('socialFixture.posts.length')==start
+    close(page,'chat-panel')
+    report['checks'].append(dict(width=width,mode='movement',posts=0))
 
 
 def verify(page,out,report):
@@ -34,6 +84,7 @@ def verify(page,out,report):
     }""")
     for width,height in VIEWPORTS:
         page.set_viewport_size(dict(width=width,height=height))
+        check_pending(page,out,report,width)
         for mode,title in [('party','邀请组队'),('friend','添加好友'),('block','屏蔽私聊'),
                            ('replaced','邀请组队'),('revoked','邀请组队'),('trade','交换')]:
             page.evaluate('socialFixture.reset()')

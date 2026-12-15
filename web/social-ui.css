@@ -22,7 +22,7 @@
 #social-trade input { width:6em; }
 #chat-panel .social-row,#chat-panel .social-offers>div { padding:6px 9px; margin:4px 0; border:1px solid #7a9b88; border-radius:5px; }
 #chat-panel .social-offers { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-#social-status:empty { display:none; }
+#social-status:empty, #chat-panel [data-movement-warning]:empty { display:none; }
 #chat-panel [data-trade-action=commit] { background:#833c2c; color:#fff1cf; }
 #chat-policy { font-size:.86em; }
 #chat-panel #chat-text { min-height:3.6em; }

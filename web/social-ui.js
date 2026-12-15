@@ -105,7 +105,8 @@
   }
  }
  class SocialUI{
-  constructor({document:doc,getContext,post,itemName,bridgeNow}){
+  constructor({document:doc,getContext,post,itemName,bridgeNow,movementReason=()=>''}){
+   this.movementReason=movementReason;
    this.doc=doc;this.getContext=getContext;this.bridgeNow=bridgeNow;this.post=post;this.itemName=itemName;
    this.el=id=>doc.getElementById(id);
    this.partyClock=new AnswerClock(()=>this.bridgeNow?.(),()=>{this.paintParty();this.alert()});
@@ -310,8 +311,23 @@
    // The trade binding carries key, name and generation, not a separate actor id.
    return !!(p&&this.visiblePeer(e,'trade')&&e.key===p.key&&e.name===p.name&&e.entry_generation===p.entry_generation);
   }
+  syncMovement(){
+   if(!this.binding)return;
+   const reason=this.movementReason();
+   if(reason===this.partyMovement&&reason===this.tradeMovement)return;
+   if(!this.current())return;
+   if(reason!==this.partyMovement)this.paintParty();
+   if(reason===this.tradeMovement)return;
+   // Rebuilding the whole exchange would discard the player's draft.
+   this.tradeMovement=reason;
+   this.tradeWarning.textContent=reason;
+   for(const button of this.el('social-trade').querySelectorAll('[data-trade-action]')){
+    const action=button.dataset.tradeAction;
+    button.disabled=!this.allowed('trade',action==='commit'?'confirm':action);
+   }
+  }
   allowed(kind,action){
-   if(!this.current()||this.flight||this.uncertain)return false;
+   if(!this.current()||this.flight||this.uncertain||this.movementReason())return false;
    if(kind!=='trade'&&kind!=='party')return false;
    if(kind==='trade')return this.trade?.allowed.includes(action)&&(action==='invite'||this.tradePeerCurrent());
    if(pendingParty(this.party?.operation)||action==='invite'&&this.partyFull())return false;
@@ -387,6 +403,7 @@
    button.disabled=!this.allowed(kind,action==='commit'?'confirm':action);
    button.onclick=()=>{
     if(!parent.contains(button)||button.disabled)return;
+    if(this.movementReason()){this.syncMovement();return}
     if(press&&!press.take())return this.note('报价已变化，未发送。请重新核对。','quote');
     if(kind==='trade'&&!this.tradePeerCurrent()){
      this.paintTrade();this.alert();return;
@@ -1236,11 +1253,13 @@
    this.transferPeers=new Map();
    const node=this.el('social-party'),v=this.party;
    node.replaceChildren();
+   this.partyMovement=this.movementReason();
    if(!v?.active){this.add(node,'p','当前没有可用的队伍信息。');return}
    if(v.members.length&&integer(v.capacity,2,Number.MAX_SAFE_INTEGER)){
     const title='队伍 '+v.members.length+' / '+v.capacity;
     this.add(node,'h3',title+(this.partyFull()?' · 已满员':''));
    }
+   if(this.partyMovement)this.add(node,'p',this.partyMovement);
    if(v.invitation&&!this.partyPeerCurrent()){
     this.add(node,'p',partyProgress(v.operation,v.notice)||'邀请信息已变化，请等待新的组队邀请。');
     return;
@@ -1284,6 +1303,9 @@
    if(this.noticeScope==='quote')this.note('');
    const node=this.el('social-trade'),v=this.trade;
    node.replaceChildren();
+   this.tradeMovement=this.movementReason();
+   this.tradeWarning=this.add(node,'p',this.tradeMovement);
+   this.tradeWarning.dataset.movementWarning='';
    if(!v){this.add(node,'p','进入游戏后可查看交易。');return}
    this.add(node,'h3',(v.peer?.name?v.peer.name+' · ':'')+(statuses[v.status]||'请同步核对'));
    const late=v.status==='unconfirmed'&&v.locked===true&&v.request_id&&!v.allowed.length&&

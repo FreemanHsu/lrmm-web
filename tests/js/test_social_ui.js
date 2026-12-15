@@ -6,6 +6,10 @@ class Node{
  addEventListener(k,fn){this['on'+k]=fn}
  append(node){this.children.push(node)}
  replaceChildren(){this.children=[]}
+ querySelectorAll(selector){
+  assert.equal(selector,'[data-trade-action]');
+  return this.children.filter(n=>n.dataset.tradeAction);
+ }
  contains(node){return node===this||this.children.some(n=>n.contains(node))}
  hasAttribute(){return true}
  get valueAsNumber(){return Number(this.value)}
@@ -48,6 +52,38 @@ function grouped(){
  return {...f,player,mine,peer,roster,initial,panel,text,delta};
 }
 (async()=>{
+ {
+  const {ui,calls,target,event,find,el,party,window}=fixture();
+  let reason='';
+  ui.movementReason=()=>reason;
+  window.performance={now:()=>100};ui.bridgeNow=()=>100;
+  window.setTimeout=()=>1;window.clearTimeout=()=>{};
+  const panel=el('social-party');
+  ui.event({type:'party_state',epoch:3,party:{...party,revision:2,capabilities:{accept:true,decline:true},
+   invitation:{id:2,name:target.name,entity_id:target.id,peer_entry_generation:4,local_answer_until_ms:30100}}});
+  const stale=panel.find('decline');
+  assert(!stale.disabled);
+  // The local gate can change between painting and the click, before any HTTP request.
+  reason='移动发送中';stale.onclick();
+  assert(panel.find('accept').disabled&&panel.find('decline').disabled);
+  assert.equal(ui.flight,null);assert.equal(ui.uncertain,null);assert.equal(calls.length,0);
+  reason='移动待核对';ui.syncMovement();
+  assert(!ui.canInvite('trade',target));
+  assert(panel.children.some(n=>n.textContent===reason));
+  reason='';ui.syncMovement();stale.onclick();
+  assert(!panel.find('decline').disabled);assert.equal(calls.length,0);
+  event(2);
+  const cancel=find('cancel');
+  reason='移动发送中';ui.syncMovement();assert(cancel.disabled);
+  reason='';ui.syncMovement();assert(!cancel.disabled);
+  cancel.onclick();assert.equal(calls.length,1);
+  calls[0].reject(Error('no reply'));await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(ui.uncertain.kind,'trade');
+  reason='移动待核对';ui.syncMovement();
+  reason='';ui.syncMovement();
+  assert(find('cancel').disabled);assert.equal(ui.uncertain.kind,'trade');
+  assert.equal(calls.length,1);ui.clear();
+ }
  {
   const {ui,el,event,calls,target}=fixture();
   const panel=el('social-trade'),text=()=>panel.children.map(n=>n.textContent).join('|');
