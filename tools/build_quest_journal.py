@@ -13,12 +13,13 @@ from protocol import crypt, TABLE
 from research_core_icons import an_frames
 
 SHEETS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 104, 105, 106, 107,
+          109, 110, 111, 112, 113,
           114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127,
           128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
           144, 145, 146, 169, 170,
           189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 212, 213, 214, 215)
 # QuestLog.sct followed by the selected quNNNN.an files in SHEETS order.
-SOURCE = '61cdd39e43791cf682bf1fd46a1c5ee9153455fd642b5a54516368526dbf08fb'
+SOURCE = '0963b8fde215d624e7bb19c1534cbe339ed3a224127a5aba7413a1b2dfc2acd7'
 
 
 def assets(client):

@@ -1426,8 +1426,8 @@
       "sha256": "7ac9e4d3dd04f2b9373cc7514272e46631d391969ccdb4cacb610c6d52627718"
     },
     "quest-journal/catalog.js": {
-      "bytes": 16145,
-      "sha256": "ea3f59bcf1447205f8b1298e88514e6af832c92c291aec85d25c5a39ce679da2"
+      "bytes": 16210,
+      "sha256": "2bf650b9f58219eb11822f31d96ab13b22f4d18f95d53f40994b624e794e1a9a"
     },
     "native-hud/chatoutline.png": {
       "bytes": 3488,
@@ -3328,6 +3328,26 @@
     "quest-journal/107.png": {
       "bytes": 28896,
       "sha256": "cd0ce36133337caf2fa0d07c6a7d6eff24b6f25e1b9e3e7659f263b9a21e3c9a"
+    },
+    "quest-journal/109.png": {
+      "bytes": 30372,
+      "sha256": "f8a2a28b43199e419fa644f60b4a0867abae6fc81823d2435cb0e743b0b3c44d"
+    },
+    "quest-journal/110.png": {
+      "bytes": 31878,
+      "sha256": "d78a64e862333605deef38092e25bb6f4d281ec1b624b3641a476d2d60648c31"
+    },
+    "quest-journal/111.png": {
+      "bytes": 35946,
+      "sha256": "3d9683909a83fee400e1b4ff63976b2d8022876ee52d249b23cf291f82f75562"
+    },
+    "quest-journal/112.png": {
+      "bytes": 33850,
+      "sha256": "6a2c83b64153068db422479e9971042e241d28832c3e1f46c378db0640380cc7"
+    },
+    "quest-journal/113.png": {
+      "bytes": 34943,
+      "sha256": "9a0344c659995211495a91df2b14ccfa84fb8faf2d8e48d06bb34ea821768207"
     },
     "quest-journal/114.png": {
       "bytes": 27367,

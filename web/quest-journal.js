@@ -418,7 +418,22 @@
    '小玻璃瓶'+count(8017)+' · '+small+'\n大玻璃瓶'+count(8018)+' · '+large+
    (conflict?'\n名称冲突！按编号分别为'+conflict[2]+'、'+conflict[3]+'。请保留材料。':'');
  }
+ // D110 can remove a core before the draw. A printed sheet is not a receipt.
+ const priest=new Map([
+  ['109','菜单与图页写 20 级，标题写 30 级。飞天龙交付资格未核实。'],
+  ['110','图页要求 55 级运动猫。脚本还按 1 级检查同种宠物，有多只时无法确认会扣哪只。'],
+  ['111','脚本检查 75 级斯凯波，并扣九种强化道具各 1 件。'],
+  ['112','脚本检查 90 级翁克来斯，并扣九种强化道具各 5 件。'],
+  ['113','图页正文与清单的宠物名称不一致。脚本检查 100 级风特思，扣九种强化道具各 10 件。']
+ ]);
  function caption(id,state,world,family=0){
+  if(priest.has(id)){
+   if(world?.quests_snapshot_complete!==true||world.quests?.[id]!==state||![1,2].includes(state))
+    return '任务状态待核实。';
+   if(state===2)return '已完成。随机奖励需另核宠物记录，请勿重复交付。';
+   return '马吉利塔 · 蓝祭祀（92，196）。只看等级，暂不开放交付。\n'+priest.get(id)+
+    '\n交付会消耗宠物，奖励随机。';
+  }
   if(advanced.has(id))return advancedText(id,state,world);
   if(id==='107')return goddessFinal(state,world);
   if(legacy.has(id)||id==='146')return legacyText(id,state,world);
@@ -450,7 +465,7 @@
    for(const node of list.children)node.setAttribute('aria-pressed',String(node.dataset.quest===selected));
    const note=document.createElement('figcaption');
    guide=null;
-   if(row.sheet||tree.has(row.id)||stones.has(row.id)||profession(row.id)||advanced.has(row.id)||
+   if(row.sheet||priest.has(row.id)||tree.has(row.id)||stones.has(row.id)||profession(row.id)||advanced.has(row.id)||
       legacy.has(row.id)||['107','146','169','170'].includes(row.id)){
     guide=note;note.style.whiteSpace='pre-line';refreshGuide();
    }

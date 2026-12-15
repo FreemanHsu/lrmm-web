@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[九 BE](evidence/client-phase-9/quest-review.md#L324) 任务簿从 65 增到 70 页，清单共 859 项。已有缓存用 build_quest_journal.py 重新生成目录与图片即可，不提交缓存。
+
 [九 BD](evidence/client-phase-9/quest-review.md#L306) 后甲已在 057（96，194）重登、退出，末代 1984。查任务页的最新核账命令。合入时保留并行连接层端口处理，world-player.js 的步行提示不动初始化。
 
 [七 AG](evidence/client-phase-7/chat.md#L103) 只接入已有角色和场景绘制，保留并行场景提取。先核甲丁 7ag-02 与五端尾行。旧版检查点的 --runtime 保留旧预期，现用 tools/review_chat_emotes.py。

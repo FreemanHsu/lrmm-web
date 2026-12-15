@@ -10,6 +10,28 @@ SHA = 'f38b79554c404d9f01950c04a72fd1cf77cfd055571d462e0a2d92bce6abea7c'
 
 
 class PriestGreeting(unittest.TestCase):
+    def test_journal_consumption_precedes_the_random_draw(self):
+        names = {int(r['type']):r['name'] for r in rows('c/monster.csv')}
+        calls = {int(pc):(r['api'],r['args']) for r in rows('d/calls.tsv')
+                 if r['function']=='D110.0.1' for pc in r['positions'].split(',')}
+        for quest,species,name,level,first,draw,each,finish in [
+                (109,29,'飞天龙',1,366,396,0,417),
+                (110,224,'运动猫',55,576,606,0,627),
+                (111,270,'斯凯波',75,778,921,1,942),
+                (112,267,'翁克来斯',90,1027,1170,5,1191),
+                (113,282,'风特思',100,1276,1419,10,1440)]:
+            with self.subTest(quest=quest):
+                self.assertEqual(names[species],name)
+                self.assertEqual(calls[first],('GetHench',f'%cnum,1,{species},{level}'))
+                self.assertEqual(calls[first+13],('GetHench',f'%cnum,1,{species},1'))
+                self.assertEqual(calls[first+25 if not each else first+93],
+                                 ('AddHench',f'%cnum,{species},-1'))
+                costs = [calls[i][1] for i in sorted(calls)
+                         if first<i<draw and calls[i][0]=='AddItemCount']
+                self.assertEqual(costs,[f'%cnum,{k},-{each}' for k in range(311,320)] if each else [])
+                self.assertEqual(calls[draw],('SetRandom','%cnum,1,10000'))
+                self.assertEqual(calls[finish],('EndQuest',f'%cnum,{quest}'))
+
     def test_location_and_permissions(self):
         row, = [r for r in rows('d/npcs.tsv') if r['id']=='215']
         self.assertEqual((row['header'],row['functions'],row['name']), ('215','D110.0.1','蓝祭祀'))

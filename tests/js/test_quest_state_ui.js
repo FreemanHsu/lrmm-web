@@ -1,6 +1,28 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 {
+ const {entries,caption}=require('../../web/quest-journal.js');
+ assert.deepEqual(entries({},{109:{name:'兰克西斯的测试',sheet:true}}),[]);
+ for(const [i,label] of ['20 级，标题写 30 级','55 级运动猫','75 级斯凯波','90 级翁克来斯','100 级风特思'].entries()){
+  const id=String(109+i),w={quests_snapshot_complete:true,quests:{[id]:1}};
+  const text=caption(id,1,w);
+  assert.ok(text.includes(label)&&text.includes('暂不开放交付')&&text.includes('奖励随机'));
+  assert.equal(text.includes('无法确认会扣哪只'),i===1);
+  if(i>1)assert.ok(text.includes('各 '+[1,5,10][i-2]+' 件'));
+  assert.equal(text.includes('名称不一致'),i===4);
+  w.quests_snapshot_complete=false;
+  assert.equal(caption(id,1,w),'任务状态待核实。');
+  w.quests_snapshot_complete=true;
+  for(const state of [0,'1',true,3,undefined]){
+   w.quests[id]=state;
+   assert.equal(caption(id,state,w),'任务状态待核实。');
+  }
+  w.quests[id]=2;
+  assert.equal(caption(id,1,w),'任务状态待核实。');
+  assert.match(caption(id,2,w),/^已完成。随机奖励需另核/);
+ }
+}
+{
  const {caption}=require('../../web/quest-journal.js');
  const w={quests_snapshot_complete:true,quests:{169:2,170:1},inventory:{pocket:{}}};
  const describe=i=>caption('170',1,w,i);
