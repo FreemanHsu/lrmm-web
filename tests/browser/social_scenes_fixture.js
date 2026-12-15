@@ -62,6 +62,11 @@ async (withAvatar=false) => {
    if(stock){
     await window.socialFixture.store('closed','channel');
     const result=await window.socialFixture.store('closed','response');
+    if(typeof stock==='string'){
+     result.guild_store_check=stock;
+     if(stock==='stored')result.guild_store_contents={pets:[],items:[{slot:0,item:4370,count:1}]};
+     return result;
+    }
     const rows=Array.from({length:20},(_,i)=>19-i);
     result.guild_store_contents={pets:rows.map(slot=>({slot,resource:278,level:slot+35})),
      items:rows.map(slot=>({slot,item:5917,count:slot+300}))};
@@ -143,13 +148,15 @@ async (withAvatar=false) => {
   changeBadge(rank){w.player.guild={...w.player.guild,rank}},
   async store(status,delivery,full=false){
    if(!delivery)stock=full;
-   w.map='057';if(!delivery)w.player.guild={id:7,name:'北风',rank:10};
+   const leader=typeof stock==='string';
+   w.map='057';if(!delivery)w.player.guild={id:7,name:'北风',rank:leader?12:10};
    const base={...scope,revision:delivery?serial:++serial,name:'北风',owner:w.player.name};
    const messages=delivery==='channel'?[{sender:'East',text:'我在兵斌附近'}]:[];
    const guild_view={...base,mode:'member',channel:true,sequence:messages.length,messages,
-    members:[{name:w.player.name,leader:false,online:true},
-     {name:'East',leader:true,online:true},{name:'South',leader:false,online:false}]};
-   const vault=status==='closed'?{status,counts:stock?[20,20]:[0,0]}:{status};
+    members:[{name:w.player.name,leader,online:true},
+     {name:'East',leader:!leader,online:true},{name:'South',leader:false,online:false}]};
+   const counts=leader?[0,Number(stock==='stored')]:stock?[20,20]:[0,0];
+   const vault=status==='closed'?{status,counts}:{status};
    const state={entry_generation,guild_view,guild_members:{...base,status:'available',duties:[],vault}};
    if(delivery==='response')return state;
    await emit('guild_state',state);

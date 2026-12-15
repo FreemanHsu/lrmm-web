@@ -1626,6 +1626,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
   if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel',
+                  '/api/characters/templates','/api/resync','/api/guild/members','/api/guild/store'):
+   self.guild_members.vault.cycle.check_idle()
+  if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel',
                   '/api/characters/templates','/api/resync','/api/fault','/api/pets/synthesis/close'):
    self.synthesis_journal.check_idle(self)
    if path not in ('/api/npc/open','/api/npc/select','/api/npc/close','/api/quests/action',

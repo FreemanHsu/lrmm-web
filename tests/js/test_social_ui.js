@@ -317,6 +317,33 @@ function grouped(){
    assert(button());assert(!ui.vaultRead);
   }
  }
+ for(const scenario of ['member','wrong-item','wrong-count','not-empty','unknown','revoked','event-only']){
+  const {ui,c,el,calls}=fixture(),panel=el('social-guild'),leader=scenario!=='member';
+  c.world.map='057';
+  Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:leader?12:10}});
+  ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const scope={epoch:3,entry_generation:8,owner:'West',name:'Pines',revision:7};
+  const guild_view={...scope,mode:'member',sequence:0,channel:true,messages:[],
+   members:[{name:'West',leader,online:true},{name:'East',leader:!leader,online:true}]};
+  const state=vault=>({type:'guild_state',...scope,guild_view,
+   guild_members:{...scope,status:'available',duties:[],vault}});
+  ui.event(state({status:'available'}));
+  const done=panel.children.find(n=>n.dataset.vault==='read').onclick();
+  const response={...state({status:'closed',counts:[0,1]}),
+   guild_store_check:scenario==='not-empty'?'returned':scenario==='unknown'?'pending':'stored',
+   guild_store_contents:{pets:[],items:[{slot:0,item:scenario==='wrong-item'?311:4370,
+    count:scenario==='wrong-count'?2:1}]}};
+  if(scenario==='revoked')ui.event({...state(null),guild_view:null,
+   guild_members:{...scope,revision:8,status:'changed'}});
+  if(scenario==='event-only'){
+   ui.event(response);
+   delete response.guild_store_check;
+  }
+  calls[0].resolve(response);await done;
+  const text=n=>[n.textContent,...n.children.map(text)].join('|');
+  assert.doesNotMatch(text(panel),/重登核对一致/,scenario);
+  assert.equal(calls.length,1);
+ }
  for(const result of ['closed','busy','unknown','revoked','during','late','other','missing',
    'stock','early','drift','double','extra','malformed','revoke-stock']){
   const {ui,c,el,calls}=fixture(),panel=el('social-guild');

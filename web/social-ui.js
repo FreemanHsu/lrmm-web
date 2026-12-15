@@ -707,6 +707,15 @@
     const counts=vault.counts;
     if(vaultCounts(counts)){
      this.add(node,'p','宠物占用 '+counts[0]+' 格　物品占用 '+counts[1]+' 格');
+     const read=this.vaultRead;
+     if(read?.vault===vault&&this.binding.world.player?.guild?.rank===12&&
+        v.members.some(m=>m.name===q.owner&&m.leader)){
+      if(read.check==='stored'&&read.rows?.length===1&&!read.rows[0].pet&&
+         read.rows[0].id===4370&&read.rows[0].value===1)
+       this.add(node,'p','重登核对一致，公会仓库已存入 1 瓶超级药水。');
+      if(read.check==='returned'&&counts.every(n=>n===0)&&read.empty)
+       this.add(node,'p','重登核对一致，1 瓶超级药水已取回原背包格。');
+     }
      this.vaultDetails(node,vault);
     }else this.add(node,'p','清单未核实，不能认定仓库为空。');
     this.add(node,'small','已请求归还仓库使用权。此处保留本次查询记录。');
@@ -747,7 +756,8 @@
      const final=this.memberQuery.vault;
      if(this.matchesRoster(result.guild_view)&&final?.status==='closed'&&m.vault.status==='closed'&&vaultCounts(final.counts)&&
         vaultCounts(m.vault.counts)&&final.counts.every((n,i)=>n===m.vault.counts[i])){
-      this.vaultRead={vault:final,rows:vaultRows(result.guild_store_contents,final.counts)};
+      this.vaultRead={vault:final,rows:vaultRows(result.guild_store_contents,final.counts),
+       empty:!Object.hasOwn(result,'guild_store_contents'),check:result.guild_store_check};
      }
     }catch(e){
      if(pending()){

@@ -9,7 +9,7 @@ import re
 
 from durable_json_store import AtomicJSONStore
 from gameplay import inventory_delta
-from guild_store import contents
+from guild_store_listing import contents
 from ordinary_pickup import strict_equal
 from player_trade import assets, plain, public_item
 from region_travel import _integer
@@ -133,6 +133,10 @@ class StoreRoundTrip:
 
     def interrupt(self):
         self.live = None
+
+    def check_idle(self):
+        if self.status not in ('unused','returned'):
+            raise ValueError('公会仓库存取待核，已暂停其他操作。请重新登录并在兵斌附近核对仓库。')
 
     def observe(self,ticket,key,epoch,entry,body,world):
         """Feed each current owner 85 or C8/16 frame after application."""

@@ -6,44 +6,14 @@ import struct
 from client import ProtocolError
 from durable_json_store import AtomicJSONStore
 from guild_charter import CLERK
+from guild_store_listing import contents
+from guild_store_item import StoreRoundTrip, identity
 from region_travel import _integer, _contact
 
 
 def require(ok):
     if not ok:
         raise ValueError('请结束其他事务，在马吉利塔的兵斌附近停稳并核对会员名单。')
-
-
-def contents(body):
-    """Project only guild-visible slots, catalog IDs, base levels and counts."""
-    require(type(body) is bytes and body[:3]==b'\xc8\x16\0' and 5<=len(body)<=1024)
-    result = dict(pets=[], items=[])
-    pets = body[3]
-    require(pets<=20)
-    cursor = 4
-    slots = set()
-    for _ in range(pets):
-        require(cursor+3<len(body))
-        slot, resource = struct.unpack_from('<BH',body,cursor)
-        require(slot<20 and slot not in slots and resource)
-        slots.add(slot)
-        end = body.find(b'\0',cursor+3,cursor+3+13)
-        require(end>=0 and end+6<len(body))
-        # The manager's fixed name buffer is 13 bytes. Do not export aliases
-        # or the three flag bytes following baselevel.
-        level, = struct.unpack_from('<H',body,end+1)
-        result['pets'].append(dict(slot=slot,resource=resource,level=level))
-        cursor = end+6
-    require(cursor<len(body))
-    items = body[cursor]
-    cursor+=1
-    require(items<=20 and cursor+5*items==len(body))
-    slots.clear()
-    for slot,item,count in struct.iter_unpack('<BHH',body[cursor:]):
-        require(slot<20 and slot not in slots and item and count)
-        slots.add(slot)
-        result['items'].append(dict(slot=slot,item=item,count=count))
-    return result
 
 
 def listing(body):
@@ -78,10 +48,12 @@ class GuildStore:
     """Open and close only. No inventory commands, auto-reopen or retry."""
     def __init__(self,path):
         self.store = AtomicJSONStore(path,ledger)
+        self.cycle = StoreRoundTrip(path.with_name('guild-store-item.json'))
         self.rows = self.store.value or []
         self.record = self.rows[-1] if self.rows else None
         self.enabled = False
         self.waiter = None
+        self.ambiguous = False
 
     def _write(self,r):
         rows = self.rows+[r] if r['status']=='requested' else self.rows[:-1]+[r]
@@ -133,6 +105,7 @@ class GuildStore:
             return
         current,reply = self.waiter
         if reply.done() or self.record['status']!='requested':
+            self.ambiguous = True
             return
         # A surviving player identity is insufficient after a zone replacement
         # or a revoked roster. Keep the durable preimage unresolved.
@@ -152,7 +125,7 @@ class GuildStore:
             self._write(dict(self.record,status='received',counts=counts))
         else:
             return
-        reply.set_result(details)
+        reply.set_result((details,body))
 
     async def inspect(self,host,group,obj):
         async with host.request_lock:
@@ -176,25 +149,37 @@ class GuildStore:
                 self._write(dict(epoch=s[0],entry=s[1],slot=s[2].owner[1],owner=s[3],
                     guild=s[4],name=s[5],status='requested',counts=None))
                 self.waiter = ticket
+                self.ambiguous = False
                 return True
             def same_session():
                 return current(host,group) and self.record['status']=='received'
             try:
                 await asyncio.wait_for(client.send_guarded(b'\xc8\x16\0'+suffix,open_once),3)
-                details = await asyncio.wait_for(reply,8)
-                require(self.record['status'] in ('received','busy'))
+                response = await asyncio.wait_for(reply,8)
+                require(response is not None and self.record['status'] in ('received','busy'))
+                details,body = response
                 if self.record['status']=='received':
                     # Closing uses the same authenticated actor, never a slot from the page.
                     await asyncio.wait_for(client.send_guarded(b'\xc8\x16\1'+suffix,same_session),3)
-                    self._write(dict(self.record,status='released_request'))
+                    self._write(dict(self.record,status='released_request',
+                                     counts=None if self.ambiguous else self.record['counts']))
                 # The listing belongs only to this caller. Never put it in
                 # the replayable event stream, state snapshots or journal.
                 result = group.view(host)
                 members = result.get('guild_members')
-                if (details and any(details.values()) and current(host,group)
+                if (details and not self.ambiguous and current(host,group)
                         and members and members['status']=='available' and result.get('guild_view')
                         and members.get('vault')==dict(status='closed',counts=self.record['counts'])):
-                    result['guild_store_contents'] = details
+                    if any(details.values()):
+                        result['guild_store_contents'] = details
+                    # Only the original holder can reconcile. Neither an old
+                    # listing nor a zone handoff counts as an independent login.
+                    if s[6]==12 and self.cycle.status=='relogin':
+                        key = identity(s,rows)
+                        r = self.cycle.store.value
+                        login = group.login_epoch(host)
+                        if key==r['key'] and login>r['legs'][-1]['epoch']:
+                            result['guild_store_check'] = self.cycle.verify(key,login,host.world,body)
                 return result
             except (ProtocolError,TimeoutError,OSError) as exc:
                 raise ValueError('未能核对公会仓库，请保留记录，勿重复操作。') from exc

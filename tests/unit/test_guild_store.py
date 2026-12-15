@@ -6,6 +6,8 @@ import unittest
 
 from client import ProtocolError
 from guild_store import GuildStore,listing
+from guild_store_item import identity
+import test_guild_store_item as item
 import test_guild_departure as departure
 
 
@@ -47,6 +49,93 @@ class Store(unittest.IsolatedAsyncioTestCase):
 
     def read(self):
         return self.g.vault.inspect(self.h,self.g,self.obj)
+
+    def pending(self,withdraw=False):
+        h,g = self.h,self.g
+        key = identity(g._scope(h),g.rows)
+        cycle = g.vault.cycle
+        t = cycle.begin('deposit',key,1,1,1,item.world(),EMPTY)
+        cycle.observe(t,key,1,1,item.change(),item.world(9))
+        cycle.observe(t,key,1,1,item.listing(),item.world(9))
+        if withdraw:
+            cycle.verify(key,2,item.world(9),item.listing())
+            t = cycle.begin('withdraw',key,2,2,1,item.world(9),item.listing())
+            cycle.observe(t,key,2,1,item.change(10),item.world())
+            cycle.observe(t,key,2,1,EMPTY,item.world())
+        self.reply = EMPTY if withdraw else item.listing()
+        h.world['inventory'] = item.world(10 if withdraw else 9)['inventory']
+        h.world['player']['gold'] = 111
+        g.vault = GuildStore(self.path)
+        g.vault.enabled = True
+        self.assertEqual(g.vault.cycle.status,'relogin')
+        with self.assertRaises(ValueError):
+            g.vault.cycle.check_idle()
+
+    async def test_independent_clerk_read_checks_both_assets_without_publishing(self):
+        self.pending()
+        self.assertEqual((await self.read())['guild_store_check'],'stored')
+        self.assertEqual(self.h.sent,[OPEN,CLOSE])
+        self.assertNotIn('guild_store_check',self.g.view(self.h))
+        with self.assertRaises(ValueError):
+            GuildStore(self.path).cycle.check_idle()
+
+    async def test_independent_empty_check_after_return_releases_gate(self):
+        self.pending(withdraw=True)
+        self.assertEqual((await self.read())['guild_store_check'],'returned')
+        self.assertEqual(self.h.sent,[OPEN,CLOSE])
+        GuildStore(self.path).cycle.check_idle()
+
+    async def test_same_login_map_handoff_does_not_verify(self):
+        self.pending()
+        self.h.client.login_epoch = 1
+        self.assertNotIn('guild_store_check',await self.read())
+        self.assertEqual(GuildStore(self.path).cycle.status,'relogin')
+
+    async def test_lost_roster_during_close_cannot_verify(self):
+        self.pending()
+        send = self.h.client.send_guarded
+        async def lose(data,guard):
+            await send(data,guard)
+            if data==CLOSE:
+                self.g.invalidate(self.h)
+        self.h.client.send_guarded = lose
+        result = await self.read()
+        self.assertNotIn('guild_store_check',result)
+        self.assertNotIn('guild_store_contents',result)
+        self.assertEqual(GuildStore(self.path).cycle.status,'relogin')
+
+    async def test_second_reply_in_same_read_cannot_verify(self):
+        self.pending()
+        send = self.h.client.send_guarded
+        async def conflict(data,guard):
+            await send(data,guard)
+            if data==OPEN:
+                self.g.observe(self.h,EMPTY)
+        self.h.client.send_guarded = conflict
+        result = await self.read()
+        self.assertNotIn('guild_store_check',result)
+        self.assertNotIn('guild_store_contents',result)
+        self.assertIsNone(result['guild_members']['vault']['counts'])
+        self.assertEqual(GuildStore(self.path).cycle.status,'relogin')
+
+    async def test_changed_balance_after_return_keeps_blocking(self):
+        self.pending(withdraw=True)
+        self.h.world['player']['gold'] += 1
+        with self.assertRaises(ValueError):
+            await self.read()
+        self.assertEqual(self.h.sent,[OPEN,CLOSE])
+        self.assertEqual(GuildStore(self.path).cycle.status,'unknown')
+
+    async def test_guard_applies_even_if_vault_view_disabled(self):
+        from standalone import StandaloneBridge
+        self.pending()
+        self.h.guild_members = self.g
+        self.g.vault.enabled = False
+        for path in ('/api/guild/transfer','/api/guild/duty','/api/player-trade',
+                     '/api/quests/action','/api/characters/create','/api/pets/summon'):
+            with self.assertRaisesRegex(ValueError,'公会仓库'):
+                await StandaloneBridge.api_post(self.h,path,{})
+        self.assertFalse(self.h.sent)
 
     async def test_empty_once_and_account_only_view(self):
         out = await asyncio.gather(self.read(),self.read(),return_exceptions=True)
