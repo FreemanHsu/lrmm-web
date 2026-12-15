@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+W39、F09 [九 BI](../evidence/client-phase-9/quest-review.md#L399) 按现有 161–163 行展示原页。任务 162 的狩猎标题与合成要求不一致，163 的图示数量与当前传送请求不同。
+
 B45、B56–58 [八 BA](../evidence/client-phase-8/skills.md#L496) 对照区域程序 95 发送范围。旁观动作仅验隔离回放，不能据此推断自然抵挡、实际命中或技能结算。
 
 B43、B46、B48 [八 AZ](../evidence/client-phase-8/skills.md#L463)本人共享倒计时经回避术和反击术切换实测，未以原版提示或动画推定实际防护。

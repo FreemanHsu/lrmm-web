@@ -20,7 +20,7 @@
 
 [普通表情](docs/evidence/client-phase-7/chat.md#L76)　在已开放普通频道的隔离环境，打开「社交 → 聊天与好友 → 看图选表情」。15 种图案可以先预览再发送。旧缓存需补建聊天图集和样式。
 
-[任务簿](docs/evidence/client-phase-9/quest-review.md#L324) 支持 70 张原版任务页。本地清单现为 859 项，有旧缓存时请重新生成任务簿目录和图页。
+[任务簿](docs/evidence/client-phase-9/quest-review.md#L399) 支持 73 张原版任务页。本地清单现为 862 项，有旧缓存时请重新生成任务簿目录和图页。
 
 [九阶段双出口](docs/evidence/client-phase-9/stage-acceptance.md#L998)　在「NPC 与旅行」里选目的地。如果有两个出口，可以先对照小图编号和预计落点，再决定从哪一处走。八个备选方向已做离线检查，尚未实走。
 
@@ -62,7 +62,7 @@
 
 从「NPC 与旅行」选择本城莫纳斯，可预览[五城收费旅行](docs/WORLD-LOOP.md)。每程 500 GP，确认前可取消。原服已验马吉利塔与鲁狄斯往返，其他方向见[预览和落点记录](docs/evidence/client-phase-9/travel.md)。
 
-进入游戏后，从「社交」打开「聊天与好友」。首次进入时先等[好友名单](docs/evidence/client-phase-7/chat.md)同步。构建本地缓存时请一并生成[牧场五种攻击特效](docs/evidence/client-phase-9/art.md)，完整清单现有 852 项。
+进入游戏后，从「社交」打开「聊天与好友」。首次进入时先等[好友名单](docs/evidence/client-phase-7/chat.md)同步。构建本地缓存时请一并生成[牧场五种攻击特效](docs/evidence/client-phase-9/art.md)。
 
 在「NPC 与旅行」选择[坎布探险队](docs/WORLD-LOOP.md)可以查票，当前只开放首轮对话。查看[逐图交付表](docs/evidence/client-phase-9/coverage-delivery.tsv)可分别查本地图集、原服到达和九阶段实际玩法。
 

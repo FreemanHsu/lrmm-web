@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[九 BI](evidence/client-phase-9/quest-review.md#L399) 补三张新手原页，目录与任务簿共 228 个标题、73 张原页。日志无独立击杀数。
+
 [八 BA](evidence/client-phase-8/skills.md#L496) eafad97e 隔离附近群体广播，四模板独立回放通过。最近全量为 50d04040。最近实服仍是八 AZ，五端离线，乙丙保留原入场记录。
 
 [八 AZ](evidence/client-phase-8/skills.md#L463)甲刷新后切换技能仍使用原 4500 ms 共享截止。甲、丁独立重登已复核，五端已离线，未新增资产或未决变化。

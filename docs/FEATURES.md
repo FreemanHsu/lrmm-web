@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+F09 [新手任务簿](evidence/client-phase-9/quest-review.md#L399) 区分狩猎标题、合成图示和变异猪獠牙数量。原服日志中没有个人击杀数。
+
 F03、F13、B45、B56–58 [群体旁观](evidence/client-phase-8/skills.md#L496)覆盖群体昏迷、群体治疗和爆裂火焰。四模板动作已回放，双端实服待验。
 
 F03、F13、B43、B46、B48 [八 AZ](evidence/client-phase-8/skills.md#L463)补主人施法入口的冷却与预览失效。回避术实服一次，反击术本次只预览取消。
