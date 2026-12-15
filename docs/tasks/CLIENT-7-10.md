@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [七 AN](../evidence/client-phase-7/combat.md#L78) 复核历史 7c-03，同号死亡与视野缺口分开。没有新账号操作。继续前用 `python3 -B tools/review_friendship.py --runtime` 核五端末行和原凭据。先看九 BK 的末态与限制。
+
 12 月 15 日 [九 BL](../evidence/client-phase-9/stage-acceptance.md#L1104) f2c85110。切图数据校验和通行解码已提交。没有新登录，按九 BK 的五端末行及历史账本复核。
 
 12 月 15 日 19:06。[九 BJ、BK](../evidence/client-phase-9/quest-review.md#L423) 4ba51b60、cd74da13。先跑 `python3 -B tools/review_friendship.py --runtime`。甲 9bk-01/A-final 2065 处于 057（155，99），余额 107904677，返程已付，旧报价勿重发。五端离线末行 2067、772、332、259、166。乙、丙简 006 同次入图封存，历史未答邀请、双方仓库归还与交易凭据保留。甲的网关、浏览器与租约已释放。九 V、八 W 的单次授权已使用，不再合成或走同次风险路线。四城收费、006 风险路线均未执行。

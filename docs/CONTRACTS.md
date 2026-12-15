@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[七 AN](evidence/client-phase-7/combat.md#L78) 观察者本地的 entry_generation 不能跨人关联。目标重新出现后，对无可靠绑定的旧伤害标记 target_unresolved，死亡状态已确认时也不能重扣。S3、S5 需另给服务端怪物实例或等价证据。
+
 [W11](evidence/client-phase-9/stage-acceptance.md#L1104) 通行投影仍要求每格一字节 flags、两字节 metadata，规范 Base64。客户端不接受缺尾、错误补位、错误代次或部分覆盖。地图载入失败不表示服务端未切图。
 
 [九 BJ、BK](evidence/client-phase-9/quest-review.md#L423) 271 的 `inquiry_choices` 仅适用于本次 `request_id`、`revision`、`speaker_generation` 和完整有序菜单。样例为 111 的 271 首页允许 [2]，下一页 [12]，第三页无可提交项。S6 与 S8 需独立提供任务版本、材料差额和计时依据。281 沿用单程 `fare_candidate` 结构，角色、联系人与菜单绑定在网关复验，确认前再核余额、戒指、地点。本人看到 `charged`、`landed`、`ring_unchanged` 对应的结果。历史 `confirmed` 不授权新行程。
