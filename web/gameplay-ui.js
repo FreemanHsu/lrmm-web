@@ -435,7 +435,9 @@ class GameplayUI {
     !sourceUnknown&&!targetUnknown&&!e.received_after_death&&actor===4&&attacker?.kind===4&&
     attacker.key===e.source&&attacker.id===id&&attacker.status===0&&Number.isSafeInteger(e.source_entry_generation)&&
     e.source_entry_generation>0&&e.damage===0&&typeof miss.evasion_observed==='boolean';
-   const outcome=knownMiss?(miss.evasion_observed?'普攻未命中（当时有回避术状态）':'普攻未命中'):
+   const ambiguous=this.counterOverlap(e);
+   const outcome=ambiguous?'-'+e.damage+'（当时有反击术，普攻未确认）':
+    knownMiss?(miss.evasion_observed?'普攻未命中（当时有回避术状态）':'普攻未命中'):
     e.damage?'-'+e.damage:'未造成伤害';
    const line=`${this.combatLabel(e.source,sourceUnknown)} → ${this.combatLabel(e.target,targetUnknown)}：${outcome}`;
    const afterDeath=e.received_after_death===true&&!sourceUnknown&&!targetUnknown;
@@ -443,7 +445,8 @@ class GameplayUI {
    // A result can follow a stop, a switch, or the retirement of an instance.
    // Keep the receipt visible without animating a fresh command or selection.
    const mine=id===w.player.entity_id&&actor<=3;
-   if(sourceUnknown||targetUnknown||afterDeath||mine&&(!this.fighting.has(actor)||this.targetReplaced||e.target!==w.combat.target)){
+   if(sourceUnknown||targetUnknown||afterDeath||e.counter_context!==undefined&&!ambiguous||
+      mine&&(!this.fighting.has(actor)||this.targetReplaced||e.target!==w.combat.target)){
     this.paint();return;
    }
    if(e.target==='3:'+w.player.entity_id&&actor===4){
@@ -451,12 +454,44 @@ class GameplayUI {
     this.incoming=m?{key:e.source,resource:m.resource,entry:m.entry_generation,until:performance.now()+8000}:null;
    }
    if(e.target==='3:'+w.player.entity_id&&actor===4&&e.damage>0)this.lastCounterattack=e.source;
-   if(id===w.player.entity_id&&this.fighting.has(actor)&&e.target===w.combat.target)this.observedActors?.add(actor);
-   if(actor===3&&id===w.player.entity_id&&this.fighting.has(3)&&e.target===w.combat.target&&e.damage>0)this.ownerHitDue=performance.now()+8000;
-   const now=performance.now();this.attacks.set(e.source,now);this.hits.push({...e,time:now});this.hits=this.hits.slice(-30);
+   const now=performance.now();
+   if(!ambiguous){
+    if(id===w.player.entity_id&&this.fighting.has(actor)&&e.target===w.combat.target)this.observedActors?.add(actor);
+    if(actor===3&&id===w.player.entity_id&&this.fighting.has(3)&&e.target===w.combat.target&&e.damage>0)this.ownerHitDue=now+8000;
+    this.attacks.set(e.source,now);
+   }
+   this.hits.push({...e,time:now});this.hits=this.hits.slice(-30);
   }
   if(!this.fighting?.has(3))this.ownerHitDue=null;
   this.paint();
+ }
+ paintCombatLog(node){
+  const text=this.log.join('\n')||'普通攻击结果将在这里显示';
+  if(node.textContent===text)return;
+  const hidden=!node.clientHeight;
+  const follow=hidden||node.scrollHeight-node.clientHeight-node.scrollTop<=1;
+  node.textContent=text;
+  if(!hidden||!this.log.length){
+   this.logObserver?.disconnect();this.logObserver=null;
+   if(follow)node.scrollTop=node.scrollHeight;
+  }else if(!this.logObserver&&typeof ResizeObserver==='function'){
+   // A closed panel has no scroll range. Follow once it has a layout again.
+   const observer=this.logObserver=new ResizeObserver(()=>{
+    if(this.logObserver!==observer||!node.clientHeight)return;
+    node.scrollTop=node.scrollHeight;
+    observer.disconnect();this.logObserver=null;
+   });
+   observer.observe(node);
+  }
+ }
+ counterOverlap(e){
+  const w=this.world,live=this.v?.live,entry=e.counter_context?.entry_generation,target=w?.entities?.[e.target];
+  return live?.ready===true&&live.epoch===e.epoch&&Number.isSafeInteger(entry)&&entry>0&&
+   entry===live.entryGeneration&&e.source==='3:'+w?.player?.entity_id&&!e.received_after_death&&
+   !e.source_unresolved&&!e.target_unresolved&&Number.isInteger(e.damage)&&e.damage>0&&e.damage<=65535&&
+   target?.kind===4&&target.status===0&&target.key===e.target&&target.key==='4:'+target.id&&
+   Number.isSafeInteger(e.target_entry_generation)&&e.target_entry_generation>0&&
+   target.entry_generation===e.target_entry_generation;
  }
  clearMonsterHits(key){
   this.attacks?.delete(key);
@@ -878,7 +913,7 @@ class GameplayUI {
     !info||info.positionPending?'':'跟随';
    return `宠物${p.slot+1} ${this.name(p.resource)} ${info?.text??'HP / MP 待同步'}`+(state?' · '+state:'');
   })].join('　｜　'):'角色与宠物状态待同步；请查看连接提示。';
-  $('combat-log').textContent=this.log.join('\n')||'普通攻击结果将在这里显示';
+  this.paintCombatLog($('combat-log'));
   const inventoryBusy=actionBusy||this.statItemBusy||(!w?.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(w?.inventory_operation?.status));
   this.paintConsumableDelay($('inventory-use-hp'),this.consumableSelection(true),ready,inventoryBusy);
   $('inventory-move').disabled=!ready||inventoryBusy||!this.inventorySelection||this.inventoryDestination===null;

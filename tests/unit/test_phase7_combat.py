@@ -41,6 +41,61 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
     async def remove(self):
         await self.b.on_packet(struct.pack('<BH', 0x6d, (4 << 13) | (27 << 3)), 40)
 
+    async def test_counter_requires_complete_matching_owner_and_monster(self):
+        from gameplay import counter_context
+        from skill_effects import SelfSkillEffects
+        actor = self.world['player']['entity_id']
+        epoch = self.b.epoch
+        active = dict(epoch=epoch,entity=actor,active=((3,3),),complete=True)
+        event = dict(source=f'3:{actor}',target='4:27',opcode=123,damage=8,flags=5,extra=0,
+                     target_entry_generation=self.monster['entry_generation'])
+        def context(state=active, entry=5, **changed):
+            return counter_context(dict(event,**changed), self.world, epoch, entry,
+                                   SelfSkillEffects(**state))
+        self.assertEqual(context(), dict(entry_generation=5))
+        for change in (dict(complete=False),dict(active=((3,1),)),dict(active=((1,3),)),
+                       dict(epoch=epoch+1),dict(entity=actor+1)):
+            self.assertIsNone(context(dict(active,**change)))
+        for change in (dict(entry=False),dict(target_entry_generation=True),dict(flags=True),
+                       dict(target_entry_generation=99),dict(target='4:29'),dict(source_unresolved=True),
+                       dict(received_after_death=True),dict(damage=True),dict(extra=False),dict(flags=257)):
+            self.assertIsNone(context(**change))
+        self.world['player']['hp'] = 0
+        self.assertIsNone(context())
+
+    async def test_counter_overlap_is_only_a_current_private_observation(self):
+        b = self.b
+        b.entry_generation = 9
+        player = self.world['player']
+        player['effects'] = []
+        actor = player['entity_id']
+        b.reset_skill_effect_entry()
+        def effect(action):
+            return struct.pack('<BBHBBBB', 0x45, 3, actor, action, 1, 3, 3)
+        def result(flags=1, damage=2, extra=0, source=3):
+            return struct.pack('<BHBHH', 0x7b, (source<<13)|(4<<10)|27, flags, damage, extra)
+        async def received(packet, expected=None):
+            await b.on_packet(packet, 35)
+            last = self.world['combat']['events'][-1]
+            self.assertEqual(last.get('counter_context'), expected)
+        await received(result())
+        await b.on_packet(effect(0), 35)
+        for packet in (result(0), result(2), result(3), result(damage=0), result(extra=3),
+                       result(source=1), broadcast(3<<13|actor,4<<13|27)):
+            await received(packet)
+        hp = self.monster['hp']
+        for flags in (1,5,253):
+            await received(result(flags), dict(entry_generation=9))
+        self.assertEqual(self.monster['hp'], hp-6)
+        await b.on_packet(effect(1), 35)
+        await received(result())
+        await b.on_packet(effect(0), 35)
+        await self.remove()
+        await self.spawn(27)
+        await received(result())
+        self.assertFalse(self.frames)
+        self.assertIsNone(self.world['combat']['target'])
+
     async def test_owner_miss_before_during_after_evasion(self):
         b = self.b
         b.entry_generation = 9

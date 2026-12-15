@@ -74,6 +74,35 @@ const hit=(source,target,data={})=>event('combat',{source,target,damage:10,...da
  hit('3:22','4:2',{target_unresolved:true});
  assert.match(game.log.at(-1),/未确认实例/);assert.doesNotMatch(game.log.at(-1),/死亡后收到/);
  assert.ok(!game.hits.some(h=>h.target==='4:2'));assert.equal(world.combat.target,null);
+ // A private result under counter can have the very same shape as a manual strike.
+ {
+  const live=game.v.live;
+  live.entryGeneration=22;
+  const context={entry_generation:22};
+  const result={counter_context:context,target_entry_generation:1};
+  const report=(fields={})=>hit('3:17','4:1',{...result,...fields});
+  game.chooseMonster('4:1');request(1,1);
+  game.ownerHitDue=1200;
+  const count=game.hits.length;
+  report();
+  assert.match(game.log.at(-1),/测试怪：-10（当时有反击术，普攻未确认）$/);
+  assert.equal(game.observedActors.size,0);assert.equal(game.ownerHitDue,1200);
+  assert.equal(game.hits.length,count+1);assert.ok(!game.attacks.has('3:17'));
+  assert.ok(game.fighting.has(3));assert.equal(world.combat.target,'4:1');
+  event('attack_stopped');
+  report();assert.match(game.log.at(-1),/反击术/);
+  assert.equal(game.hits.length,count+1);assert.ok(!game.attacks.has('3:17'));
+  assert.equal(game.fighting.size,0);assert.equal(world.combat.target,null);
+  for(const bad of [{counter_context:{entry_generation:21}},{epoch:8},{damage:0},{target_unresolved:true},
+                    {target_entry_generation:2},{received_after_death:true},{source:'0:17'},{source:'3:22'}]){
+   report(bad);assert.doesNotMatch(game.log.at(-1),/反击术/);
+  }
+  request(1,1);report({counter_context:{entry_generation:21}});
+  assert.equal(game.observedActors.size,0);assert.ok(!game.attacks.has('3:17'));
+  report({counter_context:undefined});
+  assert.ok(game.observedActors.has(3));assert.ok(game.attacks.has('3:17'));
+  event('attack_stopped');
+ }
  // Only a bound, current incoming miss can carry the simultaneous effect observation.
  {
   const monsterKey='4:85',live=game.v.live;

@@ -8,7 +8,7 @@ from entry import map_entry,pet_entry,entity_entry,npc_dialog,entity_motion
 from remote_presence import VISIBLE_SLOTS,capture_allowed,remote_equipment_delta
 from protocol import movement,decode_update
 from gameplay import remote_skill_observation,inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
-from gameplay import observe_combat_entry,bind_combat_actor,bind_attack_event,incoming_miss
+from gameplay import observe_combat_entry,bind_combat_actor,bind_attack_event,incoming_miss,counter_context
 from equipment import equipment_event
 from skills import skill_list,skill_points
 from skill_packet_capture import skill_capture
@@ -947,6 +947,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    e=bind_attack_event(event,self.world,getattr(self,'_combat_entries',{}))
    miss=incoming_miss(event,self.world,self.epoch,self.entry_generation,self._skill_effect_state)
    if miss:event['incoming_miss']=miss
+   counter=counter_context(event,self.world,self.epoch,self.entry_generation,self._skill_effect_state)
+   if counter:event['counter_context']=counter
    if e and e.get('hp')is not None:
     e['hp']=max(0,e['hp']-event['damage']);self.emit('entity',entity=dict(e))
    self.world['combat']['events']=(self.world['combat']['events']+[event])[-60:]

@@ -133,7 +133,7 @@ function mount(game){
   const elapsed=watching&&performance.now()>=game.ownerHitDue;
   if(watching&&!elapsed)nextHintAt=Math.min(nextHintAt,game.ownerHitDue);
   set(idle,elapsed&&owner&&!owner.route?.length&&!owner.segment&&!live.pending?.size?
-   '主人已超过 8 秒未见命中。可先停攻，核对目标后手动靠近。':'');
+   '主人普攻已超过 8 秒未见命中确认。可先停攻，核对目标后手动靠近。':'');
  }
  function paint(){
   const live=game.v.live,w=game.world,rows=project(game,root.memberSelectionUI?.snapshot());

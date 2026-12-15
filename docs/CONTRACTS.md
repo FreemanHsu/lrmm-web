@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[八 AV](evidence/client-phase-8/skills.md#L410) 原服本人 combat 可附 counter_context，只有正整数 entry_generation。它说明收到伤害结果时反击术仍在效果表，且结果格式与反击相容。不得据此认定反伤或确认普攻。公开战斗消息不附此字段。
+
 [技能 3](evidence/client-phase-8/skills.md#L391)本人须同连接同请求，扣魔、成功和效果 3 开始三者齐，结果 1。旁观须公开来源与目标均为同一当前人物，等级 1 至 5，结果 1。动作结束不会清除服务器效果。
 
 [七 AH、AI](evidence/client-phase-7/trade.md#L198) 旧终态按内容存档，仅活动文件决定恢复。当前交易缺任一端授权或会话未就绪时，锁定视图为 `{status:"unconfirmed", locked:true, peer:null, request_id:null, allowed:[]}`，两份报价为空，省略差额、前像比较和迟到证据。无外部文件接口。

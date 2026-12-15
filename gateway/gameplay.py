@@ -113,6 +113,30 @@ def bind_attack_event(event, world, entries):
         return None
     return entities.get(event['target'])
 
+def counter_context(event, world, epoch, entry, effects):
+    """Record coincident slot 3. A normal hit can have the same private result."""
+    hero = world['player']
+    owner = hero.get('entity_id')
+    flags, damage, extra = (event.get(k) for k in ('flags','damage','extra'))
+    if (event.get('opcode') != 0x7b or type(owner) is not int or not 0 <= owner < 8192
+            or event.get('source') != f'3:{owner}' or hero.get('status') != 0 or hero.get('hp',0) <= 0
+            or type(flags) is not int or not 0 <= flags <= 255 or flags & 3 != 1
+            or type(damage) is not int or not 0 < damage <= 65535 or type(extra) is not int or extra != 0
+            or type(entry) is not int or entry <= 0 or type(epoch) is not int or epoch < 0
+            or effects is None or not effects.complete or effects.epoch != epoch
+            or effects.entity != owner or (3,3) not in effects.active
+            or any(event.get(k) for k in ('source_unresolved','target_unresolved','received_after_death'))):
+        return None
+    target = world['entities'].get(event['target'])
+    generation = event.get('target_entry_generation')
+    if (not target or target.get('kind') != 4 or target.get('status') != 0
+            or type(target.get('id')) is not int or not 0 <= target['id'] < 1024
+            or target.get('key') != event['target'] or event['target'] != f"4:{target['id']}"
+            or type(generation) is not int or generation <= 0 or target.get('entry_generation') != generation):
+        return None
+    return {'entry_generation': entry}
+
+
 def incoming_miss(event, world, epoch, entry, effects):
     """7C ordinary monster attack against the owner. Never infer the cause of a miss."""
     actor = world['player'].get('entity_id')
