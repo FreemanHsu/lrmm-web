@@ -66,21 +66,21 @@
  }
  // A local reply clock only removes actions. The gateway is authoritative.
  class AnswerClock{
-  constructor(now,onEnd){
-   this.now=now;this.onEnd=onEnd;
+  constructor(now,onEnd,verb='答复'){
+   this.now=now;this.onEnd=onEnd;this.verb=verb;
   }
   clear(){
    if(this.timer!=null)root.clearTimeout(this.timer);
    this.timer=this.window=this.label=null;
   }
-  bind(id,until){
+  bind(id,until,stop=Infinity){
    const prior=this.window?.id===id?this.window:null;
    this.clear();
    if(id==null||until===undefined&&!prior)return;
    const end=until===undefined?prior.until:integer(until,1,Number.MAX_SAFE_INTEGER)?until:0;
    // Same ticket: neither a repeated projection nor a backwards correction
    // to the bridge offset can extend the original local window.
-   const w=this.window={id,until:Math.min(end,prior?.until??end),stop:prior?.stop??Infinity};
+   const w=this.window={id,until:Math.min(end,prior?.until??end),stop:Math.min(stop,prior?.stop??Infinity)};
    const tick=()=>{
     if(this.window!==w)return;
     const ms=this.remaining();
@@ -101,7 +101,7 @@
   draw(ms,label=this.label){
    if(!label)return;
    this.label=label;
-   label.textContent='本地答复还剩 '+Math.ceil(ms/1000)+' 秒';
+   label.textContent='本地'+this.verb+'还剩 '+Math.ceil(ms/1000)+' 秒';
   }
  }
  class SocialUI{
@@ -109,6 +109,7 @@
    this.doc=doc;this.getContext=getContext;this.bridgeNow=bridgeNow;this.post=post;this.itemName=itemName;
    this.el=id=>doc.getElementById(id);
    this.partyClock=new AnswerClock(()=>this.bridgeNow?.(),()=>{this.paintParty();this.alert()});
+   this.vaultClock=new AnswerClock(()=>root.Date.now(),()=>this.expireVaultDraft(),'确认');
    this.guildClock=new AnswerClock(()=>this.bridgeNow?.(),()=>{
     if(this.admission?.status!=='decline')return;
     this.admissionDraft=null;this.paintGuild();this.alert();
@@ -135,7 +136,7 @@
    this.show('chat');this.note('');this.paint();
   }
   show(tab){
-   this.vaultDraft=null;
+   this.clearVaultDraft();
    if(this.vaultFlight)this.vaultFlight.cancelled=true;
    this.charterDraft=this.dutyDraft=this.transferDraft=null;
    this.admissionDraft=null;
@@ -717,6 +718,16 @@
     }
    }
   }
+  clearVaultDraft(){
+   this.vaultClock.clear();this.vaultDraft=null;
+  }
+  expireVaultDraft(){
+   const draft=this.vaultDraft;
+   this.clearVaultDraft();
+   if(draft&&this.current()&&this.tab==='guild'&&draft.q===this.memberQuery){
+    this.note('本地确认已过期，未提交存取，请重新核对。');this.paintGuild();
+   }
+  }
   vaultActor(q){
    const action=q.vault_item,rank=this.binding.world.player.guild.rank;
    if(['deposit','withdraw'].includes(action))return rank===12&&!q.vault_peer;
@@ -742,6 +753,7 @@
     return false;
    }
    const {slot,count}=draft;
+   this.vaultClock.draw(this.vaultClock.remaining(),this.add(node,'small',''));
    const delta=({deposit:-1,withdraw:1,reserve:0,give:-1,take:1})[action];
    this.add(node,'p','背包格 '+slot+' · 超级药水 '+count+' → '+(count+delta)+' 瓶，金币不变。');
    this.add(node,'p',({
@@ -753,18 +765,22 @@
    })[action]);
    button('确认'+word,()=>{
     if(draft!==this.vaultDraft)return;
+    if(!this.vaultClock.remaining())return this.expireVaultDraft();
     const stack=b.world.inventory?.pocket?.[String(slot)];
     if(stack?.item!==4370||stack.slot!==slot||stack.count!==count){
-     this.vaultDraft=null;this.note('背包已变化，请重新核对。');this.paintGuild();return;
+     this.clearVaultDraft();this.note('背包已变化，请重新核对。');this.paintGuild();return;
     }
     return this.vaultItemAction(q,draft.token);
    });
-   button('取消',()=>{this.vaultDraft=null;this.paintGuild()});
+   button('取消',()=>{this.clearVaultDraft();this.paintGuild()});
    return true;
   }
   async vaultItemAction(q,token){
    const {epoch,entry_generation,revision,vault_item:action}=q,flight=this.vaultFlight={};
-   this.vaultDraft=null;this.note('');this.paintGuild();
+   this.clearVaultDraft();this.note('');this.paintGuild();
+   // Start before the preview request. Neither network delay, a suspended tab
+   // nor moving the wall clock backwards may grant a fresh 30 seconds.
+   const until=root.Date.now()+30000,stop=root.performance.now()+30000;
    const current=()=>this.vaultFlight===flight&&this.current()&&this.memberQuery?.revision===revision&&
     this.matchesRoster(this.guild?.view);
    let status='unknown';
@@ -779,6 +795,8 @@
         !integer(p.slot,0,79)||!integer(p.count,action==='withdraw'?1:2,action==='withdraw'?997:998))
       throw Error('存取预览不完整');
      this.vaultDraft={q,token:p.token,slot:p.slot,count:p.count};
+     this.vaultClock.bind(this.vaultDraft,until,stop);
+     if(!this.vaultClock.remaining())this.expireVaultDraft();
     }else if(out?.guild_store_result==='reserved'&&action==='reserve')status='reserved';
     else if(out?.guild_store_result==='relogin'&&action!=='reserve')status='relogin';
     else if(out?.guild_store_result==='mismatch')status='mismatch';
@@ -1046,6 +1064,9 @@
   }
   paintGuild(){
    this.guildClock.label=null;
+   this.vaultClock.label=null;
+   if(this.vaultDraft&&(this.vaultDraft.q!==this.memberQuery||!this.current()||
+      !this.matchesRoster(this.guild?.view)||!this.vaultActor(this.memberQuery)))this.clearVaultDraft();
    const node=this.el('social-guild');
    if(!node)return;
    node.replaceChildren();

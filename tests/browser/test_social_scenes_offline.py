@@ -758,6 +758,7 @@ def clerk_item(page, out, report, size):
             node.click()
         hit('核对'+word+' 1 瓶超级药水')
         assert count in panel.inner_text() and '金币不变' in panel.inner_text()
+        visible(page,panel.get_by_text('本地确认还剩'),scroll=True)
         if action in ('reserve','give','take'):
             notice = dict(reserve='暂停其他操作',give='无法自行撤回',take='交存的药水')[action]
             info = visible(page,panel.locator('p').filter(has_text=notice),scroll=True)
@@ -788,6 +789,36 @@ def clerk_item(page, out, report, size):
                                  game_writes=0,synthetic=True))
 
 
+def clerk_expiry(page, out, report):
+    # Local synthetic time only, after the real-clock scenes have finished.
+    page.clock.install()
+    for width,height in VIEWPORTS:
+        size = f'{width}x{height}'
+        page.set_viewport_size(dict(width=width,height=height))
+        page.evaluate("socialFixture.clerkItem('take')")
+        front(page,'chat-panel')
+        tab(page,'guild')
+        panel = page.locator('#social-guild')
+        start = page.evaluate('socialFixture.clerk.length')
+        review = panel.get_by_role('button',name='核对领取 1 瓶超级药水',exact=True)
+        visible(page,review,scroll=True).click()
+        confirm = panel.get_by_role('button',name='确认领取',exact=True)
+        visible(page,confirm,scroll=True).focus()
+        page.keyboard.down('Space')
+        try:
+            page.clock.fast_forward(31000)
+        finally:
+            page.keyboard.up('Space')
+        assert not confirm.count()
+        visible(page,review,scroll=True)
+        assert '确认已过期' in page.locator('#social-status').inner_text()
+        assert page.evaluate('n=>socialFixture.clerk.slice(n)',start)==['preview']
+        assert not page.evaluate('__offlineForbidden')
+        scene(page,report['scenes'],out,size+'-clerk-expired')
+        close(page,'chat-panel')
+        report['checks'].append(dict(viewport=size,clerk_expiry=True,synthetic=True,game_writes=0))
+
+
 def verify(page, out, report):
     report.update(synthetic=True, player_time_seconds=0, scenes={}, limits=[
         'DOM composition events only. No system IME candidate interaction.',
@@ -803,6 +834,7 @@ def verify(page, out, report):
         page.set_viewport_size(dict(width=width,height=height))
         settle(page)
         clerk_item(page,out,report,f'{width}x{height}')
+    clerk_expiry(page,out,report)
 
 
 if __name__ == '__main__':

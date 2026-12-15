@@ -15,7 +15,8 @@ function fixture(){
  const nodes={},el=id=>nodes[id]??=new Node();
  const document={getElementById:el,querySelectorAll:()=>[],createElement:()=>new Node()};
  const target={key:'3:9',name:'Other',entry_generation:4,kind:3};
- const window={crypto:require('node:crypto').webcrypto,chatUI:{chat:{contacts:{peers:[{...target,generation:4}]}}}};
+ const window={crypto:require('node:crypto').webcrypto,chatUI:{chat:{contacts:{peers:[{...target,generation:4}]}}},
+  Date,performance,setTimeout,clearTimeout};
  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/guild-view.js','utf8'),{window});
  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/chat-ui.js','utf8'),{window});
  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/social-ui.js','utf8'),{window});
@@ -395,8 +396,14 @@ function grouped(){
   assert.doesNotMatch(text(panel),/确认存入|确认取回|核对存入|核对取回|重登核对一致/);
   assert.equal(calls.length,2);
  }
- for(const scenario of ['reserve','give','take','peer','bad-grade','online','old','late-role','loss','cancel']){
-  const {ui,c,el,calls}=fixture(),panel=el('social-guild');
+ for(const scenario of ['reserve','give','take','peer','bad-grade','online','old','late-role','loss','cancel',
+                        'slow-preview','suspended','backwards','timeout','renew']){
+  const {ui,c,el,calls,window}=fixture(),panel=el('social-guild');
+  let now=1000,wall=1000,serial=0;
+  const timers=new Map();
+  window.performance={now:()=>now};window.Date={now:()=>wall};
+  window.setTimeout=cb=>{timers.set(++serial,cb);return serial};
+  window.clearTimeout=id=>timers.delete(id);
   const action=['reserve','give'].includes(scenario)?scenario:'take',leader=action==='give';
   c.world.map='057';
   Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:leader?12:scenario==='bad-grade'?11:10}});
@@ -415,11 +422,31 @@ function grouped(){
   if(['bad-grade','online'].includes(scenario)){assert(!open);continue}
   assert(open,scenario);
   const preview=open.onclick();
+  wall=now=scenario==='slow-preview'?31000:3500;
   calls[0].resolve({guild_store_preview:{action,peer:scenario==='peer'?'South':'East',slot:6,count:12,token:'e'.repeat(32)}});
   await preview;
   const yes=panel.find('确认'+word);
   if(scenario==='peer'){assert(!yes);continue}
+  if(scenario==='slow-preview'){
+   assert(!yes);assert(!ui.vaultDraft);assert.equal(timers.size,0);assert.equal(calls.length,1);continue;
+  }
   assert(yes);assert(text(panel).includes('East'));
+  assert.match(text(panel),/本地确认还剩 28 秒/);
+  if(['suspended','backwards','timeout','renew'].includes(scenario)){
+   const old=[...timers.values()][0];
+   if(scenario==='renew'){
+    panel.find('取消').onclick();assert.equal(timers.size,0);
+    const res=panel.find('核对领取 1 瓶超级药水').onclick();
+    calls[1].resolve({guild_store_preview:{action,peer:'East',slot:6,count:12,token:'f'.repeat(32)}});
+    await res;old();yes.onclick();assert(panel.find('确认领取'));assert.equal(calls.length,2);
+    ui.clear();assert.equal(timers.size,0);continue;
+   }
+   now=scenario==='suspended'?3500:31000;wall=scenario==='backwards'?200:31000;
+   if(scenario==='timeout'){timers.clear();old()}
+   yes.onclick();assert.equal(calls.length,1);assert(!panel.find('确认领取'));
+   assert(!ui.vaultDraft);assert.equal(timers.size,0);assert(panel.find('核对领取 1 瓶超级药水'));
+   assert.match(el('social-status').textContent,/确认已过期/);continue;
+  }
   assert(text(panel).includes(action==='reserve'?'12 → 12':leader?'12 → 11':'12 → 13'));
   if(scenario==='old')ui.event({...image,guild_members:{...image.guild_members,vault_peer:'South'}});
   if(scenario==='late-role')c.world.player.guild.rank=12;
