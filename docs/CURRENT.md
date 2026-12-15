@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[七 AO](evidence/client-phase-7/combat.md#L110) 修复同一时刻换目标或连续多人命中时的动作显示。继续沿用九 BK 末态。
+
 [九 BL](evidence/client-phase-9/stage-acceptance.md#L1104) 40 张图的通行与属性逐字节核过，切图不再接受截短数据。20 次合成入图的同步中位耗时从 68.2 降至 50.7 ms。实服复测待办。
 
 [九 BJ、BK](evidence/client-phase-9/quest-review.md#L423) 甲已从布迈返回马吉利塔。六次登录核过问路、停在交付前、取消预览和单次收费。沃普第三页和原图数量有分歧。莫纳斯现按 281 显示姓名，历史余额另列。

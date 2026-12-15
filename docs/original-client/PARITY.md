@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[B16、B18](../evidence/client-phase-7/combat.md#L110) 同帧转火和浮字挤出时的动作清理已离线验证。原版精确时序仍待核。
+
 [B13、B16–19](../evidence/client-phase-7/combat.md#L78) 甲乙历史记录中，同一编号先后用于大头鹰和绿幽灵。只有甲一端缺少中间移动。当前网页按本端代次撤销旧选择，旁观伤害不确定时保留最后已核值。
 
 [W11](../evidence/client-phase-9/stage-acceptance.md#L1104) 40 张地图原通行与属性字节一致。新切图校验和禁行提示已验证，未据合成帧时推断 Windows 或原服时延。

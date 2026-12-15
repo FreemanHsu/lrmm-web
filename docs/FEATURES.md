@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[七 AO](evidence/client-phase-7/combat.md#L110) 多人连续出手时，旧目标离场不再中断新目标上的攻击动作。
+
 [七 B](evidence/client-phase-7/combat.md#L78) 同号复用与短暂重入分开核对。四档普通界面验证旧选中清除、战报保留和新对象血量。
 
 [W11、F01](evidence/client-phase-9/stage-acceptance.md#L1104) 静态通行与属性校验、替换失败保留原场景、全选禁行反馈和三宠血蓝快照回归通过。

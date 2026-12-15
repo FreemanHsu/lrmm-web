@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [七 AO](../evidence/client-phase-7/combat.md#L110) 5507c581，修复同帧换目标、超过 30 条伤害时的动作清理。全部前端与四档合成回放通过。未再登录。运行 `python3 -B tools/review_friendship.py --runtime` 只读核五端末态，乙与丙简仍在 006 同次入图封存，先核九 BK 限制。
+
 12 月 15 日 [七 AN](../evidence/client-phase-7/combat.md#L78) 复核历史 7c-03，同号死亡与视野缺口分开。没有新账号操作。继续前用 `python3 -B tools/review_friendship.py --runtime` 核五端末行和原凭据。先看九 BK 的末态与限制。
 
 12 月 15 日 [九 BL](../evidence/client-phase-9/stage-acceptance.md#L1104) f2c85110。切图数据校验和通行解码已提交。没有新登录，按九 BK 的五端末行及历史账本复核。

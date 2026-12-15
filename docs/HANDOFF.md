@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[七 AO](evidence/client-phase-7/combat.md#L110) 渲染统一从 GameplayUI.action 读取动作。自研 4c1549db 相对基线未改 gameplay-ui 和 remote-presence。新服待核帧内换目标。
+
 [七 AN](evidence/client-phase-7/combat.md#L78) 本地只读 `python3 -B tools/review_monster_reentry.py`。同图两端的代次不通用。历史双方均见第二只大头鹰的中间血量，当前乙按身份未确认处理，须另验现行实服。
 
 [九 BL](evidence/client-phase-9/stage-acceptance.md#L1104) 新的地图载入回归为 tests/browser/test_map_loading_offline.py，另以 test_map_collision_offline.py 复验全选、实点禁行格和旧图回执。实服 050 和收费返程尚无优化后样本，别重复上一笔支付。
