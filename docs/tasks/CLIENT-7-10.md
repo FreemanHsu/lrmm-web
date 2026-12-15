@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+[九 BC](../evidence/client-phase-9/stage-acceptance.md#L1040) 7b123a50。修正预览标记，16 条三宠路线与换代反例通过。12 月 15 日 12:44 后核对五端离线 1963、772、332、221、140，无当前未决或本任务账号锁。前两席的仓库记录为 released_request，保留。四条原转发和来宾仍在。
+
 12 月 15 日。[九 BA、BB](../evidence/client-phase-9/stage-acceptance.md#L998) f44ac18f。七图补八个备选方向，只验离线。旧存档六次入图均属常用门。五端未登录，沿用甲 8ar-02、乙丙 8x-01、丁 7ac-01、戊 7t-01。九 V 和八 W 的问路与合成授权已经执行，不得重复。八 X 继续野外与九 AI 收费路线仍待各自确认。先查[联合复核](../evidence/client-7-10-review.md)、锁、版本、存档和实时未决。
 
 12 月 15 日。[七 AE](../evidence/client-phase-7/party.md#L205)、[十 AQ 至 AT](../evidence/client-phase-10/events.md#L423)没有新增登录。五端离线 1963、772、332、221、140，无当前未决。甲 8ar-02/A-final 位于 057，乙丙仍取 8x-01/B-hold、C-hold，在 006，丁 7ac-01/D-final 和戊 7t-01/E-final 在 057。甲唯一会长，乙丙会员，丁戊会外。公会仓库前次存取已归还，交接未启动，不能让会员在野外先做准备。原问路和合成的一次性授权已执行。八 X 继续野外与九 AI 收费路线仍待分别放行。恢复先核[联合复核](../evidence/client-7-10-review.md)、实际账号租约、端口、各自前像与实时未决，不补发。
