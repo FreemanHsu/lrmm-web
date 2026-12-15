@@ -317,6 +317,11 @@ def generate():
         if z not in published and z not in counted:
             if z in guide_maps:
                 issues.append('[探险队仅静态](travel.md)')
+            elif z in ('070', '071'):
+                label = '五城入口、三城返程仅静态' if z == '070' else '入口待核、复活点返程仅静态'
+                issues.append(f'[{label}](../client-phase-10/events.md#L398)')
+            elif '187' <= z <= '191':
+                issues.append('[足球场级别与返程仅静态](../client-phase-10/events.md#L410)')
             else:
                 issues.append('管理房间' if z == '255' else '待核入口')
         present = '、'.join(sorted({r['结论'] for r in visits.get(z, [])})) or '—'

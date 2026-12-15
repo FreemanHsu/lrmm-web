@@ -84,6 +84,13 @@ def disposition(z, registered, visits, guides, bad):
     if z == '255':
         return '管理房间，排除玩家验收'
     if not registered:
+        if z == '070':
+            return '五城到101层、274回三城仅静态，待核资格、实际非对战区域和返程'
+        if z == '071':
+            return '275、276指向复活点，待核合法入口与角色实际回迁，不能套用070落点'
+        if '187' <= z <= '191':
+            entry = '两套等级条件' if z <= '189' else '票券与体验条件'
+            return f'{entry}仅静态，待核实际入口和{int(z)+539}的回程菜单'
         if z in guides:
             return '暂缓，核票种、往返脚本和隔离条件后再导入'
         if bad[z]:

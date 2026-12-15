@@ -45,6 +45,15 @@ class ClientWorldCoverageTests(unittest.TestCase):
 
     def test_directions_preserve_multiple_exits_and_anomalies(self):
         self.assertEqual(len(self.gates), 140)
+        for zone, clue in [('070','三城返程仅静态'),('071','复活点返程仅静态')]:
+            self.assertEqual(self.rows[zone][2], '未登')
+            self.assertEqual(self.rows[zone][4], '无门/0')
+            self.assertIn(clue, self.rows[zone][10])
+            self.assertFalse(any(zone in (r['源图'],r['目标图']) for r in self.gates))
+        for i in range(187,192):
+            row = self.rows[str(i)]
+            self.assertEqual((row[2],row[9]), ('未登','—'))
+            self.assertIn('足球场级别与返程仅静态', row[10])
         self.assertEqual({int(g['s_gate偏移']) for g in self.gates}, set(range(0, 1260, 9)))
         self.assertEqual(sum(g['六期步行表'] == '1' for g in self.gates), 80)
         self.assertEqual(sum(g['静态异常'] != '-' for g in self.gates), 26)
