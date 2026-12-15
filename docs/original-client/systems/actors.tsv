@@ -54,9 +54,9 @@ B52	人物7遮蔽术	I／S或快捷栏→自己或自宠	防御增益	护盾描�
 B53	人物8火球术	I／S或快捷栏→怪物	火球攻击	共享冷却，目标先死不追加	E3 skillinfo/skillexplain#8、E5 T749/T1798、键位见 CONTROLS	E5 1–5级，1级15MP距8冷却5.5秒	战中插入与移动靶不足	P0	距8与9、移动、击杀、后续普攻
 B54	人物9虚弱术	I／S或快捷栏→怪物	伤害并降低攻击	移动及效果抵挡另核	E3 skillinfo/skillexplain#9、E5 T936/T1038、键位见 CONTROLS	E5 有移动后施放样本	命中与减益未全验	P1	看伤害及效果6，比较后续受击
 B55	人物10束缚术	I／S或快捷栏→怪物	伤害并延长攻击间隔	不能当作禁移动	E3 skillinfo/skillexplain#10、E5 T949、键位见 CONTROLS	E5 主人单体有限施放	减速与结束未全验	P1	核效果7及后续攻击间隔
-B56	人物11群体昏迷术	I／S或快捷栏→怪物中心	范围昏迷	逐个可抵挡或空名单	E3 skillinfo/skillexplain#11、E5 T773/T778、键位见 CONTROLS	E5 1级110MP距4共享6秒	多目标不足	P1	核半开边界、技能11结束及空列表
+B56	人物11群体昏迷术	I／S或快捷栏→怪物中心	范围昏迷	逐个可抵挡或空名单	E3 skillinfo/skillexplain#11、E5 T773/T778、键位见 CONTROLS	E5 1级110MP距4共享6秒，八AW逐目标抵挡回放	实服多目标及自然抵挡不足	P1	核半开边界、技能11结束及空列表
 B57	人物12群体治疗术	I／S或快捷栏→本人或自宠中心	范围回复	名义治疗量可大于实际	E3 skillinfo/skillexplain#12、E5 T859、键位见 CONTROLS	E5 1–2级	满血和多人缺口	P1	比对名单、每员HP和施放者MP
-B58	人物13爆裂火焰	I／S或快捷栏→怪物中心	范围火焰伤害	失败仍可能进入冷却	E3 skillinfo/skillexplain#13、E5 T875、键位见 CONTROLS	E5 1–2级70/100MP距8	多目标击杀与失败待验	P1	按实际名单核伤害和未扣蓝失败
+B58	人物13爆裂火焰	I／S或快捷栏→怪物中心	范围火焰伤害	失败仍可能进入冷却	E3 skillinfo/skillexplain#13、E5 T875、键位见 CONTROLS	E5 1–2级70/100MP距8，八AX中心与副目标抵挡回放	实服多目标击杀、抵挡与失败待验	P1	按实际名单核伤害和未扣蓝失败
 B59	宠物14强击术	I／S宠物分页候选→友方	宠物强击增益	说明文本有两种说法	E3 skillinfo/skillexplain#14、E4 t894、键位见 CONTROLS	E5 无已核手动14入口	宠技缺口	P2	核兽系候选与主人技能2分离
 B60	宠物15昏迷术	I／S或快捷栏→怪物	宠物单体昏迷	宠等级及代次变化需重算	E3 skillinfo/skillexplain#15、E5 T908/T918、键位见 CONTROLS	E5 327级38、2035级200限定	其他等级及解除不足	P1	核对应3级或7级及宠自身MP
 B61	宠物16抢夺术	I／S宠物分页候选→敌方	宠物夺取HP	实际合法目标U	E3 skillinfo/skillexplain#16、E4 t894、键位见 CONTROLS	E5 无已核手动16入口	宠技缺口	P2	核昆虫候选、施放宠和目标血量

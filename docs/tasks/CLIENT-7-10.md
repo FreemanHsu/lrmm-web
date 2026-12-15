@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 16:10。[八 AW、AX](../evidence/client-phase-8/skills.md#L426)仅离线演出，f4985319。七 AK 在 e9edda84 默认全量及可选项已核，八 AW、AX 在此后另跑完整前端、原件、协议和四档浏览器。接续仍以七 AK 的 7ak-01 及工具为准。五端离线，未增加账号操作、未决或消耗。
+
 12 月 15 日 15:49 接续核对 Git、转发、租约、未决，运行 `python3 -B tools/review_party_window.py --runtime`，旧检查点不带 --runtime。最新[七 AK](../evidence/client-phase-7/party.md#L216)三端同格，丁最后一秒拒绝，戊无邀请。7ak-01 的 A-final、D-final、E-final 分别为 2019、249、148，均在 057（117，99）。甲乙丙丁戊末代 2021、772、332、251、150，全部离线。资产、会籍、历史请求及乙丙野外记录沿用下方八 AU。未改变原服时限判定，不重发邀请。
 
 八 AV 仅回放[反击术战报](../evidence/client-phase-8/skills.md#L410)。未增加登录或未决，沿用下方八 AU 命令和末代。八 AU 默认全量、显式跳过项、原版目录和 352 条核对见[八阶段验收](../evidence/client-phase-8/stage-acceptance.md)。

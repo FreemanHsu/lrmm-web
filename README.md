@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[群体昏迷和爆裂火焰](docs/evidence/client-phase-8/skills.md#L426)按目标显示抵挡标记，技能页可核对逐个结果。四档回放已验，实服自然抵挡待验。
+
 [反击术实测与回放](docs/evidence/client-phase-8/skills.md#L391)已覆盖一级城内双端施放和五档离线展示。旧资源缓存请按清单更新。四阶段进度和未通过项见[联合复核](docs/evidence/client-7-10-review.md)。
 
 [小地图](docs/evidence/client-phase-9/quest-review.md#L367) 收起时会清掉旧坐标与标记。已在马吉利塔验证重开读数。[公会仓库交接](docs/evidence/client-phase-10/events.md#L458) 仍限离线验证。

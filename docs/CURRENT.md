@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[八 AW、AX](evidence/client-phase-8/skills.md#L426)为离线技能演出。实服状态沿用七 AK，五端均未重新上线。
+
 [七 AK](evidence/client-phase-7/party.md#L216) 甲丁戊于 15:49 核账后下线。丁点击拒绝时距邀请提交 29.771 秒。仍无服务器截止凭据。
 
 12 月 15 日 15:22。[八 AU](evidence/client-phase-8/skills.md#L391) 已核甲一级反击术与丁同格旁观。甲丁重登后退出，五端末代见[当前开发](tasks/CLIENT-7-10.md#当前开发)。城内施法不计实际反伤。

@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+F03、F13、B56、B58 [群体技能](evidence/client-phase-8/skills.md#L426)增加抵挡目标的原图回放。仅成功的昏迷行有眩晕后继。爆裂火焰的抵挡行仍保留火焰链。自然抵挡待验。
+
 F03、F13、B48 [反击术](evidence/client-phase-8/skills.md#L391)五档演出均有离线回归，一级本人和同格旁观有本轮原服证据，战斗反伤未验。
 
 F01、F09 [神树提示点实走](evidence/client-phase-9/quest-review.md#L346)和重开小地图坐标核对。F14–16、I89 [交接](evidence/client-phase-10/events.md#L458)在双方末次核账前保持冻结，未做会员领取实测。

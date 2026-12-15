@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[群体技能](evidence/client-phase-8/skills.md#L426)复用现有宠技资源。合入时保留并行工作树对 world-player.js 文件头的入口判断，本次只在两个区域技能分支接入已经绑定的抵挡行。无新增资源文件。
+
 [七 AK](evidence/client-phase-7/party.md#L216)接续运行 `python3 -B tools/review_party_window.py --runtime`。下方八 AU 核验已在其中按历史方式运行。五端均离线，最新甲丁戊取 7ak-01，乙丙取 8x-01，未实际移动或改动会籍。
 
 [最新存档](tasks/CLIENT-7-10.md#当前开发)由 `python3 -B tools/review_counter_pair.py --runtime` 查验。末代改变后只用历史模式。保留并行分支的连接和场景修改，再接入原服技能展示。旧五级缓存不含低级演出，需重建 counter。
