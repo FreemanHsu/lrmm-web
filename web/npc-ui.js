@@ -44,18 +44,26 @@ const seasonalRisks=new Map([
  [1595,'可能改变限时任务进度']
 ]);
 function returnHint(resource){
+ if(resource>=726&&resource<=730)return '足球场返程菜单包含PK场。实际落点未核实，暂不能传送。';
  if(resource===274)return 'PK场返程只列指定城镇，抵达位置未核实。网页暂不提供传送。';
  if(resource===275||resource===276)return 'PK大厅返程要读取角色复活点，实际目的地未核实。网页暂不提供传送。';
  return '';
 }
+function fieldHint(resource){
+ if(resource===225)return 'GP场的入口和等级资格未核实，暂不能传送。';
+ if(resource===741||resource>=721&&resource<=725)
+  return '足球场资格未核实。兑换可能扣除 5000 面国旗，体验会记录领取次数。暂不能办理。';
+ return '';
+}
 function restrictedHint(resource){
- const back=returnHint(resource);
+ const back=returnHint(resource)||fieldHint(resource);
  if(back)return back;
  const risk=seasonalRisks.get(resource)??(resource>=344&&resource<=349?'涉及跨区传送，返程未核实':'');
  return risk?'节日活动的时间与资格尚未确认。'+risk+'，暂不能办理。':'';
 }
 function restrictedStatus(resource){
  if(returnHint(resource))return '返程尚未核实，暂不能传送。';
+ if(fieldHint(resource))return '入场资格尚未核实，暂不能办理。';
  return restrictedHint(resource)?'节日活动暂不能办理。':'';
 }
 function specialHint(resource){

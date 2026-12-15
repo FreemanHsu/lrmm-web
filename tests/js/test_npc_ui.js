@@ -101,10 +101,13 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  // special zone. A stale capability must not even start position recovery.
  {
   const original={...npc},caps=ui.capabilities,map=ui.world.map;
-  for(const [resource,zone,hint] of [[274,'070',/PK场.*指定城镇/],[275,'071',/PK大厅.*复活点/],[276,'071',/PK大厅.*复活点/]]){
+  for(const [resource,zone,hint] of [[274,'070',/PK场.*指定城镇/],[275,'071',/PK大厅.*复活点/],[276,'071',/PK大厅.*复活点/],
+    [225,'057',/GP场.*资格/],...[721,722,723,724,725,741].map(id=>[id,'057',/足球场.*5000.*体验/]),
+    ...[726,727,728,729,730].map(id=>[id,String(id-539),/足球场.*PK场/])]){
    Object.assign(npc,{resource,entry_generation:13});
    ui.world.map=zone;
-   ui.capabilities={[resource]:{open:true,choices:[2,3,4]}};
+   const choices=Array.from({length:15},(_,i)=>i+2);
+   ui.capabilities={[resource]:{open:true,choices}};
    ui.paint();
    assert(nodes.get('npc-open').disabled,'return '+resource);
    assert.match(nodes.get('npc-coverage').textContent,hint);
@@ -112,7 +115,7 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
    live.motion.set(0,{...motion,position_requires_resync:true});
    await assert.rejects(ui.open(),hint);
    live.motion.set(0,motion);
-   const options=[2,3,4].map(id=>({id,text:'传送'}));
+   const options=choices.map(id=>({id,text:'传送'}));
    ui.flow={dialog:{npc:32,resource,text:'旧对话',options}};
    ui.paint();
    assert.match(nodes.get('npc-route-hint').textContent,hint);

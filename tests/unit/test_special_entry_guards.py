@@ -53,7 +53,8 @@ class SpecialEntry(unittest.IsolatedAsyncioTestCase):
     async def test_special_services_cannot_inherit_ordinary_permissions(self):
         inventory = deepcopy(self.b.world['inventory'])
         restricted = special_resources()
-        self.assertEqual(len(restricted), 80)
+        restricted.update({225,721,722,723,724,725,741})
+        self.assertEqual(len(restricted), 87)
         shops = shop_capabilities()
         self.assertEqual(restricted.intersection(map(int, capabilities())), {229,230,231,232,233,290,291,292,293,294})
         self.assertEqual(set(SPECIAL_READS), {229,230,231,232,233,290,291,292,293,294})
