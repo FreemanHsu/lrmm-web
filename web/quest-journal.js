@@ -347,6 +347,15 @@
   const [items,info,lv]=legacy.get(id),lines=[];
   if(boi)lines.push('波伊专属 · 按背包统计，不计击杀次数。');
   if(lv)lines.push(levelText(w,lv));
+  if((boi||id==='140'||id==='142')&&w?.inventory){
+   const [[item,name,n]]=items,held=pocketTotals(w),ordinary=pocketTotals(w,true);
+   const total=held?.get(item)||0;
+   if(!held||total>n||total!==(ordinary?.get(item)||0)||id==='142'&&!total){
+    lines.push('请先核对背包，交付需要恰好 '+n+' 份普通材料（'+name+'）。',inventoryLine(w,items,held));
+    return lines.join('\n');
+   }
+   if(id==='140'&&total===n)return [...lines,'熟的香柚已集齐，请核对奖励空间后返回贝乐处。',inventoryLine(w,items,held)].join('\n');
+  }
   lines.push(info+warning);
   if(id==='1')lines.push('图中「静默无语」对应背包里的「声音的消失」。');
   if(items.length){

@@ -82,6 +82,69 @@ test('all late actions bind the exact NPC, menu, bag and hero before preview and
   assert.deepEqual(JSON.parse(JSON.stringify(z.requests[0].body)),{...z.c,request_id:'write'});
  }
 });
+
+test('routes and advice require exact ordinary materials across slots and respect the active stage',()=>{
+ for(const [q,id,n,npc,area] of [[132,4410,6,'demia','pincer'],[133,4411,2,'demia','sphinx'],
+   [140,4421,10,'guild','fragrant-tree'],[142,4422,1,'tite',null]]){
+  const x=setup(q,'submit',[item(0,id,n)]),w=x.world,p=w.inventory.pocket;
+  delete p[0];
+  const route=()=>x.ui.objectives()[0].destination;
+  const info=()=>q<140?late.trackText(w):x.ui.guildText();
+  assert.equal(route(),area);
+  if(n>1)p[3]=item(3,id,n-1);
+  p[79]=item(79,id);
+  assert.equal(route(),npc);
+  if(q<140){assert.match(info(),/已备齐/);assert.doesNotMatch(info(),/寻找/)}
+  for(const update of [{option:1},{duration:7},{count:2}]){
+   p[79]={...item(79,id),...update};
+   assert.equal(route(),null);
+   assert.match(info(),/恰好/);
+  }
+  p[79]=item(79,id);
+  if(q!==132){
+   w.player.level=19;
+   assert.equal(route(),null);assert.match(info(),/达到/);
+  }
+  assert.equal(x.requests.length,0);
+ }
+});
+test('a stale receipt or a pending request blocks the corresponding route, including fruit',()=>{
+ for(const [q,id,n] of [[132,4410,6],[133,4411,2],[140,4421,10],[141],[142,4422,1],[145,4423,1]]){
+  const x=setup(q,'submit',id?[item(1,id,n)]:[]);
+  const route=()=>x.ui.objectives()[0].destination;
+  assert.ok(route());
+  x.ui.request={...x.c,request_id:'write'};
+  assert.equal(route(),null);
+  x.ui.request=null;
+  for(const status of ['pending','conflict','unconfirmed','confirmed']){
+   x.ui.previousOperation={quest:q,action:'submit',status};
+   assert.equal(route(),null);
+  }
+  x.ui.previousOperation={quest:q,action:'accept',status:'confirmed'};
+  assert.ok(route());
+ }
+ assert.doesNotMatch(late.fruitText(setup(145,'submit',[item(1,4423)]).world,true),/送至/);
+});
+test('reward and gathering capacity, conflicting logs and unrelated reads never authorize a route',()=>{
+ const x=setup(140,'gather');
+ x.world.inventory.pocket[4]=item(4,4419,100);
+ assert.equal(x.ui.objectives()[0].destination,null);
+ assert.match(x.ui.guildText(),/三种香柚/);
+ x.world.inventory.pocket[4]=item(4,4421,10);
+ x.world.inventory.pocket[3]=item(3,876,999);
+ assert.equal(x.ui.objectives()[0].destination,null);
+ assert.match(x.ui.guildText(),/奖励物品/);
+ delete x.world.inventory.pocket[3];
+ assert.equal(x.ui.objectives()[0].destination,'guild');
+ x.world.quests[142]=1;
+ assert.equal(x.ui.objectives()[0].destination,null);
+ assert.match(x.ui.guildText(),/冲突/);
+ const y=setup(141,'inspect');
+ y.ui.previousOperation={quest:140,action:'inspect',status:'sent'};
+ assert.equal(y.ui.objectives()[0].destination,'ancient-stele');
+ y.world.inventory.pocket[1]=item(1,875,999);
+ assert.equal(y.ui.objectives()[0].destination,null);
+});
 test('tree counts only 4421, stops at ten, requires matching exact reply and bag change',()=>{
  for(const id of [4419,4420,4421]){
   const x=setup(140,'gather',[item(0,4420,8),item(3,4421,9)]);

@@ -76,6 +76,19 @@ def verify(page, out, report):
           if(step==='roy-duplicate')w.pets['1:1']=pet(1);
           await event('quests_state',{quests:second?{143:2,144:1}:{143:1},complete:true});
         }
+        if(step.startsWith('demia-')){
+          worldPreview.liveWorld.player.type=3;
+          await bag(16,4,4410);
+          await bag(17,step==='demia-ready'?2:step==='demia-extra'?3:1,4410);
+          await event('quests_state',{quests:{132:1},complete:true});
+        }
+        if(step.startsWith('belle-')||step.startsWith('tite-')){
+          const box=step.startsWith('tite-');
+          if(box)await bag(19,step==='tite-ready'?1:2,4422);
+          else await bag(18,step==='belle-ready'?10:step==='belle-extra'?11:9,4421);
+          const quests=box?{138:2,139:2,140:2,141:2,142:1}:{138:2,139:2,140:1};
+          await event('quests_state',{quests,complete:true});
+        }
         if(step==='empty')await event('quests_state',{quests:{},complete:true});
         if(step==='restart'){
           await bag(8,1,4418);
@@ -171,16 +184,31 @@ def verify(page, out, report):
                 ('roy-ready','罗伊','永久交出唯一',True),
                 ('roy-duplicate','核对交付条件','全部被移除',False),
                 ('roy-sample','罗伊','领取飞天龙核心',True),
-                ('roy-more','核对交付条件','恰好一份',False)]:
+                ('roy-more','核对交付条件','恰好一份',False),
+                ('demia-short','钳子怪','寻找钳子怪',True),
+                ('demia-ready','狄默亚','已备齐控制装置固定板',True),
+                ('demia-extra','核对交付条件','恰好 6 份',False),
+                ('belle-short','香气之树','每次随机采得',True),
+                ('belle-ready','贝乐','熟的香柚 10/10',True),
+                ('belle-extra','核对交付条件','恰好 10 份',False),
+                ('tite-ready','媞特','送到',True),
+                ('tite-extra','核对交付条件','恰好 1 份',False)]:
             page.evaluate('dropScene',step)
             status=page.locator('#quest-action-status')
             assert advice in status.inner_text(),(step,status.inner_text())
             assert route.count()==1 and goal in route.inner_text() and route.is_enabled()==enabled,(step,route.all_inner_texts())
             if enabled:
-                route.evaluate('el=>window.royRoute=el')
+                route.evaluate('el=>window.priorRoute=el')
             else:
-                page.evaluate('royRoute.click()')
+                page.evaluate('priorRoute.click()')
                 assert page.locator('#quest-panel[data-front]').count()==1
+            if step.startswith(('demia-', 'belle-', 'tite-')):
+                quest={'demia':132,'belle':140,'tite':142}[step.split('-')[0]]
+                book.locator(f'[data-quest="{quest}"]').click()
+                if not enabled:
+                    assert advice in note.inner_text(),(step,note.inner_text())
+                if step=='belle-ready':
+                    assert '已集齐' in note.inner_text() and '采摘' not in note.inner_text()
             status.scroll_into_view_if_needed()
             assert status.evaluate('el=>el.scrollWidth<=el.clientWidth+1&&!scrollY')
             page.screenshot(path=out/f'{width}-{step}.png')
@@ -199,7 +227,7 @@ def verify(page, out, report):
         page.screenshot(path=out/f'{width}-restart.png')
         close(page,'quest-panel')
         assert not page.evaluate('__offlineForbidden')
-        report['checks'].append(f'{width}x{height} split stacks, death, ID reuse, map, completed and empty logs, unresolved restart')
+        report['checks'].append(f'{width}x{height} split stacks, death, ID reuse, map, completed and empty logs, unresolved restart, Roy, Demia, Belle and Tite routes')
     report.update(synthetic=True,live=False)
 
 

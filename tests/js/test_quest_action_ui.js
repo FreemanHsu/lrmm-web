@@ -464,6 +464,18 @@ test('goddess progress follows the bag and server log only',()=>{
  assert.equal(x.ui.objectives()[0].destination,'green-veg');
  x.ui.world.inventory.pocket['3']=item(3,179);
  assert.equal(x.ui.objectives()[0].destination,'ling');
+ for(const op of [{status:'pending'},{status:'conflict'},{status:'unconfirmed'},{action:'submit',status:'confirmed'}]){
+  x.ui.previousOperation={quest:105,...op};
+  assert.equal(x.ui.objectives()[0].destination,null);
+  assert.match(x.ui.goddessText(),/先核对任务结果/);
+ }
+ x.ui.previousOperation=null;
+ x.ui.world.quests[107]=1;
+ assert.equal(x.ui.objectives()[0].destination,null);
+ delete x.ui.world.quests[107];
+ x.ui.world.player.level=5;
+ assert.equal(x.ui.objectives()[0].destination,null);
+ x.ui.world.player.level=6;
  x.ui.world.quests['105']=2;x.ui.paint();
  assert.match(x.node('status').textContent,/前两个阶段已完成.*第3阶段.*洛维德（134，121）/);
  x.ui.world.quests['106']=1;x.ui.world.drops={1:{item:180,count:1}};x.ui.paint();

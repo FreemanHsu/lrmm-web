@@ -306,17 +306,16 @@ class QuestActionUI {
    const id=first?1:2,n=first?[354,355,356].filter(item=>beadCount(w.inventory,item)>0).length:
     materialCount(w.inventory,{item:357});
    const ready=n>=(first?3:1),p=questProfile(id);
-   const uncertain=[this.operation,this.previousOperation].some(o=>o?.quest===id&&
-    (unsettled(o)||o.status==='confirmed'&&o.action==='submit'));
+   const uncertain=this.trackWaiting(id);
    rows.push({title:p.title,progress:first?'普通珠子 '+n+'/3 种':'恢复之叶 '+n+'/1',
     goal:uncertain?'核对任务结果':ready?p.name:first?'马吉利塔北部':'米格瑞塔南部草原',
     destination:uncertain?null:ready?(first?'debi-057':'tree'):(first?'003':'023')});
   }
   for(const [id,area,npc] of [[104,'flying-pig','eckert'],[105,'green-veg','ling'],[106,'flying-dragon','lovid']]){
    const p=questProfile(id);
-   if(!p||q[id]!==1||id>104&&q[id-1]!==2)continue;
-   const n=materialCount(w.inventory,p);
-   rows.push({title:p.title,progress:p.material+' '+n+'/1',goal:n?p.name:p.target,destination:n?npc:area});
+   if(!p||q[id]!==1)continue;
+   const n=materialCount(w.inventory,p),reason=this.goddessBlock(id);
+   rows.push({title:p.title,progress:p.material+' '+n+'/1',goal:reason?'核对交付条件':n?p.name:p.target,destination:reason?null:n?npc:area});
   }
   if(q[138]===1&&int(w.player.level)){
    const reason=this.firstStageBlock();
@@ -330,7 +329,7 @@ class QuestActionUI {
   const current=late?.objective(w,this.guildUnsettled(),this.operation||this.previousOperation);
   if(current)rows.push(current);
   if(late)rows.push(...late.trackObjectives(w,q=>this.trackWaiting(q)));
-  const fruit=late?.fruitObjective(w);
+  const fruit=late?.fruitObjective(w,this.trackWaiting(145));
   if(fruit)rows.push(fruit);
   return rows;
  }
@@ -340,7 +339,12 @@ class QuestActionUI {
   const q=Object.hasOwn(w.quests,'2')||w.quests['1']===2?2:1,p=questProfile(q),title=`任务${q}「${p.title}」`,state=w.quests[String(q)];
   const first=q===2&&w.quests['1']===2?'任务1「传说的序章」已完成（以当前任务日志为准）。 ':'';
   if(state===undefined)return first+title+'未领取（以当前任务日志为准）。'+(q===2?'带三颗珠子前往米格瑞塔东海岸，与神树对话。':'');
-  if(state===1)return first+title+'进行中。'+(q===1?this.beadText():this.leafText()+' 前往米格瑞塔南部草原，从大头鹰处寻找恢复之叶，再返回神树。');
+  if(state===1){
+   if(this.trackWaiting(q))return first+title+'请先核对任务结果，勿重复提交。';
+   if(q===1)return first+title+'进行中。'+this.beadText();
+   const n=inventory(w.inventory)?materialCount(w.inventory,{item:357}):null;
+   return first+title+'进行中。'+this.leafText()+(n===null?'':n?' 返回神树核对。':' 前往米格瑞塔南部草原，从大头鹰处寻找恢复之叶，再返回神树。');
+  }
   if(state===2&&q===2&&Object.keys(w.quests).some(id=>Number(id)>=3&&Number(id)<=12))
    return first+title+'已完成。日志已有神树后续任务，请在上方选择对应任务核对。';
   if(state===2&&q===2&&this.handoff?.repeated?.())return first+title+'已完成。已有后续询问记录，请查看下方记录，勿重复提交。';
@@ -353,6 +357,14 @@ class QuestActionUI {
   return `恢复之叶 × ${count}，待服务器核验。`;
  }
 
+ goddessBlock(id){
+  const {quests:q,player}=this.world;
+  if(this.trackWaiting(id))return '请先核对任务结果，勿重复提交。';
+  if(goddessStages.some(n=>n<id&&q[n]!==2||n>id&&Object.hasOwn(q,n))||Object.hasOwn(q,107))
+   return '女神的祝福任务顺序待核对。';
+  if(!int(player?.level)||player.level<6)return '达到 6 级后再核对交付。';
+  return '';
+ }
  goddessText(){
   const w=this.world;
   if(!this.bound()||w.quests_snapshot_complete!==true||!quests(w.quests))return '';
@@ -367,6 +379,8 @@ class QuestActionUI {
    return done+`${p.title}需 6 级，可向${p.where}询问。`;
   }
   if(stage!==1)return '女神的祝福任务状态待核对。';
+  const reason=this.goddessBlock(active);
+  if(reason)return p.title+'进行中。'+reason;
   if(!inventory(w.inventory))return p.title+'进行中，等待背包同步。';
   const n=materialCount(w.inventory,p);
   return `${p.title}进行中。${p.material} × ${n}。`+
@@ -375,12 +389,12 @@ class QuestActionUI {
  }
 
  trackWaiting(quest){
+  if(this.request&&candidateProfile(this.request)?.quest===quest)return true;
   return [this.operation,this.previousOperation].some(o=>o?.quest===quest&&
    (unsettled(o)||o.action==='submit'&&o.status==='confirmed'&&this.world?.quests?.[quest]!==2));
  }
  guildUnsettled(){
-  return [this.operation,this.previousOperation].some(o=>[138,139,140,141,142].includes(o?.quest)&&
-   (unsettled(o)||o.action==='submit'&&o.status==='confirmed'&&this.world?.quests?.[o.quest]!==2));
+  return [138,139,140,141,142].some(q=>this.trackWaiting(q));
  }
  firstStageBlock(){
   const w=this.world,h=w.player;
@@ -433,7 +447,7 @@ class QuestActionUI {
   }else
   this.$('details').textContent=c?`${c.action==='accept'?'领取':'提交'}任务${p.quest}「${p.title}」。${p.quest===1||c.action==='accept'?this.beadText(p.quest===2):this.leafText()} ${p.quest===2?(c.action==='accept'?'领取会消耗三颗珠子各一颗。寻找恢复之叶后返回神树。':'提交成功会消耗一片恢复之叶；缺少时由服务器决定拒绝。'):(c.action==='accept'?'前往马吉利塔北部，从天使蜜蜂、刺球和尖甲虫处寻找三颗珠子，再返回德比处提交。':'提交后由服务器检查任务条件；缺少物品时仍可提交查看德比的回复。')} 确认后提交一次，实际任务状态与资产以服务器为准。`:'';
   this.$('confirm').disabled=!c||!!gate;this.$('cancel').disabled=!c;
-  const fruit=this.bound()&&this.world.quests_snapshot_complete===true&&quests(this.world.quests)&&inventory(this.world.inventory)?[late?.fruitText(this.world),late?.trackText(this.world,q=>this.trackWaiting(q))].filter(Boolean).join(' '):'';
+  const fruit=this.bound()&&this.world.quests_snapshot_complete===true&&quests(this.world.quests)&&inventory(this.world.inventory)?[late?.fruitText(this.world,this.trackWaiting(145)),late?.trackText(this.world,q=>this.trackWaiting(q))].filter(Boolean).join(' '):'';
   const status=[this.operationText(),fruit,this.goddessText(),this.guildText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
   if(this.$('status').textContent!==status)this.$('status').textContent=status;
   root.paintQuestRoutes?.(this.objectives(),this.busy);

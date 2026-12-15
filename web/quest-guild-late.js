@@ -167,7 +167,11 @@ function plan(q,a,e){
  const crossing=xp&&BigInt(xp)>=BigInt(e.hero.next_experience);
  const target=crossing?levelTarget(e.hero,e.growth,xp):null;
  if(crossing?!target:Object.hasOwn(e,'growth'))return null;
- const pocket={...e.inventory.pocket};
+ const bag=bagPlan(q,a,e.inventory.pocket);
+ return bag&&{...bag,xp,p,target};
+}
+function bagPlan(q,a,before){
+ const pocket={...before};
  if(Object.values(pocket).some(r=>!r.item||!r.count))return null;
  const [cost,needed]=a==='submit'&&costs[q]||[];
  const consumed=Object.values(pocket).filter(r=>r.item===cost).sort((l,r)=>l.slot-r.slot);
@@ -178,7 +182,7 @@ function plan(q,a,e){
  if(a==='gather'&&count(pocket,4421)>=10)return null;
  const gains=items.map(id=>addition(pocket,id));
  if(gains.some(r=>!r))return null;
- return {consumed,gains,xp,p,target};
+ return {consumed,gains};
 }
 function receipt(op){
  const {quest:q,action:a,observed:o,status}=op;
@@ -268,10 +272,27 @@ function draculaCheck(w){
  if(!root.QuestGuildHunt?.validRoster(root.QuestGuildHunt.roster(w),true))return '等待宠物名单同步';
  return '';
 }
-function royProgress(w,q,waiting){
+function materialProgress(w,q){
+ const bag=w.inventory.pocket;
+ if(!stageValid(q,{quests:w.quests,role_type:w.player?.type}))return {reason:'任务记录冲突，请先核对前后阶段'};
+ if(!Number.isInteger(w.player?.level)||w.player.level<levels[q])return {reason:'达到 '+levels[q]+' 级后再核对交付'};
+ if(costs[q]){
+  const [item,needed]=costs[q],n=count(bag,item);
+  if(n>needed||Object.values(bag).some(r=>r.item===item&&!plain(r)))
+   return {reason:'请核对背包，需要恰好 '+needed+' 份普通材料（'+names[item]+'）'};
+  if(n<needed){
+   if(q===142)return {reason:'缺少被封印的箱子，请核对背包和仓库'};
+   if(q===140&&!bagPlan(q,'gather',bag))return {reason:'请先核对三种香柚的堆叠和背包空间'};
+   return {ready:false};
+  }
+ }
+ return bagPlan(q,'submit',bag)?{ready:true}:{reason:'请先核对奖励物品的堆叠和背包空间'};
+}
+function trackProgress(w,q,waiting){
  const bag=w.inventory.pocket;
  const blocked=reason=>({reason});
  if(waiting?.(q))return blocked('请先核对任务结果，勿重复提交');
+ if(boy(q))return materialProgress(w,q);
  if(q===143){
   const reason=draculaCheck(w);
   if(reason)return blocked(reason);
@@ -297,12 +318,11 @@ function trackObjectives(w,waiting){
   if(q===143&&w.pets_snapshot_complete!==true)continue;
   const [item,needed]=costs[q]||[null,1];
   const n=q===143?Object.values(w.pets||{}).filter(p=>p?.resource===61).length:count(w.inventory.pocket,item);
-  const roy=boy(q)?null:royProgress(w,q,waiting);
-  if(roy?.reason){
+  const {reason,ready}=trackProgress(w,q,waiting);
+  if(reason){
    rows.push({title:t.title,progress:'待核对',goal:'核对交付条件',destination:null});
    continue;
   }
-  const ready=roy?roy.ready:n>=needed;
   rows.push({title:t.title,progress:(q===143?'达Q拉':names[item])+' '+n+'/'+needed,
    goal:ready?t.npc:t.target,destination:ready?t.home:t.route});
  }
@@ -316,9 +336,14 @@ function trackText(w,waiting){
   if(!Object.hasOwn(w.quests,q)&&w.map==='057')lines.push(t.title+'需 '+levels[q]+' 级，向'+site+'询问。');
   if(w.quests[q]!==1)continue;
   const levelUp=crosses(w.player,q);
-  const roy=boy(q)?null:royProgress(w,q,waiting);
-  if(roy?.reason){lines.push(t.title+'进行中。'+roy.reason+'。');continue}
-  if(roy?.ready){
+  const {reason,ready}=trackProgress(w,q,waiting);
+  if(reason){lines.push(t.title+'进行中。'+reason+'。');continue}
+  if(ready&&boy(q)){
+   const [item,n]=costs[q];
+   lines.push(t.title+'进行中。已备齐'+names[item]+' × '+n+'，返回马吉利塔的'+site+'交付。'+(levelUp?'预计交付后升级。':''));
+   continue;
+  }
+  if(ready){
    const change=q===143?'将永久交出唯一的达Q拉，领取认证书':'将扣除一份样品，领取飞天龙核心';
    lines.push(t.title+'进行中。返回马吉利塔的'+site+'核对。确认交付后'+change+'。');
    continue;
@@ -329,15 +354,17 @@ function trackText(w,waiting){
  }
  return lines.join(' ');
 }
-function fruitObjective(w){
+function fruitObjective(w,waiting=false){
  if(w.quests[145]!==1)return null;
  if(!stageValid(145,w))return {title:title(145),progress:'任务记录冲突',goal:'暂停交付',destination:null};
+ if(waiting)return {title:title(145),progress:'待核对',goal:'核对任务结果',destination:null};
  const pocket=w.inventory.pocket,n=count(pocket,4423);
  const ready=n===1&&Object.values(pocket).some(r=>r.item===4423&&plain(r));
  return {title:title(145),progress:'水果箱子 '+n+'/1',goal:ready?'水果商贩':'核对背包',destination:ready?'fruit-vendor':null};
 }
-function fruitText(w){
+function fruitText(w,waiting=false){
  if(!stageValid(145,w))return '任务记录冲突。任务 146 可能写入任务 145 的完成记录。请保留水果箱子和克拉卡斯果实，暂停交付。';
+ if(waiting)return '水果外卖请先核对任务结果，勿重复提交。';
  if(w.quests[145]===1){
   const goal=fruitObjective(w);
   if(!goal.destination)return '水果外卖进行中。'+goal.progress+'。请核对背包，只能交付一个普通水果箱子。';
@@ -352,20 +379,23 @@ function objective(w,uncertain,op){
  const q=stage(w.quests);
  if(!q||w.quests[q]!==1)return null;
  const n=count(w.inventory.pocket,q===140?4421:4422);
- const read=q===141&&op?.action==='inspect'&&op.status==='sent';
+ const read=q===141&&op?.quest===141&&op.action==='inspect'&&op.status==='sent';
+ const reason=uncertain?'核对任务结果':materialProgress(w,q).reason;
  const [progress,goal,destination]=q===140?['熟的香柚 '+n+'/10',n<10?'香气之树':'贝乐',n<10?'fragrant-tree':'guild']:
   q===141?[read?'阅读已发送':'核对石碑',read?'贝乐':'久远的石碑',read?'guild':'ancient-stele']:
   ['被封印的箱子 '+n+'/1','媞特',n?'tite':null];
- return {title:title(q),progress,goal:uncertain?'核对任务结果':goal,destination:uncertain?null:destination};
+ return {title:title(q),progress,goal:reason?(uncertain?'核对任务结果':'核对交付条件'):goal,destination:reason?null:destination,reason};
 }
 function progress(w,ready,uncertain,op){
  const q=stage(w.quests);
  if(uncertain)return '请先核对工会操作、背包和奖励。';
  if(!q)return '勇士工会五个阶段的日志均已完成。';
  const lead=title(q);
+ if(!stageValid(q,w))return lead+'任务记录冲突，请先核对前后阶段。';
  if(!Object.hasOwn(w.quests,q))return lead+'需 '+(q===140?20:25)+' 级，请向'+belle+'询问。';
  if(w.quests[q]!==1||!ready)return lead+'等待任务与背包同步。';
  const row=objective(w,false,op);
+ if(row.reason)return lead+'进行中。'+row.progress+'。'+row.reason+'。';
  let next=q===140?(row.destination==='guild'?'返回'+belle+'交付。':'前往'+tree+'。每次随机采得一个，未熟和熟透的都不能入药。'):
   q===141?(row.destination==='guild'?'返回'+belle+'确认。':'阅读'+stone+'，选择「恩，看过内容了」，再回贝乐处核对。'):
   row.destination?'送到'+box+'，无需再回贝乐处。':'请核对背包和仓库。';

@@ -189,7 +189,11 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  add(8,4419,10);add(9,4420,10);add(10,4421,3);
  assert.match(text(140),/熟的香柚 3 \/ 10/);
  add(11,4423,1);add(12,4422,2);
- assert.match(text(142),/被封印的箱子 2 \/ 1/);
+ assert.match(text(142),/恰好 1 份[\s\S]*被封印的箱子 2 \/ 1/);
+ assert.doesNotMatch(text(142),/送到/);
+ Object.assign(bag[10],{count:10,option:0,option_level:0,duration:0,synergy:0,synergy_level:0});
+ assert.match(text(140),/已集齐/);assert.doesNotMatch(text(140),/采摘/);
+ bag[10].count=11;assert.match(text(140),/恰好 10 份/);
  assert.match(text(145),/水果箱子 1 \/ 1/);
  assert.doesNotMatch(text(145),/交给/);
  Object.assign(bag[11],{option:0,option_level:0,duration:0,synergy:0,synergy_level:0});
