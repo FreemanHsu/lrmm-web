@@ -105,9 +105,12 @@
     let count=0;
     for(const key of Object.keys(w.entities)){
      const m=w.entities[key];
+     // Moving entries can use 13 bits even though a skill target has only 10.
+     // Both entry formats include current and maximum HP.
      if(m?.resource===resource&&m.kind===4&&m.key===key&&key==='4:'+m.id&&
-        Number.isInteger(m.id)&&m.id>=0&&m.id<=65535&&Number.isSafeInteger(m.entry_generation)&&
-        m.entry_generation>0&&Number.isInteger(m.hp)&&m.hp>0&&m.status===0)count++;
+        Number.isInteger(m.id)&&m.id>=0&&m.id<=8191&&Number.isSafeInteger(m.entry_generation)&&
+        m.entry_generation>0&&m.status===0&&Number.isInteger(m.hp)&&m.hp>0&&
+        Number.isInteger(m.max_hp)&&m.hp<=m.max_hp&&m.max_hp<=65535)count++;
     }
     return name+'可见 '+count+' 只';
    });

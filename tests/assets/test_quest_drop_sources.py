@@ -32,6 +32,33 @@ def table(name):
 
 
 class JournalSources(unittest.TestCase):
+    def test_moving_monster_can_be_visible_beyond_the_skill_target_range(self):
+        from entry import entity_entry
+        import struct
+        entities = {}
+        for opcode, identity in [(0x6a, 1023), (0x6b, 0), (0x6c, 1024), (0x6c, 8191)]:
+            moving = opcode == 0x6c
+            body = bytearray(26 if moving else 20)
+            packed = 4 << 13 | (identity if moving else identity << 3)
+            struct.pack_into('<BHH', body, 0, opcode, packed, 41 << 5)
+            struct.pack_into('<HH', body, 21 if moving else 15, 431, 431)
+            row = entity_entry(bytes(body))
+            self.assertEqual((row['id'], row['hp'], row['max_hp']), (identity, 431, 431))
+            entities[row['key']] = dict(row, entry_generation=len(entities)+1)
+        script = """
+const {caption}=require('./web/quest-journal.js'),assert=require('node:assert/strict');
+const entities=JSON.parse(require('fs').readFileSync(0,'utf8'));
+const w={map:'050',quests_snapshot_complete:true,quests:{120:2,121:1},player:{type:1,level:31},
+ inventory:{pocket:{}},entities};
+const read=()=>caption('121',1,w);
+assert.ok(read().includes('人龙可见 4 只'));
+entities['4:8191'].hp++;
+assert.ok(read().includes('人龙可见 3 只'));
+assert.ok(read().includes('4432）0 / 10'));
+"""
+        subprocess.run(['node','--no-sparkplug','-e',script],cwd=_paths.ROOT,check=True,
+                       input=json.dumps(entities).encode())
+
     def test_zone_monster_item_and_current_counts(self):
         loot = defaultdict(set)
         for row in table('mobitem'):
@@ -61,7 +88,7 @@ class JournalSources(unittest.TestCase):
 const {caption}=require('./web/quest-journal.js'),assert=require('node:assert/strict');
 for(const [q,type,n,item,label,map,place,resource,name] of JSON.parse(require('fs').readFileSync(0,'utf8'))){
  const w={map,quests_snapshot_complete:true,quests:{120:2,126:2,132:2,138:2,[q]:1},player:{type,level:32},
-  inventory:{pocket:{}},entities:{'4:1':{id:1,kind:4,key:'4:1',resource,hp:1,status:0,entry_generation:8}},
+  inventory:{pocket:{}},entities:{'4:1':{id:1,kind:4,key:'4:1',resource,hp:1,max_hp:1,status:0,entry_generation:8}},
   drops:{5:{kind:0,item,id:5,count:n,generation:4}}};
  const itemName=label.replace('(水果)','');
  const show=()=>caption(q,1,w).split('\\n').filter(line=>line.startsWith(itemName+' · ')||line.startsWith(itemName+'掉落线索'));

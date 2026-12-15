@@ -34,6 +34,10 @@ def verify(page, out, report):
       const bag=(slot,count,item=4432)=>event('inventory_delta',{slot,item:{slot,item,count,
         option:0,option_level:0,duration:0,synergy:0,synergy_level:0}});
       window.dropScene=async step=>{
+        if(step==='over' || step==='restored'){
+          const old=worldPreview.liveWorld.entities['4:3'];
+          await event('entity',{entity:{...old,hp:step==='over'?432:431,max_hp:431}});
+        }
         if(step==='death'){
           const old=worldPreview.liveWorld.entities['4:3'];
           await event('entity',{entity:{...old,status:1,hp:0}});
@@ -124,7 +128,8 @@ def verify(page, out, report):
         assert '马吉利塔北部' in route.first.inner_text()
         book.locator('[data-quest="121"]').press('Enter')
         assert image.evaluate('async el=>{await el.decode();window.initialSheet=el;return el.naturalWidth===305}')
-        for step,have,targets,stacks in [('start',0,1,False),('death',0,0,True),
+        for step,have,targets,stacks in [('start',0,1,False),('over',0,0,False),
+                ('restored',0,1,False),('death',0,0,True),
                 ('swap',0,0,False),('nine',9,0,False),('ten',10,None,False),('away',0,None,False)]:
             if step=='away':
                 enter(page,2*i+2,'052')
@@ -148,7 +153,7 @@ def verify(page, out, report):
                 r.bottom<=innerHeight&&!scrollY&&el.scrollWidth<=el.clientWidth+1&&
                 document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;
             }"""),(width,step)
-            if step in ('death','ten'):
+            if step in ('over','restored','death','ten'):
                 page.screenshot(path=out/f'{width}-{step}.png')
         page.evaluate("dropScene('complete')")
         assert '已完成' in note.inner_text() and '掉落线索' not in note.inner_text(),('completion',note.inner_text())

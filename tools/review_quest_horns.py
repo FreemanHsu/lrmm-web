@@ -43,7 +43,7 @@ def display_input(w):
     return dict(map=w['map'],quests_snapshot_complete=True,quests={'120':2,'121':w['quests']['121']},
                 player={k:w['player'][k] for k in ('type','level')},
                 inventory=dict(pocket=columns(w['inventory']['pocket'],'item slot count')),
-                entities=columns(w['entities'],'key id kind resource entry_generation status hp'),
+                entities=columns(w['entities'],'key id kind resource entry_generation status hp max_hp'),
                 drops=columns(w['drops'],'id kind item count generation'))
 
 

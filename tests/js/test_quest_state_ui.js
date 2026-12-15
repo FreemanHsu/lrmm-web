@@ -67,11 +67,18 @@ global.window={};
  const w={map:'017',quests_snapshot_complete:true,quests:{104:1},player:{type:3},
   entities:{},drops:{},inventory:{pocket:{},equipment:{1:{slot:1,item:178,count:1}}}};
  const view=()=>caption('104',w.quests[104],w);
- const pig={key:'4:2',kind:4,id:2,resource:93,hp:120,status:0,entry_generation:17};
+ const pig={key:'4:2',kind:4,id:2,resource:93,hp:120,max_hp:120,status:0,entry_generation:17};
  const necklace={id:5,item:178,count:1,kind:0,generation:2};
  w.entities['4:2']=pig;w.drops[5]=necklace;
  assert.match(view(),/祝福项链 0 \/ 1[\s\S]*奶嘴鹰可见 0 只、飞天猪可见 1 只。地面可见 1 堆/);
- for(const edit of [{key:'4:3'},{id:1},{kind:5},{entry_generation:0},{resource:53},{hp:0},{status:1},{status:null}]){
+ for(const id of [0,1023,1024,8191,8192,65535]){
+  const key='4:'+id;
+  w.entities={[key]:{...pig,id,key}};
+  assert.ok(view().includes('飞天猪可见 '+(id<=8191?1:0)+' 只'),String(id));
+ }
+ w.entities={};
+ for(const edit of [{key:'4:3'},{id:1},{kind:5},{entry_generation:0},{resource:53},{hp:0},{status:1},{status:null},
+      {hp:121},{hp:65536,max_hp:65536},{max_hp:0},{max_hp:undefined},{max_hp:65536},{max_hp:120.5}]){
   w.entities['4:2']={...pig,...edit};assert.match(view(),/飞天猪可见 0 只/);
  }
  assert.match(view(),/奶嘴鹰可见 0 只/);
@@ -385,7 +392,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  const selected=list.children[0],second=sheet.children[0];
  assert.match(second.textContent,/4432）0 \/ 10/);
  Object.assign(w,{map:'050',quests_snapshot_complete:true,entities:{},drops:{}});
- w.entities['4:0']={kind:4,key:'4:0',id:0,entry_generation:5,resource:41,status:0,hp:431};
+ w.entities['4:0']={kind:4,key:'4:0',id:0,entry_generation:5,resource:41,status:0,hp:431,max_hp:431};
  paint(w,false);
  assert.match(second.textContent,/人龙可见 1 只/);
  w.entities['4:0'].status=1;
