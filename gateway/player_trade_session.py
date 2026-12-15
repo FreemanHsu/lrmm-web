@@ -13,7 +13,7 @@ from ordinary_pickup import strict_equal
 from player_trade import (Trade, LateSettlement, ITEM_LIMITS, MAX_OFFER, assets, number, parse_trade,
                           FullPocket, peer_binding, require, validate_request)
 from social_party import owner_identity, private_actor
-from trade_reconciliation import _validate as validate_record, _side as check_record_image
+from trade_reconciliation import _validate as validate_record, _side as check_record_image, receipt_path
 
 SETTLEMENT_TIMEOUT = 60  # UI uncertainty threshold only. Never a rejection or unlock.
 
@@ -49,7 +49,8 @@ def _near(own, peer):
 class PlayerTradeSession:
     def init_player_trade(self, path):
         path = Path(path)
-        self._trade_store = AtomicJSONStore(path.parent.resolve(strict=True) / path.name, _record)
+        self._trade_path = path.parent.resolve(strict=True) / path.name
+        self._trade_store = AtomicJSONStore(self._trade_path, _record)
         self._trade_previous = self._trade_store.value
         self._trade_timer = None
         self._late_trade = None
@@ -216,6 +217,16 @@ class PlayerTradeSession:
     def _trade_mark(self, t):
         # An unresolved record is never overwritten, including after a restart.
         require(not self._trade_previous or self._trade_previous['status'] != 'unconfirmed')
+        # Preserve the previous terminal before replacing the recovery journal.
+        # A crash between the two writes leaves the old journal authoritative.
+        previous = self._trade_previous
+        if previous is not None:
+            receipt = AtomicJSONStore(receipt_path(self._trade_path, previous), _record)
+            saved = receipt.value
+            if saved is None:
+                receipt.write(previous)
+            else:
+                require(strict_equal(saved, previous))
         record = dict(version='trade-1', owner=self.world['player']['name'], peer=t.peer,
                       entry=self.entry_generation, epoch=self.epoch, request_id=t.request_id,
                       before=t.before, mine=t.mine, theirs=t.theirs, slot=t.slot,

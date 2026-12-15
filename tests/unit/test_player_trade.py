@@ -189,6 +189,138 @@ class Exchange(unittest.IsolatedAsyncioTestCase):
             host.recv(notice(4, host.other))
             self.assertEqual(host.snapshot['status'], 'both_ready')
 
+    async def previous_and_ready(self, mode=10):
+        await self.ready()
+        for host in (self.a, self.b):
+            await host.send('confirm')
+            host.recv(notice(mode, host.other))
+        originals = [h.file.read_bytes() for h in (self.a, self.b)]
+        self.assertEqual(list(self.root.glob('*-receipt-*.json')), [])
+        await self.ready()
+        return originals
+
+    async def test_preserve_receipts_before_next_confirmation(self):
+        from hashlib import sha256
+        originals = await self.previous_and_ready()
+        for host, raw in zip((self.a, self.b), originals):
+            old = host.file.with_name(host.file.stem+'-receipt-'+sha256(raw).hexdigest()+'.json')
+            await host.send('confirm')
+            self.assertEqual(old.read_bytes(), raw)
+            self.assertEqual(old.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(json.loads(raw)['status'], 'rejected')
+            self.assertNotEqual(json.loads(raw)['request_id'], host.snapshot['request_id'])
+            self.assertEqual(json.loads(host.file.read_bytes())['status'], 'unconfirmed')
+            self.assertNotIn(old.name, json.dumps(host.events))
+            self.assertEqual(host.client.sent.count(b'\xae'), 2)
+            host.recv(notice(9, host.other))  # no matching assets
+            self.assertEqual(host.snapshot['status'], 'unconfirmed')
+            again = Host(self.root, host.world['player']['entity_id'])
+            with self.assertRaises(ValueError):
+                again.check_player_trade_idle()
+            self.assertEqual(old.read_bytes(), raw)
+        self.assertEqual(len(list(self.root.glob('*-receipt-*.json'))), 2)
+        self.assertFalse(self.c.events)
+
+    async def test_corrupt_receipt_destination_blocks_next_ae(self):
+        from hashlib import sha256
+        raw, other = await self.previous_and_ready(7)
+        path = self.root / ('West-receipt-'+sha256(raw).hexdigest()+'.json')
+        path.write_bytes(other)
+        with self.assertRaises(ProtocolError):
+            await self.a.send('confirm')
+        self.assertEqual(self.a.client.sent.count(b'\xae'), 1)
+        self.assertEqual(path.read_bytes(), other)
+        self.assertEqual(self.a.file.read_bytes(), raw)
+        self.assertEqual(self.a.snapshot['status'], 'unconfirmed')
+        self.assertNotIn('confirm', self.a.snapshot['allowed'])
+
+    async def test_confirmed_pair_can_be_audited_during_another_unresolved_trade(self):
+        from review_trade_interruption import find_receipt, Mismatch
+        from trade_reconciliation import receipt_path, reconcile_trade
+
+        await self.ready()
+        pair = self.a, self.b
+        for h in pair:
+            await h.send('confirm')
+        self.a.recv(b'\x85\7\0')
+        self.b.recv(b'\x85\4\1' + wire_item())
+        for h, total in zip(pair, (405, 395)):
+            h.recv(balance(total))
+            h.recv(notice(9, h.other))
+        originals = [h._trade_store.value for h in pair]
+        saved = [deepcopy(h.world) for h in pair]
+        await self.start()
+        await self.a.send('gold', gold=2, expected_gold=405)
+        self.broadcast(gold(4, 2))
+        for h in pair:
+            await h.send('ready')
+            h.recv(notice(4, h.other))
+            await h.send('confirm')
+            h.invalidate_player_trade()
+        files = {p:p.read_bytes() for p in self.root.iterdir()}
+
+        def lookup(h, r):
+            return find_receipt(h.file, r['epoch'], r['entry'], r['before'], r['after'])
+
+        previous = [lookup(h, r) for h, r in zip(pair, originals)]
+        self.assertEqual(previous, originals)
+        report = reconcile_trade(*previous, *saved, independent_reentry=True)
+        self.assertEqual(report['status'], 'confirmed')
+        self.assertEqual(report['net_gold_loss'], 0)
+        self.assertEqual({p:p.read_bytes() for p in self.root.iterdir()}, files)
+        for h in pair:
+            self.assertEqual(h.snapshot['status'], 'unconfirmed')
+            self.assertEqual(h.client.sent.count(b'\xae'), 2)
+        # More than one matching image pair cannot establish the prior request.
+        original = originals[0]
+        other = dict(original, request_id='distinct')
+        extra = receipt_path(self.a.file, other)
+        extra.write_text(json.dumps(other, sort_keys=True, separators=(',', ':'))+'\n')
+        with self.assertRaisesRegex(Mismatch, 'ambiguous'):
+            lookup(self.a, original)
+        extra.write_bytes(receipt_path(self.a.file, original).read_bytes())
+        with self.assertRaisesRegex(Mismatch, 'digest'):
+            lookup(self.a, original)
+        extra.unlink()
+        extra.symlink_to(self.b.file)
+        with self.assertRaises(OSError):
+            lookup(self.a, original)
+
+    async def test_archive_directory_sync_failure_prevents_overwrite_and_send(self):
+        import os
+        from unittest.mock import patch
+        from trade_reconciliation import receipt_path
+
+        originals = await self.previous_and_ready()
+        with patch('durable_json_store.os.fsync', side_effect=[None, OSError('sync')]):
+            with self.assertRaises(ProtocolError):
+                await self.a.send('confirm')
+        self.assertEqual(self.a.client.sent.count(b'\xae'), 1)
+        self.assertEqual(self.a.file.read_bytes(), originals[0])
+        path = receipt_path(self.a.file, self.a._trade_store.value)
+        self.assertEqual(path.read_bytes(), originals[0])
+        inode = os.stat(path).st_ino
+        # Restart after archive creation but before journal replacement.
+        self.a, self.b = [Host(self.root, i) for i in (4, 7)]
+        self.a.counter = self.b.counter = 100
+        self.assertFalse(self.a.client.sent)
+        await self.ready()
+        await self.a.send('confirm')
+        self.assertEqual(os.stat(path).st_ino, inode)
+        self.assertEqual(path.read_bytes(), originals[0])
+        self.assertEqual(self.a.client.sent.count(b'\xae'), 1)
+
+    async def test_archive_never_replaces_a_newer_live_journal(self):
+        originals = await self.previous_and_ready()
+        self.a.file.write_bytes(originals[1])
+        with self.assertRaises(ProtocolError):
+            await self.a.send('confirm')
+        self.assertEqual(self.a.file.read_bytes(), originals[1])
+        self.assertEqual(self.a.client.sent.count(b'\xae'), 1)
+        self.a.invalidate_player_trade()
+        with self.assertRaises(ValueError):
+            self.a.check_player_trade_idle()
+
     async def test_pair_settled_only_after_inventory_balance_and_notice(self):
         await self.ready()
         for host in (self.a, self.b):

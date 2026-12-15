@@ -2,6 +2,8 @@
 from copy import deepcopy
 from itertools import product
 import json
+import os
+import stat
 import sys
 
 from review_tree_contacts import LOG_ROOT
@@ -9,7 +11,46 @@ from review_client_saves import ROOT, Mismatch, check, persistent, snapshot
 from review_guild_sessions import matching, one
 
 sys.path.insert(0,str(ROOT.parent/'gateway'))
-from trade_reconciliation import reconcile_trade
+from durable_json_store import MAX_BYTES
+from trade_reconciliation import reconcile_trade, receipt_path, _validate
+from ordinary_pickup import strict_equal
+
+
+def read_record(path):
+    """Read canonical records only, without creating a store or a lock file."""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, 'rb') as stream:
+        info = os.fstat(fd)
+        check(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, 'receipt file type')
+        data = stream.read(MAX_BYTES+1)
+    check(len(data) <= MAX_BYTES, 'receipt size')
+    record = json.loads(data)
+    _validate(record)
+    check(data == (json.dumps(record, sort_keys=True, separators=(',', ':'))+'\n').encode('ascii'),
+          'noncanonical receipt')
+    return record
+
+
+def find_receipt(journal, epoch, entry, before, after):
+    """The active file may now belong to another trade. Never restore it from history."""
+    matches = []
+    current = read_record(journal)
+    seen = set()
+    for path in (journal, *journal.parent.glob(journal.stem+'-receipt-*.json')):
+        record = current if path == journal else read_record(path)
+        if path != journal:
+            check(path == receipt_path(journal, record), 'receipt digest')
+        if (record['epoch'], record['entry'], record['status']) != (epoch, entry, 'confirmed'):
+            continue
+        if not strict_equal(record['before'], before) or not strict_equal(record['after'], after):
+            continue
+        # A crash before the live replacement may leave two copies of one receipt.
+        key = receipt_path(journal, record)
+        if key not in seen:
+            matches.append(record)
+            seen.add(key)
+    check(len(matches) == 1, 'missing or ambiguous 7e receipt')
+    return matches[0]
 
 
 def receipt_loss(records, worlds):
@@ -75,12 +116,11 @@ def audit():
             check(matching(stream,'request',path='api/player-trade')[-1]['mono'] < failed['mono']
                   < confirmed['mono'], 'late settlement ordering')
         base = LOG_ROOT if seat=='A' else LOG_ROOT/'expansion/account/runtime'
-        record = json.loads((base/'player-trade-journal.json').read_text())
-        check((record['epoch'],record['entry'],record['status'])==(epoch,before['entry_generation'],'confirmed'),
-              '7e journal no longer current')
-        for tag,state in (('before',before),('after',after)):
+        def image(state):
             w = state['world']
-            check(record[tag]==dict(inventory=w['inventory'],gold=w['player']['gold']), 'journal binding')
+            return dict(inventory=w['inventory'],gold=w['player']['gold'])
+        record = find_receipt(base/'player-trade-journal.json',epoch,before['entry_generation'],
+                              image(before),image(after))
         records.append(record)
         worlds.append(saved['world'])
     report = reconcile_trade(*records,*worlds,independent_reentry=True)
@@ -100,5 +140,5 @@ if __name__=='__main__':
     try:
         audit()
         print('7e-01 HTTP interruption confirmed, fee 0. Offline missing receipts: 3 unknown, 12 conflicts.')
-    except (KeyError, IndexError, TypeError, OSError, ValueError, Mismatch) as error:
+    except (KeyError, IndexError, TypeError, OSError, ValueError, RecursionError, Mismatch) as error:
         sys.exit(str(error) if isinstance(error,Mismatch) else 'Invalid or missing local evidence')

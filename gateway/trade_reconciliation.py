@@ -4,12 +4,23 @@ No account, filesystem, transport, unlock or recovery calls. The caller must
 establish same-exchange provenance and independent logins, as the 1707 server
 does not give the two parties a common receipt serial.
 """
+import hashlib
+import json
 import re
 
 from gameplay import inventory_entry
 from ordinary_pickup import strict_equal
 from pet_revive_scroll import _inventory
 from player_trade import ITEM_LIMITS, MAX_BALANCE, MAX_OFFER, number, plain, public_item, require
+
+
+def receipt_path(journal, record):
+    """Content-address a terminal trade-1 record without putting names in the path."""
+    require(record['status'] in ('confirmed', 'cancelled', 'rejected'))
+    # Same canonical JSON and trailing newline as AtomicJSONStore.
+    data = json.dumps(record, sort_keys=True, allow_nan=False, separators=(',', ':')) + '\n'
+    digest = hashlib.sha256(data.encode('ascii')).hexdigest()
+    return journal.with_name(f'{journal.stem}-receipt-{digest}.json')
 
 
 def _image(image):
