@@ -231,7 +231,7 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
 
     async def test_answer_preserves_newer_notice_or_roster_during_drain(self):
         for event, status, text in [(LIST, 'observed', '已更新队伍名单'),
-                                    (b'\xc9\x0b\x02', 'invalidated', '人数已满')]:
+                                    (b'\xc9\x0b\x02', 'sent_unconfirmed', '人数已满')]:
             b = Host()
             b.peer()
             b.observe_party(INVITE)
@@ -514,6 +514,43 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
         await b.party_action(invite)
         self.assertFalse(b.client.writer.frames)
 
+    async def test_unbound_notice_cannot_open_an_invite_before_accept_roster(self):
+        for code in (0, 1, 2):
+            for in_drain in (False, True):
+                with self.subTest(code=code, in_drain=in_drain):
+                    b = Host()
+                    target = b.peer()
+                    b.observe_party(INVITE)
+                    answer = b.intent('accept', invitation_id=b.party_snapshot()['invitation']['id'])
+                    notice = bytes([201, 11, code])
+
+                    async def receive():
+                        self.assertTrue(b.observe_party(notice))
+                        self.assertFalse(any(b.party_snapshot()['capabilities'].values()))
+
+                    if in_drain:
+                        b.client.writer.drain_hook = receive
+                    await b.party_action(answer)
+                    if not in_drain:
+                        await receive()
+                    state = b.party_snapshot()
+                    self.assertFalse(any(state['capabilities'].values()))
+                    self.assertIsNone(state['invitation'])
+                    self.assertIn('待核', state['notice'])
+                    self.assertIn('勿重发', state['notice'])
+                    self.assertEqual(state['operation']['status'], 'sent_unconfirmed')
+                    self.assertFalse(b.observe_party(INVITE))
+                    self.assertTrue(b.observe_party(notice))
+                    with self.assertRaises(ValueError):
+                        await b.party_action(b.intent('invite', 'wrong', target=target))
+                    await b.party_action(answer)
+                    self.assertEqual(len(b.client.writer.frames), 1)
+                    self.assertTrue(b.observe_party(LIST))
+                    resolved = b.party_snapshot()
+                    self.assertEqual(resolved['operation']['status'], 'observed')
+                    self.assertTrue(resolved['capabilities']['leave'])
+                    self.assertNotIn('待核', resolved['notice'])
+
     async def test_unbound_notice_cannot_release_late_join_during_or_after_accept(self):
         roster = LIST[:5] + b'\x03' + LIST[6:] + THIRD
         for code in (0, 1, 2):
@@ -534,7 +571,7 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
                     if not in_drain:
                         await receive()
                     snap = b.party_snapshot()
-                    self.assertEqual(snap['operation']['status'], 'observed' if in_drain else 'invalidated')
+                    self.assertEqual(snap['operation']['status'], 'observed')
                     self.assertIsNone(snap['invitation'])
                     self.assertIn('重新登录', snap['notice'])
                     self.assertFalse(any(snap['capabilities'].values()))

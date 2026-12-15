@@ -39,8 +39,7 @@ class _Entry:
     # 1707 can deliver the full roster to a late joiner without updating
     # that player's zone membership. Never infer send permission from it.
     late_join: bool = False
-    # A targetless notice can invalidate the visible operation before its
-    # roster arrives. Only the first verified roster consumes this guard.
+    # The first verified roster consumes this guard even if drain failed.
     awaiting_join_roster: bool = False
     notice_during_send: bool = False
     write_started: bool = False
@@ -313,7 +312,13 @@ class SocialPartySession:
                 # window or the outcome of a decline currently in drain().
                 if pending and pending['status'] == 'unconfirmed':
                     p.notice = _UNBOUND_NOTICE
-                elif p.invitation and not (p.write_started and pending and pending['action'] == 'accept'):
+                elif pending and p.write_started and pending['action'] == 'accept':
+                    # 0B has neither a target nor an invitation id. In particular
+                    # a rejection reaches the inviter, not the accepting player.
+                    # Never reopen outbound invitations before the first roster.
+                    prefix = '原服提示队伍人数已满。' if event['code'] == 2 else ''
+                    p.notice = prefix + '入队结果待核，请等候名单或重新登录核对，勿重发。'
+                elif p.invitation:
                     if p.write_started and pending and pending['action'] == 'decline':
                         return True
                 else:
@@ -321,7 +326,7 @@ class SocialPartySession:
                         event['code'], '原服返回组队提示，结果待核。')
                 # This notice has no target or request id. Keep the lock
                 # through drain in case a roster or transport error follows.
-                if (event['code'] in (0, 1, 2) and pending and pending['action'] in ('invite', 'accept')
+                if (event['code'] in (0, 1, 2) and pending and pending['action'] == 'invite'
                         and pending['status'] != 'unconfirmed'):
                     if pending['status'] == 'sending' and p.write_started:
                         p.notice_during_send = True

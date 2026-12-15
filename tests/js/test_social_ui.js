@@ -1020,6 +1020,20 @@ function grouped(){
   assert.match(text(),/本地组队邀请已过期/);assert.equal(el('social-notice').hidden,true);
   accept.onclick();assert.equal(calls.length,0);
  }
+ {
+  const {ui,target,calls,el,party}=fixture();
+  const notice='入队结果待核，请等候名单或重新登录核对，勿重发。';
+  const view=(revision,status)=>ui.event({type:'party_state',epoch:3,
+   party:{...party,revision,notice,operation:{action:'accept',status,request_id:'local'}}});
+  for(const [revision,status] of [[2,'sending'],[3,'sent_unconfirmed']]){
+   view(revision,status);
+   assert(!ui.canInvite('party',target));
+   ui.invite('party',target);assert.equal(calls.length,0);
+   const text=el('social-party').children.map(n=>n.textContent).join('');
+   assert.match(text,/入队结果待核.*勿重发/);
+   assert.doesNotMatch(text,/尚未组队|local/);
+  }
+ }
  for(const action of ['invite','transfer','leave','accept','decline']){
   const {ui,calls,initial,panel,roster}=grouped();
   const leave=panel.find('leave'),transfer=panel.find('transfer');
