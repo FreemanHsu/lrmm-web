@@ -59,15 +59,16 @@ async (withAvatar=false) => {
   }
   if(path==='/api/guild/store'&&body.epoch===epoch&&body.entry_generation===entry_generation&&body.revision===serial){
    if(body.action){
-    if(stock!==body.action||!['deposit','withdraw'].includes(stock))throw Error('Invalid clerk direction');
+    if(stock!==body.action||!['deposit','withdraw','reserve','give','take'].includes(stock))throw Error('Invalid clerk direction');
     const token='a'.repeat(32),slot=21,count=w.inventory.pocket[slot].count;
     if(body.token===null){
      clerk.push('preview');
-     return {guild_store_preview:{action:stock,slot,count,token}};
+     const peer=['reserve','give','take'].includes(stock)?{peer:'East'}:{};
+     return {guild_store_preview:{action:stock,slot,count,token,...peer}};
     }
     if(body.token!==token)throw Error('Missing preview');
     clerk.push(stock);
-    return {guild_store_result:'relogin'};
+    return {guild_store_result:stock==='reserve'?'reserved':'relogin'};
    }
    storeChecks++;
    await window.socialFixture.store('reading','channel');
@@ -75,6 +76,11 @@ async (withAvatar=false) => {
     await window.socialFixture.store('closed','channel');
     const result=await window.socialFixture.store('closed','response');
     if(typeof stock==='string'){
+     if(stock.startsWith('pair-')){
+      result.guild_delivery_check=stock.split('-')[1];
+      if(stock==='pair-stored')result.guild_store_contents={pets:[],items:[{slot:17,item:4370,count:1}]};
+      return result;
+     }
      result.guild_store_check=stock;
      if(stock==='stored')result.guild_store_contents={pets:[],items:[{slot:0,item:4370,count:1}]};
      return result;
@@ -166,17 +172,19 @@ async (withAvatar=false) => {
   changeBadge(rank){w.player.guild={...w.player.guild,rank}},
   async store(status,delivery,full=false){
    if(!delivery)stock=full;
-   const leader=typeof stock==='string';
+   const handoff=['reserve','give','take'].includes(stock),pair=handoff||String(stock).startsWith('pair-');
+   const leader=pair?['give','pair-stored','pair-delivered-donor'].includes(stock):typeof stock==='string';
    w.map='057';if(!delivery)w.player.guild={id:7,name:'北风',rank:leader?12:10};
    const base={...scope,revision:delivery?serial:++serial,name:'北风',owner:w.player.name};
-   const messages=delivery==='channel'?[{sender:'East',text:'我在兵斌附近'}]:[];
-   const guild_view={...base,mode:'member',channel:true,sequence:messages.length,messages,
+   const messages=!pair&&delivery==='channel'?[{sender:'East',text:'我在兵斌附近'}]:[];
+   const guild_view={...base,mode:'member',channel:!pair,sequence:messages.length,messages,
     members:[{name:w.player.name,leader,online:true},
-     {name:'East',leader:!leader,online:true},{name:'South',leader:false,online:false}]};
-   const counts=leader?[0,Number(stock==='stored')]:stock?[20,20]:[0,0];
+     {name:'East',leader:!leader,online:!pair},{name:'South',leader:false,online:false}]};
+   const counts=pair?[0,Number(stock==='pair-stored')]:leader?[0,Number(stock==='stored')]:stock?[20,20]:[0,0];
    const vault=status==='closed'?{status,counts}:{status};
    const state={entry_generation,guild_view,guild_members:{...base,status:'available',duties:[],vault}};
    if(['deposit','withdraw'].includes(stock))state.guild_members.vault_item=stock;
+   if(handoff)Object.assign(state.guild_members,{vault_item:stock,vault_peer:'East'});
    if(delivery==='response')return state;
    await emit('guild_state',state);
   },

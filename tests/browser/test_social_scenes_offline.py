@@ -746,7 +746,8 @@ def exercise(page, out, report, size):
 
 def clerk_item(page, out, report, size):
     panel = page.locator('#social-guild')
-    for action,word,count in [('deposit','存入','10 → 9'),('withdraw','取回','9 → 10')]:
+    for action,word,count in [('deposit','存入','10 → 9'),('withdraw','取回','9 → 10'),
+                              ('reserve','接收准备','9 → 9'),('give','交存','9 → 8'),('take','领取','9 → 10')]:
         start = page.evaluate('socialFixture.clerk.length')
         page.evaluate('action=>socialFixture.clerkItem(action)',action)
         front(page,'chat-panel')
@@ -757,19 +758,33 @@ def clerk_item(page, out, report, size):
             node.click()
         hit('核对'+word+' 1 瓶超级药水')
         assert count in panel.inner_text() and '金币不变' in panel.inner_text()
+        if action in ('reserve','give','take'):
+            notice = dict(reserve='暂停其他操作',give='无法自行撤回',take='交存的药水')[action]
+            info = visible(page,panel.locator('p').filter(has_text=notice),scroll=True)
+            assert 'East' in info.inner_text() and info.evaluate('n=>n.scrollWidth<=n.clientWidth+1 && !scrollY')
         scene(page,report['scenes'],out,size+'-clerk-'+action)
         hit('取消')
         assert not panel.get_by_text('确认'+word).count()
         assert page.evaluate('n=>socialFixture.clerk.slice(n)',start)==['preview']
         hit('核对'+word+' 1 瓶超级药水')
         hit('确认'+word)
-        visible(page,panel.get_by_text('请重登后查看'),scroll=True)
+        visible(page,panel.get_by_text('未移动物品' if action=='reserve' else '请重登后查看'),scroll=True)
         assert not panel.locator('[data-vault-item],[data-vault]').count()
         assert not page.evaluate('__offlineForbidden')
         assert page.evaluate('n=>socialFixture.clerk.slice(n)',start)==['preview','preview',action]
         scene(page,report['scenes'],out,size+'-clerk-'+action+'-check')
         close(page,'chat-panel')
-    report['checks'].append(dict(viewport=size,clerk_previews=4,clerk_simulated_confirmations=2,
+    for stage,phrase in [('stored','交存已核对'),('received','等待会长复核'),('delivered-donor','请会员重登'),
+                         ('delivered','双方核对完成')]:
+        page.evaluate("stage=>socialFixture.clerkItem('pair-'+stage)",stage)
+        front(page,'chat-panel')
+        tab(page,'guild')
+        visible(page,'[data-vault="read"]',scroll=True).click()
+        visible(page,panel.get_by_text(phrase),scroll=True)
+        assert not panel.locator('[data-vault-item],[data-vault]').count()
+        scene(page,report['scenes'],out,size+'-recheck-'+stage)
+        close(page,'chat-panel')
+    report['checks'].append(dict(viewport=size,clerk_previews=10,clerk_simulated_confirmations=5,
                                  game_writes=0,synthetic=True))
 
 

@@ -717,26 +717,40 @@
     }
    }
   }
+  vaultActor(q){
+   const action=q.vault_item,rank=this.binding.world.player.guild.rank;
+   if(['deposit','withdraw'].includes(action))return rank===12&&!q.vault_peer;
+   const peer=q.vault_peer,rows=this.guild.view.members,leader=action==='give';
+   return ['reserve','give','take'].includes(action)&&rank===(leader?12:10)&&
+    typeof peer==='string'&&peer!==q.owner&&rows.length===3&&
+    rows.every(m=>m.online===(m.name===q.owner))&&rows.some(m=>m.name===peer&&m.leader===!leader);
+  }
   vaultItemControls(node,q){
-   const action=q.vault_item,deposit=action==='deposit',b=this.binding;
-   if(this.tab!=='guild'||!(deposit||action==='withdraw')||q.vault?.status!=='available'||
-      b.world.player.guild.rank!==12||!this.matchesRoster(this.guild.view))return false;
+   const action=q.vault_item,b=this.binding;
+   if(this.tab!=='guild'||q.vault?.status!=='available'||!this.matchesRoster(this.guild.view)||!this.vaultActor(q))return false;
    const valid=()=>this.current()&&this.tab==='guild'&&this.memberQuery===q&&
-    this.checkMemberAction(q)&&this.el('chat-panel').hasAttribute('data-front')&&
+    this.checkMemberAction(q)&&this.vaultActor(q)&&this.el('chat-panel').hasAttribute('data-front')&&
     !this.memberFlight&&!this.guildSend&&!this.vaultFlight;
    const button=(label,fn)=>{
     const n=this.add(node,'button',label);n.type='button';n.dataset.vaultItem=label;
     n.onclick=()=>{if(node.contains(n)&&valid())return fn()};
    };
-   const word=deposit?'存入':'取回',draft=this.vaultDraft?.q===q?this.vaultDraft:null;
+   const word=({deposit:'存入',withdraw:'取回',reserve:'接收准备',give:'交存',take:'领取'})[action];
+   const draft=this.vaultDraft?.q===q?this.vaultDraft:null;
    if(!draft){
     button('核对'+word+' 1 瓶超级药水',()=>this.vaultItemAction(q,null));
     return false;
    }
    const {slot,count}=draft;
-   this.add(node,'p','背包格 '+slot+' · 超级药水 '+count+' → '+(count+(deposit?-1:1))+' 瓶，金币不变。');
-   this.add(node,'p',deposit?'仅限空仓。存入后归公会保管，需重登核对后另行取回。':
-    '只取回原仓位的 1 瓶。请在取回后重登核对背包与空仓。');
+   const delta=({deposit:-1,withdraw:1,reserve:0,give:-1,take:1})[action];
+   this.add(node,'p','背包格 '+slot+' · 超级药水 '+count+' → '+(count+delta)+' 瓶，金币不变。');
+   this.add(node,'p',({
+    deposit:'仅限空仓。存入后归公会保管，需重登核对后另行取回。',
+    withdraw:'只取回原仓位的 1 瓶。请在取回后重登核对背包与空仓。',
+    reserve:'准备接收 '+q.vault_peer+' 的药水。只核空仓，不移动物品。确认后暂停其他操作，直至双方完成核对。',
+    give:'交给 '+q.vault_peer+' 领取。药水将转入公会仓库，无法自行撤回。请重登核对。',
+    take:'从公会仓库领取 '+q.vault_peer+' 交存的药水。请重登核对背包与空仓。'
+   })[action]);
    button('确认'+word,()=>{
     if(draft!==this.vaultDraft)return;
     const stack=b.world.inventory?.pocket?.[String(slot)];
@@ -760,11 +774,13 @@
     if(token===null){
      const p=out?.guild_store_preview;
      if(flight.cancelled||this.memberQuery!==q||this.tab!=='guild'||!this.el('chat-panel').hasAttribute('data-front'))return;
-     if(p?.action!==action||typeof p.token!=='string'||!/^[a-f0-9]{32}$/.test(p.token)||
-        !integer(p.slot,0,79)||!integer(p.count,action==='deposit'?2:1,action==='deposit'?998:997))
+     if(!this.vaultActor(q)||p?.action!==action||p.peer!==q.vault_peer||
+        typeof p.token!=='string'||!/^[a-f0-9]{32}$/.test(p.token)||
+        !integer(p.slot,0,79)||!integer(p.count,action==='withdraw'?1:2,action==='withdraw'?997:998))
       throw Error('存取预览不完整');
      this.vaultDraft={q,token:p.token,slot:p.slot,count:p.count};
-    }else if(out?.guild_store_result==='relogin')status='relogin';
+    }else if(out?.guild_store_result==='reserved'&&action==='reserve')status='reserved';
+    else if(out?.guild_store_result==='relogin'&&action!=='reserve')status='relogin';
     else if(out?.guild_store_result==='mismatch')status='mismatch';
     else if(out?.guild_members?.vault?.status==='busy'&&this.matchesRoster(out.guild_view))status='busy';
    }catch(e){
@@ -779,7 +795,8 @@
    if(!vault||this.binding.world.map!=='057'||v?.mode!=='member'||v.revision!==q.revision||v.name!==q.name||q.status!=='available')return;
    this.add(node,'h3',q.vault_item?'公会仓库':'公会仓库 · 只读');
    if(this.vaultReceipt){
-    this.add(node,'p',this.vaultReceipt==='relogin'?'已收到背包和仓库更新，请重登后查看公会仓库核对存档。':
+    this.add(node,'p',this.vaultReceipt==='reserved'?'已核对空仓，未移动物品。请下线等待会长交存并重登核对。':
+     this.vaultReceipt==='relogin'?'已收到背包和仓库更新，请重登后查看公会仓库核对存档。':
      this.vaultReceipt==='mismatch'?'仓库清单不符，未发出存取请求。':
      this.vaultReceipt==='busy'?'仓库正由其他会员使用，未办理存取。':'存取结果待核，请保留记录，勿重发。');
     return;
@@ -790,6 +807,17 @@
     if(vaultCounts(counts)){
      this.add(node,'p','宠物占用 '+counts[0]+' 格　物品占用 '+counts[1]+' 格');
      const read=this.vaultRead;
+     if(read?.vault===vault&&v.members.length===3&&v.members.every(m=>m.online===(m.name===q.owner))){
+      const rank=this.binding.world.player.guild.rank;
+      if(read.delivery==='stored'&&rank===12&&read.rows?.length===1&&!read.rows[0].pet&&
+         read.rows[0].id===4370&&read.rows[0].value===1)
+       this.add(node,'p','交存已核对，1 瓶超级药水仍在公会仓库。请下线等待会员领取。');
+      if(read.empty&&counts.every(n=>n===0)){
+       if(read.delivery==='received'&&rank===10)this.add(node,'p','已核对领取的 1 瓶药水。请下线等待会长复核空仓，再重登核对。');
+       if(read.delivery==='delivered'&&[10,12].includes(rank))this.add(node,'p',rank===12?
+        '已复核空仓和交存前后数量，请会员重登完成核对。':'已复核空仓和领取前后数量，双方核对完成。');
+      }
+     }
      if(read?.vault===vault&&this.binding.world.player?.guild?.rank===12&&
         v.members.some(m=>m.name===q.owner&&m.leader)){
       if(read.check==='stored'&&read.rows?.length===1&&!read.rows[0].pet&&
@@ -839,7 +867,8 @@
      if(this.matchesRoster(result.guild_view)&&final?.status==='closed'&&m.vault.status==='closed'&&vaultCounts(final.counts)&&
         vaultCounts(m.vault.counts)&&final.counts.every((n,i)=>n===m.vault.counts[i])){
       this.vaultRead={vault:final,rows:vaultRows(result.guild_store_contents,final.counts),
-       empty:!Object.hasOwn(result,'guild_store_contents'),check:result.guild_store_check};
+       empty:!Object.hasOwn(result,'guild_store_contents'),check:result.guild_store_check,
+       delivery:result.guild_delivery_check};
      }
     }catch(e){
      if(pending()){
