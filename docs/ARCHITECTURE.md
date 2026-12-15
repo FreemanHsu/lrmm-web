@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[步行地标](../web/daily-route.js)只决定接近路线。[对话能力](../gateway/npc_policy.py)按人物资源、地图、坐标及本次出现代次复核。共享场景的路线文案与原服权限分别维护。接入 main 889a1420 时保留 world-scene.js 的提取和自研连接，新增提示仅位于 dailyRouteText。
+
 [组队会话](../gateway/social_party_session.py)在发送前最后一次检查后才清初始答复提示。[公会页面](../web/social-ui.js)在当前入图范围内分别记住邀请发送进度和当前可显示的内容。刷新清空显示不能重开旧答复。怪物入场、主人来源和宠技目标分别按字段范围核对。
 
 [组队](../gateway/social_party_session.py)按名单恢复权限。[交易](../gateway/player_trade.py)隔离迟到证据，保留交易前像。[战斗](../gateway/gameplay.py)区分怪物普攻未命中与本人效果。网页任务簿复用询问页的地形说明，NPC 对话同时检查当前入口和已收菜单。见[复验与边界](evidence/client-7-10-review.md)。

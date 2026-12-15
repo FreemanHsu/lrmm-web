@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+在「NPC 与旅行」选择马吉利塔的宠物兑换B或C，可步行查看升降或原级资格。两处均需 150 级，网页仅提供问询。见[玩家指南](docs/WORLD-LOOP.md)。
+
 组队邀请人离开视野后，旧答复按钮会消失。宠技选怪会提示最近静止怪物到施法宠的距离。见[玩家指南](docs/WORLD-LOOP.md)与[四阶段复核](docs/evidence/client-7-10-review.md)。
 
 在任务簿选择已完成的「繁殖之树」，可以核对后续记录与问路线索。战斗记录区分普攻未命中和当时的回避术状态。查看[玩家指南](docs/WORLD-LOOP.md)与[联合复核](docs/evidence/client-7-10-review.md)了解实服范围。

@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+F07、F08 与 F12 增补[两处宠物兑换资格](evidence/client-phase-8/advanced.md#L69)及[天空哨兵](evidence/client-phase-9/sky.md#L62)的同名差异。F14、F15 的两线差异见[七 AD](evidence/client-phase-7/stage-acceptance.md#L604)。
+
 [12 月 15 日复核](evidence/client-7-10-review.md)补充 F03、F09、F12–16 的施法宠距离、任务簿可见怪物、组队与公会邀请。甲丁离场重见有原服实测，公会迟到状态和高编号施法仅有隔离验证。
 
 [七至十复核](evidence/client-7-10-review.md)补充 F03 战斗记录、F09 神树任务、F12–F16 组队应答、交易与活动风险。任务簿三次实服核对，节日入口只验禁用。原有 352 项映射不计为实服通过率。

@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[兑换资格](evidence/client-phase-8/advanced.md#L69)的脱敏样例为人物 33 级、地图 057、资源 981、等级要求 150、可选项为空。742 同样限首屏。原服发起与关闭走现有 NPC 对话，能力 open 为 true、choices 为空。高等级答复即便有分类也不能提交。S5 待核资格、费用和宠物实例。
+
 [宠技](evidence/client-phase-8/skills.md#L367)的主人来源为 13 位，结果怪物目标为 10 位。移动入场可见怪物用 13 位，不能由[任务簿可见数](evidence/client-phase-9/quest-review.md#L296)推断可攻击。组队与公会本地截止不产生拒绝回执。[入会答复](evidence/client-phase-10/guild-research.md#L185)的发送进度与当前名单分开，未新增接口。
 
 [交易迟到回执](evidence/client-phase-7/trade.md#L187)中的 late_evidence 只随本人原交易出现，断开后不跨连接恢复，不改变未决。[怪物普攻](evidence/client-phase-8/skills.md#L356)中可选 incoming_miss 仅在原连接和本次入图有效。例 `{"entry_generation":9,"evasion_observed":true}` 表示未命中且收包时观察到回避术，不能据此结算免伤。[组队](evidence/client-phase-7/party.md#L172)无编号通知不能代替新名单。任务簿和节日提示不新增请求。

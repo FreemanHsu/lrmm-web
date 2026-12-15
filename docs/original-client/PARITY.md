@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+F07、F08 补[两种兑换资格的原服拒绝](../evidence/client-phase-8/advanced.md#L69)，不推算 B98–107 的改名、交易或保护结果。F12 补[天空之城同名人物](../evidence/client-phase-9/sky.md#L62)。I68–112 相关的[PK 场与足球场](../evidence/client-phase-10/events.md#L398)仅核脚本及禁用保护。
+
 I28–67 补[组队离场](../evidence/client-phase-7/party.md#L182)，I68–89 补[入会答复乱序](../evidence/client-phase-10/guild-research.md#L185)。前者有双端实测，后者为隔离测试。宠技选怪距离和任务簿可见数属网页提示，不能替代原服技能结果或任务击杀信号。
 
 I28–67 补[组队通知](../evidence/client-phase-7/party.md#L172)与[交易结算](../evidence/client-phase-7/trade.md#L187)。I106–112 补[节日脚本](../evidence/client-phase-10/events.md#L383)的计时、扣款、材料与移动。均区分原件分支、网页保护和实服证据。没有把脚本入口当成活动已开放。
