@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[八 BA](evidence/client-phase-8/skills.md#L496) eafad97e 在原服连接和公共战报接入旁观事件。并行 e58e7533 的场景和入口改动保留，合入时仅在 world-player 的原服施法和角色绘制处保留四模板校验。
+
 [八 AZ](evidence/client-phase-8/skills.md#L463)沿用既有技能面板与连接层。并行分支 e58e7533 的入口和地图改动保留。最新五端与实服审计见[接续页](tasks/CLIENT-7-10.md)。
 
 [拍卖候选](evidence/client-phase-10/events.md#L471)与普通商店分开。不要用 N1562 的标题、P53 控件或同编号特效判断市场已开放。

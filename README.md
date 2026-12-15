@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+附近玩家使用[群体技能](docs/evidence/client-phase-8/skills.md#L496)时，战报中的“施法中心”只指出中心对象。实际效果和消耗请查看本人的技能结果。
+
 [主人技能的共享冷却](docs/evidence/client-phase-8/skills.md#L463)会随切换技能和刷新保留。倒计时结束后请重新选择，再核对 MP 并确认。
 
 打开 Q 查看已完成的[女神的祝福第三阶段](docs/evidence/client-phase-9/quest-review.md#L379)，可以对照背包槽逐件核查圣物。后续交付仍关闭，请保留重复件。

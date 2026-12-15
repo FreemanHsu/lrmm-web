@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[区域技能](evidence/client-phase-8/skills.md#L496) 95 先判来源，再进本人技能确认或可见战报。旁观姿势复用动作 3 图集，生命周期由当前远端实例持有，换代即丢弃。
+
 [八 AZ](evidence/client-phase-8/skills.md#L463) 各主人施法面板共用 skill-ui.js 的时钟和刷新调度。仅在施法资格与预览检查中读取，不改变背包、移动、普通攻击及宠物自己的时钟。
 
 [女神圣物](evidence/client-phase-9/quest-review.md#L379)只在 quest-journal.js 的本人任务说明里计算。沿用当前背包快照和重绘，不缓存预测值，不新增任务或请求。

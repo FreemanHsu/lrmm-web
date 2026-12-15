@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+F03、F13、B45、B56–58 [群体旁观](evidence/client-phase-8/skills.md#L496)覆盖群体昏迷、群体治疗和爆裂火焰。四模板动作已回放，双端实服待验。
+
 F03、F13、B43、B46、B48 [八 AZ](evidence/client-phase-8/skills.md#L463)补主人施法入口的冷却与预览失效。回避术实服一次，反击术本次只预览取消。
 
 K31、K32、K37 [拍卖与摆摊](evidence/client-phase-10/events.md#L471)补客户端点击分派、容量与 NPC 反例。网页未开放玩家市场。

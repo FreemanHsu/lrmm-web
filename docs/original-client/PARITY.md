@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+B45、B56–58 [八 BA](../evidence/client-phase-8/skills.md#L496) 对照区域程序 95 发送范围。旁观动作仅验隔离回放，不能据此推断自然抵挡、实际命中或技能结算。
+
 B43、B46、B48 [八 AZ](../evidence/client-phase-8/skills.md#L463)本人共享倒计时经回避术和反击术切换实测，未以原版提示或动画推定实际防护。
 
 K32、K37 [十 AV](../evidence/client-phase-10/events.md#L471) 核到 P27 确认与取消分支。P53 在所查分派表内走公共收尾，未证拍卖。

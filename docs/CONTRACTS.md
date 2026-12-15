@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[群体旁观](evidence/client-phase-8/skills.md#L496) skill_area_broadcast 复用可见施法者和中心的双代次绑定。仅传施法标签所需的 skill、level、raw_result 与双方标识，不附逐目标名单、数值、请求号和截止时间。中心可能不在名单内。
+
 [主人冷却](evidence/client-phase-8/skills.md#L463) 由当前网关 skill_cooldown_until 和 bridgeNow 计算。skill_operation 的 request_id 不能为空，operation.epoch 应与事件代次一致。问题事件不覆盖旧收据和截止。历史结果不能解锁当前请求。换技能不以新技能配置重算。
 
 [市场权限](evidence/client-phase-10/events.md#L471)不由 ordinary_shop 授予。1562 与 90 混用时不发目录请求。原版 P27 买家窗的容量检查不决定服务端上架数、锁价或结算。
