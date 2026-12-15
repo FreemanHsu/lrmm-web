@@ -60,18 +60,36 @@ class JournalSources(unittest.TestCase):
         script = """
 const {caption}=require('./web/quest-journal.js'),assert=require('node:assert/strict');
 for(const [q,type,n,item,label,map,place,resource,name] of JSON.parse(require('fs').readFileSync(0,'utf8'))){
- const w={map,quests_snapshot_complete:true,quests:{120:2,126:2,132:2,[q]:1},player:{type,level:32},
+ const w={map,quests_snapshot_complete:true,quests:{120:2,126:2,132:2,138:2,[q]:1},player:{type,level:32},
   inventory:{pocket:{}},entities:{'4:1':{id:1,kind:4,key:'4:1',resource,hp:1,status:0,entry_generation:8}},
   drops:{5:{kind:0,item,id:5,count:n,generation:4}}};
  const itemName=label.replace('(水果)','');
  const show=()=>caption(q,1,w).split('\\n').filter(line=>line.startsWith(itemName+' · ')||line.startsWith(itemName+'掉落线索'));
- if(n>1)w.inventory.pocket[0]={slot:0,item,count:n-1};
+ const ordinary={item,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
+ if(n>1)w.inventory.pocket[0]={...ordinary,slot:0,count:n-1};
+ if(['132','133','139'].includes(q)){
+  const stack=w.inventory.pocket[0];
+  for(const field of ['option','option_level','duration','synergy','synergy_level']){
+   delete stack[field];
+   assert.deepEqual(show(),[],label+' incomplete '+field);
+   assert.ok(caption(q,1,w).includes('核对'));
+   stack[field]=1;
+   assert.deepEqual(show(),[],label+' non-ordinary '+field);
+   stack[field]=0;
+  }
+  if(q!=='132'){
+   const prior=Number(q)-1;
+   delete w.quests[prior];
+   assert.deepEqual(show(),[],label+' missing predecessor');
+   w.quests[prior]=2;
+  }
+ }
  const lines=show();
  assert.equal(lines.length,1,label);
  const area='掉落线索 · '+place+'（'+map+'）';
  assert.ok(caption(q,1,w).includes(area),area);
  for(const token of [name+'可见 1 只','地面可见 1 堆'])assert.ok(lines[0].includes(token),token);
- w.inventory.pocket[79]={slot:79,item,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
+ w.inventory.pocket[79]={...ordinary,slot:79,count:1};
  assert.deepEqual(show(),[]);
  delete w.inventory.pocket[79];w.quests_snapshot_complete=false;
  assert.deepEqual(show(),[]);
