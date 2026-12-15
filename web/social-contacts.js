@@ -65,6 +65,7 @@
    if((entity&&!this.peer(entity))||(this.waiting(name,view)&&['invite','accept','decline'].includes(action)))return;
    if(!ui.nodes.panel.hasAttribute('data-front'))ui.doc.querySelector('[data-panel-target="chat-panel"]')?.click();
    if(ui.nodes.panel.hidden||binding!==ui.binding||this.current()!==view)return;
+   if(ui.movementReason?.()){ui.syncMovement?.();return}
    const body={action,name,epoch:binding.epoch,entry_generation:binding.entry,
     request_id:root.crypto.randomUUID(),revision:view.revision};
    if(action==='invite'){
@@ -110,8 +111,8 @@
    if(this.note)rows.push(make('p',this.note));
    else if(v.notice&&!v.invitations.some(name=>this.waiting(name,v)))rows.push(make('p',v.notice));
    const row=text=>{const el=make('p',text+' ');rows.push(el);return el};
-   const add=(el,label,click,waiting=false)=>{
-    const button=make('button',label);button.type='button';button.disabled=!!this.flight||waiting;
+   const add=(el,label,click,waiting=false,local=false)=>{
+    const button=make('button',label);button.type='button';button.disabled=!!this.flight||waiting||(!local&&!!this.ui.movementReason?.());
     button.addEventListener('click',()=>{if(v===this.current())click()});el.append(button);
    };
    for(const name of v.invitations){
@@ -127,7 +128,7 @@
    if(!v.friends.length)row(v.known?'当前没有已授权的好友。':'尚未收到好友名单。');
    for(const {name} of v.friends){
     const el=row(name);
-    add(el,'私聊',()=>this.ui.draftTo(name));
+    add(el,'私聊',()=>this.ui.draftTo(name),false,true);
     if(!v.blocked.includes(name))add(el,'屏蔽私聊',()=>this.act('block',name,v));
    }
    for(const name of v.blocked)add(row(name+' · 本次入图已屏蔽新私聊'),'解除屏蔽',()=>this.act('unblock',name,v));

@@ -720,6 +720,13 @@ function grouped(){
   field.value='会内集合';field.oncompositionstart();field.oninput();
   await send.onclick();assert.equal(calls.length,1);
   field.oncompositionend();
+  let reason='';ui.movementReason=()=>reason;
+  reason='移动中';await send.onclick();await panel.find('read').onclick();
+  assert.equal(calls.length,1);assert.equal(field.value,'会内集合');
+  reason='';ui.syncMovement();assert(!send.disabled);
+  reason='移动待核对';ui.syncMovement();
+  assert(panel.find('read').disabled&&send.disabled);
+  reason='';ui.syncMovement();assert(!send.disabled&&!panel.find('read').disabled);
   for(const input of ['pointer','key']){
    if(input==='pointer')send.onpointerdown();else send.onkeydown({key:' '});
    field.value='另一条草稿';field.oninput();

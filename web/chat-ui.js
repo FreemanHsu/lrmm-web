@@ -45,7 +45,8 @@
     return valid;
    }};
   }
-  constructor({document:doc=root.document,getContext,onSend,onChannel,onContact}={}){
+  constructor({document:doc=root.document,getContext,onSend,onChannel,onContact,movementReason=()=>''}={}){
+   this.movementReason=movementReason;
    this.doc=doc;this.getContext=getContext;this.onSend=onSend;this.onChannel=onChannel;this.version=0;
    this.nodes=Object.fromEntries(['panel','recipient','text','send','clear','messages','status','policy'].map(k=>[k,doc.getElementById('chat-'+k)]));
    this.nodes.draft=doc.getElementById('field-draft');
@@ -281,9 +282,19 @@
    }
    else if(e.type==='ready')this.paint();
   }
+  syncMovement(){
+   if(!this.binding)return;
+   const reason=this.movementReason();
+   if(reason===this.lastMovement&&reason===this.draftMovement)return;
+   this.press.edit();
+   this.contacts?.paint();
+   this.paintDraft();
+   this.paintStatus(this.online());
+  }
   async send(){
    if(!this.current()){this.clear();return}
    if(!this.online()||this.busy||this.composing||this.chat.request_count>=256)return;
+   if(this.movementReason()){this.syncMovement();return}
    if(!this.validDraft()){this.notice='请检查收件角色、正文字符和字节数。';this.paint();return}
    if(typeof root.crypto?.randomUUID!=='function'){this.notice='当前环境无法生成安全请求编号，未发送。';this.paint();return}
    const channel=this.channel;
@@ -325,7 +336,8 @@
    }
    for(const button of icons?.children||[])button.disabled=disabled;
    icon(length,!hide&&!this.composing?text.value:null);
-   send.disabled=!this.online()||this.busy||this.chat.request_count>=256||!this.validDraft(size);
+   this.draftMovement=this.movementReason();
+   send.disabled=!this.online()||!!this.draftMovement||this.busy||this.chat.request_count>=256||!this.validDraft(size);
    clear.disabled=!!this.composing||!recipient.value&&!text.value;
    if(length)length.textContent=this.composing?'正在选字':size===null?'含不支持的字符或换行':
     this.channel!=='whisper'&&text.value.trim()&&!channelTextOK(this.channel,text.value)?
@@ -344,8 +356,15 @@
    this.nodes.send.textContent='发送'+channels[this.channel];
    recipient.disabled=!online||this.channel!=='whisper';this.nodes.text.disabled=!online;
    this.paintDraft();
+   this.paintStatus(online);
+   this.paintMessages(rows);
+  }
+  paintStatus(online){
+   this.lastMovement=this.movementReason();
    const audience={whisper:'私聊已同步',local:'普通消息对附近玩家可见',party:'队伍消息发给当前队员'};
-   this.nodes.status.textContent=this.notice||(this.chat?.request_count>=256?'本会话已达 256 次发送上限，重新进入后可继续。':online?audience[this.channel]+'，发送没有送达回执。':'聊天暂不可用，等待当前会话同步。');
+   this.nodes.status.textContent=(online&&this.lastMovement)||this.notice||(this.chat?.request_count>=256?'本会话已达 256 次发送上限，重新进入后可继续。':online?audience[this.channel]+'，发送没有送达回执。':'聊天暂不可用，等待当前会话同步。');
+  }
+  paintMessages(rows){
    this.nodes.messages.replaceChildren(...rows.map(row=>{
     const item=this.doc.createElement('li'),heading=this.doc.createElement('p'),content=this.doc.createElement('p');
     const target=row.channel==='whisper'?row.recipient:channels[row.channel];

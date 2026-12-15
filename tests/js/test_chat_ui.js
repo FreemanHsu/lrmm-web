@@ -39,6 +39,25 @@ function fixture(initial=chat()){
 let passed=0;
 async function check(name,fn){await fn();passed++;console.log('ok - '+name)}
 (async()=>{
+ await check('movement blocks before clearing a whisper, even between frames',async()=>{
+  const f=fixture();let reason='';
+  f.ui.movementReason=()=>reason;
+  f.draft('East','请稍等');
+  reason='移动待核对';
+  await f.ui.send();
+  assert.equal(f.nodes.status.textContent,reason);
+  assert.equal(f.nodes.text.value,'请稍等');assert.equal(f.nodes.recipient.value,'East');
+  assert(f.nodes.send.disabled);assert(!f.ui.busy);assert.equal(f.calls.length,0);
+  reason='';f.ui.syncMovement();assert(!f.nodes.send.disabled);
+  reason='短暂移动';f.nodes.text.emit('input');assert(f.nodes.send.disabled);
+  reason='';f.ui.syncMovement();assert(!f.nodes.send.disabled);
+  assert.equal(f.calls.length,0);
+  const sent=f.ui.send();assert.equal(f.calls[0].body.request_id,'request-1');
+  reason='移动中';f.ui.syncMovement();
+  f.calls[0].reject(Error('lost'));await sent;
+  reason='';f.ui.syncMovement();
+  assert.match(f.nodes.status.textContent,/结果不明/);assert.equal(f.calls.length,1);
+ });
  await check('explicit send, server status and no invented delivery acknowledgement',async()=>{
   const f=fixture();f.draft();const p=f.ui.send();assert.deepEqual(f.calls[0].body,{epoch:3,request_id:'request-1',recipient:'Player2',text:'hello'});assert.equal(f.ui.busy,true);assert.equal(f.nodes.text.value,'');
   await f.ui.send();assert.equal(f.calls.length,1);f.calls[0].resolve({message:outgoing(),chat:chat([outgoing()],{request_count:1})});await p;

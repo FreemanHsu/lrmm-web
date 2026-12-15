@@ -314,8 +314,11 @@
   syncMovement(){
    if(!this.binding)return;
    const reason=this.movementReason();
-   if(reason===this.partyMovement&&reason===this.tradeMovement)return;
+   // An input event can observe a short move that starts and ends between frames.
+   const refreshGuild=reason!==this.guildMovement||this.refreshGuildSend&&reason!==this.guildSendMovement;
+   if(reason===this.partyMovement&&reason===this.tradeMovement&&!refreshGuild)return;
    if(!this.current())return;
+   if(refreshGuild)this.syncGuildMovement(reason);
    if(reason!==this.partyMovement)this.paintParty();
    if(reason===this.tradeMovement)return;
    // Rebuilding the whole exchange would discard the player's draft.
@@ -351,7 +354,7 @@
     this.matchesRoster(v)&&!this.admissionFlight&&this.guildPeerCurrent(a)&&this.binding.world.entities[a.key]===e);
   }
   guildInvite(e){
-   if(!this.canGuildInvite(e))return;
+   if(this.movementReason()||!this.canGuildInvite(e))return;
    this.open('guild');
    return this.admissionAction(this.admission,null);
   }
@@ -477,17 +480,18 @@
       this.binding.world.player.gold!==v.gold||leader&&v.gold<v.fee){
     this.add(node,'p','请在马吉利塔核对身份、等级和余额。');return;
    }
-   const button=(text,run)=>{
+   const button=(text,run,local=false)=>{
     const n=this.add(node,'button',text);n.type='button';n.dataset.charter=text;
     n.disabled=!!this.charterFlight;
-    n.onclick=()=>{if(node.contains(n)&&!n.disabled&&this.charter===v)return run()};
+    if(!local)this.guildControl(n);
+    n.onclick=()=>{if(node.contains(n)&&!n.disabled&&(local||!this.movementReason())&&this.charter===v)return run()};
    };
    if(draft?.v===v){
     const agree=draft.action==='agree';
     this.add(node,'p',leader?'将向以上三人发送建会邀请。若成立，预计余额 '+(v.gold-v.fee)+' GP，发出后无法自行撤回。':
      agree?'同意后可能立即入会，退出或换会可能受限。确认后无法自行撤回。':'拒绝将结束本次建会提案。');
     button(leader?'确认发起':agree?'确认同意建会':'确认拒绝',()=>this.charterAction(v,draft.action,draft.token));
-    button('取消',()=>{this.charterDraft=null;this.paintGuild()});
+    button('取消',()=>{this.charterDraft=null;this.paintGuild()},true);
    }else{
     this.add(node,'small','四人请在马吉利塔兵斌附近停稳。'+(v.consent===true?'预览有效 30 秒。':'当前仅支持发起与拒绝。'));
     if(!leader&&v.consent===true)button('核对同意建会',()=>this.charterAction(v,'agree',null));
@@ -610,11 +614,13 @@
     this.guild.view.revision===v.revision&&this.memberQuery?.revision===q.revision;
    const update=()=>{
     const text=field.value;
-    send.disabled=!!this.guildSend||composing||!valid()||!text.trim()||
+    this.guildSendMovement=this.movementReason();
+    send.disabled=!!this.guildSendMovement||!!this.guildSend||composing||!valid()||!text.trim()||
      !/^[a-zA-Z0-9\u4e00-\u9fa5]/.test(text.trimStart())||
      !/^[\x20-\x7e\u4e00-\u9fa5\uff01-\uff5e\u3000〇、。…—·“”‘’《》〈〉「」『』【】￥]+$/.test(text)||
      text.replace(/[^\x20-\x7e]/g,'xx').length>127;
    };
+   this.refreshGuildSend=()=>{press.edit();update()};
    field.oninput=()=>{press.edit();update()};
    field.addEventListener('compositionstart',()=>{press.edit();composing=true;update()});
    field.addEventListener('compositionend',()=>{composing=false;update()});
@@ -716,9 +722,10 @@
     this.add(node,'p','本地接任答复窗口已关闭，请核对会籍。');return false;
    }
    const draft=this.transferDraft?.q===q?this.transferDraft:null;
-   const button=(text,act)=>{
+   const button=(text,act,local=false)=>{
     const b=this.add(node,'button',text);b.type='button';b.dataset.transfer=text;
-    b.onclick=()=>{if(node.contains(b))return act()};
+    if(!local)this.guildControl(b);
+    b.onclick=()=>{if(node.contains(b)&&(local||!this.movementReason()))return act()};
    };
    this.add(node,'h3',leader?'转让会长':'收到会长转让邀请');
    this.add(node,'p',t.leader+' → '+t.successor);
@@ -730,7 +737,7 @@
    this.add(node,'p','「'+q.name+'」接任后原会长将成为普通会员，失去管理权限。双方需重新登录核对。');
    if(leader)this.transferPreview.draw(this.transferPreview.remaining(),this.add(node,'small',''));
    button(leader?'确认发出转让邀请':'确认接任会长',()=>this.transferAction(q,draft.token));
-   button('取消',()=>{this.clearTransferDraft();this.paintGuild()});
+   button('取消',()=>{this.clearTransferDraft();this.paintGuild()},true);
    return true;
   }
   async transferAction(q,token){
@@ -783,15 +790,16 @@
    if(!options.length)return false;
    const draft=this.dutyDraft,selected=options.find(o=>draft?.revision===q.revision&&
     draft.target===o.target&&draft.grade===o.grade);
-   const button=(text,act)=>{
+   const button=(text,act,local=false)=>{
     const b=this.add(node,'button',text);b.type='button';b.dataset.duty=text;
-    b.onclick=()=>{if(node.contains(b))return act()};
+    if(!local)this.guildControl(b);
+    b.onclick=()=>{if(node.contains(b)&&(local||!this.movementReason()))return act()};
    };
    if(selected){
     this.add(node,'p','「'+q.name+'」 '+selected.target+'　'+(selected.grade===10?
      '普通会员 → 高级会员':'高级会员 → 普通会员')+'。职务与权限会改变，双方需重新登录核对。');
     button('确认变更职务',()=>this.changeDuty(q,selected,draft.token));
-    button('取消',()=>{this.dutyDraft=null;this.paintGuild()});
+    button('取消',()=>{this.dutyDraft=null;this.paintGuild()},true);
     return true;
    }
    this.add(node,'small','会长办理 · 请先结束交易和组队，与目标在本城会合。');
@@ -850,9 +858,10 @@
    const valid=()=>this.current()&&this.tab==='guild'&&this.memberQuery===q&&
     this.checkMemberAction(q)&&this.vaultActor(q)&&this.el('chat-panel').hasAttribute('data-front')&&
     !this.memberFlight&&!this.guildSend&&!this.vaultFlight;
-   const button=(label,fn)=>{
+   const button=(label,fn,local=false)=>{
     const n=this.add(node,'button',label);n.type='button';n.dataset.vaultItem=label;
-    n.onclick=()=>{if(node.contains(n)&&valid())return fn()};
+    if(!local)this.guildControl(n);
+    n.onclick=()=>{if(node.contains(n)&&(local||!this.movementReason())&&valid())return fn()};
    };
    const word=({deposit:'存入',withdraw:'取回',reserve:'接收准备',give:'交存',take:'领取'})[action];
    const draft=this.vaultDraft?.q===q?this.vaultDraft:null;
@@ -880,7 +889,7 @@
     }
     return this.vaultItemAction(q,draft.token);
    });
-   button('取消',()=>{this.clearVaultDraft();this.paintGuild()});
+   button('取消',()=>{this.clearVaultDraft();this.paintGuild()},true);
    return true;
   }
   async vaultItemAction(q,token){
@@ -971,9 +980,9 @@
     return;
    }
    this.add(node,'small','请在马吉利塔的兵斌附近停稳。读取后立即请求归还，不存取资产。');
-   const n=this.add(node,'button','查看公会仓库');n.type='button';n.dataset.vault='read';
+   const n=this.add(node,'button','查看公会仓库');n.type='button';n.dataset.vault='read';this.guildControl(n);
    n.onclick=async()=>{
-    if(!node.contains(n)||this.memberQuery!==q||!this.current()||this.memberFlight||this.guildSend||this.vaultFlight)return;
+    if(!node.contains(n)||this.movementReason()||this.memberQuery!==q||!this.current()||this.memberFlight||this.guildSend||this.vaultFlight)return;
     if(!this.checkMemberAction(q))return;
     const ticket=this.vaultFlight={};
     // A read response cannot restore an earlier roster, composer or permission.
@@ -1029,9 +1038,9 @@
    this.guildComposer(node,q);
    const waiting=this.memberFlight||q.status==='pending';
    const n=this.add(node,'button',waiting?'正在核对名单…':this.guild?.view?'刷新会员名单':'查看会员名单');
-   n.type='button';n.disabled=!!waiting;n.dataset.members='read';
+   n.type='button';n.disabled=!!waiting;n.dataset.members='read';this.guildControl(n);
    n.onclick=async()=>{
-    if(!node.contains(n)||this.memberQuery?.revision!==q.revision||!this.current()||n.disabled||this.memberFlight||this.guildSend)return;
+    if(!node.contains(n)||this.movementReason()||this.memberQuery?.revision!==q.revision||!this.current()||n.disabled||this.memberFlight||this.guildSend)return;
     if(!this.checkMemberAction(q,true))return;
     const current=this.memberQuery;
     this.memberFlight=q;this.note('');this.paintGuild();
@@ -1101,9 +1110,10 @@
    const a=this.admission;
    if(!a||p?.name!==a.owner)return false;
    const line=text=>this.add(node,'p',text);
-   const button=(text,run)=>{
+   const button=(text,run,local=false)=>{
     const n=this.add(node,'button',text);n.type='button';n.dataset.admission=text;
-    n.onclick=()=>{if(node.contains(n)&&a===this.admission)run()};
+    if(!local)this.guildControl(n);
+    n.onclick=()=>{if(node.contains(n)&&(local||!this.movementReason())&&a===this.admission)run()};
    };
    const status={sent:'已提交邀请，尚未确认对方收到。',refused:'收到拒绝通知，未授予会员权限。',
     invite_sending:'正在发送，请等待结果。',invite_uncertain:'入会邀请或答复的发送结果不明，请双方核对，勿重发。',
@@ -1137,7 +1147,7 @@
     line('「'+a.name+'」'+a.leader+' → '+a.target);
     line(leader?'将向该角色发送入会邀请，尚未授予会籍。':'将拒绝本次邀请，保留离会记录。');
     button('确认'+action,()=>this.admissionAction(a,token));
-    button('取消',()=>{this.admissionDraft=null;this.paintGuild()});
+    button('取消',()=>{this.admissionDraft=null;this.paintGuild()},true);
     return true;
    }
    if(a.status==='leave'||a.status==='remove'){
@@ -1154,7 +1164,7 @@
     const token=this.admissionDraft.token;
     line((leave?'你':'该会员')+'将失去公会频道与会员权限，重新入会可能需要等待数日。');
     button('确认'+action,()=>this.admissionAction(a,token));
-    button('取消',()=>{this.admissionDraft=null;this.paintGuild()});
+    button('取消',()=>{this.admissionDraft=null;this.paintGuild()},true);
     return true;
    }
    const apply=a.status==='apply';
@@ -1175,10 +1185,32 @@
    const token=this.admissionDraft.token;
    line(apply?'确认后将提交给会长审批，暂不获得会员权限。':'确认后申请人将成为普通会员。请双方重登核对。');
    button('确认'+action,()=>this.admissionAction(a,token));
-   button('取消',()=>{this.admissionDraft=null;this.paintGuild()});
+   button('取消',()=>{this.admissionDraft=null;this.paintGuild()},true);
    return true;
   }
+  guildControl(button){
+   if(button.disabled)return;
+   this.guildButtons.push(button);
+   button.disabled=!!this.guildMovement;
+  }
+  syncGuildMovement(reason){
+   this.guildMovement=reason;
+   for(const button of this.guildButtons)button.disabled=!!reason;
+   this.refreshGuildSend?.();
+   this.guildHint();
+  }
+  guildHint(){
+   if(this.tab!=='guild')return;
+   if(this.guildWarning)this.guildWarning.textContent=this.guildMovement;
+   else if(this.guildMovement){
+    this.guildWarning=this.add(this.el('social-guild'),'p',this.guildMovement);
+    this.guildWarning.dataset.movementWarning='';
+   }
+  }
   paintGuild(){
+   this.guildButtons=[];
+   this.refreshGuildSend=this.guildWarning=null;
+   this.guildMovement=this.movementReason();
    this.guildClock.label=null;
    this.transferClock.label=this.transferPreview.label=null;
    if(this.transferDraft&&(this.transferDraft.q!==this.memberQuery||!this.current()||
@@ -1190,6 +1222,7 @@
    if(!node)return;
    node.replaceChildren();
    if(this.tab!=='guild')return;
+   this.guildHint();
    const player=this.current()?this.binding.world.player:null,g=player?.guild;
    if(this.rosterScope&&this.guild?.view?.mode==='member'&&!this.matchesRoster(this.guild.view)){
     this.guild.apply(null);this.refreshRevision=null;this.vaultRead=null;

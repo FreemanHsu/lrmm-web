@@ -1132,6 +1132,7 @@ function resizeWorld(){
 window.addEventListener('resize',resizeWorld);
 function render(){
  window.gameplay?.retainForest();
+ window.chatUI?.syncMovement?.();
  window.socialUI?.syncMovement?.();
  reportMoveProgress();
  retainPetHeal();
@@ -1526,9 +1527,13 @@ el('reset').onclick=()=>reset();el('pause').onclick=()=>{paused=!paused;accumula
 document.addEventListener('visibilitychange',()=>{walkVisibilityChanged();last=null;accumulator=0});
 // Readable test interface: the exact simulation and draw ordering used on screen.
 window.worldPreview={get live(){return live},get liveMode(){return liveMode},get liveWorld(){return liveWorld},get remoteActors(){return remoteActors},playReplay,get replay(){return replay},get data(){return data},get sim(){return sim},get nav(){return nav},switchMap,get camera(){return camera},get marqueeRect(){return memberMarquee?.rect||null},get drawOrder(){return drawOrder},get fadedObjects(){return fadedObjects},planMove,planSelectedMove,moveProgress,command,commandSelected,memberContext,render,setPaused(v){paused=v;accumulator=0;el('pause').textContent=v?'继续':'暂停'},advance(ms){for(let t=0;t<ms;t+=25){const positiveTick=Math.floor(sim.time/25);sim.tick(Math.min(25,ms-t));if(Math.floor(sim.time/25)>positiveTick)window.petPositivePresentation?.step25ms(currentPetPositiveBindings());if(ms-t>=25){window.gameplay?.stepForest();window.areaHealPresentation?.targetCompletedCheck(currentAreaHealBindings());window.areaDamagePresentation?.step25ms(currentAreaDamageBindings());window.ownerWeakenPresentation?.step25ms(currentWeakenBinding());window.ownerBindPresentation?.step25ms(currentBindBinding());window.ownerSnatcherPresentation?.step25ms(currentSnatcherBinding());window.ownerSpeedPresentation?.step25ms(currentSpeedBinding());window.ownerHastePresentation?.step25ms(currentHasteBinding());window.ownerShieldPresentation?.step25ms(currentShieldBinding());window.petTargetPresentation?.step25ms(currentPetTargetBindings());window.petFamilyPresentation?.step25ms(currentPetTargetBindings())}}render()},screen(cell){const w=N.gridToWorld(cell.x,cell.y);return {x:w.x-camera.x,y:w.y-camera.y}}};
-window.chatUI=new window.ChatUI({document,getContext:()=>({epoch:live.epoch,generation:live.generation,world:liveWorld,ready:live.ready,phase:characterSelectionPhase,bridgeNow:()=>live.bridgeNow()}),onSend:body=>live.post('/api/chat/whisper',body),onChannel:body=>live.post('/api/chat/channel',body),onContact:body=>live.post('/api/chat/contact',body)});
+function socialMovementReason(){
+ if(!live.movementUncertain)return '';
+ return live.movingPost?'正在发送移动，请稍候。':live.movementRecoveryMessage();
+}
+window.chatUI=new window.ChatUI({document,movementReason:socialMovementReason,getContext:()=>({epoch:live.epoch,generation:live.generation,world:liveWorld,ready:live.ready,phase:characterSelectionPhase,bridgeNow:()=>live.bridgeNow()}),onSend:body=>live.post('/api/chat/whisper',body),onChannel:body=>live.post('/api/chat/channel',body),onContact:body=>live.post('/api/chat/contact',body)});
 window.socialUI=new window.SocialUI({document,bridgeNow:()=>live.bridgeNow(),
- movementReason:()=>!live.movementUncertain?'':live.movingPost?'正在发送移动，请稍候。':live.movementRecoveryMessage(),
+ movementReason:socialMovementReason,
  getContext:()=>({epoch:live.epoch,generation:live.generation,world:liveWorld,ready:live.ready,phase:characterSelectionPhase}),
  post:(path,body)=>live.post(path,body),itemName:row=>window.gameplay.itemName(row)});
 resizeWorld();
