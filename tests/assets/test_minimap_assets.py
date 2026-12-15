@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
 import build_minimap_assets as m
-from map_registered_regions import MAP_IDS, FRONTIER_IDS
+from map_registered_regions import MAP_IDS, WALK_IDS, TRAVEL_IDS
 
 CLIENT = Path(os.environ.get('LRMM_CLIENT_ROOT', ROOT/'client-data'))
 
@@ -36,17 +36,26 @@ class MinimapTests(unittest.TestCase):
         for name, raw in files.items():
             self.assertEqual(specs['minimap/'+name], dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))
         atlas = Image.open(io.BytesIO(files['atlas.png']))
-        self.assertEqual(atlas.size, (280, 5180))
+        self.assertEqual(atlas.size, (280, 5600))
         self.assertEqual(hashlib.sha256(atlas.tobytes()).hexdigest(),
-                         '92c754db0e88f98bc2024bb0241470769b68766d581c77552398ac361fc25143')
-        original = b''.join(atlas.crop((0,i*140,280,(i+1)*140)).tobytes()
-                            for i, mid in enumerate(sorted(MAP_IDS + FRONTIER_IDS)) if mid in MAP_IDS)
-        self.assertEqual(hashlib.sha256(original).hexdigest(),
+                         '9cd825c047ea281cc00ba5cbf0734db861aca0d92956d98ef9713ebd053cb5a3')
+        pack = json.loads(files['maps.js'].decode().removeprefix('window.MINIMAPS=').removesuffix(';\n'))
+        self.assertEqual((pack['width'],pack['height']),atlas.size)
+        maps = pack['maps']
+        legacy = MAP_IDS + WALK_IDS
+        self.assertEqual({k:v['y'] for k,v in maps.items()},
+                         {key:i*140 for i,key in enumerate(sorted(legacy+TRAVEL_IDS))})
+        # Map 115 is inserted between existing rows. Reassemble both older
+        # sets by ID to keep the independent pre-expansion pixel checks.
+        def digest(ids):
+            return hashlib.sha256(b''.join(atlas.crop((0,y,280,y+140)).tobytes()
+                for y in (maps[key]['y'] for key in sorted(ids)))).hexdigest()
+        self.assertEqual(digest(MAP_IDS),
                          '38a9616fd8faea8ce63a0052b69b17b3aef0aae483b240d6386059f23df02613')
-        maps = json.loads(files['maps.js'].decode().removeprefix('window.MINIMAPS=').removesuffix(';\n'))['maps']
-        self.assertEqual(set(maps), set(MAP_IDS + FRONTIER_IDS))
-        self.assertEqual(sorted(v['y'] for v in maps.values()), list(range(0, 5180, 140)))
-        self.assertEqual(sum(len(v['hints']) for v in maps.values()), 144)
+        self.assertEqual(digest(legacy),
+                         '92c754db0e88f98bc2024bb0241470769b68766d581c77552398ac361fc25143')
+        self.assertEqual(sum(len(maps[key]['hints']) for key in legacy),144)
+        self.assertEqual({k:len(maps[k]['hints']) for k in TRAVEL_IDS},{'115':1,'183':0,'184':0})
         self.assertEqual(maps['057']['hints'][0], [162, 61, 178, 77, '道具制造者'])
         self.assertEqual(maps['057']['hints'][6], [160, 59, 176, 75, '合成助手'])
         self.assertEqual(maps['111']['hints'][0][4], '纯白海岸方向')
