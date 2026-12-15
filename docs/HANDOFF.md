@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-16
 
+[八 BV、BW](evidence/client-phase-8/skills.md#L669) 复验可用 Room.paired_audit 对照两端同机时钟。网关取样相近时也要分别核怪物报告的接收时间与位置。本次乙、简两轮重登已覆盖原末代，最新记录见[任务页](tasks/CLIENT-7-10.md)。
+
 [联合检查点](evidence/client-7-10-checkpoint.md)及[最新末代](tasks/CLIENT-7-10.md)优先。五端均已释放。移交时保留旧邀请、建角和奖励记录。网络意图未变，宠技选取和确认都要核主人、施法宠、目标的位置版本。
 
 [七 AS](evidence/client-phase-7/stage-acceptance.md#L707) 核位后灵球在约 360 ms 后移动，不能使用此前坐标。重新确认视野和主人代次后再选择。接续先核[任务页](tasks/CLIENT-7-10.md)。

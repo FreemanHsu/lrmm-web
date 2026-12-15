@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-16
 
+[八 BV、BW](evidence/client-phase-8/skills.md#L669) 双端同时取样时，一端见天使球静止，另一端仍是移动记录。未施法。乙与简最新位置见[联合检查点](evidence/client-7-10-checkpoint.md)，两端已回城重登并退出。
+
 [联合检查点](evidence/client-7-10-checkpoint.md) 五账号六角色均在 057，独立重登后已下线，三名会员中甲为唯一会长。宠物技能预览补位置版本复查。全量回归通过，双端攻击宠技与其他原服缺证仍待验证。
 
 [七 AS](evidence/client-phase-7/stage-acceptance.md#L707) 乙在 160 手动靠近一段，简旁观，未攻击，均已回城、重登及退出。出口格保护在离线地图验证。
