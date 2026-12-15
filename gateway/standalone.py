@@ -14,6 +14,7 @@ from skills import skill_list,skill_points
 from skill_packet_capture import skill_capture
 from battle_feedback import decode_battle_feedback
 from skill_cast import skill_broadcast
+from area_broadcast import remote_area_observation
 from skill_learning import learned_skill
 from shop import gold_update
 from area_damage_session import AreaDamageSession
@@ -961,15 +962,19 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.observe_owner_cleanse_effect(b)
    self.observe_pet_positive_effect(b)
   elif op==0x95:
-   skill=int.from_bytes(b[7:9],'little') if len(b)>=12 else None
-   if skill==13:self.observe_area_damage_result(b)
-   elif skill==12:self.observe_area_heal_result(b)
-   elif skill==11:self.observe_area_stun_result(b)
+   observation=remote_area_observation(self.world,getattr(self,'_skill_first_seen',{}),b)
+   if observation is not None:
+    if observation:self.emit('skill_area_broadcast',entry_generation=self.entry_generation,**observation)
    else:
-    self.emit('skill_area_unsupported',skill=skill,length=len(b))
-    if self._area_damage_active() is not None:self.observe_area_damage_result(b)
-    elif self._area_heal_active() is not None:self.observe_area_heal_result(b)
-    else:self.observe_area_stun_result(b)
+    skill=int.from_bytes(b[7:9],'little') if len(b)>=12 else None
+    if skill==13:self.observe_area_damage_result(b)
+    elif skill==12:self.observe_area_heal_result(b)
+    elif skill==11:self.observe_area_stun_result(b)
+    else:
+     self.emit('skill_area_unsupported',skill=skill,length=len(b))
+     if self._area_damage_active() is not None:self.observe_area_damage_result(b)
+     elif self._area_heal_active() is not None:self.observe_area_heal_result(b)
+     else:self.observe_area_stun_result(b)
   elif op==0x99:
    self.observe_pet_target_alarm(b)
    self.observe_pet_positive_alarm(b)

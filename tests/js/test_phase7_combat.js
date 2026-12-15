@@ -139,5 +139,11 @@ const hit=(source,target,data={})=>event('combat',{source,target,damage:10,...da
  for(const changes of [{source_entry_generation:71},{target_entry_generation:99},{epoch:8},
     {entry_generation:7},{source_id:17},{source:undefined}])game.event({...cast,id:++serial,...changes});
  assert.equal(game.log.length,1);assert.match(game.log[0],/Lake.*火球术（旁观）/);
+ const area={...cast,id:++serial,type:'skill_area_broadcast',skill:13};
+ game.event(area);game.event(area);
+ for(const changes of [{level:3},{skill:11},{skill:12},{raw_result:0},{source_kind:1},{target_entry_generation:75},
+   {source_entry_generation:73},{entry_generation:5},{epoch:8}])game.event({...area,id:++serial,...changes});
+ assert.equal(game.log.length,2);assert.match(game.log[1],/Lake.*旁观，施法中心/);
+ assert.doesNotMatch(game.log[1],/命中|伤害|恢复|抵挡/);
  assert.equal(JSON.stringify(world),before);assert.deepEqual([...game.attacks],attacks);
 }

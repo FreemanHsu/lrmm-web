@@ -301,7 +301,7 @@ class LiveConnection {
   // An unidentifiable result must not replace an outstanding cast or its deadline.
   if(e.type==='skill_operation'&&(typeof e.operation?.request_id!=='string'||!e.operation.request_id.trim()||
      e.operation.epoch!==e.epoch))return;
-  if(e.type==='guild_charter'||e.type==='guild_state'||e.type==='battle_feedback'||e.type==='skill_broadcast'||e.type==='pet_effect_end'){
+  if(e.type==='guild_charter'||e.type==='guild_state'||e.type==='battle_feedback'||e.type==='skill_broadcast'||e.type==='skill_area_broadcast'||e.type==='pet_effect_end'){
    if(this.ready&&e.epoch===this.epoch&&integer(this.entryGeneration,1)&&e.entry_generation===this.entryGeneration)this.onEvent(e);
    return;
   }

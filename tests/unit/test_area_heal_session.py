@@ -50,6 +50,27 @@ class AreaHealSessionTests(unittest.IsolatedAsyncioTestCase):
                           self.obj['target']['kind'], owner, 1, 12, self.obj['expected']['level'], len(rows))
                           + b''.join(struct.pack('<BHHB', 1, (k<<13)|i, 900, 1) for k,i in rows))
 
+    async def test_other_area_heal_before_own_hp_does_not_consume_or_break_pending(self):
+        from test_remote_presence import introduction
+
+        peer = (self.obj['target']['id'] + 1) % 1024
+        await self.receive(introduction(owner=peer))
+        await self.receive(introduction(owner=peer, kind=1))
+        await self.submit()
+        self.b.events.clear()
+        for level in (3, 2):
+            await self.receive(struct.pack('<BHBHBHBHBHHB', 0x95, (3<<13)|peer, 1, peer,
+                                           1, 12, level, 1, 1, (1<<13)|peer, 900, 1))
+        self.assertEqual([e['type'] for e in self.b.events], ['skill_area_broadcast'])
+        self.assertEqual(self.b.events[-1]['target'], f'1:{peer}')
+        self.assertNotIn('results', self.b.events[-1])
+        self.assertEqual(self.result()['status'], 'pending')
+        await self.hp()
+        await self.area(kinds=(3,))
+        await self.mp()
+        self.assertEqual(self.result()['status'], 'confirmed')
+        self.assertEqual(len(self.frames), 1)
+
     async def test_current_profile_real_private_write_three_owned_hp_before95_and_foreign_report(self):
         before = deepcopy(self.b.world)
         self.assertIsNone(AreaHealSession._area_heal_profile(self.b))

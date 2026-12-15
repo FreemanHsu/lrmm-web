@@ -2,6 +2,7 @@
  * Synthetic lifecycle tests are separate from original asset verification. */
 (function(root){
 'use strict';
+const Low=typeof module==='object'&&module.exports?require('./low-fireball-presentation.js'):root.LowFireballPresentation;
 const PROFILE='area-stun11lv1-ef150-ef161-ef411-rgb565-v1',MAX_REQUESTS=256;
 const SOURCE_PINS={"MixMaster.exe":"666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a","data/script/skillinfo.sct":"ef4dcddfafb61ae594a2fdd6a4bf1a3230fa0c146be990d35b2bd3f9773d0899","data/script/spl210.sct":"de90f04b262f56d183a4d5418f02df40ad8d5d630b72334d8ac5b78d7e26ba5b","data/script/spl211.sct":"24b5facd30aff6b0daeb4dc4a4a23c5a743dd1595b7d139eed408f87391fc90d","data/script/Sound.sct":"8dbaf3f7081f85b7051ff9511085499ecad21474d97207b295b640f2798b4872","data/sprite/ef150.ina":"772d033678e1b7995668372d50dc1d2e4b1d011e71bc388c520787ead3e18ce4","data/sprite/ef150.an":"9cf3dbb6f0cb3fccbaf8a25c0196a7641081a269b53033e06fc9fb60eebe04c1","data/sprite/ef161.ina":"7ed4b53b8e227b2e9b1e7858bce8714e032910643c95927c43a542d584e3aafa","data/sprite/ef161.an":"01fc6002b7600c012d73862dc6d149122962d6214a89862e2975efcbb6b57904","data/sprite/ef411.ina":"c3182663ef48009fea4432b67b6e6d7342fd2de96604dc38a8bc58e97c45607b","data/sprite/ef411.an":"b7dd4fd2077c485b98dff5163e564b6b0d605c38a374a50e2d0c6273d80ef810","data/effect/0092.wav":"1e708742211768dc9b736a8c2df5d33554655443cb529187fca6879436dc813c","data/effect/0093.wav":"c765c3a0166316afbd7fc0e725c257306462dd6688ed489251ead64b79fa77bd"};
 const SOUNDS=[{"id":92,"file":"0092.wav","sha256":"1e708742211768dc9b736a8c2df5d33554655443cb529187fca6879436dc813c","sample_frames":15126},{"id":93,"file":"0093.wav","sha256":"c765c3a0166316afbd7fc0e725c257306462dd6688ed489251ead64b79fa77bd","sample_frames":19784}];
@@ -122,7 +123,7 @@ class AreaStunPresentation {
    this._createEffect(instance,resisted?{...first,script:'spl212',successor_trigger:null}:first);
    if(sameIdentity(operation.target,binding))this._createEffect(instance,this.pack.effects[2]);
    if(resisted)this._createEffect(instance,this.resist);
-   this.caster={started,tick:0,direction:direction(binding.ownerCell,binding.targetCell),cancelled:false};created=true;
+   this.caster={started,tick:0,type:context.world.player?.type,direction:direction(binding.ownerCell,binding.targetCell),cancelled:false};created=true;
   }
   // Consumed empty/unbound receipts cannot replay later when an actor appears.
   return created;
@@ -164,11 +165,13 @@ class AreaStunPresentation {
   }
   this.instances=this.instances.filter(instance=>!instance.effects.every(effect=>effect.removed));
  }
- casterPose(){
-  if(!this._tick()||!this.caster||this.caster.cancelled||this.caster.tick>=30)return null;
-  let elapsed=this.caster.tick*25;
-  for(let step=0;step<20;step++){const duration=step%2?25:50;if(elapsed<duration)return {action:3,direction:this.caster.direction,step};elapsed-=duration}
-  return null;
+ casterPose(type,atlas){
+  if(!this._tick()||!this.caster||this.caster.cancelled)return null;
+  const {direction,tick}=this.caster;
+  const pose=Low?.helpers?.castPose;
+  if(!pose)return null;
+  if(!arguments.length)return pose(this.caster.type??0,direction,tick);
+  return this.caster.type===type?pose(type,direction,tick,atlas):null;
  }
  pose(){return this.casterPose()}
  cancelPose(){if(this.caster)this.caster.cancelled=true}

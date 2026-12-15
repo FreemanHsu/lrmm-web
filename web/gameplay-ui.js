@@ -280,7 +280,13 @@ class GameplayUI {
    return;
   }
   const w=this.world;if(!w)return;
-  if(e.type==='skill_broadcast'){
+  if(e.type==='skill_broadcast'||e.type==='skill_area_broadcast'){
+   const area=e.type==='skill_area_broadcast';
+   if(area){
+    const heal=e.skill===12&&[1,2].includes(e.level)&&[0,1,2,3].includes(e.target_kind)&&e.target_id===e.source_id;
+    const attack=e.target_kind===4&&(e.skill===11&&e.level===1||e.skill===13&&[1,2].includes(e.level));
+    if(e.source_kind!==3||e.raw_result!==1||!(heal||attack))return;
+   }
    // Observation only. A broadcast is neither a local cast nor a damage receipt.
    if(!this.v.live.ready||e.epoch!==this.v.live.epoch||!Number.isSafeInteger(e.id)||e.id<=this.lastCombatEvent||
       !Number.isSafeInteger(e.entry_generation)||e.entry_generation!==this.v.live.entryGeneration||
@@ -294,7 +300,8 @@ class GameplayUI {
    this.lastCombatEvent=e.id;
    const label=window.SkillCatalog?.entries?.[e.skill]?.name||'技能 #'+e.skill;
    window.remotePresence?.showSkill?.(e,label);
-   this.log.push(this.combatLabel(e.source,false)+' → '+this.combatLabel(e.target,false)+' · '+label+'（旁观）');
+   const source=this.combatLabel(e.source,false),target=this.combatLabel(e.target,false);
+   this.log.push(area?source+' · '+label+'（旁观，施法中心为'+target+'）':source+' → '+target+' · '+label+'（旁观）');
    this.log=this.log.slice(-8);this.paint();return;
   }
   if(['attack_requested','attack_stopped','combat'].includes(e.type)&&Number.isSafeInteger(e.id)){

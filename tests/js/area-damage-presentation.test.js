@@ -57,6 +57,21 @@ function setup({low=syntheticPack(),area=areaPack(),audio=audioHarness(),level=1
 const camera={x:0,y:0};let groups=0;
 async function test(name,run){await run();groups++;console.log('PASS '+name)}
 (async()=>{
+ await test('synthetic: every template uses its own validated action 3 timeline',()=>{
+  for(const type of [0,1,2,3]){
+   const s=setup();s.context.world.player={type};assert(s.start());
+   const direction=s.p.casterPose().direction,end=type<2?750:800,last=type<2?19:20;
+   const steps=Array.from({length:last+1},(_,i)=>({tile:i,ms:i%2?25:50}));
+   const atlas={character_type:type,clips:[{action:3,direction,duration_ms:end,steps}]};
+   s.advance(end/25-1);
+   assert.equal(s.p.casterPose(type,atlas).step,last);
+   assert.equal(s.p.casterPose(type,{...atlas,character_type:type^1}),null);
+   assert.equal(s.p.casterPose(type^1,{...atlas,character_type:type^1}),null);
+   steps[0].ms=25;assert.equal(s.p.casterPose(type,atlas),null);steps[0].ms=50;
+   s.advance();
+   assert.equal(s.p.casterPose(type,atlas),null);
+  }
+ });
  await test('strict original source and center schema including event18, silent219, sparse ordering and family references',()=>{
   assert(setup().p.areaPack);assert(setup().p.pack);
   const edits=[p=>p.profile='other',p=>p.evidence_sha256='0'.repeat(64),p=>delete p.source_sha256['data/script/spl232.sct'],

@@ -215,6 +215,24 @@ const load=async image=>{image.onload();await Promise.resolve()};
  enter(monster);
  const enemy=liveWorld.entities[monster.key],calls=[];
  const fire={...self,skill:8,level:1,target:enemy.key,target_kind:4,target_id:56,target_entry_generation:14};
+ window.LowFireballPresentation=require('../../web/low-fireball-presentation.js');
+ for(const [skill,level] of [[11,1],[13,1],[13,2],[12,1],[12,2]]){
+  const area={...(skill===12?self:fire),skill,level,id:++next};
+  emit('skill_area_broadcast',area);
+  const frame=scene.castFrame(current(),0);
+  assert.equal(frame.cast.area,true);
+  assert.equal(frame.cast.areaDirection,0); // self or one cell southwest
+  globals.performance.now=()=>1200;
+  emit('skill_area_broadcast',area);
+  assert.equal(scene.castFrame(current(),1).tick,8);
+  assert.equal(scene.castFrame(current(),0).cast.poseStopped,true);
+  assert.equal(scene.castFrame({...current(),type:1},0),null);
+  globals.performance.now=()=>1000;
+ }
+ emit('skill_area_broadcast',{...fire,skill:11,id:++next});
+ enemy.entry_generation++;assert.equal(scene.castFrame(current(),0),null);enemy.entry_generation--;
+ assert.equal(enemy.hp,60);assert.equal(liveWorld.player.hp,30);
+ delete window.LowFireballPresentation;
  window.lowFireballPresentation={spectator(level,c,b){
   assert.equal(c.world,liveWorld);assert.equal(b.actor,remoteActors.get(enemy.key).player);
   assert.equal(b.caster,actor());calls.push(level);

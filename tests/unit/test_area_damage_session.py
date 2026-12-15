@@ -75,6 +75,31 @@ class AreaDamageSessionTests(unittest.IsolatedAsyncioTestCase):
     async def death(self, entity=27):
         await self.receive(struct.pack('<BHB2B5x', 0x6e, (4 << 13) | entity, 1, *self.cell))
 
+    async def test_remote_area_cast_after_mp_cannot_change_hp_or_own_receipt(self):
+        from test_remote_presence import introduction
+
+        peer = (self.b.world['player']['entity_id'] + 1) % 1024
+        await self.receive(introduction(owner=peer))
+        await self.submit()
+        await self.mp()
+        hp = self.entity()['hp']
+        self.b.events.clear()
+        await self.area(source=peer, level=3)
+        await self.area(source=peer, level=2, rows=((4,27,14,5),))
+        await self.area(source=peer, level=2, rows=((4,27,14,0),(4,28,1,12)))
+        self.assertEqual([e['type'] for e in self.b.events], ['skill_area_broadcast'])
+        self.assertEqual(self.entity()['hp'], hp)
+        self.assertEqual(self.result()['status'], 'pending')
+        await self.area()
+        self.assertEqual(self.result()['status'], 'confirmed')
+        self.assertEqual(len(self.frames), 1)
+        await self.receive(struct.pack('<BH', 0x6d, (3<<13)|peer))
+        await self.receive(introduction(owner=peer))
+        self.b.events.clear()
+        await self.area(source=peer)
+        self.assertFalse(self.b.events)
+        self.assertEqual(self.result()['status'], 'confirmed')
+
     async def test_wire_real_lock_mp_then95_non_target_assets(self):
         before = deepcopy(self.b.world)
         self.assertEqual(self.b.area_damage_capability_view(), profile(1))

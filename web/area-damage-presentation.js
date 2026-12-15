@@ -103,7 +103,7 @@ class AreaDamagePresentation {
    if(row.raw_result===14)instance.resistance={spec:this.resist,step:0,timer:0,completed:false,removed:false};
    this.instances.push(instance);this._create(instance,1,b,time);
    if(instance.center){const spec=this.areaPack.effects[0];instance.ground={spec,step:0,timer:0,completed:false,removed:false}}
-   this.caster={instance,direction:direction(b.ownerCell,b.targetCell),cancelled:false};created=true;
+   this.caster={instance,type:context.world.player?.type,direction:direction(b.ownerCell,b.targetCell),cancelled:false};created=true;
   }return created;
  }
  _create(instance,trigger,binding,time){
@@ -168,16 +168,19 @@ class AreaDamagePresentation {
     }
    }
    if(!instance.targetPoseState&&instance.effects.every(e=>e.removed)&&(!ground||ground.removed)&&(!resistance||resistance.removed)&&
-    (this.caster?.instance!==instance||this.caster.cancelled||instance.tick>=30)){
+    (this.caster?.instance!==instance||this.caster.cancelled||instance.tick>=(this.caster.type>=2?32:30))){
     this.instances=this.instances.filter(i=>i!==instance);if(this.caster?.instance===instance)this.caster=null;
    }
   }
   this._expirePendingSounds(time);return advanced;
  }
- casterPose(){
+ casterPose(type,atlas){
   if(!this._live()||!this.caster||this.caster.cancelled)return null;
-  let elapsed=this.caster.instance.tick*25;
-  for(let step=0;step<20;step++){const duration=step%2?25:50;if(elapsed<duration)return {action:3,direction:this.caster.direction,step};elapsed-=duration}return null;
+  const {direction,instance:{tick}}=this.caster;
+  const pose=Low?.helpers?.castPose;
+  if(!pose)return null;
+  if(!arguments.length)return pose(this.caster.type??0,direction,tick);
+  return this.caster.type===type?pose(type,direction,tick,atlas):null;
  }
  targetPose(binding){
   if(!this._live()||!binding)return null;let pose=null;

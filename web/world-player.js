@@ -494,7 +494,7 @@ function liveEvent(e){
    const bindings=(e.operation.results||[]).filter(row=>row.kind===4&&[1,14].includes(row.raw_result)&&row.target).map(row=>lowFireballBinding(row.target)).filter(Boolean);
    if(window.areaDamagePresentation?.observe(e.operation,healContext,bindings)){
     healContext.areaDamageTargets=bindings.map(({key,resource,entry_generation})=>({key,resource,entry_generation}));
-    if(liveWorld.player.type===0)sim.player.direction=window.areaDamagePresentation.casterPose()?.direction??sim.player.direction;
+    sim.player.direction=window.areaDamagePresentation.casterPose(liveWorld.player.type,avatar.current)?.direction??sim.player.direction;
    }
   }else if(e.operation.kind==='area_heal'){
    const bindings=(e.operation.results||[]).filter(row=>row.raw_result===1&&row.hp_observed===true&&row.target).map(row=>areaHealBinding(row.target)).filter(Boolean);
@@ -506,7 +506,7 @@ function liveEvent(e){
    const bindings=(e.operation.results||[]).filter(row=>row.kind===4&&[1,14].includes(row.raw_result)&&row.target).map(row=>fireballBinding(row.target)).filter(binding=>binding&&!binding.dead);
    if(window.areaStunPresentation?.observe(e.operation,healContext,bindings)){
     healContext.areaStunTargets=bindings.map(({key,resource,entry_generation})=>({key,resource,entry_generation}));
-    if(liveWorld.player.type===0)sim.player.direction=window.areaStunPresentation.casterPose()?.direction??sim.player.direction;
+    sim.player.direction=window.areaStunPresentation.casterPose(liveWorld.player.type,avatar.current)?.direction??sim.player.direction;
    }
   }else if(e.operation.kind==='owner_weaken'){
    const binding=fireballBinding(e.operation.target);
@@ -1083,8 +1083,10 @@ function line(a,color){if(!a.route.length)return;ctx.strokeStyle=color;ctx.lineW
 function actorDraw(a,name,image){if(name==='character'&&liveWorld){const baseAction=liveWorld.player.hp===0?5:window.gameplay?.action(`3:${liveWorld.player.entity_id}`,a.action)||a.action;if(a.action!==0||liveWorld.player.hp===0)cancelSkillPose();if(liveWorld.player.hp===0)counter?.reset(healContext);
  const lowBinding=currentLowFireballBinding();
  const lowPose=lowBinding?lowFireball?.casterPose(avatar.current):null;
- const type=liveWorld.player.type,areaHealPose=window.areaHealPresentation?.casterPose(type,avatar.current);
- const pose=type===0?(window.areaDamagePresentation?.casterPose()||areaHealPose||window.areaStunPresentation?.casterPose()||window.ownerShieldPresentation?.casterPose(currentShieldBinding())||window.ownerHastePresentation?.casterPose(currentHasteBinding())||window.ownerSpeedPresentation?.casterPose(currentSpeedBinding())||window.ownerSnatcherPresentation?.casterPose()||window.ownerBindPresentation?.casterPose()||window.ownerWeakenPresentation?.casterPose()||window.monsterStunPresentation?.casterPose()||lowPose||fireball?.casterPose()||petHeal?.casterPose()||counter?.pose(type,avatar.current)||selfEvasion.pose(type,avatar.current)||selfHeal.pose(type,avatar.current)||currentPetPositiveBindings().map(b=>window.petPositivePresentation?.targetPose(b)).find(Boolean)):(areaHealPose||lowPose||counter?.pose(type,avatar.current)||selfEvasion.pose(type,avatar.current)||selfHeal.pose(type,avatar.current));
+ const type=liveWorld.player.type;
+ const areaPose=window.areaDamagePresentation?.casterPose(type,avatar.current)||
+  window.areaHealPresentation?.casterPose(type,avatar.current)||window.areaStunPresentation?.casterPose(type,avatar.current);
+ const pose=areaPose||(type===0?(window.ownerShieldPresentation?.casterPose(currentShieldBinding())||window.ownerHastePresentation?.casterPose(currentHasteBinding())||window.ownerSpeedPresentation?.casterPose(currentSpeedBinding())||window.ownerSnatcherPresentation?.casterPose()||window.ownerBindPresentation?.casterPose()||window.ownerWeakenPresentation?.casterPose()||window.monsterStunPresentation?.casterPose()||lowPose||fireball?.casterPose()||petHeal?.casterPose()||counter?.pose(type,avatar.current)||selfEvasion.pose(type,avatar.current)||selfHeal.pose(type,avatar.current)||currentPetPositiveBindings().map(b=>window.petPositivePresentation?.targetPose(b)).find(Boolean)):(lowPose||counter?.pose(type,avatar.current)||selfEvasion.pose(type,avatar.current)||selfHeal.pose(type,avatar.current)));
  const action=pose?.action??baseAction;
  effects.draw(ctx,a.pos,camera,action);avatar.draw(ctx,a,camera,action,pose);for(const binding of currentPetPositiveBindings())if(binding.targetActor===a)window.petPositivePresentation?.drawTargetAfterBody(ctx,binding,camera);if(lowBinding)lowFireball?.drawCasterAfterBody(ctx,lowBinding,camera);selfHeal.draw(ctx,a.pos,camera);selfEvasion.draw(ctx,a.pos,camera);window.ownerSpeedPresentation?.drawAfterBody(ctx,currentSpeedBinding(),camera);window.ownerHastePresentation?.drawAfterBody(ctx,currentHasteBinding(),camera);window.ownerShieldPresentation?.drawAfterBody(ctx,currentShieldBinding(),camera);counter?.draw(ctx,a.pos,camera);if(el('anchors').checked)anchor(a.pos,'角色','#e7d6a0');return;}if(name==='pet'){
  const row=liveWorld?.pets?.['0:'+(a.serverSlot-1)],petBinding=currentPetTargetBindings().find(b=>b.casterActor===a),positiveBindings=currentPetPositiveBindings(),positiveBinding=positiveBindings.find(b=>b.casterActor===a),pose=(positiveBinding?window.petPositivePresentation?.casterPose(positiveBinding):null)||(petBinding?(window.petFamilyPresentation?.casterPose(petBinding)||window.petTargetPresentation?.casterPose(petBinding)):null)||(row?petHeal?.targetPose(a,row.generation,row.resource):null);

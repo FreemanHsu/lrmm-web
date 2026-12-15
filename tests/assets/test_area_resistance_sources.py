@@ -43,6 +43,18 @@ class AreaResistanceClient(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv('LRMM_QUEST_IMAGE') == str(IMAGE), 'Requires pinned S0-B image')
 class AreaResistanceZone(unittest.TestCase):
+    def test_original_area_packet_broadcast_includes_caster(self):
+        zone = code('zs1')
+        # Nonzero range class bypasses the single-target 99/9A builders.
+        self.assertIn('MakeCreatureUseAreaSkillPacket(', zone[0x807c92f])
+        self.assertIn('X_ZONE::SendPacketToCompanySubZone(', zone[0x807c97c])
+        for address, instruction in {
+            0x807c765: 'cmpb $0x0, -0x11a3(%ebp)', 0x807c76c: 'jne 0x807c8d5',
+            0x80cff15: 'movl $0x95, 0x4(%esp)',
+            0x807c961: 'movl $0xffffffff, 0x10(%esp)',
+        }.items():
+            self.assertEqual(zone[address].split(' <')[0].split(' #')[0], instruction, hex(address))
+
     def test_row_result_inside_area_evaluation(self):
         zone = code('zs1')
         for address, name in ((0x80e00ab,'XHERO::UseSkill'), (0x80b3a78,'CSkillDriver::CallSkill'),

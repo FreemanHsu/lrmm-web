@@ -32,6 +32,21 @@ function setup({pack=syntheticPack(),audio=audioHarness(),petArt}={}){
 const effect=(s,resource,index=0)=>s.p.instances[index]?.effects.find(e=>e.pack.resource===resource),camera={x:0,y:0};
 let groups=0;async function test(name,run){await run();groups++;console.log('PASS '+name)}
 (async()=>{
+ await test('synthetic: every template uses its own validated action 3 timeline',()=>{
+  for(const type of [0,1,2,3]){
+   const s=setup();s.context.world.player={type};assert(s.start());
+   const direction=s.p.casterPose().direction,end=type<2?750:800,last=type<2?19:20;
+   const steps=Array.from({length:last+1},(_,i)=>({tile:i,ms:i%2?25:50}));
+   const atlas={character_type:type,clips:[{action:3,direction,duration_ms:end,steps}]};
+   s.time(end-25);
+   assert.equal(s.p.casterPose(type,atlas).step,last);
+   assert.equal(s.p.casterPose(type,{...atlas,character_type:type^1}),null);
+   assert.equal(s.p.casterPose(type^1,{...atlas,character_type:type^1}),null);
+   steps[0].ms=25;assert.equal(s.p.casterPose(type,atlas),null);steps[0].ms=50;
+   s.time(end);
+   assert.equal(s.p.casterPose(type,atlas),null);
+  }
+ });
  await test('synthetic: strict fixed pack sources, full dimensions, scripts, timings and sparse pixels',()=>{
   assert(new Presentation(syntheticPack()).pack);
   const edits=[p=>p.profile='stun4lv6-ef170-ef171-rgb565-v1',p=>p.effects.reverse(),p=>p.effects[2].frames[5].width=512,p=>delete p.source_sha256['data/script/spl210.sct'],p=>p.source_sha256['data/sprite/ef411.an']='0'.repeat(64),p=>p.tick_ms=50,
