@@ -153,7 +153,7 @@ class MonsterStunSession(OwnerCleanseSession):
                 and self.entry_generation == operation['generation']
                 and self.owner_pet_context is operation['owner_context']
                 and self._owner_pet_current()
-                and self.world['player'].get('entity_id') == operation['entity_id']
+                and strict_equal(self.world['player'].get('entity_id'), operation['entity_id'])
                 and self.world.get('skills_snapshot_complete') is True
                 and strict_equal(self.world.get('skills'), operation['frozen']['skills'])
                 and strict_equal(self._monster_target_capability(operation['intent']['expected']['skill']),

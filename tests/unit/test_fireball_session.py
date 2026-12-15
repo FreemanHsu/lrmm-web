@@ -109,6 +109,48 @@ class FireballSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(self.b.skill_intent)
         return lock, task
 
+    def owner_id(self, entity):
+        from dataclasses import replace
+        self.b.world['player']['entity_id'] = entity
+        self.b._skill_effect_state = replace(self.b._skill_effect_state, entity=entity)
+        self.b.world['skill_effects']['entity'] = entity
+
+    async def test_high_source_still_binds_low_target(self):
+        self.owner_id(8191)
+        await self.submit()
+        await self.mp()
+        await self.alarm()
+        self.assertEqual(self.result()['status'], 'confirmed')
+        self.assertEqual(self.result()['target']['key'], '4:27')
+        self.assertEqual(len(self.frames), 1)
+
+    async def test_high_bit_change_during_queue_sends_nothing(self):
+        self.owner_id(1024)
+        lock, task = await self.queued()
+        self.owner_id(0)
+        lock.release()
+        self.assertEqual((await task)['status'], 'unconfirmed')
+        self.assertFalse(self.frames)
+
+    async def test_bool_owner_after_write_cannot_claim_result(self):
+        self.owner_id(1)
+        await self.submit()
+        self.b.world['player']['entity_id'] = True
+        await self.alarm()
+        self.assertEqual(self.result()['status'], 'unconfirmed')
+        self.assertEqual(self.entity()['hp'], 100)
+        self.assertEqual(len(self.frames), 1)
+
+    async def test_out_of_domain_source_never_writes(self):
+        for value in (-1, True, '1024', 0.5, 8192):
+            # The effect owner is a u16. Its valid encoding alone cannot
+            # authorize a role outside the world actor domain.
+            self.owner_id(8192 if value == 8192 else 1)
+            self.b.world['player']['entity_id'] = value
+            with self.assertRaises(ValueError):
+                await self.submit()
+            self.assertFalse(self.frames)
+
     async def test_mp_then_alarm_only_two_proofs(self):
         before = deepcopy(self.b.world)
         await self.submit()

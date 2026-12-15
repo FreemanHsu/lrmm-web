@@ -16,6 +16,7 @@ function setup(s=state()){
  return {ui,live,view,calls,node:id=>nodes.get('owner-snatcher-'+id),choose:p=>{chosen=p;ui.paint()},event:(op,patch={},generation=live.generation)=>ui.event({type:'skill_operation',epoch:live.epoch,id:++eventId,operation:op,...patch},generation),get refreshes(){return refreshes},set shared(x){shared=x}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+require('./owner_cast_bounds')(test,setup,state);
 test('normal selection displays name, current HP and cost safely; cancel sends zero POST',async()=>{
  assert.equal(typeof require('../../web/owner-snatcher-ui.js'),'function');const x=setup(),before=copy(x.ui.world);
  x.node('select').onclick();assert.match(x.node('target').textContent,/怪物 <img onerror=x>.*40\/120/);assert.match(x.node('preview').textContent,/80 MP/);
@@ -30,7 +31,7 @@ test('one exact POST per confirmation, no automatic movement or local HP/MP chan
  x.event(receipt(r.body,'confirmed'));assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/服务器名义伤害 30/);assert.deepEqual(copy(x.ui.world),before);
 });
 test('missing or mismatched fixed capability, skills and owner stats fail closed',async()=>{
- const edits=[s=>delete s.owner_snatcher_capability,s=>s.owner_snatcher_capability.extra=1,s=>s.owner_snatcher_capability.skill=6,s=>s.owner_snatcher_capability.level=4,s=>s.owner_snatcher_capability.target='self',s=>s.owner_snatcher_capability.mp_cost=79,s=>s.owner_snatcher_capability.max_distance=9,s=>s.owner_snatcher_capability.cooldown_ms=3500,s=>s.world.skills_snapshot_complete=false,s=>s.world.skills=[],s=>s.world.skills[0].level=4,s=>s.world.skills.push({skill:5,level:7}),s=>s.world.player.stats[11]=79,s=>s.world.player.stats[11]=201,s=>s.world.player.stats[0]=-1,s=>s.world.player.stats.pop(),s=>s.world.player.hp=49,s=>s.world.player.status=1,s=>s.world.player.stats[10]=0,s=>s.world.player.entity_id=1024,s=>s.world.map=''];
+ const edits=[s=>delete s.owner_snatcher_capability,s=>s.owner_snatcher_capability.extra=1,s=>s.owner_snatcher_capability.skill=6,s=>s.owner_snatcher_capability.level=4,s=>s.owner_snatcher_capability.target='self',s=>s.owner_snatcher_capability.mp_cost=79,s=>s.owner_snatcher_capability.max_distance=9,s=>s.owner_snatcher_capability.cooldown_ms=3500,s=>s.world.skills_snapshot_complete=false,s=>s.world.skills=[],s=>s.world.skills[0].level=4,s=>s.world.skills.push({skill:5,level:7}),s=>s.world.player.stats[11]=79,s=>s.world.player.stats[11]=201,s=>s.world.player.stats[0]=-1,s=>s.world.player.stats.pop(),s=>s.world.player.hp=49,s=>s.world.player.status=1,s=>s.world.player.stats[10]=0,s=>s.world.player.entity_id=8192,s=>s.world.map=''];
  for(const edit of edits){const s=state();edit(s);const x=setup(s);assert.equal(x.ui.select(),false);await x.ui.confirm();assert.equal(x.calls.length,0)}
  const x=setup();x.live.ready=false;assert.equal(x.ui.select(),false);
 });

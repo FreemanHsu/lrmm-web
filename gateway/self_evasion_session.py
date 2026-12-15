@@ -127,6 +127,10 @@ class SelfEvasionSession(SkillSession):
         snapshot = self._skill_allocation_ready()
         self._evasion_other_idle()
         player = self.world['player']
+        # World actors use 13 bits. A 99 receipt limits only its target to
+        # 10 bits, including self-targets. Keep those checks in each codec.
+        if type(player.get('entity_id')) is not int or not 0 <= player['entity_id'] <= 8191:
+            raise ValueError('请等待当前角色身份完整同步')
         stats = player.get('stats')
         if (type(stats) is not list or len(stats) != 14
                 or any(type(value) is not int or not 0 <= value <= 65535 for value in stats)

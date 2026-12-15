@@ -53,7 +53,7 @@ class OwnerSnatcherUI {
  getProfile(){return this.v.live.ready&&this.bound()&&this.learned()?copy(this.capability):null}
  gate(){
   const w=this.world,p=w?.player,m=this.selected();
-  if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,1023))return '等待当前连接同步。';
+  if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,8191))return '等待当前连接同步。';
   if(this.flight)return '请等待此次抢夺术结果；结果未明时不会重发。';
   if(!capability(this.capability))return '当前抢夺术配置能力未确认，暂不能施放。';
   if(!this.learned())return '需完整同步本人已学抢夺术等级及对应配置。';
@@ -87,7 +87,7 @@ class OwnerSnatcherUI {
  sync(state,generation=this.v.live.generation){
   if(!object(state)||state.epoch!==this.v.live.epoch||!int(state.epoch,Number.MAX_SAFE_INTEGER)||generation!==this.v.live.generation)return;
   if(this.boundStream===generation&&int(state.last_event_id,Number.MAX_SAFE_INTEGER)&&state.last_event_id<this.eventId)return;
-  const hasContext=typeof state.world?.map==='string'&&!!state.world.map&&int(state.world.player?.entity_id,1023);
+  const hasContext=typeof state.world?.map==='string'&&!!state.world.map&&int(state.world.player?.entity_id,8191);
   const same=this.boundEpoch===state.epoch&&(!hasContext||this.boundMap===state.world.map&&this.boundActor===state.world.player.entity_id);
   this.serial++;this.boundEpoch=state.epoch;this.boundStream=generation;this.world=state.world;this.preview=null;this.note='';
   if(hasContext){this.boundMap=this.world.map;this.boundActor=this.world.player.entity_id}

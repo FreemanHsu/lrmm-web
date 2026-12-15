@@ -65,6 +65,12 @@ class MonsterStunSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(state['active_skills'], [])
         self.assertEqual(state['ended_skills'], [])
 
+    owner_id = fixture.FireballSessionTests.owner_id
+    test_bool_owner_after_write_cannot_claim_result = fixture.FireballSessionTests.test_bool_owner_after_write_cannot_claim_result
+    test_high_source_still_binds_low_target = fixture.FireballSessionTests.test_high_source_still_binds_low_target
+    test_high_bit_change_during_queue_sends_nothing = fixture.FireballSessionTests.test_high_bit_change_during_queue_sends_nothing
+    test_out_of_domain_source_never_writes = fixture.FireballSessionTests.test_out_of_domain_source_never_writes
+
     async def test_production_api_profile_unique_wire_and_two_proofs(self):
         self.assertIsInstance(self.b, MonsterStunSession)
         self.assertEqual(standalone.StandaloneBridge._monster_stun_profile(self.b), profile())
