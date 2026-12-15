@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[双端实测](docs/evidence/client-phase-8/skills.md#L325)记录了回避术确认后走动的效果。公会仓库默认不开放存取，已在自有测试公会实测会长存入和取回同一瓶药水，见[玩家指南](docs/WORLD-LOOP.md)。
+
 打开任务簿可以查看材料是否足够，以及哪些交付需要先核对。交易结果未明时，重登可看本人资产变化。详见[玩家指南](docs/WORLD-LOOP.md)和[实服接取及重登记录](docs/evidence/client-phase-9/quest-review.md#L259)。
 
 [玩家指南](docs/WORLD-LOOP.md)补充报价变化与邀请对象离场时的处理。[联合复核](docs/evidence/client-7-10-review.md)区分实服证据、浏览器回放和重启检查。

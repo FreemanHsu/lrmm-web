@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[回避术](../evidence/client-phase-8/skills.md#L325) 实服双端只证实确认后的动作和效果时序。抵挡图层和其余模板单列合成证据。[I89 公会仓库](../evidence/client-phase-10/events.md#L337) 数量与个人回执已核原件，会长本人单瓶存入、取回、重登已验。未开放一般会员存取。352 条目录和 A–I 计数不变。
+
 [F09 罗伊](../evidence/client-phase-9/quest-review.md#L259)只新增丁的接取及独立存档证据。交付条件与材料路线已做网页回归。[未决差额](../evidence/client-phase-7/trade.md#L177)属于网页核对提示，未发现新的原版结算回执。352 条目录与 A–I 计数不变。
 
 [F09、F14–16 增量](../evidence/client-7-10-review.md)涵盖宠物交付与奖励、报价编辑和公会邀请对象换代的客户端保护。没有新增原服期限或结算结论。
