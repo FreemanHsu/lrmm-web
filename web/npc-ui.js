@@ -232,7 +232,12 @@ function travelHint(map,d){
  if(!label||!anchor||!d.text.includes(label))return '';
  return '本服位置 · '+label+'在'+region+'（'+anchor.x+'，'+anchor.y+'）。关闭对话后，可在日常路线中选择「'+region+' · '+label+'」。';
 }
+const idleTalk='靠近NPC后选择对话。',selectedTalk='已选择NPC，靠近后点击“对话”。';
 class NpcUI {
+ treeRouteHint(world){
+  if(!this.v.live.ready||world!==this.world)return '请等待当前地图和任务日志同步。';
+  return treeRestriction(world,251);
+ }
  constructor(view){
   this.v=view;this.world=null;this.flow={};this.capabilities={};this.selected=null;this.busy=false;this.generation=0;this.stateVersion=0;this.receipts=new Map();
   this.$=id=>document.getElementById(id);
@@ -241,13 +246,18 @@ class NpcUI {
   this.$('npc-close').onclick=()=>this.run(()=>this.close());this.paint();
  }
  clear(){this.generation++;this.receipts.clear();this.world=null;this.flow={};this.selected=null;this.busy=false;this.status('连接变化，对话已失效。');this.paint()}
- sync(state){this.generation++;this.receipts.clear();this.world=state.world;this.flow=state.npc_session||{};this.capabilities=state.npc_capabilities||{};this.selected=null;this.busy=false;this.status('靠近NPC后选择对话。');this.paint()}
+ sync(state){this.generation++;this.receipts.clear();this.world=state.world;this.flow=state.npc_session||{};this.capabilities=state.npc_capabilities||{};this.selected=null;this.busy=false;this.status(idleTalk);this.paint()}
  status(text){this.$('npc-status').textContent=text}
  paintStatus(){
   const speaker=this.flow.dialog||this.world?.entities?.[this.selected];
   const text=this.v.live.ready&&!this.flow.pending&&!this.flow.uncertain&&restrictedStatus(speaker?.resource);
   // Merchants and pet services also own this footer. Clear only our warning.
   const note=this.$('npc-status');
+  // The coverage row already explains the quest requirement. Remove only
+  // the generic talk prompt, never a receipt or another service's message.
+  if(!this.flow.dialog&&!this.flow.pending&&!this.flow.uncertain&&
+     (note.textContent===idleTalk||note.textContent===selectedTalk)&&
+     treeRestriction(this.world,speaker?.resource))note.textContent='';
   if(text){
    if(!note.textContent.endsWith(text))note.textContent=text;
   }else if(this.restrictedStatus&&note.textContent===this.restrictedStatus)note.textContent='';
@@ -448,7 +458,7 @@ class NpcUI {
   this.selected=hit.key;
   const warning=restrictedStatus(hit.resource);
   this.status(warning?'已选择NPC，'+warning:this.capabilities[hit.resource]?.open===true&&specialSpeaker(this.world,hit)?
-   '已选择NPC，靠近后点击“对话”。':unavailable(hit.resource));
+   selectedTalk:unavailable(hit.resource));
   this.paint();return true;
  }
  // Only the existing open action is eligible. Never choose a menu line,

@@ -52,6 +52,12 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   for(const [quests,hint] of [[{},/序章/],[{1:2,2:2},/可能写入/],[{1:2,2:1,3:1},/已有后续任务/],[{1:2,9:2},/已有后续任务/]]){
    ui.world.quests=quests;ui.paint();
    assert.match(nodes.get('npc-coverage').textContent,hint);
+   assert.equal(ui.treeRouteHint(ui.world),nodes.get('npc-coverage').textContent);
+   assert.match(ui.treeRouteHint({...ui.world}),/同步/);
+   for(const prompt of ['靠近NPC后选择对话。','已选择NPC，靠近后点击“对话”。']){
+    ui.status(prompt);ui.paint();assert.equal(nodes.get('npc-status').textContent,'');
+   }
+   ui.status('商店正在结算');ui.paint();assert.equal(nodes.get('npc-status').textContent,'商店正在结算');
    assert.ok(nodes.get('npc-open').disabled);
    live.motion.set(0,{...motion,position_requires_resync:true});
    await ui.run(()=>ui.open());assert.deepEqual(posts,[]);
@@ -59,8 +65,10 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   window.questHandoffUI={repeated:()=>true};
   ui.world.quests={1:2,2:2};ui.paint();
   assert.match(nodes.get('npc-coverage').textContent,/已有后续询问记录/);
+  assert.match(ui.treeRouteHint(ui.world),/已有后续询问记录/);
   delete window.questHandoffUI;
   ui.world.quests={1:2,2:1};ui.paint();assert.equal(nodes.get('npc-open').disabled,false);
+  assert.equal(ui.treeRouteHint(ui.world),'');
   live.motion.set(0,motion);npc.resource=resource;ui.capabilities=caps;
   for(const key of ['map','quests','quests_snapshot_complete'])delete ui.world[key];
   Object.assign(ui.world,old);

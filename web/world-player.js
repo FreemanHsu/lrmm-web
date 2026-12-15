@@ -763,6 +763,10 @@ function paintGateOptions(edge){
 }
 // Only a local landmark has an arrival prompt. Earlier maps share the same
 // destination but must still guide the player to the current map's exit.
+function treeRouteHint(edge){
+ return edge?.kind==='supply'&&edge.destination==='tree'?
+  (window.npcUI?.treeRouteHint?.(liveWorld)??'请等待当前地图和任务日志同步。'):'';
+}
 function dailyRouteText(edge){
  const label=edge.kind&&window.DailyRoute.landmarkLabel(edge.from,edge.destination);
  const steps=edge.kind?[]:window.DailyRoute.itinerary(edge.from,edge.destination);
@@ -780,6 +784,11 @@ function dailyRouteText(edge){
   arrival:'已到交易会合点。双方停稳后，右键核对姓名再选择交换。若仍提示距离过远，双方可退出重登核位。'
  };
  if(edge.kind==='supply'){
+  if(edge.destination==='tree')return {
+   button:'步行到神树',target:'神树附近',
+   hint:'步行到神树附近。'+(treeRouteHint(edge)||'按当前任务进度查看可用对话。'),
+   arrival:'已到神树附近。请核对当前任务进度和对话条件。'
+  };
   if(edge.destination==='priest-057')return {
    button:'步行到蓝祭祀',target:'蓝祭祀附近',
    hint:'只看蓝祭祀的等级菜单。不会接任务或交宠。',
@@ -890,7 +899,7 @@ function dailyRouteUnavailable(destination){
 }
 function paintDailyRoute(){
  const edge=dailyEdge(),ready=live.ready&&!!edge,key=JSON.stringify([live.ready,liveWorld?.map,el('daily-destination').value,
-  live.epoch,live.generation,live.entryGeneration,dailyWalking,edge?.alternate]);
+  live.epoch,live.generation,live.entryGeneration,dailyWalking,edge?.alternate,treeRouteHint(edge)]);
  if(key===dailyPaintKey&&(!dailyGateChoice||dailyGateChoice.world===liveWorld))return;dailyPaintKey=key;
  clearDailyPreview();
  paintGateOptions(edge);

@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[东海岸路线](docs/evidence/client-phase-9/stage-acceptance.md#L1243) 已走通往返。选择神树时可查看任务条件，确认对话仍需符合当前日志。
+
 [小地图当前位置](docs/evidence/client-phase-9/travel.md#L133)会提示到达后观察到的受阻格。[北部双端实走](docs/evidence/client-phase-8/skills.md#L551)核了停步、三宠归属和回城重登。
 
 [隔离公会单瓶交接](docs/evidence/client-phase-10/events.md#L501)已实测。会长和指定会员分开重登，核对药水总量、空仓和限制解除。普通启动仍不开放交接。
