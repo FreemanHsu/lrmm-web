@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[F03、F12](evidence/client-phase-9/stage-acceptance.md#L1280) 马吉利塔东部的两处活动区可步行，原服双端已往返。六期实玩图，本次仅途经。
+
 [F05、F13](evidence/client-phase-8/stage-acceptance.md#L765) 宠技选怪失败时显示当前视野内最近静止怪物的名称、坐标与距离。乙实服观察七次，未成功施法。
 
 [F03、F12、F13](evidence/client-phase-9/stage-acceptance.md#L1269) 神树的路线提示和对话检查共用任务条件。出战宠物选怪未命中后按当前距离刷新提示，不会自动施法。

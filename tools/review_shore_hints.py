@@ -103,14 +103,14 @@ def trip(actor):
     return events,pages,states
 
 
-def peers(left,right):
-    for tag,owner,other in [('coast',2,5),('seen',10,29),('finish',10,29)]:
+def peers(left,right,zone,visits):
+    for tag,owner,other in visits:
         b,c = left[tag]['world'],right[tag]['world']
         gauges(b)
         for local,remote,generation in [(b,c,other),(c,b,owner)]:
             peer = remote['player']
             hero = local['entities']['3:'+str(peer['entity_id'])]
-            check(local['map']=='017' and hero['name']==peer['name'] and hero['status']!=1 and
+            check(local['map']==zone and hero['name']==peer['name'] and hero['status']!=1 and
                   hero['entry_generation']==generation,'peer')
         for i in range(3):
             pet = c['entities'][f"{i}:{b['player']['entity_id']}"]
@@ -122,7 +122,8 @@ def peers(left,right):
 def audit():
     events,pages,left = trip('B')
     _,_,right = trip('C')
-    peers(left,right)
+    visits = [('coast',2,5),('seen',10,29),('finish',10,29)]
+    peers(left,right,'017',visits)
     first,second,*rest = rows(pages,'reported')
     pet = right['seen']['world']['entities']['1:'+str(left['seen']['world']['player']['entity_id'])]
     for obj,key,bad in [(first,'text',first['text'].replace('小探头','飞天猪')),
@@ -134,7 +135,7 @@ def audit():
         try:
             obj[key] = bad
             verify_hints(events,pages,left)
-            peers(left,right)
+            peers(left,right,'017',visits)
         except Mismatch:
             continue
         else:

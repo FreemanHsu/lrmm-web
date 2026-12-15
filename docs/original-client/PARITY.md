@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[F03、F12](../evidence/client-phase-9/stage-acceptance.md#L1280) 东部两处路标来自既有实战位置，属网页辅助。实走 057 与 160 两个方向，未新增战斗目标。
+
 [F05、F13](../evidence/client-phase-8/skills.md#L597) 宠技选怪失败后显示怪名、坐标、距离属于网页辅助。017 双端原服未发出施法请求，不能据此判断原版射线和抵挡。
 
 [F03、F12、F13](../evidence/client-phase-9/stage-acceptance.md#L1243) 两端重走 017 反向出口。神树前置提示为网页辅助，无新对话回包。[宠技预览](../evidence/client-phase-8/stage-acceptance.md#L747)的移动撤销在实服观察，未扣魔。

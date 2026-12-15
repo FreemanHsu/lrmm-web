@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-16
 
+[九 BT](evidence/client-phase-9/stage-acceptance.md#L1280) 已走马吉利塔东部两处活动区。乙与简未交战，回城重登存档相符，均已离线。
+
 [八 BR](evidence/client-phase-8/skills.md#L597) 乙、简重走东海岸，选怪失败时可见最近静止怪物的名称和格子。两端回城后各自重登、核账及下线。最新五端记录见[任务页](tasks/CLIENT-7-10.md)。
 
 [八 BQ](evidence/client-phase-8/skills.md#L570) 乙与简在北部中途停步，实服选怪提示随怪物位置更新。没有施法。返回 057 后均已独立重登和下线。接续按[任务页](tasks/CLIENT-7-10.md)。

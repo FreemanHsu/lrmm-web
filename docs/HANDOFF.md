@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-16
 
+[东部 160](evidence/client-phase-9/stage-acceptance.md#L1280) 新增 441、1071 实走记录，只计途经。乙简最新存档及核账命令见[任务页](tasks/CLIENT-7-10.md)。
+
 [八 BR](evidence/client-phase-8/skills.md#L597) 同步位置后等待对方重新进入视野。小地图开关可能被战斗窗覆盖，先拖开标题栏或按 N。新一轮按[任务页](tasks/CLIENT-7-10.md)的五端末代核账，不再对当前日志使用旧时点的 --runtime。
 
 [北部实走](evidence/client-phase-8/skills.md#L570) 第一段出发时旅行窗口自动收起，停止后续导航请用地图旁的按钮。出现移动请求待核对时先退出重登，核实实际保存位置后再走。
