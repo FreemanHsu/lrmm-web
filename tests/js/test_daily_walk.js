@@ -127,6 +127,7 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
    ['057','guild','贝乐'],['057','warehouse','仓库'],['057','teleporter','瞬移能手'],['017','tree','神树'],['059','migrita-shop','杂货商人'],
    ['111','bumai-shop','杂货商人'],['113','forest-guide','卡勒尼'],['014','wetland','湿地南侧'],['014','green-veg','绿蔬活动区'],
    ['017','eckert','埃克特'],['014','ling','凌柏林'],['002','lovid','洛维德'],['063','hells-shop','杂货商人'],
+   ['160','angel-bee','天使蜜蜂活动区'],['160','sharp-beetle','尖甲虫活动区'],
    ['025','boxing-rabbit','拳击兔活动区'],['017','flying-pig','飞天猪活动区'],['002','flying-dragon','飞天龙活动区']
   ]){
    x.ctx.liveWorld.map=x.ctx.data.map=x.ctx.live.collision.current.projection.map=map;select.value=id;

@@ -141,7 +141,7 @@ def load_town(page, town, cell, configure=None):
     if configure:
         configure(state)
     extra = None
-    if town in ('060', '067'):
+    if town in ('060', '067', '160'):
         data = json.loads((ROOT/'web/maps'/town/'world.json').read_text())
         extra = {k: data[k] for k in ('region_metadata', 'flags_b64', 'metadata_b64')}
     page.evaluate("""async ([s,extra])=>{

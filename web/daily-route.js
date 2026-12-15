@@ -161,6 +161,9 @@ const landmarks=new Map([
  ['demia',{map:'057',x:128,y:86,label:'狄默亚'}],
  ['dracula',{map:'023',x:55,y:69,label:'达Q拉活动区',practice:true}],
  ['mutant-mouth',{map:'015',x:123,y:39,label:'变种大嘴怪活动区',practice:true}],
+ // Previous player positions in 160 (t1802-world/pet-skills), not spawn points.
+ ['angel-bee',{map:'160',x:48,y:90,label:'天使蜜蜂活动区',practice:true}],
+ ['sharp-beetle',{map:'160',x:37,y:102,label:'尖甲虫活动区',practice:true}],
  ['pincer',{map:'161',x:112,y:84,label:'钳子怪活动区',practice:true}],
  ['sphinx',{map:'050',x:119,y:66,label:'斯芬克思活动区',practice:true}],
  ['eye-south',{map:'052',x:122,y:176,label:'变异大眼活动区（南）',practice:true}],

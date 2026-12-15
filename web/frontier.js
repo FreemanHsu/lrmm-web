@@ -66,6 +66,7 @@
   '035':[['oasis-035','仙人掌'],['trial-guard','哨兵（仅查看条件）']], '036':[['oasis-036','仙人掌']], '038':[['oasis-038','仙人掌']],
   '115':[['saruni','萨鲁你']], '183':[['barret-183','巴勒特']], '184':[['barret-184','巴勒特']],
   '015':[['manpis','曼皮斯（只询问）'],['fragrant-tree','香气之树'],['mutant-mouth','变种大嘴怪活动区']],
+  '160':[['angel-bee','天使蜜蜂活动区'],['sharp-beetle','尖甲虫活动区']],
   '161':[['pincer','钳子怪活动区']], '050':[['heri','赫理（只询问）'],['sphinx','斯芬克思活动区']], '084':[['ancient-stele','久远的石碑']],
   '060':[['shira','隋拉（只询问）'],['beheru-shop','杂货商人'],['beheru-warehouse','仓库管理员'],['beheru-helper','合成助手'],['beheru-weapon','武器商人'],['beheru-armor','防具商人'],['beheru-jewel','饰品商人']],
   '067':[['rudis-shop','杂货商人'],['rudis-warehouse','仓库管理员'],['rudis-helper','合成助手'],['rudis-weapon','武器商人'],['rudis-armor','防具商人'],['rudis-jewel','饰品商人']]

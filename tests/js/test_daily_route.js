@@ -408,6 +408,9 @@ for(const map of ['183','184']){
 // Retain an occupied NPC footprint and the previous segment's reported C.
 // Crossing a gate ends a case: no synthesized cross-map arrival or dispatch.
 const walks=[
+ ['160','angel-bee',29,74,48,90],['160','angel-bee',36,93,48,90],
+ ['160','sharp-beetle',29,74,37,102],['160','sharp-beetle',36,93,37,102],
+ ['160','sharp-beetle',48,90,37,102],['160','angel-bee',37,102,48,90],
  ...fieldStops,
  ['031','rudis-guard',32,93,202,138,'守门者蓝焰恶魔'],
  ['035','oasis-035',215,123,167,65,'仙人掌'],
