@@ -24,6 +24,22 @@ def verify(page,out,report):
     for width,height in VIEWPORTS:
         page.set_viewport_size(dict(width=width,height=height))
         settle(page)
+        for rid,location,kind,first in [(742,[108,119],'原级',2),(981,[118,93],'升降',1000)]:
+            for eligible in (False,True):
+                labels=list('龙兽鸟魔虫植秘机') if eligible else []
+                title='兑换须知' if eligible else '只对150级以上的猎人开放'
+                page.evaluate(FIXTURE,dict(resource=rid,location=location,title=title,labels=labels,first=first))
+                front(page,'npc-panel')
+                assert page.locator('#npc-open').is_enabled()
+                assert title in visible(page,'#npc-text',scroll=True).inner_text()
+                buttons=page.locator('#npc-options button')
+                assert buttons.all_inner_texts()==labels and all(b.is_disabled() for b in buttons.all())
+                hint=visible(page,'#npc-route-hint',scroll=True)
+                assert kind in hint.inner_text() and '150 级' in hint.inner_text() and '不会交宠' in hint.inner_text()
+                assert hint.evaluate('n=>n.scrollWidth<=n.clientWidth+1 && !scrollY')
+                visible(page,'#npc-close',scroll=True).hover()
+                scene(page,report['scenes'],out,f'{width}x{height}-qualification-{rid}-{eligible}','#npc-panel')
+                assert not page.evaluate('__offlineForbidden')
         # A return via a city menu and a return via the character's revive
         # point are separate scripts. Neither grants live access.
         for rid,zone,location in [(274,'070',[136,88]),(275,'071',[110,88]),(276,'071',[161,153])]:

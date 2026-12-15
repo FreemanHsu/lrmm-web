@@ -186,6 +186,23 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
             self.assertEqual([r['api'] for r in source('calls.tsv') if r['function'] == script
                               and min(map(int, r['positions'].split(','))) <= boundary], calls)
 
+    async def test_pet_exchange_never_authorizes_a_category(self):
+        for rid, first in ((742,2),(981,1000)):
+            self.place(rid)
+            for eligible in (False,True):
+                request=dict(self.obj,request_id=f'qualification-{rid}-{eligible}')
+                await self.b.api_post('/api/npc/open',request)
+                ids=list(range(first,first+8)) if eligible else []
+                packet=bytes([0xa7,3,0,1+len(ids),0,0])+b'Level 150\0'
+                await self.b.on_packet(packet+b''.join(i.to_bytes(2,'little')+b'Category\0' for i in ids),len(self.sent))
+                self.assertEqual([o['id'] for o in self.b.dialog['options']],ids)
+                for i in ids:
+                    with self.assertRaisesRegex(ValueError,'选项'):
+                        await self.b.api_post('/api/npc/select',dict(request,choice=i,
+                            revision=self.b.dialog['revision'],request_id=f'blocked-{rid}-{i}'))
+                await self.b.api_post('/api/npc/close',dict(epoch=1,request_id=request['request_id']))
+        self.assertEqual(self.sent,[bytes.fromhex('a603000100')]*4)
+
     async def test_no_pk_or_city_choice_even_with_menu(self):
         await self.check_blocked_menu(229)
 

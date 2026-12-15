@@ -151,17 +151,25 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   const buttons=()=>nodes.get('npc-options').children;
   assert.equal(buttons()[0].disabled,true);
   assert.match(nodes.get('npc-route-hint').textContent,/预览.*确认后才扣费.*PK场.*返程.*未核实/);
-  for(const [resource,map,x,y,hint] of [[1149,'035',203,98,/通行证/],[235,'131',99,152,/目的地/],[298,'087',120,160,/下一层/]]){
-   ui.capabilities[resource]={open:true,choices:[2]};
-   const option={id:2,text:'继续'};
+  for(const [resource,map,x,y,hint,id=2] of [[1149,'035',203,98,/通行证/],[235,'131',99,152,/目的地/],[298,'087',120,160,/下一层/],
+   [742,'057',108,119,/原级.*150 级.*不会交宠/],[981,'057',118,93,/升降.*150 级.*不会交宠/,1000]]){
+   ui.capabilities[resource]={open:true,choices:[id]};
+   const option={id,text:'继续'};
    ui.flow={dialog:{npc:32,resource,text:'Menu',options:[option]}};
    Object.assign(npc,{resource,cell:[x,y]});
    ui.world.map=map;ui.paint();
    assert.equal(nodes.get('npc-open').disabled,false);
    assert.match(nodes.get('npc-route-hint').textContent,hint);
+   if(resource===742||resource===981){
+    ui.setWalking(true);
+    assert.equal(nodes.get('npc-open').disabled,true);
+    await assert.rejects(ui.open(),/停稳/);
+    ui.setWalking(false);
+    assert.equal(nodes.get('npc-open').disabled,false);
+   }
    assert.equal(buttons()[0].disabled,true);
    await assert.rejects(ui.select(option),/只能查看/);
-   for(const [zone,cell,gen] of [['057',[x,y],9],[map,[x+1,y],9],[map,[x,y],0]]){
+   for(const [zone,cell,gen] of [['059',[x,y],9],[map,[x+1,y],9],[map,[x,y],0]]){
     ui.world.map=zone;Object.assign(npc,{cell,entry_generation:gen});ui.paint();
     assert.equal(nodes.get('npc-open').disabled,true);
     await assert.rejects(ui.open(),/当前无法查看/);

@@ -76,6 +76,8 @@
   new Option('马吉利塔 · 合成工会罗伊','mix-guild'),new Option('马吉利塔 · 狄默亚','demia'),
   new Option('马吉利塔 · 流氓兔 探险队（只看目的地）','expedition-057'),
   new Option('马吉利塔 · 坎布 探险队（只查入场券）','kambu-057'),
+  new Option('马吉利塔 · 宠物兑换C（原级资格）','pet-original-057'),
+  new Option('马吉利塔 · 宠物兑换B（升降资格）','pet-level-057'),
   new Option('马吉利塔 · 巴勒特','barret-057'),
   new Option('马吉利塔 · 阿弗莱德','alfred-057'),
   new Option('马吉利塔 · 赫斯','hess-057'),
