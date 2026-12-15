@@ -231,7 +231,17 @@ class RemotePresence {
   if(entry){
    const e=event.entity,g=e.entry_generation;
    if(!positive(g)||key!==e.kind+':'+e.id||e.id===w.player.entity_id)return false;
-   if(prev?.entry_generation===g)return prev.resource===e.resource&&prev.name===e.name;
+   if(prev?.entry_generation===g){
+    if(prev.resource!==e.resource||prev.name!==e.name)return false;
+    // A new projection retires the original trade target. Keep unrelated
+    // social choices usable without silently changing who can trade.
+    const trade=this.opened?.trade;
+    if(trade?.key===key&&prev!==e&&!trade.button.disabled){
+     trade.button.disabled=true;
+     trade.button.textContent='交换（请重新选择）';
+    }
+    return true;
+   }
    // The gateway issues strictly increasing generations within one map.
    if(g<=Math.max(w.entity_generation||0,this.highWater)||prev&&g<=prev.entry_generation)return false;
    this.highWater=g;
@@ -374,6 +384,7 @@ class RemotePresence {
  }
  show(b,t){
   const menu=this.menu,doc=this.doc;
+  b.trade=null;
   menu.replaceChildren();
   const add=(tag,text)=>{
    const el=doc.createElement(tag);el.textContent=text;menu.append(el);return el;
@@ -381,11 +392,12 @@ class RemotePresence {
   const button=(text,fn,stay=false)=>{
    const el=add('button',text);el.type='button';el.disabled=!fn;
    if(fn)el.onclick=()=>{
-    if(this.opened!==b||!menu.contains(el))return;
+    if(el.disabled||this.opened!==b||!menu.contains(el))return;
     if(!this.valid(b)){this.close();return}
     if(!stay)this.close();
     fn();
    };
+   return el;
   };
   const open=id=>{
    if(!doc.getElementById(id)?.hasAttribute('data-front'))doc.querySelector('[data-panel-target="'+id+'"]')?.click();
@@ -417,14 +429,18 @@ class RemotePresence {
      const equipment=[1,3,11,12,13,14].map(i=>slots[i]).filter(s=>s?.item>0).map(s=>root.gameplay.itemName(s));
      if(equipment.length)add('small','可见装备 · '+equipment.join('、'));
     }
-    button('交换',root.socialUI?.canInvite('trade',e)&&(()=>root.socialUI.invite('trade',e)));
-    button('添加好友',root.chatUI?.contacts?.canInvite(e)&&(()=>{root.socialUI?.show('chat');root.chatUI.contacts.invite(e)}));
-    button('屏蔽私聊',root.chatUI?.contacts?.canBlock(e)&&(()=>{root.socialUI?.show('chat');root.chatUI.contacts.block(e)}));
+    // valid(b) has just checked the session, appearance and role. A walk
+    // can replace the object without changing any of those. The receiving
+    // UI still checks current visibility and permissions before submission.
+    const peer=()=>b.world.entities[t.key];
+    b.trade={key:t.key,button:button('交换',root.socialUI?.canInvite('trade',e)&&(()=>root.socialUI.invite('trade',e)))};
+    button('添加好友',root.chatUI?.contacts?.canInvite(e)&&(()=>{root.socialUI?.show('chat');root.chatUI.contacts.invite(peer())}));
+    button('屏蔽私聊',root.chatUI?.contacts?.canBlock(e)&&(()=>{root.socialUI?.show('chat');root.chatUI.contacts.block(peer())}));
     button('私聊',t.name&&root.chatUI?.draftTo&&(()=>{root.socialUI?.show('chat');root.chatUI.draftTo(t.name)}));
     const full=root.socialUI?.partyFull?.();
     button(t.role==='队友'?'已组队':full?'队伍已满':'邀请组队',
-     t.role!=='队友'&&!full&&root.socialUI?.canInvite('party',e)&&(()=>root.socialUI.invite('party',e)));
-    button('邀请加入公会',root.socialUI?.canGuildInvite?.(e)&&(()=>root.socialUI.guildInvite(e)));
+     t.role!=='队友'&&!full&&root.socialUI?.canInvite('party',e)&&(()=>root.socialUI.invite('party',peer())));
+    button('邀请加入公会',root.socialUI?.canGuildInvite?.(e)&&(()=>root.socialUI.guildInvite(peer())));
     add('small','灰色选项暂不可用');
    }
    if(b.rows.length>1)button('返回目标列表',()=>this.show(b,null),true);

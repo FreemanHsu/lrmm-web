@@ -302,6 +302,35 @@ const load=async image=>{image.onload();await Promise.resolve()};
  tap();assert.ok(find('队伍已满').disabled);
  liveWorld.party.revision=6;scene.foreground(ctx);assert.ok(scene.menu.hidden);
  tap();find('邀请组队').click();assert.deepEqual(sent,['party']);
+ // Entering a movement target replaces the entity object even if it keeps
+ // the same appearance. Invitation checks must see the current projection.
+ const clicked=[];
+ const allowed=e=>e===current()&&e.status===0;
+ window.socialUI={canInvite:(_,e)=>allowed(e),canGuildInvite:allowed,
+  invite:(k,e)=>{if(allowed(e))clicked.push(k)},guildInvite:e=>{if(allowed(e))clicked.push('guild')},
+  event:noop,show:noop};
+ window.chatUI.contacts={canInvite:allowed,canBlock:allowed,
+  invite:e=>{if(allowed(e))clicked.push('friend')},block:e=>{if(allowed(e))clicked.push('block')}};
+ for(const [title,kind] of [['邀请组队','party'],['添加好友','friend'],['屏蔽私聊','block'],['邀请加入公会','guild']]){
+  tap();const action=find(title),trade=find('交换'),before=current();
+  assert(!action.disabled&&!trade.disabled);
+  enter({...before,target:[6,6]});
+  assert.notEqual(current(),before);assert.equal(actor(),same);
+  action.click();action.click();
+  assert.equal(clicked.at(-1),kind,title+' lost on movement');
+  assert.equal(trade.disabled,true,'the original trade target is no longer stationary');
+  enter({...current(),target:[5,5]});
+ }
+ assert.deepEqual(clicked,['party','friend','block','guild']);
+ tap();const staleTrade=find('交换');
+ enter({...current(),target:[6,6]});staleTrade.click();
+ assert.ok(!scene.menu.hidden);assert.equal(clicked.length,4);
+ enter({...current(),target:[5,5]});assert.equal(staleTrade.disabled,true);
+ tap();const invalid=find('邀请组队');enter({...current(),status:1});invalid.click();
+ assert.equal(clicked.length,4);
+ enter({...current(),status:0});tap();find('交换').click();
+ assert.deepEqual(clicked,['party','friend','block','guild','trade']);
+ delete window.chatUI.contacts;
  delete window.socialUI;
  tap('1:23');assert.ok(find('宠物 2 · 团团（Iris）'));assert.ok(!find('私聊'));
  tap('3:7');find('查看角色').click();assert.match(panels.at(-1),/role-panel/);
