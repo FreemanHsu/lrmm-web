@@ -64,6 +64,7 @@ function identity(s){
  return object(p)&&typeof p.name==='string'&&Array.from(p.name).length>=1&&Array.from(p.name).length<=24&&uint(p.type,255)&&uint(p.entity_id,65535)?{name:p.name,type:p.type,entity_id:p.entity_id}:null;
 }
 class QuestHandoffUI {
+ static locationHint(){return handoffHint()}
  constructor({root:container,live,getState,gate,render}){
   if(!container?.querySelector||!container.ownerDocument?.createElement||!live||typeof getState!=='function')throw TypeError('Quest handoff requires a root, live connection and current state');
   this.v={root:container,live,getState,gate,render};this.nodes={};

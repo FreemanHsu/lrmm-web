@@ -24,6 +24,16 @@ def verify(page, out, report):
         front(page,'quest-panel')
         assert book.locator('button').count()==4
         assert not book.locator('[data-quest="3"]').count()
+        book.locator('[data-quest="2"]').click()
+        assert '未列入' not in note.inner_text()
+        page.evaluate('()=>{delete worldPreview.liveWorld.quests[9];questActionUI.paint()}')
+        assert '「树之诅咒」未列入' in note.inner_text(),note.inner_text()
+        assert '尚未核实占卜师的位置' in note.inner_text()
+        assert '掉落线索' not in note.inner_text() and not note.locator('button,a').count()
+        note.scroll_into_view_if_needed()
+        assert note.evaluate('n=>n.scrollWidth<=n.clientWidth+1 && !scrollY')
+        page.screenshot(path=out/f'tree-handoff-{width}.png')
+        page.evaluate('()=>{worldPreview.liveWorld.quests[9]=1;questActionUI.paint()}')
         for q,first,next_text,change in (
             (9,'绞纱 ×2','绞纱 ×4','w.inventory.pocket[0].count=4'),
             (120,'当前 8 级','当前 10 级','w.player.level=10'),
@@ -55,6 +65,8 @@ def verify(page, out, report):
           questActionUI.paint();
         }""")
         assert book.locator('button').count()==7
+        book.locator('[data-quest="2"]').click()
+        assert '可在任务簿查看' in note.inner_text() and '未列入' not in note.inner_text()
         for q,award in ((3,'5 个自由点'),(4,'3000 GP'),(5,'5 个自由点'),
                         (6,'5000 GP'),(11,'10000 GP'),(12,'5 个自由点')):
             book.locator(f'[data-quest="{q}"]').click()

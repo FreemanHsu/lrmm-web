@@ -330,6 +330,14 @@
   if(boi&&w?.player?.type!==3)return '波伊专属。请核对角色类型。';
   const warning=id==='1'||id==='2'?'图示 3000 GP 在本服未启用。':goddess?'图示 1000 GP 在本服未启用。请保留三类圣物的全部物品。':'';
   if(state===2){
+   // The previous quest and a dialogue reply do not establish acceptance.
+   if(id==='2'&&w?.quests_snapshot_complete===true&&w.quests?.[2]===2){
+    const done='日志已完成。'+warning;
+    if(w.quests[3]===1)return done+'\n可在任务簿查看进行中的「树之诅咒」。';
+    if(!Object.keys(w.quests).some(q=>Number(q)>=3&&Number(q)<=12))
+     return done+'\n后续「树之诅咒」未列入任务簿。神树的答复不能确认接取。'+
+      (root.QuestHandoffUI?.locationHint?.()||'本服尚未核实占卜师的位置。');
+   }
    if(id==='106')return '日志已完成。'+warning+'后续分支可能扣除全部三类圣物，包括重复件，未开放交付。\n'+relics(w,'背包保留');
    if(boi&&id==='132'&&!Object.hasOwn(w.quests||{},133))
     return '波伊专属 · 日志已完成。'+levelText(w,30)+'达到 30 级可再找狄默亚。';

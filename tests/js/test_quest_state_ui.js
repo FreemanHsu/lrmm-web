@@ -31,6 +31,26 @@ global.window={};
  for(const id of ['1','2'])for(const status of [1,2])
   assert.match(caption(id,status,w),/图示 3000 GP 在本服未启用/);
  assert.doesNotMatch(caption('104',1,w),/3000 GP/);
+ const history={quests_snapshot_complete:true,quests:{1:2,2:2}};
+ const tree=()=>caption('2',2,history);
+ assert.match(tree(),/3000 GP.*\n.*树之诅咒.*未列入.*占卜师/);
+ assert.doesNotMatch(tree(),/已经问过|已交接|100，100|背包持有|掉落线索/);
+ assert.doesNotMatch(caption('2',1,history),/占卜师/);
+ history.quests_snapshot_complete=false;
+ assert.doesNotMatch(tree(),/未列入|占卜师/);
+ history.quests_snapshot_complete=true;
+ for(const status of [1,2,0,127]){
+  history.quests[3]=status;
+  assert.doesNotMatch(tree(),/未列入|占卜师/);
+  assert.equal(tree().includes('可在任务簿查看'),status===1);
+ }
+ assert.equal(Object.keys(history.quests).length,3);
+ delete history.quests[3];
+ for(const id of [4,9,12]){
+  history.quests[id]=1;
+  assert.doesNotMatch(tree(),/未列入|占卜师/);
+  delete history.quests[id];
+ }
  assert.match(view(),/静默无语.*声音的消失/);
  assert.equal(view().split('马吉利塔北部（003）').length,2);
  assert.match(view(),/声音的起源 · 天使蜜蜂。\n声音的传播 · 刺球。\n声音的消失 · 尖甲虫。/);
