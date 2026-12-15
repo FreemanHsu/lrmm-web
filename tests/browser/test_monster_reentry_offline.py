@@ -55,6 +55,22 @@ SETUP = """a=>{
    // Distinct synthetic value so the log cannot pass by reusing the previous line.
    await strike(mine,17,{target_entry_generation:second,received_after_death:true});
   },
+  async burst(){
+   // Separate synthetic burst after the replay. Displace the first hit
+   // from the floating numbers without retiring its attack animation.
+   const next='4:169',pet=other.replace('3:','0:'),generation=a?89:119;
+   await emit({type:'entity',entity:{...w.entities[key],key:next,id:169,
+     entry_generation:generation+1,cell:[198,152]}});
+   await strike(other,1,{target_entry_generation:generation});
+   for(let i=0;i<30;i++)await strike(pet,1,{target:next,target_entry_generation:generation+1});
+   if(g.hits.length!==30||g.hits.some(h=>h.target!==next)||!g.attacks.has(other))
+    throw Error('missing burst');
+   await remove();
+   if(g.attacks.has(other)||!g.attacks.has(pet)||g.hits.length!==30)
+    throw Error('wrong actor cleared');
+   await emit({type:'entity_removed',key:next});
+   return !g.hits.length&&!g.attacks.has(pet)&&!l.pending.size;
+  },
   cleared(){return !g.selected&&!g.selectedIdentity&&!w.combat.target&&!g.activeIdentity&&
     !g.fighting.size&&!g.hits.some(h=>h.target===key||h.source===key)&&!l.pending.size},
   clean(){return !w.combat.target&&!g.fighting.size&&!g.hits.some(h=>h.target===key)&&
@@ -119,7 +135,8 @@ def verify(page,out,report):
             show('绿幽灵','55/55')
             assert page.evaluate('trial.clean()&&!scrollY')
             page.screenshot(path=out/f'{width}-{seat}-new.png')
-            report['checks'].append(dict(width=width,seat=seat,middle_hit_bound=seat=='A'))
+            assert page.evaluate('trial.burst()') and target.is_hidden()
+            report['checks'].append(dict(width=width,seat=seat,middle_hit_bound=seat=='A',burst=31))
 
 
 if __name__=='__main__':

@@ -316,6 +316,7 @@ const load=async image=>{image.onload();await Promise.resolve()};
  find('NPC · 旅店').click();find('选择 NPC').click();assert.equal(doc.getElementById('npc-list').value,npc.key);
  assert.match(panels.at(-1),/npc-panel/);tap();find('其他玩家 · Iris').click();
  const retired=find('私聊');game.hits=[{source:hero.key,target:'4:4'}];
+ game.attacks.set('4:4',{time:1000,target:hero.key});
  emit('entity_removed',{key:hero.key,entry_generation:11});retired.click();
  assert.equal(current(),undefined);assert.ok(scene.menu.hidden);assert.equal(game.attacks.size,0);assert.equal(game.hits.length,0);
  enter(hero);assert.equal(current(),undefined,'late movement cannot resurrect retired generation');

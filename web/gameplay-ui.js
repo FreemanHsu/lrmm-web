@@ -341,7 +341,7 @@ class GameplayUI {
    if(!this.v.live.ready||e.epoch!==this.v.live.epoch||!Number.isSafeInteger(e.revision)||e.revision<1||e.revision<=(w.pet_roster_revision??0))return;
    for(const removed of e.actors_removed){
     const active=removed.slot-1,key=`${active}:${w.player.entity_id}`;
-    this.fighting.delete(active);this.observedActors?.delete(active);this.attacks.delete(key);this.hits=this.hits.filter(hit=>hit.source!==key&&hit.target!==key);
+    this.fighting.delete(active);this.observedActors?.delete(active);this.clearCombatVisuals(key);
    }
    const selected=w.pets[this.selectedPet],next=e.pets[this.selectedPet];
    if(selected&&(!next||next.generation!==selected.generation))this.selectedPet=null;
@@ -403,7 +403,7 @@ class GameplayUI {
   if(e.type==='entity'){
    const m=e.entity,replaced=id=>id&&id.key===m.key&&(id.resource!==m.resource||id.entry!==m.entry_generation);
    if(m.kind===4){
-    if(this.combatEntries?.get(m.key)!==m.entry_generation)this.clearMonsterHits(m.key);
+    if(this.combatEntries?.get(m.key)!==m.entry_generation)this.clearCombatVisuals(m.key);
     this.combatEntries?.set(m.key,m.entry_generation);
    }
    if(replaced(this.incoming)||m.key===this.incoming?.key&&(m.status===1||m.hp===0))this.incoming=null;
@@ -421,7 +421,7 @@ class GameplayUI {
   }
   if(e.type==='entity_removed'&&e.key===this.lastCounterattack||e.type==='entity'&&e.entity.key===this.lastCounterattack&&e.entity.status===1)this.lastCounterattack=null;
   if(e.type==='entity_removed'){
-   if(e.key.startsWith('4:')){this.clearMonsterHits(e.key);this.combatEntries?.delete(e.key)}
+   if(e.key.startsWith('4:')){this.clearCombatVisuals(e.key);this.combatEntries?.delete(e.key)}
    if(e.key===this.incoming?.key)this.incoming=null;
    if(e.key===this.selected){this.generation++;this.chooseMonster(null)}
    if(e.key===w.combat.target){this.targetReplaced=false;this.activeIdentity=null;w.combat.target=null;this.fighting.clear();this.observedActors?.clear();this.note('目标已离开视野，仍可能收到战斗结果。请核对队伍后重新选择。')}
@@ -465,7 +465,7 @@ class GameplayUI {
    if(!ambiguous){
     if(id===w.player.entity_id&&this.fighting.has(actor)&&e.target===w.combat.target)this.observedActors?.add(actor);
     if(actor===3&&id===w.player.entity_id&&this.fighting.has(3)&&e.target===w.combat.target&&e.damage>0)this.ownerHitDue=now+8000;
-    this.attacks.set(e.source,now);
+    this.attacks.set(e.source,{time:now,target:e.target});
    }
    this.hits.push({...e,time:now});this.hits=this.hits.slice(-30);
   }
@@ -500,10 +500,14 @@ class GameplayUI {
    Number.isSafeInteger(e.target_entry_generation)&&e.target_entry_generation>0&&
    target.entry_generation===e.target_entry_generation;
  }
- clearMonsterHits(key){
+ clearCombatVisuals(key){
   this.attacks?.delete(key);
+  // Batches share timestamps and floating damage is capped at 30 entries.
+  // Retire only poses still pointing at the actor that has left.
+  if(this.attacks?.size)for(const [source,pose] of this.attacks){
+   if(pose.target===key)this.attacks.delete(source);
+  }
   if(!this.hits?.length)return;
-  for(const hit of this.hits)if(hit.target===key&&this.attacks.get(hit.source)===hit.time)this.attacks.delete(hit.source);
   this.hits=this.hits.filter(h=>h.source!==key&&h.target!==key);
  }
  remotePetOwner(pet){
@@ -1011,7 +1015,10 @@ class GameplayUI {
   return actors.length===1&&actors[0].generation===pet.generation?actors[0]:null;
  }
  pos(key){const w=this.world;if(!w)return null;const [kind,id]=key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3)return kind===3?this.v.sim.player?.pos:this.petActor(kind+1)?.pos??null;const e=w.entities[key];return this.v.remoteActors.get(key)?.player.pos||(e&&WorldNavigation.gridToWorld(...e.cell))}
- action(key,fallback=0){return performance.now()-(this.attacks.get(key)||-1e6)<450?2:fallback}
+ action(key,fallback=0){
+  const pose=this.attacks.get(key),time=typeof pose==='number'?pose:pose?.time;
+  return time!==undefined&&performance.now()-time<450?2:fallback;
+ }
  actorResourceKey(resource,kind){
   if(!Number.isInteger(resource)||resource<=0)return null;
   if(kind===5)return `npc:${resource}`;
@@ -1056,7 +1063,7 @@ class GameplayUI {
    this.world?.entities[key]?.kind===kind&&this.world.entities[key].resource===resource;
   const petCast=kind===4&&(([269,208].includes(resource)&&pose?.pet_skill20===true)||([327,341,2034,2035].includes(resource)&&pose?.pet_family_skill===true)||(resource===278&&pose?.pet_skill18===true))&&pose?.action===3&&a?.action===0&&this.action(key,a.action)===0&&this.petActor(a.serverSlot)===a&&this.world?.pets?.['0:'+(a.serverSlot-1)]?.generation===a.generation;
   const override=status!==1&&(pose?.action===2||hit||petCast||remoteCast)&&Number.isInteger(pose.direction)&&pose.direction>=0&&pose.direction<8&&Number.isInteger(pose.step)&&pose.step>=0&&pack.clips[`${pose.action}:${pose.direction}`]?.steps[pose.step]?pose:null;
-  let action=status===1?5:override?override.action:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
+  const action=status===1?5:override?override.action:this.action(key,a?.action||0);
   const clip=pack.clips[`${action}:${override?.direction??a?.direction??0}`]||pack.clips['0:0'];if(!clip?.steps.length)return false;
   let t=(Number.isFinite(a?.elapsed)?a.elapsed:performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}if(override)frame=clip.steps[override.step];
   if(marked)return window.NpcMarkedRenderer?.draw(this.ctx,pack,frame.texture,a.pos,this.v.camera)===true;

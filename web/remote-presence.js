@@ -248,8 +248,7 @@ class RemotePresence {
   this.heroes.delete(key);
   this.casts.delete(key);
   const game=root.gameplay;
-  game.attacks.delete(key);
-  game.hits=game.hits.filter(h=>h.target!==key&&h.source!==key);
+  game.clearCombatVisuals(key);
   if(this.opened?.rows.some(t=>t.key===key))this.close();
   return true;
  }

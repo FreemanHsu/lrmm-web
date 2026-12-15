@@ -122,6 +122,31 @@ const hit=(source,target,data={})=>event('combat',{source,target,damage:10,...da
   }
   assert.equal(world.player.hp,80);
  }
+ // Batched events can share a clock value. The actor's last target, not
+ // a matching timestamp or the floating-number queue, owns the pose.
+ {
+  const source='3:22';
+  enter(monster(5,80));enter(monster(6,81));
+  hit(source,'4:5',{target_entry_generation:80});
+  hit(source,'4:6',{target_entry_generation:81});
+  event('entity_removed',{key:'4:5'});
+  const switched=game.action(source,1);
+  event('entity_removed',{key:'4:6'});
+  assert.equal(game.action(source,1),1);
+  enter(monster(5,82));
+  hit(source,'4:5',{target_entry_generation:82});
+  for(let i=0;i<30;i++)hit('3:28','4:1',{target_entry_generation:1});
+  assert.equal(game.hits.length,30);
+  assert.ok(!game.hits.some(h=>h.source===source));
+  enter(monster(5,83));
+  assert.deepEqual([switched,game.action(source,1),game.action('3:28',1)],[2,1,2]);
+  assert.equal(game.hits.length,30);
+  context.performance.now=()=>549;
+  assert.equal(game.action('3:28',1),2);
+  context.performance.now=()=>550;
+  assert.equal(game.action('3:28',1),1);
+  context.performance.now=()=>100;
+ }
  console.log('Phase 7 combat replay passed. Stops, switching, death, reused IDs, pet ownership.');
 })().catch(e=>{console.error(e);process.exitCode=1});
 
