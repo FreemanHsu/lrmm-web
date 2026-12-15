@@ -87,7 +87,8 @@ class Room:
         self.seats = {}
 
     def start(self, label, port, config, runtime, *, fresh=False, interrupt_exit=False, interrupt_roster=False,
-              interrupt_trade_reply=False, delay_store_listing=False, interrupt_synthesis_reply=False):
+              interrupt_trade_reply=False, delay_store_listing=False, interrupt_synthesis_reply=False,
+              interrupt_walk=False):
         require(label in ('A','B','C','D','E') and label not in self.seats, 'Seat occupied')
         require(18803<=port<=18899 and not listener(port), 'Port unavailable')
         config, runtime = Path(config).resolve(strict=True), Path(runtime).resolve(strict=True)
@@ -100,9 +101,11 @@ class Room:
             require(last.get('type')=='phase' and last.get('phase')=='offline', 'Review previous session')
         seat = Seat(self,label,port)
         env = dict(os.environ,LRMM_HTTP_PORT=str(port),LRMM_CONFIG=str(config),LRMM_RUNTIME=str(runtime))
-        require(sum((interrupt_exit, interrupt_roster, interrupt_trade_reply, delay_store_listing, interrupt_synthesis_reply)) <= 1,
+        require(sum((interrupt_exit, interrupt_roster, interrupt_trade_reply, delay_store_listing,
+                     interrupt_synthesis_reply, interrupt_walk)) <= 1,
                 'Select one interruption only')
         script = ('tests/browser/interrupt_exit.py' if interrupt_exit else
+                  'tests/browser/interrupt_walk.py' if interrupt_walk else
                   'tests/browser/interrupt_roster.py' if interrupt_roster else
                   'tests/browser/interrupt_trade_reply.py' if interrupt_trade_reply else
                   'tests/browser/interrupt_synthesis_reply.py' if interrupt_synthesis_reply else

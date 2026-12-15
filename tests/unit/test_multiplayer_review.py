@@ -14,12 +14,64 @@ import review_multiplayer_session as review
 
 with patch.object(sys, 'path', [str(_paths.ROOT/'tests/browser'), *sys.path]):
     from interrupt_exit import InterruptedExit
+    from interrupt_walk import InterruptedWalk
     from interrupt_synthesis_reply import InterruptedSynthesisReply
     from delay_store_listing import DelayedStoreListing
     from multiplayer_session import Seat
 
 
 class Review(unittest.IsolatedAsyncioTestCase):
+    async def test_partial_walk_is_one_local_close_after_a_real_matching_owner_echo(self):
+        import asyncio
+        from protocol import decode_update
+        runtime = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for module in (bridge, standalone):
+            self.enterContext(patch.object(module, 'RUNTIME', runtime))
+        self.enterContext(patch.object(standalone, 'WEB', runtime))
+        g = InterruptedWalk()
+        g.client = SimpleNamespace(zone=object())
+        g.player_trade_snapshot = lambda: {'locked': False}
+        g.motion_proof, g.motion_attack_tainted = True, False
+        g.ready, g.phase = True, 'online'
+
+        async def echo(case):
+            g.world = dict(map='057',player=dict(cell=[117,99],budget=4),
+                           combat=dict(target=None),pickup_pending=None)
+            g.latest = {i:dict(slot=i,generation=i,motion_revision=0) for i in range(4)}
+            targets = [[125-i,99] for i in range(4)]
+            pending = g.pending = dict(id=14,slots=list(range(4)),targets=targets,received=[],sent_ms=30)
+            packet = bytes([0x75,117,99,125,99,50,0,0,0])
+            if case=='map':g.world['map']='003'
+            if case=='start':g.world['player']['cell']=[116,99]
+            if case=='later':g.latest[0]['motion_revision']=1
+            if case=='partial':pending['received']=[3]
+            if case=='subset':pending['slots']=[0,1,2]
+            if case=='target':targets[0]=[126,99]
+            if case=='outside':targets[3]=[2,7]
+            if case=='pickup':g.world['pickup_pending']={'slot':1}
+            if case=='pet':packet=bytes([0x76,4,117,99,124,99,50,0,0,0])
+            await g.authoritative_update(decode_update(packet),50)
+            await asyncio.gather(*g.tasks)
+
+        for case in ('map','start','later','partial','subset','target','outside','pickup','pet'):
+            await echo(case)
+            self.assertFalse(g.fired,case)
+        before = len(g.events)
+        with self.assertRaises(ConnectionAbortedError):
+            await echo('eligible')
+        self.assertEqual(g.pending['received'],[0])
+        self.assertEqual([e['type'] for e in g.events[before:]],['wire_update','fault'])
+        self.assertEqual(g.events[-1]['waiting_slots'],[1,2,3])
+        self.assertEqual(g.events[-1]['request_id'],14)
+        # The regular disconnect path invalidates deliveries from the old zone.
+        g.ready=False
+        await asyncio.gather(*g.tasks)
+        self.assertEqual(len(g.events),before+2)
+        g.ready=True
+        await echo('again')
+        self.assertEqual(sum(e['type']=='fault' for e in g.events),1)
+        self.assertEqual(g.events[-1]['type'],'update')
+
     async def test_synthesis_interruption_only_ends_local_stream_after_durable_dispatch(self):
         import asyncio
         from unittest.mock import AsyncMock, Mock
