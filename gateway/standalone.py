@@ -1237,7 +1237,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if single and (targets is not None or actors is not None):raise ValueError('请选择一种明确移动意图')
   ticket=self.reserve_owner_motion('pet_move' if single and isinstance(selected_actor,dict) and selected_actor.get('slot')!=0 else 'move')
   async with self.request_lock:
-   self.guild_members.vault.cycle.check_idle()
+   self.guild_members.vault.check_idle()
    if ticket!=self.owner_motion_commands.sequence:raise ValueError('移动意图已更新，请重新选择')
    if epoch is not None and epoch!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.client:raise ValueError('独立会话尚未完成入图')
@@ -1304,7 +1304,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   has_owner=type(actors)is list and any(type(a)is dict and a.get('slot')==0 for a in actors)
   ticket=self.reserve_owner_motion('move' if has_owner else 'pet_move')
   async with self.request_lock:
-   self.guild_members.vault.cycle.check_idle()
+   self.guild_members.vault.check_idle()
    if ticket!=self.owner_motion_commands.sequence:raise ValueError('移动意图已更新，请重新选择')
    if epoch!=self.epoch or not self.ready or not self.client:raise ValueError('地图或会话已变化，请重新同步后操作')
    self.check_skill_idle();self.check_shop_idle()
@@ -1634,7 +1634,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel',
                   '/api/characters/templates','/api/resync','/api/guild/members','/api/guild/store'):
    vault=self.guild_members.vault
-   vault.cycle.check_idle()
+   vault.check_idle()
    if vault.visit.mode and path not in ('/api/move','/api/move-members','/api/move-actor'):
     raise ValueError('本次仅办理公会仓库业务，请先完成核对。')
   if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel',
@@ -1900,7 +1900,16 @@ async def main(bridge_class=StandaloneBridge):
     raise ValueError('请核实仓库所属公会和独立授权。')
    bridge.guild_members.vault.enabled=True
    mode=os.environ.get('LRMM_GUILD_STORE_ITEM')
-   if mode:
+   recipient=os.environ.get('LRMM_GUILD_DELIVERY_MEMBER')
+   directory=os.environ.get('LRMM_GUILD_DELIVERY_DIR')
+   if recipient or directory:
+    g=bridge.guild_members
+    excluded={g.departure.plan[2],g.departure.plan[4],g.admission.config[3]}
+    if (not directory or recipient not in bridge.social_allowed_names-excluded
+        or any(os.environ.get(k) for k in ('LRMM_GUILD_CHANNEL','LRMM_GUILD_TRANSFER','LRMM_GUILD_DUTY','LRMM_GUILD_NAME'))):
+     raise ValueError('请核对公会交接对象和独立授权。')
+    g.vault.configure_delivery(mode,recipient,directory)
+   elif mode:
     if mode not in ('deposit','withdraw') or any(os.environ.get(k) for k in
         ('LRMM_GUILD_CHANNEL','LRMM_GUILD_TRANSFER','LRMM_GUILD_DUTY','LRMM_GUILD_NAME')):
      raise ValueError('请单独核对本次公会仓库存取方向。')

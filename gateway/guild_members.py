@@ -191,6 +191,9 @@ class GuildMembers:
                     action = self.vault.visit.action(host,self,scope)
                     if action:
                         meta['vault_item'] = action
+                        if self.vault.visit.recipient:
+                            meta['vault_peer'] = (self.vault.visit.recipient if action=='give'
+                                                  else self.departure.plan[2])
             pending = self.duty.pending
             meta['duty_pending'] = bool(pending or self.duty.store.faulted)
             meta['transfer'] = self.transfer.view(host,self,scope)
@@ -225,9 +228,10 @@ class GuildMembers:
             except (OSError,ValueError):
                 pass
             return
-        # With a channel-only pin, any approval or succession result is
-        # unexpected. Drop the roster without inferring a successful change.
-        if self.audience and self.context and body[:2] in (b'\xc8\x07',b'\xc8\x0f'):
+        # A channel-only or dedicated clerk session cannot approve admission
+        # or succession. Retire the old roster even without a matching operation.
+        isolated = self.audience or (self.vault and self.vault.visit.mode)
+        if isolated and self.context and body[:2] in (b'\xc8\x07',b'\xc8\x0f'):
             self.invalidate(host)
             return
         if self.admission and body[:2] in (b'\xc8\x03',b'\xc8\x06',b'\xc8\x07'):

@@ -1,6 +1,7 @@
 """Two isolated, synthetic accounts and one exchange of an ordinary potion."""
 from copy import deepcopy
 from pathlib import Path
+from unittest.mock import patch
 import tempfile
 import unittest
 
@@ -167,6 +168,28 @@ class DeliveryTests(unittest.TestCase):
             stale.begin('give',self.a,20,21,4,old.world(),EMPTY)
         self.assertTrue(stale.store.faulted)
         self.assertIsNone(stale.live)
+
+    def test_failed_private_durability_never_arms_the_recipient(self):
+        a = self.send()
+        with patch.object(a.store,'write',side_effect=OSError('disk')):
+            with self.assertRaises(OSError):
+                a.verify(self.a,22,old.world(9),FULL)
+        with self.assertRaises(ValueError):
+            self.load(False).begin('take',self.b,104,105,6,bag(),FULL)
+
+    def test_failed_publication_keeps_both_frozen(self):
+        self.take()
+        self.load(False).verify(self.b,106,bag(13),EMPTY)
+        a = self.load(True)
+        with patch.object(a.progress,'write',side_effect=OSError('disk')):
+            with self.assertRaises(OSError):
+                a.verify(self.a,23,old.world(9),EMPTY)
+        for giving in (True,False):
+            with self.assertRaises(ValueError):
+                self.load(giving).check_idle()
+        self.assertIsNone(self.load(True).store.value['closed'])
+        with self.assertRaises(ValueError):
+            self.load(False).verify(self.b,107,bag(13),EMPTY)
 
     def test_stale_receiver_cannot_change_original_reservation(self):
         self.give()

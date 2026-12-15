@@ -61,7 +61,7 @@ def direction(key):
 
 def validate_private(r):
     require(type(r) is dict and set(r)=={'key','before','reservation','phase','login','epoch',
-            'entry','slot','pocket','listing','verified','prepared','closed'})
+            'entry','slot','pocket','listing','verified','prepared','final','closed'})
     give = direction(validate_key(r['key']))=='give'
     source(r['before'])
     require(type(r['reservation']) is str and re.fullmatch('[0-9a-f]{64}',r['reservation']))
@@ -80,8 +80,10 @@ def validate_private(r):
         require(r['listing'] and r['pocket'] and _integer(r['verified'],r['epoch']+1))
     else:
         require(r['verified'] is None)
+    if r['final'] is not None:
+        require(r['phase']=='verified' and _integer(r['final'],r['verified']+1))
     if r['closed'] is not None:
-        require(r['phase']=='verified' and _integer(r['closed'],r['verified']+1))
+        require(strict_equal(r['final'],r['closed']))
     return r
 
 
@@ -107,6 +109,8 @@ class Delivery:
             return 'unused'
         if r['phase']=='pending':
             return 'relogin' if r['listing'] and r['pocket'] else 'unknown'
+        if r['final'] and not r['closed']:
+            return 'unknown'
         return 'closed' if r['closed'] else r['phase']
 
     def _match(self,key,stage):
@@ -125,7 +129,7 @@ class Delivery:
                 and direction(validate_key(key))=='take' and cell(listing,False) is None)
         r = dict(key=key,before=assets(world),reservation=secrets.token_hex(32),phase='ready',
                  login=login,epoch=epoch,entry=entry,slot=None,pocket=False,listing=False,
-                 prepared=epoch,verified=None,closed=None)
+                 prepared=epoch,verified=None,final=None,closed=None)
         self.store.write(r)
         self.progress.write(dict(reservation=r['reservation'],pair=fingerprint(key),stage='ready',slot=None))
 
@@ -150,7 +154,7 @@ class Delivery:
         p = self.progress.value
         r = dict(key=key,before=assets(world),reservation=p['reservation'],phase='pending',
                  login=login,epoch=epoch,entry=entry,slot=slot,pocket=False,listing=False,
-                 prepared=None if give else self.store.value['prepared'],verified=None,closed=None)
+                 prepared=None if give else self.store.value['prepared'],verified=None,final=None,closed=None)
         # Complete both CAS operations before a caller can send. A failure
         # between writes leaves a local hold, never a reusable authorization.
         self.store.write(r)
@@ -200,7 +204,7 @@ class Delivery:
 
     def verify(self,key,login,world,listing):
         r = self.store.value
-        require(r and r['listing'] and r['pocket'] and not r['closed'])
+        require(r and r['listing'] and r['pocket'] and not r['final'])
         give = direction(r['key'])=='give'
         closing = r['phase']=='verified'
         require((r['phase']=='pending' or closing) and _integer(login,(r['verified'] or r['epoch'])+1))
@@ -214,10 +218,15 @@ class Delivery:
             require(cell(listing,stored)==(r['slot'] if stored else None))
         except (KeyError,TypeError,ValueError):
             self._hold(r)
+        # Never release the next actor before our own evidence is durable.
+        # Publishing and unlocking are separate writes. Failure between them
+        # leaves the account held, even when restarted without delivery mode.
         if closing:
-            r['closed'] = login
+            r['final'] = login
         else:
             r.update(phase='verified',verified=login)
-        self.progress.write(dict(p,stage=stage,slot=r['slot']))
         self.store.write(r)
+        self.progress.write(dict(p,stage=stage,slot=r['slot']))
+        if closing:
+            self.store.write(dict(r,closed=login))
         return stage
