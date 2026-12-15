@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[群体昏迷](evidence/client-phase-8/skills.md#L452) results 的怪物编号依区域结果取 13 位。只有在提交前可见且资源、代次仍一致时绑定。owner 控制的中心继续限 10 位，不能把副目标编号截断后用于另一次施法。
+
 [八 AW、AX](evidence/client-phase-8/skills.md#L426)沿用 area_stun 与 area_damage 的结果行。仅本次 confirmed、已见耗魔与范围回执、总结果 1 时才绘制绑定目标的 14。爆裂火焰另要求 value 为 0 且 damage_applied 为 false。展示不更新 HP、效果状态或冷却。
 
 [原服收件端](evidence/client-phase-7/party.md#L216) party.invitation 增加 peer_entry_generation，来自当时可见的邀请人。与本人 entry_generation、本地票号及 local_answer_until_ms 分开。答复不增加字段，仍只提交原绑定的 invitation_id，网关在写前重查身份。更新旧页面与网关时须成对更新。

@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+B56 [八 AY](../evidence/client-phase-8/skills.md#L452)补群体昏迷 13 位副目标回放。实服仍待自然样本。
+
 B56、B58 [八 AW、AX](../evidence/client-phase-8/skills.md#L426)核对原脚本、区域结算及逐行抵挡图层。四档浏览器为合成名单。原服自然抵挡、原 Windows 同帧比较仍缺。
 
 I59、I60 [七 AK](../evidence/client-phase-7/party.md#L216)补区域邀请和答复、管理进程建队与加入路径。刷新后原服最后一秒拒绝有效。本地时限和旧邀请保护归网页。
