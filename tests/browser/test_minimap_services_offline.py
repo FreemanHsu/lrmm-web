@@ -14,7 +14,7 @@ def verify(page, out, report):
                ('monas-057', '19 莫纳斯'), ('expedition-057','20 流氓兔 探险队（只看目的地）'),
                ('kambu-057','21 坎布 探险队（只查入场券）'), ('meet-057','22 交易会合点'),
                ('debi-057','23 德比'), ('pet-original-057','24 宠物兑换C（原级资格）'),
-               ('pet-level-057','25 宠物兑换B（升降资格）')])
+               ('pet-level-057','25 宠物兑换B（升降资格）'), ('priest-057','26 蓝祭祀（只看等级）')])
     check_map(page, out, report, '059', [74, 229], (213, 65, '道具制造者'),
               [('trial-059', '10 体验道具'), ('expedition-059','11 流氓兔 探险队（只看入场条件）'),
                ('kambu-059','12 坎布 探险队（只查入场券）'),('monas-059','13 莫纳斯')])
@@ -46,6 +46,7 @@ def check_pet_routes(page, out, report):
     for width,height in VIEWPORTS:
         page.set_viewport_size(dict(width=width,height=height))
         for value,name,mode,arrival in [('pet-original-057','宠物兑换C','原级',True),
+                                        ('priest-057','蓝祭祀','等级菜单',False),
                                         ('pet-level-057','宠物兑换B','升降',False)]:
             page.locator('#daily-destination').select_option(value)
             page.locator('#daily-route-preview').click()
@@ -54,7 +55,8 @@ def check_pet_routes(page, out, report):
             walk.click(trial=True)
             assert walk.inner_text()=='步行到'+name, walk.inner_text()
             hint=page.locator('#daily-route-next')
-            assert all(t in hint.inner_text() for t in (name,mode,'150 级','只查资格')), hint.inner_text()
+            terms=('只看','不会接任务或交宠') if value=='priest-057' else ('150 级','只查资格')
+            assert all(t in hint.inner_text() for t in (name,mode,*terms)), hint.inner_text()
             status=page.locator('#daily-route-status').inner_text()
             assert ('只查资格' if arrival else '已标出下一段') in status, status
             for target in (walk,hint):

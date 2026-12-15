@@ -759,6 +759,11 @@ function dailyRouteText(edge){
   arrival:'已到交易会合点。双方停稳后，右键核对姓名再选择交换。若仍提示距离过远，双方可退出重登核位。'
  };
  if(edge.kind==='supply'){
+  if(edge.destination==='priest-057')return {
+   button:'步行到蓝祭祀',target:'蓝祭祀附近',
+   hint:'只看蓝祭祀的等级菜单。不会接任务或交宠。',
+   arrival:'已到蓝祭祀附近。请在下方选择「蓝祭祀」并对话，只看等级菜单。'
+  };
   if(label&&['pet-original-057','pet-level-057'].includes(edge.destination)){
    const name=label.split('（')[0],mode=edge.destination==='pet-original-057'?'原级':'升降';
    return {

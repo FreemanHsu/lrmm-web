@@ -153,6 +153,7 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   assert.equal(buttons()[0].disabled,true);
   assert.match(nodes.get('npc-route-hint').textContent,/预览.*确认后才扣费.*PK场.*返程.*未核实/);
   for(const [resource,map,x,y,hint,id=2] of [[1149,'035',203,98,/通行证/],[235,'131',99,152,/目的地/],[298,'087',120,160,/下一层/],
+   [215,'057',92,196,/首档菜单写 20 级.*30 级.*不会接任务或交宠/],
    [742,'057',108,119,/原级.*150 级.*不会交宠/],[981,'057',118,93,/升降.*150 级.*不会交宠/,1000]]){
    ui.capabilities[resource]={open:true,choices:[id]};
    const option={id,text:'继续'};
@@ -161,7 +162,7 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
    ui.world.map=map;ui.paint();
    assert.equal(nodes.get('npc-open').disabled,false);
    assert.match(nodes.get('npc-route-hint').textContent,hint);
-   if(resource===742||resource===981){
+   if(resource===215||resource===742||resource===981){
     ui.setWalking(true);
     assert.equal(nodes.get('npc-open').disabled,true);
     await assert.rejects(ui.open(),/停稳/);

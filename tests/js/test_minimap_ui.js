@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const navigation=require('../../web/navigation.js');
 const contexts=[];
-function checkBadges(text,count=25){
+function checkBadges(text,count=26){
  assert.equal(text.length,count);
  for(const [i,[number,x,y]] of text.entries()){
   assert.equal(number,String(i+1));
@@ -99,7 +99,8 @@ ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(
  assert.match(legend.textContent,/13 阿弗莱德　14 赫斯　15 合成能手　16 兵斌　17 凯利克　18 体验道具/);
  assert.match(legend.textContent,/18 体验道具　19 莫纳斯　20 流氓兔 探险队（只看目的地）　21 坎布 探险队（只查入场券）　22 交易会合点　23 德比/);
  assert.match(legend.textContent,/23 德比　24 宠物兑换C（原级资格）　25 宠物兑换B（升降资格）/);
- assert.deepEqual(text.map(row=>row[0]),Array.from({length:25},(_,i)=>String(i+1)));
+ assert.match(legend.textContent,/26 蓝祭祀（只看等级）/);
+ assert.deepEqual(text.map(row=>row[0]),Array.from({length:26},(_,i)=>String(i+1)));
  assert.deepEqual(text[6].slice(1),[209.71875,176.5703125]);
  const initial=text.splice(0);
  checkBadges(initial);

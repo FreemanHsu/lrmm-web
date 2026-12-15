@@ -223,7 +223,8 @@ const landmarks=new Map([
  ['meet-057',{map:'057',x:117,y:99,label:'交易会合点',local:true,meeting:true}],
  ['debi-057',{map:'057',x:163,y:89,label:'德比'}],
  ['pet-original-057',{map:'057',x:108,y:119,label:'宠物兑换C（原级资格）'}],
- ['pet-level-057',{map:'057',x:118,y:93,label:'宠物兑换B（升降资格）'}]
+ ['pet-level-057',{map:'057',x:118,y:93,label:'宠物兑换B（升降资格）'}],
+ ['priest-057',{map:'057',x:92,y:196,label:'蓝祭祀（只看等级）'}]
 ]);
 // Presentation only. An intermediate map must still describe its own exit.
 function landmarkLabel(map,destination){

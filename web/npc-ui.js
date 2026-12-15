@@ -12,6 +12,7 @@ const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o
 const expeditionTickets='仅看等级和入场券说明。不会查票或传送。';
 const kambuTickets='仅核对入场券。最低 51 级，暂不开放入场或传送。';
 const fieldReaders=new Map([
+ [215,['057',92,196,'只看等级菜单。首档菜单写 20 级，任务目录写 30 级，资格待核。不会接任务或交宠。']],
  [742,['057',108,119,'只查看原级宠物兑换资格，需达到 150 级。不会交宠、扣款或传送。']],
  [981,['057',118,93,'只查看宠物升降兑换资格，需达到 150 级。不会交宠、扣款或传送。']],
  [323,['057',162,105,'仅看四个目的地。返程尚未核实，不能传送。']],
@@ -131,7 +132,7 @@ function specialChoice(world,d,o){
 }
 const mentors=new Map([[269,[0,'迪特']],[265,[1,'简']],[322,[2,'芬莉']],[207,[3,'波伊']]]);
 function waitForArrival(resource){
- return mentors.has(resource)||[323,324,325,331,332,333,742,981].includes(resource);
+ return mentors.has(resource)||[215,323,324,325,331,332,333,742,981].includes(resource);
 }
 function otherClass(w,resource){
  const role=mentors.get(resource);

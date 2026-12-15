@@ -31,7 +31,7 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
 
     def test_initial_branches(self):
         scripts = {339:'D050.0.1', 308:'D009.0.4', 309:'D009.0.3', 310:'D009.0.2'}
-        self.assertEqual(set(scripts) | {1149,235,298,323,324,325,331,332,333}, set(FIELD_READS))
+        self.assertEqual(set(scripts) | {215,1149,235,298,323,324,325,331,332,333}, set(FIELD_READS))
         for rid, script in scripts.items():
             row, = [r for r in source('npcs.tsv') if int(r['id']) == rid]
             self.assertEqual((row['functions'], int(row['header']), row['status']), (script, rid, 'verified'))
@@ -185,6 +185,21 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((row['zone'].zfill(3), int(row['x']), int(row['y'])), SPECIAL_READS[rid])
             self.assertEqual([r['api'] for r in source('calls.tsv') if r['function'] == script
                               and min(map(int, r['positions'].split(','))) <= boundary], calls)
+
+    async def test_priest_can_only_display_level_choices(self):
+        self.place(215)
+        self.assertEqual(capabilities()['215'], dict(open=True, choices=[]))
+        await self.b.api_post('/api/npc/open', self.obj)
+        choices = (2,3,4,5,6,12,13,22,32,42,52,101,102,103,104,105)
+        # Even a menu that advertises the deeper acceptance ids grants nothing.
+        await self.b.on_packet(bytes([0xa7,3,0,1+len(choices),0,0])+b'Menu\0'+
+            b''.join(bytes([i,0])+b'Option\0' for i in choices),1)
+        self.assertEqual(tuple(o['id'] for o in self.b.dialog['options']), choices)
+        for i in choices:
+            with self.assertRaisesRegex(ValueError, '选项'):
+                await self.b.api_post('/api/npc/select', dict(self.obj, choice=i,
+                    revision=self.b.dialog['revision'], request_id=f'no-{i}'))
+        self.assertEqual(self.sent,[bytes.fromhex('a603000100')])
 
     async def test_pet_exchange_never_authorizes_a_category(self):
         for rid, first in ((742,2),(981,1000)):
