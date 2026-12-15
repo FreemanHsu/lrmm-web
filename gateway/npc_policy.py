@@ -21,6 +21,7 @@ FIELD_BASIS = {215:'D110.0.1 PC 1–18',323:'D092.0.1 PC 1–20',324:'D092.0.2 P
 # Tree quest chain. A safe question can lead to a menu containing a write.
 # Keep exact first-page option lists separate from the permitted replies.
 INQUIRIES = {
+    271: (('111',154,106), 'D071.0.2', (2,3,12,34), ()),
     266: (('031',96,191), 'D118.1', (2,), (((2,'金梳子？'),),)),
     270: (('002',153,156), 'D119.1', (2,), (((2,'好吧，请继续'),),)),
     259: (('060',75,58), 'D115.1', (3,), (((3,'是的'),),)),
@@ -106,11 +107,35 @@ def inquiry_route(flow, entity, world):
     return INQUIRY_ROUTES.get((d['resource'], step, digest))
 
 
+# D071.0.2 can return a write after a question. Bind even the second
+# question to the entire preceding page. Choices 22 and 32 are never reads.
+FRIENDSHIP_PAGES = (
+    (1, '咦？你想要什么？我现在很忙，没有时间跟你这样的孩子玩，离开我的视线',
+     ((2,'你知道友谊的信物吗？'),), 2),
+    (1, '你又是来这里拿友谊的信物的吗？', ((3,'是的'),), 3),
+    (1, '你找到了所有的碎片了吗？', ((32,'是的，找到了'),(33,'没有'),(34,'任务信息')), 34),
+    (2, '你怎么知道的？我的朋友卡勒尼给我的一份礼物。我不能给你，但如果你真的需要它，你一定要帮我',
+     ((12,'什么？'),), 12),
+)
+
+
 def inquiry_choices(flow, entity):
-    """Bind a single read-only follow-up to this speaker's original first reply."""
-    if _inquiry_step(flow, entity) != 1:
+    """Only return reviewed questions for the current speaker and reply."""
+    step = _inquiry_step(flow, entity)
+    if step is None:
         return []
     d = flow.dialog
+    if d['resource'] == 271:
+        for previous, title, options, choice in FRIENDSHIP_PAGES:
+            if step != previous or d['text'] != title or d['text_encoding_valid'] is not True:
+                continue
+            expected = [dict(id=i, text=t, text_encoding_valid=True)
+                        for i,t in ((0,title), *options)]
+            if d['items'] == expected and d['options'] == expected[1:]:
+                return [choice]
+        return []
+    if step != 1:
+        return []
     _, _, safe, menus = INQUIRIES[d['resource']]
     options = tuple((o['id'], o['text']) for o in d['options'])
     return [i for i, _ in options if i in safe] if options in menus else []

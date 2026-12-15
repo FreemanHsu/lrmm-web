@@ -133,6 +133,7 @@ const landmarks=new Map([
  ['tree',       {map:'017',x:125,y:87,label:'神树'}],
  ['migrita-shop',{map:'059',x:212,y:101,label:'杂货商人'}],
  ['bumai-shop', {map:'111',x:175,y:120,label:'杂货商人'}],
+ ['friendship', {map:'111',x:154,y:106,label:'沃普（只询问）'}],
  ['monas-111', {map:'111',x:133,y:89,label:'莫纳斯'}],
  ['forest-guide',{map:'113',x:63,y:41,label:'卡勒尼'}],
  // T950 observed several species nearby. The point lies within southern

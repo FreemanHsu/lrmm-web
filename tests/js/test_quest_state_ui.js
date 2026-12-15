@@ -1,6 +1,31 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 {
+ const {caption}=require('../../web/quest-journal.js');
+ const pocket={0:{slot:0,item:4361,count:8},1:{slot:1,item:4361,count:2},2:{slot:2,item:4362,count:10}};
+ const w={quests_snapshot_complete:true,quests:{165:1,166:1,167:1},inventory:{pocket},
+          drops:{1:{item:4362,count:10}}};
+ assert.match(caption('165',1,w),/布迈.*沃普/);
+ const hint=()=>caption('166',1,w);
+ assert.match(hint(),/迷之碎片 10\/10.*神秘碎片 10\/20/);
+ assert.match(hint(),/仅一类.*扣/);
+ pocket[2].count=20;
+ assert.match(hint(),/20\/20/);
+ assert.doesNotMatch(hint(),/已完成|可以交付|仅一类/);
+ pocket[0].count=1;
+ assert.match(hint(),/仅一类/);
+ pocket[2].count=1;
+ assert.doesNotMatch(hint(),/仅一类/);
+ pocket[3]={slot:3,item:4363,count:1};
+ assert.match(caption('167',1,w),/友谊的标记 1.*24 小时/);
+ pocket[3].slot=4;
+ assert.match(hint(),/待同步/);
+ w.quests[166]=2;
+ assert.doesNotMatch(caption('166',2,w),/待同步|10\/10/);
+ w.quests_snapshot_complete=false;
+ assert.match(caption('166',2,w),/待核实/);
+}
+{
  const {entries,caption}=require('../../web/quest-journal.js');
  const teeth={slot:5,item:8423,count:2};
  const w={quests_snapshot_complete:true,quests:{161:1,162:1,163:1},inventory:{pocket:{5:teeth}},

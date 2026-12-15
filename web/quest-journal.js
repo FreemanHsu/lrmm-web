@@ -456,7 +456,23 @@
   }
   return note+'\n日志不显示个人击杀数。新手村首次奖励传送可能扣除最多 999 枚变异猪的獠牙。';
  }
+ const friendship=id=>['165','166','167'].includes(id);
+ function friendshipText(id,state,w){
+  if(w?.quests_snapshot_complete!==true||w.quests?.[id]!==state||![1,2].includes(state))
+   return '任务状态待核实。';
+  if(state===2)return '日志已结束。请另行核对背包和通行资格。';
+  if(id==='165')return '在「NPC 与旅行」选择布迈的沃普，询问友谊的信物。\n日志不代表已持有信物或取得入场资格。';
+  const totals=pocketTotals(w);
+  if(!totals)return '背包数量待同步。请勿交付。';
+  if(id==='167')return '背包中的友谊的标记 '+(totals.get(4363)||0)+' 个。对白称有效期 24 小时，剩余时间未知。\n伊斯凯森林的卡勒尼可核对通行条件。前往希南遗迹尚未开放。';
+  const first=totals.get(4361)||0,second=totals.get(4362)||0;
+  const risk=(first>=10)!==(second>=20);
+  return '背包 · 迷之碎片 '+first+'/10，神秘碎片 '+second+'/20。\n'+
+   '原图写两种各 10 个，沃普要求分别为 10 和 20 个。'+
+   (risk?'仅一类达标也可能触发两项扣除。':'')+'暂不开放交付。';
+ }
  function caption(id,state,world,family=0){
+  if(friendship(id))return friendshipText(id,state,world);
   if(starter(id))return starterText(id,state,world);
   if(priest.has(id)){
    if(world?.quests_snapshot_complete!==true||world.quests?.[id]!==state||![1,2].includes(state))
@@ -497,7 +513,7 @@
    const note=document.createElement('figcaption');
    guide=null;
    if(row.sheet||priest.has(row.id)||tree.has(row.id)||stones.has(row.id)||profession(row.id)||advanced.has(row.id)||
-      legacy.has(row.id)||starter(row.id)||['107','146','169','170'].includes(row.id)){
+      legacy.has(row.id)||starter(row.id)||friendship(row.id)||['107','146','169','170'].includes(row.id)){
     guide=note;note.style.whiteSpace='pre-line';refreshGuide();
    }
    if(!row.sheet){

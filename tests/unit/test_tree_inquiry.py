@@ -24,7 +24,7 @@ class TreeInquiry(unittest.IsolatedAsyncioTestCase):
     def test_original_contact_and_question_bounds(self):
         rows = {int(r['id']): r for r in field.source('npcs.tsv')}
         calls = field.source('calls.tsv')
-        ends = {266:16, 270:15, 259:62, 319:22, 202:19, 224:25, 286:23, 314:9}
+        ends = {266:16, 270:15, 259:62, 319:22, 202:19, 224:25, 286:23, 314:9, 271:83}
         self.assertEqual(set(ends), set(INQUIRIES))
         for rid, end in ends.items():
             location, script, choices, _ = INQUIRIES[rid]
@@ -42,7 +42,8 @@ class TreeInquiry(unittest.IsolatedAsyncioTestCase):
         seq = 0
         for rid, (_, _, allowed, menus) in INQUIRIES.items():
             for options in menus or [((2, '带我去找'),)]:
-                choices = [i for i, _ in options if i in allowed]
+                # An arbitrary Story title can never identify a page at 271.
+                choices = [i for i, _ in options if i in allowed and rid != 271]
                 for choice in choices or [None]:
                     self.place(rid)
                     start = len(self.sent)
@@ -65,6 +66,46 @@ class TreeInquiry(unittest.IsolatedAsyncioTestCase):
                                 revision=self.b.dialog['revision'], choice=choice))
                         self.assertEqual(self.sent[start+1:], [bytes([0xa6, 3, 0, choice, 0])])
                     await self.b.api_post('/api/npc/close', dict(epoch=1, request_id=self.b.dialog['request_id']))
+
+    async def test_friendship_requires_exact_page_and_never_enables_writes(self):
+        self.place(271)
+        async def receive(title, options):
+            nonlocal seq
+            seq += 1
+            await self.b.on_packet(menu(options, title.encode('gb18030')), seq)
+        async def choose(choice):
+            await self.b.api_post('/api/npc/select', dict(self.obj, choice=choice,
+                revision=self.b.dialog['revision'],request_id=f'choice-{seq}-{choice}'))
+        first='咦？你想要什么？我现在很忙，没有时间跟你这样的孩子玩，离开我的视线'
+        second='你怎么知道的？我的朋友卡勒尼给我的一份礼物。我不能给你，但如果你真的需要它，你一定要帮我'
+        seq=0
+        for title, options, expected in [
+            (first, [(2,'你知道友谊的信物吗？')], [2]),
+            ('你又是来这里拿友谊的信物的吗？', [(3,'是的')], [3]),
+            ('你找到了所有的碎片了吗？', [(32,'是的，找到了'),(33,'没有'),(34,'任务信息')], [34]),
+            (first, [(2,'是的')], []),
+            ('不同对白', [(2,'你知道友谊的信物吗？')], []),
+            (second, [(12,'什么？')], []),
+            (first, [(2,'你知道友谊的信物吗？')]*2, [])]:
+            await self.b.api_post('/api/npc/open', dict(self.obj, request_id=f'open-{seq}'))
+            await receive(title, options)
+            self.assertEqual(self.b.dialog.get('inquiry_choices', []), expected)
+            for bad in {2,3,12,22,32,33,34} - set(expected):
+                with self.assertRaises(ValueError):
+                    await choose(bad)
+            if expected:
+                await choose(expected[0])
+                if expected==[2]:
+                    await receive(second, [(12,'什么？')])
+                    self.assertEqual(self.b.dialog['inquiry_choices'], [12])
+                    await choose(12)
+                await receive('核对下一页', [(22,'一定')])
+                self.assertNotIn('inquiry_choices',self.b.dialog)
+                with self.assertRaises(ValueError):
+                    await choose(22)
+            await self.b.api_post('/api/npc/close', dict(epoch=1,request_id=self.b.dialog['request_id']))
+        self.assertEqual([int.from_bytes(x[3:5],'little') for x in self.sent],
+                         [1,2,12,1,3,1,34,1,1,1,1])
 
     async def test_changed_speaker_before_or_after_reply(self):
         self.place(259)

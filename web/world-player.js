@@ -864,7 +864,7 @@ function dailyRouteUnavailable(destination){
  if(destination==='synthesis')return '合成师在马吉利塔，请先选择返回城镇。';
  if(destination==='supply')return '补给点在马吉利塔，请先选择返回城镇。';
  if(liveWorld?.map===destination)return '已到达所选地图。';
- if(['111','112','113','114','forest-guide','bumai-shop'].includes(destination))return '无法直接步行到布迈。可先到马吉利塔，向瞬移能手询问传送。';
+ if(['111','112','113','114','forest-guide','bumai-shop','friendship'].includes(destination))return '无法直接步行到布迈。可先到马吉利塔，向瞬移能手询问传送。';
  return '当前没有通往该目的地的步行路线。';
 }
 function paintDailyRoute(){
