@@ -448,9 +448,18 @@ class LiveConnection {
   this.setResumeRequested(false,generation);
   this.onEvent({type:'phase',phase:'offline',epoch:this.epoch});this.onStatus('已下线');return true;
  }
+ // Keep the event stream alive through the gateway's three-second reply
+ // window. A successful HTTP response alone does not confirm the cast.
+ waitForAreaReceipt(readIfPending){
+  const {generation,epoch,entryGeneration}=this;
+  clearTimeout(this.areaReceiptTimer);
+  this.areaReceiptTimer=setTimeout(()=>{
+   if(this.ready&&generation===this.generation&&epoch===this.epoch&&entryGeneration===this.entryGeneration)readIfPending();
+  },3500);
+ }
  refresh(){this.close();this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('正在重新读取权威状态；不会重发游戏操作');this.openEvents(this.generation)}
  async fault(ms=1500){return this.post('/api/fault',{outage_ms:ms})}
- close(){clearTimeout(this.reconnectTimer);this.generation++;this.movingPost=null;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.motion.clear();this.ownerRevision=null;this.ownerPets={};this.collision?.clear();this.queue=Promise.resolve()}
+ close(){clearTimeout(this.areaReceiptTimer);clearTimeout(this.reconnectTimer);this.generation++;this.movingPost=null;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.motion.clear();this.ownerRevision=null;this.ownerPets={};this.collision?.clear();this.queue=Promise.resolve()}
 }
 root.LiveConnection=LiveConnection;
 })(window);

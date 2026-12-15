@@ -2,6 +2,22 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'));
 (async()=>{
+ // A delayed HTTP fallback must belong to the same stream and map entry.
+ {
+  let reads=0,timer=0,active=new Map();
+  const local={window:{},setTimeout:(fn,ms)=>{assert.equal(ms,3500);active.set(++timer,fn);return timer},
+   clearTimeout:id=>active.delete(id)};
+  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'),local);
+  const live=new local.window.LiveConnection(()=>{},()=>{},()=>{});
+  Object.assign(live,{generation:2,epoch:4,entryGeneration:9,ready:true});
+  const install=()=>live.waitForAreaReceipt(()=>reads++);
+  install();install();assert.equal(active.size,1);active.get(timer)();assert.equal(reads,1);
+  for(const field of ['generation','epoch','entryGeneration']){
+   install();live[field]++;active.get(timer)();assert.equal(reads,1);
+  }
+  install();const late=active.get(timer);live.close();late();
+  assert.equal(active.size,0);assert.equal(reads,1);
+ }
  let applied=[],hydrated=[],events=[];
  const c=new window.LiveConnection(s=>hydrated.push(s.epoch),e=>applied.push(e),()=>{},e=>events.push(e));
  const state={mode:'standalone',ready:true,phase:'online',epoch:1,metrics:[],world:{clock:{source:'map_entry',server_tick:500,received_ms:100}},latest:[0,1,2,3].map(slot=>({slot,target:[10,10]}))};

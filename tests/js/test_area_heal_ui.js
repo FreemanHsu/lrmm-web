@@ -25,6 +25,31 @@ function setup(s=state()){
  return {ui,live,view,calls,node:id=>nodes.get('area-heal-'+id),choose:kind=>{nodes.get('area-heal-target').value=String(kind);nodes.get('area-heal-target').onchange()},event:(op,patch={},generation=live.generation)=>ui.event({type:'skill_operation',epoch:live.epoch,id:++eventId,operation:op,...patch},generation),get refreshes(){return refreshes},set shared(x){shared=x}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+test('partial SSE and a matching HTTP reply preserve the stream until the actual receipt',async()=>{
+ for(const first of ['http','mp','list']){
+  const x=setup();let check;
+  x.live.waitForAreaReceipt=fn=>{check=fn};
+  x.ui.select();const p=x.ui.confirm(),r=x.calls[0];
+  if(first==='mp')x.event({...receipt(r.body),mp_observed:true});
+  if(first==='list')x.event({...receipt(r.body),raw_result:1,area_observed:true});
+  r.resolve(receipt(r.body,'pending'));await p;
+  assert.equal(x.refreshes,0);assert.equal(x.ui.busy,true);
+  assert.equal(typeof check,'function');
+  x.event(receipt(r.body,'confirmed'));check();
+  assert.equal(x.refreshes,0);assert.equal(x.ui.busy,false);assert.equal(x.calls.length,1);
+ }
+ for(const change of ['none','stream','actor']){
+  const x=setup();let check;
+  x.live.waitForAreaReceipt=fn=>{check=fn};
+  x.ui.select();const p=x.ui.confirm(),r=x.calls[0];
+  r.resolve(receipt(r.body,'confirmed'));await p;
+  assert.equal(x.ui.operation,null);assert.equal(x.refreshes,0);
+  if(change==='stream')x.live.generation++;
+  if(change==='actor')x.ui.world.player.entity_id++;
+  check();check();await x.ui.confirm();
+  assert.equal(x.refreshes,change==='none'?1:0);assert.equal(x.calls.length,1);
+ }
+});
 test('self and all active pets are selectable; DOM change and cancel never POST',async()=>{
  assert.equal(typeof require('../../web/area-heal-ui.js'),'function');const x=setup(),before=copy(x.ui.world);
  assert.deepEqual(x.node('target').children.map(n=>n.value),['3','0','1','2']);
@@ -120,11 +145,11 @@ test('unknown own row stays own and unconfirmed; missing HP never filled from wo
  for(const unresolvedRow of [{...row(0),hp_observed:false},{...row(0),target:null,hp_observed:null}]){
   const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];
   const op={...receipt(r.body,'confirmed'),results:[unresolvedRow]};x.event(op);assert.equal(x.ui.operation,null);
-  op.status='pending';x.event(op);assert.equal(x.ui.busy,true);assert.equal(x.refreshes,1);
+  op.status='pending';x.event(op);assert.equal(x.ui.busy,true);assert.equal(x.refreshes,0);
   const text=x.node('results').textContent;assert.match(text,/等待 HP 观察|自有身份未归属/);assert.doesNotMatch(text,/远端仅服务器报告/);
   const s=state();s.last_event_id=50;s.world.player.stats[11]=40;s.world.pets['0:0'].hp=120;s.world.pets['0:0'].stats[10]=120;x.ui.sync(s);
   assert.equal(x.ui.operation.status,'pending');assert.equal(x.ui.busy,true);assert.equal(x.ui.operation.results[0].hp_observed,unresolvedRow.hp_observed);
-  r.resolve({});await p;assert.equal(x.calls.length,1);assert.equal(x.refreshes,1);
+  r.resolve({});await p;assert.equal(x.calls.length,1);assert.equal(x.refreshes,0);
  }
 });
 test('full HP same-value observations are valid but values alone never ACK',async()=>{

@@ -16,6 +16,31 @@ function setup(s=state()){
  return {ui,live,view,calls,node:id=>nodes.get('area-stun-'+id),choose:p=>{chosen=p;ui.paint()},event:(op,patch={},generation=live.generation)=>ui.event({type:'skill_operation',epoch:live.epoch,id:++eventId,operation:op,...patch},generation),get refreshes(){return refreshes},set shared(x){shared=x}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+test('partial SSE and a matching HTTP reply preserve the stream until the actual receipt',async()=>{
+ for(const first of ['http','mp','list']){
+  const x=setup();let check;
+  x.live.waitForAreaReceipt=fn=>{check=fn};
+  x.ui.select();const p=x.ui.confirm(),r=x.calls[0];
+  if(first==='mp')x.event({...receipt(r.body),mp_observed:true});
+  if(first==='list')x.event({...receipt(r.body),raw_result:1,area_observed:true});
+  r.resolve(receipt(r.body,'pending'));await p;
+  assert.equal(x.refreshes,0);assert.equal(x.ui.busy,true);
+  assert.equal(typeof check,'function');
+  x.event(receipt(r.body,'confirmed'));check();
+  assert.equal(x.refreshes,0);assert.equal(x.ui.busy,false);assert.equal(x.calls.length,1);
+ }
+ for(const change of ['none','stream','actor']){
+  const x=setup();let check;
+  x.live.waitForAreaReceipt=fn=>{check=fn};
+  x.ui.select();const p=x.ui.confirm(),r=x.calls[0];
+  r.resolve(receipt(r.body,'confirmed'));await p;
+  assert.equal(x.ui.operation,null);assert.equal(x.refreshes,0);
+  if(change==='stream')x.live.generation++;
+  if(change==='actor')x.ui.world.player.entity_id++;
+  check();check();await x.ui.confirm();
+  assert.equal(x.refreshes,change==='none'?1:0);assert.equal(x.calls.length,1);
+ }
+});
 test('13-bit own source identity permits 1024..8191 without widening monster IDs',()=>{for(const id of [1024,8191]){const s=state();s.world.player.entity_id=id;const x=setup(s);assert.equal(x.ui.select(),true)}});
 test('normal selection displays name, current HP and cost safely; cancel sends zero POST',async()=>{
  assert.equal(typeof require('../../web/area-stun-ui.js'),'function');const x=setup(),before=copy(x.ui.world);
@@ -87,9 +112,9 @@ test('HTTP success or transport loss reads once but never serves as ACK or retri
  }
 });
 test('snapshot HP/MP values cannot complete a partial receipt; matching authoritative receipt can',async()=>{
- const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];x.event({...receipt(r.body),mp_observed:true});assert.equal(x.refreshes,1);
+ const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];x.event({...receipt(r.body),mp_observed:true});assert.equal(x.refreshes,0);
  const s=state();s.last_event_id=20;s.world.player.stats[11]=50;s.world.entities['4:17'].hp=10;x.ui.sync(s);
- assert.equal(x.ui.operation.status,'pending');assert.equal(x.ui.busy,true);assert.equal(x.refreshes,1);
+ assert.equal(x.ui.operation.status,'pending');assert.equal(x.ui.busy,true);assert.equal(x.refreshes,0);
  s.last_event_id=21;s.world.skill_operation=receipt({...r.body,request_id:'other'},'confirmed');x.ui.sync(s);assert.equal(x.ui.operation.status,'pending');
  s.last_event_id=22;s.world.skill_operation=receipt(r.body,'confirmed');x.ui.sync(s);assert.equal(x.ui.busy,false);
  s.world.skill_operation.target.resource=999;assert.equal(x.ui.operation.target.resource,208);r.resolve({});await p;assert.equal(x.calls.length,1);
@@ -104,7 +129,7 @@ test('only explicit early refusal codes release; random and resisted results rem
 test('success before MP stays unresolved; natural MP growth does not confirm or clear state',async()=>{
  for(const status of ['pending','conflict','unconfirmed']){const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0],before=copy(x.ui.world);
   const partial={...receipt(r.body,status),raw_result:1,area_observed:true};x.event(partial);r.resolve({});await p;
-  assert.equal(x.ui.operation.status,status);assert.equal(x.ui.busy,true);assert.equal(x.refreshes,1);assert.deepEqual(copy(x.ui.world),before);
+  assert.equal(x.ui.operation.status,status);assert.equal(x.ui.busy,true);assert.equal(x.refreshes,status==='pending'?0:1);assert.deepEqual(copy(x.ui.world),before);
   x.ui.world.player.stats[11]=150;x.ui.paint();assert.equal(x.ui.busy,true);assert.equal(x.ui.operation.mp_observed,false);
   if(status==='pending'){x.event(receipt(r.body,'confirmed'));assert.equal(x.ui.busy,false)}
  }

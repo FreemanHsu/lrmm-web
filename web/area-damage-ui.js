@@ -106,7 +106,7 @@ class AreaDamageUI {
   this.operation=copy(op);this.preview=null;this.note='';
   this.flight=unresolved(op)?{...this.context(),request_id:op.request_id,target:copy(op.target),mp:op.expected.mp,level:op.level,cost:op.expected.cost}:null;return true;
  }
- needsRefresh(op){return unresolved(op)&&(op.status!=='pending'||op.mp_observed||op.area_observed)}
+ needsRefresh(op){return unresolved(op)&&op.status!=='pending'}
  sync(state,generation=this.v.live.generation){
   if(!object(state)||state.epoch!==this.v.live.epoch||!int(state.epoch,Number.MAX_SAFE_INTEGER)||generation!==this.v.live.generation)return;
   if(this.boundStream===generation&&int(state.last_event_id,Number.MAX_SAFE_INTEGER)&&state.last_event_id<this.eventId)return;
@@ -134,7 +134,12 @@ class AreaDamageUI {
   this.operation=null;this.flight=token;this.preview=null;this.note='爆裂火焰请求发送中，等待服务器确认；不会预扣 HP 或 MP。';this.paint();let refresh=false;
   try{
    const result=await this.v.live.post('/api/skill/area-damage',body);
-   if(this.current(token)&&this.flight?.request_id===token.request_id&&(!this.operation||result?.status==='unconfirmed'&&this.operation.status==='pending'))refresh=true;
+   if(this.current(token)&&this.flight?.request_id===token.request_id){
+    if(this.v.live.waitForAreaReceipt&&receipt(result)&&!result.prior_session&&this.sameIntent(token,result)&&
+       ['pending','confirmed'].includes(result.status)){
+     this.v.live.waitForAreaReceipt(()=>{if(this.current(token))void this.refreshOnce(token)});
+    }else if(!this.operation||result?.status==='unconfirmed'&&this.operation.status==='pending')refresh=true;
+   }
   }catch(error){
    if(this.current(token)&&this.flight?.request_id===token.request_id&&(!this.operation||this.operation.status==='pending')){
     if(error?.serverRejected&&!this.operation){this.retired.add(token.epoch+':'+token.request_id);this.flight=null;this.note='网关未提交此次爆裂火焰，请核对状态后重新选择。'}
