@@ -353,7 +353,8 @@ async (withAvatar=false) => {
   },
   tradeAppearance(changed){
    // Replace only the synthetic world projection before the next trade event.
-   w.entities[peer.key]={...w.entities[peer.key],entry_generation:target.entry_generation+Number(changed)};
+   w.entities[peer.key]={...w.entities[peer.key],id:changed==='mismatch'?id+1:id,
+    entry_generation:target.entry_generation+Number(changed===true)};
   },
   async lateTrade(late_evidence){
    player_trade={...exchange('both_ready',5),status:'unconfirmed',allowed:[],

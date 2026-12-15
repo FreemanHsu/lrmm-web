@@ -710,19 +710,23 @@ def exercise(page, out, report, size):
     tab(page, 'trade')
     page.evaluate("socialFixture.trade('both_ready',5)")
     visible(page, '[data-trade-action="confirm"]',scroll=True).click()
-    commit = visible(page, '[data-trade-action="commit"]',scroll=True)
-    commit.focus()
-    page.keyboard.down('Space')
-    try:
-        page.evaluate("socialFixture.tradeAppearance(true)")
-    finally:
-        page.keyboard.up('Space')
     panel = page.locator('#social-trade')
-    assert '交易对象已变化' in panel.inner_text() and '5 金币' in panel.inner_text()
-    assert not panel.locator('button,input,select').count()
-    assert page.evaluate('socialUI.trade.locked && !socialUI.review')
-    shot('trade-peer-replaced')
-    page.evaluate("socialFixture.tradeAppearance(false)")
+    for change, label in [(True,'replaced'),('mismatch','id-mismatch')]:
+        if change=='mismatch':
+            page.evaluate("socialFixture.trade('both_ready',5)")
+            visible(page, '[data-trade-action="confirm"]',scroll=True).click()
+        commit = visible(page, '[data-trade-action="commit"]',scroll=True)
+        commit.focus()
+        page.keyboard.down('Space')
+        try:
+            page.evaluate("value=>socialFixture.tradeAppearance(value)",change)
+        finally:
+            page.keyboard.up('Space')
+        assert '交易对象已变化' in panel.inner_text() and '5 金币' in panel.inner_text()
+        assert not panel.locator('button,input,select').count()
+        assert page.evaluate('socialUI.trade.locked && !socialUI.review')
+        shot('trade-peer-'+label)
+        page.evaluate("socialFixture.tradeAppearance(false)")
     for evidence,phrase in [('assets_only','尚缺成交通知'),('settled_notice','后来收到成交通知'),
                             ('conflict','与本次交易不符')]:
         page.evaluate('socialFixture.lateTrade',evidence)

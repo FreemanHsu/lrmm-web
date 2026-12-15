@@ -20,7 +20,7 @@ function fixture(){
  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/guild-view.js','utf8'),{window});
  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/chat-ui.js','utf8'),{window});
  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/social-ui.js','utf8'),{window});
- const c={epoch:3,phase:'online',generation:11,world:{entities:{'3:9':target},player:{gold:20},inventory:{pocket:{}}},ready:true};
+ const c={epoch:3,phase:'online',generation:11,world:{entities:{'3:9':target},player:{gold:20,name:'Self',entity_id:2},inventory:{pocket:{}}},ready:true};
  const base={epoch:3,entry_generation:8,revision:1};
  const trade={...base,allowed:['invite'],mine:{gold:0,items:[]},theirs:{gold:0,items:[]},status:'idle'};
  const party={...base,active:true,members:[],capabilities:{invite:true}};
@@ -1038,7 +1038,37 @@ function grouped(){
   ui.clear();calls[0].resolve({party:{revision:4}});await sent;
   assert.equal(ui.party,null);assert.equal(c.world.party,undefined);
  }
- for(const lost of ['gone','same-name','name','kind','key']){
+ for(const [id,trade,party] of [[0,true,true],[1023,true,true],[1024,false,true],[8191,false,true],
+   [8192,false,false],[-1,false,false],['9',false,false],[9.5,false,false],[true,false,false]]){
+  const {ui,c,target,chatUI,event,find,calls}=fixture();
+  const e={...target,id,key:'3:'+id};c.world.entities[e.key]=e;
+  chatUI.chat.contacts.peers=[{...e,generation:e.entry_generation}];
+  assert.equal(ui.canInvite('trade',e),trade,'trade '+id);
+  assert.equal(ui.canInvite('party',e),party,'party '+id);
+  event(2,{peer:{key:e.key,name:e.name,entry_generation:4}});
+  assert.equal(!!find('confirm'),trade);
+  assert.equal(calls.length,0);
+ }
+ for(const id of [1024,8191,8192,undefined,null,true,'2']){
+  const {ui,c,target,event,find}=fixture();
+  c.world.player.entity_id=id;
+  assert.equal(ui.canInvite('trade',target),false);
+  assert.equal(ui.canInvite('party',target),id===1024||id===8191);
+  event(2);assert(!find('confirm'));assert.equal(ui.trade.locked,true);
+ }
+ for(const bad of [{key:'3:09'},{id:10},{name:13},{name:''},{entry_generation:true},{entry_generation:0},
+   {entry_generation:Number.MAX_SAFE_INTEGER+1},{self:true},{ownName:true}]){
+  const {ui,c,target,chatUI,event,find,calls}=fixture();
+  if(bad.self)c.world.player.entity_id=target.id;
+  if(bad.ownName)c.world.player.name=target.name;
+  const e={...target,...bad};c.world.entities[e.key]=e;
+  chatUI.chat.contacts.peers=[{...e,generation:e.entry_generation}];
+  ui.invite('party',e);ui.invite('trade',e);
+  assert.equal(calls.length,0);
+  event(2,{peer:{key:e.key,name:e.name,entry_generation:e.entry_generation}});
+  assert(!find('confirm'));assert.equal(ui.trade.locked,true);
+ }
+ for(const lost of ['gone','same-name','name','kind','key','id','string-id','self']){
   for(const action of ['accept','reject','cancel','ready','confirm','commit']){
    const {ui,event,c,target,find,calls,el}=fixture();
    const settings=['accept','reject'].includes(action)?{status:'incoming',allowed:['accept','reject']}:
@@ -1052,6 +1082,9 @@ function grouped(){
    if(lost==='name')replacement.name='New';
    if(lost==='kind')replacement.kind=1;
    if(lost==='key')replacement.key='3:10';
+   if(lost==='id')replacement.id=10;
+   if(lost==='string-id')replacement.id='9';
+   if(lost==='self')c.world.player.entity_id=target.id;
    if(lost==='gone')delete c.world.entities[target.key];
    else c.world.entities[target.key]=replacement;
    old.onclick();

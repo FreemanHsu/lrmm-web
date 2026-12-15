@@ -58,6 +58,14 @@ class Codec(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     private_actor(body, entity | changes)
 
+    def test_moving_party_target_preserves_thirteen_bits(self):
+        for actor in (1023, 1024, 8191):
+            body, entity = visible(op=0x6c, actor=actor)
+            self.assertEqual((entity['id'], entity['key']), (actor, f'3:{actor}'))
+            self.assertEqual(private_actor(body, entity), (PEER, 0))
+            self.assertEqual(party_request('invite', ME, None, entity['id'], PEER),
+                             b'\xc9\x04' + struct.pack('<IHHI', ME, 0, actor, PEER))
+
     def test_exact_requests(self):
         self.assertEqual(party_request('invite', ME, None, 25, PEER),
                          b'\xc9\x04' + struct.pack('<IHHI', ME, 0, 25, PEER))

@@ -132,6 +132,17 @@ class Host(PlayerTradeSession):
 
 
 class Codec(unittest.TestCase):
+    def test_peer_binding_checks_the_trade_actor_range_and_canonical_key(self):
+        for actor in (0, 1023):
+            fields = dict(key=f'3:{actor}', name='Peer', entry_generation=1)
+            self.assertEqual(peer_binding(dict(fields, kind=3, id=actor)), fields)
+        for actor in (1024, 8191, -1, False, '9', 9.5):
+            with self.assertRaises(ValueError):
+                peer_binding(dict(kind=3, key=f'3:{actor}', id=actor, name='Peer', entry_generation=1))
+        for key in ('3:09', '3:10', '2:9'):
+            with self.assertRaises(ValueError):
+                peer_binding(dict(kind=3, key=key, id=9, name='Peer', entry_generation=1))
+
     def test_complete_receipts_only(self):
         for b in (notice(9, 4), gold(4, 5), offer(4)):
             parse_trade(b)

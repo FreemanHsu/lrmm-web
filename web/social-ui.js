@@ -289,10 +289,17 @@
    this.partyClock.clear();
    return false;
   }
+  visiblePeer(e,kind){
+   const w=this.binding?.world,maxId=kind==='trade'?1023:8191;
+   return !!(w&&e?.kind===3&&integer(e.id,0,maxId)&&e.key==='3:'+e.id&&w.entities?.[e.key]===e&&
+    typeof e.name==='string'&&e.name&&integer(e.entry_generation,1,Number.MAX_SAFE_INTEGER)&&
+    integer(w.player?.entity_id,0,maxId)&&typeof w.player.name==='string'&&w.player.name&&
+    e.id!==w.player.entity_id&&e.name!==w.player.name);
+  }
   tradePeerCurrent(){
    const p=this.trade?.peer,e=this.binding?.world.entities?.[p?.key];
-   return !!(p&&e?.kind===3&&e.key===p.key&&e.name===p.name&&
-    integer(p.entry_generation,1,Number.MAX_SAFE_INTEGER)&&e.entry_generation===p.entry_generation);
+   // The trade binding carries key, name and generation, not a separate actor id.
+   return !!(p&&this.visiblePeer(e,'trade')&&e.key===p.key&&e.name===p.name&&e.entry_generation===p.entry_generation);
   }
   allowed(kind,action){
    if(!this.current()||this.flight||this.uncertain)return false;
@@ -324,7 +331,8 @@
    return this.admissionAction(this.admission,null);
   }
   canInvite(kind,e){
-   return !!(this.allowed(kind,'invite')&&e?.kind===3&&e.name&&this.binding.world.entities[e.key]===e&&
+   // A moving party peer may use all 13 bits. Trade has a narrower actor field.
+   return !!(this.allowed(kind,'invite')&&this.visiblePeer(e,kind)&&
     (kind!=='party'||!this.party.members.some(m=>m.name===e.name))&&
     root.chatUI?.chat?.contacts?.peers?.some(p=>p.name===e.name&&p.key===e.key&&p.generation===e.entry_generation));
   }
