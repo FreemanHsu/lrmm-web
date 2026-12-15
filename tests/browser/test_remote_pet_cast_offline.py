@@ -35,13 +35,13 @@ SETUP = """async()=>{
  let shows=0;
  const show=remotePresence.showSkill;
  remotePresence.showSkill=function(...args){shows++;return show.apply(this,args)};
- window.replayPet=async ({slot,mode,level=47})=>{
+ window.replayPet=async ({slot,mode,level=47,result=1})=>{
   writes.length=poses.length=petSamples.length=0;
   const pet=pets[slot];
   pet.level=w.entities[pet.key].level=level;
   const before=shows,log=JSON.stringify(gameplay.log);
   const event={type:'skill_broadcast',id:l.lastId+1,epoch:l.epoch,entry_generation:l.entryGeneration,
-     skill:slot?15:21,level:level===42?3:4,raw_result:1};
+     skill:slot?15:21,level:level===42?3:4,raw_result:result};
   for(const [key,row] of Object.entries({source:pet,target:mob})){
     event[key]=row.key;event[key+'_id']=row.id;event[key+'_kind']=row.kind;
     event[key+'_entry_generation']=row.entry_generation;
@@ -55,7 +55,7 @@ SETUP = """async()=>{
   if(mode==='lostOwner')w.entities[owner.key].entry_generation++;
   if(mode==='old')event.source_entry_generation--;
   if(mode==='mismatch')event.level=3;
-  if(mode==='unverified')event.raw_result=14;
+  if(mode==='unverified')event.raw_result=0;
   await l.event(event);await l.event({...event});v.render();
   if(['unbound','lostOwner','old'].includes(mode)){
    if(shows!==before||JSON.stringify(gameplay.log)!==log||remotePresence.casts.size||
@@ -89,25 +89,36 @@ def verify(page, out, report):
         page.set_viewport_size(dict(width=width,height=height))
         settle(page)
         for mode in ('unbound','lostOwner'):
-            page.evaluate('replayPet',dict(slot=1,level=42,mode=mode))
-        for slot,resource,level in ((0,341,47),(1,327,47),(1,327,42)):
-            page.evaluate('replayPet',dict(slot=slot,level=level))
-            page.wait_for_function('petWrites.length>0',timeout=3500)
-            page.screenshot(path=out/f'{width}-{resource}-{level}.png')
+            for result in (1,14):
+                page.evaluate('replayPet',dict(slot=1,level=42,mode=mode,result=result))
+        for slot,resource,level,result in ((0,341,47,1),(1,327,47,1),(1,327,42,1),
+                                           (0,341,47,14),(1,327,42,14)):
+            page.evaluate('replayPet',dict(slot=slot,level=level,result=result))
+            page.wait_for_function('petWrites.some(t=>t>=34)' if result==14 else 'petWrites.length>0',timeout=3500)
+            page.screenshot(path=out/f'{width}-{resource}-{level}-{result}.png')
             page.wait_for_function('!remotePresence.casts.size',timeout=6500)
             samples,writes,poses,*state=page.evaluate('checkPets()')
             assert state==[0,False,0,0,600],state
             assert len(samples)==1 and samples[0]['observer'] and samples[0]['resource']==resource,samples
             assert samples[0]['level']==level
+            effects=samples[0]['effects']
+            layers=[e['resource'] for e in effects]
             if resource==327:
-                assert [e['resource'] for e in samples[0]['effects']]==['ef160','ef161']
-            assert len(samples[0]['effects'])==2 and all(e['steps'] for e in samples[0]['effects']),samples
+                assert layers==['ef160','ef308' if result==14 else 'ef161'],layers
+            else:
+                assert layers[0]=='ef070' and layers[1] in ('ef071','ef072','ef073'),layers
+                assert layers[2:]==(['ef308'] if result==14 else []),layers
+            if result==14:
+                assert effects[-1]['start']==0 and max(effects[-1]['steps'])>=17,effects
+                assert any(34<=t<58 for t in writes),writes
+            assert all(e['steps'] for e in effects),samples
             assert len(set(writes))>10 and writes==sorted(writes),writes
             assert {r for r,_ in poses}=={resource} and len({p for _,p in poses})>=5,poses
-            report['checks'].append(dict(width=width,resource=resource,sample=samples[0],
+            report['checks'].append(dict(width=width,resource=resource,result=result,sample=samples[0],
                 draws=len(writes),pose_steps=len({p for _,p in poses})))
     for mode in ('old','mismatch','unverified','replace','orphan'):
-        page.evaluate('replayPet',dict(slot=1,mode=mode))
+        for result in (1,14):
+            page.evaluate('replayPet',dict(slot=1,mode=mode,result=result))
     # Grant the local renderer a synthetic capability during a remote effect.
     # The imported pack is large. Count insertions, including browser cache hits.
     assert page.evaluate("""async()=>{

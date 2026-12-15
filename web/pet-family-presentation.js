@@ -126,7 +126,7 @@ class PetFamilyPresentation {
  // 9A identifies a visible cast only. No owner receipt, audio, MP or control state.
  spectator(event,context,binding){
   if(this.observer||this.destroyed||!this.pack||!validContext(context)||!identity(binding)||
-     binding.casterDead||binding.targetDead||event?.raw_result!==1)return null;
+     binding.casterDead||binding.targetDead||![1,14].includes(event?.raw_result))return null;
   const profile=casterProfile(binding.caster);
   if(![327,341].includes(binding.caster.resource)||event.skill!==profile.skill||event.level!==profile.level)return null;
   const visual=new PetFamilyPresentation(this.pack,{now:this.now},spectatorMode);

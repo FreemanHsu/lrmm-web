@@ -66,7 +66,7 @@ test('remote 9A is silent and shares only verified assets, never an owner operat
   const f=fixture(resource);
   f.b.caster.level=47;
   const event={level:4,skill:resource===327?15:21,raw_result:1};
-  for(const patch of [{raw_result:14},{raw_result:0},{level:3},{skill:20}]){
+  for(const patch of [{raw_result:0},{raw_result:'14'},{raw_result:2},{level:3},{skill:20}]){
    assert.equal(f.p.spectator({...event,...patch},f.c,f.b),null);
   }
   assert.equal(f.p.spectator(event,f.c,{...f.b,targetDead:true}),null);
@@ -90,6 +90,39 @@ test('remote 9A is silent and shares only verified assets, never an owner operat
   assert.equal(f.sounds.length,0);
   assert.equal(visual.retainActors([{...f.b,casterActor:{...f.b.casterActor}}]),false);
   assert.equal(visual.instances.length,0);
+ }
+});
+
+test('9A result 14 draws the original empty lead-in and resistance layer without an owner receipt',()=>{
+ for(const resource of [327,341])for(const level of [42,47]){
+  const f=fixture(resource);
+  f.b.caster.level=level;
+  const event=Object.freeze({skill:resource===327?15:21,level:level===42?3:4,raw_result:14});
+  const p=f.p.spectator(event,f.c,f.b);
+  assert.ok(p);
+  const i=p.instances[0],ids=resources({p});
+  assert.equal(i.allowSuccessor,false);
+  assert.equal(i.requestId,null);
+  if(resource===327)assert.deepEqual(ids,['ef160','ef308']);
+  else{
+   assert.equal(ids.length,3);
+   assert.equal(ids[0],'ef070');assert.match(ids[1],/^ef07[123]$/);assert.equal(ids[2],'ef308');
+  }
+  let sounds=0;
+  p.setSoundEnabled(true);p.audioFactory=()=>{sounds++};
+  const advance=()=>{f.b.logicTick++;p.step25ms([f.b])};
+  for(let j=0;j<33;j++)advance();
+  assert.equal(i.tick,33);
+  assert.equal(draw({p,b:f.b}).length,1);
+  advance();
+  assert.equal(draw({p,b:f.b}).at(-1).x,675);
+  assert.equal(i.successorCreated,false);
+  for(let j=0;j<64;j++)advance();
+  assert.equal(i.successorCreated,false);
+  assert.equal(p.instances.length,0);
+  assert.equal(p.seen.size+f.p.seen.size+sounds+f.sounds.length+f.p.instances.length,0);
+  const next=f.p.spectator({...event,raw_result:1},f.c,f.b);
+  assert.equal(next.instances[0].allowSuccessor,resource===327);
  }
 });
 

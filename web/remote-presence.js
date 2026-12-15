@@ -111,7 +111,7 @@ class RemotePresence {
    if(binding)cast.fire=root.lowFireballPresentation?.spectator?.(event.level,
     {world:w,epoch:live.epoch,generation:live.generation},binding);
   }
-  if(e.kind<3&&t.kind===4&&[15,21].includes(event.skill)&&event.raw_result===1){
+  if(e.kind<3&&t.kind===4&&[15,21].includes(event.skill)&&[1,14].includes(event.raw_result)){
    const binding=this.petBinding(e,t);
    if(binding)cast.pet=root.SkillArt?.remotePet?.()?.spectator?.(event,
     {world:w,epoch:live.epoch,generation:live.generation},binding);
