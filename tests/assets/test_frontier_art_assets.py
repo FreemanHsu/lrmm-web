@@ -31,7 +31,7 @@ class FrontierArtAssets(unittest.TestCase):
 
     def test_shared_npc_banks_keep_actual_name_and_digest(self):
         self.assertEqual(set(npc.FRONTIER_NPCS), set(FRONTIER_RESOURCES))
-        self.assertEqual(len(self.npcs), 248)
+        self.assertEqual(len(self.npcs), 249)
         paths = {a['atlas'] for a in self.npcs.values()}
         self.assertEqual(len(paths), 79)
         self.assertEqual({str(p.relative_to(self.root)) for p in (self.root/'npc').glob('*.png')}, paths)
@@ -59,7 +59,11 @@ class FrontierArtAssets(unittest.TestCase):
         self.assertEqual({r:self.npcs[f'npc:{r}'].get('atlasResource',r) for r in TRAVEL_RESOURCES},
                          {254:254, 356:355, 357:355, 360:45, 361:45, 364:364, 365:364,
                           368:19, 369:19, 1206:16, 1207:16})
-        later = RETURN_RESOURCES + TRAVEL_RESOURCES + (270,)
+        guide = self.npcs['npc:281']
+        self.assertEqual((guide['name'], guide['atlasResource'], guide['source']), ('莫纳斯', 383, 'np028'))
+        self.assertIn('data/script/N0281.sct', guide['source_sha256'])
+        self.assertNotIn('data/script/N0383.sct', guide['source_sha256'])
+        later = RETURN_RESOURCES + TRAVEL_RESOURCES + (270, 281)
         old = {k: v for k, v in self.npcs.items() if v['resource'] not in later}
         self.assertEqual(len(old), 141)
         raw = 'window.NPC_ASSETS=' + json.dumps(old, ensure_ascii=False, separators=(',', ':')) + ';\n'
@@ -104,7 +108,7 @@ class FrontierArtAssets(unittest.TestCase):
 
     def test_changed_shared_sources_never_publish(self):
         original = Path.read_bytes
-        for source in ('N0320.sct', 'np079.an', 'mh571.ina', 'mh264.an', 'mh028.an', 'N0085.sct', 'np066.ina'):
+        for source in ('N0320.sct', 'np079.an', 'mh571.ina', 'mh264.an', 'mh028.an', 'N0085.sct', 'np066.ina', 'N0281.sct'):
             def changed(path):
                 return original(path) + (b'!' if path.name == source else b'')
             output = self.root/source
@@ -112,5 +116,5 @@ class FrontierArtAssets(unittest.TestCase):
                 if source.startswith('mh'):
                     game.build([287, 497, 85], output)
                 else:
-                    npc.build_npc_assets(game.ROOT.parent, output, [308, 320, 9, 85, 218])
+                    npc.build_npc_assets(game.ROOT.parent, output, [308, 320, 9, 85, 218, 281])
             self.assertFalse(output.exists())

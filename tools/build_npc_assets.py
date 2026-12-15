@@ -270,6 +270,17 @@ if TRAVEL_NPCS.keys() & VERIFIED.keys():
 FRONTIER_NPCS.update(TRAVEL_NPCS)
 VERIFIED.update(TRAVEL_NPCS)
 
+# 111's return guide has a separate SCT. Only the np028 graphics and
+# non-zero pause behaviour are shared with NPC383, never menu permissions.
+RETURN_GUIDE = {'sprite': 28, 'menu_type': 51, 'files': {
+    'data/script/N0281.sct': 'e3aec87ca9443353c207920e415d77560d376b1ad9db2f1b8539ba1d7387e322',
+    'data/sprite/np028.ina': 'deb35987a9b282173593f307f4f080aebf25ce4d750cfcb66ad1e4980ada63f6',
+    'data/sprite/np028.an': '2200f1a6b64b47886a9e94ec87f1f7fb0db690088aba238477d4f563aa5a9bc0',
+}}
+if 281 in VERIFIED:
+    raise ValueError('Duplicate return guide')
+FRONTIER_NPCS[281] = VERIFIED[281] = RETURN_GUIDE
+
 # T706: separate background-dependent pipeline, never accepted by the PNG builder.
 MARKED_VERIFIED = {
     1348: {'sprite': 618, 'menu_type': 51, 'files': {

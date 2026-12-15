@@ -81,7 +81,29 @@ def verify(page, out, report):
         page.screenshot(path=out/f'{width}-blocked.png')
         assert page.evaluate('sentQuestions.length===1&&!scrollY')
         page.evaluate("""()=>{
-          npcUI.event({type:'npc_session',state:{dialog:null},result:{status:'closed',request_id:'ask'}})
+          const npc={id:8,key:'5:8',kind:5,cell:[133,89],resource:281,entry_generation:10};
+          npcUI.world={...npcUI.world,entities:{[npc.key]:npc}};
+          npcUI.selected=npc.key;
+          const dialog={resource:281,npc:8,request_id:'ride',revision:5,
+            speaker_generation:10,text:'莫纳斯',text_encoding_valid:true,options:[]};
+          npcUI.event({type:'npc_session',state:{dialog},result:{status:'received',request_id:'ride'}});
+          npcUI.paint();
+        }""")
+        assert page.locator('#npc-name').inner_text()=='莫纳斯', 'return speaker'
+        portrait=page.locator('#npc-figure')
+        # The native dialog shows just the title. Verify its sprite source
+        # independently of whether the current layout displays a portrait.
+        assert page.locator('#npc-name').is_visible() and portrait.evaluate("""async el=>{
+          const url=el.style.backgroundImage;
+          if(!url.includes('npc/383.png'))return false;
+          const image=new Image();
+          image.src=url.slice(5,-2);
+          await image.decode();
+          return image.naturalWidth>0&&image.naturalHeight>0;
+        }""")
+        page.screenshot(path=out/f'{width}-return.png')
+        page.evaluate("""()=>{
+          npcUI.event({type:'npc_session',state:{dialog:null},result:{status:'closed',request_id:'ride'}})
         }""")
         close(page,'npc-panel')
         report['cases'].append(dict(viewport=[width,height], inquiry=34, blocked=[22,32,33]))

@@ -518,16 +518,16 @@
       "sha256": "37daa840e789191371ce0467b82d34ef4766a6ba03c80789c6b224ffd391d5cf"
     },
     "npc-assets-validation.json": {
-      "bytes": 38833,
-      "sha256": "7c32ae8429bbc6f95cb73c8bd89e9809c6e22a51002b908cc8397a8706979bfa"
+      "bytes": 38939,
+      "sha256": "1b441d128580b7953a3a740fc95ad95ee224535b3d420542613b6d89b5f326ff"
     },
     "npc-assets.js": {
-      "bytes": 1246113,
-      "sha256": "08aff7013001069a85c7a99f945da3f2146664b73219d38c42ea722d00649c38"
+      "bytes": 1249605,
+      "sha256": "fd5845af5034aaedb1961e34af6ad92cab56e1527ca793cf28a955a1bb18079a"
     },
     "npc-assets.json": {
-      "bytes": 1246094,
-      "sha256": "74cf121d9b6ed18c728ddbef4e306c49391b8fd8293cffde80164440108b0e17"
+      "bytes": 1249586,
+      "sha256": "edd07f74d7484321aefa4949c09a31f4b8a74f5a5d86fcfeb84fc8c71cde28fe"
     },
     "npc-marked-assets.js": {
       "bytes": 18037576,

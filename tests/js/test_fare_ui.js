@@ -296,7 +296,7 @@ test('recovered history cannot release a newer charge or roll a terminal receipt
 });
 test('historical confirmed payment from an earlier gateway instance grants no new action on its own',()=>{
  const s=state();s.fare_operation=op('confirmed',{epoch:21});s.fare_candidate=null;const x=setup(s);
- assert(!x.ui.busy);assert(!x.preview());assert.match(x.status,/记录.*当时余额/);
+ assert(!x.ui.busy);assert(!x.preview());assert.match(x.status,/上次收费旅行记录.*当时余额/);
 });
 test('explicit refusal or cancellation ends a request without reusing its old menu',async()=>{
  for(const status of ['rejected','cancelled']){

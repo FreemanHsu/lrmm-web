@@ -242,7 +242,7 @@ class FareUI {
   }else if(!c&&!status){
    if(offer&&this.offer?.quotes.size>1)status='城际旅行每程 500 GP。选择城镇查看费用，传送戒指不消耗。';
    else if(offer&&this.offer)status='前往'+towns[route.to]+'需要 500 GP，背包内须有普通传送戒指一件。请选择目的地查看费用。';
-   else if(o?.status==='confirmed')status='收费旅行记录 · 已确认抵达'+towns[destination(o.resource??281,o.choice??5)]+'，支付 500 GP，当时余额 '+o.after_gold+' GP，传送戒指未消耗。';
+   else if(o?.status==='confirmed')status='上次收费旅行记录 · 已确认抵达'+towns[destination(o.resource??281,o.choice??5)]+'，支付 500 GP，当时余额 '+o.after_gold+' GP，传送戒指未消耗。';
    else if(refused(o?.status))status='本次旅行已被拒绝或取消。不会自动重试。';
    if(offer&&!this.offer&&!refused(o?.status)){
     status=unavailable(this.world)+(status?' '+status:'');
