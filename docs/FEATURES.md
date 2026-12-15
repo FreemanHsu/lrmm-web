@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[F14–F16](evidence/client-phase-10/stage-acceptance.md#L949) 私聊、公会发送和查名单已在丢失移动响应时验证停用。好友、职务、接任、入会和公会仓库的拦截仅作离线验证。
+
 [F03、F12、F14、F15](evidence/client-phase-7/moving-peer.md) 队伍与交易窗口在移动待核对时停用操作。丁的实服提示经过刷新、独立重登验证。组队收到邀请时仍保留本地倒计时，报价草稿保留由离线回放验证。
 
 [八 BJ](evidence/client-phase-8/gate-ready.md) 步行到出口后，新场景就绪即检查是否到达。手动停止时画面保留停止结果。

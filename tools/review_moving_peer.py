@@ -7,6 +7,7 @@ import sys
 
 from review_client_saves import ROOT, Mismatch, check, compare, snapshot
 from review_gate_ready import roster
+from review_pet_entry_frames import STATS
 from review_tree_survey import LOG_ROOT, versions
 
 MEET = [117, 99]
@@ -27,8 +28,8 @@ def rows(events, kind, seat=None):
             and (seat is None or r['seat'] == seat)]
 
 
-def read(run):
-    version, seats = SOURCES[run]
+def read(run, *, source=None):
+    version, seats = SOURCES[run] if source is None else source
     pages = [json.loads(line) for line in (ROOT/f'multi-{run}/timeline.ndjson').read_text().splitlines()]
     check({r['seat'] for r in pages} == seats.keys(), 'seats')
     logs = {}
@@ -116,6 +117,24 @@ def frames(pages, log):
         check(len(group) == 4 and sorted(expected) == event[7] and event[2] and event[5] == 1, 'actor')
 
 
+def pet_vitals(state):
+    world = state['world']
+    check(world['pets_snapshot_complete'] and len(world['pets']) == 23, 'pet roster')
+    check([m['slot'] for m in state['latest']] == [0,1,2,3], 'motion slots')
+    for slot, (resource, hp, mp, max_hp, max_mp) in enumerate(STATS):
+        pet = world['pets'][f'0:{slot}']
+        motion = state['latest'][slot+1]
+        check(pet['resource'] == resource and pet['slot'] == slot and pet['storage'] == 0
+              and motion['generation'] == pet['generation'], 'pet binding')
+        if motion.get('position_source') == 'wire_76':
+            check('active_slot' not in motion and motion['position_valid'] is False, 'motion only')
+        else:
+            check(motion.get('position_source') == 'owner_stationary_report'
+                  and motion.get('active_slot') == slot and motion['position_valid'] is True, 'entry position')
+        check(pet['stats_current'] and pet['stats'][10:14] == [hp,mp,max_hp,max_mp]
+              and pet['hp'] == hp and pet['max_hp'] == max_hp, 'pet vitals')
+
+
 def interrupt(pages, logs):
     http(pages, 'A', [['move']*9, ['move'], []])
     http(pages, 'D', [[], []])
@@ -126,6 +145,7 @@ def interrupt(pages, logs):
     states = {tag: snapshot('7ap-01/A-'+tag) for tag in ('first','met','before','after','refreshed','final')}
     roster(a, states, entries)
     for tag, state in states.items():
+        pet_vitals(state)
         expected = deepcopy(b)
         if tag not in ('first', 'met'):
             expected['world']['player']['cell'] = MEET
@@ -269,7 +289,7 @@ def return_walk(pages, logs):
         check(actor['target'] == (STEP if tag=='initial' else target), 'saved target')
 
 
-def audit(runtime):
+def audit(runtime, *, tails=None):
     for run, validate, mutations in [
         ('7ap-01', interrupt, [
             ('A',432,'waiting_slots',[]), ('D',122,'entry_generation',22),
@@ -304,7 +324,7 @@ def audit(runtime):
         from review_tree_survey import review
         check((LOG_ROOT/'fare-journal.json').read_bytes() == (ROOT/'multi-9bk-01/return-receipt.json').read_bytes(),
               'return receipt')
-        review(True, tails=dict(A=2108,B=772,C=332,D=279,E=171))
+        review(True, tails=tails if tails is not None else dict(A=2108,B=772,C=332,D=279,E=171))
 
 
 if __name__ == '__main__':
