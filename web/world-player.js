@@ -1137,7 +1137,9 @@ function render(){
  reportMoveProgress();
  retainPetHeal();
  const fireBinding=retainFireball(),stunBinding=currentStunBinding(),weakenBinding=currentWeakenBinding(),bindBinding=currentBindBinding(),snatchBinding=currentSnatcherBinding(),areaStunBindings=currentAreaStunBindings(),areaHealBindings=currentAreaHealBindings(),areaDamageBindings=currentAreaDamageBindings(),petTargetBindings=currentPetTargetBindings();currentPetPositiveBindings();
- window.minimapUI?.paint({data,ground,liveMode,ready:live?.ready,epoch:live?.epoch,generation:live?.generation,world:liveWorld,player:sim?.player,pets:sim?.pets});
+ window.minimapUI?.paint({data,ground,liveMode,ready:live?.ready,epoch:live?.epoch,generation:live?.generation,
+  world:liveWorld,player:sim?.player,pets:sim?.pets,collision:live?.collision?.current,
+  motion:live?.movementUncertain||live?.movingPost?null:live?.motion?.get(0)});
  if(followCamera){camera.x=sim.player.pos.x-canvas.width/2;camera.y=sim.player.pos.y-canvas.height/2}
  window.Experience?.refreshHover?.(camera);
  ctx.imageSmoothingEnabled=false;

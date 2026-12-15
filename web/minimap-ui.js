@@ -6,6 +6,16 @@
  // 1707 43176f uses fixed scales even on maps with a 277 or 279 px AN.
  const nativePoint=p=>({x:Math.trunc(p.x*278/16384),y:Math.trunc(p.y*139/8192)+68});
  const hintPrompt='悬停查看原版地点提示';
+ // An arrival remains valid even when the next NPC placement blocks that
+ // tile for walking. Never infer a new spawn or change the marker from this.
+ function blockedHere(frame,entry){
+  const {collision,motion,data,player:{cell}}=frame,p=collision?.projection;
+  return integer(entry,1,Number.MAX_SAFE_INTEGER)&&p?.status==='active'&&p.map===data.map&&
+   p.epoch===frame.epoch&&p.entry_generation===entry&&p.width===data.width&&p.height===data.height&&
+   motion?.slot===0&&motion.position_valid===true&&!motion.position_requires_resync&&
+   motion.target?.[0]===cell.x&&motion.target[1]===cell.y&&
+   collision.flags?.length===p.width*p.height&&!!(collision.flags[cell.x*p.height+cell.y]&1);
+ }
  // Keep the original anchor for each service. Spread only the numbered
  // badges, in route order, so changing the selected route never moves them.
  const offsets=[{x:0,y:0}];
@@ -130,7 +140,7 @@
    if(this.destroyed)return;
    this.clear();
    if(!state?.ready||!state.world||typeof state.map!=='string'||!integer(state.epoch,0,Number.MAX_SAFE_INTEGER)||!integer(generation,0,Number.MAX_SAFE_INTEGER))return;
-   this.context={world:state.world,map:state.map,epoch:state.epoch,generation};
+   this.context={world:state.world,map:state.map,epoch:state.epoch,entry:state.entry_generation,generation};
   }
   nativeMap(data){
    const pack=root.MINIMAPS,map=pack?.maps?.[data.map];
@@ -201,12 +211,13 @@
    const destination=this.destination?.value,{native,project,mark}=this.terrain;
    const p=project(player.pos),pets=native?activePets(world,frame.pets).map(a=>project(a.pos)):[];
    const alternate=!!root.dailyRouteAlternate?.(data.map,destination);
-   const key=[p.x,p.y,player.cell.x,player.cell.y,destination,alternate,...pets.flatMap(q=>[q.x,q.y])].join(',');
+   const notice=blockedHere(frame,c.entry)?'此格受阻':'';
+   const key=[p.x,p.y,player.cell.x,player.cell.y,destination,alternate,notice,...pets.flatMap(q=>[q.x,q.y])].join(',');
    if(this.lastPaint===key)return;
    const title=`${data.label} · 地图 ${data.map}`,position=`坐标：(${player.cell.x}, ${player.cell.y})`;
    if(this.name.textContent!==title)this.name.textContent=title;
    if(this.position.textContent!==position)this.position.textContent=position;
-   if(this.status.textContent)this.status.textContent='';
+   if(this.status.textContent!==notice)this.status.textContent=notice;
    this.canvas.hidden=false;this.legend.hidden=false;
    if(this.lastPaint===null)this.leave();
    const ctx=this.ctx,{width,height}=this.canvas;
@@ -222,7 +233,7 @@
    }else{
     ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle='#fff2a5';ctx.fill();ctx.strokeStyle='#172724';ctx.lineWidth=2;ctx.stroke();
    }
-   const aria=`${data.label}，当前位置 ${player.cell.x}，${player.cell.y}`;
+   const aria=`${data.label}，当前位置 ${player.cell.x}，${player.cell.y}`+(notice?'，'+notice:'');
    if(this.canvas.getAttribute?.('aria-label')!==aria)this.canvas.setAttribute('aria-label',aria);
    this.lastPaint=key;
   }

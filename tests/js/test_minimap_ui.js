@@ -205,3 +205,35 @@ console.log('Minimap: original atlas, scaled strict ordered hints, authoritative
  }
  ui.destroy();
 }
+
+// On 057 a valid spawn can acquire the NPC collision bit after the first frame.
+{
+ const ui=new window.MinimapUI(),data={...map,width:256,height:256};
+ const position=nodes['minimap-position'],flags=new Uint8Array(65536);
+ const projection={map:'057',status:'active',epoch:7,entry_generation:4,width:256,height:256,revision:9};
+ const motion={slot:0,position_valid:true,target:[158,104]};
+ const f={...frame,data,player:actor(158,104),motion,collision:{projection,flags}};
+ ui.sync({...state,entry_generation:4},3);
+ ui.paint(f);ui.atlas.complete=true;
+ const point='坐标：(158, 104)';
+ ui.paint(f);assert.equal(position.textContent,point);
+ flags[158*256+104]=7;
+ const status=nodes['minimap-status'];
+ ui.paint(f);assert.equal(position.textContent,point);assert.equal(status.textContent,'此格受阻');
+ assert.match(nodes['minimap-canvas'].attrs['aria-label'],/此格受阻/);
+ const paints=contexts[0].calls.length;
+ ui.paint(f);assert.equal(contexts[0].calls.length,paints);
+ for(const change of [{map:'059'},{epoch:6},{entry_generation:3},{status:'unavailable'},{height:255}]){
+  ui.paint({...f,collision:{projection:{...projection,...change},flags}});
+  assert.equal(status.textContent,'');
+  ui.paint(f);assert.match(status.textContent,/此格受阻/);
+ }
+ for(const change of [{slot:1},{position_valid:false},{position_requires_resync:true},{target:[155,103]}]){
+  ui.paint({...f,motion:{...motion,...change}});assert.equal(status.textContent,'');
+ }
+ flags[158*256+104]=2;ui.paint(f);assert.equal(status.textContent,'');
+ flags[158*256+104]=1;ui.paint(f);assert.match(status.textContent,/此格受阻/);
+ flags[158*256+104]=0;ui.paint(f);assert.equal(status.textContent,'');
+ assert.doesNotMatch(nodes['minimap-canvas'].attrs['aria-label'],/受阻/);
+ ui.destroy();
+}

@@ -123,6 +123,11 @@ main.in-world #field-chat::before{content:"1707 · 测试服";position:absolute;
  #minimap-panel::after{content:'';position:absolute;inset:0;width:278px;height:142px;background:url(native-hud/minimap.png) no-repeat}
  #play-windows #minimap-panel :is(#minimap-map-name,#minimap-position){position:absolute;top:0;left:3px;z-index:1;line-height:17px;margin:0;color:#fff;font-size:13px;font-weight:bold;-webkit-text-stroke:2px #281e17;paint-order:stroke fill}
  #play-windows #minimap-panel #minimap-position{top:18px}
+ #play-windows #minimap-panel:has(#minimap-canvas:not([hidden])) #minimap-status:not(:empty){
+  position:absolute;top:116px;left:4px;z-index:1;margin:0;padding:1px 6px;width:max-content;
+  color:#ffe9a8;background:#332413e6;border:1px solid #cdab70;border-radius:4px;
+  font-size:13px;line-height:17px;font-weight:bold
+ }
  #minimap-toggle{top:2px;right:auto;bottom:auto;left:234px;font-size:0;border:1px solid #cdab70;background:#3324139c;padding:0;width:21px;height:21px;z-index:2}
  #minimap-toggle:after{content:'N';font:bold 12px system-ui;color:#fff}
  #minimap-toggle[aria-expanded=true]:after{content:'×'}
