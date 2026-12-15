@@ -123,6 +123,42 @@ test('report the nearest stationary range without reselecting a moving target',(
  assert.match(x.ui.note,/移动尚未确认/);
  assert.equal(x.calls.length,0);
 });
+test('a missed pick follows visible range changes but never selects or sends',()=>{
+ const x=setup(),m=x.ui.world.entities['4:9'],status=()=>x.node('status').textContent;
+ x.chosen=null;x.view.pickMonster=()=>assert.fail('implicit choice');
+ m.cell=[110,100];assert.equal(x.ui.pick(),false);
+ assert.match(status(),/9 格/);
+ m.target=[109,100];x.event(null,{type:'entity'});
+ assert.doesNotMatch(status(),/9 格/);assert.match(status(),/没有.*静止位置/);
+ m.cell=m.target;x.event(null,{type:'entity'});
+ assert.match(status(),/八格内有静止怪物/);assert.equal(x.ui.monster(),null);
+ assert.ok(x.node('select').disabled&&x.node('confirm').disabled);
+ x.live.pending.add('1');x.ui.paint();assert.doesNotMatch(status(),/八格内有/);
+ assert.match(status(),/移动尚未确认/);
+ x.live.pending.clear();x.ui.paint();assert.match(status(),/八格内有/);
+ x.chosen=target();x.ui.paint();assert.doesNotMatch(status(),/八格内有/);
+ assert.ok(!x.node('select').disabled&&x.node('confirm').disabled);
+ assert.equal(x.calls.length,0);
+});
+test('miss feedback never migrates to another caster, snapshot or session',()=>{
+ for(const invalidate of [x=>x.ui.selectCaster(1),x=>x.live.generation++,x=>x.ui.world.entry_generation++,x=>x.ui.world.pets['0:0'].generation++,x=>x.ui.sync(state())]){
+  const x=setup(),m=x.ui.world.entities['4:9'];x.chosen=null;
+  m.cell=[110,100];assert.equal(x.ui.pick(),false);m.cell=[109,100];
+  invalidate(x);x.ui.paint();
+  assert.doesNotMatch(x.node('status').textContent,/9 格|八格内有/);
+  assert.equal(x.calls.length,0);
+ }
+});
+test('a position warning clears on recovery without overriding other messages',()=>{
+ const x=setup(),motion=x.live.motion.get(0);
+ x.chosen=null;motion.position_requires_resync=true;
+ assert.equal(x.ui.pick(),false);assert.match(x.ui.note,/主人位置未确认/);
+ motion.position_requires_resync=false;x.shared='请先结束其他操作';x.ui.paint();
+ assert.equal(x.ui.note,'请先结束其他操作');
+ x.shared='';x.ui.paint();assert.match(x.ui.note,/八格内有静止怪物/);
+ x.ui.note='独立提示';x.ui.paint();assert.equal(x.ui.note,'独立提示');
+ assert.equal(x.ui.miss,null);assert.equal(x.calls.length,0);
+});
 test('pet movement and target movement report separate reasons, never pick while previewing',()=>{
  const x=setup();x.view.pickMonster=()=>assert.fail('selection changed');
  assert.ok(x.ui.select());assert.equal(x.ui.pick(),false);assert.ok(x.ui.preview);

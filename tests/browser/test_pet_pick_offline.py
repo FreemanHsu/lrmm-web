@@ -38,6 +38,19 @@ def verify(page,out,r):
         assert '9 格' in status.inner_text() and preview.is_disabled() and confirm.is_disabled()
         assert page.evaluate('!gameplay.selected && __calls.length===0')
         page.evaluate("()=>{gameplay.world.entities['4:23'].cell=originalCell;petTargetUI.paint()}")
+        assert '八格内有静止怪物' in status.inner_text() and '9 格' not in status.inner_text()
+        assert preview.is_disabled() and confirm.is_disabled()
+        assert page.evaluate('!gameplay.selected && __calls.length===0')
+        page.evaluate("""()=>{
+          const m=gameplay.world.entities['4:23'];
+          m.target=[m.cell[0]+1,m.cell[1]];
+          petTargetUI.paint();
+        }""")
+        assert '没有已确认静止位置' in status.inner_text() and '八格内有' not in status.inner_text()
+        page.evaluate("()=>{delete gameplay.world.entities['4:23'].target;petTargetUI.paint()}")
+        assert '八格内有静止怪物' in status.inner_text()
+        assert page.evaluate('!gameplay.selected && __calls.length===0')
+        page.screenshot(path=out/f'{width}-available.png')
         near.click(timeout=2300)
         assert page.evaluate("gameplay.selected==='4:23' && __calls.length===0 && !petTargetUI.busy")
         assert preview.is_enabled() and confirm.is_disabled()
