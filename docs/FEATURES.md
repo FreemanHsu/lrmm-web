@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+F15、K30 [七 AJ](evidence/client-phase-7/trade.md#L226) 纯金币成交、第三端隔离、两端刷新和三端独立存档通过。双方均收到原服终态。
+
 F14–F16 [七 AH、AI](evidence/client-phase-7/trade.md#L198) 新增前次交易凭据保存与未就绪状态的隐私保护。真实成交终态遗失仍缺样本。
 
 F01、F09、F12–13 [九 BD](evidence/client-phase-9/quest-review.md#L306) 新增马吉利塔蓝祭祀的步行入口与只读等级菜单。未增加任务或实玩地图计数。

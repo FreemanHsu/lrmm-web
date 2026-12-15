@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+12 月 15 日 14:33 [七 AJ](evidence/client-phase-7/trade.md#L226) 三端同格，甲付 1 GP、丁收 1 GP，戊未见交易详情。两笔历史均可复核。五端离线，乙、丙未登录。
+
 [七 AI](evidence/client-phase-7/trade.md#L212) 当网关尚未就绪或交易双方授权不全时，报价与本人差额不再进入新快照，未决继续冻结。未新增登录。
 
 12 月 15 日 13:56 [九 BD](evidence/client-phase-9/quest-review.md#L306) 在马吉利塔核到蓝祭祀等级表，未接取。五端均离线，乙丙 006 待独立重登。
