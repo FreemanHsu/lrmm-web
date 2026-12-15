@@ -125,8 +125,12 @@ class PetTargetUI {
     best={monster:m,distance};
   }
   if(!best)return {reason:'未改选。当前没有已确认静止位置的怪物。'};
-  if(best.distance>8)return {reason:`未改选。当前最近的静止怪物距施法宠 ${best.distance} 格，超过 8 格。`};
-  if(hintOnly)return {reason:'八格内有静止怪物，点击选怪按钮重新选择。'};
+  if(best.distance>8||hintOnly){
+   const m=best.monster,where=this.monsterName(m)+'（'+m.cell.join('，')+'）';
+   return {reason:best.distance>8?
+    `未改选。最近的静止怪物 ${where} 距施法宠 ${best.distance} 格，超过 8 格。`:
+    `八格内有静止怪物 ${where}，点击选怪按钮重新选择。`};
+  }
   return {candidate:{...best,caster:copy(row.caster),context:this.context(),target:identity(best.monster),
    positions:copy(this.positions(row,best.monster))}};
  }

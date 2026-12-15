@@ -159,6 +159,28 @@ test('a position warning clears on recovery without overriding other messages',(
  x.ui.note='独立提示';x.ui.paint();assert.equal(x.ui.note,'独立提示');
  assert.equal(x.ui.miss,null);assert.equal(x.calls.length,0);
 });
+test('range advice uses the visible stationary monster and caster, never an endpoint or prior sighting',()=>{
+ const x=setup(),w=x.ui.world,m=w.entities['4:9'],status=()=>x.node('status').textContent;
+ x.chosen=null;
+ x.view.pickMonster=()=>assert.fail('implicit selection');
+ x.view.monsterName=id=>id===33?'泡泡龙':'尖嘴鸡';
+ m.cell=[116,100];assert.equal(x.ui.pick(),false);
+ assert.match(status(),/泡泡龙（116，100）.*15 格/);
+ const other=w.entities['4:7']={...m,id:7,key:'4:7',resource:113,cell:[101,115]};
+ x.ui.paint();
+ assert.match(status(),/尖嘴鸡（101，115）.*15 格/);
+ assert.doesNotMatch(status(),/116，100/);
+ other.target=[103,100];x.ui.paint();
+ assert.doesNotMatch(status(),/尖嘴鸡|103，100/);
+ assert.match(status(),/泡泡龙（116，100）/);
+ m.hp=0;x.ui.paint();assert.doesNotMatch(status(),/116，100/);
+ m.hp=10;m.cell=[109,100];x.ui.paint();
+ assert.match(status(),/八格内有静止怪物.*泡泡龙（109，100）/);
+ m.entry_generation++;m.cell=[113,103];x.ui.paint();
+ assert.match(status(),/泡泡龙（113，103）.*12 格/);
+ delete w.entities['4:9'];x.ui.paint();assert.doesNotMatch(status(),/泡泡龙|113，103/);
+ assert.equal(x.calls.length,0);assert.equal(x.ui.monster(),null);
+});
 test('pet movement and target movement report separate reasons, never pick while previewing',()=>{
  const x=setup();x.view.pickMonster=()=>assert.fail('selection changed');
  assert.ok(x.ui.select());assert.equal(x.ui.pick(),false);assert.ok(x.ui.preview);

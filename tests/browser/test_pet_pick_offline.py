@@ -36,9 +36,15 @@ def verify(page,out,r):
         near.click(timeout=2300)
         status=page.locator('#pet-target-status')
         assert '9 格' in status.inner_text() and preview.is_disabled() and confirm.is_disabled()
+        x,y=page.evaluate('originalCell')
+        far=f'泡泡龙（{x+8}，{y}）'
+        near_text=f'泡泡龙（{x}，{y}）'
+        assert far in status.inner_text() and near_text not in status.inner_text(), status.inner_text()
+        page.screenshot(path=out/f'{width}-range.png')
         assert page.evaluate('!gameplay.selected && __calls.length===0')
         page.evaluate("()=>{gameplay.world.entities['4:23'].cell=originalCell;petTargetUI.paint()}")
         assert '八格内有静止怪物' in status.inner_text() and '9 格' not in status.inner_text()
+        assert near_text in status.inner_text() and far not in status.inner_text()
         assert preview.is_disabled() and confirm.is_disabled()
         assert page.evaluate('!gameplay.selected && __calls.length===0')
         page.evaluate("""()=>{
@@ -47,8 +53,14 @@ def verify(page,out,r):
           petTargetUI.paint();
         }""")
         assert '没有已确认静止位置' in status.inner_text() and '八格内有' not in status.inner_text()
+        assert '泡泡龙' not in status.inner_text()
         page.evaluate("()=>{delete gameplay.world.entities['4:23'].target;petTargetUI.paint()}")
         assert '八格内有静止怪物' in status.inner_text()
+        assert near_text in status.inner_text()
+        assert status.evaluate("""e=>{
+          const b=e.getBoundingClientRect(),p=e.closest('.play-panel').getBoundingClientRect();
+          return b.top>=p.top && b.bottom<=p.bottom+1 && e.scrollWidth<=e.clientWidth+1 && !scrollY;
+        }""")
         assert page.evaluate('!gameplay.selected && __calls.length===0')
         page.screenshot(path=out/f'{width}-available.png')
         near.click(timeout=2300)
