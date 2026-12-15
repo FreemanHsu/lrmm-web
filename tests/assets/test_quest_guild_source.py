@@ -177,3 +177,23 @@ class GuildQuestSources(unittest.TestCase):
         self.assertEqual([k(1, pc) for pc in (54, 56, 57, 59, 61, 63, 65, 69)],
                          ['AddItemCount', 4423, -1, 'AddHeroExp', 8000, 'EndQuest', 145, REPLIES[145, 'submit']])
         self.assertEqual([k(2, pc) for pc in (74, 76, 112, 114)], ['StartQuest', 146, 'EndQuest', 145])
+        # NPC 219 checks the medicinal fruit and requests the same XP as NPC 205.
+        # The item name, not the quest title, identifies the disputed handoff.
+        self.assertEqual(root['constants'][3], 'NPC_QUEST_304')
+        for index, pc, api, args in (
+                (2,86,'GetItemCount',[4426,0]), (2,98,'AddItemCount',[4426,-1]),
+                (2,103,'AddHeroExp',[8000]), (2,112,'EndQuest',[145]),
+                (3,24,'AddItemCount',[4424,1]), (3,40,'AddItemCount',[4425,1]),
+                (3,50,'AddItemCount',[4426,1])):
+            seq = root['children'][index]['code'][pc-1:pc+2+len(args)]
+            self.assertEqual([LUA_OPS[x & 63] for x in seq],
+                             ['GETGLOBAL','MOVE']+['LOADK']*len(args)+['CALL'])
+            self.assertEqual(k(index,pc),api)
+            self.assertEqual([k(index,pc+2+i) for i in range(len(args))],args)
+            self.assertEqual(seq[-1] >> 23,2+len(args))
+        from research_ordinary_consumables import excerpt
+        items = image.static_table('s_item.MYD')
+        self.assertEqual(hashlib.sha256(items).hexdigest(), TABLE_HASHES['s_item.MYD'])
+        for offset,item,label in [(237271,'4423','水果箱子'), (237395,'4424','未熟的克拉卡斯果实'),
+                                  (237527,'4425','熟透的克拉卡斯果实'), (237659,'4426','10年的克拉卡斯果实')]:
+            self.assertEqual(excerpt(items,offset,2)[0],[item,label])

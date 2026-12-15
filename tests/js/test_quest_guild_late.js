@@ -224,6 +224,21 @@ test('fruit tracker and stale preview stop on any 146 entry, even before or afte
   }
  }
 });
+test('a running 146 keeps its own visible warning without a 145 destination',()=>{
+ const y=setup(145,'submit',[item(0,4423),item(1,4426)]);
+ for(const log of [{146:1},{145:2,146:1},{145:0,146:1},{145:255,146:1}]){
+  y.world.quests=log;
+  assert.deepEqual(late.fruitObjective(y.world),{title:'找克拉卡斯的叶子',progress:'任务记录冲突',goal:'暂停交付',destination:null});
+  assert.equal(y.ui.objectives().length,1);
+  y.world.quests_snapshot_complete=false;
+  assert.equal(y.ui.objectives().length,0);
+  y.world.quests_snapshot_complete=true;
+ }
+ for(const state of [0,2,255]){
+  y.world.quests={145:2,146:state};
+  assert.equal(late.fruitObjective(y.world),null);
+ }
+});
 test('a unique ordinary fruit box is required before directing a handoff',()=>{
  const y=setup(145,'submit',[item(0,4423)]);
  const box=y.world.inventory.pocket[0];

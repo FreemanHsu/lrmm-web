@@ -355,6 +355,10 @@ function trackText(w,waiting){
  return lines.join(' ');
 }
 function fruitObjective(w,waiting=false){
+ // Keep a disputed active 146 visible even if the server already marked 145
+ // complete. Never create a 145 route from a 146 row or from either item.
+ if(w.quests[145]!==1&&w.quests[146]===1)
+  return {title:'找克拉卡斯的叶子',progress:'任务记录冲突',goal:'暂停交付',destination:null};
  if(w.quests[145]!==1)return null;
  if(!stageValid(145,w))return {title:title(145),progress:'任务记录冲突',goal:'暂停交付',destination:null};
  if(waiting)return {title:title(145),progress:'待核对',goal:'核对任务结果',destination:null};

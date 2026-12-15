@@ -1,6 +1,33 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 {
+ const {caption,entries}=require('../../web/quest-journal.js');
+ const pocket={};
+ const w={quests_snapshot_complete:true,inventory:{pocket},quests:{145:2,146:1},
+   drops:{1:{item:4426,count:20}},player:{experience:'8000'}};
+ const log=()=>Object.fromEntries(entries(w.quests,{}).map(r=>[r.id,r.status]));
+ const note=id=>caption(id,w.quests[id],w);
+ assert.deepEqual(log(),{145:'日志完成 · 待核',146:'进行中 · 待核'});
+ for(const id of ['145','146']){
+  assert.match(note(id),/暂停交付[\s\S]*叶子.*10年的克拉卡斯果实/);
+  assert.match(note(id),/水果箱子 ×0.*10年的克拉卡斯果实 ×0/);
+  assert.match(note(id),/8000.*不能/);
+  assert.doesNotMatch(note(id),/可交付|已送达|前往|已领取/);
+ }
+ for(const [slot,item,count] of [[0,4423,1],[1,4424,3],[2,4425,2],[3,4426,1],[79,4426,1]])
+  pocket[slot]={slot,item,count};
+ assert.match(note('145'),/水果箱子 ×1.*10年的克拉卡斯果实 ×2/);
+ pocket[79].slot=80;
+ assert.match(note('146'),/背包数量待同步/);
+ assert.doesNotMatch(note('145'),/×/);
+ w.quests={146:255};
+ assert.deepEqual(log(),{146:'状态待核对'});
+ assert.match(note('146'),/暂停交付/);
+ w.quests={145:2};
+ assert.deepEqual(log(),{145:'已完成'});
+ assert.doesNotMatch(note('145'),/冲突|果实/);
+}
+{
  const {caption}=require('../../web/quest-journal.js');
  const pocket={0:{slot:0,item:4361,count:8},1:{slot:1,item:4361,count:2},2:{slot:2,item:4362,count:10}};
  const w={quests_snapshot_complete:true,quests:{165:1,166:1,167:1},inventory:{pocket},

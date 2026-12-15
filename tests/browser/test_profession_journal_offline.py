@@ -121,12 +121,43 @@ def verify(page, out, report):
             page.keyboard.up('Space')
         assert route.is_disabled() and '暂停交付' in route.inner_text()
         assert '任务记录冲突' in note.inner_text() and '暂停交付' in status.inner_text()
+        assert '水果箱子 ×1、10年的克拉卡斯果实 ×0' in note.inner_text()
         assert '送至黑尔斯波' not in status.inner_text()
         old.evaluate('el=>el.click()')
         assert page.locator('#daily-destination').input_value()==previous
         assert not page.locator('#npc-panel').is_visible()
         route.scroll_into_view_if_needed()
         page.screenshot(path=out/f'{width}x{height}-fruit-conflict.png')
+        page.evaluate("journalSeed(3,{145:2,146:1})")
+        assert route.is_disabled() and '找克拉卡斯的叶子' in page.locator('#quest-routes').inner_text()
+        box=book.locator('[data-quest="145"]')
+        assert '日志完成 · 待核' in box.inner_text()
+        assert '进行中 · 待核' in book.locator('[data-quest="146"]').inner_text()
+        box.click()
+        assert '暂停交付' in note.inner_text() and '8000' in note.inner_text()
+        page.evaluate("""()=>{
+          window.fruitSheet=document.querySelector('#quest-journal img');
+          const bag=worldPreview.liveWorld.inventory.pocket;
+          for(const [slot,item] of [[13,4424],[14,4425],[79,4426]])
+            bag[slot]={...bag[8],slot,item};
+          questActionUI.paint();
+        }""")
+        assert image.evaluate('el=>el===window.fruitSheet')
+        assert '水果箱子 ×1、10年的克拉卡斯果实 ×1' in note.inner_text()
+        assert '水果外卖日志已完成' not in status.inner_text()
+        note.scroll_into_view_if_needed()
+        page.screenshot(path=out/f'{width}x{height}-fruit-log.png')
+        page.evaluate("""()=>{
+          const bag=worldPreview.liveWorld.inventory.pocket;
+          for(const slot of [13,14,79])delete bag[slot];
+          questActionUI.paint();
+        }""")
+        assert '10年的克拉卡斯果实 ×0' in note.inner_text()
+        page.evaluate("journalSeed(3,{146:1})")
+        assert book.locator('button').count()==1 and '叶子' in note.inner_text()
+        assert route.is_disabled() and '暂停交付' in route.inner_text()
+        page.evaluate("journalSeed(3,{145:2,146:2})")
+        assert route.count()==0 and '记录冲突' in note.inner_text()
         page.evaluate("journalSeed(3,{145:1})")
         page.evaluate("""()=>{
           worldPreview.liveWorld.inventory.pocket[8].duration=1;

@@ -3,11 +3,15 @@
 (function(root){
  'use strict';
  const kinds={1:'进行中',2:'已完成'};
+ // The 146 handoff can end 145. Preserve each server row and its raw state.
+ const fruitConflict=(id,log)=>id==='146'||id==='145'&&Object.hasOwn(log||{},146);
+ const fruitKinds={1:'进行中 · 待核',2:'日志完成 · 待核'};
  const priority=state=>state===1?0:state===2?1:2;
  function entries(log,catalog){
   return Object.entries(log).map(([id,state])=>{
    const entry=catalog?.[id];
-   return {id,state,status:kinds[state]||'状态待核对',
+   const labels=fruitConflict(id,log)?fruitKinds:kinds;
+   return {id,state,status:labels[state]||'状态待核对',
     category:['世界','一般'][entry?.group]||'其他',
     title:entry?.name||'未收录任务',sheet:entry?.sheet===true};
   }).sort((a,b)=>priority(a.state)-priority(b.state)||Number(a.id)-Number(b.id));
@@ -326,8 +330,13 @@
   ['145',[[[4423,'水果箱子',1]],'从米格瑞塔农场主处领箱，交给黑尔斯波的水果商贩。']]
  ]);
  function legacyText(id,state,w){
-  if(id==='146'||id==='145'&&Object.hasOwn(w?.quests||{},146))
-   return '任务记录冲突。鲁啵的任务 146 会请求结束任务 145。请保留水果箱子和克拉卡斯果实，暂停交付。不能仅凭经验或完成标记判断送达。';
+  if(fruitConflict(id,w?.quests)){
+   const bag=pocketTotals(w);
+   const counts=bag?'当前背包 · 水果箱子 ×'+(bag.get(4423)||0)+'、10年的克拉卡斯果实 ×'+(bag.get(4426)||0):'背包数量待同步。';
+   return '任务记录冲突，请保留物品，暂停交付。\n'+
+    '任务 146 标题写「叶子」，鲁啵要的是「10年的克拉卡斯果实」。交果时会请求结束任务 145。\n'+
+    '两项都请求 8000 经验，不能仅凭经验或完成标记判断送达。\n'+counts;
+  }
   const goddess=['104','105','106'].includes(id);
   const boi=id==='132'||id==='133';
   if(boi&&w?.player?.type!==3)return '波伊专属。请核对角色类型。';
