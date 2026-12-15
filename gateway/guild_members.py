@@ -125,7 +125,7 @@ class GuildMembers:
     def clear(self):
         if self.duty:
             self.admission.clear()
-            self.departure.offer = None
+            self.departure.offer = self.vault.visit.offer = None
             self.invitation.clear()
             self.duty.offer = None
             self.transfer.clear()
@@ -187,6 +187,10 @@ class GuildMembers:
         if self.duty:
             if self.vault.enabled:
                 meta['vault'] = self.vault.view(host,self,scope)
+                if meta['vault']==dict(status='available'):
+                    action = self.vault.visit.action(host,self,scope)
+                    if action:
+                        meta['vault_item'] = action
             pending = self.duty.pending
             meta['duty_pending'] = bool(pending or self.duty.store.faulted)
             meta['transfer'] = self.transfer.view(host,self,scope)

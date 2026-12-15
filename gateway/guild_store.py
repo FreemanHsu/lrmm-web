@@ -1,4 +1,4 @@
-"""Read one private guild store listing at the clerk and release its lock."""
+"""One private clerk visit. Read-only unless explicitly authorized."""
 import asyncio
 import re
 import struct
@@ -7,7 +7,8 @@ from client import ProtocolError
 from durable_json_store import AtomicJSONStore
 from guild_charter import CLERK
 from guild_store_listing import contents
-from guild_store_item import StoreRoundTrip, identity
+from guild_store_visit import ClerkVisit
+from guild_store_item import StoreRoundTrip, cell, identity
 from region_travel import _integer, _contact
 
 
@@ -45,10 +46,11 @@ def ledger(rows):
 
 
 class GuildStore:
-    """Open and close only. No inventory commands, auto-reopen or retry."""
+    """One open per login. No auto-reopen or retry."""
     def __init__(self,path):
         self.store = AtomicJSONStore(path,ledger)
         self.cycle = StoreRoundTrip(path.with_name('guild-store-item.json'))
+        self.visit = ClerkVisit(self.cycle)
         self.rows = self.store.value or []
         self.record = self.rows[-1] if self.rows else None
         self.enabled = False
@@ -84,9 +86,14 @@ class GuildStore:
             return dict(status='closed',counts=r['counts'])
         return dict(status='reading' if self.waiter else 'unknown')
 
-    def _capture(self,host,group):
+    def _capture(self,host,group,*,opened=False):
         s = group._scope(host)
-        require(self.view(host,group,s)==dict(status='available') and not self.waiter)
+        view = self.view(host,group,s)
+        if opened:
+            require(self.waiter and not self.ambiguous and view==dict(status='reading')
+                    and self.record['status']=='received')
+        else:
+            require(view==dict(status='available') and not self.waiter)
         p = s[2]
         require(host._party_allowed(p) and not p.members and not p.pending() and not p.invitation
                 and not p.uncertain and p.owner[1]==host.client.character['slot']
@@ -104,6 +111,10 @@ class GuildStore:
         if not self.waiter:
             return
         current,reply = self.waiter
+        if self.visit.observe(host,group,body,current):
+            return
+        if body[:1]==b'\x85':
+            return
         if reply.done() or self.record['status']!='requested':
             self.ambiguous = True
             return
@@ -129,12 +140,21 @@ class GuildStore:
 
     async def inspect(self,host,group,obj):
         async with host.request_lock:
-            require(type(obj) is dict and set(obj)=={'epoch','entry_generation','revision'}
-                    and all(_integer(i) for i in obj.values())
+            fields = {'epoch','entry_generation','revision'}
+            require(type(obj) is dict and set(obj) in (fields,fields|{'action','token'})
+                    and all(_integer(obj[k]) for k in fields)
                     and (obj['epoch'],obj['entry_generation'],obj['revision'])==
                         (host.epoch,host.entry_generation,group.revision))
             context = self._capture(host,group)
             s,_,rows,_ = context
+            offer = None
+            if 'action' in obj:
+                result = self.visit.preview(host,group,context,obj['action'],obj['token'])
+                if obj['token'] is None:
+                    return dict(guild_store_preview=result)
+                offer = result
+            else:
+                self.visit.offer = None
             reply = asyncio.get_running_loop().create_future()
             def current(source,roster):
                 return (source is host and roster is group and self.waiter is ticket
@@ -146,6 +166,8 @@ class GuildStore:
             suffix = struct.pack('<I',s[2].owner[0])
             def open_once():
                 require(context==self._capture(host,group))
+                if offer:
+                    self.visit.check(host,group,context,offer)
                 self._write(dict(epoch=s[0],entry=s[1],slot=s[2].owner[1],owner=s[3],
                     guild=s[4],name=s[5],status='requested',counts=None))
                 self.waiter = ticket
@@ -159,10 +181,33 @@ class GuildStore:
                 require(response is not None and self.record['status'] in ('received','busy'))
                 details,body = response
                 if self.record['status']=='received':
-                    # Closing uses the same authenticated actor, never a slot from the page.
-                    await asyncio.wait_for(client.send_guarded(b'\xc8\x16\1'+suffix,same_session),3)
-                    self._write(dict(self.record,status='released_request',
-                                     counts=None if self.ambiguous else self.record['counts']))
+                    try:
+                        if offer:
+                            def guard():
+                                require(same_session() and not self.ambiguous)
+                                self.visit.check(host,group,self._capture(host,group,opened=True),offer)
+                                return True
+                            require(details and guard())
+                            deposit = offer['action']=='deposit'
+                            try:
+                                position = cell(body,not deposit)
+                            except ValueError:
+                                return dict(guild_store_result='mismatch')
+                            if not deposit and position!=self.cycle.store.value['cell']:
+                                return dict(guild_store_result='mismatch')
+                            await self.visit.transfer(host,group,offer,body,guard)
+                    finally:
+                        # Close only our own lease. Never publish pre-transfer counts
+                        # as a post-transfer listing, even if the item reply was lost.
+                        if same_session():
+                            await asyncio.wait_for(client.send_guarded(b'\xc8\x16\1'+suffix,same_session),3)
+                            self._write(dict(self.record,status='released_request',
+                                             counts=None if offer or self.ambiguous else self.record['counts']))
+                        else:
+                            raise ValueError('仓库连接已变化，请保留原记录。')
+                    if offer:
+                        require(current(host,group) and self.cycle.status=='relogin')
+                        return dict(guild_store_result='relogin')
                 # The listing belongs only to this caller. Never put it in
                 # the replayable event stream, state snapshots or journal.
                 result = group.view(host)
@@ -185,5 +230,6 @@ class GuildStore:
                 raise ValueError('未能核对公会仓库，请保留记录，勿重复操作。') from exc
             finally:
                 if self.waiter is ticket:
+                    self.visit.finish()
                     self.waiter = None
                     group.publish(host)

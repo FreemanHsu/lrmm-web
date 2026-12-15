@@ -20,6 +20,7 @@ async (withAvatar=false) => {
  const gear={item:5917,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  const posts=[],original=w.player.name,originalMap=w.map;
  let charterChecks=0,stock=false,storeChecks=0;
+ const clerk=[];
  const emit=(type,fields)=>l.event({id:l.lastId+1,epoch,type,...structuredClone(fields)});
  const member=(name,entity_id,leader,point)=>({name,entity_id,leader,map:w.map,
   level:31,hp:108,max_hp:150,cell:[...point]});
@@ -57,6 +58,17 @@ async (withAvatar=false) => {
    charterChecks++;return {token:'a'.repeat(32)};
   }
   if(path==='/api/guild/store'&&body.epoch===epoch&&body.entry_generation===entry_generation&&body.revision===serial){
+   if(body.action){
+    if(stock!==body.action||!['deposit','withdraw'].includes(stock))throw Error('Invalid clerk direction');
+    const token='a'.repeat(32),slot=21,count=w.inventory.pocket[slot].count;
+    if(body.token===null){
+     clerk.push('preview');
+     return {guild_store_preview:{action:stock,slot,count,token}};
+    }
+    if(body.token!==token)throw Error('Missing preview');
+    clerk.push(stock);
+    return {guild_store_result:'relogin'};
+   }
    storeChecks++;
    await window.socialFixture.store('reading','channel');
    if(stock){
@@ -145,6 +157,12 @@ async (withAvatar=false) => {
   },
   checks:()=>charterChecks,
   storeChecks:()=>storeChecks,
+  clerk,
+  async clerkItem(action){
+   this.reset();
+   w.inventory.pocket[21]={...gear,slot:21,item:4370,count:action==='deposit'?10:9};
+   await this.store('available',null,action);
+  },
   changeBadge(rank){w.player.guild={...w.player.guild,rank}},
   async store(status,delivery,full=false){
    if(!delivery)stock=full;
@@ -158,6 +176,7 @@ async (withAvatar=false) => {
    const counts=leader?[0,Number(stock==='stored')]:stock?[20,20]:[0,0];
    const vault=status==='closed'?{status,counts}:{status};
    const state={entry_generation,guild_view,guild_members:{...base,status:'available',duties:[],vault}};
+   if(['deposit','withdraw'].includes(stock))state.guild_members.vault_item=stock;
    if(delivery==='response')return state;
    await emit('guild_state',state);
   },

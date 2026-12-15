@@ -317,6 +317,52 @@ function grouped(){
    assert(button());assert(!ui.vaultRead);
   }
  }
+ for(const scenario of ['cancel','deposit','withdraw','stale','change','loss','lost-preview','wrong-count','switch','twice']){
+  const {ui,c,el,calls}=fixture(),panel=el('social-guild'),action=scenario==='withdraw'?'withdraw':'deposit';
+  c.world.map='057';
+  Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:12}});
+  const stack=c.world.inventory.pocket['21']={item:4370,slot:21,count:10};
+  ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const scope={epoch:3,entry_generation:8,owner:'West',name:'Pines',revision:7};
+  const guild_view={...scope,mode:'member',sequence:0,channel:true,messages:[],
+   members:[{name:'West',leader:true,online:true},{name:'East',leader:false,online:true}]};
+  const image={type:'guild_state',...scope,guild_view,guild_members:{...scope,status:'available',duties:[],
+   vault:{status:'available'},vault_item:action}};
+  const text=n=>[n.textContent,...n.children.map(text)].join('|');
+  ui.event(image);
+  const word=action==='deposit'?'存入':'取回';
+  const before=panel.find('核对'+word+' 1 瓶超级药水');
+  assert(before,scenario);
+  const preview=before.onclick();before.onclick();
+  assert.equal(calls.length,1);assert.equal(calls[0].body.token,null);
+  if(scenario==='lost-preview')ui.show('party');
+  calls[0].resolve({guild_store_preview:{slot:21,count:scenario==='wrong-count'?1:10,action,token:'b'.repeat(32)}});
+  await preview;
+  if(scenario==='lost-preview'||scenario==='wrong-count'){
+   ui.show('guild');assert(!panel.find('确认'+word));continue;
+  }
+  const confirm=panel.find('确认'+word);
+  assert.ok(confirm);
+  assert.match(text(panel),action==='deposit'?/10 → 9/:/10 → 11/);
+  if(scenario==='cancel')panel.find('取消').onclick();
+  if(scenario==='switch'){ui.show('party');ui.show('guild')}
+  if(scenario==='stale')c.world.player.guild.rank=10;
+  if(scenario==='change')stack.count--;
+  const result=confirm.onclick();confirm.onclick();
+  if(['cancel','switch','stale','change'].includes(scenario)){
+   assert.equal(calls.length,1);assert(!panel.find('确认'+word));continue;
+  }
+  assert.equal(calls.length,2);
+  assert.equal(calls[1].path,'/api/guild/store');
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[1].body)),
+   {epoch:3,entry_generation:8,revision:7,action,token:'b'.repeat(32)});
+  if(scenario==='loss')calls[1].reject(Error('disconnected'));
+  else calls[1].resolve({guild_store_result:'relogin'});
+  await result;ui.event(image);ui.show('party');ui.show('guild');
+  assert.match(text(panel),scenario==='loss'?/存取结果待核/:/请重登后查看/);
+  assert.doesNotMatch(text(panel),/确认存入|确认取回|核对存入|核对取回|重登核对一致/);
+  assert.equal(calls.length,2);
+ }
  for(const scenario of ['member','wrong-item','wrong-count','not-empty','unknown','revoked','event-only']){
   const {ui,c,el,calls}=fixture(),panel=el('social-guild'),leader=scenario!=='member';
   c.world.map='057';

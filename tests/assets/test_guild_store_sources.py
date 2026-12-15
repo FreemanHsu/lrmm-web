@@ -100,3 +100,22 @@ class StoreSources(unittest.TestCase):
                           (0x809f9dd,'MakeItemPacketData'),(0x809f9f5,'AddStruct'),
                           (0x809fa12,'AddTo_ZC_SendQ')]:
             self.assertIn(token,self.zone[pos])
+
+    def test_requested_quantity_replaces_whole_stack_in_both_directions(self):
+        # Both 40-byte copies overwrite count at offset 0x14. The transfer
+        # amount is independent from the original quantity in the stack.
+        for address,fragment in [(0x80def4f,'ExtractWord'),(0x80def5b,'movw %ax, -0x1500('),
+                                 (0x80def92,'0x14(%esi)'),(0x80def96,'cmpw %ax, -0x1500('),
+                                 (0x80def9d,'ja '),(0x80df240,'-0x34(%ebp), %edi'),
+                                 (0x80df26f,'0x14(%esi)'),(0x80df272,'-0x20(%ebp)'),
+                                 (0x80df298,'movzwl -0x1500('),(0x80df29f,'movw %ax, -0x20('),
+                                 (0x80df2c0,'movzwl -0x1500('),(0x80df2e7,'movl %edi, 0x4(')]:
+            self.assertIn(fragment,self.zone[address])
+        for address,fragment in [(0x8061b9f,'ExtractWord'),(0x8061ba4,'movw %ax, -0xce8('),
+                                 (0x8061bd4,'movzwl -0xce8('),(0x8061bdf,'movl %eax, 0x10('),
+                                 (0x805e080,'movzwl 0x18('),(0x805e094,'movw %dx, -0x10a8('),
+                                 (0x805e835,'movzwl -0x10a8('),(0x805e849,'AddWord'),
+                                 (0x8061c2a,'ExtractWord'),(0x8061c3b,'movl %eax, %esi'),
+                                 (0x8061ca2,'movl %eax, -0x30('),(0x8061cc0,'movw %si, -0x30('),
+                                 (0x8061d64,'leal -0x44('),(0x8061d6d,'$0x28'),(0x8061d7c,'AddStruct')]:
+            self.assertIn(fragment,self.manager[address])

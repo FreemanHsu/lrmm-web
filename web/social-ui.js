@@ -117,7 +117,7 @@
    this.charter=this.charterDraft=this.charterFlight=null;
    this.admission=this.admissionDraft=this.admissionFlight=null;
    this.memberQuery=this.memberFlight=this.dutyFlight=this.vaultFlight=null;
-   this.vaultRead=null;
+   this.vaultRead=this.vaultReceipt=null;
    this.rosterScope=null;this.requiresRoster=false;
    this.refreshRevision=null;
    this.guildSend=null;
@@ -126,6 +126,8 @@
    this.show('chat');this.note('');this.paint();
   }
   show(tab){
+   this.vaultDraft=null;
+   if(this.vaultFlight)this.vaultFlight.cancelled=true;
    this.charterDraft=this.dutyDraft=this.transferDraft=null;
    this.admissionDraft=null;
    this.tab=tab;
@@ -699,10 +701,74 @@
     }
    }
   }
+  vaultItemControls(node,q){
+   const action=q.vault_item,deposit=action==='deposit',b=this.binding;
+   if(this.tab!=='guild'||!(deposit||action==='withdraw')||q.vault?.status!=='available'||
+      b.world.player.guild.rank!==12||!this.matchesRoster(this.guild.view))return false;
+   const valid=()=>this.current()&&this.tab==='guild'&&this.memberQuery===q&&
+    this.checkMemberAction(q)&&this.el('chat-panel').hasAttribute('data-front')&&
+    !this.memberFlight&&!this.guildSend&&!this.vaultFlight;
+   const button=(label,fn)=>{
+    const n=this.add(node,'button',label);n.type='button';n.dataset.vaultItem=label;
+    n.onclick=()=>{if(node.contains(n)&&valid())return fn()};
+   };
+   const word=deposit?'存入':'取回',draft=this.vaultDraft?.q===q?this.vaultDraft:null;
+   if(!draft){
+    button('核对'+word+' 1 瓶超级药水',()=>this.vaultItemAction(q,null));
+    return false;
+   }
+   const {slot,count}=draft;
+   this.add(node,'p','背包格 '+slot+' · 超级药水 '+count+' → '+(count+(deposit?-1:1))+' 瓶，金币不变。');
+   this.add(node,'p',deposit?'仅限空仓。存入后归公会保管，需重登核对后另行取回。':
+    '只取回原仓位的 1 瓶。请在取回后重登核对背包与空仓。');
+   button('确认'+word,()=>{
+    if(draft!==this.vaultDraft)return;
+    const stack=b.world.inventory?.pocket?.[String(slot)];
+    if(stack?.item!==4370||stack.slot!==slot||stack.count!==count){
+     this.vaultDraft=null;this.note('背包已变化，请重新核对。');this.paintGuild();return;
+    }
+    return this.vaultItemAction(q,draft.token);
+   });
+   button('取消',()=>{this.vaultDraft=null;this.paintGuild()});
+   return true;
+  }
+  async vaultItemAction(q,token){
+   const {epoch,entry_generation,revision,vault_item:action}=q,flight=this.vaultFlight={};
+   this.vaultDraft=null;this.note('');this.paintGuild();
+   const current=()=>this.vaultFlight===flight&&this.current()&&this.memberQuery?.revision===revision&&
+    this.matchesRoster(this.guild?.view);
+   let status='unknown';
+   try{
+    const out=await this.post('/api/guild/store',{epoch,entry_generation,revision,action,token});
+    if(!current())return;
+    if(token===null){
+     const p=out?.guild_store_preview;
+     if(flight.cancelled||this.memberQuery!==q||this.tab!=='guild'||!this.el('chat-panel').hasAttribute('data-front'))return;
+     if(p?.action!==action||typeof p.token!=='string'||!/^[a-f0-9]{32}$/.test(p.token)||
+        !integer(p.slot,0,79)||!integer(p.count,action==='deposit'?2:1,action==='deposit'?998:997))
+      throw Error('存取预览不完整');
+     this.vaultDraft={q,token:p.token,slot:p.slot,count:p.count};
+    }else if(out?.guild_store_result==='relogin')status='relogin';
+    else if(out?.guild_store_result==='mismatch')status='mismatch';
+    else if(out?.guild_members?.vault?.status==='busy'&&this.matchesRoster(out.guild_view))status='busy';
+   }catch(e){
+    if(current()&&token===null)this.note('请先在兵斌附近停稳并核对背包与名单。');
+   }finally{
+    if(current()&&token!==null)this.vaultReceipt=status;
+    if(this.vaultFlight===flight){this.vaultFlight=null;this.paintGuild()}
+   }
+  }
   vaultControls(node,q){
    const vault=q.vault,v=this.guild?.view;
    if(!vault||this.binding.world.map!=='057'||v?.mode!=='member'||v.revision!==q.revision||v.name!==q.name||q.status!=='available')return;
-   this.add(node,'h3','公会仓库 · 只读');
+   this.add(node,'h3',q.vault_item?'公会仓库':'公会仓库 · 只读');
+   if(this.vaultReceipt){
+    this.add(node,'p',this.vaultReceipt==='relogin'?'已收到背包和仓库更新，请重登后查看公会仓库核对存档。':
+     this.vaultReceipt==='mismatch'?'仓库清单不符，未发出存取请求。':
+     this.vaultReceipt==='busy'?'仓库正由其他会员使用，未办理存取。':'存取结果待核，请保留记录，勿重发。');
+    return;
+   }
+   if(this.vaultItemControls(node,q))return;
    if(vault.status==='closed'){
     const counts=vault.counts;
     if(vaultCounts(counts)){

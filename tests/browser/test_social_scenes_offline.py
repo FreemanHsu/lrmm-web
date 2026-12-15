@@ -712,6 +712,35 @@ def exercise(page, out, report, size):
                                  guild_revoked=True, stale_commit=False))
 
 
+def clerk_item(page, out, report, size):
+    panel = page.locator('#social-guild')
+    for action,word,count in [('deposit','存入','10 → 9'),('withdraw','取回','9 → 10')]:
+        start = page.evaluate('socialFixture.clerk.length')
+        page.evaluate('action=>socialFixture.clerkItem(action)',action)
+        front(page,'chat-panel')
+        tab(page,'guild')
+        def hit(label):
+            node = visible(page,panel.get_by_role('button',name=label,exact=True),scroll=True)
+            node.hover()
+            node.click()
+        hit('核对'+word+' 1 瓶超级药水')
+        assert count in panel.inner_text() and '金币不变' in panel.inner_text()
+        scene(page,report['scenes'],out,size+'-clerk-'+action)
+        hit('取消')
+        assert not panel.get_by_text('确认'+word).count()
+        assert page.evaluate('n=>socialFixture.clerk.slice(n)',start)==['preview']
+        hit('核对'+word+' 1 瓶超级药水')
+        hit('确认'+word)
+        visible(page,panel.get_by_text('请重登后查看'),scroll=True)
+        assert not panel.locator('[data-vault-item],[data-vault]').count()
+        assert not page.evaluate('__offlineForbidden')
+        assert page.evaluate('n=>socialFixture.clerk.slice(n)',start)==['preview','preview',action]
+        scene(page,report['scenes'],out,size+'-clerk-'+action+'-check')
+        close(page,'chat-panel')
+    report['checks'].append(dict(viewport=size,clerk_previews=4,clerk_simulated_confirmations=2,
+                                 game_writes=0,synthetic=True))
+
+
 def verify(page, out, report):
     report.update(synthetic=True, player_time_seconds=0, scenes={}, limits=[
         'DOM composition events only. No system IME candidate interaction.',
@@ -723,6 +752,10 @@ def verify(page, out, report):
         page.set_viewport_size(dict(width=width, height=height))
         settle(page)
         exercise(page, out, report, f'{width}x{height}')
+    for width,height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width,height=height))
+        settle(page)
+        clerk_item(page,out,report,f'{width}x{height}')
 
 
 if __name__ == '__main__':
