@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+12 月 15 日 15:22。[八 AU](evidence/client-phase-8/skills.md#L391) 已核甲一级反击术与丁同格旁观。甲丁重登后退出，五端末代见[当前开发](tasks/CLIENT-7-10.md#当前开发)。城内施法不计实际反伤。
+
 **12 月 15 日**　[九 BF、BG](evidence/client-phase-9/quest-review.md#L346) 已在 057 复核小地图重开。神树提示点附近未见 262。[十 AU](evidence/client-phase-10/events.md#L458) 会长解锁改为等待会员末次核账，再独立重登查看名单。仅离线通过。最新存档与指令见[接续](tasks/CLIENT-7-10.md#L21)。
 
 12 月 15 日 14:33 [七 AJ](evidence/client-phase-7/trade.md#L226) 三端同格，甲付 1 GP、丁收 1 GP，戊未见交易详情。两笔历史均可复核。五端离线，乙、丙未登录。

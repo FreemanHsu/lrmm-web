@@ -46,7 +46,7 @@ B44	持续效果与抵挡	技能命中后	观察施放结果、状态开始与�
 B45	群体技能结算	选中心目标	逐个记录实际受影响者及数值	空名单也可能已施放，中心死亡和边缘目标需分开	E3 skill-basics@414b82、E5 T773/T859/T875	E5 11/12/13各有限中心类型	多目标和随机失败不足	P1	空、单、多目标及四边界，逐行对照HP、MP及状态
 B46	人物1回避术	I／S或快捷栏→自己	短时回避物理攻击	不能以单次零伤害证明	E3 skillinfo/skillexplain#1、E5 T692、键位见 CONTROLS	E5 自用1–7配置	受击样本不足	P1	核效果起止及区间内外伤害
 B47	人物2强击术	I／S或快捷栏→自己或自宠	强击增益	加倍文案不作伤害公式	E3 skillinfo/skillexplain#2、E5 T692/T1468、键位见 CONTROLS	E5 自用及对宠7级	其他等级和友方缺口	P1	比较生效前后同目标多击
-B48	人物3反击术	I／S或快捷栏→自己	受击反击	学会0级不能直接用	E3 skillinfo/skillexplain#3、E5 T845/T1370、键位见 CONTROLS	E5 可学及自用，5级表现	真实反伤未全验	P1	区分施放成功和受击触发
+B48	人物3反击术	I／S或快捷栏→自己	受击反击	学会0级不能直接用	E3 skillinfo/skillexplain#3、E5 T845/T1370、键位见 CONTROLS	E5 可学及自用，八AU一级双端、五档回放	真实反伤未全验	P1	区分施放成功和受击触发
 B49	人物4昏迷术	I／S或快捷栏→怪物	单体昏迷	抵挡与自然结束分开	E3 skillinfo/skillexplain#4、E5 T749/T750、键位见 CONTROLS	E5 1–6级，6级两段表现	低级表现与抵挡待验	P1	核目标停动、两段光效及解除
 B50	人物5抢夺术	I／S或快捷栏→怪物	夺取敌HP	主人满血时收益受限需另验	E3 skillinfo/skillexplain#5、E5 owner_snatcher_profiles.py、键位见 CONTROLS	E5 1–7级参数	吸取与伤害关系待核	P1	逐次对照敌我HP、MP、击杀
 B51	人物6治愈术	I／S或快捷栏→自己或自宠	治疗友方	满值时不能靠绿字判断	E3 skillinfo/skillexplain#6、E5 T045/T716、键位见 CONTROLS	E5 主人自疗和自宠有限等级	其他友方及等级缺口	P0	分别核目标回血与主人扣蓝

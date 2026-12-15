@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 15:22。[八 AU](../evidence/client-phase-8/skills.md#L391) 甲一级反击术，丁同格旁观，独立重登 8au-01 的 A-final 2014、D-final 244。均在 057（117，99），余额 107905177 和 1 GP。核 Git、转发、锁、未决并运行 `python3 -B tools/review_counter_pair.py --runtime`，旧核验不加 --runtime。甲乙丙丁戊末代 2016、772、332、246、145，全部离线。未变更公会或任何交易，乙丙仍为 8x-01 同代 hold。旧问路与合成许可各已用一次。八 X 野外回城和九 AI 收费旅行仍待单独授权。
+
 12 月 15 日 15:09 接续先看 Git、转发、租约和未决，再运行 `python3 -B tools/review_tree_survey.py --runtime`。取代下方 7aj-01 的末代检查，不重放操作。甲 9bg-01/A-final 2009，057（117，99）107905177 GP，五端离线末代 2011、772、332、241、145。其余角色、乙丙 006 同代 hold、旧邀请与历史资产凭据未变。[九 BF、BG](../evidence/client-phase-9/quest-review.md#L346)未见占卜师。[十 AU](../evidence/client-phase-10/events.md#L458)交接须七次柜台后另由会长登录查名单，两名会员未回城，未开始准备。十 AU 默认全量通过。后续小地图另跑完整 JS、原件、四档 Chrome、神树用例和实服。八 X、九 AI 先前拒绝的风险仍未获新增授权。
 
 12 月 15 日 14:33 [七 AJ](../evidence/client-phase-7/trade.md#L226)。首查 Git、租约、转发、未决及 `python3 -B tools/review_trade_history.py --runtime /Users/jun/Repos/lrmm-web/var`。甲丁戊 7aj-01 的 final 分别为 1989、239、143，均在 057（117，99），余额 107905177、1、0 GP。两端交易已确认，甲前一笔已留存。五端日志末代 1991、772、332、241、145，全部离线。乙丙为 8x-01 同代 hold，芬莉为 10w-02。旧邀请和已归还请求记录照存。九 BD 的历史回放去掉 --runtime。旧问路与合成各用过一次，八 X 野外和九 AI 收费旅行仍待单独确认。

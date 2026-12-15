@@ -122,7 +122,7 @@ def reopen(rows,states):
               s['packet_counts'].get('zone:send:114',0)==count,'reopen position')
 
 
-def review(runtime):
+def review(runtime, *, tails=None):
     controls()
     run('9bf-01',1991,[0])
     run('9bf-02',1994,[0])
@@ -172,7 +172,7 @@ def review(runtime):
     if runtime:
         check(not (LOG_ROOT/'guild-delivery.json').exists(),'delivery record changed')
         records = trade_history()[3]
-        check_runtime(LOG_ROOT,dict(TAILS,A=2011,D=241,E=145))
+        check_runtime(LOG_ROOT,dict(TAILS,A=2011,D=241,E=145) if tails is None else tails)
         for folder,record in zip((LOG_ROOT,LOG_ROOT/'client-7-10/founder/runtime'),records,strict=True):
             check(read_record(folder/'player-trade-journal.json')==record,'live receipt')
         check(not (LOG_ROOT/'client-7-10/outside/runtime/player-trade-journal.json').exists(),'observer')

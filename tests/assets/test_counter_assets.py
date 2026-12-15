@@ -26,6 +26,8 @@ class CounterTests(unittest.TestCase):
         evidence = source_summary(CLIENT)
         self.assertEqual(evidence['anchors'][-2]['hex'], '0a')
         self.assertEqual(evidence['anchors'][-1]['hex'], 'e7ae4100')
+        self.assertEqual([(r['hidden_steps'], r['effect_cleanup_ms']) for r in evidence['levels']],
+                         [(8,775),(8,775),(0,875),(0,875),(0,1675)])
         p = self.pack
         self.assertEqual(p['steps'], [i//2 for i in range(34)])
         self.assertEqual((len(p['frames']),sum(len(f['pixels']) for f in p['frames'])), (17,188844))

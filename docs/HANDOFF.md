@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[最新存档](tasks/CLIENT-7-10.md#当前开发)由 `python3 -B tools/review_counter_pair.py --runtime` 查验。末代改变后只用历史模式。保留并行分支的连接和场景修改，再接入原服技能展示。旧五级缓存不含低级演出，需重建 counter。
+
 当前接续以[七 AJ](evidence/client-phase-7/trade.md#L226)后为准。甲交易主文件已更新，7e-01 凭据已归档。按[任务页](tasks/CLIENT-7-10.md#L21)运行最新只读核账，禁止覆盖旧档。
 
 [七 AH](evidence/client-phase-7/trade.md#L198) 网关写下一笔前像前，把上一笔终态留在同一私有目录。只读审计可查历史。归档文件不能替换活动记录，未决不得转存后放行。

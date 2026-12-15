@@ -77,7 +77,16 @@ for path in base.rglob('*'):
         for filename, fragment in re.findall(r'\]\(([^)#\s]*)#([^)\s]+)\)', content):
             dest = path.parent / filename if filename else path
             if dest.suffix == '.md' and dest.is_file():
-                headings = re.findall(r'^#{1,6} +(.+)$', dest.read_text(), re.M)
+                text = dest.read_text()
+                # Evidence reports also link to source lines. Accept only a
+                # section start, so inserted paragraphs cannot silently retarget it.
+                if re.fullmatch(r'L[1-9][0-9]*', fragment):
+                    lines = text.splitlines()
+                    index = int(fragment[1:]) - 1
+                    require(index < len(lines) and re.match(r'^#{1,6} +\S', lines[index]),
+                            (path.name, filename, fragment))
+                    continue
+                headings = re.findall(r'^#{1,6} +(.+)$', text, re.M)
                 require(fragment in {h.strip().lower().replace(' ', '-') for h in headings},
                         (path.name, filename, fragment))
 
