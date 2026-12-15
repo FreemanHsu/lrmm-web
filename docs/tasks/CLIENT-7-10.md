@@ -20,7 +20,9 @@
 
 ## 当前开发
 
-12 月 16 日 00:58 [八 BV、BW](../evidence/client-phase-8/skills.md#L669)为当前记录。复核 Git、来宾、转发、租约和未决后，使用 `python3 -B tools/review_paired_positions.py --runtime`，此前脚本去掉 `--runtime` 仅查历史。甲乙丙丁戊离线末代 2158、895、462、285、176。乙 8bw-01/B-final 893/20（175，142），简 8bw-01/C-final 460/19（177，139）。其余角色沿用 joint-audit-04。均在 057，旧记录保留，未新增未决。本任务网关、浏览器和锁已释放。两轮均无施法，双端静止状态不一致时不以终点推断到达。
+12 月 16 日 01:12 [最新存档和复验顺序](../evidence/client-7-10-checkpoint.md)。接续核 Git、来宾、转发、租约和未决，当前末代只用 `python3 -B tools/review_trade_pause.py --runtime`。甲乙丙丁戊离线末代 2165、895、462、292、181。七 AT 甲、丁、戊在 057（117，99），甲付丁 1 GP，双端已结，旧凭据已核。九 BU 仅修任务簿，未交付。所有本任务连接、端口、租约已释。旧未决继续保留。以下记录为历史，去掉末代参数复核。
+
+12 月 16 日 00:58 [八 BV、BW](../evidence/client-phase-8/skills.md#L669) 乙 8bw-01/B-final 893/20（175，142），简 8bw-01/C-final 460/19（177，139）。两轮均无施法，双端静止状态不一致时不以终点推断到达。
 
 12 月 16 日 [联合检查点](../evidence/client-7-10-checkpoint.md)六角色核账。joint-audit-04 下甲乙丙简丁戊依次为 A-final、B-final、C-final、D-final、E-final，芬莉为 C-finnagain。六角色在 057，当时五端末代 2158、876、445、285、176 均离线且已释放。旧未决保留。八 BT、BU 未发技能，七至十均有实服缺证，联合 Goal 仍进行中。
 

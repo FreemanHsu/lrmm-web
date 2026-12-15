@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-16
 
+[七 AT](evidence/client-phase-7/trade.md#L290) 甲给丁 1 GP，戊旁观。甲收到账款变化后暂停读取约 4 秒并刷新，仍锁定，恢复后两端终态齐全。[九 BU](evidence/client-phase-9/quest-review.md#L471) 处理 145 结束后 146 仍进行时的任务提醒。六角色独立重登及五端退出见[联合检查点](evidence/client-7-10-checkpoint.md)。
+
 [八 BV、BW](evidence/client-phase-8/skills.md#L669) 双端同时取样时，一端见天使球静止，另一端仍是移动记录。未施法。乙与简最新位置见[联合检查点](evidence/client-7-10-checkpoint.md)，两端已回城重登并退出。
 
 [联合检查点](evidence/client-7-10-checkpoint.md) 五账号六角色均在 057，独立重登后已下线，三名会员中甲为唯一会长。宠物技能预览补位置版本复查。全量回归通过，双端攻击宠技与其他原服缺证仍待验证。

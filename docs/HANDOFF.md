@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-16
 
+[七 AT](evidence/client-phase-7/trade.md#L290) 以各端原服状态和入图存档核交易。本机停读期间不能由余额推算成交。前次凭据位于各自归档，旧工具只查历史。最新末代见[任务页](tasks/CLIENT-7-10.md)。[九 BU](evidence/client-phase-9/quest-review.md#L471) 两条任务记录的数量均为只读，未开放鲁啵的错号交付。
+
 [八 BV、BW](evidence/client-phase-8/skills.md#L669) 复验可用 Room.paired_audit 对照两端同机时钟。网关取样相近时也要分别核怪物报告的接收时间与位置。本次乙、简两轮重登已覆盖原末代，最新记录见[任务页](tasks/CLIENT-7-10.md)。
 
 [联合检查点](evidence/client-7-10-checkpoint.md)及[最新末代](tasks/CLIENT-7-10.md)优先。五端均已释放。移交时保留旧邀请、建角和奖励记录。网络意图未变，宠技选取和确认都要核主人、施法宠、目标的位置版本。

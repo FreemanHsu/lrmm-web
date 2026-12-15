@@ -1,8 +1,19 @@
 # 客户端七至十联合检查点 · 2026 年 12 月 16 日
 
-**后续实测**　[八 BV、BW](client-phase-8/skills.md#L669)更新乙至 057（175，142）、简至 057（177，139）。其余角色、资产和会籍沿用下表。两端四次独立重登后，五端离线末代为 2158、895、462、285、176。核当前状态使用 `python3 -B tools/review_paired_positions.py --runtime`。下文为两次东部实测前的联合核账。
+**最新存档**　[八 BV、BW](client-phase-8/skills.md#L669)与[七 AT](client-phase-7/trade.md#L290)均已核账、退出并释放。五端离线末代 2165、895、462、292、181。六角色都在 057。下表列出各自独立重登结果，不代表同时在线。
 
-联合目标仍在进行。代码 7e367b62，分支 codex/client-7-10。以下取代[历次联合复核](client-7-10-review.md)中同项目的旧状态。旧记录保留操作当时的结果和限制。按[任务页](../tasks/CLIENT-7-10.md)接续。
+|角色|存档|连接 / 入图代次|格子|GP|
+|---|---|---|---|---:|
+|甲|7at-01/A-final|2163 / 14|117，99|107902676|
+|乙|8bw-01/B-final|893 / 20|175，142|286955031|
+|丙简|8bw-01/C-final|460 / 19|177，139|32993852|
+|丙芬莉|joint-audit-04/C-finnagain|439 / 9|96，108|5481626|
+|丁|7at-01/D-final|290 / 14|117，99|2|
+|戊|7at-01/E-final|179 / 9|117，99|0|
+
+甲付丁 1 GP，双方终态齐全。交易中甲本机停读约 4 秒，余额已更新，刷新后仍保持等待，随后读到终态。无其他资产变化。未改公会、权限或任务。[九 BU](client-phase-9/quest-review.md#L471)补日志冲突保护，未交付。先执行 `python3 -B tools/review_december_checkpoint.py` 和 `python3 -B tools/review_paired_positions.py` 复核历史，再用 `python3 -B tools/review_trade_pause.py --runtime` 核最新记录与旧凭据。以下为后续三轮实测前的联合核账。
+
+联合目标未通过。原联合检查点代码 7e367b62，分支 codex/client-7-10。[历次联合复核](client-7-10-review.md)保留操作当时的结果和限制。按[任务页](../tasks/CLIENT-7-10.md)接续。
 
 ## 普通玩家路线及验收范围
 
