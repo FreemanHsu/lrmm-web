@@ -315,11 +315,14 @@
   add(parent,tag,text){
    const node=this.doc.createElement(tag);node.textContent=text;parent.append(node);return node;
   }
-  button(parent,kind,action,label,run){
+  button(parent,kind,action,label,run,fields){
    const button=this.add(parent,'button',label);button.type='button';button.dataset[kind+'Action']=action;
+   const press=fields&&root.ChatUI.draftPress(button);
+   if(press)for(const field of fields)field.addEventListener('input',press.edit);
    button.disabled=!this.allowed(kind,action==='commit'?'confirm':action);
    button.onclick=()=>{
     if(!parent.contains(button)||button.disabled)return;
+    if(press&&!press.take())return this.note('报价已变化，未发送。请重新核对。');
     if(kind==='trade'&&!this.tradePeerCurrent()){
      this.paintTrade();this.alert();return;
     }
@@ -1024,7 +1027,7 @@
     this.review=null;
     this.add(node,'p','交易对象已变化或离场。请核对交易状态和双方存档，勿重发。');
    }
-   const action=(id,label,fn)=>{if(!changed&&v.allowed.includes(id))this.button(node,'trade',id,label,fn||(()=>this.send('trade',id,v)))};
+   const action=(id,label,fn,fields)=>{if(!changed&&v.allowed.includes(id))this.button(node,'trade',id,label,fn||(()=>this.send('trade',id,v)),fields)};
    action('accept','接受交易');action('reject','拒绝交易');
    if(v.status==='incoming'||!v.locked&&v.status!=='confirmed')return;
    const offers=this.add(node,'div','');offers.className='social-offers';
@@ -1047,15 +1050,20 @@
     const rows=plain.filter(([,r])=>!v.theirs.items.some(item=>item.item===r.item));
     if(rows.length<plain.length)this.add(node,'p','对方已放入的同种物品不能互换，已从列表隐藏。');
     if(rows.length){
+     // Preserve the displayed slot and values, including in-place inventory updates.
+     const displayed=new Map(rows.map(([slot,item])=>[slot,JSON.stringify(item)]));
      const select=this.add(this.add(node,'label','普通物品 '),'select','');select.id='trade-item';
      for(const [slot,r] of rows)this.add(select,'option',this.itemName(r)+' × '+r.count+' · 背包槽 '+slot).value=slot;
      const count=numeric(node,'数量 ','trade-count',1,rows[0][1].count);
      select.onchange=()=>{count.value='1';count.max=String(rows.find(([s])=>s===select.value)?.[1].count??0)};
      action('item','放入物品',()=>{
       const expected_item=rows.find(([s])=>s===select.value)?.[1];
-      if(!expected_item||!integer(count.valueAsNumber,1,expected_item.count))return this.note('请核对数量。');
+      if(!expected_item||expected_item!==world.inventory?.pocket?.[select.value]||
+         JSON.stringify(expected_item)!==displayed.get(select.value))
+       return this.note('背包货位已变化，未发送。请核对交易和背包。');
+      if(!integer(count.valueAsNumber,1,expected_item.count))return this.note('请核对数量。');
       this.send('trade','item',v,{slot:+select.value,expected_item,count:count.valueAsNumber});
-     });
+     },[select,count]);
     }else if(!plain.length)this.add(node,'p','背包中没有可放入的普通物品。');
    }
    if(v.allowed.includes('gold')){
@@ -1063,9 +1071,10 @@
     if(max>=min){
      const gold=numeric(node,'金币总报价（最高 '+max+'） ','trade-gold',min,max);
      action('gold','更新金币',()=>{
+      if(world.player.gold!==expected_gold)return this.note('金币余额已变化，未发送。请核对交易和余额。');
       if(!integer(gold.valueAsNumber,min,max))return this.note('请填写 '+min+' 至 '+max+' 的整数。');
       this.send('trade','gold',v,{gold:gold.valueAsNumber,expected_gold});
-     });
+     },[gold]);
     }
    }
    if(v.status==='open')this.add(node,'small','每方一格普通物品。金币只能增加，降低报价或替换物品请取消重开。');

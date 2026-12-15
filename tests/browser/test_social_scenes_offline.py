@@ -563,6 +563,38 @@ def exercise(page, out, report, size):
     assert options.all_inner_texts() and any(s.endswith('背包槽 79') for s in options.all_inner_texts())
     assert page.locator('#trade-item option[value="79"]').inner_text().endswith('背包槽 79')
     shot('trade-offer')
+    submissions=page.evaluate('socialFixture.posts.length')
+    for action,selector in [('item','#trade-count'),('gold','#trade-gold')]:
+        button=visible(page,f'[data-trade-action="{action}"]',scroll=True)
+        button.focus()
+        page.keyboard.down('Space')
+        page.locator(selector).evaluate("""el=>{
+          const value=el.value;
+          for(const next of ['',value]){
+            el.value=next;
+            el.dispatchEvent(new Event('input',{bubbles:true}));
+          }
+        }""")
+        page.keyboard.up('Space')
+        settle(page)
+        assert page.evaluate('socialFixture.posts.length')==submissions
+        assert '报价已变化' in page.locator('#social-status').inner_text()
+        assert button.is_enabled() and page.locator(selector).input_value()=='1'
+        shot('trade-edited-'+action)
+    page.evaluate('worldPreview.liveWorld.player.gold--')
+    visible(page,'[data-trade-action="gold"]',scroll=True).click()
+    assert '余额已变化' in page.locator('#social-status').inner_text()
+    page.evaluate('worldPreview.liveWorld.player.gold++')
+    page.locator('#trade-item').select_option('79')
+    page.evaluate("""()=>{
+      const bag=worldPreview.liveWorld.inventory.pocket;
+      bag[79]={...bag[79]};
+    }""")
+    visible(page,'[data-trade-action="item"]',scroll=True).click()
+    assert '背包货位已变化' in page.locator('#social-status').inner_text()
+    assert page.evaluate('socialFixture.posts.length')==submissions
+    assert page.locator('[data-trade-action="cancel"]').is_enabled()
+    shot('trade-replaced-slot')
     page.evaluate("socialFixture.trade('rejected')")
     rejected = page.locator('#social-trade').inner_text()
     assert '交易未达成' in rejected and '对方忙或拒绝交易' in rejected

@@ -481,6 +481,39 @@ function grouped(){
   const {ui,c,el,calls,event,find}=fixture();
   ui.itemName=r=>'物品'+r.item;
   const row=(slot,item,count)=>({slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0});
+  const open={allowed:['item','gold','cancel'],max_gold:1000,item_limits:{311:999},status:'open'};
+  const panel=el('social-trade'),field=id=>panel.children.flatMap(n=>n.children).find(n=>n.id===id);
+  const pocket=c.world.inventory.pocket={0:row(0,311,3),79:row(79,311,5)};
+  event(2,open);
+  const select=field('trade-item'),count=field('trade-count'),gold=field('trade-gold');
+  select.value='0';select.onchange();gold.value='3';
+  for(const [name,input,newValue] of [['item',select,'79'],['item',count,'2'],['gold',gold,'4']]){
+   const submit=find(name),initial=input.value;
+   for(const mode of ['pointer','space']){
+    if(mode==='pointer')submit.onpointerdown?.({});
+    else submit.onkeydown?.({key:' '});
+    input.value=newValue;input.oninput?.();input.value=initial;input.oninput?.();
+    submit.onclick();assert.equal(calls.length,0,name+' changed before release');
+    assert.equal(input.value,initial);assert.match(el('social-status').textContent,/报价已变化/);
+   }
+  }
+  c.world.player.gold=19;find('gold').onclick();assert.equal(calls.length,0);
+  assert.match(el('social-status').textContent,/余额/);
+  c.world.player.gold=20;
+  const original=pocket[0];
+  for(const alter of [()=>pocket[0]={...original},()=>delete pocket[0],()=>original.count++,()=>original.duration=1]){
+   alter();find('item').onclick();assert.equal(calls.length,0);
+   assert.match(el('social-status').textContent,/背包/);
+   pocket[0]=original;original.count=3;original.duration=0;
+  }
+  const submit=find('item');
+  submit.onpointerdown({});gold.value='5';gold.oninput();submit.onclick();
+  assert.equal(calls.length,1);assert.equal(calls[0].body.count,1);assert.equal(calls[0].body.slot,0);
+ }
+ {
+  const {ui,c,el,calls,event,find}=fixture();
+  ui.itemName=r=>'物品'+r.item;
+  const row=(slot,item,count)=>({slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0});
   const pocket=c.world.inventory.pocket={
    0:row(0,311,3),6:row(6,4370,14),12:row(12,4375,9),17:row(16,4370,9),
    20:row(20,4370,0),23:{...row(23,5917,1),duration:1},79:row(79,4370,2)
