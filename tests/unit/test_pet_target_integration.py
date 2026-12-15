@@ -28,6 +28,18 @@ class PetTargetIntegrationTests(unittest.IsolatedAsyncioTestCase):
     async def alarm(self):
         await self.b.on_packet(struct.pack('<BHBHH',0x99,(4<<10)|23,1,20,0xbeef),120)
 
+    async def test_high_owner_pet_target_does_not_alias_a_low_monster(self):
+        self.b.world['player']['entity_id']=1024+23
+        self.assertEqual((await self.use())['status'],'pending')
+        await self.b.on_packet(struct.pack('<BHBHH',0x99,(4<<10)|23,14,20,0),120)
+        self.assertEqual(self.result()['status'],'pending')
+        await self.b.on_packet(delta(active=0,index=11,value=self.mp-10),125)
+        self.assertEqual(self.result()['status'],'resisted')
+        self.assertEqual(self.result()['target'],self.obj['target'])
+        self.assertEqual(self.b.world['player']['entity_id'],1047)
+        self.assertEqual(self.b.world['entities']['4:23']['hp'],100)
+        self.assertEqual(len(self.frames),1)
+
     async def test_real_owner_reducer_and_alarm_confirm_without_owner_cd(self):
         owner=deepcopy(self.b.world['player']['stats']);self.b.skill_cooldown_until=10**15
         self.assertEqual((await self.use())['status'],'pending');self.assertEqual(len(self.frames),1)

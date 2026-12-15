@@ -60,6 +60,33 @@ test('complete/ready, current epoch and shared gate are required, owner CD/MP ar
  for(const value of [null,false,undefined,'其它操作未决']){x.view.petTargetGate=()=>value;assert.equal(x.ui.select(),false)}
  x.view.petTargetGate=()=>'';x.live.ready=false;assert.equal(x.ui.select(),false);x.live.ready=true;x.live.epoch++;assert.equal(x.ui.select(),false);
 });
+test('owner is a 13-bit source only, and changing its high bits invalidates the cast',async()=>{
+ for(const id of [0,1023,1024,8191]){
+  const s=state();s.world.player.entity_id=id;
+  const x=setup(s);
+  assert.equal(x.ui.select(),true,'owner '+id);
+  const call=x.ui.confirm();
+  assert.equal(x.calls.length,1);
+  const request=x.calls[0];
+  assert.deepEqual(request.body.target,target());
+  assert.deepEqual(Object.keys(request.body).sort(),['caster','epoch','expected','request_id','target']);
+  x.event(receipt(request.body,'resisted'));
+  request.resolve({});await call;
+  assert.equal(x.ui.operation.status,'resisted');
+  assert.equal(x.ui.busy,false);
+ }
+ for(const id of [8192,-1,true,'1024',1024.5]){
+  const s=state();s.world.player.entity_id=id;
+  const x=setup(s);assert.equal(x.ui.select(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
+ }
+ const s=state();s.world.player.entity_id=1024;
+ const x=setup(s);assert.ok(x.ui.select());
+ s.world.player.entity_id=2048;await x.ui.confirm();assert.equal(x.calls.length,0);
+ const m=s.world.entities['4:9'];
+ s.world.entities={'4:1024':{...m,key:'4:1024',id:1024}};
+ x.chosen={...target(),id:1024};x.ui.sync(s);
+ assert.equal(x.ui.select(),false);assert.equal(x.ui.candidate(),null);
+});
 test('explicit pet selection uses stationary, in-range targets only, with a stable pointer identity',async()=>{
  const x=setup(),w=x.ui.world,m=w.entities['4:9'];
  const picked=[];
@@ -79,6 +106,22 @@ test('explicit pet selection uses stationary, in-range targets only, with a stab
  assert.equal(x.ui.pick(),false);assert.match(x.ui.note,/施法宠位置/);
  x.live.motion.delete(0);assert.equal(x.ui.pick(),false);assert.match(x.ui.note,/主人位置/);
  assert.deepEqual(picked,['4:9']);assert.equal(x.calls.length,0);
+});
+test('report the nearest stationary range without reselecting a moving target',()=>{
+ const x=setup(),w=x.ui.world,m=w.entities['4:9'];
+ x.view.pickMonster=()=>assert.fail('out of range');
+ m.cell=[110,100];
+ assert.equal(x.ui.pick(),false);
+ assert.match(x.ui.note,/静止怪物.*9 格/);
+ assert.match(x.ui.gate(),/9 格.*超过 8 格/);
+ m.target=[109,100];x.ui.pick();
+ assert.match(x.ui.note,/没有.*静止位置/);
+ assert.doesNotMatch(x.ui.note,/9 格/);
+ m.target=m.cell;w.combat={target:'4:9'};x.ui.pick();
+ assert.match(x.ui.note,/先停止普通攻击/);
+ w.combat={};x.live.pending.add('1');x.ui.pick();
+ assert.match(x.ui.note,/移动尚未确认/);
+ assert.equal(x.calls.length,0);
 });
 test('pet movement and target movement report separate reasons, never pick while previewing',()=>{
  const x=setup();x.view.pickMonster=()=>assert.fail('selection changed');

@@ -12,7 +12,9 @@ def verify(page,out,r):
     p=state['world']['pets']['0:0']
     caster=dict(slot=0,generation=p['generation'],resource=p['resource'],level=p['level'])
     state['pet_target_capabilities']={'casters':[dict(caster=caster,profile=profile(caster),cooldown_until=0)]}
+    state['world']['player']['entity_id']=8191
     page.evaluate(SETUP,state)
+    assert page.evaluate('petTargetUI.bound() && petTargetUI.actor===8191')
     front(page,'skills-panel')
     near=page.locator('#pet-target-nearest')
     preview=page.locator('#pet-target-select')
@@ -25,6 +27,17 @@ def verify(page,out,r):
           gameplay.paint();petTargetUI.paint();
         }""")
         assert preview.is_disabled() and confirm.is_disabled()
+        page.evaluate("""()=>{
+          const m=gameplay.world.entities['4:23'];
+          window.originalCell=m.cell;
+          m.cell=[m.cell[0]+8,m.cell[1]];
+          petTargetUI.paint();
+        }""")
+        near.click(timeout=2300)
+        status=page.locator('#pet-target-status')
+        assert '9 格' in status.inner_text() and preview.is_disabled() and confirm.is_disabled()
+        assert page.evaluate('!gameplay.selected && __calls.length===0')
+        page.evaluate("()=>{gameplay.world.entities['4:23'].cell=originalCell;petTargetUI.paint()}")
         near.click(timeout=2300)
         assert page.evaluate("gameplay.selected==='4:23' && __calls.length===0 && !petTargetUI.busy")
         assert preview.is_enabled() and confirm.is_disabled()

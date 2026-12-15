@@ -8,6 +8,7 @@ const uint=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=ma
 const time=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
 const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>uint(n,255));
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const distanceFrom=(origin,cell)=>Math.max(Math.abs(origin[0]-cell[0]),Math.abs(origin[1]-cell[1]));
 const families={
  '269:16':{skill:20,level:2,mp_cost:10,cooldown_ms:5000,variant:0,name:'虚弱术'},
  '2035:200':{skill:15,level:7,mp_cost:50,cooldown_ms:5500,variant:0,name:'昏迷术'},
@@ -24,6 +25,8 @@ for(const [resource,first,skill,name] of [[208,16,20,'虚弱术'],[327,38,15,'�
 }
 const family=c=>uint(c?.resource,65535)&&uint(c?.level,65535)?families[c.resource+':'+c.level]||null:null;
 const caster=x=>exact(x,['slot','generation','resource','level'])&&uint(x.slot,2)&&uint(x.generation)&&x.generation>0&&!!family(x);
+// The owner is a 13-bit source. Only the monster ID occupies the 10-bit result field.
+const ownerId=x=>uint(x,8191);
 const target=x=>exact(x,['kind','id','generation','resource'])&&x.kind===4&&uint(x.id,1023)&&uint(x.generation)&&x.generation>0&&uint(x.resource,65535)&&x.resource>0;
 const sameCaster=(a,b)=>!!a&&!!b&&['slot','generation','resource','level'].every(k=>a[k]===b[k]);
 const sameTarget=(a,b)=>!!a&&!!b&&['kind','id','generation','resource'].every(k=>a[k]===b[k]);
@@ -104,34 +107,35 @@ class PetTargetUI {
   if(m&&!this.stationary(m))return '目标尚无静止位置，请等待或另选静止怪物。';
   return '';
  }
- candidate(){
+ scanTargets(){
   if(this.busy||!this.bound()||!this.snapshotReady||this.v.live.ready!==true||
-     !stats(this.world.player)||this.world.combat?.target||this.v.live.pending?.size||
-     this.v.petTargetGate?.()!=='')return null;
+     !stats(this.world.player))return {reason:'请等待当前角色同步。'};
   const row=this.selected();
-  if(!row||!this.position(0,0))return null;
+  if(!row)return {reason:'请重新选择施法宠。'};
+  if(this.world.combat?.target)return {reason:'请先停止普通攻击，再选择宠技。'};
+  const reason=this.positionMessage(row,null)||this.v.petTargetGate?.();
+  if(reason!=='')return {reason:typeof reason==='string'?reason:'请等待其他操作完成。'};
   const from=this.position(row.caster.slot+1,row.caster.generation);
-  if(!from)return null;
   let best=null;
   for(const [key,m] of Object.entries(this.world.entities||{})){
    if(!m||m.key!==key||key!=='4:'+m.id||!target(identity(m))||!this.stationary(m)||
       m.status===1||!uint(m.hp,65535)||!m.hp||!uint(m.max_hp,65535)||m.hp>m.max_hp)continue;
-   const distance=Math.max(Math.abs(from[0]-m.cell[0]),Math.abs(from[1]-m.cell[1]));
-   if(distance<=8&&(!best||distance<best.distance||distance===best.distance&&m.id<best.monster.id))
+   const distance=distanceFrom(from,m.cell);
+   if(!best||distance<best.distance||distance===best.distance&&m.id<best.monster.id)
     best={monster:m,distance};
   }
-  return best&&{...best,caster:copy(row.caster),context:this.context(),target:identity(best.monster),
-   positions:copy(this.positions(row,best.monster))};
+  if(!best)return {reason:'未改选。当前没有已确认静止位置的怪物。'};
+  if(best.distance>8)return {reason:`未改选。选择时最近的静止怪物距施法宠 ${best.distance} 格，超过 8 格。`};
+  return {candidate:{...best,caster:copy(row.caster),context:this.context(),target:identity(best.monster),
+   positions:copy(this.positions(row,best.monster))}};
  }
+ candidate(){return this.scanTargets().candidate||null}
  pick(down){
-  const next=this.candidate();
   if(this.busy)return false;
+  const {candidate:next,reason}=this.scanTargets();
   if(!next||down!==undefined&&(!down||!this.current(down.context)||!sameCaster(down.caster,next.caster)||
      !sameTarget(down.target,next.target)||!equal(down.positions,next.positions))){
-   const row=this.selected();
-   this.note=next?'目标或位置已变化，请重新选择。':
-    row&&this.bound()&&(this.positionMessage(row,null)||this.v.petTargetGate?.())||
-    '未改选。请等施法宠八格内有静止怪物后再选。';
+   this.note=next?'目标或位置已变化，请重新选择。':reason;
    this.paint();return false;
   }
   if(!this.v.pickMonster(this.world,next.monster))return false;
@@ -153,7 +157,7 @@ class PetTargetUI {
  }
  gate(){
   const w=this.world,row=this.selected(),m=this.monster();
-  if(this.v.live.ready!==true||!this.snapshotReady||!this.bound()||!uint(this.epoch)||typeof w.map!=='string'||!w.map||!uint(w.player?.entity_id,1023)||w.pets_snapshot_complete!==true||w.skills_snapshot_complete!==true)return '等待当前连接及完整角色、宠物和技能同步。';
+  if(this.v.live.ready!==true||!this.snapshotReady||!this.bound()||!uint(this.epoch)||typeof w.map!=='string'||!w.map||!ownerId(w.player?.entity_id)||w.pets_snapshot_complete!==true||w.skills_snapshot_complete!==true)return '等待当前连接及完整角色、宠物和技能同步。';
   if(this.flight)return '请先核对此次宠技结果；结果未明时不要重复施放。';
   if(!stats(w.player))return '等待存活角色的完整属性同步。';
   if(!row)return '请选择配置已确认、完整同步且存活的出战宠物。';
@@ -162,7 +166,8 @@ class PetTargetUI {
   if(!m||!uint(m.hp,65535)||!uint(m.max_hp,65535)||m.hp===0||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
   const wait=this.positionMessage(row,m);if(wait)return wait;
   const pos=this.positions(row,m);
-  if(Math.max(...pos.pet.map((n,i)=>Math.abs(n-pos.target[i])))>8)return '目标距离此宠超过 8 格，请移动后重新选择。';
+  const distance=distanceFrom(pos.pet,pos.target);
+  if(distance>8)return `目标距此宠 ${distance} 格，超过 8 格，请移动后重新选择。`;
   if(w.combat?.target)return '请先停止普通攻击，再选择宠技。';
   if(typeof this.v.petTargetGate!=='function')return '等待共享操作状态同步。';
   const reason=this.v.petTargetGate();return reason===''?'':typeof reason==='string'?reason:'请等待其他操作完成。';
@@ -200,7 +205,7 @@ class PetTargetUI {
  sync(state,stream=this.v.live.generation){
   if(!object(state)||!uint(state.epoch)||state.epoch!==this.v.live.epoch||stream!==this.v.live.generation)return;
   if(this.epoch===state.epoch&&this.stream===stream&&uint(state.last_event_id)&&state.last_event_id<this.eventId)return;
-  const w=state.world,hasWorld=typeof w?.map==='string'&&!!w.map&&uint(w.player?.entity_id,1023);
+  const w=state.world,hasWorld=typeof w?.map==='string'&&!!w.map&&ownerId(w.player?.entity_id);
   const changed=this.epoch!==state.epoch||hasWorld&&(this.map!==w.map||this.actor!==w.player.entity_id||this.entry!==w.entry_generation||this.playerEntry!==w.player.entry_generation);
   if(changed){
    for(const op of [this.flight,this.operation])if(op)this.retired.add(op.epoch+':'+op.request_id);

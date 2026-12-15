@@ -22,7 +22,7 @@ SETUP=r'''async s=>{
  const banner=document.createElement('p');banner.textContent='OFFLINE / SYNTHETIC · 宠物虚弱术 · 无实服施放';banner.style='background:#8b1616;color:white;padding:8px';document.getElementById('pet-target-panel').prepend(banner);
 }'''
 
-def verify(page,out,r):
+def verify(page,out,r,*,high_owner=False):
     state=next(x['state']for x in json.loads((ROOT/HISTORY).read_text())['steps']if x['step']=='before_recall')
     p=state['world']['pets']['0:0'];caster=dict(slot=0,generation=p['generation'],resource=p['resource'],level=p['level'])
     state['pet_target_capabilities']={'casters':[dict(caster=caster,profile=profile(caster),cooldown_until=0)]}
@@ -33,17 +33,24 @@ def verify(page,out,r):
         if page.locator('#skills-panel').is_hidden():page.locator('#skills-toggle').click()
     def select():
         page.locator('#pet-target-caster').select_option('0');page.locator('#pet-target-select').click()
+    # Keep both shortcut pages and the later receipts on the same owner.
+    if high_owner:
+        state['world']['player']['entity_id']=1024
+    r.update(high_owner=high_owner)
     page.evaluate(SETUP,state)
+    check('petTargetUI.actor===__petSeed.world.player.entity_id && petTargetUI.bound()','correct owner before binding the shortcut')
     front(page,'system-panel')
     page.locator('#quickbar-source').select_option('pet-skill:20:0')
     page.locator('#quickbar-target').select_option('0');page.locator('#quickbar-bind').click()
     close(page,'system-panel');page.locator('#world').focus();page.keyboard.press('F1')
     check('petTargetUI.busy && __calls.length===0 && !document.getElementById("skills-panel").hidden','normal F1 bound pet opens current preview without POST')
+    check('petTargetUI.preview.actor===__petSeed.world.player.entity_id && petTargetUI.preview.target.id===23','owner and target are kept separate')
     page.locator('#pet-target-cancel').click()
     front(page,'system-panel')
     page.locator('#quickbar-target').select_option('10');page.locator('#quickbar-bind').click()
     close(page,'system-panel');page.locator('#world').focus();page.keyboard.press('F1')
     check('quickbarIntegration.ui.page===1 && petTargetUI.preview?.caster.slot===0 && __calls.length===0','second-page F1 keeps the selected active slot and only previews')
+    check('petTargetUI.preview.actor===__petSeed.world.player.entity_id && petTargetUI.preview.target.id===23','second page retains original identities')
     page.locator('#pet-target-cancel').click()
     panel();select()
     check('petTargetUI.busy && __calls.length===0','normal active pet preview sends no request')
@@ -69,5 +76,10 @@ def verify(page,out,r):
     check('document.getElementById("pet-target-select").disabled','pagehide disables stale pet selection')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
-    raise SystemExit(run_page(a.output,'t899-pet20-browser-',(__file__,SOURCE,HISTORY,'gateway/pet_target_skill.py'),verify))
+    from functools import partial
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--output',required=True)
+    p.add_argument('--high-owner',action='store_true')
+    a=p.parse_args()
+    raise SystemExit(run_page(a.output,'t899-pet20-browser-',(__file__,SOURCE,HISTORY,'gateway/pet_target_skill.py'),
+                              partial(verify,high_owner=a.high_owner)))
