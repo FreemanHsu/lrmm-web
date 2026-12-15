@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[B86 非满值重入](../evidence/client-phase-8/pet-vitals.md#L90) 九 K 可复核升级整组变化、核位更新上限和过图后逐次恢复。595 HP、46 MP 的原因仍待查。
+
 [B09、B86](../evidence/client-phase-8/pet-vitals.md#L40) 甲城内六段、乙历史十一段核对出战三槽移动和四项读数。乙过图前后均满值，非满值回落仍开放。
 
 [B16、B18](../evidence/client-phase-7/combat.md#L110) 同帧转火和浮字挤出时的动作清理已离线验证。原版精确时序仍待核。

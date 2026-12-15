@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[八 BH](evidence/client-phase-8/pet-vitals.md#L90) 乙旧记录可追到两只宠物的非满值跨图，切图保留当前值，恢复晚于新图快照。新版逐帧实服仍待证。
+
 [八 BF、BG](evidence/client-phase-8/stage-acceptance.md#L666) 甲在 057（117，99）重新入场确认，五端均离线。乙跨图仅重放。新版跨图逐帧及非满值战后恢复待实测。
 
 [七 AO](evidence/client-phase-7/combat.md#L110) 修复同一时刻换目标或连续多人命中时的动作显示。继续沿用九 BK 末态。
