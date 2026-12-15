@@ -4,6 +4,8 @@
 
 ## 普通玩家复验入口
 
+[九 BR](client-phase-9/stage-acceptance.md#L1243) 057 经北部到米格瑞塔东海岸，分别选神树附近和飞天猪活动区，再原路回城。[八 BO、BP](client-phase-8/stage-acceptance.md#L736) 选怪提示更新，预览后目标起步撤下确认，未施法。
+
 [九 BQ](client-phase-9/travel.md#L133) 对照瞬移能手附近的脚下格与邻格，核对下次出生。[八 BN](client-phase-8/skills.md#L551) 双端从城北出发，技能窗选择出战宠，主人位置未定时核位，目标移动中停止预览。未施法，各自回城重登。
 
 [十 AZ](client-phase-10/events.md#L501) 甲和简先走到兵斌附近，分开办理接收准备、交存、重登核仓、领取和复核。甲末次重登查看会员名单，两端交接限制均已解除。五端均离线。
