@@ -29,6 +29,45 @@ def verify(page, out, report):
 
 
     check_meeting(page, out, report)
+    check_pet_routes(page, out, report)
+
+
+def check_pet_routes(page, out, report):
+    def seed(state):
+        state['epoch'] += 200
+        state['world'].update(pets={}, pet_roster_revision=0, owner_motion_eligibility=dict(
+            epoch=state['epoch'], entry_generation=1, kind='entry', generation=1,
+            confirmed=False, target=None, motion_revision=None))
+        state['latest'] = [state['latest'][0]]
+        state['latest'][0].update(generation=0, position_valid=True)
+
+    load_town(page, '057', [112,115], seed)
+    front(page, 'npc-panel')
+    for width,height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width,height=height))
+        for value,name,mode,arrival in [('pet-original-057','宠物兑换C','原级',True),
+                                        ('pet-level-057','宠物兑换B','升降',False)]:
+            page.locator('#daily-destination').select_option(value)
+            page.locator('#daily-route-preview').click()
+            walk = page.locator('#daily-route-start')
+            walk.hover()
+            walk.click(trial=True)
+            assert walk.inner_text()=='步行到'+name, walk.inner_text()
+            hint=page.locator('#daily-route-next')
+            assert all(t in hint.inner_text() for t in (name,mode,'150 级','只查资格')), hint.inner_text()
+            status=page.locator('#daily-route-status').inner_text()
+            assert ('只查资格' if arrival else '已标出下一段') in status, status
+            for target in (walk,hint):
+                assert target.evaluate("""e=>{
+                  const r=e.getBoundingClientRect(),p=e.closest('.play-panel').getBoundingClientRect();
+                  return !scrollY && r.top>=p.top && r.bottom<=Math.min(p.bottom+1,innerHeight) &&
+                    e.scrollWidth<=e.clientWidth+1 && e.scrollHeight<=e.clientHeight+1 &&
+                    e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+                }""")
+            page.locator('#npc-panel').screenshot(path=out/f'{width}-{value}-preview.png')
+            report['checks'].append(dict(town='057', width=width, height=height, route=value))
+            assert not page.evaluate('__offlineForbidden')
+    close(page, 'npc-panel')
 
 
 def check_meeting(page, out, report):

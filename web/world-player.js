@@ -725,6 +725,14 @@ function dailyRouteText(edge){
   arrival:'已到交易会合点。双方停稳后，右键核对姓名再选择交换。若仍提示距离过远，双方可退出重登核位。'
  };
  if(edge.kind==='supply'){
+  if(label&&['pet-original-057','pet-level-057'].includes(edge.destination)){
+   const name=label.split('（')[0],mode=edge.destination==='pet-original-057'?'原级':'升降';
+   return {
+    button:'步行到'+name,target:name+'附近',
+    hint:name+'提供'+mode+'兑换说明，需达到 150 级。此处只查资格，不会交宠或扣款。',
+    arrival:'已到'+name+'附近。请在下方选择「'+name+'」并对话，只查资格。'
+   };
+  }
   if(label==='莫纳斯'&&edge.destination==='monas-'+edge.from){
    const target=edge.from==='111'?'马吉利塔':'其他城镇';
    return {button:'步行到莫纳斯',target:'莫纳斯附近',
