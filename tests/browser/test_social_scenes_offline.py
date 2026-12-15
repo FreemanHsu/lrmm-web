@@ -532,6 +532,15 @@ def exercise(page, out, report, size):
     assert page.locator('#chat-channel option[value=party]').is_disabled()
     assert '发送结果不明' in panel.inner_text() and '已提交' not in panel.inner_text()
     shot('party-unknown-invite')
+    for mode,label in [('answerWriting','正在发送接受组队'),('answerFull','入队结果待核'),
+                       ('answerLost','发送结果不明'),('declineWritten','已提交拒绝组队')]:
+        page.evaluate('mode=>socialFixture.party(mode)',mode)
+        info=panel.inner_text()
+        assert label in info and '原邀请失效' not in info and '组队邀请被拒绝' not in info,info
+        assert ('右击附近玩家' in info)==(mode=='declineWritten')
+        assert not panel.locator('button:enabled').count() and not page.locator('#social-notice').is_visible()
+        assert page.evaluate('socialFixture.posts.length')==before
+        shot('party-'+mode)
     for mode,label in [('leaderSent','已提交组队邀请'),('leaderUnknown','发送结果不明')]:
         page.evaluate('mode=>socialFixture.party(mode)',mode)
         info = panel.inner_text()

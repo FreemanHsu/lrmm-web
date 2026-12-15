@@ -307,6 +307,89 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(b.party_snapshot()['invitation'], second)
         self.assertEqual(len(b.client.writer.frames), 1)
 
+    async def test_written_answer_survives_departure_and_reappearance(self):
+        for action in ('accept', 'decline'):
+            for failure in (False, True):
+                with self.subTest(action=action, failure=failure):
+                    b = Host()
+                    peer = b.peer()
+                    b.observe_party(INVITE)
+                    ticket = b.party_context.invitation
+                    obj = b.intent(action, invitation_id=ticket['id'])
+                    mid = []
+
+                    async def depart():
+                        b.remove_party_entity(peer['key'])
+                        b.peer(generation=2)
+                        b._check_answer_window(b.party_context, ticket)
+                        mid.append(b.party_snapshot())
+                        if failure:
+                            raise ProtocolError('lost transport')
+
+                    b.client.writer.drain_hook = depart
+                    reply = await b.party_action(obj)
+                    self.assertEqual(len(mid), 1)
+                    self.assertIsNone(mid[0]['invitation'])
+                    self.assertIsNone(b.party_context.answer_timer)
+                    self.assertFalse(any(mid[0]['capabilities'].values()))
+                    self.assertNotIn('失效', mid[0]['notice'] or '')
+                    snap = reply['party']
+                    self.assertIsNone(snap['invitation'])
+                    self.assertIn('结果不明' if failure else '已提交', snap['notice'])
+                    self.assertEqual(reply['operation']['status'], 'unconfirmed' if failure else 'sent_unconfirmed')
+                    self.assertEqual(snap['capabilities']['invite'], not failure and action=='decline')
+                    await b.party_action(obj)
+                    self.assertEqual(len(b.client.writer.frames), 1)
+                    if action=='accept':
+                        b.observe_party(LIST)
+                        self.assertEqual(b.party_snapshot()['operation']['status'], 'observed')
+                        self.assertTrue(b.party_chat_guard())
+
+    async def test_full_notice_before_departure_is_not_lost_in_drain(self):
+        b = self.b
+        b.observe_party(INVITE)
+        accept = b.intent('accept', invitation_id=b.party_context.invitation['id'])
+
+        async def full_then_depart():
+            self.assertTrue(b.observe_party(b'\xc9\x0b\x02'))
+            b.remove_party_entity(self.peer['key'])
+
+        b.client.writer.drain_hook = full_then_depart
+        snap = (await b.party_action(accept))['party']
+        self.assertIn('人数已满', snap['notice'])
+        self.assertIn('结果待核', snap['notice'])
+        self.assertFalse(any(snap['capabilities'].values()))
+        self.assertEqual(len(b.client.writer.frames), 1)
+
+    async def test_answer_departure_cannot_erase_a_roster_or_relabel_a_decline(self):
+        for action in ('accept', 'decline'):
+            b = Host()
+            peer = b.peer()
+            b.observe_party(INVITE)
+            obj = b.intent(action, invitation_id=b.party_context.invitation['id'])
+
+            async def depart():
+                b.remove_party_entity(peer['key'])
+                if action=='accept':
+                    b.observe_party(LIST)
+                else:
+                    b.observe_party(b'\xc9\x0b\x00')
+
+            b.client.writer.drain_hook = depart
+            snap = (await b.party_action(obj))['party']
+            if action=='accept':
+                self.assertEqual(snap['operation']['status'], 'observed')
+                self.assertIn('原服已更新队伍名单', snap['notice'])
+            else:
+                self.assertIn('已提交拒绝组队', snap['notice'])
+                for code in (0,1,2):
+                    b.observe_party(bytes([201,11,code]))
+                    self.assertEqual(b.party_snapshot()['notice'],snap['notice'])
+                b.peer(generation=2)
+                self.assertTrue(b.observe_party(INVITE))
+                self.assertIn('本地答复时限',b.party_snapshot()['notice'])
+            self.assertEqual(len(b.client.writer.frames),1)
+
     async def test_invitation_loss_before_writer_and_unbound_late_notice(self):
         b = self.b
         b.observe_party(INVITE)

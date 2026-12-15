@@ -55,6 +55,10 @@ class _Entry:
         return bool(op and op['status'] in _WAITING
                     and (op['action'] != 'decline' or op['status'] != 'sent_unconfirmed'))
 
+    def writing_answer(self):
+        return (self.write_started and self.operation['status'] == 'sending'
+                and self.operation['action'] in ('accept', 'decline'))
+
 
 class SocialPartySession:
     def init_social_party(self):
@@ -138,7 +142,7 @@ class SocialPartySession:
                 remaining, self._check_answer_window, p, ticket)
             return
         # An answer already in drain must keep its own outcome.
-        if (p.write_started and p.pending() and p.operation['action'] in ('accept', 'decline')):
+        if p.writing_answer():
             return
         p.clear_invitation()
         p.notice = '本地组队邀请已过期，未自动答复。原服截止时间未知。'
@@ -151,7 +155,10 @@ class SocialPartySession:
         p.peers.pop(key, None)
         if p.invitation and p.invitation['key'] == key:
             p.clear_invitation()
-            p.notice = '邀请人已离开视野，原邀请失效。'
+            # Once the answer has entered the writer, loss of sight only
+            # retires the buttons. It cannot cancel or reject that answer.
+            if not p.writing_answer():
+                p.notice = '邀请人已离开视野，原邀请失效。'
             self._party_publish(p)
 
     def bind_party_entity(self, body, entity):
@@ -318,10 +325,12 @@ class SocialPartySession:
                     # Never reopen outbound invitations before the first roster.
                     prefix = '原服提示队伍人数已满。' if event['code'] == 2 else ''
                     p.notice = prefix + '入队结果待核，请等候名单或重新登录核对，勿重发。'
-                elif p.invitation:
-                    if p.write_started and pending and pending['action'] == 'decline':
-                        return True
-                else:
+                elif (p.write_started and p.operation['action'] == 'decline'
+                      and p.operation['status'] in ('sending', 'sent_unconfirmed')):
+                    # A targetless reply to an inviter says nothing about
+                    # delivery of our refusal, even if that inviter just left.
+                    return True
+                elif not p.invitation:
                     p.notice = {0: '组队邀请被拒绝。', 1: '对方已在队伍中。', 2: '队伍人数已满。'}.get(
                         event['code'], '原服返回组队提示，结果待核。')
                 # This notice has no target or request id. Keep the lock
@@ -469,6 +478,10 @@ class SocialPartySession:
                 except ValueError:
                     checked = False
                 p.write_started = checked
+                if p.writing_answer():
+                    # Retire only the initial prompt. Later server feedback
+                    # can arrive before the inviter leaves the visible area.
+                    p.notice = None
                 if checked and op['action'] == 'accept':
                     p.awaiting_join_roster = True
                 return checked
@@ -486,11 +499,13 @@ class SocialPartySession:
                 if op['status'] == 'sending':
                     op['status'] = 'sent_unconfirmed' if checked and not p.notice_during_send else 'invalidated'
             finally:
-                if checked and op['action'] in ('accept', 'decline') and p.invitation and (
-                        p.invitation['id'] == obj['invitation_id']):
-                    p.clear_invitation()
-                    # A newer server notice can arrive while drain() is pending.
-                    if p.revision == revision:
+                if checked and op['action'] in ('accept', 'decline'):
+                    if p.invitation and p.invitation['id'] == obj['invitation_id']:
+                        p.clear_invitation()
+                    # Removing a peer increments the revision without giving
+                    # us a result. Preserve any actual roster or newer notice.
+                    if (p.operation is op and not p.invitation and (p.revision == revision or p.notice is None)
+                            and op['status'] in ('sent_unconfirmed', 'unconfirmed')):
                         if op['status'] == 'unconfirmed':
                             p.notice = '组队答复结果不明，不会自动重发。'
                         elif op['action'] == 'decline':

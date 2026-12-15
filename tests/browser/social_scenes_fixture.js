@@ -295,6 +295,18 @@ async (withAvatar=false) => {
     party.notice='组队结果待核，原服提示无法对应本次操作。请勿重发。';
     party.capabilities.invite=false;
    }
+   const departed={
+    answerWriting:['accept','sending',null],
+    answerFull:['accept','sent_unconfirmed','原服提示队伍人数已满。入队结果待核，请等候名单或重新登录核对，勿重发。'],
+    answerLost:['accept','unconfirmed','组队答复结果不明，不会自动重发。'],
+    declineWritten:['decline','sent_unconfirmed','已提交拒绝组队，尚未确认对方是否收到。']
+   }[mode];
+   if(departed){
+    const [action,status,notice]=departed;
+    party.operation={action,request_id:'test-departure',status};
+    party.notice=notice;
+    party.capabilities.invite=action==='decline';
+   }
    if(mode==='added'||mode==='addedAfterNotice'){
     if(mode==='addedAfterNotice')party.operation={action:'accept',request_id:'test-accept',status:'invalidated'};
     party.members=[member(peer.name,id,true,peer.cell),member('North',35,false,cell),
