@@ -6,6 +6,11 @@
  const channels={whisper:'私聊',local:'普通',party:'队伍'};
  // Original selector and receiver use only the first 15 script rows.
  const emotes=new Map(Array.from('abcdefghijklmno',(letter,i)=>['@'+letter,'表情 '+(i+1)+'（@'+letter+'）']));
+ function icon(node,code){
+  if(!node?.dataset)return;
+  if(emotes.has(code))node.dataset.chatIcon=String(code.charCodeAt(1)-97);
+  else delete node.dataset.chatIcon;
+ }
  const channelTextOK=(channel,text)=>/^[\p{L}\p{N}]/u.test(text.trim())||channel==='local'&&emotes.has(text);
  // The gateway verifies the actual encoded bytes. These selected characters
  // all round-trip as two bytes in GB18030 and GBK (see gateway/chat.py).
@@ -48,18 +53,21 @@
    this.nodes.channel=doc.getElementById('chat-channel');
    this.press=ChatUI.draftPress(this.nodes.send);
    this.nodes.emoteLabel=doc.getElementById('chat-emote-label');
+   this.nodes.gallery=doc.getElementById('chat-gallery');
+   const icons=this.nodes.icons=doc.getElementById('chat-icons');
    const emote=this.nodes.emote=doc.getElementById('chat-emote');
    if(emote){
     for(const [code,title] of [['','选择表情填入草稿'],...emotes]){
      const option=doc.createElement('option');option.value=code;option.textContent=title;emote.append(option);
+     if(icons&&code){
+      const button=doc.createElement('button');
+      button.type='button';button.title=title;button.textContent=code;icon(button,code);
+      button.addEventListener('click',()=>this.pickEmote(code));icons.append(button);
+     }
     }
     emote.addEventListener('change',()=>{
      const code=emote.value;emote.value='';
-     if(!emotes.has(code)||!this.canDraftEmote()||this.nodes.draft?.value)return;
-     this.press.edit();this.nodes.text.value=code;
-     if(this.nodes.draft)this.nodes.draft.value=code;
-     this.notice='';
-     this.paint();this.nodes.text.focus({preventScroll:true});
+     this.pickEmote(code);
     });
    }
    if(root.SocialContacts)this.contacts=new root.SocialContacts(this,onContact);
@@ -137,7 +145,14 @@
   online(){const c=this.getContext?.();return this.current()&&c.ready===true&&c.phase==='online'&&this.chat?.active===true}
   canDraftEmote(){
    return this.channel==='local'&&this.online()&&this.available('local')&&!this.composing&&!this.busy&&
-    this.chat.request_count<256&&!this.nodes.text.value;
+    this.chat.request_count<256&&!this.nodes.text.value&&!this.nodes.draft?.value;
+  }
+  pickEmote(code){
+   if(!emotes.has(code)||!this.canDraftEmote())return;
+   this.press.edit();this.nodes.text.value=code;
+   if(this.nodes.draft)this.nodes.draft.value=code;
+   if(this.nodes.gallery)this.nodes.gallery.open=false;
+   this.notice='';this.paint();this.nodes.text.focus({preventScroll:true});
   }
   validDraft(size=textBytes(this.nodes.text.value)){
    const text=this.nodes.text.value.trim();
@@ -231,8 +246,16 @@
   paintDraft(){
    const {text,recipient,send,clear,length}=this.nodes,size=textBytes(text.value);
    if(this.nodes.channel)this.nodes.channel.disabled=!this.online()||!!this.composing;
-   if(this.nodes.emoteLabel)this.nodes.emoteLabel.hidden=this.channel!=='local'||!this.online()||!this.available('local');
-   if(this.nodes.emote)this.nodes.emote.disabled=!this.canDraftEmote();
+   const hide=this.channel!=='local'||!this.online()||!this.available('local'),disabled=!this.canDraftEmote();
+   const {emoteLabel,emote,gallery,icons}=this.nodes;
+   if(emoteLabel)emoteLabel.hidden=hide;
+   if(emote)emote.disabled=disabled;
+   if(gallery){
+    gallery.hidden=hide;
+    if(hide)gallery.open=false;
+   }
+   for(const button of icons?.children||[])button.disabled=disabled;
+   icon(length,!hide&&!this.composing?text.value:null);
    send.disabled=!this.online()||this.busy||this.chat.request_count>=256||!this.validDraft(size);
    clear.disabled=!!this.composing||!recipient.value&&!text.value;
    if(length)length.textContent=this.composing?'正在选字':size===null?'含不支持的字符或换行':
@@ -260,6 +283,7 @@
     const state=row.status==='received'&&row.channel!=='whisper'?'收到'+channels[row.channel]+'消息':labels[row.status];
     heading.textContent=(row.direction==='incoming'?'来自 '+row.sender:'发往 '+target)+' · '+state;
     content.textContent=row.channel==='local'&&emotes.has(row.text)?emotes.get(row.text):row.text??'';
+    if(row.channel==='local')icon(content,row.text);
     item.append(heading,content);return item;
    }));
   }

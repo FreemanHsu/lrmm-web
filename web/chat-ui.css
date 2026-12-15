@@ -6,3 +6,14 @@
 #chat-messages li { border-bottom: 1px solid #55756a; overflow-wrap: anywhere; }
 #chat-messages p { white-space: pre-wrap; margin-block: .4rem; }
 #chat-policy { display: block; line-height: 1.6; }
+/* The local atlas enables the gallery. Keep the text selector without it. */
+#chat-gallery { display:none; }
+#chat-gallery summary { color:#fae8b3; cursor:pointer; padding:4px 0; }
+#chat-icons { display:grid; grid-template-columns:repeat(auto-fit,minmax(max(62px,17%),1fr)); gap:5px; margin:6px 0; }
+#chat-panel #chat-icons button {
+ display:flex; flex-direction:column; align-items:center; margin:0; min-width:0; padding:2px;
+ background:#183039; border:1px solid #57756f; color:#e5f1ed; font-size:12px; line-height:1.3;
+}
+#chat-panel #chat-icons button:is(:hover,:focus-visible):enabled { border-color:#ffe3a3; color:#ffe3a3; }
+#chat-panel #chat-icons button:disabled { opacity:.55; }
+#chat-panel :is(#chat-length,#chat-messages p)[data-chat-icon]::before { margin-right:7px; }

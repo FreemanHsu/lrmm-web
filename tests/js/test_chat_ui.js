@@ -4,7 +4,7 @@ const source=fs.readFileSync(__dirname+'/../../web/chat-ui.js','utf8');
 const contactsSource=fs.readFileSync(__dirname+'/../../web/social-contacts.js','utf8');
 const clone=x=>JSON.parse(JSON.stringify(x));
 class Node {
- constructor(tag='DIV'){this.tagName=tag.toUpperCase();this.value='';this.children=[];this.hidden=false;this.listeners={};this.textContent=''}
+ constructor(tag='DIV'){this.tagName=tag.toUpperCase();this.value='';this.children=[];this.hidden=false;this.listeners={};this.textContent='';this.dataset={}}
  set innerHTML(_){throw Error('Unsafe HTML rendering')}
  addEventListener(type,fn){(this.listeners[type]??=[]).push(fn)}
  emit(type,e={}){for(const fn of this.listeners[type]||[])fn(e)}
@@ -20,6 +20,7 @@ function fixture(initial=chat()){
  const nodes=Object.fromEntries(['panel','recipient','text','send','clear','messages','status','policy'].map(k=>[k,new Node(k==='recipient'?'input':k==='text'?'textarea':'div')]));
  nodes.draft=new Node('input');nodes.length=new Node('small');nodes.contacts=new Node('section');
  nodes.emote=new Node('select');nodes['emote-label']=new Node('label');
+ nodes.gallery=new Node('details');nodes.icons=new Node('div');
  nodes.channel=new Node('select');nodes.channel.options=['whisper','local','party'].map(value=>({value}));
  nodes.panel.hidden=true;
  const document={getElementById:id=>id==='field-draft'?nodes.draft:nodes[id.slice(5)],createElement:tag=>new Node(tag),
@@ -154,9 +155,22 @@ async function check(name,fn){await fn();passed++;console.log('ok - '+name)}
   assert.ok(emote.disabled&&label.hidden);pick('@a');assert.equal(text.value,'');
   f.event(state(true));assert.ok(label.hidden);f.ui.chooseChannel('local');
   assert.equal(label.hidden,false);assert.equal(emote.disabled,false);
+  const {gallery,icons,length}=f.nodes;
+  assert.equal(icons.children.length,15);assert(!gallery.hidden);
+  for(const [i,icon] of icons.children.entries()){
+   const code='@'+String.fromCharCode(97+i);
+   assert.equal(icon.textContent,code);assert.equal(icon.dataset.chatIcon,String(i));
+   gallery.open=true;icon.emit('click');
+   assert.equal(text.value,code);assert.equal(draft.value,code);
+   assert.equal(length.dataset.chatIcon,String(i));assert(!gallery.open);
+   assert(icons.children.every(button=>button.disabled));
+   icons.children[(i+1)%15].emit('click');assert.equal(text.value,code);
+   f.ui.clearDraft();assert.equal(length.dataset.chatIcon,undefined);
+  }
   assert.deepEqual(emote.children.map(n=>n.value),['',...Array.from('abcdefghijklmno',c=>'@'+c)]);
   for(const field of [text,draft]){
    field.emit('compositionstart');assert.ok(emote.disabled);pick('@a');assert.equal(text.value,'');
+   icons.children[2].emit('click');assert.equal(text.value,'');
    field.emit('compositionend');
   }
   f.draft('','现有草稿');pick('@b');assert.equal(text.value,'现有草稿');f.ui.clearDraft();
@@ -171,9 +185,12 @@ async function check(name,fn){await fn();passed++;console.log('ok - '+name)}
   const rows=['@a','@o','@p',' @a','@A','字@a','@a','@a'].map((value,i)=>
    incoming({id:i+1,channel:i===6?'whisper':i===7?'party':'local',text:value}));
   f.event(state(true,rows));
+  assert.deepEqual(f.nodes.messages.children.map(n=>n.children[1].dataset.chatIcon),
+   ['0','14',undefined,undefined,undefined,undefined,undefined,undefined]);
   assert.deepEqual(f.nodes.messages.children.map(n=>n.children[1].textContent),
    ['表情 1（@a）','表情 15（@o）','@p',' @a','@A','字@a','@a','@a']);
   pick('@a');f.event(state(false));assert.ok(label.hidden&&emote.disabled);
+  assert(gallery.hidden&&!gallery.open);icons.children[3].emit('click');assert.equal(length.dataset.chatIcon,undefined);
   assert.equal(text.value,'');assert.equal(draft.value,'');assert.equal(posts.length,1);
  });
  await check('channels require explicit scope, never redirect a draft or expose party secrets',async()=>{

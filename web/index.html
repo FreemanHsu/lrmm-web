@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="minimap-ui.css">
 <link rel="stylesheet" href="world-map-ui.css">
 <link rel="stylesheet" href="chat-ui.css">
+<link rel="stylesheet" href="chat-emotes/icons.css">
 <link rel="stylesheet" href="social-ui.css">
 <link rel="stylesheet" href="quickbar-ui.css">
 <link rel="stylesheet" href="experience.css">
@@ -129,6 +130,9 @@
 <small id="chat-policy"></small>
 <label>发送频道 <select id="chat-channel"><option value="whisper">私聊</option><option value="local">普通（附近玩家可见）</option><option value="party">队伍</option></select></label>
 <label id="chat-emote-label" hidden>普通表情 <select id="chat-emote" disabled aria-label="选择普通表情填入草稿"></select></label>
+<details id="chat-gallery" hidden><summary>看图选表情</summary>
+<small>点选填入空白草稿，再按「发送普通」。</small>
+<div id="chat-icons" role="group" aria-label="普通频道表情"></div></details>
 <label>收件角色 <input id="chat-recipient" type="text" maxlength="12" autocomplete="off" spellcheck="false" aria-describedby="chat-policy" disabled></label>
 <label>正文 <textarea id="chat-text" autocomplete="off" spellcheck="false" aria-describedby="chat-policy chat-length" disabled></textarea></label>
 <small id="chat-length"></small>
