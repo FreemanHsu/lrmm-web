@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[宠物自施](evidence/client-phase-8/skills.md#L266) 沿用 pet_positive_self。结果样例为 status=result_observed、mp_observed=true、raw_result=1、effect_observed=false。本人实时事件 pet_effect_end 带 epoch、entry_generation、owner_id、slot、pet_generation、skill=18、effect=5。槽位从零起算，身份只在当前入场有效。原服结束事件缺请求号和开始时间，不更新效果、冷却或历史结果，不转发给旁观。S6 待核生效区间及请求关联。
+
 [普通任务重启](evidence/client-phase-9/quest-review.md#L235)沿用 quest_action。prior_session 为真表示历史记录。write_started 为真时可能已经发送，不能推导已送达。跨进程 pending 转为 unconfirmed，observed 只保留原操作的观察。新快照不补写旧结果。S6 需独立确认请求归属和状态。回避术的旁观广播缺少可信代次时不播放，不影响本人判定。
 
 [七 V 至十 AF](evidence/client-7-10-review.md)没有新增接口。交易操作重核 peer 的 key、name 和 entry_generation。公会频道同一 revision 不能改变当前角色的职级。群疗按 kind、id、generation、resource 逐行核对，value 不能当作实际 HP 增量。旁观 skill_broadcast 不替代本人 skill_operation。任务记录 146 与 145 的冲突仅属 1707，S6 需按实际交付对象关联结算。

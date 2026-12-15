@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[八 AI 至 AL](evidence/client-phase-8/skills.md#L266) 补充 F13 的宠物自施和 F03 的同格旁观。三类目标都在收到结果时核对施法宠。宠物作为受术者已跑四模板回放，主人受术动作仍限迪特。
+
 [七 W](evidence/client-phase-7/chat.md#L66) 和[十 AG](evidence/client-phase-10/events.md#L318) 在按下发送后换收件人或编辑时保留草稿。[八 AH](evidence/client-phase-8/skills.md#L246) 为低阶回避术增加旁观动作。[九 AQ、AR](evidence/client-phase-9/quest-review.md#L213) 联动贝乐路线条件和任务重启保护。
 
 [七 V](evidence/client-phase-7/trade.md#L159) 交易重核对方代次。[八 AF、AG](evidence/client-phase-8/skills.md#L208) 增加本人遮蔽术的旁观画面和四模板治疗动作。[九 AP](evidence/client-phase-9/quest-review.md#L205) 停止冲突任务的交付路线。[十 AF](evidence/client-phase-10/events.md#L310) 处理普通会员和高级会员变更时的迟到名单。

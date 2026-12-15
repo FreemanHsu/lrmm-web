@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[宠物正向技能](../web/pet-positive-ui.js)对三种目标统一复核发送时的施法宠。仅在原请求尚未决时保留已撤回宠物的未确认通知。[本端绘制](../web/pet-positive-presentation.js)区分主人和宠物受术。[旁观](../web/remote-presence.js)另核主人出现代次、模板和宠物实例，不借用个人回执。
+
 [普通任务会话](../gateway/quest_action_session.py)在发送前复查后，交给[持久记录](../gateway/quest_action_journal.py)按角色槽、姓名和模板隔离。每账号在原运行目录保存最新前像、结果和有序摘要。写盘失败或结果未明时禁止续写，重启不推断到账。[任务面板](../web/quest-action-ui.js)分开呈现历史回执与当前事实。聊天与公会频道共用按住发送期间的草稿检查。
 
 [动作 3](../web/low-fireball-presentation.js)由火球、自疗和群疗共用角色类型与当前图集的时序检查。特效、声音、回执和目标寿命仍各自处理。[远端场景](../web/remote-presence.js)只读自疗与遮蔽术的时间点。入图与出现代次失效时收回实例。[社交面板](../web/social-ui.js)独立校验交易对方和公会职级，不解除网关锁定。
