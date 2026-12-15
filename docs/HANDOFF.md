@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[七 AP–AR](evidence/client-phase-7/moving-peer.md) 先核[五端检查点](tasks/CLIENT-7-10.md)，勿补发 AQ 未答邀请。共享场景保留自研提取，在原有渲染循环更新社交移动提示。连接适配器提供阻塞原因，菜单复用角色、权限与出现代次验证。
+
 [八 BK](evidence/client-phase-8/gate-ready.md) 609d92a8 实服，f13cef1c 修复独立加载兼容性。按[任务页](tasks/CLIENT-7-10.md)复查五端。合入时保留自研 world-scene 和相机提取，按顺序接回 world-player 的步行与切图就绪事件。主线 889a1420 六组隔离 JS 共 26 项通过，联调待验。
 
 [八 BF、BG](evidence/client-phase-8/pet-vitals.md#L40) 甲最新 8bf-01，先按[任务页](tasks/CLIENT-7-10.md)核末态。自研 4c1549db 与 889a1420 均未改本次网关入图和网页连接文件。接入时保留独立连接层，沿用同一组队头像与面板，逐入图验证宠物身份。

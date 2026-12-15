@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[七 AP–AR](evidence/client-phase-7/moving-peer.md) 远端看到移动不保证发起端已收到全队回执。组队目标沿用 key、name、entry_generation，同代移动后再次检查当前权限。交换需要重选。SocialUI 的可选 movementReason 回调返回空串或阻塞原因，作用于组队和交易，不能确认或解除既有未决。未新增服务端接口。
+
 [八 BJ](evidence/client-phase-8/gate-ready.md) 本地 ready 事件仅唤起已观察到 transitioning 的旧步行检查。不能代替移动回执、解除资产未决或授权下一段。epoch 与入图代次各递增一、目标地图和本人一致、移动资格与碰撞同图后才报告抵达。 八 BK 中整队目标四槽，仅两槽目标改变。普通整队步行只等变化槽，旧图的成员移除、移动与投递不能消除本图等待。
 
 [八 BF](evidence/client-phase-8/pet-vitals.md#L40) 已就绪快照中的 world.pet_roster_entry_generation 与 entry_generation 一致时启用绑定。owner_pets、wire_update、update 必须携带匹配的 epoch、entry_generation。仅旧格式未绑定快照兼容无标记事件。入图代次不跨端比较，原服游戏封包不变。

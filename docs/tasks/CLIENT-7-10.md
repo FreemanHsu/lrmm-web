@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [七 AP、AQ、AR](../evidence/client-phase-7/moving-peer.md) 3aaf91f9、72729875、ab12f29c。接续先核 Git、实际账号租约、转发及 `python3 -B tools/review_moving_peer.py --runtime`。更早的检查点不带 --runtime。五端离线末行 2108、772、332、279、171。甲 7aq-01/A-relog 2106，戊 7aq-01/E-relog 169，均 057（117，99）。丁 7ar-02/D-final 277，057（118，99），与会合点相差一格。甲对丁的 AQ 组队邀请已送达、未答复，不重发。历史未答、已释放的仓库记录和回程费收据保留。乙和丙简仍在 006，8x-01/B-hold、C-hold 为同次入图封存。乙问路和合成的单次授权已用完，八 X 和九 AI 的额外风险仍未放行。未改动自研线。
+
 12 月 15 日 [九 BM](../evidence/client-phase-9/stage-acceptance.md#L1131) 完成双门落点全格核对与四档 128 个到达场景。未新增实玩。接续按下段八 BK 核实时末行和未决，早期命令带 `--runtime` 的均指当时现场。
 
 12 月 15 日 [八 BI、BJ、BK](../evidence/client-phase-8/gate-ready.md)。回归版本 f13cef1c。接续先查 `python3 -B tools/review_gate_disconnect.py --runtime`。两轮正常折返用 `python3 -B tools/review_gate_ready.py` 查历史。甲 8bk-01/A-final，2093/18，057（177，84）。五端离线末行 2095、772、332、259、166，旧仓库释放请求、回程费凭据和未答邀请保留。乙和丙简仍按 8x-01/B-hold、C-hold 在 006，同次入图封存。丁 8az-02/D-final、戊 8bd-02/E-final。未重复乙问路和合成。八 X、九 AI 的限制不变。

@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[七 AQ、AR](evidence/client-phase-7/moving-peer.md) RemotePresence 对同代玩家重读当前对象，交换仍绑定起初选定的对象。SocialUI 在移动提示变化时才更新队伍及交易按钮，保留报价输入。点击时另行检查，连接层继续独立拦截。
+
 [八 BJ](evidence/client-phase-8/gate-ready.md) 日常步行仍每 100 ms 检查当前段和等待出口。切图后新快照就绪可唤起本次检查并取消相应定时器。停止、隐藏、未决与错图仍由同一观察逻辑拦截。
 
 [三宠入图](evidence/client-phase-8/pet-vitals.md#L40) 网关在接收时绑定入图代次，延迟投递保存该值。连接层先核快照及事件所属世界，再维护成员与等待槽。渲染逐槽读取当次入图投影。

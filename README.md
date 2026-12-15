@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[移动时组队与交换](docs/evidence/client-phase-7/moving-peer.md) 右击附近玩家后，对方走动仍可邀请组队。交换请重新选人。若看到「移动结果待核对」，先正常退出，再登录核位。
+
 [三宠出城与返程](docs/evidence/client-phase-8/gate-ready.md) 在「NPC 与旅行」选择马吉利塔北部。切图后重新选择目的地，想原路返回就选「马吉利塔 · 返回城镇」。
 
 [三宠与切图](docs/evidence/client-phase-8/pet-vitals.md#L40) 跟随队伍步行后，宠物头像可能显示「位置待确认」。可在宠物窗分别查看每只的当前与上限血蓝。
