@@ -289,7 +289,7 @@
    this.press.edit();
    this.contacts?.paint();
    this.paintDraft();
-   this.paintStatus(this.online());
+   this.lastMovement=reason;
   }
   async send(){
    if(!this.current()){this.clear();return}
@@ -344,6 +344,8 @@
      (this.channel==='local'?'请以汉字、字母或数字开头，或单独发送 @a 至 @o':'请以汉字、字母或数字开头'):
     this.channel==='local'&&emotes.has(text.value)?emotes.get(text.value)+' · 2 / 127 字节，发送后附近玩家可见':
     size+' / 127 字节'+(size>127?'，请缩短正文':size&&!text.value.trim()?'，正文不能全为空格':'');
+   // Chat status is mirrored into the field log. Keep movement hints local to the composer.
+   if(length&&this.online()&&this.draftMovement)length.textContent+=' · '+this.draftMovement;
   }
   paint(){
    this.contacts?.paint();
@@ -356,15 +358,9 @@
    this.nodes.send.textContent='发送'+channels[this.channel];
    recipient.disabled=!online||this.channel!=='whisper';this.nodes.text.disabled=!online;
    this.paintDraft();
-   this.paintStatus(online);
-   this.paintMessages(rows);
-  }
-  paintStatus(online){
-   this.lastMovement=this.movementReason();
+   this.lastMovement=this.draftMovement;
    const audience={whisper:'私聊已同步',local:'普通消息对附近玩家可见',party:'队伍消息发给当前队员'};
-   this.nodes.status.textContent=(online&&this.lastMovement)||this.notice||(this.chat?.request_count>=256?'本会话已达 256 次发送上限，重新进入后可继续。':online?audience[this.channel]+'，发送没有送达回执。':'聊天暂不可用，等待当前会话同步。');
-  }
-  paintMessages(rows){
+   this.nodes.status.textContent=this.notice||(this.chat?.request_count>=256?'本会话已达 256 次发送上限，重新进入后可继续。':online?audience[this.channel]+'，发送没有送达回执。':'聊天暂不可用，等待当前会话同步。');
    this.nodes.messages.replaceChildren(...rows.map(row=>{
     const item=this.doc.createElement('li'),heading=this.doc.createElement('p'),content=this.doc.createElement('p');
     const target=row.channel==='whisper'?row.recipient:channels[row.channel];

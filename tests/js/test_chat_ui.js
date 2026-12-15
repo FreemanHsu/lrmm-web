@@ -45,7 +45,8 @@ async function check(name,fn){await fn();passed++;console.log('ok - '+name)}
   f.draft('East','请稍等');
   reason='移动待核对';
   await f.ui.send();
-  assert.equal(f.nodes.status.textContent,reason);
+  assert(f.nodes.length.textContent.includes(reason));
+  assert(!f.nodes.status.textContent.includes(reason));
   assert.equal(f.nodes.text.value,'请稍等');assert.equal(f.nodes.recipient.value,'East');
   assert(f.nodes.send.disabled);assert(!f.ui.busy);assert.equal(f.calls.length,0);
   reason='';f.ui.syncMovement();assert(!f.nodes.send.disabled);

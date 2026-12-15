@@ -44,12 +44,14 @@ def verify(page, out, report):
         send = visible(page, '#chat-send', scroll=True)
         assert send.is_enabled()
         send.focus()
+        notices = page.locator('#field-log .chat-status').count()
         page.keyboard.down('Space')
         move(page, 'sending')
         page.keyboard.up('Space')
         assert send.is_disabled() and field.input_value() == '桥口等你', 'whisper draft'
+        assert page.locator('#field-log .chat-status').count() == notices, 'transient movement in field log'
         move(page, 'lost')
-        assert recipient.input_value() == 'East' and '移动结果待核对' in page.locator('#chat-status').inner_text()
+        assert recipient.input_value() == 'East' and '移动结果待核对' in page.locator('#chat-length').inner_text()
         page.evaluate('socialFixture.friendInvitation(true)')
         decline = page.locator('#chat-contacts').get_by_role('button', name='拒绝', exact=True)
         assert decline.is_disabled()
@@ -65,6 +67,7 @@ def verify(page, out, report):
         assert send.is_disabled() and field.input_value() == '集合'
         move(page, 'ok')
         assert send.is_enabled()
+        assert '正在发送移动' not in page.locator('#field-log').text_content(), 'ordinary move logged as chat'
         page.locator('#chat-clear').click()
         tab(page, 'guild')
         page.evaluate('socialFixture.channel(1)')
