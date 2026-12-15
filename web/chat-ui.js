@@ -246,8 +246,15 @@
     const x=pos?.x-camera.x,y=pos?.y-camera.y;
     item.node.hidden=!(x>=0&&x<canvas.width&&y>=0&&y<canvas.height);
     if(!item.node.hidden&&(item.x!==x||item.y!==y||item.width!==canvas.width||item.height!==canvas.height)){
-     item.node.style.left=(100*x/canvas.width)+'%';
-     item.node.style.top=(100*y/canvas.height)+'%';
+     // Prefer overhead. At the rim keep the sprite clear and point inward
+     // from a side, without pinning off-screen actors to the viewport.
+     const side=y<166||x<35||x>canvas.width-35;
+     const right=x<canvas.width/2;
+     const cx=side?x+(right?68:-68):x;
+     const cy=side?Math.max(35,y-54):y-131;
+     item.node.dataset.side=side?(right?'right':'left'):'above';
+     item.node.style.left=(100*cx/canvas.width)+'%';
+     item.node.style.top=(100*cy/canvas.height)+'%';
      Object.assign(item,{x,y,width:canvas.width,height:canvas.height});
     }
    }

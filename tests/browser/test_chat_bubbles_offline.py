@@ -56,6 +56,23 @@ def verify(page, out, report):
                 &&getComputedStyle(e).pointerEvents==='none'&&!scrollY;
             }""")
         page.screenshot(path=out/f'{width}-pair.png')
+        # Reproduce the two 057 players' offset and pan along all screen edges.
+        edges = page.evaluate("""()=>{
+          const v=worldPreview,c=document.querySelector('#world'),w=c.width,h=c.height;
+          const e=Object.values(v.liveWorld.entities).find(e=>e.kind===3&&e.name==='East');
+          const p=gameplay.pos(e.key),b=document.querySelector('#chat-bubbles [data-chat-icon="2"]');
+          const results=[];
+          for(const [x,y] of [[w/2-352,h/2-336],[1,1],[w-1,1],[2,h-1],[w-1,h-1],
+                              [-1,h/2],[w,h/2],[w/2,-1],[w/2,h],[w/2,h/2]]){
+           chatUI.paintBubbles(c,{player:{pos:p}},{x:p.x-x,y:p.y-y});
+           const r=b.getBoundingClientRect();
+           if(x<0||x>=w||y<0||y>=h)results.push(b.hidden);
+           else results.push(!b.hidden&&r.left>=3&&r.top>=3&&r.right<=innerWidth-3&&r.bottom<=innerHeight-3
+            &&(r.bottom<y-90||r.right<x-25||r.left>x+25));
+          }
+          v.render();return results;
+        }""")
+        assert all(edges), (width, edges)
         assert line(text='附近')==['13'], 'peer text'
         assert line(self=True,text='改句')==[], 'self text'
         assert line(age=4550)==['2'], 'short life'
