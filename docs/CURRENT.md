@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[八 AZ](evidence/client-phase-8/skills.md#L463)甲刷新后切换技能仍使用原 4500 ms 共享截止。甲、丁独立重登已复核，五端已离线，未新增资产或未决变化。
+
 [十 AV](evidence/client-phase-10/events.md#L471)为离线市场复核。没有新增实服请求，账号和未决沿用九 BH。
 
 [九 BH](evidence/client-phase-9/quest-review.md#L379)两次独立登录核到五件圣物，107 未出现在甲的日志里。五端已离线，当前以本段和[任务页](tasks/CLIENT-7-10.md)为准。

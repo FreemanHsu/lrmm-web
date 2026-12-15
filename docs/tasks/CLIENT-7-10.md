@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 16:57。[八 AZ](../evidence/client-phase-8/skills.md#L463) a8883b9c，恢复先运行 `python3 -B tools/review_shared_cooldown.py --runtime`，历史核对用 `python3 -B tools/review_relic_journal.py`、`python3 -B tools/review_party_window.py --bound`。甲丁 8az-02/A-final、D-final 为 2033、257，057（117，99）。乙丙 8x-01 同次入场 006，戊 7ak-01/E-final。五份末行 2035、772、332、259、150 均离线，无新增未决。交易与公会原记录保留。仍不可重试乙问路及合成。八 X、九 AI 仍缺相应许可。
+
 12 月 15 日 16:40。[十 AV](../evidence/client-phase-10/events.md#L471)只核离线市场入口、购买容量与保护。九 BH 之后无登录，仍按下段的末代、未决和两条命令接续。
 
 12 月 15 日 16:39。[九 BH](../evidence/client-phase-9/quest-review.md#L379) 09fcedac。恢复先运行 `python3 -B tools/review_relic_journal.py --runtime` 和 `python3 -B tools/review_party_window.py --bound`。甲 9bh-01/A-final 2024 在 057（117，99），乙丙仍为 8x-01/B-hold 和 C-hold，006 同次入场，丁戊仍为 7ak-01/D-final、E-final。五份末代 2026、772、332、251、150 均离线。历史凭据和未决照旧。拒绝的八 X、九 AI 未重试。乙问路和合成授权均已用完。

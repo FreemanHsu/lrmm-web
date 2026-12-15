@@ -1,8 +1,7 @@
-"""T966 normal I/F1 and real refresh lifecycle; synthetic authority, no API.
-Written for the root reviewer to execute. The implementation agent runs no Chrome.
-"""
+"""T966 normal I/F1 and real refresh lifecycle with synthetic state and no API."""
 import argparse
 import json
+from experience_controls import front, close, SOURCE
 from offline_page import ROOT, run_page
 from test_owner_speed_offline import SETUP, HISTORY
 
@@ -41,9 +40,13 @@ def verify(page, out, report):
         page.locator('#skills-toggle').click()
     page.locator('#skills-toggle').focus(); page.keyboard.press('i')
     check('!document.getElementById("skills-panel").hidden', 'normal I opens skill panel')
+    close(page,'skills-panel')
+    front(page,'system-panel')
     page.locator('#quickbar-source').select_option('skill:28:0')
     page.locator('#quickbar-target').select_option('0'); page.locator('#quickbar-bind').click()
-    page.locator('#quickbar-bind').blur(); page.keyboard.press('F1')
+    close(page,'system-panel')
+    page.locator('#world').focus()
+    page.keyboard.press('F1')
     check('selfEvasionUI.selectedKey==="28:3" && selfEvasionUI.preview?.profile.skill===28 && __calls.length===0', 'normal F1 chooses 28 without POST')
     page.locator('#self-evasion-cancel').click()
     page.locator('#self-evasion-cancel').blur(); page.keyboard.press('F1')
@@ -72,5 +75,5 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output', required=True)
     args = p.parse_args()
-    raise SystemExit(run_page(args.output, 't966', (__file__, HISTORY,
+    raise SystemExit(run_page(args.output, 't966', (__file__, HISTORY, SOURCE,
         'tests/browser/test_owner_speed_offline.py', 'tests/browser/test_fireball_offline.py'), verify))

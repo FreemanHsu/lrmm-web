@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[八 AZ](evidence/client-phase-8/skills.md#L463) 各主人施法面板共用 skill-ui.js 的时钟和刷新调度。仅在施法资格与预览检查中读取，不改变背包、移动、普通攻击及宠物自己的时钟。
+
 [女神圣物](evidence/client-phase-9/quest-review.md#L379)只在 quest-journal.js 的本人任务说明里计算。沿用当前背包快照和重绘，不缓存预测值，不新增任务或请求。
 
 [群体抵挡](evidence/client-phase-8/skills.md#L426)从已加载的宠技资源取得 EF308 与普通 RGB555 绘制方法。群体昏迷与爆裂火焰各自维护播放位置和生命周期。共享资源不传递宠物身份、权限或技能记录。

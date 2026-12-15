@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[八 AZ](evidence/client-phase-8/skills.md#L463)沿用既有技能面板与连接层。并行分支 e58e7533 的入口和地图改动保留。最新五端与实服审计见[接续页](tasks/CLIENT-7-10.md)。
+
 [拍卖候选](evidence/client-phase-10/events.md#L471)与普通商店分开。不要用 N1562 的标题、P53 控件或同编号特效判断市场已开放。
 
 [九 BH](evidence/client-phase-9/quest-review.md#L379)只改既有任务簿，不改入口、网关、背包或任务写权限。并行分支的入口与脚本顺序保留。甲现用 9bh-01 的 A-final 2024 核账，运行末代 2026，接续先看[联合任务页](tasks/CLIENT-7-10.md)。
