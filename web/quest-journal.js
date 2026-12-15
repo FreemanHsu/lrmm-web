@@ -341,7 +341,7 @@
      return done+'\n后续「树之诅咒」未列入任务簿。神树的答复不能确认接取。'+
       (root.QuestHandoffUI?.locationHint?.()||'本服尚未核实占卜师的位置。');
    }
-   if(id==='106')return '日志已完成。'+warning+'后续分支可能扣除全部三类圣物，包括重复件，未开放交付。\n'+relics(w,'背包保留');
+   if(id==='106')return '日志已完成。'+warning+'后续分支可能扣除全部三类圣物，包括重复件，未开放交付。脚本中的 15 点奖励未启用。\n'+relics(w,'背包保留');
    if(boi&&id==='132'&&!Object.hasOwn(w.quests||{},133))
     return '波伊专属 · 日志已完成。'+levelText(w,30)+'达到 30 级可再找狄默亚。';
    return '日志已完成。'+(warning||'物品变化和奖励请核对实际记录。');
@@ -386,10 +386,24 @@
  }
  function relics(w,label){
   const totals=pocketTotals(w);
-  return totals?label+' · 祝福项链 ×'+(totals.get(178)||0)+'、女神的腰带 ×'+(totals.get(179)||0)+'、精灵的戒指 ×'+(totals.get(180)||0):'背包数量待同步。';
+  if(!totals)return '背包数量待同步。';
+  const kinds=[[178,'祝福项链','项链'],[179,'女神的腰带','腰带'],[180,'精灵的戒指','戒指']];
+  const summary=label+' · '+kinds.map(([id,name])=>name+' ×'+(totals.get(id)||0)).join('、');
+  // NPC 296 reads all copies by item ID. These three items cannot stack.
+  const rows=Object.values(w.inventory.pocket),locations=[];
+  let count=0;
+  for(const [id,,name] of kinds){
+   const items=rows.filter(row=>row.item===id);
+   if(items.some(row=>row.count!==1))return summary+'\n圣物单格数量异常，请核对背包。';
+   if(!items.length)continue;
+   count+=items.length;
+   locations.push(name+' '+items.map(row=>row.slot).join('、'));
+  }
+  return summary+(count?'\n背包槽 · '+locations.join('，'):'')+
+   (locations.length===kinds.length?'\n若进入交付分支，脚本将请求扣除 '+count+' 件。':'');
  }
  function goddessFinal(state,w){
-  const warning='本服未核实任务 107 的起止记录。原图的 15 点奖励未启用。';
+  const warning='本服未核实任务 107 的起止记录。脚本中的 15 点奖励未启用。';
   if(state!==1)return warning+'请保留三类圣物的全部物品。';
   return warning+'该分支尝试扣除背包中的全部三类圣物，包括重复件。未开放交付。\n'+
    relics(w,'背包持有');

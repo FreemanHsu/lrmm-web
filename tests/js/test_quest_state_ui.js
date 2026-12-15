@@ -262,6 +262,18 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.match(text(107,2),/请保留三类圣物的全部物品/);
  assert.match(text(106,2),/背包保留 · 祝福项链 ×4、女神的腰带 ×2、精灵的戒指 ×0/);
  assert.doesNotMatch(text(106,1),/背包保留/);
+ assert.match(text(106,2),/单格数量异常/);
+ assert.doesNotMatch(text(107),/背包槽/);
+ bag[14].count=bag[15].count=1;
+ assert.match(text(107),/背包槽 · 项链 13、14，腰带 15/);
+ assert.doesNotMatch(text(107),/共需|扣除 3 件/);
+ add(78,180,1);add(77,180,1);bag[77].option=1;
+ for(const detail of [text(106,2),text(107)]){
+  assert.match(detail,/背包槽 · 项链 13、14，腰带 15，戒指 77、78/);
+  assert.match(detail,/脚本将请求扣除 5 件/);
+  assert.match(detail,/脚本中的 15 点奖励未启用/);
+ }
+ delete bag[77];delete bag[78];
  for(const id of [1,2,104,105,106,132,133,138,139,140,141,142,143,144]){
   assert.doesNotMatch(text(id,2),/背包持有|永久移除|交付一份|收取|采摘|交出/);
   assert.match(text(id,255),/待核对/);
@@ -269,6 +281,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  w.pets={'1:0':pet(0,61,2),'0:1':pet(1,61,8,0)};
  assert.match(text(143),/永久移除[\s\S]*口袋 1 只，出战 1 只/);
  bag[79].slot=3;
+ assert.doesNotMatch(text(106,2),/背包槽|请求扣除/);
  for(const id of [1,2,107,136,140,169])assert.match(text(id),/待同步/);
  w.player.type=1;assert.match(text(121),/4427）待同步/);
  w.player.type=2;assert.match(text(127),/印章\(1\) 待同步/);

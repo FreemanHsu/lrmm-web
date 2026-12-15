@@ -50,6 +50,25 @@ def verify(page, out, report):
                 assert image.evaluate("""async el=>{await el.decode();window.sheetBefore=el;
                     return el.naturalWidth===305&&el.naturalHeight===252}""")
                 text=note.inner_text()
+                if q in (106,107):
+                    assert '背包槽 · 项链 0、1，腰带 10，戒指 11、12' in text
+                    assert '脚本将请求扣除 5 件' in text and '未开放交付' in text
+                    for source,key,slot in ((12,79,79),(79,79,12),(79,80,80),(80,12,12)):
+                        page.evaluate("""([source,key,slot])=>{
+                          const pocket=worldPreview.liveWorld.inventory.pocket,row=pocket[source];
+                          delete pocket[source];
+                          pocket[key]={...row,slot};
+                          questActionUI.paint();
+                        }""",[source,key,slot])
+                        assert image.evaluate('el=>el===window.sheetBefore')
+                        detail=note.inner_text()
+                        if key==slot==79:
+                            assert detail==text.replace('戒指 11、12','戒指 11、79')
+                        elif key==12:
+                            assert detail==text
+                        else:
+                            assert '待同步' in detail and '背包槽' not in detail and '请求扣除' not in detail
+                    assert not book.locator('button:not([data-quest])').count()
                 if q in (114,117,118,119,122,123,124,125,128,129,130,131,134,135,136,137):
                     assert '只读' in text and '未开放交付' in text
                 for token in {

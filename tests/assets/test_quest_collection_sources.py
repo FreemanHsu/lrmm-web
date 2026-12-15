@@ -79,9 +79,22 @@ class QuestCollectionSources(unittest.TestCase):
         final = text.split('function NPC_QUEST_296(', 1)[1].split('function NPC_QUEST_', 1)[0]
         self.assertIn('--AddHeroFreePoint(cnum,15)', final)
         active = re.sub(r'--[^\n]*', '', final)
-        for index in range(1, 4):
-            self.assertIn(f'AddItemCount(cnum,id{index},-count{index})', active)
-        self.assertNotRegex(active, r'AddHeroFreePoint|StartQuest|EndQuest')
+        lines = [line.strip() for line in active.splitlines() if line.strip()]
+        calls = [line for line in lines if '(cnum,' in line]
+        self.assertEqual(calls, [
+            'if GetSwitchCount(cnum,6) > 0 then',
+            *(f'count{i} = GetItemCount(cnum,id{i},0)' for i in range(1, 4)),
+            *(f'AddItemCount(cnum,id{i},-count{i})' for i in range(1, 4)),
+            'AddSwitchCount(cnum,6,1)',
+        ])
+        for i, item in enumerate((178, 179, 180), 1):
+            self.assertLess(lines.index(f'id{i} = {item}'), lines.index('elseif req == 2 then'))
+            self.assertEqual(lines[lines.index(calls[i])+1], f'if count{i} == 0 then')
+        guard = lines.index('if resultmsg ~= nil then')
+        self.assertLess(lines.index(calls[3]), guard)
+        self.assertTrue(lines[guard+1].startswith('return 1,0,'))
+        self.assertEqual(lines[guard+2:guard+7], ['end', *calls[4:]])
+        self.assertNotRegex(active, r'AddHeroFreePoint|StartQuest|EndQuest|AddMoney')
         self.assertNotIn(296, PROFILES)
 
     def verify_drop(self, zone, target, monster, level, monster_at, mob, mob_at, layer, loot, loot_at, weight):
