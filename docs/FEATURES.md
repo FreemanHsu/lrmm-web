@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[七至十复核](evidence/client-7-10-review.md)补充 F03 战斗记录、F09 神树任务、F12–F16 组队应答、交易与活动风险。任务簿三次实服核对，节日入口只验禁用。原有 352 项映射不计为实服通过率。
+
 [八 AM 至 AO](evidence/client-phase-8/skills.md#L315) 补旁观抵挡、移动停止姿势与四模板回放。实服只验证迪特确认后移动的时序。[十 C](evidence/client-phase-10/events.md#L337) 补公会仓库单瓶往返与重登差额保护，实服五次独立登录通过。跨成员结算待验。
 
 [F09 任务](evidence/client-phase-9/quest-review.md#L259)补罗伊接取、重登和多格材料路线。[玩家交易](evidence/client-phase-7/trade.md#L177)新增未决时的本人差额，只在本机隔离重启验证。原服独立撤回与缺终态仍待证。
