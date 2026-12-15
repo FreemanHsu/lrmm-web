@@ -57,6 +57,24 @@ class StoreSources(unittest.TestCase):
                           (0x808ad6f,'XPACKET::AddStruct'),(0x808ad82,'AddTo_ZC_SendQ')]:
             self.assertIn(token,zone[pos])
 
+    def test_clerk_eligibility_and_exclusive_holder(self):
+        # Admission of grades 10–12 does not imply a successful item transfer.
+        for pos,token in [(0x80dee4e,'cmpl 0x4(%edx), %eax'),(0x80dee51,'jne 0x80deec1'),
+                          (0x80dee53,'movzbl 0x260(%edx)'),(0x80dee5a,'subl $0xa'),
+                          (0x80dee5d,'cmpb $0x2'),(0x80dee5f,'ja 0x80deee0'),
+                          (0x80deeeb,'Guild_SendStoreErrCode')]:
+            self.assertIn(token,self.zone[pos])
+        for pos,token in [(0x806177b,'CompareName'),(0x806188f,'LookupGuildMember'),
+                          (0x80618ab,'SyncClientInfo'),(0x80618b8,'cmpb $0x0, 0x60b4'),
+                          (0x80618bf,'je 0x8061ab4'),(0x80618cb,'movzbl 0x8(%eax)'),
+                          (0x80618cf,'movl 0x4(%eax)'),(0x80618d2,'cmpl 0x60b8'),
+                          (0x80618d8,'jne 0x80618e6'),(0x80618da,'cmpb 0x60bc'),
+                          (0x80618e0,'je 0x8061ad4'),(0x8061aba,'movb $0x1, 0x60b4'),
+                          (0x8061ac4,'movl %eax, 0x60b8'),(0x8061ace,'movb %al, 0x60bc'),
+                          (0x8061b60,'movb $0x0, 0x60b4'),(0x8061b67,'movl $0x0, 0x60b8'),
+                          (0x8061b71,'movb $0x0, 0x60bc')]:
+            self.assertIn(token,self.manager[pos])
+
     def test_item_modes_and_catalog(self):
         # The two verified S0-B i386 images map the first segment at 08048000.
         for name,program,jump,base,targets in [
