@@ -1092,6 +1092,79 @@ class StandalonePair(unittest.IsolatedAsyncioTestCase):
             await self.send(self.a, 'confirm')
         await self.check_blocked(self.a)
 
+    def assert_private_lock(self, host):
+        s = host.state()['player_trade']
+        self.assertEqual(s['status'], 'unconfirmed')
+        self.assertTrue(s['locked'])
+        self.assertEqual(s['allowed'], [])
+        self.assertIsNone(s['peer'])
+        self.assertIsNone(s['request_id'])
+        for key in ('late_evidence', 'matches_preimage', 'asset_changes'):
+            self.assertNotIn(key, s)
+        for key in ('mine', 'theirs'):
+            self.assertEqual(s[key], dict(items=[], gold=0))
+        self.assertNotIn('pair-', json.dumps(s))
+        with self.assertRaises(ValueError):
+            host.check_player_trade_idle()
+
+    async def test_private_view_does_not_expose_stale_terminal_or_late_notice(self):
+        await self.confirm_pair()
+        self.a._trade_expire(self.a._trade_context, self.a._trade)
+        for h, peer in ((self.a, 7), (self.b, 4)):
+            await h.on_packet(notice(9, peer), 114)
+        late = self.a.player_trade_snapshot()
+        confirmed = self.b.player_trade_snapshot()
+        self.assertEqual(late['late_evidence'], 'settled_notice')
+        self.assertEqual(confirmed['status'], 'confirmed')
+        for h, saved, index in ((self.a, late, 0), (self.b, confirmed, 1)):
+            names = h.social_allowed_names
+            h.social_allowed_names = {self.names[index]}
+            if h is self.a:
+                self.assert_private_lock(h)
+            else:
+                masked = h.state()['player_trade']
+                self.assertEqual(masked['status'], 'idle')
+                self.assertIsNone(masked['peer'])
+                self.assertIsNone(masked['request_id'])
+                self.assertEqual(masked['allowed'], ['invite'])
+                self.assertFalse(masked['locked'])
+                for key in ('mine', 'theirs'):
+                    self.assertEqual(masked[key], dict(items=[], gold=0))
+            h.social_allowed_names = names
+            self.assertEqual(h.player_trade_snapshot(), saved)
+        await self.check_third_party()
+
+    async def test_disabled_party_cannot_see_active_trade_or_recovery(self):
+        await self.ready()
+        a = self.a
+        before = a.player_trade_snapshot()
+        names = a.social_allowed_names
+        for allowed in (None, set(), {self.names[0]}, {self.names[1]}, list(names)):
+            with self.subTest(allowed=allowed):
+                a.social_allowed_names = allowed
+                self.assert_private_lock(a)
+        a.social_allowed_names = names
+        self.assertEqual(a.player_trade_snapshot(), before)
+        await self.send(a, 'confirm')
+        record = a._trade_store.value
+        a.ready = False
+        self.assert_private_lock(a)
+        a.set_phase('offline')
+        b = await self.enter(0, restart=True)
+        self.assertTrue(b.player_trade_snapshot()['matches_preimage'])
+        b.ready = False
+        self.assert_private_lock(b)
+        b.ready = True
+        for allowed in (None, set(), {self.names[0]}, {self.names[1]}):
+            with self.subTest(reentry=allowed):
+                b.social_allowed_names = allowed
+                self.assert_private_lock(b)
+        b.social_allowed_names = names
+        self.assertTrue(b.player_trade_snapshot()['matches_preimage'])
+        self.assertEqual(b._trade_store.value, record)
+        self.assertFalse(b.client.sent)
+        await self.check_third_party()
+
     async def test_different_character_cannot_see_pending_preimage_or_bypass_lock(self):
         await self.ready()
         await self.send(self.a, 'confirm')

@@ -662,6 +662,7 @@ def exercise(page, out, report, size):
     shot('trade-replaced-slot')
     page.evaluate("socialFixture.trade('rejected')")
     rejected = page.locator('#social-trade').inner_text()
+    assert not page.locator('#social-status').inner_text()
     assert '交易未达成' in rejected and '对方忙或拒绝交易' in rejected
     assert not page.locator('#social-trade button, #social-trade input, .social-offers').count()
     shot('trade-busy')
@@ -727,6 +728,22 @@ def exercise(page, out, report, size):
         assert not panel.locator('button,input,select,.social-offers').count()
         assert panel.evaluate('n=>n.scrollWidth<=n.clientWidth+1&&!scrollY')
         shot('trade-pending-'+str(abs(amount)))
+    # Remove the private offer during the actual confirmation key press.
+    page.evaluate("socialFixture.trade('both_ready',5)")
+    visible(page, '[data-trade-action="confirm"]', scroll=True).click()
+    commit = visible(page, '[data-trade-action="commit"]', scroll=True)
+    commit.focus()
+    page.keyboard.down('Space')
+    try:
+        page.evaluate('socialFixture.privateTradeLock()')
+    finally:
+        page.keyboard.up('Space')
+    text = panel.inner_text()
+    assert '交易状态待核，请勿重发' in text and 'East' not in text and '金币' not in text,text
+    assert not page.locator('#social-status').inner_text()
+    assert not panel.locator('button,input,select,.social-offers').count()
+    assert page.evaluate('socialUI.trade.locked && !socialUI.review && !socialUI.trade.peer')
+    shot('trade-private-lock')
     close(page, 'chat-panel')
     page.evaluate("socialFixture.trade('cancelled')")
     page.evaluate("socialFixture.tradeAppearance(false)")

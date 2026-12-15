@@ -154,7 +154,10 @@
    if(!panel.hasAttribute('data-front'))this.doc.querySelector('[data-panel-target="chat-panel"]')?.click();
    this.show(tab);
   }
-  note(text){this.el('social-status').textContent=text}
+  note(text,scope=null){
+   this.noticeScope=scope;
+   this.el('social-status').textContent=text;
+  }
   current(){
    const b=this.binding,c=this.getContext();
    return !!b&&c?.ready===true&&c.phase==='online'&&c.world===b.world&&c.epoch===b.epoch&&c.generation===b.generation;
@@ -344,7 +347,7 @@
    button.disabled=!this.allowed(kind,action==='commit'?'confirm':action);
    button.onclick=()=>{
     if(!parent.contains(button)||button.disabled)return;
-    if(press&&!press.take())return this.note('报价已变化，未发送。请重新核对。');
+    if(press&&!press.take())return this.note('报价已变化，未发送。请重新核对。','quote');
     if(kind==='trade'&&!this.tradePeerCurrent()){
      this.paintTrade();this.alert();return;
     }
@@ -1173,6 +1176,9 @@
    if(v.members.length)this.button(node,'party','leave','离开队伍',()=>this.send('party','leave',v));
   }
   paintTrade(){
+   // Draft validation belongs to the controls being replaced. Transport
+   // uncertainty and messages from other panels have their own lifetime.
+   if(this.noticeScope==='quote')this.note('');
    const node=this.el('social-trade'),v=this.trade;
    node.replaceChildren();
    if(!v){this.add(node,'p','进入游戏后可查看交易。');return}
@@ -1234,8 +1240,8 @@
       const expected_item=rows.find(([s])=>s===select.value)?.[1];
       if(!expected_item||expected_item!==world.inventory?.pocket?.[select.value]||
          JSON.stringify(expected_item)!==displayed.get(select.value))
-       return this.note('背包货位已变化，未发送。请核对交易和背包。');
-      if(!integer(count.valueAsNumber,1,expected_item.count))return this.note('请核对数量。');
+       return this.note('背包货位已变化，未发送。请核对交易和背包。','quote');
+      if(!integer(count.valueAsNumber,1,expected_item.count))return this.note('请核对数量。','quote');
       this.send('trade','item',v,{slot:+select.value,expected_item,count:count.valueAsNumber});
      },[select,count]);
     }else if(!plain.length)this.add(node,'p','背包中没有可放入的普通物品。');
@@ -1245,8 +1251,8 @@
     if(max>=min){
      const gold=numeric(node,'金币总报价（最高 '+max+'） ','trade-gold',min,max);
      action('gold','更新金币',()=>{
-      if(world.player.gold!==expected_gold)return this.note('金币余额已变化，未发送。请核对交易和余额。');
-      if(!integer(gold.valueAsNumber,min,max))return this.note('请填写 '+min+' 至 '+max+' 的整数。');
+      if(world.player.gold!==expected_gold)return this.note('金币余额已变化，未发送。请核对交易和余额。','quote');
+      if(!integer(gold.valueAsNumber,min,max))return this.note('请填写 '+min+' 至 '+max+' 的整数。','quote');
       this.send('trade','gold',v,{gold:gold.valueAsNumber,expected_gold});
      },[gold]);
     }

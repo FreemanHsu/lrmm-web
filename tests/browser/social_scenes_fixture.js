@@ -344,6 +344,11 @@ async (withAvatar=false) => {
     request_id:'sealed',late_evidence,reason:'尚未收到完整交易回执，请核对双方独立存档，不能重发'};
    await emit('player_trade',{player_trade});
   },
+  async privateTradeLock(){
+   player_trade={...exchange('idle'),status:'unconfirmed',locked:true,allowed:[],
+    reason:'交易状态待核，请勿重发'};
+   await emit('player_trade',{player_trade});
+  },
   async pendingComparison(amount){
    player_trade={...exchange('idle'),status:'unconfirmed',locked:true,allowed:[],
     request_id:'sealed',matches_preimage:amount===0,

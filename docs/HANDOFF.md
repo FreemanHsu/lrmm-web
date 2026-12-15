@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[七 AH](evidence/client-phase-7/trade.md#L198) 网关写下一笔前像前，把上一笔终态留在同一私有目录。只读审计可查历史。归档文件不能替换活动记录，未决不得转存后放行。
+
 [九 BE](evidence/client-phase-9/quest-review.md#L324) 任务簿从 65 增到 70 页，清单共 859 项。已有缓存用 build_quest_journal.py 重新生成目录与图片即可，不提交缓存。
 
 [九 BD](evidence/client-phase-9/quest-review.md#L306) 后甲已在 057（96，194）重登、退出，末代 1984。查任务页的最新核账命令。合入时保留并行连接层端口处理，world-player.js 的步行提示不动初始化。

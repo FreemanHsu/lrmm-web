@@ -184,6 +184,19 @@ class PlayerTradeSession:
         names = getattr(self, 'social_allowed_names', None)
         enabled = (current and self.ready is True and self.phase == 'online'
                    and type(names) in (frozenset, set) and self.world['player'].get('name') in names)
+        # A fresh entry can have a pending receipt but no visible peer. Recheck
+        # both authorized names before exposing even its request id or comparison.
+        peer = t.peer
+        if not peer and t.status == 'unconfirmed' and self._trade_previous:
+            peer = self._trade_previous['peer']
+        if not enabled or (peer and peer['name'] not in names):
+            if t.locked:
+                t = Trade()
+                t.status = 'unconfirmed'
+                t.reason = '交易状态待核，请勿重发'
+                enabled = False
+            else:
+                t = Trade()
         result = dict(epoch=self.epoch, entry_generation=self.entry_generation,
                       revision=self._trade_revision, status=t.status, peer=t.peer,
                       locked=t.locked, allowed=t.allowed() if enabled else [],
@@ -194,7 +207,7 @@ class PlayerTradeSession:
             result['late_evidence'] = self._late_trade.evidence
         # Only fresh entry views may compare a saved preimage. Mid-settlement
         # snapshots can contain an arbitrary prefix of 85/BE updates.
-        if (current and t.status == 'unconfirmed' and t.peer is None and not self._trade_store.faulted
+        if (enabled and t.status == 'unconfirmed' and t.peer is None and not self._trade_store.faulted
                 and self._trade_previous and self._trade_previous['status'] == 'unconfirmed'
                 and self._trade_previous['request_id'] == t.request_id
                 and self._trade_previous['owner'] == self.world['player']['name']
@@ -203,9 +216,8 @@ class PlayerTradeSession:
             # cannot attest a terminal receipt or the other side's save.
             diff = check_record_image(self._trade_previous, assets(self.world), None)
             result['matches_preimage'] = diff['matches_before']
-            if enabled:
-                result['asset_changes'] = {k: diff[k] for k in (
-                    'gold_delta', 'pocket_changes', 'equipment_changes')}
+            result['asset_changes'] = {k: diff[k] for k in (
+                'gold_delta', 'pocket_changes', 'equipment_changes')}
         return deepcopy(result)
 
     def _trade_publish(self):

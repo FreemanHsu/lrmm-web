@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[七 AH、AI](evidence/client-phase-7/trade.md#L198) 旧终态按内容存档，仅活动文件决定恢复。当前交易缺任一端授权或会话未就绪时，锁定视图为 `{status:"unconfirmed", locked:true, peer:null, request_id:null, allowed:[]}`，两份报价为空，省略差额、前像比较和迟到证据。无外部文件接口。
+
 [九 BD](evidence/client-phase-9/quest-review.md#L306) 马吉利塔蓝祭祀示例 `215 → {open:true, choices:[]}`。只按附近当次人物实例打开，对话仅本人可见。收到 2–6 五档文本不授予操作权限。关闭或对象换代后不延续会话。S6 需另交付资格和扣宠回执。
 
 [八 AT](evidence/client-phase-8/skills.md#L378) 对怪技能的主人来源上限 8191，向怪物施法的目标仍限 1023。不能用 99 的目标字段代替本次主人的完整身份。自身作为目标时仍使用各技能原有上限。

@@ -737,6 +737,26 @@ function grouped(){
   ui.clear();assert(!ui.charter);
  }
  {
+  const {ui,el,calls,event,find}=fixture();
+  const status=el('social-status'),panel=el('social-trade');
+  event(2,{status:'open',allowed:['gold'],max_gold:1000});
+  const field=panel.children.flatMap(n=>n.children).find(n=>n.id==='trade-gold');
+  field.value='0';find('gold').onclick();
+  assert.match(status.textContent,/请填写/);
+  event(1);assert.match(status.textContent,/请填写/);
+  event(3,{peer:null,locked:true,status:'unconfirmed',allowed:[],reason:'交易状态待核，请勿重发'});
+  assert.equal(status.textContent,'');
+  assert.equal(calls.length,0);
+  ui.note('请核对会籍');
+  event(4);assert.equal(status.textContent,'请核对会籍');
+  find('confirm').onclick();
+  find('commit').onclick();
+  calls[0].reject(Error('offline'));await new Promise(setImmediate);
+  assert.match(status.textContent,/未能核实发送结果/);
+  ui.paintTrade();assert.match(status.textContent,/未能核实发送结果/);
+  assert.equal(calls.length,1);
+ }
+ {
   const {ui,c,el,calls,event,find}=fixture();
   ui.itemName=r=>'物品'+r.item;
   const row=(slot,item,count)=>({slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0});
