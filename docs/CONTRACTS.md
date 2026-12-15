@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[八 AT](evidence/client-phase-8/skills.md#L378) 对怪技能的主人来源上限 8191，向怪物施法的目标仍限 1023。不能用 99 的目标字段代替本次主人的完整身份。自身作为目标时仍使用各技能原有上限。
+
 [七 AG](evidence/client-phase-7/chat.md#L103) 新普通收件的 chat_state 可带 speaker.message 对应末条序号，speaker.generation 为本人 0 或远端当前正代次。缺标记、缺单调毫秒 bridge_ms、重复或满 5 秒不新建气泡。标记不进入快照。
 
 [普通表情](evidence/client-phase-7/chat.md#L76) 复用普通频道。只有 @a 至 @o 的完整小写短码带图案。收到自己的区域回显也不能确认其他人收到。

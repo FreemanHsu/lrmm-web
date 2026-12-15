@@ -3,6 +3,7 @@ import argparse
 import json
 import gzip
 from offline_page import ROOT, run_page
+from skill_shortcut import preview_shortcut, SHORTCUT_SOURCES
 
 
 HISTORY='docs/evidence/t990-observe01/report.json.gz'
@@ -46,8 +47,7 @@ def verify(page,out,r):
     check('!ownerSnatcherUI.busy && __calls.length===0','closing skills cancels unsent snatcher')
     panel();page.locator('#owner-snatcher-select').click();page.locator('#owner-snatcher-cancel').click()
     check('!ownerSnatcherUI.busy && __calls.length===0','normal cancel sends nothing')
-    page.locator('#quickbar-source').select_option('skill:5:0');page.locator('#quickbar-target').select_option('0');page.locator('#quickbar-bind').click()
-    page.locator('#quickbar-bind').blur();page.keyboard.press('F1')
+    preview_shortcut(page, 5, '#owner-snatcher-confirm')
     check('ownerSnatcherUI.preview?.target.key==="4:23" && __calls.length===0','normal F1 opens monster preview without submitting')
     page.locator('#owner-snatcher-cancel').click()
     page.locator('#owner-snatcher-select').click();page.locator('#owner-snatcher-confirm').click()
@@ -71,4 +71,4 @@ def verify(page,out,r):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
-    raise SystemExit(run_page(a.output,'t995-snatcher-browser-',(__file__,HISTORY),verify))
+    raise SystemExit(run_page(a.output,'t995-snatcher-browser-',(__file__,*SHORTCUT_SOURCES,HISTORY),verify))

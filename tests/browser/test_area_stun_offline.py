@@ -1,6 +1,7 @@
 """Normal area-stun player entry with synthetic receipts; no game connection."""
 import argparse,json
 from offline_page import ROOT,run_page
+from skill_shortcut import preview_shortcut, SHORTCUT_SOURCES
 from test_fireball_offline import SETUP,HISTORY
 
 
@@ -21,7 +22,7 @@ def verify(page,out,r):
  check('areaStunUI.preview?.target.key==="4:23"&&__calls.length===0','normal area preview sends no request')
  check('!!worldPreview.fireballGate()&&!!worldPreview.monsterStunGate()&&!!worldPreview.petHealGate()&&!!worldPreview.storageGate()','area preview owns sibling skills and economic gate')
  page.locator('#skills-toggle').click();check('!areaStunUI.busy&&__calls.length===0','folding cancels only unsent area preview')
- panel();page.locator('#quickbar-source').select_option('skill:11:0');page.locator('#quickbar-target').select_option('0');page.locator('#quickbar-bind').click();page.locator('#quickbar-bind').blur();page.keyboard.press('F1')
+ preview_shortcut(page, 11, '#area-stun-confirm')
  check('!!areaStunUI.preview&&__calls.length===0','F1 selects current group skill without sending')
  page.locator('#area-stun-cancel').click();check('!areaStunUI.busy&&__calls.length===0','explicit area cancel sends nothing')
  page.locator('#area-stun-select').click();page.locator('#area-stun-confirm').click()
@@ -49,4 +50,4 @@ def verify(page,out,r):
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
- raise SystemExit(run_page(a.output,'t774-area-stun-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py'),verify))
+ raise SystemExit(run_page(a.output,'t774-area-stun-browser-',(__file__,*SHORTCUT_SOURCES,HISTORY,'tests/browser/test_fireball_offline.py'),verify))

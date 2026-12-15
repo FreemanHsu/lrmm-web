@@ -295,7 +295,7 @@ class QuickbarIntegration {
   // Panel previews may be below the fold after a shortcut opens the window.
   // Never move keyboard focus onto a cast button or scroll the document.
   if(binding.kind!=='skill'&&binding.kind!=='pet-skill')return;
-  const panel=document.getElementById?.('skills-panel');
+  const panel=typeof document!=='undefined'&&document.getElementById?.('skills-panel');
   if(!panel||panel.hidden||binding.kind==='skill'&&binding.id===8&&root.battleHUD)return;
   const buttons={4:'monster-stun-confirm',5:'owner-snatcher-confirm',6:'skill-self-cast',
    8:'fireball-confirm',9:'owner-weaken-confirm',10:'owner-bind-confirm',11:'area-stun-confirm',
@@ -303,7 +303,7 @@ class QuickbarIntegration {
   const id=binding.kind==='pet-skill'?(binding.id===18?'pet-positive-confirm':'pet-target-confirm'):
    buttons[binding.id]||'self-evasion-cast';
   const button=document.getElementById(id);
-  if(!button||!panel.contains(button)||!button.getClientRects().length)return;
+  if(!button||!panel.contains?.(button)||!button.getClientRects?.().length)return;
   const box=panel.getBoundingClientRect(),control=button.getBoundingClientRect();
   if(control.top<box.top+48||control.bottom>box.bottom-60)
    panel.scrollTop+=control.top-box.top-panel.clientHeight/2;
