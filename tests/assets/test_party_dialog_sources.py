@@ -3,6 +3,7 @@ import hashlib
 import os
 from pathlib import Path
 import re
+import struct
 import unittest
 
 import _paths
@@ -27,6 +28,72 @@ class PartyDialog(unittest.TestCase):
     def expect(self, sites):
         for pc, instruction in sites.items():
             self.assertEqual(self.lines[pc], instruction, hex(pc))
+
+    def test_other_player_rectangles_and_dispatch(self):
+        # Panel P23 in the three inventoried layouts. The press image and
+        # disabled overlay have separate ids from the actual click rectangle.
+        hashes = {
+            '1024':'c89cde79af5059c5b219501c5f9d19e1ceb03d83939527a25753a85458419765',
+            '800':'edd52191090df9e27a5dbb7f640b2c18d68783a515eb2301cdbe74c10fcdccad',
+            'game':'1c3a62ac22b85b35f9669b2d2fbc056fae26e48a881c4e872d217b417642b7ca',
+        }
+        for layout,digest in hashes.items():
+            data = (Path(os.environ['LRMM_CLIENT_ROOT'])/'data/interface'/f'{layout}.ace').read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(),digest)
+            for index,role in enumerate(('TRADE','FRIEND','WHISPER','PARTY','GUILD')):
+                pos = 333332+706*index
+                field = data[pos:pos+64].split(b'\0')[0]
+                self.assertEqual(field.decode('ascii'),'ID_RECT_OTHERUSER_REQUEST'+role)
+            self.assertEqual(struct.unpack_from('<4i',data,335450+568),(17,109,76,23))
+            for pos,label in [(330508,'PUSH'),(331920,'DISABLE')]:
+                self.assertEqual(data[pos:pos+64].split(b'\0')[0],
+                                 ('ID_SUB_OTHERUSER_REQUESTPARTY_'+label).encode())
+        self.expect({
+            0x4337b8:'call 0x46b150', 0x46b176:'push 0x1d0',
+            0x46b1fb:'call 0x4a2820', 0x46b206:'push 0x1d6',
+            0x46b20b:'call 0x4409a0', 0x46b210:'mov byte ptr [eax + 0x119], 1',
+            0x46b21d:'push 0x1d7', 0x46b227:'cmp byte ptr [0x89186b], 0xb',
+            0x46b232:'setb cl', 0x46b235:'mov byte ptr [eax + 0x119], cl',
+            0x48a5c1:'lea eax, [ebx - 8]', 0x48a5c4:'cmp eax, 0x491',
+            0x48a5cf:'movzx eax, byte ptr [eax + 0x492054]',
+            0x48a5d6:'jmp dword ptr [eax*4 + 0x491c74]',
+            0x491c3d:'mov al, byte ptr [0x19ec18c]', 0x491c4d:'pop edi',
+        })
+        # Four siblings take distinct cases. The party rectangle reaches
+        # common cleanup in this table only. No inference about other builds.
+        for index,(branch,address) in enumerate(((100,0x48d53d),(101,0x48d5e9),
+                  (102,0x48d4b9),(247,0x491c3d),(103,0x48d3f4))):
+            code = virtual_read(self.client,0x492054+0x1d8+index-8,1)[0]
+            self.assertEqual(code,branch)
+            self.assertEqual(int.from_bytes(virtual_read(self.client,0x491c74+4*code,4),'little'),address)
+            if branch!=247:
+                self.expect({address+1:f'push {0x1d1+index:#x}',address+12:'push 0x1d0'})
+
+    def test_pre_dispatch_callbacks_and_literal_party_headers(self):
+        # Two handlers see the click first. Pin their direct switch ranges
+        # rather than assuming the large table is the only handler.
+        self.expect({
+            0x48041d:'call 0x4afb10', 0x480426:'mov dword ptr [0x19f6d70], eax',
+            0x48047e:'call 0x4ae420', 0x480487:'mov dword ptr [0x19f729c], eax',
+            0x4afb15:'mov dword ptr [edx], 0x51e0c8', 0x4ae428:'mov dword ptr [esi], 0x51e050',
+            0x48a588:'mov ecx, dword ptr [0x19f6d70]', 0x48a5a7:'call dword ptr [eax + 8]',
+            0x48a5aa:'mov ecx, dword ptr [0x19f729c]', 0x48a5be:'call dword ptr [edx + 8]',
+            0x4af7b5:'add eax, 0xfffffb63', 0x4af7ba:'cmp eax, 6', 0x4af7bf:'ja 0x4af916',
+            0x4aec05:'add eax, 0xfffffb57', 0x4aec0a:'cmp eax, 4', 0x4aec0f:'ja 0x4aed54',
+        })
+        for table,target in [(0x51e0c8,0x4af7a0),(0x51e050,0x4aebf0)]:
+            self.assertEqual(virtual_read(self.client,table+8,4),struct.pack('<I',target))
+        rows = list(self.lines.items())
+        modes = {}
+        for i,(addr,ins) in enumerate(rows):
+            if ins!='push 0xc9':
+                continue
+            call = next(j for j in range(i+1,i+8) if rows[j][1].startswith('call '))
+            if rows[call][1]=='call 0x4515c0':
+                modes[addr] = rows[call+1][1]
+        self.assertEqual(modes,{0x40736a:'push 1',0x407404:'push 1',0x40ad26:'push 1',
+                         0x40c4e4:'push 8',0x430ac9:'push 0xa',0x4891f1:'push 0xf',
+                         0x490106:'push 6',0x4901d5:'push 2'})
 
     def test_shared_dialog_and_old_callback(self):
         # One target record is written before the dialog helper is entered.
