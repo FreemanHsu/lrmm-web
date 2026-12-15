@@ -14,7 +14,8 @@ function fixture(){
  let now=100.5,next=1,writes=0;
  const window={setTimeout(fn,delay){const id=next++;timers.set(id,{fn,at:now+delay});return id},clearTimeout:id=>timers.delete(id)};
  const context=vm.createContext({document,window,crypto:{randomUUID:()=>String(next++)}});
- for(const script of ['skill','fireball','area-stun','area-damage','area-heal','pet-target'])
+ for(const script of ['skill','fireball','area-stun','area-damage','area-heal','pet-target',
+                       'self-evasion','monster-stun','owner-cleanse','owner-pet-positive','owner-snatcher','pet-heal'])
   vm.runInContext(fs.readFileSync(__dirname+'/../../web/'+script+'-ui.js','utf8'),context,{filename:script+'.js'});
  const vitals={hp:50,max_hp:150,status:0,stats:[...Array(10).fill(1),50,140,150,150]};
  const caster={slot:0,generation:5,resource:208,level:16};
@@ -35,6 +36,24 @@ function fixture(){
  const owners=[window.fireballUI=new window.FireballUI(view),window.areaStunUI=new window.AreaStunUI(view),
   window.areaDamageUI=new window.AreaDamageUI(view),window.areaHealUI=new window.AreaHealUI(view)];
  const pet=new window.PetTargetUI({live,$,getTarget:()=>({kind:4,id:17,generation:7,resource:208}),petTargetGate:pass});
+ const target=(skill,duration_ms)=>({skill,level:1,target:'monster',mp_cost:40,max_distance:8,cooldown_ms:6000,duration_ms});
+ Object.assign(state,{phase:'online',entry_generation:7,
+  self_effect_capabilities:{profiles:[{skill:1,level:2,target:'self',mp_cost:12,effect:1,cooldown_ms:4500,duration_ms:3000}]},
+  monster_stun_capability:target(4,4000),owner_weaken_capability:target(9,5500),owner_bind_capability:target(10,5500),
+  owner_snatcher_capability:{skill:5,level:7,target:'monster',mp_cost:80,max_distance:8,duration_ms:0,cooldown_ms:4000},
+  owner_cleanse_capability:{skill:25,level:1,target:'self_or_owned_pet',mp_cost:40,max_distance:8,duration_ms:0,cooldown_ms:3000},
+  pet_heal_capability:{skill:6,level:5,target:'own_active_pet',mp_cost:70,max_distance:8,cooldown_ms:4000},
+  owner_pet_positive_capability:{profile_id:'owner2-level7-own-pet-v1',skill:2,level:7,target:'own_active_pet',mp_cost:60,max_distance:8,cooldown_ms:4500,duration_ms:4500,effect:2}});
+ Object.assign(world.player,{name:'Fixture',type:0});
+ world.pets['0:0'].name='Pet';
+ world.skill_effects={epoch:3,kind:3,entity:22,complete:true,effects:[],known_absent:[]};
+ for(const [skill,level] of [[1,2],[2,7],[4,1],[5,7],[9,1],[10,1],[25,1]])world.skills.push({skill,level});
+ for(const role of ['SelfEvasion','MonsterStun','OwnerWeaken','OwnerBind','OwnerSnatcher','OwnerCleanse','PetHeal','OwnerPetPositive']){
+  const id=role[0].toLowerCase()+role.slice(1);
+  view[id+'Gate']=pass;
+  const ui=window[id+'UI']=new window[role+'UI'](view);
+  owners.push(ui);
+ }
  const cd=window.ownerSkillCooldown;
  const sync=()=>{cd.sync(state,live);panel.paint(world,true);for(const ui of [...owners,pet])ui.sync(state)};
  sync();
@@ -55,7 +74,7 @@ function fixture(){
  assert.equal(f.panel.selected,false);
  assert.match(f.$('skills-mp').textContent,/冷却剩余 6 秒/);
  assert.equal(f.$('skill-self-select').disabled,true);
- for(const ui of f.owners){assert.match(ui.gate(),/冷却/);assert.equal(ui.select(),false)}
+ for(const ui of f.owners){assert.match(ui.gate(),/冷却/,ui.constructor.name);assert.equal(ui.select(),false)}
  assert.equal(f.pet.gate(),'','owner cooldown never blocks pet spells');
  f.event({id:4,skill_cooldown_until:0});
  f.event({id:7,epoch:2,skill_cooldown_until:99999});
@@ -67,8 +86,28 @@ function fixture(){
  for(const ui of f.owners)assert.match(ui.gate(),/剩余 1 秒/);
  f.advance(1);
  assert.equal(f.$('skill-self-select').disabled,false);
- for(const ui of f.owners)assert.equal(ui.gate(),'');
+ for(const ui of f.owners)assert.equal(ui.gate(),'',ui.constructor.name);
  assert.equal(f.timers.size,0);assert.equal(f.writes,0);
+ for(let i=4;i<f.owners.length;i++){
+  const g=fixture(),ui=g.owners[i];
+  assert.equal(ui.select(),true,ui.constructor.name);
+  assert.ok(ui.preview);
+  g.event({});
+  assert.equal(ui.preview,null,ui.constructor.name);
+  g.advance(5500);
+  assert.equal(ui.gate(),'');
+  assert.equal(ui.preview,null);
+  assert.equal(g.writes,0);
+ }
+ const fresh=fixture();
+ fresh.state.skill_cooldown_until=4100.5;
+ fresh.live.generation++;
+ fresh.sync();
+ for(const ui of fresh.owners)assert.match(ui.gate(),/剩余 4 秒/);
+ assert.equal(fresh.pet.gate(),'');
+ fresh.advance(4000);
+ for(const ui of fresh.owners)assert.equal(ui.gate(),'');
+ assert.equal(fresh.writes,0);
  f.event({id:10,operation:{kind:'self_heal'},skill_cooldown_until:9600.5});
  assert.match(f.owners[0].gate(),/冷却剩余 4 秒/);
  f.live.generation++;
@@ -96,5 +135,5 @@ function fixture(){
  assert.equal(g.$('pet-target-select').disabled,true);assert.equal(g.panel.selectSelf(),true);
  g.advance(1);
  assert.equal(g.$('pet-target-select').disabled,false);assert.equal(g.writes,0);assert.equal(g.timers.size,0);
- console.log('Phase 8: owner and pet cooldowns, stale events, silent expiry, and 12 area preview invalidation cases passed');
+ console.log('Phase 8: 12 owner panels, independent pets, refresh, expiry, 8 stale previews and 12 area cases passed');
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -68,6 +68,7 @@ class OwnerPetPositiveUI {
   if(!capability(cap)||String(cap.skill)!==this.selectedSkill)return '当前所选主人对宠物技能能力尚未核定。';
   if(w.skills_snapshot_complete!==true||!Array.isArray(w.skills)||w.skills.filter(r=>r?.skill===cap.skill).length!==1||!w.skills.some(r=>r?.skill===cap.skill&&r.level===cap.level))return `需完整同步已学的${skillLabel(cap)}。`;
   if(!stats(p))return '等待存活主人的完整属性同步。';
+  const cooldown=root.ownerSkillCooldown?.reason(w);if(cooldown)return cooldown;
   if(p.stats[11]<cap.mp_cost)return `${skillName(cap.skill)}需要主人${cap.mp_cost} MP，当前 MP 不足。`;
   if(!pet)return '请选择完整同步且存活的自有出战宠物。';
   const pos=this.positions(pet);if(!pos||this.v.live.pending?.size||w.combat?.target)return '等待主人与目标宠物停止移动和战斗，并同步权威位置。';
@@ -79,7 +80,7 @@ class OwnerPetPositiveUI {
   this.paint();if(this.gate())return false;const p=this.selected();
   this.preview={...this.context(),skill:this.capability.skill,level:this.capability.level,cost:this.capability.mp_cost,profile:copy(this.capability),target:copy(this.petTarget(p)),mp:this.world.player.stats[11],pet:copy(p),positions:this.positions(p),name:typeof p.name==='string'?p.name:'宠物 '+p.resource};this.note='';this.paint();return true;
  }
- previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&capability(this.capability)&&sameProfile(s.profile,this.capability)&&s.skill===this.capability.skill&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&!!p&&sameTarget(s.target,this.petTarget(p))&&same(s.pet,p)&&s.mp===this.world.player.stats[11]&&same(s.positions,this.positions(p))&&!this.gate()}
+ previewValid(){const s=this.preview,p=this.selected();return !!s&&!root.ownerSkillCooldown?.reason(this.world)&&this.current(s)&&capability(this.capability)&&sameProfile(s.profile,this.capability)&&s.skill===this.capability.skill&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&!!p&&sameTarget(s.target,this.petTarget(p))&&same(s.pet,p)&&s.mp===this.world.player.stats[11]&&same(s.positions,this.positions(p))&&!this.gate()}
  cancel(){this.preview=null;this.note=this.flight?`已收起预览；已发送的${skillName(this.flight.skill)}不能撤销。`:'已取消预览，未发送技能请求。';this.paint()}
  sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameTarget(a.target,b.target)&&a.mp===b.expected.mp&&a.skill===b.skill&&a.level===b.level&&a.cost===b.expected.cost&&sameProfile(a.profile,profile(b.skill,b.level))}
  applyOperation(op){

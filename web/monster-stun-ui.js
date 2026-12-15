@@ -88,6 +88,7 @@ class MonsterTargetUI {
   if(!capability(this.capability))return `当前${name}配置能力未确认，暂不能施放。`;
   if(!this.learned())return `需完整同步本人已学${name}等级及对应配置。`;
   if(!stats(p))return '等待存活角色的完整 HP、MP 同步。';
+  const cooldown=root.ownerSkillCooldown?.reason(w);if(cooldown)return cooldown;
   if(p.stats[11]<this.capability.mp_cost)return `${name}需要主人 ${this.capability.mp_cost} MP，当前 MP 不足。`;
   if(!m||!int(m.hp)||m.hp===0||!int(m.max_hp)||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
   if(this.observation(m)?.active_skills.includes(skill))return `已观察目标${effect}活动，等待服务器结束后再选择。`;
@@ -104,7 +105,7 @@ class MonsterTargetUI {
   if(this.gate())return false;const p=this.selected();
   this.preview={...this.context(),target:identity(p),position:this.positionStamp(),...(skill===9?{targetMotionRevision:p.motion_revision}:{}),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
  }
- previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&s.position===this.positionStamp()&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&(skill!==9||reportedMonster(p)&&s.targetMotionRevision===p.motion_revision)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
+ previewValid(){const s=this.preview,p=this.selected();return !!s&&!root.ownerSkillCooldown?.reason(this.world)&&this.current(s)&&s.position===this.positionStamp()&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&(skill!==9||reportedMonster(p)&&s.targetMotionRevision===p.motion_revision)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
  cancel(){this.preview=null;this.note=this.flight?`已收起预览；已发送的${name}不能撤销。`:'已取消预览，未发送技能请求。';this.paint()}
  sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameTarget(a.target,b.target)&&a.mp===b.expected.mp&&a.level===b.level&&a.cost===b.expected.cost}
  applyOperation(op){

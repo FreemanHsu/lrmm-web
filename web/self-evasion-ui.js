@@ -69,12 +69,13 @@ class SelfEvasionUI {
    if(c.skill===29&&this.effects.effects.some(r=>r.effect===11||r.effect===14))return '当前荆棘或急行效果槽仍被占用；本次暂不支持抵消或覆盖，请等待服务器结束通知。';
    if(this.effects.effects.some(r=>r.effect===c.effect))return '当前同槽效果仍生效；本次暂不支持覆盖，请等待服务器结束通知。';
   }
+  const cooldown=root.ownerSkillCooldown?.reason(w);if(cooldown)return cooldown;
   if(s[11]<c.mp_cost)return `${skillName(c.skill)}需要 ${c.mp_cost} MP，当前 MP 不足。`;
   if(typeof this.v.selfEvasionGate!=='function')return '等待操作状态同步。';
   const shared=this.v.selfEvasionGate();return shared===''?'':typeof shared==='string'?shared:'请等待当前操作完成。';
  }
  select(){if(this.gate())return false;this.preview={...this.context(),mp:this.world.player.stats[11],profile:copy(this.selected()),kind:this.familyMode?'self_effect':'self_evasion'};this.note='';this.paint();return true}
- previewValid(){const c=this.selected();return !!this.preview&&this.current(this.preview)&&!!c&&JSON.stringify(this.preview.profile)===JSON.stringify(c)&&this.preview.kind===(this.familyMode?'self_effect':'self_evasion')&&this.preview.mp===this.world?.player?.stats?.[11]&&this.world?.skills_snapshot_complete===true&&this.world.skills?.filter(r=>r?.skill===c.skill).length===1&&this.world.skills.some(r=>r.skill===c.skill&&r.level===c.level)}
+ previewValid(){const c=this.selected();return !!this.preview&&!root.ownerSkillCooldown?.reason(this.world)&&this.current(this.preview)&&!!c&&JSON.stringify(this.preview.profile)===JSON.stringify(c)&&this.preview.kind===(this.familyMode?'self_effect':'self_evasion')&&this.preview.mp===this.world?.player?.stats?.[11]&&this.world?.skills_snapshot_complete===true&&this.world.skills?.filter(r=>r?.skill===c.skill).length===1&&this.world.skills.some(r=>r.skill===c.skill&&r.level===c.level)}
  cancel(){if(!this.preview&&!this.flight)return;this.preview=null;this.note=this.flight?'已收起预览；已发送的技能不能撤销。':'已取消选择，未发送技能请求。';this.paint()}
  sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&a.mp===b.expected.mp&&a.kind===b.kind&&a.profile.skill===b.skill&&a.profile.level===b.level&&a.profile.mp_cost===b.expected.cost&&a.profile.effect===b.expected.effect}
  operationLabel(op){return op?labels[op.status].replaceAll('回避术',skillName(op.skill)):''}
