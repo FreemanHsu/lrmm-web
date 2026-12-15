@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [八 BL](../evidence/client-phase-8/stage-acceptance.md#L704) e7ea93dc。三宠断流回放已验，战斗、背包都区分重登与普通核位。未登录，五端末态及核账命令沿用下段十 AX。乙、丙简 006 待独立登录，九 AI 收费验证待放行。
+
 12 月 15 日 [十 AX](../evidence/client-phase-10/stage-acceptance.md#L949) 3575f508、fca92ce5。先看 Git、租约、转发及 `python3 -B tools/review_guild_walk.py --runtime`，较早核验勿带 --runtime。甲 10ax-01/A-final 独立重登 2111/9，057（125，99），107904677 GP，三人会籍不变，甲唯一会长。乙、丙简仍取 8x-01 的 B-hold 和 C-hold，006 未独立重登。丁 7ar-02/D-final 在 057（118，99），戊 7aq-01/E-relog 在（117，99）。五端离线末行 2113、772、332、279、171。历史未答、仓库归还请求、成交与回程费收据均保留，勿重发。自动审批此前拒绝八 X 野外步行施法及九 AI 四城扣费。九 V 和八 W 单次授权已用完。
 
 12 月 15 日 [七 AP、AQ、AR](../evidence/client-phase-7/moving-peer.md) 3aaf91f9、72729875、ab12f29c。接续先核 Git、实际账号租约、转发及 `python3 -B tools/review_moving_peer.py --runtime`。更早的检查点不带 --runtime。五端离线末行 2108、772、332、279、171。甲 7aq-01/A-relog 2106，戊 7aq-01/E-relog 169，均 057（117，99）。丁 7ar-02/D-final 277，057（118，99），与会合点相差一格。甲对丁的 AQ 组队邀请已送达、未答复，不重发。历史未答、已释放的仓库记录和回程费收据保留。乙和丙简仍在 006，8x-01/B-hold、C-hold 为同次入图封存。乙问路和合成的单次授权已用完，八 X 和九 AI 的额外风险仍未放行。未改动自研线。

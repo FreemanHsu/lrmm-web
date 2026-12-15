@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[八 BL](evidence/client-phase-8/stage-acceptance.md#L704) 保留自研场景共用的战斗卡提取。HUD 监听移动请求开始和结束，再由背包同步核位控件。交接时分别复验普通步行、位置失效、移动响应缺失与死亡。
+
 [十 AX](evidence/client-phase-10/stage-acceptance.md#L949) 接续先核[账号和未决](tasks/CLIENT-7-10.md)。保留并行场景提取，接入原有渲染循环的两处 syncMovement。聊天和公会共用移动状态，只有当前本人可见的草稿留在本页。
 
 [七 AP–AR](evidence/client-phase-7/moving-peer.md) 先核[五端检查点](tasks/CLIENT-7-10.md)，勿补发 AQ 未答邀请。共享场景保留自研提取，在原有渲染循环更新社交移动提示。连接适配器提供阻塞原因，菜单复用角色、权限与出现代次验证。

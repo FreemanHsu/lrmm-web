@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[战斗与背包核位](docs/evidence/client-phase-8/stage-acceptance.md#L704) 「移动待核对 · 请重新登录」出现时，正常退出后再登录，检查当前队伍和位置。
+
 [走动时的聊天与公会](docs/evidence/client-phase-10/stage-acceptance.md#L949) 移动结果待核对时，发送和会员名单刷新会暂停。草稿只保留在当前页，刷新或离开前请自行保存。
 
 [移动时组队与交换](docs/evidence/client-phase-7/moving-peer.md) 右击附近玩家后，对方走动仍可邀请组队。交换请重新选人。若看到「移动结果待核对」，先正常退出，再登录核位。

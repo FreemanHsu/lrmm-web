@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[八 BL](evidence/client-phase-8/stage-acceptance.md#L704) 战斗与背包在移动结果未知时显示重新登录，已复验七 AP 和十 AX 的三宠信息。没有新增原服操作。
+
 [十 AX](evidence/client-phase-10/stage-acceptance.md#L949) 甲在 057（125，99）重登，名单仍是三人、一位会长。丢失步行响应后的私聊、公会草稿与名单保护已实测，五端均下线。接续查[最新记录](tasks/CLIENT-7-10.md)。
 
 [七 AP–AR](evidence/client-phase-7/moving-peer.md) 甲和三宠在城内步行时断流，丁见四个新实例。甲从移动前的菜单邀请丁，戊不可见，丁未能提交答复。现已修复移动未决时的按钮和提示。甲、戊重登在 057（117，99），丁在（118，99）。五端离线，先查[当前检查点](tasks/CLIENT-7-10.md)。

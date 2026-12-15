@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[八 BL](evidence/client-phase-8/stage-acceptance.md#L704) BattleHUD 在路线未改变时也识别移动提交和未决的转换。背包核位复用战斗区入口，穿脱确认还会独立检查当前连接。
+
 [十 AX](evidence/client-phase-10/stage-acceptance.md#L949) 聊天和社交窗口按移动状态变化更新控件，在按下和释放时分别核对。私聊提示随字节数放在输入区，避免聊天状态的日志监听器记录每次步行。
 
 [七 AQ、AR](evidence/client-phase-7/moving-peer.md) RemotePresence 对同代玩家重读当前对象，交换仍绑定起初选定的对象。SocialUI 在移动提示变化时才更新队伍及交易按钮，保留报价输入。点击时另行检查，连接层继续独立拦截。
