@@ -80,7 +80,7 @@ def rules(i, indices):
     name = f'chat-ze{i:02}'
     y = -SIZE*i
     position = lambda j: f'{-SIZE*j}px {y}px'
-    selector = f'#chat-panel [data-chat-icon="{i}"]'
+    selector = f':is(#chat-panel,#chat-bubbles) [data-chat-icon="{i}"]'
     yield f'{selector}::before{{background-position:{position(indices[0])}}}'
     if len(set(indices)) == 1:
         return
@@ -91,13 +91,15 @@ def rules(i, indices):
     yield f'100%{{background-position:{position(indices[-1])}}}}}'
     yield '@media (prefers-reduced-motion:no-preference){'
     yield (selector + ':is(:hover,:focus-visible)::before,#chat-panel #chat-length' +
-           f'[data-chat-icon="{i}"]::before{{animation:{name} {25*len(indices)}ms step-end 1}}}}')
+           f'[data-chat-icon="{i}"]::before{{animation:{name} {25*len(indices)}ms step-end 1}}')
+    yield (f'#chat-bubbles [data-chat-icon="{i}"]::before{{animation:{name} '
+           f'{25*len(indices)}ms step-end infinite}}}}')
 
 
 def export(client):
     sheet = Image.new('RGB', (SIZE*10, SIZE*15), rgb(MATTE))
     css = ['#chat-panel #chat-gallery:not([hidden]){display:block}',
-           '#chat-panel [data-chat-icon]::before{content:"";display:inline-block;vertical-align:middle;'
+           ':is(#chat-panel,#chat-bubbles) [data-chat-icon]::before{content:"";display:inline-block;vertical-align:middle;'
            'width:56px;height:56px;background-image:url("icons.png");border-radius:6px}']
     for i, (name, an, ina) in enumerate(sources(client)):
         tiles = list(frames(an))

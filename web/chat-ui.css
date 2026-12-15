@@ -17,3 +17,8 @@
 #chat-panel #chat-icons button:is(:hover,:focus-visible):enabled { border-color:#ffe3a3; color:#ffe3a3; }
 #chat-panel #chat-icons button:disabled { opacity:.55; }
 #chat-panel :is(#chat-length,#chat-messages p)[data-chat-icon]::before { margin-right:7px; }
+#chat-bubbles { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+#chat-bubbles span { position:absolute; transform:translate(-50%,calc(-100% - 102px)); line-height:0;
+ border:1px solid #e3ca84; border-radius:7px; box-shadow:0 2px 5px #12232299; }
+#chat-bubbles span::after { content:""; position:absolute; left:calc(50% - 5px); bottom:-6px;
+ border:5px solid transparent; border-top-color:#e3ca84; border-bottom:none; }

@@ -141,6 +141,34 @@ class ChatSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([r['status'] for r in rows],
                          ['sent_unconfirmed','received','received','sent_unconfirmed'])
 
+    async def test_speaker_generation_only_on_matching_new_local_message(self):
+        b = self.b
+        b.world['player']['entity_id'] = 17
+        peer = dict(kind=3, id=21, name='Player2', entry_generation=49)
+        b.world['entities'] = {'3:21': peer}
+        local = b'\x7d\x15\0Player2\0@a\0'
+        def observe(packet):
+            self.assertTrue(b.observe_chat(packet))
+            row = b.events[-1]['chat']['messages'][-1]
+            self.assertNotIn('speaker', row)
+            self.assertNotIn('speaker', b.chat_snapshot())
+            return b.events[-1].get('speaker'), row['id']
+
+        proof, index = observe(local)
+        self.assertEqual(proof, {'message': index, 'generation': 49})
+        proof, index = observe(b'\x7d\x11\0Owner\0@n\0')
+        self.assertEqual(proof, {'message': index, 'generation': 0})
+        for packet in (b'\x7ePlayer2\0@a\0', local.replace(b'Player2', b'Other'),
+                       local.replace(b'\x15', b'\x19')):
+            self.assertIsNone(observe(packet)[0])
+        for value in (None, 0, True, -1):
+            peer['entry_generation'] = value
+            self.assertIsNone(observe(local)[0])
+        peer['entry_generation'] = 51
+        self.assertEqual(observe(local)[0]['generation'], 51)
+        b._publish_chat()
+        self.assertNotIn('speaker', b.events[-1])
+
     async def test_emotes_obey_local_gate_and_single_send(self):
         with self.assertRaises(ValueError):
             await self.channel(text='@a')

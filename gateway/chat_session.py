@@ -73,8 +73,24 @@ class ChatSession(ContactSession):
         empty.close()
         return dict(empty.snapshot(), entry_generation=entry_generation)
 
-    def _publish_chat(self):
-        self.emit('chat_state', chat=self.chat_snapshot())
+    def _publish_chat(self, received=None):
+        # Bind a fresh local line to its visible speaker at receipt. Never
+        # associate an old line with whoever happens to reuse the id later.
+        speaker = None
+        if received and received['channel'] == 'local':
+            uid = received['entity_id']
+            owner = self.world.get('player') or {}
+            if owner.get('entity_id') == uid:
+                if owner.get('name') == received['sender']:
+                    speaker = dict(message=received['id'], generation=0)
+            else:
+                actor = (self.world.get('entities') or {}).get(f'3:{uid}') or {}
+                generation = actor.get('entry_generation')
+                if (actor.get('kind') == 3 and actor.get('id') == uid
+                        and actor.get('name') == received['sender']
+                        and type(generation) is int and 0 < generation <= SAFE_INTEGER):
+                    speaker = dict(message=received['id'], generation=generation)
+        self.emit('chat_state', chat=self.chat_snapshot(), **({'speaker': speaker} if speaker else {}))
 
     def reset_chat_entry(self):
         """Only a freshly parsed 66 establishes a new journal, not reconnect UI."""
@@ -112,20 +128,23 @@ class ChatSession(ContactSession):
         if (type(body) is not bytes or not body
                 or (body[0] not in (0x7d, 0x7e, 0x7f, 0xf6) and body[:2] != b'\xc9\x0a')):
             return False
+        received = None
         try:
             if body[0] == 0xf6:
                 if not self.chat_contacts.observe(self, body):
                     return False
-            elif self.chat_state.receive(context[0], body, blocked=self.chat_contacts.blocked,
-                    party_member=getattr(self, 'party_chat_member', None)) is None:
-                return False
+            else:
+                received = self.chat_state.receive(context[0], body, blocked=self.chat_contacts.blocked,
+                    party_member=getattr(self, 'party_chat_member', None))
+                if received is None:
+                    return False
         except ValueError:
             # UnicodeDecodeError is a ValueError. Never stringify it: it may
             # expose chat bytes. Invalid chat must not interrupt asset recovery.
             self.emit('chat_diagnostic', reason='invalid_chat_packet',
                       opcode=body[0], bytes=len(body))
             return False
-        self._publish_chat()
+        self._publish_chat(received)
         return True
 
     async def whisper_chat(self, obj):

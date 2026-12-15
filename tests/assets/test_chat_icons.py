@@ -42,6 +42,11 @@ class ChatIcons(unittest.TestCase):
             0x46b562:'cmp edi, 0xf', 0x46b570:'mov eax, edi',
             0x46fd1b:'call 0x46b510', 0x46fd33:'dec esi',
             0x46fd48:'mov ecx, dword ptr [esi*4 + 0x53be60]',
+            0x46fd60:'mov eax, dword ptr [edx + 0x2c]', 0x46fd80:'call 0x45b870',
+            0x40e31e:'call dword ptr [0x51b220]', 0x40e327:'mov dword ptr [ecx + 0x154], eax',
+            0x40e34d:'mov byte ptr [edx + 0x152], 1', 0x418723:'sub eax, dword ptr [esi + 0x154]',
+            0x418729:'cmp eax, 0x1388', 0x41872e:'jbe 0x418737',
+            0x418730:'mov byte ptr [esi + 0x152], 0', 0x41a2c3:'cmp eax, 0x1388',
             0x47c8bb:'call 0x478da0', 0x478ea1:'mov eax, 0x53be60', 0x478eb2:'inc esi',
             0x478ec3:'dec edx', 0x478eca:'mov dword ptr [edx + 0x2c], ebx',
             0x478ed0:'cmp eax, 0x53be9c'

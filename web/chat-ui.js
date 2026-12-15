@@ -90,10 +90,13 @@
      if(node===this.nodes.text&&type==='keydown'&&e.key==='Enter'&&!this.composing&&!e.isComposing&&e.keyCode!==229)e.preventDefault?.();
     });
    }
+   this.bubbles=new Map();
+   doc.addEventListener?.('visibilitychange',()=>{if(doc.hidden)this.clearBubbles()});
    this.clear();
   }
   get busy(){return !!this.flight}
   clear(){
+   this.clearBubbles();this.lastLine=0;
    this.contacts?.clear();
    this.channel='whisper';
    this.version++;this.binding=null;this.chat=null;this.flight=null;this.notice='进入游戏并同步后可发送私聊。';
@@ -178,6 +181,8 @@
    if(chat?.active===false){this.clear();return}
    const previous=this.chat?.channels,oldContacts=this.chat?.contacts;
    this.version++;this.chat=this.readChat(chat);this.notice=this.chat?'':'聊天状态尚未完整同步。';
+   if(!this.chat)this.clearBubbles();
+   else for(const row of this.chat.messages)this.lastLine=Math.max(this.lastLine,row.id);
    if(this.contacts?.valid(oldContacts)&&this.contacts.valid(this.chat?.contacts)&&
       this.chat.contacts.revision<oldContacts.revision)this.chat.contacts=oldContacts;
    if(!this.available(this.channel)||this.channel==='party'&&previous?.party_revision!==this.chat.channels.party_revision){
@@ -191,6 +196,61 @@
    // An authoritative result may arrive before the HTTP request resolves.
    if(this.flight&&this.chat?.messages.some(r=>r.request_id===this.flight.id&&r.direction==='outgoing'&&r.status!=='sending'))this.flight=null;
    this.paint();
+  }
+  clearBubbles(){
+   for(const bubble of this.bubbles.values())bubble.node.remove();
+   this.bubbles.clear();
+  }
+  speaker(row,generation){
+   const world=this.binding?.world;
+   if(!world||!integer(generation)||!integer(row.entity_id)||row.entity_id>65535)return false;
+   const owner=world.player?.entity_id===row.entity_id;
+   const actor=owner?world.player:world.entities?.['3:'+row.entity_id];
+   return !!actor&&actor.name===row.sender&&(owner?generation===0:
+    generation>0&&actor.kind===3&&actor.id===row.entity_id&&actor.entry_generation===generation);
+  }
+  receivedLine(e,previous){
+   const {speaker}=e,row=this.chat?.messages.at(-1);
+   if(!speaker||!row||!this.binding.tagged||!this.online()||row.id<=previous||
+      speaker.message!==row.id||row.channel!=='local'||row.direction!=='incoming'||
+      !this.speaker(row,speaker.generation))return;
+   const key=row.entity_id;
+   this.bubbles.get(key)?.node.remove();this.bubbles.delete(key);
+   // Only the receive event can start the clock. Ignore retained history
+   // on reconnect and never use an outgoing submission to draw on a player.
+   if(!emotes.has(row.text)||this.doc.hidden||!Number.isFinite(e.bridge_ms)||e.bridge_ms<0||this.bubbles.size>=32)return;
+   const now=this.getContext().bridgeNow?.(),age=now-e.bridge_ms;
+   if(!Number.isFinite(age)||age< -250||age>=5000)return;
+   const stage=this.doc.getElementById('world')?.parentElement;
+   if(!stage)return;
+   if(!this.layer){
+    this.layer=this.doc.createElement('div');this.layer.id='chat-bubbles';
+    this.layer.setAttribute('aria-hidden','true');stage.append(this.layer);
+   }
+   const node=this.doc.createElement('span');
+   node.hidden=true;icon(node,row.text);
+   this.layer.append(node);
+   this.bubbles.set(key,{node,generation:speaker.generation,
+    speaker:{entity_id:key,sender:row.sender},until:e.bridge_ms+5000,
+    deadline:root.performance.now()+5000-Math.max(0,age)});
+  }
+  paintBubbles(canvas,sim,camera){
+   if(!this.bubbles.size)return;
+   if(!this.online()||this.doc.hidden){this.clearBubbles();return}
+   const now=this.getContext().bridgeNow?.(),local=root.performance.now();
+   for(const [id,item] of this.bubbles){
+    if(!Number.isFinite(now)||now>=item.until||local>=item.deadline||!this.speaker(item.speaker,item.generation)){
+     item.node.remove();this.bubbles.delete(id);continue;
+    }
+    const pos=item.generation?root.gameplay?.pos('3:'+id):sim.player.pos;
+    const x=pos?.x-camera.x,y=pos?.y-camera.y;
+    item.node.hidden=!(x>=0&&x<canvas.width&&y>=0&&y<canvas.height);
+    if(!item.node.hidden&&(item.x!==x||item.y!==y||item.width!==canvas.width||item.height!==canvas.height)){
+     item.node.style.left=(100*x/canvas.width)+'%';
+     item.node.style.top=(100*y/canvas.height)+'%';
+     Object.assign(item,{x,y,width:canvas.width,height:canvas.height});
+    }
+   }
   }
   sync(state,generation){
    const b=this.binding;
@@ -209,7 +269,9 @@
    if(e.type==='chat_state'&&this.binding.tagged&&e.chat?.entry_generation===undefined)return;
    if(e.type==='phase'&&e.phase!=='online'){this.clear();return}
    if(!this.current())return;
-   if(e.type==='chat_state'&&e.epoch===this.binding.epoch)this.apply(e.chat);
+   if(e.type==='chat_state'&&e.epoch===this.binding.epoch){
+    const previous=this.lastLine;this.apply(e.chat);this.receivedLine(e,previous);
+   }
    else if(e.type==='ready')this.paint();
   }
   async send(){
