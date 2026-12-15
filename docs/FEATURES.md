@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[八 BE](evidence/client-phase-8/advanced.md#L92) 三城五处合成助手原版菜单已核。补充复活、合成技能的入口提示及助手更换保护。未开放改名和卖宠。
+
 [I80 会长转让](evidence/client-phase-10/guild-research.md#L196) 仅限有授权配置的四人公会和原创会会长。旧名单无法重新提供已提交的确认。
 
 E11、G04、F14、F15 [右键邀请](evidence/client-phase-7/trade.md#L274) 区分交换和组队的角色编号范围。成交前再次检查同一可见对象。

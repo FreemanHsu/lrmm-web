@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 18:35。[八 BE](../evidence/client-phase-8/advanced.md#L92) f1bf6e97。合成助手入口重核，未开启改名或卖宠。接续先核 `python3 -B tools/review_area_pair.py --runtime`。五端 2050、772、332、259、166 离线，八 BD 后无新登录。乙、丙在 006 的同次入图记录、先前邀请、仓库交接记录都保留。八 X 与九 AI 的另行审批仍待回复。十 AW 的默认全量在本改动前，八 BE 已跑全部前端和合成专项。
+
 12 月 15 日 18:25。[七 AM](../evidence/client-phase-7/combat.md#L44) 以 `python3 -B tools/review_party_rewards.py` 只读重核 7c-03。未新增登录或操作权。先核八 BD 的最新离线状态、历史邀请和仓库归还记录，乙丙仍保留 006 同次入图记录，不把历史重登当成当前存档。问路与合成一次性预算已执行，不重复。
 
 12 月 15 日 18:22。[十 AW](../evidence/client-phase-10/guild-research.md#L196) 5cb3a643，本地转让核对和接任答复分别到期。只读复查 10i-01，执行 `python3 -B tools/review_guild_transfer.py`。会长已由乙变更为甲，不重复交接。五端沿用八 BD 离线及未决记录。

@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[八 BE](evidence/client-phase-8/advanced.md#L92) 合成助手选择随出现代次失效，原有查询与确认不变。改名按税计算，网页不提供未核报价。
+
 [十 AW](evidence/client-phase-10/guild-research.md#L196) 已核对四端历史交接。甲为唯一会长。新版两处本地倒计时通过隔离验证，原服的截止仍待证。
 
 [七 AL](evidence/client-phase-7/trade.md#L274) 右键交换和组队按各自范围核实双方编号。实服终态缺失仍仅有模拟回放。

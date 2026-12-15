@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[合成助手](evidence/client-phase-8/advanced.md#L92) open 和 query 严格为 true。网页保存本次助手选择的地图、连接和实体代次，缺代次的旧版本只认同一对象。打开请求字段不变，未增加改名和卖宠动作。
+
 [5F 的收件端](evidence/client-phase-7/combat.md#L44) 按原件战斗记录的更新时间选择。drop_sound 只带物品和核心两项结果，不能驱动分配、拾取或任务进度。
 
 [会长转让](evidence/client-phase-10/guild-research.md#L196) 仅 transfer.status 为 accept 时返回 local_answer_until_ms 正整数，单位为网关单调时钟毫秒。核对和确认须原样带回，等于截止即过期。原服协议不变。S7 另需明确邀请编号与查询。

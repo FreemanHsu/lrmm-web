@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[合成助手](evidence/client-phase-8/advanced.md#L92) 的本地选择由 PetSynthesisUI 校验。实体重现只清除失效选择，已发送的合成由原服务与持久记录继续管理。
+
 [转让时限](evidence/client-phase-10/guild-research.md#L196) 由 GuildTransfer 在发送前重验双方和一次性凭据。社交面板分开计时，接任答复以网关时钟为准，核对预览包括网络往返。
 
 [社交目标](evidence/client-phase-7/trade.md#L274)在 SocialUI 内按具体操作校验。保持远端场景的完整编号。交易页面只对照公开绑定，授权身份继续由网关核实。

@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[合成助手](evidence/client-phase-8/advanced.md#L92) 不要按改名基础价放开提交。复验仍需合法资格、实际税额、姓名过滤、同一只宠物和独立存档。
+
 [会长转让](evidence/client-phase-10/guild-research.md#L196) 历史凭据均已核实。保留双方账本。旧公会不再符合创会会长发起的条件，勿重发。
 
 [七 AL](evidence/client-phase-7/trade.md#L274) 0f8ee2d1 仅改社交页和相应用例，未改网关。五端末态沿用八 BD。并行 e58e7533 未改这批文件。

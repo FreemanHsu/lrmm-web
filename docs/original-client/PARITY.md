@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[B98、B99](../evidence/client-phase-8/advanced.md#L92) 五处合成助手原件均列出改名与卖宠。改名限制部分已核。网页只给出服务指引，两项写入均关闭。
+
 [I63 组队经验](../evidence/client-phase-7/combat.md#L44) 023 同图互不可见仍分经验，解散后同屏不再分享。未确定通用距离和贡献公式。
 
 [I80 会长转让](../evidence/client-phase-10/guild-research.md#L196) 部分支持。原服交接和撤权有双端独立重登证据。两处 30 秒为本地保护，原服过期时间未知。

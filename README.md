@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[城镇的宠物服务](docs/evidence/client-phase-8/advanced.md#L92) 选择附近助手后可查看合成、复活与技巧入口。网页暂未开放改名和卖宠。
+
 [会长交接](docs/evidence/client-phase-10/guild-research.md#L196) 在公会名单分别核对发起和接任。确认后双方各自重登查名单。
 
 右键玩家时，[交换和组队](docs/evidence/client-phase-7/trade.md#L274)会分别检查双方资格。交换对象发生变化后请先查看交易状态，不要重复提交。
