@@ -24,6 +24,23 @@ def verify(page,out,report):
     for width,height in VIEWPORTS:
         page.set_viewport_size(dict(width=width,height=height))
         settle(page)
+        # A return via a city menu and a return via the character's revive
+        # point are separate scripts. Neither grants live access.
+        for rid,zone,location in [(274,'070',[136,88]),(275,'071',[110,88]),(276,'071',[161,153])]:
+            city=rid==274
+            labels=['传送至 '+n for n in ('马吉利塔','米格瑞塔','黑尔斯波')] if city else ['[我要回到复活点]']
+            page.evaluate(FIXTURE,dict(resource=rid,zone=zone,location=location,title='返程',labels=labels,first=2))
+            front(page,'npc-panel')
+            assert page.locator('#npc-open').is_disabled()
+            buttons=page.locator('#npc-options button')
+            assert buttons.all_inner_texts()==labels and all(b.is_disabled() for b in buttons.all())
+            hint=visible(page,'#npc-route-hint',scroll=True)
+            assert ('指定城镇' if city else '角色复活点') in hint.inner_text()
+            assert '未核实' in hint.inner_text() and hint.evaluate('n=>n.scrollWidth<=n.clientWidth+1 && !scrollY')
+            assert '返程尚未核实' in visible(page,'#npc-status',scroll=True).inner_text()
+            visible(page,'#npc-close',scroll=True).hover()
+            scene(page,report['scenes'],out,f'{width}x{height}-return-{rid}','#npc-panel')
+            assert not page.evaluate('__offlineForbidden')
         # Even an old capability and dialogue arriving together cannot authorize seasonal actions.
         for rid,risk in [(343,'消耗宠物'),(349,'跨区传送'),(1049,'限时传送'),(1061,'扣除金币'),(1595,'任务进度')]:
             page.evaluate(FIXTURE,dict(resource=rid,title='历史活动菜单',labels=['继续'],first=2))
@@ -52,7 +69,8 @@ def verify(page,out,report):
             assert buttons.all_inner_texts()==labels
             assert '节日活动' not in page.locator('#npc-status').inner_text()
             hint=visible(page,'#npc-route-hint',scroll=True).inner_text()
-            assert ('对战区域未开放' if tag=='travel' else '只读') in hint
+            assert ('PK场资格与返程未核实' if tag=='travel' else '只读') in hint
+            assert '返程尚未核实' not in page.locator('#npc-status').inner_text()
             for button in buttons.all():
                 assert visible(page,button,scroll=True).is_enabled()==(tag=='categories')
                 assert button.evaluate('n=>n.scrollWidth<=n.clientWidth+1')

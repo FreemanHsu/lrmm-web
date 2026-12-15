@@ -97,6 +97,36 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   }
   Object.assign(npc,original);ui.capabilities=caps;
  }
+ // A stale city destination or return menu cannot prove access to either
+ // special zone. A stale capability must not even start position recovery.
+ {
+  const original={...npc},caps=ui.capabilities,map=ui.world.map;
+  for(const [resource,zone,hint] of [[274,'070',/PK场.*指定城镇/],[275,'071',/PK大厅.*复活点/],[276,'071',/PK大厅.*复活点/]]){
+   Object.assign(npc,{resource,entry_generation:13});
+   ui.world.map=zone;
+   ui.capabilities={[resource]:{open:true,choices:[2,3,4]}};
+   ui.paint();
+   assert(nodes.get('npc-open').disabled,'return '+resource);
+   assert.match(nodes.get('npc-coverage').textContent,hint);
+   assert.equal(ui.directTalk(npc),false);
+   live.motion.set(0,{...motion,position_requires_resync:true});
+   await assert.rejects(ui.open(),hint);
+   live.motion.set(0,motion);
+   const options=[2,3,4].map(id=>({id,text:'传送'}));
+   ui.flow={dialog:{npc:32,resource,text:'旧对话',options}};
+   ui.paint();
+   assert.match(nodes.get('npc-route-hint').textContent,hint);
+   for(const [i,o] of options.entries()){
+    assert(nodes.get('npc-options').children[i].disabled);
+    await assert.rejects(ui.select(o),/只能查看/);
+   }
+   npc.resource=229;ui.paint();
+   assert.match(nodes.get('npc-route-hint').textContent,hint);
+   ui.flow={};ui.paint();
+   assert.deepEqual(posts,[]);
+  }
+  Object.assign(npc,original);ui.capabilities=caps;ui.world.map=map;
+ }
  for(const [resource,hint] of [[70,/公会事务/],[38,/城战/],[43,/包裹/],[229,/对战区域/],
     [290,/活动/],[1147,/活动/],[555,/活动/],[9000,/尚未接入/]]){
   npc.resource=resource;ui.paint();
@@ -117,7 +147,7 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   ui.paint();assert.equal(nodes.get('npc-open').disabled,false);
   const buttons=()=>nodes.get('npc-options').children;
   assert.equal(buttons()[0].disabled,true);
-  assert.match(nodes.get('npc-route-hint').textContent,/预览.*确认后才扣费.*对战区域未开放/);
+  assert.match(nodes.get('npc-route-hint').textContent,/预览.*确认后才扣费.*PK场.*返程.*未核实/);
   for(const [resource,map,x,y,hint] of [[1149,'035',203,98,/通行证/],[235,'131',99,152,/目的地/],[298,'087',120,160,/下一层/]]){
    ui.capabilities[resource]={open:true,choices:[2]};
    const option={id:2,text:'继续'};

@@ -137,7 +137,7 @@ class TownFare(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(FareSession(path).record['operation']['status'],'conflict')
 
     async def test_no_city_or_pk_action_from_wrong_page_or_expired_quote(self):
-        for rid in (229,233):
+        for rid in CITIES:
             for key,bad in [('resource',233 if rid==229 else 229),('choice',6),('menu_id','expired'),
                             ('destination','070'),('speaker_generation',27),('layer',101)]:
                 h,f,obj,path=self.trip(rid)

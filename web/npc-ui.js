@@ -43,19 +43,30 @@ const seasonalRisks=new Map([
  [1060,'可能领取随机物品'],[1061,'可能扣除金币'],[1062,'可能消耗材料'],
  [1595,'可能改变限时任务进度']
 ]);
-function seasonalHint(resource){
+function returnHint(resource){
+ if(resource===274)return 'PK场返程只列指定城镇，抵达位置未核实。网页暂不提供传送。';
+ if(resource===275||resource===276)return 'PK大厅返程要读取角色复活点，实际目的地未核实。网页暂不提供传送。';
+ return '';
+}
+function restrictedHint(resource){
+ const back=returnHint(resource);
+ if(back)return back;
  const risk=seasonalRisks.get(resource)??(resource>=344&&resource<=349?'涉及跨区传送，返程未核实':'');
  return risk?'节日活动的时间与资格尚未确认。'+risk+'，暂不能办理。':'';
+}
+function restrictedStatus(resource){
+ if(returnHint(resource))return '返程尚未核实，暂不能传送。';
+ return restrictedHint(resource)?'节日活动暂不能办理。':'';
 }
 function specialHint(resource){
  if(fieldReaders.has(resource))return fieldReaders.get(resource)[3];
  if(trialLocations.has(resource)&&resource!==290)return '只读 · 可查看三类体验道具。此处不提供领取，不会扣除领取次数。';
- if(cityFares.has(resource))return '选择城镇预览费用，确认后才扣费。对战区域未开放，野外目的地不可选。';
+ if(cityFares.has(resource))return '选择城镇预览费用，确认后才扣费。PK场资格与返程未核实，暂不能前往。野外目的地不可选。';
  if(resource===290)return '分类列表只读。仅出现单独预览时可确认领取，领取会改变背包和领取记录。';
  return '';
 }
 function specialSpeaker(world,n){
- if(seasonalHint(n?.resource))return false;
+ if(restrictedHint(n?.resource))return false;
  if(!specialHint(n?.resource))return true;
  const [map,x,y]=fieldReaders.get(n.resource)??trialLocations.get(n.resource)??cityFares.get(n.resource);
  return world?.map===map&&Number.isSafeInteger(n.entry_generation)&&n.entry_generation>0&&
@@ -88,7 +99,7 @@ function regionHint(world,d){
  return '';
 }
 function specialChoice(world,d,o){
- if(seasonalHint(d.resource))return false;
+ if(restrictedHint(d.resource))return false;
  if(regionMaps.has(d.resource))return regionCurrent(world,d)&&d.region_menu.choices.includes(o.id)&&
    d.text_encoding_valid===true&&o.text_encoding_valid===true&&d.options.includes(o);
  if(!specialHint(d.resource))return true;
@@ -138,7 +149,7 @@ function treeRestriction(world,resource){
  return Object.hasOwn(q,'2')&&q[2]!==1?'神树任务状态待核对。请按 Q 查看日志。':'';
 }
 function unavailable(resource){
- const risk=seasonalHint(resource);
+ const risk=restrictedHint(resource);
  if(risk)return risk;
  if(fieldReaders.has(resource))return '当前无法查看，请确认地图和人物位置后重新选择。';
  if(resource>=70&&resource<=74||[93,128].includes(resource))
@@ -183,7 +194,7 @@ function walkingClue(world,d,select){
  return {key,text:place+'（'+point.x+'，'+point.y+'）'};
 }
 function travelHint(map,d){
- const risk=seasonalHint(d?.resource);
+ const risk=restrictedHint(d?.resource);
  if(risk)return risk;
  if(d?.resource===281||cityFares.has(d?.resource)){
   const pricing=window.fareUI?.hint?.(d);
@@ -220,12 +231,13 @@ class NpcUI {
  status(text){this.$('npc-status').textContent=text}
  paintStatus(){
   const speaker=this.flow.dialog||this.world?.entities?.[this.selected];
-  const risk=this.v.live.ready&&!this.flow.pending&&!this.flow.uncertain&&seasonalHint(speaker?.resource);
+  const text=this.v.live.ready&&!this.flow.pending&&!this.flow.uncertain&&restrictedStatus(speaker?.resource);
   // Merchants and pet services also own this footer. Clear only our warning.
-  const note=this.$('npc-status'),text='节日活动暂不能办理。';
-  if(risk){
+  const note=this.$('npc-status');
+  if(text){
    if(!note.textContent.endsWith(text))note.textContent=text;
-  }else if(note.textContent===text||note.textContent==='已选择NPC，'+text)note.textContent='';
+  }else if(this.restrictedStatus&&note.textContent===this.restrictedStatus)note.textContent='';
+  this.restrictedStatus=text?note.textContent:null;
  }
  async run(fn){
   if(this.busy)return;const generation=this.generation,epoch=this.v.live.epoch,stateVersion=this.stateVersion;
@@ -420,7 +432,8 @@ class NpcUI {
   const hit=this.hitAt(x,y);
   if(!hit)return false;
   this.selected=hit.key;
-  this.status(seasonalHint(hit.resource)?'已选择NPC，节日活动暂不能办理。':this.capabilities[hit.resource]?.open===true&&specialSpeaker(this.world,hit)?
+  const warning=restrictedStatus(hit.resource);
+  this.status(warning?'已选择NPC，'+warning:this.capabilities[hit.resource]?.open===true&&specialSpeaker(this.world,hit)?
    '已选择NPC，靠近后点击“对话”。':unavailable(hit.resource));
   this.paint();return true;
  }
