@@ -687,6 +687,16 @@ def exercise(page, out, report, size):
     assert not panel.locator('button,input,select').count()
     assert page.evaluate('socialUI.trade.locked && !socialUI.review')
     shot('trade-peer-replaced')
+    page.evaluate("socialFixture.tradeAppearance(false)")
+    for evidence,phrase in [('assets_only','尚缺成交通知'),('settled_notice','后来收到成交通知'),
+                            ('conflict','与本次交易不符')]:
+        page.evaluate('socialFixture.lateTrade',evidence)
+        text=panel.inner_text()
+        assert phrase in text and '交易仍锁定' in text and '5 金币' in text,text
+        assert '已成交' not in text and 'sealed' not in text and '尚未收到完整' not in text
+        assert not panel.locator('button,input,select').count()
+        assert panel.evaluate('n=>n.scrollWidth<=n.clientWidth+1&&!scrollY')
+        shot('trade-late-'+evidence)
     for amount in (0,-9):
         page.evaluate('socialFixture.pendingComparison',amount)
         text=panel.inner_text()

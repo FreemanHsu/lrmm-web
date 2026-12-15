@@ -294,3 +294,38 @@ class Settlement:
     def complete(self, world):
         return (self.changed and self.balance is self.outgoing is self.incoming is None
                 and strict_equal(assets(world), self.expected))
+
+
+class LateSettlement:
+    """Observe one expired AE on a disposable copy. Never finalize the live trade."""
+    def __init__(self, trade, world):
+        require(trade.status == 'confirming' and trade.settlement is not None)
+        self._copy = deepcopy(trade)
+        self._notice = None
+        self.evidence = None
+        self._compare(world)
+
+    def _compare(self, world):
+        settlement = self._copy.settlement
+        if not strict_equal(assets(world), settlement.expected):
+            self.evidence = 'conflict'
+        elif settlement.changed:
+            self.evidence = 'assets_only' if settlement.complete(world) else 'partial'
+
+    def observe(self, body, world):
+        if self.evidence == 'conflict':
+            return
+        op = body[0]
+        if self._notice is not None:
+            require((op not in (0xaa, 0xac, 0x85, 0xbe) or body == self._notice)
+                    and strict_equal(assets(world), self._copy.settlement.expected))
+        elif op in (0xaa, 0xac):
+            message = parse_trade(body)
+            require(message[0] in ('settled', 'cancelled', 'rejected'))
+            self._copy.receive(message, world)
+            self._notice = body
+            self.evidence = message[0] + '_notice'
+        else:
+            if op in (0x85, 0xbe):
+                self._copy.settlement.observe(body, world)
+            self._compare(world)

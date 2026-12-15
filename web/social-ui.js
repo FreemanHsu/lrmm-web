@@ -35,6 +35,14 @@
   confirming:'已提交结算，等待双方资产回执',confirmed:'已成交，个人资产核对一致',conflict:'交易状态冲突',
   unconfirmed:'交易结果未明，禁止补发',rejected:'交易未达成',rejecting:'正在拒绝',reject_sent:'拒绝已发出',
   cancelling:'正在取消',cancel_sent:'取消已发出',cancelled:'交易已取消'};
+ const lateEvidence={
+  partial:'仅收到部分资产变动。',
+  assets_only:'本端资产符合报价，尚缺成交通知。',
+  settled_notice:'后来收到成交通知，本端资产符合报价。',
+  rejected_notice:'后来收到拒绝结算通知，本端资产未变。',
+  cancelled_notice:'后来收到撤销通知，本端资产未变。',
+  conflict:'后续回执、资产或对象与本次交易不符。'
+ };
  const peer=({key,name,entry_generation})=>({key,name,entry_generation});
  const integer=(value,min,max)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
  const vaultCounts=values=>Array.isArray(values)&&values.length===2&&
@@ -1104,7 +1112,10 @@
    node.replaceChildren();
    if(!v){this.add(node,'p','进入游戏后可查看交易。');return}
    this.add(node,'h3',(v.peer?.name?v.peer.name+' · ':'')+(statuses[v.status]||'请同步核对'));
-   if(v.reason)this.add(node,'p',v.reason);
+   const late=v.status==='unconfirmed'&&v.locked===true&&v.request_id&&!v.allowed.length&&
+    this.tradePeerCurrent()&&typeof v.late_evidence==='string'&&Object.hasOwn(lateEvidence,v.late_evidence);
+   if(late)this.add(node,'p',lateEvidence[v.late_evidence]+'交易仍锁定，请双方分别重登核对，勿重发。');
+   else if(v.reason)this.add(node,'p',v.reason);
    if(v.status==='unconfirmed'&&v.locked===true&&!v.peer&&v.request_id&&typeof v.matches_preimage==='boolean'){
     const d=v.asset_changes;
     const valid=d&&Number.isInteger(d.gold_delta)&&Math.abs(d.gold_delta)<=4200000000&&

@@ -48,6 +48,28 @@ function grouped(){
 }
 (async()=>{
  {
+  const {ui,el,event,calls,target}=fixture();
+  const panel=el('social-trade'),text=()=>panel.children.map(n=>n.textContent).join('|');
+  let revision=20;
+  const publish=(late_evidence,patch)=>event(++revision,{status:'unconfirmed',allowed:[],
+   request_id:'sealed',late_evidence,...patch});
+  for(const [key,phrase] of Object.entries({partial:'部分资产',assets_only:'尚缺成交通知',
+   settled_notice:'后来收到成交通知',rejected_notice:'拒绝结算通知',cancelled_notice:'撤销通知',conflict:'不符'})){
+   publish(key);
+   assert(text().includes(phrase));assert.match(text(),/仍锁定.*重登.*勿重发/);
+   assert.doesNotMatch(text(),/已成交|交易已取消|sealed/);
+   assert(!ui.allowed('trade','confirm'));assert(!panel.find('commit'));
+  }
+  for(const value of ['__proto__','toString',null,['settled_notice'],'unseen']){
+   publish(value);assert.doesNotMatch(text(),/仍锁定/);
+  }
+  for(const patch of [{locked:false},{request_id:null},{peer:null},{status:'confirming'},
+   {allowed:['cancel']},{peer:{...target,entry_generation:5}}]){
+   publish('settled_notice',patch);assert.doesNotMatch(text(),/后来收到/);
+  }
+  assert.equal(calls.length,0);
+ }
+ {
   const {el,event,calls,target}=fixture();
   const text=()=>el('social-trade').children.map(n=>n.textContent).join('|');
   const base={status:'unconfirmed',peer:null,allowed:[],locked:true,request_id:'sealed',matches_preimage:false};

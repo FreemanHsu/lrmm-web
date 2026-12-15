@@ -219,6 +219,78 @@ class Exchange(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.c.snapshot['allowed'], [])
         self.assertIsNone(self.c.snapshot['peer'])
 
+    async def late_pair(self):
+        await self.ready()
+        for host in (self.a, self.b):
+            await host.send('confirm')
+            host.sealed = host.file.read_bytes()
+            host.original = deepcopy(vars(host._trade.settlement))
+            host._trade_expire(host._trade_context, host._trade)
+
+    def check_late(self, host, evidence):
+        state = host.snapshot
+        self.assertEqual(state.get('late_evidence'), evidence)
+        self.assertEqual(state['status'], 'unconfirmed')
+        self.assertTrue(state['locked'])
+        self.assertEqual(state['allowed'], [])
+        self.assertNotIn('asset_changes', state)
+        self.assertEqual(host.file.read_bytes(), host.sealed)
+        self.assertEqual(vars(host._trade.settlement), host.original)
+        self.assertEqual(host.client.sent.count(b'\xae'), 1)
+        with self.assertRaises(ValueError):
+            host.check_player_trade_idle()
+
+    async def test_delayed_assets_and_notice_are_only_evidence(self):
+        await self.late_pair()
+        for h, update, amount in ((self.a, b'\x85\7\0', 405),
+                                  (self.b, b'\x85\4\1' + wire_item(), 395)):
+            self.check_late(h, None)
+            h.recv(update)
+            self.check_late(h, 'partial')
+            h.recv(balance(amount))
+            self.check_late(h, 'assets_only')
+            h.recv(notice(9, h.other))
+            self.check_late(h, 'settled_notice')
+            revision = h.snapshot['revision']
+            h.recv(notice(9, h.other))
+            self.assertEqual(h.snapshot['revision'], revision)
+            self.check_late(h, 'settled_notice')
+            h.recv(notice(7, h.other))
+            self.check_late(h, 'conflict')
+            h.recv(notice(9, h.other))
+            self.check_late(h, 'conflict')
+            h.invalidate_player_trade()
+            self.assertNotIn('late_evidence', h.snapshot)
+            h.reset_player_trade_entry()
+            h.recv(notice(9, h.other))
+            self.assertNotIn('late_evidence', h.snapshot)
+            self.assertTrue(h.snapshot['locked'])
+        self.assertFalse(self.c.events)
+
+    async def test_delayed_rejection_or_cancel_requires_unchanged_assets(self):
+        await self.late_pair()
+        for h, mode, evidence in ((self.a, 8, 'rejected_notice'), (self.b, 7, 'cancelled_notice')):
+            h.recv(notice(mode, h.other))
+            self.check_late(h, evidence)
+            h.recv(balance(396))
+            self.check_late(h, 'conflict')
+
+    async def test_delayed_foreign_or_premature_notice_cannot_be_repaired(self):
+        await self.late_pair()
+        for h, actor in ((self.a, 8), (self.b, 4)):
+            h.recv(notice(9, actor))
+            self.check_late(h, 'conflict')
+            h.recv(notice(7, h.other))
+            self.check_late(h, 'conflict')
+
+    async def test_delayed_wrong_balance_and_peer_replacement(self):
+        await self.late_pair()
+        self.a.recv(balance(404))
+        self.check_late(self.a, 'conflict')
+        self.b.introduce(generation=18)
+        self.b.recv(notice(7, 4))
+        self.check_late(self.b, 'conflict')
+
     async def test_reject_empty_and_cancel_are_not_success(self):
         await self.invite()
         await self.b.send('reject')
@@ -305,6 +377,7 @@ class Exchange(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('asset_changes', self.a.snapshot)
         self.a.recv(b'\x85\7\0')
         self.a.recv(notice(9, 7))
+        self.assertNotIn('late_evidence', self.a.snapshot)
         self.a.invalidate_player_trade()
         restarted = Host(self.root, 4)
         self.assertTrue(restarted.snapshot['matches_preimage'])
@@ -336,6 +409,9 @@ class Exchange(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.b.snapshot['status'], 'unconfirmed')
         self.assertEqual(self.b.client.sent.count(b'\xae'), 1)
         self.assertEqual(json.loads(self.b.file.read_text())['status'], 'unconfirmed')
+        self.b.recv(notice(7, 4))
+        self.assertEqual(self.b.snapshot.get('late_evidence'), 'cancelled_notice')
+        self.assertEqual(self.b.snapshot['status'], 'unconfirmed')
 
     async def test_zone_reuse_without_owner_is_not_authorized(self):
         self.a.client.before = lambda: setattr(self.a.client.zone, 'envelope', struct.pack('<IB', 123, 1))
@@ -445,6 +521,8 @@ class Exchange(unittest.IsolatedAsyncioTestCase):
             await self.a.send('confirm')
         self.assertNotIn(b'\xae', self.a.client.sent)
         self.assertEqual(self.a.snapshot['status'], 'unconfirmed')
+        self.a.recv(notice(7, 7))
+        self.assertNotIn('late_evidence', self.a.snapshot)
         with self.assertRaises(ValueError):
             Host(self.root, 4)
 
@@ -825,13 +903,21 @@ class StandalonePair(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.a.player_trade_snapshot()['status'], 'confirming')
         self.a._trade_expire(self.a._trade_context, self.a._trade)
         self.assertTrue(timer.cancelled())
+        self.assertEqual(self.a.player_trade_snapshot().get('late_evidence'), 'assets_only')
         await self.a.on_packet(notice(9, 7), 115)
         self.assertEqual(self.a.player_trade_snapshot()['status'], 'unconfirmed')
+        self.assertEqual(self.a.state()['player_trade']['late_evidence'], 'settled_notice')
+        self.a.ready = False
+        self.assertNotIn('late_evidence', self.a.player_trade_snapshot())
+        self.a.ready = True
+        for host in (self.b, self.c):
+            self.assertNotIn('late_evidence', host.state()['player_trade'])
         self.assertEqual(self.b.player_trade_snapshot()['status'], 'confirmed')
         for host in (self.a, self.b):
             host.set_phase('offline')
         a, b = [await self.enter(i, restart=True, settled=True) for i in (0, 1)]
         self.assertFalse(a.player_trade_snapshot()['matches_preimage'])
+        self.assertNotIn('late_evidence', a.player_trade_snapshot())
         self.assertEqual(a.state()['player_trade']['asset_changes'],
                          dict(gold_delta=9, pocket_changes=1, equipment_changes=0))
         for host in (self.a, self.b, b, self.c):

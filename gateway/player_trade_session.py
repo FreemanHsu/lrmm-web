@@ -10,7 +10,7 @@ from pathlib import Path
 from client import ProtocolError
 from durable_json_store import AtomicJSONStore
 from ordinary_pickup import strict_equal
-from player_trade import (Trade, ITEM_LIMITS, MAX_OFFER, assets, number, parse_trade,
+from player_trade import (Trade, LateSettlement, ITEM_LIMITS, MAX_OFFER, assets, number, parse_trade,
                           FullPocket, peer_binding, require, validate_request)
 from social_party import owner_identity, private_actor
 from trade_reconciliation import _validate as validate_record, _side as check_record_image
@@ -52,6 +52,7 @@ class PlayerTradeSession:
         self._trade_store = AtomicJSONStore(path.parent.resolve(strict=True) / path.name, _record)
         self._trade_previous = self._trade_store.value
         self._trade_timer = None
+        self._late_trade = None
         self._trade_revision = 0
         self._trade_ids = set()
         self._trade_peers = {}
@@ -111,12 +112,37 @@ class PlayerTradeSession:
 
     def _trade_expire(self, context, flow):
         if (self._trade_current(context) and self._trade is flow and flow.status == 'confirming'):
-            flow.status = 'unconfirmed'
-            flow.reason = '尚未收到完整交易回执，请核对双方独立存档，不能重发'
+            self._trade_uncertain(flow, '尚未收到完整交易回执，请核对双方独立存档，不能重发')
+
+    def _trade_uncertain(self, flow, reason):
+        # Only a timeout or send failure *after* the write guard can leave
+        # a clean prefix. Never revive an invalid receipt or a store failure.
+        if flow.status == 'confirming':
+            try:
+                self._late_trade = LateSettlement(flow, self.world)
+            except ValueError:
+                self._late_trade = None
+        flow.status, flow.reason = 'unconfirmed', reason
+        self._trade_publish()
+
+    def _observe_late_trade(self, t, body):
+        audit = self._late_trade
+        if not audit or audit.evidence == 'conflict':
+            return
+        previous = audit.evidence
+        try:
+            entity, _ = self._trade_peer(t.peer['key'])
+            require(t.peer == peer_binding(entity))
+            if body[0] in (0xaa, 0xac, 0x68, 0x85, 0xbe, 0x8a, 0x8b):
+                audit.observe(body, self.world)
+        except ValueError:
+            audit.evidence = 'conflict'
+        if previous != audit.evidence:
             self._trade_publish()
 
     def invalidate_player_trade(self):
         self._cancel_trade_timer()
+        self._late_trade = None
         self._trade_context = None
         self._trade_revision += 1
         self._trade_peers.clear()
@@ -162,6 +188,9 @@ class PlayerTradeSession:
                       locked=t.locked, allowed=t.allowed() if enabled else [],
                       reason=t.reason, request_id=t.request_id, mine=t.mine, theirs=t.theirs,
                       item_limits={str(k): v for k, v in ITEM_LIMITS.items()}, max_gold=MAX_OFFER)
+        if (enabled and t.status == 'unconfirmed' and t.peer and self._late_trade
+                and t.peer['name'] in names and self._late_trade.evidence):
+            result['late_evidence'] = self._late_trade.evidence
         # Only fresh entry views may compare a saved preimage. Mid-settlement
         # snapshots can contain an arbitrary prefix of 85/BE updates.
         if (current and t.status == 'unconfirmed' and t.peer is None and not self._trade_store.faulted
@@ -266,8 +295,7 @@ class PlayerTradeSession:
                 if (started and self._trade_current(context) and self._trade is flow
                         and flow.status in ('requesting', 'accepting', 'rejecting', 'cancelling',
                                             'offering', 'ready', 'confirming')):
-                    flow.status, flow.reason = 'unconfirmed', '发送结果未明，请核对双方状态，不能重发'
-                    self._trade_publish()
+                    self._trade_uncertain(flow, '发送结果未明，请核对双方状态，不能重发')
                 if not started or not isinstance(error, (OSError, ProtocolError, TimeoutError)):
                     raise
             require(started and self._trade_current(context), '会话已变化，交易请求不会重发')
@@ -288,6 +316,7 @@ class PlayerTradeSession:
         if not was_locked and op != 0xaa:
             return
         if t.status == 'unconfirmed':
+            self._observe_late_trade(t, body)
             return
         try:
             if not t.locked:

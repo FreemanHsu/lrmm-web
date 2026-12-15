@@ -319,6 +319,11 @@ async (withAvatar=false) => {
    // Replace only the synthetic world projection before the next trade event.
    w.entities[peer.key]={...w.entities[peer.key],entry_generation:target.entry_generation+Number(changed)};
   },
+  async lateTrade(late_evidence){
+   player_trade={...exchange('both_ready',5),status:'unconfirmed',allowed:[],
+    request_id:'sealed',late_evidence,reason:'尚未收到完整交易回执，请核对双方独立存档，不能重发'};
+   await emit('player_trade',{player_trade});
+  },
   async pendingComparison(amount){
    player_trade={...exchange('idle'),status:'unconfirmed',locked:true,allowed:[],
     request_id:'sealed',matches_preimage:amount===0,
