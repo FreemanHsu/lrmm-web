@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+F01、F09 [神树提示点实走](evidence/client-phase-9/quest-review.md#L346)和重开小地图坐标核对。F14–16、I89 [交接](evidence/client-phase-10/events.md#L458)在双方末次核账前保持冻结，未做会员领取实测。
+
 F15、K30 [七 AJ](evidence/client-phase-7/trade.md#L226) 纯金币成交、第三端隔离、两端刷新和三端独立存档通过。双方均收到原服终态。
 
 F14–F16 [七 AH、AI](evidence/client-phase-7/trade.md#L198) 新增前次交易凭据保存与未就绪状态的隐私保护。真实成交终态遗失仍缺样本。

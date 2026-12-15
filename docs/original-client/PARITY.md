@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+F01、F09 [神树提示点](../evidence/client-phase-9/quest-review.md#L346) 保留原文，周边实走和重登只证实对照人物。小地图按 40 张原图复核。F14–16、I89 [仓库交接](../evidence/client-phase-10/events.md#L458)两端复核只属客户端保护，原服跨人存取待验。
+
 [七 AJ](../evidence/client-phase-7/trade.md#L226) 本次纯金币成交时两侧各有一次 BE，均无背包更新，第三端没有交易包。未据此推断其他金额、物品或版本的费用。
 
 [七 AH、AI](../evidence/client-phase-7/trade.md#L198) 原服成交回执只提供本端信息，两端确认须分别核对。历史留存和授权变化时隐藏详情属于网页保护，未据此推断原版能查询交易历史。

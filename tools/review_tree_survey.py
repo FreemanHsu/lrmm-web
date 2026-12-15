@@ -62,18 +62,18 @@ def inspect(rows,states):
     check(result==dict(npc=197,stationary=4),'totals')
 
 
-def versions(start):
+def versions(start,revision):
     for folder,names_ in [('web',['minimap-ui.js','world-player.js','npc-ui.js']),
                           ('gateway',['standalone.py','map_collision.py','npc.py'])]:
         for name in names_:
-            raw = subprocess.check_output(['git','show',f'4fa8a028:{folder}/{name}'],cwd=ROOT.parent)
+            raw = subprocess.check_output(['git','show',f'{revision}:{folder}/{name}'],cwd=ROOT.parent)
             check(start[folder][name]==sha256(raw).hexdigest(),'run sources')
 
 
-def run(label,prior,counts):
+def run(label,prior,counts,revision='4fa8a028'):
     logs = ROOT/f'multi-{label}'
     rows = [json.loads(line) for line in (logs/'timeline.ndjson').read_text().splitlines()]
-    versions(rows[0])
+    versions(rows[0],revision)
     check(rows[0]['kind']=='start' and rows[0]['epoch']==prior and
           rows[-1]['kind']=='released' and rows[-1]['epoch']==prior+2*len(counts),'run edges')
     expected = []
@@ -103,6 +103,23 @@ def run(label,prior,counts):
         states[tag] = s
     check('first' in states and 'refresh' in states,'audit coverage')
     return rows,states
+
+
+def reopen(rows,states):
+    path = [HOME,[109,99],HOME]
+    check([(r['start'],r['goal']) for r in rows if r['kind']=='ground']==list(zip(path,path[1:])),
+          'reopen walk')
+    check([(r['goal'],r['cell'],r['moves']) for r in rows if r['kind']=='reopened']==
+          [(point,point,1) for point in path[1:]],'first visible position')
+    check([r['kind'] for r in rows if r['kind'] in ('reopened','ground') or
+           (r['kind']=='response' and r['path']=='api/move')]==['ground','response','reopened']*2,
+          'visible position ordering')
+    for tag,epoch,start,count in [('first',2007,HOME,0),('refresh',2007,path[1],2),('final',2009,HOME,0)]:
+        s = states[tag]
+        m, = [r for r in s['latest'] if r['slot']==0]
+        check(s['epoch']==epoch and s['world']['player']['cell']==HOME and m['position_valid'] is True
+              and m['cell']==start and m['target']==HOME and
+              s['packet_counts'].get('zone:send:114',0)==count,'reopen position')
 
 
 def review(runtime):
@@ -138,10 +155,24 @@ def review(runtime):
                                               for rid,cell in CONTROLS.items()},'entity contacts')
     print('A: 14 moves, 14 surveys, 197 NPC rows, 4 independent entries,',
           totals['057'],'NPC events. Seven controls, no candidate. Eight negatives rejected.')
+    replay,after = run('9bg-01',2006,[2,0],'a8a646b2')
+    reopen(replay,after)
+    for r in (event for event in replay if event['kind']=='reopened'):
+        old = r['cell']
+        r['cell'] = HOME if old!=HOME else [109,99]
+        try:
+            reopen(replay,after)
+        except Mismatch:
+            continue
+        else:
+            check(False,'accepted stale position')
+        finally:
+            r['cell'] = old
+    print('9bg: two first reads current, independent return verified. Both stale variants rejected.')
     if runtime:
         check(not (LOG_ROOT/'guild-delivery.json').exists(),'delivery record changed')
         records = trade_history()[3]
-        check_runtime(LOG_ROOT,dict(TAILS,A=2006,D=241,E=145))
+        check_runtime(LOG_ROOT,dict(TAILS,A=2011,D=241,E=145))
         for folder,record in zip((LOG_ROOT,LOG_ROOT/'client-7-10/founder/runtime'),records,strict=True):
             check(read_record(folder/'player-trade-journal.json')==record,'live receipt')
         check(not (LOG_ROOT/'client-7-10/outside/runtime/player-trade-journal.json').exists(),'observer')
