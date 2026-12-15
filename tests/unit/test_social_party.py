@@ -198,6 +198,32 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
         for secret in (str(ME), str(PEER), 'identity', 'envelope', 'uid', 'number'):
             self.assertNotIn(secret, json.dumps(b.events))
 
+    async def test_invitation_projection_is_scoped_to_one_appearance(self):
+        b = self.b
+        self.assertTrue(b.observe_party(INVITE))
+        first = b.party_snapshot()['invitation']
+        self.assertEqual(first['peer_entry_generation'], self.peer['entry_generation'])
+        self.assertEqual(set(first), {'id','entity_id','name','peer_entry_generation','local_answer_until_ms'})
+        old = b.intent('decline', invitation_id=first['id'])
+        # The world can change before the party removal callback is delivered.
+        entity = b.world['entities'][self.peer['key']]
+        entity['entry_generation'] += 1
+        current = b.party_snapshot()
+        self.assertIsNone(current['invitation'])
+        self.assertFalse(any(current['capabilities'].values()))
+        self.assertNotIn('收到组队邀请', current['notice'] or '')
+        with self.assertRaises(ValueError):
+            await b.party_action(old)
+        b.peer(generation=2)
+        self.assertTrue(b.observe_party(INVITE))
+        again = b.party_snapshot()['invitation']
+        self.assertEqual(again['peer_entry_generation'], 2)
+        self.assertNotEqual(first['id'],again['id'])
+        with self.assertRaises(ValueError):
+            await b.party_action(old)
+        self.assertFalse(b.client.writer.frames)
+        b.invalidate_party_context()
+
     async def test_incoming_decline_and_accept(self):
         b = self.b
         self.assertFalse(b.observe_party(INVITE.replace(struct.pack('<I', PEER), struct.pack('<I', OTHER))))

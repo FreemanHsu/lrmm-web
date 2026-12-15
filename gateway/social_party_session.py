@@ -184,14 +184,22 @@ class SocialPartySession:
                     and name != p.name and name in self.social_allowed_names):
                 return entity, identity
 
+    def _invitation_current(self, p):
+        ticket = p.invitation
+        peer = self._party_peer(p, ticket['key'])
+        generation = ticket['peer_entry_generation']
+        return (peer is not None and peer[1] == ticket['identity']
+                and type(generation) is int and generation > 0
+                and peer[0]['entry_generation'] == generation
+                and peer[0]['name'] == ticket['name'] and peer[0]['id'] == ticket['entity_id'])
+
     def _party_capabilities(self, p, *, writing=None):
         caps = dict.fromkeys(_ACTIONS, False)
         if (not self._party_allowed(p) or p.uncertain or p.late_join or (p.pending() and p.operation is not writing)
                 or not self.ready or self.phase != 'online'):
             return caps
         if p.invitation:
-            peer = self._party_peer(p, p.invitation['key'])
-            if peer and peer[1] == p.invitation['identity'] and monotonic() < p.invitation['deadline']:
+            if self._invitation_current(p) and monotonic() < p.invitation['deadline']:
                 caps.update(accept=True, decline=True)
         elif not p.members:
             caps['invite'] = True
@@ -211,12 +219,14 @@ class SocialPartySession:
                 members.append({k: copy.deepcopy(row[k]) for k in _PUBLIC})
                 if index in p.awaiting_hp:
                     members[-1]['hp_pending'] = True
-            if p.invitation and p.invitation['name'] in self.social_allowed_names:
-                invitation = {k: p.invitation[k] for k in ('id', 'name', 'entity_id')}
+            if p.invitation and self._invitation_current(p):
+                invitation = {k: p.invitation[k] for k in ('id', 'name', 'entity_id','peer_entry_generation')}
                 # Same monotonic domain as bridge_ms. Repeated snapshots never
                 # grant a new window. The actual deadline stays in the writer.
                 invitation['local_answer_until_ms'] = int(p.invitation['deadline'] * 1000)
         notice = p.notice if active else None
+        if active and p.invitation and not invitation and not p.writing_answer():
+            notice = '邀请人已变化，原邀请失效。'
         if members and p.late_join:
             notice = '已加入现有队伍，暂时只能收取队聊和查看名单。请正常退出并重新登录，核对名单后再操作。'
         return dict(epoch=self.epoch, entry_generation=self.entry_generation,
@@ -294,6 +304,7 @@ class SocialPartySession:
                         or p.members or p.invitation or p.pending() or p.uncertain):
                     return False
                 p.invitation = dict(id=p.revision+1, key=key, identity=peer[1],
+                                    peer_entry_generation=peer[0]['entry_generation'],
                                     deadline=monotonic()+_ANSWER_SECONDS,
                                     name=event['name'], entity_id=event['entity_id'])
                 p.notice = f'收到组队邀请。本地答复时限 {_ANSWER_SECONDS} 秒，到期不会自动答复。'

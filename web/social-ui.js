@@ -124,6 +124,7 @@
   }
   clear(){
    this.partyClock.clear();this.guildClock.clear();
+   this.retiredPartyTicket=0;
    this.charter=this.charterDraft=this.charterFlight=null;
    this.admission=this.admissionDraft=this.admissionFlight=this.inviteProgress=null;
    this.memberQuery=this.memberFlight=this.dutyFlight=this.vaultFlight=null;
@@ -181,7 +182,12 @@
       value.revision<(this[kind]?.revision??0))return;
    if(kind==='party'){
     if(!Array.isArray(value.members)||!value.capabilities)return;
-    if(this.party!==value)this.partyClock.bind(value.invitation?.id,value.invitation?.local_answer_until_ms);
+    if(this.party!==value){
+     const prior=this.party?.invitation?.id,ticket=value.invitation;
+     if(prior!==ticket?.id&&integer(prior,1,Number.MAX_SAFE_INTEGER))
+      this.retiredPartyTicket=Math.max(this.retiredPartyTicket,prior);
+     this.partyClock.bind(ticket?.id,ticket?.local_answer_until_ms);
+    }
     b.world.party=value;
    }else{
     if(!Array.isArray(value.allowed)||!value.mine||!value.theirs)return;
@@ -243,6 +249,9 @@
     // The world reducer has already replaced or removed the remote entity.
     // Leadership binds the visible object. Trade binds name, key and appearance.
     const key=e.type==='entity'?e.entity?.key:e.key;
+    if(this.party?.invitation&&key==='3:'+this.party.invitation.entity_id&&!this.partyPeerCurrent()){
+     this.paintParty();this.alert();
+    }
     const a=this.admission;
     if(a?.key===key&&(a?.status==='invite'||a?.status==='decline')&&!this.guildPeerCurrent(a)){
      // Retire the local preview only. A confirmed write still needs its reply.
@@ -266,6 +275,20 @@
    if(kind==='party')this.paintParty();else this.paintTrade();
    this.alert();
   }
+  partyPeerCurrent(){
+   const ticket=this.party?.invitation;
+   if(!ticket||!integer(ticket.id,1,Number.MAX_SAFE_INTEGER)||ticket.id<=this.retiredPartyTicket)return false;
+   const key='3:'+ticket.entity_id,actor=this.binding?.world.entities?.[key];
+   if(integer(ticket.entity_id,0,8191)&&actor?.kind===3&&actor.key===key&&actor.id===ticket.entity_id&&
+      actor.id!==this.binding.world.player.entity_id&&actor.name===ticket.name&&
+      integer(ticket.peer_entry_generation,1,Number.MAX_SAFE_INTEGER)&&actor.entry_generation===ticket.peer_entry_generation&&
+      integer(ticket.local_answer_until_ms,1,Number.MAX_SAFE_INTEGER))return true;
+   // Receipt and world changes can arrive in either order. Never rebind a
+   // retired ticket to a later appearance, even when name and handle match.
+   this.retiredPartyTicket=ticket.id;
+   this.partyClock.clear();
+   return false;
+  }
   tradePeerCurrent(){
    const p=this.trade?.peer,e=this.binding?.world.entities?.[p?.key];
    return !!(p&&e?.kind===3&&e.key===p.key&&e.name===p.name&&
@@ -276,7 +299,7 @@
    if(kind!=='trade'&&kind!=='party')return false;
    if(kind==='trade')return this.trade?.allowed.includes(action)&&(action==='invite'||this.tradePeerCurrent());
    if(pendingParty(this.party?.operation)||action==='invite'&&this.partyFull())return false;
-   if((action==='accept'||action==='decline')&&this.partyClock.remaining()===0)return false;
+   if((action==='accept'||action==='decline')&&(!this.partyPeerCurrent()||!(this.partyClock.remaining()>0)))return false;
    return !this.trade?.locked&&this.party?.capabilities[action]===true;
   }
   partyFull(){
@@ -357,7 +380,7 @@
   alertTarget(){
    if(this.admission?.status==='decline'&&this.canDeclineGuild(this.admission)&&this.guildClock.remaining()!==0)return ['guild','收到入会邀请'];
    if(this.charter?.status==='invited')return ['guild','收到建会邀请'];
-   if(this.party?.invitation&&this.partyClock.remaining()!==0)return ['party','收到组队邀请'];
+   if(this.partyPeerCurrent()&&this.partyClock.remaining()>0)return ['party','收到组队邀请'];
    if(this.trade?.status==='incoming'&&this.tradePeerCurrent())return ['trade','收到交易邀请'];
    if(this.trade?.locked&&(this.tab!=='trade'||this.el('chat-panel').hidden))return ['trade','查看交易'];
    if(root.chatUI?.contacts?.hasInvitation())return ['chat','收到好友申请'];
@@ -1149,6 +1172,10 @@
    if(v.members.length&&integer(v.capacity,2,Number.MAX_SAFE_INTEGER)){
     const title='队伍 '+v.members.length+' / '+v.capacity;
     this.add(node,'h3',title+(this.partyFull()?' · 已满员':''));
+   }
+   if(v.invitation&&!this.partyPeerCurrent()){
+    this.add(node,'p',partyProgress(v.operation,v.notice)||'邀请信息已变化，请等待新的组队邀请。');
+    return;
    }
    const timeLeft=this.partyClock.remaining(),ended=v.invitation&&timeLeft===0;
    if(v.notice&&!ended)this.add(node,'p',v.notice);

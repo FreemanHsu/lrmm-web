@@ -62,6 +62,50 @@ class SocialReceiptSources(unittest.TestCase):
             self.assertEqual(z[dest], f'movl {reg}, (%esp)')
             self.assertIn('AddTo_ZC_SendQ', z[dest+3])
 
+    def test_party_invite_and_answer_have_no_direct_deadline_branch(self):
+        # Bound to these two routines, including the rare exit paths. Neither
+        # function forwards an invite to GMS or creates a timer via a helper.
+        for start, end, branches, queues in [
+                (0x80de850,0x80dea45,[0x80de8bf,0x80de8c7,0x80de8f1,0x80de905,0x80de90e],
+                 ['ZC','ZC']),
+                (0x80de430,0x80de843,[0x80de485,0x80de4a3,0x80de4c4,0x80de573],
+                 ['GMS','ZC','GMS'])]:
+            body = {p:op for p,op in self.zone.items() if start<=p<end}
+            self.assertEqual([p for p,op in body.items() if op.startswith('j') and
+                              not op.startswith('jmp')], branches)
+            self.assertEqual([s.split('AddTo_')[1].split('_')[0] for s in body.values()
+                              if s.startswith('call') and 'AddTo_' in s], queues)
+            for pc, op in body.items():
+                if op.startswith('call'):
+                    self.assertRegex(op, r'<(XPACKET::|strcpy@plt|_Unwind_Resume@plt|AddTo_(GMS|ZC)_SendQ)',hex(pc))
+                if op.startswith('mov'):
+                    dest = op.split(', ')[-1].split(' #')[0]
+                    self.assertRegex(dest, r'^(%\w+|(?:-?0x[0-9a-f]+)?\(%e(?:sp|bp)\))$', hex(pc))
+        for pc, field in [(0x80de8ba,'0x24('),(0x80de8c1,'$0x5dc'),(0x80de8eb,'0x9100424'),
+                          (0x80de902,'0x4('),(0x80de907,'$0x5dc'),(0x80de47f,'0x9100424'),
+                          (0x80de49f,'0x4('),(0x80de4c2,'testb'),(0x80de56c,'$0x5dc')]:
+            self.assertIn(field,self.zone[pc])
+
+    def test_only_positive_answer_routes_to_party_create_or_add(self):
+        # The 0x13 modes here are inter-service messages, not new client actions.
+        z, g = self.zone, code('gms')
+        for pc, value in [(0x80de58d,19),(0x80de5a3,4),(0x80de630,40),
+                          (0x80de75f,19),(0x80de775,0),(0x80de7ee,40),(0x80de808,40)]:
+            self.assertTrue(z[pc].startswith(f'movl ${value:#x},'), hex(pc))
+        self.assertIn('jmpl *0x80c30f8',g[0x808df35])
+        modes = struct.unpack_from('<18I',verified_bytes('gms'),0x80c30f8-0x8048000)
+        self.assertEqual((modes[0],modes[4]), (0x808df3c,0x808e04f))
+        fields = [g[pc].split('::Extract')[1].split('(')[0] for pc in sorted(g)
+                  if 0x808de30<=pc<=0x808df35 and 'XPACKET::Extract' in g[pc]]
+        self.assertEqual(fields,['Byte','Word','DWord','Byte','Word'])
+        for pc,name in [(0x808dfa0,'CreateParty'),(0x808e06f,'AddPartyMember')]:
+            self.assertIn('CParty::'+name+'(',g[pc])
+        for size,pc in [(0x80727da,0x80727e2),(0x80727f8,0x8072800),(0x8073411,0x8073423)]:
+            self.assertEqual(g[size],'movl $0x28, 0x8(%esp)')
+            self.assertIn('XPACKET::ExtractStruct(',g[pc])
+        for pc in (0x80728f8,0x8072932,0x80737fc):
+            self.assertIn('CParty::SendToPartyMemberList(',g[pc])
+
     def test_trade_balance_and_notices_are_separately_queued(self):
         z = self.zone
         # Either positive GP offer enters the two balance updates. Both zero skip them.

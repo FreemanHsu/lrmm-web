@@ -14,7 +14,7 @@ class Node{
 function fixture(){
  const nodes={},el=id=>nodes[id]??=new Node();
  const document={getElementById:el,querySelectorAll:()=>[],createElement:()=>new Node()};
- const target={key:'3:9',name:'Other',entry_generation:4,kind:3};
+ const target={key:'3:9',id:9,name:'Other',entry_generation:4,kind:3};
  const window={crypto:require('node:crypto').webcrypto,chatUI:{chat:{contacts:{peers:[{...target,generation:4}]}}},
   Date,performance,setTimeout,clearTimeout};
  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/guild-view.js','utf8'),{window});
@@ -104,7 +104,7 @@ function grouped(){
   window.clearTimeout=id=>timers.delete(id);
   window.performance={now:()=>now};ui.bridgeNow=()=>now+offset;
   const publish=(id,until,revision=id)=>ui.event({type:'party_state',epoch:3,party:{...party,revision,
-   invitation:{id,name:'Other',local_answer_until_ms:until},capabilities:{accept:true,decline:true}}});
+   invitation:{id,name:'Other',entity_id:9,peer_entry_generation:4,local_answer_until_ms:until},capabilities:{accept:true,decline:true}}});
   const tick=()=>{const cb=timers.get(next);timers.delete(next);cb()};
   publish(2,31500);assert.match(text(),/本地答复还剩 30 秒/);
   const original=panel.find('accept');
@@ -126,6 +126,34 @@ function grouped(){
   other();assert.equal(timers.size,1);
   ui.clear();assert.equal(timers.size,0);
   original.onclick();assert.equal(calls.length,0);
+ }
+ for(const action of ['accept','decline']){
+  const {ui,c,target,el,party,calls,window}=fixture(),panel=el('social-party');
+  window.performance={now:()=>300};ui.bridgeNow=()=>300;
+  window.setTimeout=()=>1;window.clearTimeout=()=>{};
+  const ticket={id:2,name:'Other',entity_id:9,peer_entry_generation:4,local_answer_until_ms:10300};
+  const publish=(patch={},revision=2)=>ui.event({type:'party_state',epoch:3,party:{...party,revision,
+   invitation:{...ticket,...patch},capabilities:{accept:true,decline:true}}});
+  publish();
+  const old=panel.find(action);assert(old&&!old.disabled);
+  c.world.entities[target.key]={...target,entry_generation:5};
+  old.onclick();assert.equal(calls.length,0);
+  ui.event({type:'entity',entity:c.world.entities[target.key],epoch:3});
+  assert(el('social-notice').hidden);assert(!panel.find('accept'));assert(!panel.find('decline'));
+  publish();assert(!panel.find(action));
+  c.world.entities[target.key]=target;
+  publish();assert(!panel.find(action));
+  let id=2;
+  for(const bad of [{entity_id:8},{entity_id:'9'},{name:'New'},{peer_entry_generation:undefined},
+   {peer_entry_generation:true},{local_answer_until_ms:undefined},{id:null}]){
+   publish({id:++id,...bad},id);assert(!panel.find(action));assert(el('social-notice').hidden);
+  }
+  publish({id:++id},id);assert(panel.find(action));
+  old.onclick();assert.equal(calls.length,0);
+  delete c.world.entities[target.key];
+  ui.event({type:'entity_removed',key:target.key,epoch:3});
+  assert(!panel.find(action));assert(el('social-notice').hidden);
+  ui.clear();
  }
  {
   const {ui,el,event,chatUI,calls}=fixture();
@@ -1108,7 +1136,8 @@ function grouped(){
    }
    if(status==='sent_unconfirmed')assert.match(text(),/已提交组队邀请.*未确认对方收到/);
   }
-  const incoming={...party,revision:3,invitation:{name:'Other',id:9},capabilities:{accept:true,decline:true}};
+  ui.bridgeNow=()=>100;
+  const incoming={...party,revision:3,invitation:{name:'Other',id:9,entity_id:9,peer_entry_generation:4,local_answer_until_ms:1100},capabilities:{accept:true,decline:true}};
   ui.event({type:'party_state',epoch:3,party:incoming});
   assert.equal(el('social-notice').hidden,false);
   const accept=el('social-party').find('accept');
@@ -1190,7 +1219,7 @@ function grouped(){
    key:'3:9',generation:4,map:'057',revision:2,status:'decline',local_answer_until_ms:4000};
   const send=inv=>ui.event({type:'guild_state',epoch:3,entry_generation:8,guild_invite:inv});
   if(mode==='both')ui.event({type:'party_state',epoch:3,party:{...party,revision:2,
-   invitation:{id:2,name:'Other',local_answer_until_ms:6100},capabilities:{accept:true,decline:true}}});
+   invitation:{id:2,name:'Other',entity_id:9,peer_entry_generation:4,local_answer_until_ms:6100},capabilities:{accept:true,decline:true}}});
   send(view);
   const panel=el('social-guild'),text=()=>panel.children.map(n=>n.textContent).join('');
   assert.match(text(),/本地答复还剩 3 秒/);
