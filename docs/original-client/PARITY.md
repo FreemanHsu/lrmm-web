@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+K32、K37 [十 AV](../evidence/client-phase-10/events.md#L471) 核到 P27 确认与取消分支。P53 在所查分派表内走公共收尾，未证拍卖。
+
 W43 [九 BH](../evidence/client-phase-9/quest-review.md#L379) 保留 106 原图，图下注明后续三类圣物的总量和槽号。甲五件实测，未执行 107 分支。
 
 B56 [八 AY](../evidence/client-phase-8/skills.md#L452)补群体昏迷 13 位副目标回放。实服仍待自然样本。

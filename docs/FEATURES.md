@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+K31、K32、K37 [拍卖与摆摊](evidence/client-phase-10/events.md#L471)补客户端点击分派、容量与 NPC 反例。网页未开放玩家市场。
+
 W43 [女神的祝福](evidence/client-phase-9/quest-review.md#L379)补重复件槽位和后续脚本可能扣除的总量。旧任务复验，不增加可交付任务数。
 
 F03、F13、B56、B58 [群体技能](evidence/client-phase-8/skills.md#L426)增加抵挡目标的原图回放。仅成功的昏迷行有眩晕后继。爆裂火焰的抵挡行仍保留火焰链。自然抵挡待验。

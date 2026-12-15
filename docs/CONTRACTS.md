@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[市场权限](evidence/client-phase-10/events.md#L471)不由 ordinary_shop 授予。1562 与 90 混用时不发目录请求。原版 P27 买家窗的容量检查不决定服务端上架数、锁价或结算。
+
 [圣物](evidence/client-phase-9/quest-review.md#L379)读取本人 quests 和 inventory.pocket。背包以 0–79 为槽号，键、slot 一致，每件数量为 1。只在三类齐全时提示脚本可能扣除的件数。示例为 178 两件、179 一件、180 两件，未产生交付意图或结算事件。S4、S6 的资格、资产版本、实际扣除和发奖各由服务确认。
 
 [群体昏迷](evidence/client-phase-8/skills.md#L452) results 的怪物编号依区域结果取 13 位。只有在提交前可见且资源、代次仍一致时绑定。owner 控制的中心继续限 10 位，不能把副目标编号截断后用于另一次施法。
