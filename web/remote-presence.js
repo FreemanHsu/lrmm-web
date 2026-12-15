@@ -102,7 +102,7 @@ class RemotePresence {
   const heal=e===t&&e.kind===3&&e.status!==1&&event.skill===6&&event.level===5&&event.raw_result===1;
   const self=e===t&&e.kind===3&&e.type===0&&e.status===0&&event.raw_result===1;
   const shield=self&&event.skill===7&&event.level===1;
-  const evasion=self&&event.skill===1&&[1,2,3].includes(event.level);
+  const evasion=e===t&&e.kind===3&&playerKind(e.type)&&e.status===0&&event.raw_result===1&&event.skill===1&&[1,2,3].includes(event.level);
   const cast={name,start:performance.now(),world:w,generation:e.entry_generation,
    stream:live.generation,epoch:live.epoch,heal,shield,evasion,casterType:e.type,poseStopped:false,
    target:event.target,targetGeneration:t.entry_generation,entry:live.entryGeneration};
@@ -186,7 +186,8 @@ class RemotePresence {
   const duration=cast.heal?2075:cast.shield?1475:cast.evasion?1025:(cast.fire||cast.pet)?5000:1300;
   if(!live.ready||!w||!Number.isFinite(age)||age<0||age>=duration||cast.world!==w||
      cast.entry!==live.entryGeneration||cast.epoch!==live.epoch||cast.stream!==live.generation||
-     this.doc.hidden||e.status===1||cast.heal&&e.type!==cast.casterType||(cast.shield||cast.evasion)&&(e.type!==0||e.status!==0)||cast.generation!==e.entry_generation||
+     this.doc.hidden||e.status===1||(cast.heal||cast.evasion)&&e.type!==cast.casterType||cast.shield&&e.type!==0||
+     (cast.shield||cast.evasion)&&e.status!==0||cast.generation!==e.entry_generation||
      w.entities[cast.target]?.entry_generation!==cast.targetGeneration||e.kind!==3&&!ownerOf(w,e)||
      w.entities[cast.target].kind<3&&!ownerOf(w,w.entities[cast.target])){
    this.casts.delete(e.key);return null;

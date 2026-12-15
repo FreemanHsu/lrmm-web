@@ -83,8 +83,8 @@ if __name__ == '__main__':
     family.add_argument('--evasion', action='store_true')
     parser.add_argument('--role',type=int,choices=range(4),default=0)
     args = parser.parse_args()
-    if (args.shield or args.evasion) and args.role:
-        parser.error('Shield and evasion observations are limited to role 0')
+    if args.shield and args.role:
+        parser.error('Shield observations are limited to role 0')
     prefix = 'remote-shield-' if args.shield else 'remote-evasion-' if args.evasion else 'remote-heal-'
     raise SystemExit(run_page(args.output, prefix, (*SOURCES, __file__),
                               lambda *a: verify(*a, shield=args.shield, role=args.role, evasion=args.evasion)))

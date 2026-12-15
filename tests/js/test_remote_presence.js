@@ -169,8 +169,15 @@ const load=async image=>{image.onload();await Promise.resolve()};
  const dodge=patch=>{emit('skill_broadcast',{...evasion,...patch,id:++next});draw(current())};
  for(const patch of [{level:0},{level:4},{raw_result:0},{target_entry_generation:8},
   {target:pet.key,target_kind:1,target_entry_generation:12}])dodge(patch);
- current().type=1;dodge({});current().type=0;
+ current().type=4;dodge({});current().type=0;
  assert.deepEqual(ticks,[]);
+ for(const role of [1,2,3])for(const level of [1,2,3]){
+  current().type=role;
+  emit('skill_broadcast',{...evasion,level,id:++next});
+  assert.equal(scene.castFrame(current(),0).cast.evasion,true);
+  assert.equal(scene.castFrame({...current(),type:0},0),null);
+ }
+ current().type=0;
  for(const level of [1,2,3]){
   globals.performance.now=()=>2500;dodge({level});
   globals.performance.now=()=>2550;emit('skill_broadcast',{...evasion,level,id:next});draw(current());
