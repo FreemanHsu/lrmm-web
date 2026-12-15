@@ -543,7 +543,9 @@ function liveEvent(e){
   if(e.phase!=='online'){window.quickbarIntegration?.clear();window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.entry(e.phase);el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);effects.active(false);avatar.clear();el('appearance-status').textContent='连接变化，等待服务器外观状态';travelGeneration++;paused=true;accumulator=0;if(e.phase==='transitioning'){liveWorld=null;remoteActors.clear()}if(liveMode)el('status').textContent='连接未就绪，已暂停移动；重新入图后替换旧状态';}
   el('live-connect').disabled=!['offline','failed'].includes(e.phase);el('character-login').disabled=!['offline','failed'].includes(e.phase);el('live-disconnect').disabled=e.phase==='offline';
   el('live-fault').disabled=e.phase!=='online';
- }else if(e.type==='ready'){effects.active(true);window.Experience?.phase('ready');activeWalk?.onEntry?.()}
+ }else if(e.type==='ready'){effects.active(true);window.Experience?.phase('ready');
+  if(typeof activeWalk!=='undefined')activeWalk?.onEntry?.();
+ }
  else if((e.type==='character_color'||e.type==='inventory'||e.type==='equipment_delta'&&e.scope==='own'&&e.actor===liveWorld?.player.entity_id&&e.epoch===live.epoch)&&liveWorld){
   const epoch=live.epoch,generation=live.generation,world=liveWorld;
   const valid=()=>live.ready&&live.epoch===epoch&&live.generation===generation&&liveWorld===world;
