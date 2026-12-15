@@ -503,6 +503,18 @@ def exercise(page, out, report, size):
     assert '本地答复时限 30 秒' in page.locator('#social-party').inner_text()
     assert '本地答复还剩' in page.locator('#social-party').inner_text()
     before = page.evaluate('socialFixture.posts.length')
+    # World replacement may precede the next party projection.
+    visible(page, '[data-party-action="accept"]', scroll=True).focus()
+    page.keyboard.down('Space')
+    page.evaluate("socialFixture.guildAppearance()")
+    page.evaluate("socialFixture.party('repeat')")
+    page.keyboard.up('Space')
+    assert '邀请信息已变化' in page.locator('#social-party').inner_text()
+    assert not page.locator('#social-party button').count()
+    assert not page.locator('#social-notice').is_visible()
+    assert page.evaluate('socialFixture.posts.length') == before
+    shot('party-replaced-actor')
+    page.evaluate("socialFixture.party('invitation')")
     # The gateway can retire an invitation when a player leaves view.
     # Releasing an old click or Space must never answer a later invitation.
     old = visible(page, '[data-party-action="accept"]', scroll=True)

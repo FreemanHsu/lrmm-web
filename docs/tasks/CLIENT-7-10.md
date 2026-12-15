@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 15:49 接续核对 Git、转发、租约、未决，运行 `python3 -B tools/review_party_window.py --runtime`，旧检查点不带 --runtime。最新[七 AK](../evidence/client-phase-7/party.md#L216)三端同格，丁最后一秒拒绝，戊无邀请。7ak-01 的 A-final、D-final、E-final 分别为 2019、249、148，均在 057（117，99）。甲乙丙丁戊末代 2021、772、332、251、150，全部离线。资产、会籍、历史请求及乙丙野外记录沿用下方八 AU。未改变原服时限判定，不重发邀请。
+
 八 AV 仅回放[反击术战报](../evidence/client-phase-8/skills.md#L410)。未增加登录或未决，沿用下方八 AU 命令和末代。八 AU 默认全量、显式跳过项、原版目录和 352 条核对见[八阶段验收](../evidence/client-phase-8/stage-acceptance.md)。
 
 12 月 15 日 15:22。[八 AU](../evidence/client-phase-8/skills.md#L391) 甲一级反击术，丁同格旁观，独立重登 8au-01 的 A-final 2014、D-final 244。均在 057（117，99），余额 107905177 和 1 GP。核 Git、转发、锁、未决并运行 `python3 -B tools/review_counter_pair.py --runtime`，旧核验不加 --runtime。甲乙丙丁戊末代 2016、772、332、246、145，全部离线。未变更公会或任何交易，乙丙仍为 8x-01 同代 hold。旧问路与合成许可各已用一次。八 X 野外回城和九 AI 收费旅行仍待单独授权。

@@ -17,6 +17,8 @@ async (withAvatar=false) => {
   Object.assign(peer,{type,resource:type,color:[8569,10719,5624,605][type],cell:[cell[0]+4,cell[1]+1]});
  }
  const target={key:peer.key,name:peer.name,entry_generation:peer.entry_generation};
+ // The gateway issues one increasing sequence across all appearances in this map.
+ let appearance=peer.entry_generation;
  const gear={item:5917,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  const posts=[],original=w.player.name,originalMap=w.map;
  let charterChecks=0,stock=false,storeChecks=0;
@@ -30,7 +32,8 @@ async (withAvatar=false) => {
   const notice=invite?'收到组队邀请。本地答复时限 30 秒，到期不会自动答复。':
    mode==='expired'?'本地组队邀请已过期，未自动答复。原服截止时间未知。':null;
   return {...scope,revision:++serial,active:true,notice,operation:null,capacity:4,
-   invitation:invite?{id:serial,name:peer.name,entity_id:id,local_answer_until_ms:Math.floor(l.bridgeNow()+30000)}:null,
+   invitation:invite?{id:serial,name:peer.name,entity_id:id,peer_entry_generation:peer.entry_generation,
+    local_answer_until_ms:Math.floor(l.bridgeNow()+30000)}:null,
    members:joined?[member(w.player.name,w.player.entity_id,true,cell),member(peer.name,id,false,peer.cell)]:[],
    leader:joined?w.player.name:null,
    capabilities:{invite:!invite,accept:invite,decline:invite,transfer:joined,leave:joined,kick:false}};
@@ -281,6 +284,13 @@ async (withAvatar=false) => {
   },
   nextLeave(mode){leaveReply=mode},
   async party(mode){
+   if(mode==='repeat'){
+    await emit('party_state',{party});return;
+   }
+   if(party?.invitation?.name==='North'&&mode==='idle'){
+    await emit('entity_removed',{key:'3:35',entry_generation:party.invitation.peer_entry_generation});
+    if(w.entities['3:35'])throw Error('Second inviter was not retired');
+   }
    if(mode==='nearExpiry'){
     party.invitation.local_answer_until_ms=Math.floor(l.bridgeNow()+1200);
     await emit('party_state',{party:structuredClone(party)});return;
@@ -292,8 +302,11 @@ async (withAvatar=false) => {
     party.capabilities={invite:false,accept:false,decline:false,transfer:false,leave:false,kick:false};
    }
    if(mode==='nextInvitation'){
+    const north={...peer,id:35,key:'3:35',entry_generation:++appearance,name:'North'};
+    await emit('entity',{entity:north});
     party.invitation.name='North';
     party.invitation.entity_id=35;
+    party.invitation.peer_entry_generation=north.entry_generation;
    }
    if(mode==='full'){
     party.members.push(member('North',35,false,cell),member('South',36,false,cell));
@@ -329,9 +342,11 @@ async (withAvatar=false) => {
    await publishChat();
   },
   async guildAppearance(){
-   target.entry_generation=++peer.entry_generation;
+   target.entry_generation=peer.entry_generation=++appearance;
    await emit('entity',{entity:peer});
-   if(w.entities[peer.key]?.entry_generation!==peer.entry_generation)throw Error('Replacement not projected');
+   if(w.entities[peer.key]?.entry_generation!==peer.entry_generation)
+    throw Error('Replacement not projected '+JSON.stringify({expected:peer.entry_generation,
+     actual:w.entities[peer.key]?.entry_generation,ready:l.ready,last:l.lastId,same:w===v.liveWorld}));
    chat.contacts.peers[0].generation=peer.entry_generation;
    chat.contacts.revision=++serial;
    await publishChat();
