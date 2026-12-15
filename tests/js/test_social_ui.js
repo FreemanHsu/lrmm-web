@@ -1240,6 +1240,71 @@ function grouped(){
    guild_invite:{...scope,entry_generation:9,status:leader?'invite':'decline'}});
   assert.equal(ui.admission.status,leader?'invite':'decline');
  }
+ for(const scenario of ['elapsed','waiting','late','changed','after','pending','past','backwards','missing',
+    'cancel','preview-delay','leader','tab','leader-valid','answer-valid']){
+  const {ui,c,el,window,calls}=fixture(),timers=new Map(),panel=el('social-guild');
+  const leader=['cancel','preview-delay','leader','tab','leader-valid'].includes(scenario);
+  let now=1000,offset=0,serial=0;
+  window.performance={now:()=>now};window.Date={now:()=>now+10000};ui.bridgeNow=()=>now+offset;
+  window.setTimeout=cb=>{timers.set(++serial,cb);return serial};
+  window.clearTimeout=id=>timers.delete(id);
+  c.world.map='057';Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:leader?12:11}});
+  ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const base={epoch:3,entry_generation:8,owner:'West',name:'Pines',revision:2};
+  const v={...base,mode:'member',sequence:0,channel:true,messages:[],
+   members:[{name:'West',leader,online:true},{name:'East',leader:!leader,online:true}]};
+  const t=leader?{status:'propose',leader:'West',successor:'East'}:
+    {status:'accept',leader:'East',successor:'West',local_answer_until_ms:4000};
+  const send=transfer=>ui.event({type:'guild_state',epoch:3,entry_generation:8,guild_view:v,
+   guild_members:{...base,status:'available',duties:[],transfer}});
+  const text=()=>panel.children.map(n=>n.textContent).join('');
+  const preview=leader?'核对转让会长':'核对接任会长',confirm=leader?'确认发出转让邀请':'确认接任会长';
+  if(scenario==='missing'){
+   for(const bad of [undefined,true,0,1.1,'4000',Number.MAX_SAFE_INTEGER+1]){
+    send({...t,local_answer_until_ms:bad});assert(!panel.find(preview));
+   }
+   ui.clear();continue;
+  }
+  send(t);
+  if(!leader)assert.match(text(),/本地接任答复还剩 3 秒/);
+  if(scenario==='elapsed'){
+   const review=panel.find(preview);
+   now=4000;review.onclick();assert(!panel.find(preview));assert(!calls.length);ui.clear();continue;
+  }
+  panel.find(preview).onclick();assert.equal(calls.length,1);
+  if(scenario==='late')now=4000;
+  if(scenario==='preview-delay')now=31000;
+  if(scenario==='tab'){ui.show('chat');ui.show('guild')}
+  calls[0].resolve({token:'a'.repeat(32)});await new Promise(setImmediate);
+  const submit=panel.find(confirm);
+  if(['late','preview-delay','tab'].includes(scenario)){
+   assert(!submit);assert(!ui.transferDraft);assert.equal(calls.length,1);ui.clear();continue;
+  }
+  assert(submit,scenario);
+  if(leader)assert.match(text(),/本地转让确认还剩 30 秒/);
+  if(scenario==='cancel')panel.find('取消').onclick();
+  if(scenario==='backwards'){offset=-3000;send(t)}
+  if(scenario==='waiting'){send({...t,status:'expired'});send(t)}
+  if(scenario==='changed'){send({...t,status:'expired'});send({...t,local_answer_until_ms:9000})}
+  if(scenario==='pending'){send({status:'pending'});send(t)}
+  if(['leader-valid','answer-valid','after'].includes(scenario)){
+   now=leader?30999:3999;submit.onclick();submit.onclick();assert.equal(calls.length,2);
+   assert.equal(calls[1].body.token,'a'.repeat(32));
+   now+=100;
+   for(const tick of [...timers.values()])tick();
+   if(scenario==='after'){send({...t,status:'expired'});calls[1].reject(Error('lost'))}
+   else calls[1].resolve({status:'sent_unconfirmed'});
+   await new Promise(setImmediate);send(t);
+   assert(!panel.find(confirm)&&!panel.find(preview));assert.match(text(),/勿重发/);
+   ui.clear();continue;
+  }
+  if(['leader','past','backwards'].includes(scenario))now=leader?31000:4000;
+  (panel.find(confirm)??submit).onclick();assert.equal(calls.length,1,scenario);
+  assert(!ui.transferDraft,scenario);assert(!panel.find(confirm));
+  if(!leader)assert(!panel.find(preview),scenario);
+  if(scenario==='pending')assert.match(text(),/勿重发/);
+  ui.clear();assert.equal(timers.size,0);
+ }
  for(const mode of ['preview','draft','cleared','both']){
   const {ui,c,el,window,calls,party}=fixture(),timers=new Map();
   let now=1000,serial=0;

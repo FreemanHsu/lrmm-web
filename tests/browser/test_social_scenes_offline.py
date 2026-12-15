@@ -350,6 +350,7 @@ def exercise(page, out, report, size):
         page.evaluate('socialFixture.transfer',action)
         visible(page, '[data-transfer="核对'+label+'会长"]', scroll=True).click()
         assert '失去管理权限' in guild.inner_text()
+        assert ('本地接任答复还剩' if action=='accept' else '本地转让确认还剩') in guild.inner_text()
         visible(page,'[data-transfer^="确认"]',scroll=True).hover()
         shot('guild-transfer-'+action)
         visible(page,'[data-transfer="取消"]',scroll=True).click()
@@ -869,6 +870,40 @@ def clerk_expiry(page, out, report):
         report['checks'].append(dict(viewport=size,clerk_expiry=True,synthetic=True,game_writes=0))
 
 
+def transfer_expiry(page, out, report):
+    # Uses the synthetic browser clock installed for the clerk above.
+    for width,height in VIEWPORTS:
+        size = f'{width}x{height}'
+        page.set_viewport_size(dict(width=width,height=height))
+        front(page,'chat-panel')
+        tab(page,'guild')
+        panel = page.locator('#social-guild')
+        for status,label in [('propose','转让'),('accept','接任')]:
+            before = page.evaluate('socialFixture.posts.length')
+            page.evaluate('socialFixture.transfer',status)
+            review = panel.get_by_role('button',name='核对'+label+'会长',exact=True)
+            visible(page,review,scroll=True).click()
+            confirm = panel.locator('[data-transfer^="确认"]')
+            visible(page,confirm,scroll=True).focus()
+            page.keyboard.down('Space')
+            try:
+                page.clock.fast_forward(31000)
+            finally:
+                page.keyboard.up('Space')
+            assert not confirm.count() and not page.evaluate('!!socialUI.transferDraft')
+            if status=='propose':
+                visible(page,review,scroll=True)
+                assert '转让确认已过期' in page.locator('#social-status').inner_text()
+            else:
+                assert not review.count()
+                visible(page,panel.get_by_text('本地接任答复窗口已关闭'),scroll=True)
+            assert page.evaluate('socialFixture.posts.length')==before
+            assert not page.evaluate('__offlineForbidden')
+            scene(page,report['scenes'],out,size+'-transfer-expired-'+status)
+            report['checks'].append(dict(viewport=size,transfer_expiry=status,synthetic=True,game_writes=0))
+        close(page,'chat-panel')
+
+
 def verify(page, out, report):
     report.update(synthetic=True, player_time_seconds=0, scenes={}, limits=[
         'DOM composition events only. No system IME candidate interaction.',
@@ -885,6 +920,7 @@ def verify(page, out, report):
         settle(page)
         clerk_item(page,out,report,f'{width}x{height}')
     clerk_expiry(page,out,report)
+    transfer_expiry(page,out,report)
 
 
 if __name__ == '__main__':

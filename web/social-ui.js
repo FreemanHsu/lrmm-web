@@ -110,6 +110,11 @@
    this.el=id=>doc.getElementById(id);
    this.partyClock=new AnswerClock(()=>this.bridgeNow?.(),()=>{this.paintParty();this.alert()});
    this.vaultClock=new AnswerClock(()=>root.Date.now(),()=>this.expireVaultDraft(),'确认');
+   this.transferClock=new AnswerClock(()=>this.bridgeNow?.(),()=>{
+    if(this.memberQuery?.transfer?.status!=='accept')return;
+    this.clearTransferDraft();this.paintGuild();
+   },'接任答复');
+   this.transferPreview=new AnswerClock(()=>root.Date.now(),()=>this.expireTransferDraft(),'转让确认');
    this.guildClock=new AnswerClock(()=>this.bridgeNow?.(),()=>{
     if(this.admission?.status!=='decline')return;
     this.admissionDraft=null;this.paintGuild();this.alert();
@@ -124,6 +129,8 @@
   }
   clear(){
    this.partyClock.clear();this.guildClock.clear();
+   this.transferClock.clear();this.clearTransferDraft();
+   this.retiredTransfer=this.pendingTransfer=0;this.transferSubmitted=false;
    this.retiredPartyTicket=0;
    this.charter=this.charterDraft=this.charterFlight=null;
    this.admission=this.admissionDraft=this.admissionFlight=this.inviteProgress=null;
@@ -139,7 +146,9 @@
   show(tab){
    this.clearVaultDraft();
    if(this.vaultFlight)this.vaultFlight.cancelled=true;
-   this.charterDraft=this.dutyDraft=this.transferDraft=null;
+   if(this.dutyFlight?.transferPreview)this.dutyFlight.cancelled=true;
+   this.clearTransferDraft();
+   this.charterDraft=this.dutyDraft=null;
    this.admissionDraft=null;
    this.tab=tab;
    for(const button of this.tabs){
@@ -416,7 +425,8 @@
    if(this.charter!==v||this.charterFlight||!this.current()||this.tab!=='guild'||
       this.binding.world.player.gold!==v.gold)return;
    const ticket=this.charterFlight={};
-   this.charterDraft=this.dutyDraft=this.transferDraft=null;this.note('');this.paintGuild();
+   this.clearTransferDraft();
+   this.charterDraft=this.dutyDraft=null;this.note('');this.paintGuild();
    try{
     const result=await this.post('/api/guild/charter',{view:v,action,token});
     if(!this.current()||this.charterFlight!==ticket||this.charter!==v)return;
@@ -478,7 +488,7 @@
    // Recheck at activation. A key or pointer can be held across a badge
    // update before the next panel repaint.
    if(this.memberBound(q)&&(query||this.binding.world.map==='057'&&this.matchesRoster(this.guild?.view)))return true;
-   this.dutyDraft=this.transferDraft=this.admissionDraft=null;
+   this.clearTransferDraft();this.dutyDraft=this.admissionDraft=null;
    this.paintGuild();
    return false;
   }
@@ -529,7 +539,7 @@
     if(previous&&m.revision===previous.revision&&previous.rank!==badge.rank){
      previous.status='changed';
      this.memberQuery=this.vaultRead=this.refreshRevision=null;
-     this.dutyDraft=this.transferDraft=this.admissionDraft=null;
+     this.clearTransferDraft();this.dutyDraft=this.admissionDraft=null;
      this.guild?.apply(null);
      return;
     }
@@ -540,8 +550,9 @@
     else if(m.status==='available'&&m.vault&&this.memberQuery.status==='available'){
      m.vault=mergeVault(this.memberQuery.vault,m.vault);
     }
+    this.observeTransfer(m);
     if(JSON.stringify(m)!==JSON.stringify(this.memberQuery)){
-     this.transferDraft=null;
+     this.clearTransferDraft();
      this.memberQuery=m;
     }
    }else this.memberQuery=null;
@@ -639,6 +650,31 @@
     if(this.dutyFlight===ticket){this.dutyFlight=null;this.paintGuild()}
    }
   }
+  clearTransferDraft(){
+   this.transferPreview.clear();this.transferDraft=null;
+  }
+  expireTransferDraft(){
+   if(!this.transferDraft)return;
+   this.clearTransferDraft();
+   this.note('转让确认已过期，请重新核对。');this.paintGuild();
+  }
+  observeTransfer(m){
+   const t=m.transfer;
+   // An old roster or a later expiry cannot retract a submitted confirmation.
+   if(this.transferSubmitted){
+    m.status='changed';m.transfer={status:'pending'};return;
+   }
+   if(t?.status==='pending')this.pendingTransfer=Math.max(this.pendingTransfer,m.revision);
+   if(m.revision<=this.pendingTransfer){m.transfer={status:'pending'};return}
+   if(t?.status==='expired')this.retiredTransfer=Math.max(this.retiredTransfer,m.revision);
+   if(t?.status!=='accept')return;
+   const until=t.local_answer_until_ms;
+   if(m.revision<=this.retiredTransfer||!integer(until,1,Number.MAX_SAFE_INTEGER)){
+    m.transfer={...t,status:'expired'};return;
+   }
+   this.transferClock.bind(JSON.stringify([m.revision,t.leader,t.successor]),until);
+   if(!this.transferClock.remaining())m.transfer={...t,status:'expired'};
+  }
   transferControls(node,q,p){
    const t=q.transfer,v=this.guild?.view;
    if(!t)return false;
@@ -658,6 +694,10 @@
     this.add(node,'p','本次邀请已失效，请双方重新登录核对。');return false;
    }
    if(t.status!==(leader?'propose':'accept'))return false;
+   if(!leader&&!this.transferClock.remaining()){
+    this.clearTransferDraft();
+    this.add(node,'p','本地接任答复窗口已关闭，请核对会籍。');return false;
+   }
    const draft=this.transferDraft?.q===q?this.transferDraft:null;
    const button=(text,act)=>{
     const b=this.add(node,'button',text);b.type='button';b.dataset.transfer=text;
@@ -665,26 +705,43 @@
    };
    this.add(node,'h3',leader?'转让会长':'收到会长转让邀请');
    this.add(node,'p',t.leader+' → '+t.successor);
+   if(!leader)this.transferClock.draw(this.transferClock.remaining(),this.add(node,'small',''));
    if(!draft){
     button(leader?'核对转让会长':'核对接任会长',()=>this.transferAction(q,null));
     return false;
    }
    this.add(node,'p','「'+q.name+'」接任后原会长将成为普通会员，失去管理权限。双方需重新登录核对。');
+   if(leader)this.transferPreview.draw(this.transferPreview.remaining(),this.add(node,'small',''));
    button(leader?'确认发出转让邀请':'确认接任会长',()=>this.transferAction(q,draft.token));
-   button('取消',()=>{this.transferDraft=null;this.paintGuild()});
+   button('取消',()=>{this.clearTransferDraft();this.paintGuild()});
    return true;
   }
   async transferAction(q,token){
    if(!this.current()||this.tab!=='guild'||this.memberQuery!==q||this.guild?.view?.revision!==q.revision||
       this.dutyFlight||this.guildSend||this.memberFlight)return;
    if(!this.checkMemberAction(q))return;
-   const {epoch,entry_generation,revision,transfer}=q,ticket=this.dutyFlight={};
-   this.transferDraft=null;this.note('');this.paintGuild();
+   const {epoch,entry_generation,revision,transfer}=q;
+   if(this.transferSubmitted||transfer.status==='accept'&&!this.transferClock.remaining()){
+    this.clearTransferDraft();this.paintGuild();return;
+   }
+   if(token!==null){
+    if(this.transferDraft?.q!==q||this.transferDraft.token!==token)return;
+    if(!this.transferPreview.remaining())return this.expireTransferDraft();
+    this.transferSubmitted=true;this.transferClock.clear();
+   }
+   // Bound the private preview from before POST, including its round trip.
+   const ticket=this.dutyFlight={transferPreview:token===null};
+   const until=root.Date.now()+30000,stop=root.performance.now()+30000;
+   this.clearTransferDraft();this.note('');this.paintGuild();
    try{
     const reply=await this.post('/api/guild/transfer',{epoch,entry_generation,revision,transfer,token});
     if(this.dutyFlight!==ticket||!this.current()||this.memberQuery!==q)return;
-    if(token===null&&this.tab==='guild'&&typeof reply?.token==='string'&&/^[a-f0-9]{32}$/.test(reply.token)){
+    if(token===null&&!ticket.cancelled&&this.tab==='guild'&&this.el('chat-panel').hasAttribute('data-front')&&
+       (transfer.status!=='accept'||this.transferClock.remaining()>0)&&
+       typeof reply?.token==='string'&&/^[a-f0-9]{32}$/.test(reply.token)){
      this.transferDraft={q,token:reply.token};
+     this.transferPreview.bind(this.transferDraft,until,stop);
+     if(!this.transferPreview.remaining())this.expireTransferDraft();
     }else if(token!==null){
      this.memberQuery={...q,status:'changed'};this.guild.apply(null);
     }
@@ -1106,6 +1163,9 @@
   }
   paintGuild(){
    this.guildClock.label=null;
+   this.transferClock.label=this.transferPreview.label=null;
+   if(this.transferDraft&&(this.transferDraft.q!==this.memberQuery||!this.current()||
+      !this.matchesRoster(this.guild?.view)))this.clearTransferDraft();
    this.vaultClock.label=null;
    if(this.vaultDraft&&(this.vaultDraft.q!==this.memberQuery||!this.current()||
       !this.matchesRoster(this.guild?.view)||!this.vaultActor(this.memberQuery)))this.clearVaultDraft();

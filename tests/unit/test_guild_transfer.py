@@ -104,6 +104,64 @@ class Transfer(unittest.IsolatedAsyncioTestCase):
         await self.fetch(True)
         self.assertTrue(self.tx.record['verified'])
 
+    async def test_deadline_is_private_stable_and_rechecked_during_send(self):
+        await self.prepare(False)
+        g,h = self.g,self.h
+        self.assertNotIn('local_answer_until_ms',self.view())
+        with patch('guild_transfer.monotonic',return_value=100) as now:
+            g.observe(h,b'\xc8\x10')
+            self.assertEqual(self.view()['local_answer_until_ms'],130000)
+            now.return_value = 127
+            g.observe(h,b'\xc8\x10')
+            self.assertEqual(self.view()['local_answer_until_ms'],130000)
+            proposal = self.request()
+            for value in (130000.0, True, 131000):
+                bad = dict(proposal,transfer=dict(proposal['transfer'],local_answer_until_ms=value))
+                with self.assertRaises(ValueError):
+                    await self.tx.action(h,g,bad)
+            confirm = await self.preview()
+            h.modify = lambda:setattr(now,'return_value',130)
+            with self.assertRaises(ValueError):
+                await self.tx.action(h,g,confirm)
+            self.assertEqual(self.view()['status'],'expired')
+            self.assertNotIn('local_answer_until_ms',self.view())
+        self.assertFalse(h.sent)
+        self.assertIsNone(self.tx.record)
+
+    async def test_early_wakeup_does_not_retire_preview_or_miss_expiry(self):
+        await self.prepare(False)
+        g,h = self.g,self.h
+        tasks = []
+        h.task = tasks.append
+        with patch('guild_transfer.monotonic',return_value=100) as now:
+            g.observe(h,b'\xc8\x10')
+            await self.preview()
+            delays = []
+            async def step(delay):
+                self.assertIsNotNone(self.tx.offer)
+                delays.append(delay)
+                now.return_value = 129 if len(delays)==1 else 130
+            with patch('guild_transfer.asyncio.sleep',step),patch.object(g,'publish') as publish:
+                await tasks[0]
+                self.assertEqual(delays,[30,1])
+                publish.assert_called_once_with(h)
+                self.assertIsNone(self.tx.offer)
+
+    async def test_leader_confirm_at_local_deadline_never_writes(self):
+        await self.prepare(True)
+        with patch('guild_transfer.monotonic',return_value=100) as now:
+            self.assertNotIn('local_answer_until_ms', self.view())
+            confirm = await self.preview()
+            now.return_value = 130
+            with self.assertRaises(ValueError):
+                await self.tx.action(self.h,self.g,confirm)
+            self.assertFalse(self.h.sent)
+            self.assertIsNone(self.tx.record)
+            fresh = await self.preview()
+            self.assertNotEqual(fresh['token'],confirm['token'])
+            await self.tx.action(self.h,self.g,fresh)
+            self.assertEqual(len(self.h.sent),1)
+
     async def test_expiry_and_duplicate_notifications(self):
         await self.prepare(False)
         g,h = self.g,self.h

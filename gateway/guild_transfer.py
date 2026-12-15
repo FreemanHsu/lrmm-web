@@ -89,11 +89,14 @@ class GuildTransfer:
         if scope[3]==leader:
             status = 'propose'
         elif self.invitation:
-            status = ('accept' if self.invitation[0]==context and monotonic()<=self.invitation[1]
+            status = ('accept' if self.invitation[0]==context and monotonic()<self.invitation[1]
                       else 'expired')
         else:
             status = 'waiting'
-        return dict(status=status,leader=leader,successor=successor)
+        result = dict(status=status,leader=leader,successor=successor)
+        if status=='accept':
+            result['local_answer_until_ms'] = int(self.invitation[1]*1000)
+        return result
 
     def observe(self,host,group,body):
         # A direct C8 10 can only offer confirmation. Never infer new powers.
@@ -107,10 +110,13 @@ class GuildTransfer:
                 self.offer = None
                 ticket = self.invitation
                 async def expire():
-                    await asyncio.sleep(30)
-                    if self.invitation is ticket:
-                        self.offer = None
-                        group.publish(host)
+                    while self.invitation is ticket:
+                        remaining = ticket[1]-monotonic()
+                        if remaining<=0:
+                            self.offer = None
+                            group.publish(host)
+                            return
+                        await asyncio.sleep(remaining)
                 host.task(expire())
                 group.publish(host)
             return
@@ -145,6 +151,8 @@ class GuildTransfer:
             view = self.view(host,group,scope)
             require(view and view==obj['transfer'] and view['status'] in ('propose','accept'))
             intent = view['status']
+            if intent=='accept':
+                require(_integer(obj['transfer'].get('local_answer_until_ms')))
             leader,successor = self.pair
             if obj['token'] is None:
                 token = secrets.token_hex(16)
@@ -152,13 +160,13 @@ class GuildTransfer:
                 return dict(token=token)
             offer,self.offer = self.offer,None
             token = obj['token']
-            require(offer and offer[:2]==(context,token) and monotonic()<=offer[2])
+            require(offer and offer[:2]==(context,token) and monotonic()<offer[2])
             number = next(i for i,g,n,on in group.rows if n==successor)
             # Change_Master reads the target member word and an unused byte.
             request = struct.pack('<BBHB',200,15,number,0) if intent=='propose' else b'\xc8\x10\x01'
             def guard():
                 try:
-                    require(context==self._capture(host,group) and monotonic()<=offer[2]
+                    require(context==self._capture(host,group) and monotonic()<offer[2]
                             and self.view(host,group,scope)==view)
                     self._write(dict(guild=scope[4],name=scope[5],owner=scope[3],slot=scope[2].owner[1],
                         epoch=scope[0],entry=scope[1],before=[list(row[:3]) for row in group.rows],

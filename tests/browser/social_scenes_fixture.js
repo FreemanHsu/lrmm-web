@@ -243,6 +243,7 @@ async (withAvatar=false) => {
     members:[{name:w.player.name,leader,online:true},{name:'East',leader:!leader,online:true},
      {name:'North',leader:false,online:false},{name:'South',leader:false,online:false}]};
    const transfer={status,leader:leader?w.player.name:'East',successor:leader?'East':w.player.name};
+   if(status==='accept')transfer.local_answer_until_ms=Math.floor(l.bridgeNow()+30000);
    const guild_members={...base,status:'available',transfer,duties:[]};
    await emit('guild_state',{entry_generation,guild_view,guild_members});
   },
