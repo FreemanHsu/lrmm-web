@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[八 BF、BG](evidence/client-phase-8/pet-vitals.md#L40) 甲最新 8bf-01，先按[任务页](tasks/CLIENT-7-10.md)核末态。自研 4c1549db 与 889a1420 均未改本次网关入图和网页连接文件。接入时保留独立连接层，沿用同一组队头像与面板，逐入图验证宠物身份。
+
 [七 AO](evidence/client-phase-7/combat.md#L110) 渲染统一从 GameplayUI.action 读取动作。自研 4c1549db 相对基线未改 gameplay-ui 和 remote-presence。新服待核帧内换目标。
 
 [七 AN](evidence/client-phase-7/combat.md#L78) 本地只读 `python3 -B tools/review_monster_reentry.py`。同图两端的代次不通用。历史双方均见第二只大头鹰的中间血量，当前乙按身份未确认处理，须另验现行实服。

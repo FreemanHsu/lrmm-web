@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[八 BF、BG](evidence/client-phase-8/stage-acceptance.md#L666) 甲在 057（117，99）重新入场确认，五端均离线。乙跨图仅重放。新版跨图逐帧及非满值战后恢复待实测。
+
 [七 AO](evidence/client-phase-7/combat.md#L110) 修复同一时刻换目标或连续多人命中时的动作显示。继续沿用九 BK 末态。
 
 [九 BL](evidence/client-phase-9/stage-acceptance.md#L1104) 40 张图的通行与属性逐字节核过，切图不再接受截短数据。20 次合成入图的同步中位耗时从 68.2 降至 50.7 ms。实服复测待办。

@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [八 BF、BG](../evidence/client-phase-8/stage-acceptance.md#L666) 7bf813bf。恢复先运行 `python3 -B tools/review_pet_entry_frames.py --runtime`，历史工具不附 --runtime。甲 8bf-01/A-final 2070，057（117，99），九 BK 后仅城内步行，旧回程费凭据未动。乙与丙简仍按 8x-01/B-hold、C-hold 在 006 同次入图封存，丁 8az-02/D-final，戊 8bd-02/E-final。五端末行 2072、772、332、259、166 全离线。无新增未决，保留历史未答邀请和已释放仓库记录。乙 8z-01 仅重放，不能替代现时账本。乙问路与合成一次性授权均已用，八 X 和九 AI 的额外风险仍待确认。
+
 12 月 15 日 [七 AO](../evidence/client-phase-7/combat.md#L110) 5507c581，修复同帧换目标、超过 30 条伤害时的动作清理。全部前端与四档合成回放通过。未再登录。运行 `python3 -B tools/review_friendship.py --runtime` 只读核五端末态，乙与丙简仍在 006 同次入图封存，先核九 BK 限制。
 
 12 月 15 日 [七 AN](../evidence/client-phase-7/combat.md#L78) 复核历史 7c-03，同号死亡与视野缺口分开。没有新账号操作。继续前用 `python3 -B tools/review_friendship.py --runtime` 核五端末行和原凭据。先看九 BK 的末态与限制。

@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[八 BF、BG](evidence/client-phase-8/pet-vitals.md#L40) 过图时暂时隐藏旧队伍读数。即使重复使用槽号和召唤代次，旧事件也不能收回新宠物或清除它的移动等待。
+
 [七 AO](evidence/client-phase-7/combat.md#L110) 多人连续出手时，旧目标离场不再中断新目标上的攻击动作。
 
 [七 B](evidence/client-phase-7/combat.md#L78) 同号复用与短暂重入分开核对。四档普通界面验证旧选中清除、战报保留和新对象血量。

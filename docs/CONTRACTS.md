@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[八 BF](evidence/client-phase-8/pet-vitals.md#L40) 已就绪快照中的 world.pet_roster_entry_generation 与 entry_generation 一致时启用绑定。owner_pets、wire_update、update 必须携带匹配的 epoch、entry_generation。仅旧格式未绑定快照兼容无标记事件。入图代次不跨端比较，原服游戏封包不变。
+
 [七 AN](evidence/client-phase-7/combat.md#L78) 观察者本地的 entry_generation 不能跨人关联。目标重新出现后，对无可靠绑定的旧伤害标记 target_unresolved，死亡状态已确认时也不能重扣。S3、S5 需另给服务端怪物实例或等价证据。
 
 [W11](evidence/client-phase-9/stage-acceptance.md#L1104) 通行投影仍要求每格一字节 flags、两字节 metadata，规范 Base64。客户端不接受缺尾、错误补位、错误代次或部分覆盖。地图载入失败不表示服务端未切图。

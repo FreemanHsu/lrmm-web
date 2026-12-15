@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[三宠入图](evidence/client-phase-8/pet-vitals.md#L40) 网关在接收时绑定入图代次，延迟投递保存该值。连接层先核快照及事件所属世界，再维护成员与等待槽。渲染逐槽读取当次入图投影。
+
 [攻击动作](evidence/client-phase-7/combat.md#L110) 由出手者和最近目标关联。时间只控制播放长度。浮字有数量上限，不能用于追踪攻击归属。
 
 [通行数据](evidence/client-phase-9/stage-acceptance.md#L1104) 静态地图与网关投影使用 MapCollision.bytes 校验长度和编码。两张纹理、寻路对象和属性视图均就绪后才更换当前地图。完整动态快照的代次优先级不变。
