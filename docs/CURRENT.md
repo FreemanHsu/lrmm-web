@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+12 月 15 日 13:56 [九 BD](evidence/client-phase-9/quest-review.md#L306) 在马吉利塔核到蓝祭祀等级表，未接取。五端均离线，乙丙 006 待独立重登。
+
 12 月 15 日 13:29　[七 AG](evidence/client-phase-7/chat.md#L103) 甲丁原地核对场景表情，四次均完整显示。重登和五端下线复核通过。
 
 12 月 15 日 13:13　[七 AF](evidence/client-phase-7/chat.md#L76) 甲丁各发送一种普通表情，双方刷新、退出、重登对账通过。五端均离线。

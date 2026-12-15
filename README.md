@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[蓝祭祀步行与只读对话](docs/evidence/client-phase-9/quest-review.md#L306) 已在 1707 复验。首档菜单与任务标题的等级不同，暂不开放接取。
+
 [场景普通表情](docs/evidence/client-phase-7/chat.md#L103) 随当前可见的说话人显示约 5 秒。靠近画面边缘时移至身侧，刷新可查记录。
 
 [普通表情](docs/evidence/client-phase-7/chat.md#L76)　在已开放普通频道的隔离环境，打开「社交 → 聊天与好友 → 看图选表情」。15 种图案可以先预览再发送。本地资源清单现为 854 项，旧缓存需补建聊天图集和样式。

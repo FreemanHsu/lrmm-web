@@ -127,8 +127,8 @@ def check_runtime(root, tails=TAILS):
     print('Creation listed, starter targets matched. No independent persistence receipt inferred.')
 
 
-def audit(read=snapshot):
-    players = {case[0]: check_seat(case, read) for case in CASES}
+def audit(read=snapshot, *, cases=CASES):
+    players = {case[0]: check_seat(case, read) for case in cases}
     check(len({p['name'] for p in players.values()}) == 6, 'duplicate role')
     # Ex-members can retain a stale guild id. Their rank must not grant access.
     check(players['A']['guild']['id'] and len({players[s]['guild']['id'] for s in 'ABC'}) == 1,
@@ -136,10 +136,10 @@ def audit(read=snapshot):
     print('A/Cf/D/E independent relog. B/C same-entry hold only. Six offline exits.')
 
 
-def negative_controls():
+def negative_controls(*, cases=CASES):
     from copy import deepcopy
     failures = 0
-    for case in CASES:
+    for case in cases:
         role, folder, _, final, exit_tag, *_ = case
         prefix = f'{folder}/{role[0]}-'
 

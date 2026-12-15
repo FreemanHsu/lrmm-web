@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 13:56 [九 BD](../evidence/client-phase-9/quest-review.md#L306)。甲最近 9bd-01/A-final 1982，057（96，194）蓝祭祀附近，33 级，107905178 GP，公会职务 12。五端离线末代 1984、772、332、236、140，乙丙沿用 8x-01 的 hold，丁 7ag-02，戊 7t-01。先核租约与 `python3 -B tools/review_priest_visit.py --runtime /Users/jun/Repos/lrmm-web/var`。七 AG 的实时末代已变，历史回放不带 --runtime。没有新未决，旧邀请与建会记录不清除。乙问路、合成均已用过，八 X 与九 AI 仍未继续。
+
 12 月 15 日 [八 AT](../evidence/client-phase-8/skills.md#L378) 修复高编号主人和面板确认定位，未登录。沿用下方七 AG 五端末态。
 
 回归分两次记录。七 AG 的 7ag-full-01 在 5f9c18f3 启动，299f29ac 结束，9808 项默认 Python、前端通过，期间修改了客户端和下一轮用例，不作为单版本验收。八 AT 的 8at-full-01 在 26bec3cc 上 13:39:46–13:52:21 执行 `sh scripts/test.sh`。Python 3.14.4 共 9820 项，715.545 秒，默认跳过 8 项。显式启用原件与复活费用回放 42 项通过。JS 在 test_self_effect_selection 的简化面板缺少 contains 时报错，命令退出 1。随后仅对缺少 DOM 或几何方法的适配器跳过定位，9 组选择反例及四档实页 07 通过，后者 9.414 秒。8at-all-js-02 从原脚本第 11 行起重跑整个前端，含 T1024 指定原件。13:53:55 退出 0，无跳过，T931 模拟画布 12775 ms。未将分段复跑计作一次完整通过。

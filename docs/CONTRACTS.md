@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[九 BD](evidence/client-phase-9/quest-review.md#L306) 马吉利塔蓝祭祀示例 `215 → {open:true, choices:[]}`。只按附近当次人物实例打开，对话仅本人可见。收到 2–6 五档文本不授予操作权限。关闭或对象换代后不延续会话。S6 需另交付资格和扣宠回执。
+
 [八 AT](evidence/client-phase-8/skills.md#L378) 对怪技能的主人来源上限 8191，向怪物施法的目标仍限 1023。不能用 99 的目标字段代替本次主人的完整身份。自身作为目标时仍使用各技能原有上限。
 
 [七 AG](evidence/client-phase-7/chat.md#L103) 新普通收件的 chat_state 可带 speaker.message 对应末条序号，speaker.generation 为本人 0 或远端当前正代次。缺标记、缺单调毫秒 bridge_ms、重复或满 5 秒不新建气泡。标记不进入快照。

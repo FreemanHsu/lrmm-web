@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+F01、F09、F12–13 [九 BD](evidence/client-phase-9/quest-review.md#L306) 新增马吉利塔蓝祭祀的步行入口与只读等级菜单。未增加任务或实玩地图计数。
+
 [七 AG](evidence/client-phase-7/chat.md#L103) 在本人和当前可见玩家身上短暂显示收到的普通表情。刷新和换人后不沿用旧图案。
 
 [七 AF](evidence/client-phase-7/chat.md#L76) 支持普通频道十五种表情的预览、草稿和消息图案。私聊和队聊相同字符仍按原文显示。
