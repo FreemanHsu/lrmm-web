@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+W43 [九 BH](../evidence/client-phase-9/quest-review.md#L379) 保留 106 原图，图下注明后续三类圣物的总量和槽号。甲五件实测，未执行 107 分支。
+
 B56 [八 AY](../evidence/client-phase-8/skills.md#L452)补群体昏迷 13 位副目标回放。实服仍待自然样本。
 
 B56、B58 [八 AW、AX](../evidence/client-phase-8/skills.md#L426)核对原脚本、区域结算及逐行抵挡图层。四档浏览器为合成名单。原服自然抵挡、原 Windows 同帧比较仍缺。

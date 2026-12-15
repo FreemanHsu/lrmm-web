@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[圣物](evidence/client-phase-9/quest-review.md#L379)读取本人 quests 和 inventory.pocket。背包以 0–79 为槽号，键、slot 一致，每件数量为 1。只在三类齐全时提示脚本可能扣除的件数。示例为 178 两件、179 一件、180 两件，未产生交付意图或结算事件。S4、S6 的资格、资产版本、实际扣除和发奖各由服务确认。
+
 [群体昏迷](evidence/client-phase-8/skills.md#L452) results 的怪物编号依区域结果取 13 位。只有在提交前可见且资源、代次仍一致时绑定。owner 控制的中心继续限 10 位，不能把副目标编号截断后用于另一次施法。
 
 [八 AW、AX](evidence/client-phase-8/skills.md#L426)沿用 area_stun 与 area_damage 的结果行。仅本次 confirmed、已见耗魔与范围回执、总结果 1 时才绘制绑定目标的 14。爆裂火焰另要求 value 为 0 且 damage_applied 为 false。展示不更新 HP、效果状态或冷却。

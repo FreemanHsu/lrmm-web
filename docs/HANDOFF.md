@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[九 BH](evidence/client-phase-9/quest-review.md#L379)只改既有任务簿，不改入口、网关、背包或任务写权限。并行分支的入口与脚本顺序保留。甲现用 9bh-01 的 A-final 2024 核账，运行末代 2026，接续先看[联合任务页](tasks/CLIENT-7-10.md)。
+
 [群体技能](evidence/client-phase-8/skills.md#L426)复用现有宠技资源。合入时保留并行工作树对 world-player.js 文件头的入口判断，本次只在两个区域技能分支接入已经绑定的抵挡行。无新增资源文件。
 
 [七 AK](evidence/client-phase-7/party.md#L216)接续运行 `python3 -B tools/review_party_window.py --runtime`。下方八 AU 核验已在其中按历史方式运行。五端均离线，最新甲丁戊取 7ak-01，乙丙取 8x-01，未实际移动或改动会籍。

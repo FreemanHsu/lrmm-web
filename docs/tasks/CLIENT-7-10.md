@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 16:39。[九 BH](../evidence/client-phase-9/quest-review.md#L379) 09fcedac。恢复先运行 `python3 -B tools/review_relic_journal.py --runtime` 和 `python3 -B tools/review_party_window.py --bound`。甲 9bh-01/A-final 2024 在 057（117，99），乙丙仍为 8x-01/B-hold 和 C-hold，006 同次入场，丁戊仍为 7ak-01/D-final、E-final。五份末代 2026、772、332、251、150 均离线。历史凭据和未决照旧。拒绝的八 X、九 AI 未重试。乙问路和合成授权均已用完。
+
 12 月 15 日 16:16。[八 AY](../evidence/client-phase-8/skills.md#L452)只扩大群体昏迷名单的收件编号。七 AK 后没有登录，五端离线、账号锁与转发已复查，接续用下方七 AK 命令。八 X 乙丙 006 安全返程和九 AI 甲四城 2000 GP 仍缺审批，此前乙问路及合成许可均已用完。
 
 12 月 15 日 16:10。[八 AW、AX](../evidence/client-phase-8/skills.md#L426)仅离线演出，f4985319。七 AK 在 e9edda84 默认全量及可选项已核，八 AW、AX 在此后另跑完整前端、原件、协议和四档浏览器。接续仍以七 AK 的 7ak-01 及工具为准。五端离线，未增加账号操作、未决或消耗。

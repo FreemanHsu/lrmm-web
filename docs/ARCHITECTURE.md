@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[女神圣物](evidence/client-phase-9/quest-review.md#L379)只在 quest-journal.js 的本人任务说明里计算。沿用当前背包快照和重绘，不缓存预测值，不新增任务或请求。
+
 [群体抵挡](evidence/client-phase-8/skills.md#L426)从已加载的宠技资源取得 EF308 与普通 RGB555 绘制方法。群体昏迷与爆裂火焰各自维护播放位置和生命周期。共享资源不传递宠物身份、权限或技能记录。
 
 [反击术](evidence/client-phase-8/skills.md#L391)共用原图与时间线。本地实例受私人回执驱动，旁观实例按公开事件绑定角色类型和入场代次，独立计时，不借用本地请求集合、音响或资产。
