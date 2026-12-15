@@ -815,6 +815,12 @@
    const vault=q.vault,v=this.guild?.view;
    if(!vault||this.binding.world.map!=='057'||v?.mode!=='member'||v.revision!==q.revision||v.name!==q.name||q.status!=='available')return;
    this.add(node,'h3',q.vault_item?'公会仓库':'公会仓库 · 只读');
+   if(q.vault_reconciled===true&&vault.status==='available'&&!q.vault_item&&
+      this.binding.world.player.guild.rank===12&&v.members.length===3&&
+      v.members.every(m=>m.leader===(m.name===q.owner)&&m.online===m.leader)){
+    this.add(node,'p','双方核账已完成。已核对本次名单和背包，交接限制已解除。');
+    return;
+   }
    if(this.vaultReceipt){
     this.add(node,'p',this.vaultReceipt==='reserved'?'已核对空仓，未移动物品。请下线等待会长交存并重登核对。':
      this.vaultReceipt==='relogin'?'已收到背包和仓库更新，请重登后查看公会仓库核对存档。':
@@ -835,8 +841,10 @@
        this.add(node,'p','交存已核对，1 瓶超级药水仍在公会仓库。请下线等待会员领取。');
       if(read.empty&&counts.every(n=>n===0)){
        if(read.delivery==='received'&&rank===10)this.add(node,'p','已核对领取的 1 瓶药水。请下线等待会长复核空仓，再重登核对。');
-       if(read.delivery==='delivered'&&[10,12].includes(rank))this.add(node,'p',rank===12?
-        '已复核空仓和交存前后数量，请会员重登完成核对。':'已复核空仓和领取前后数量，双方核对完成。');
+       if(read.delivery==='reviewed'&&rank===12)
+        this.add(node,'p','已复核空仓，其他操作仍暂停。请下线等待会员重登核账，再重登查看会员名单。');
+       if(read.delivery==='delivered'&&rank===10)
+        this.add(node,'p','双方核对完成。请下线，让会长重登查看会员名单，解除交接限制。');
       }
      }
      if(read?.vault===vault&&this.binding.world.player?.guild?.rank===12&&

@@ -16,7 +16,7 @@ from guild_store_item import source, validate
 from ordinary_pickup import strict_equal
 from player_trade import assets
 
-SAVES = {'A': '8ar-02/A-final', 'B': '8x-01/B-hold', 'C': '8x-01/C-hold'}
+SAVES = {'A': '7aj-01/A-final', 'B': '8x-01/B-hold', 'C': '8x-01/C-hold'}
 EMPTY = b'\xc8\x16\0\0\0'
 
 
@@ -53,8 +53,16 @@ def project(folder, roster, worlds, seat, slot):
             check(cycle.observe(ticket,key,2,1,body,current)==status,'receipts')
         expected = 'stored' if who=='A' else 'received'
         check(load(who).verify(key,3,after,last)==expected,'verification')
-    for who,key,state in (('A',sender,sent),(seat,receiver,taken)):
-        check(load(who).verify(key,4,state,EMPTY)=='delivered','closure')
+    check(load('A').verify(sender,4,sent,EMPTY)=='reviewed','sender review')
+    for who in ('A',seat):
+        try:
+            load(who).check_idle()
+        except ValueError:
+            continue
+        check(False,'premature release')
+    check(load(seat).verify(receiver,4,taken,EMPTY)=='delivered','recipient review')
+    load('A').release_sender(sender,5,sent)
+    for who in ('A',seat):
         cycle = load(who)
         cycle.check_idle()
         check(cycle.status=='closed' and cycle.store.value['slot']==slot,'slot')
@@ -70,6 +78,7 @@ def review():
     check([leg['verified'] for leg in record['legs']]==[1934,1940],'prior round trip')
     roster = record['key']
     worlds = {seat:persistent(snapshot(tag)) for seat,tag in SAVES.items()}
+    check(worlds['A']['player']['gold']==107905177,'post-trade balance')
     for seat,world in worlds.items():
         player = world['player']
         guild = player['guild']
@@ -94,4 +103,5 @@ def review():
 if __name__=='__main__':
     count,largest = review()
     print('Archived members in clerk map: 0/2. Synthetic only:',count,
-          'cases, largest private record:',largest,'bytes. Four inputs unchanged.')
+          'cases, both sides held before final member review. Largest private record:',
+          largest,'bytes. Four inputs unchanged.')

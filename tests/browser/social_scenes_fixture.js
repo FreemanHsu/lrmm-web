@@ -173,7 +173,7 @@ async (withAvatar=false) => {
   async store(status,delivery,full=false){
    if(!delivery)stock=full;
    const handoff=['reserve','give','take'].includes(stock),pair=handoff||String(stock).startsWith('pair-');
-   const leader=pair?['give','pair-stored','pair-delivered-donor'].includes(stock):typeof stock==='string';
+   const leader=pair?['give','pair-stored','pair-reviewed','pair-reconciled','pair-delivered-donor'].includes(stock):typeof stock==='string';
    w.map='057';if(!delivery)w.player.guild={id:7,name:'北风',rank:leader?12:10};
    const base={...scope,revision:delivery?serial:++serial,name:'北风',owner:w.player.name};
    const messages=!pair&&delivery==='channel'?[{sender:'East',text:'我在兵斌附近'}]:[];
@@ -185,6 +185,7 @@ async (withAvatar=false) => {
    const state={entry_generation,guild_view,guild_members:{...base,status:'available',duties:[],vault}};
    if(['deposit','withdraw'].includes(stock))state.guild_members.vault_item=stock;
    if(handoff)Object.assign(state.guild_members,{vault_item:stock,vault_peer:'East'});
+   if(stock==='pair-reconciled')state.guild_members.vault_reconciled=true;
    if(delivery==='response')return state;
    await emit('guild_state',state);
   },

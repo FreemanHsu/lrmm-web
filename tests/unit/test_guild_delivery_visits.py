@@ -59,6 +59,7 @@ class DeliveryVisits(unittest.IsolatedAsyncioTestCase):
         g.observe(h,page+b'\3\0')
         self.obj = dict(epoch=epoch,entry_generation=h.entry_generation,revision=g.revision)
         self.assertTrue(g.model)
+        self.assertEqual(h.sent,[b'\xc8\x05\x01\x00\x01'])
         h.sent.clear()
         def ack(data):
             if data==self.packet(0):
@@ -136,12 +137,40 @@ class DeliveryVisits(unittest.IsolatedAsyncioTestCase):
         await self.check('East',11,'stored')
         await self.move('West',101,'take')
         await self.check('West',102,'received')
-        await self.check('East',12,'delivered')
+        await self.check('East',12,'reviewed')
+        with self.assertRaises(ValueError):
+            GuildStore(self.path).check_idle()
         await self.check('West',103,'delivered')
+        await self.start('East',13,'check')
+        self.assertEqual(self.h.sent,[])
+        self.assertTrue(self.g.view(self.h)['guild_members']['vault_reconciled'])
+        self.assertEqual(self.g.vault.visit.cycle.store.value['closed'],13)
+        self.g.invalidate(self.h)
+        self.assertNotIn('vault_reconciled',self.g.view(self.h)['guild_members'])
         for name in self.bags:
             GuildStore(self.root/name/'guild-store-journal.json').check_idle()
         self.assertEqual(self.writes,[('East','give'),('West','take')])
         self.assertEqual((self.stock,self.bags),(EMPTY,dict(East=items.world(9),West=bag(13))))
+
+    async def test_restarting_without_delivery_mode_keeps_sender_frozen_until_member_final(self):
+        await self.reserve()
+        await self.move('East',10,'give')
+        await self.check('East',11,'stored')
+        await self.move('West',101,'take')
+        await self.check('West',102,'received')
+        await self.start('East',12,'check')
+        await self.call()
+        with self.assertRaises(ValueError):
+            GuildStore(self.path).check_idle()
+        await self.start('East',13,'check')
+        self.assertNotIn('vault_reconciled',self.g.view(self.h)['guild_members'])
+        with self.assertRaises(ValueError):
+            self.g.vault.check_idle()
+        cycle = self.g.vault.visit.cycle
+        final = cycle.store.value['final']
+        cycle.store.write(dict(cycle.store.value,closed=final))
+        with self.assertRaises(ValueError):
+            GuildStore(self.path).check_idle()
 
     async def test_ambiguity_on_prepare_never_arms_give(self):
         await self.start('West',100,'reserve')

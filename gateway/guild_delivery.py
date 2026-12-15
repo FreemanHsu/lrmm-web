@@ -50,7 +50,9 @@ def fingerprint(key):
 def validate_progress(p):
     require(type(p) is dict and set(p)=={'pair','reservation','stage','slot'})
     require(all(type(p[k]) is str and re.fullmatch('[0-9a-f]{64}',p[k]) for k in ('pair','reservation')))
-    require(p['stage'] in ('ready','giving','stored','taking','received','delivered'))
+    # Legacy "delivered" could mean that only the sender finished checking.
+    # Keep it readable, but never use it as a joint receipt.
+    require(p['stage'] in ('ready','giving','stored','taking','received','delivered','reviewed','settled'))
     require(p['slot'] is None if p['stage'] in ('ready','giving') else _integer(p['slot'],0,19))
     return p
 
@@ -83,8 +85,14 @@ def validate_private(r):
     if r['final'] is not None:
         require(r['phase']=='verified' and _integer(r['final'],r['verified']+1))
     if r['closed'] is not None:
-        require(strict_equal(r['final'],r['closed']))
+        require(r['final'] is not None and (_integer(r['closed'],r['final']) if give
+                else strict_equal(r['final'],r['closed'])))
     return r
+
+
+def released(r):
+    # An older sender file may have been unlocked at the first empty read.
+    return bool(r['closed'] and (direction(r['key'])=='take' or r['closed']>r['final']))
 
 
 def after(r):
@@ -97,6 +105,7 @@ class Delivery:
     def __init__(self,private,shared):
         require(private.parent!=shared.parent)
         self.store = AtomicJSONStore(private,validate_private)
+        self.shared = shared
         self.progress = AtomicJSONStore(shared,validate_progress)
         self.live = None
 
@@ -109,8 +118,8 @@ class Delivery:
             return 'unused'
         if r['phase']=='pending':
             return 'relogin' if r['listing'] and r['pocket'] else 'unknown'
-        if r['final'] and not r['closed']:
-            return 'unknown'
+        if r['final'] and not released(r):
+            return 'waiting' if direction(r['key'])=='give' and not r['closed'] else 'unknown'
         return 'closed' if r['closed'] else r['phase']
 
     def _match(self,key,stage):
@@ -119,7 +128,7 @@ class Delivery:
         require(p and p['stage']==stage and fingerprint(key)==p['pair'])
         if r:
             require(strict_equal(r['key'],key) and r['reservation']==p['reservation'])
-            if stage in ('taking','received','delivered'):
+            if stage in ('taking','received','reviewed','settled'):
                 require(r['slot']==p['slot'])
         return p
 
@@ -170,8 +179,23 @@ class Delivery:
         r = self.store.value
         if r:
             require(r['phase']=='verified')
-            self._match(r['key'],'delivered')
-            require(r['closed'] is not None)
+            self._match(r['key'],'settled')
+            require(released(r))
+
+    def release_sender(self,key,login,world):
+        """After both final reads, acknowledge the receiver on a fresh roster.
+
+        Only close the local hold. Never open the clerk, move an item, or
+        recreate a missing shared receipt from the sender's own inventory.
+        """
+        r = self.store.value
+        require(self.status=='waiting' and _integer(login,r['final']+1))
+        expected = self._match(key,'settled')
+        # This is the only transition that does not write the shared file.
+        # Re-read it here rather than trusting the snapshot at gateway startup.
+        require(strict_equal(AtomicJSONStore(self.shared,validate_progress).value,expected))
+        require(strict_equal(assets(world),after(r)))
+        self.store.write(dict(r,closed=login))
 
     def _hold(self,r):
         self.interrupt()
@@ -208,9 +232,9 @@ class Delivery:
         give = direction(r['key'])=='give'
         closing = r['phase']=='verified'
         require((r['phase']=='pending' or closing) and _integer(login,(r['verified'] or r['epoch'])+1))
-        previous = ('received' if give else 'delivered') if closing else ('giving' if give else 'taking')
+        previous = ('received' if give else 'reviewed') if closing else ('giving' if give else 'taking')
         p = self._match(key,previous)
-        stage = 'delivered' if closing else 'stored' if give else 'received'
+        stage = ('reviewed' if give else 'settled') if closing else ('stored' if give else 'received')
         self.interrupt()
         try:
             require(strict_equal(assets(world),after(r)))
@@ -227,6 +251,7 @@ class Delivery:
             r.update(phase='verified',verified=login)
         self.store.write(r)
         self.progress.write(dict(p,stage=stage,slot=r['slot']))
-        if closing:
+        if stage=='settled':
             self.store.write(dict(r,closed=login))
+            return 'delivered'
         return stage

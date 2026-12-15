@@ -188,6 +188,8 @@ class GuildMembers:
             if self.vault.enabled:
                 meta['vault'] = self.vault.view(host,self,scope)
                 if meta['vault']==dict(status='available'):
+                    if self.vault.reconciled==(scope,self.revision):
+                        meta['vault_reconciled'] = True
                     action = self.vault.visit.action(host,self,scope)
                     if action:
                         meta['vault_item'] = action
@@ -289,6 +291,8 @@ class GuildMembers:
                 self.duty.recheck(scope,rows,self.login_epoch(host))
                 self.transfer.recheck(scope,rows,self.login_epoch(host))
             self.rows,self.model = rows,model
+            if self.vault:
+                self.vault.recheck_sender(host,self,scope)
         except (ValueError,TypeError,KeyError,OSError):
             self.failed = True
             self.rows = self.model = None

@@ -10,7 +10,7 @@ from durable_json_store import AtomicJSONStore
 from guild_charter import CLERK
 from guild_store_listing import contents
 from guild_store_visit import ClerkVisit
-from guild_delivery import Delivery, validate_private
+from guild_delivery import Delivery, released, validate_private
 from guild_store_item import StoreRoundTrip, cell, identity
 from region_travel import _integer, _contact
 
@@ -56,6 +56,7 @@ class GuildStore:
         self.private = path.with_name('guild-delivery.json')
         self.prior = AtomicJSONStore(self.private,validate_private).value
         self.visit = ClerkVisit(self.cycle)
+        self.reconciled = None
         self.rows = self.store.value or []
         self.record = self.rows[-1] if self.rows else None
         self.enabled = False
@@ -66,8 +67,20 @@ class GuildStore:
         self.cycle.check_idle()
         if self.visit.recipient:
             self.visit.cycle.check_idle()
-        elif self.prior and not self.prior['closed']:
+        elif self.prior and not released(self.prior):
             raise ValueError('公会仓库交接待核，请保留记录并重新登录核对。')
+
+    def recheck_sender(self,host,group,scope):
+        visit = self.visit
+        if not visit.recipient or visit.mode!='check' or visit.cycle.status!='waiting':
+            return
+        progress = visit.cycle.progress.value
+        if not progress or progress['stage']!='settled':
+            return
+        current,revision,rows,_ = self._capture(host,group)
+        require(current==scope)
+        visit.cycle.release_sender(visit.key(current,rows),group.login_epoch(host),host.world)
+        self.reconciled = current,revision
 
     def configure_delivery(self,mode,recipient,directory):
         """Only a local launch can select this independent, one-use operation."""
@@ -124,7 +137,7 @@ class GuildStore:
             require(not group.pending and not group.failed and not group.refresh_needed
                     and group.changed!=group.login_epoch(host))
             self.visit.key(s,group.rows)
-        elif self.prior and not self.prior['closed']:
+        elif self.prior and not released(self.prior):
             raise ValueError('公会仓库交接尚未核对。')
         require(host._party_allowed(p) and not p.members and not p.pending() and not p.invitation
                 and not p.uncertain and p.owner[1]==host.client.character['slot']

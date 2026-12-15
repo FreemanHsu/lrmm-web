@@ -792,7 +792,7 @@ def clerk_item(page, out, report, size):
         assert page.evaluate('n=>socialFixture.clerk.slice(n)',start)==['preview','preview',action]
         scene(page,report['scenes'],out,size+'-clerk-'+action+'-check')
         close(page,'chat-panel')
-    for stage,phrase in [('stored','交存已核对'),('received','等待会长复核'),('delivered-donor','请会员重登'),
+    for stage,phrase in [('stored','交存已核对'),('received','等待会长复核'),('reviewed','其他操作仍暂停'),
                          ('delivered','双方核对完成')]:
         page.evaluate("stage=>socialFixture.clerkItem('pair-'+stage)",stage)
         front(page,'chat-panel')
@@ -802,6 +802,23 @@ def clerk_item(page, out, report, size):
         assert not panel.locator('[data-vault-item],[data-vault]').count()
         scene(page,report['scenes'],out,size+'-recheck-'+stage)
         close(page,'chat-panel')
+    page.evaluate("socialFixture.clerkItem('pair-delivered-donor')")
+    front(page,'chat-panel')
+    tab(page,'guild')
+    visible(page,'[data-vault="read"]',scroll=True).click()
+    visible(page,panel.get_by_text('宠物占用'),scroll=True)
+    assert '双方核对完成' not in panel.inner_text() and '限制已解除' not in panel.inner_text()
+    close(page,'chat-panel')
+    start = page.evaluate('socialFixture.storeChecks()')
+    page.evaluate("socialFixture.clerkItem('pair-reconciled')")
+    front(page,'chat-panel')
+    tab(page,'guild')
+    notice = visible(page,panel.get_by_text('交接限制已解除'),scroll=True)
+    assert notice.evaluate('n=>n.scrollWidth<=n.clientWidth+1 && !scrollY')
+    assert not panel.locator('[data-vault-item],[data-vault]').count()
+    assert page.evaluate('socialFixture.storeChecks()')==start
+    scene(page,report['scenes'],out,size+'-recheck-reconciled')
+    close(page,'chat-panel')
     report['checks'].append(dict(viewport=size,clerk_previews=10,clerk_simulated_confirmations=5,
                                  game_writes=0,synthetic=True))
 

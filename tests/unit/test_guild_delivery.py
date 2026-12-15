@@ -71,10 +71,11 @@ class DeliveryTests(unittest.TestCase):
         self.take()
         b = self.load(False)
         self.assertEqual(b.verify(self.b,106,bag(13),EMPTY),'received')
-        self.assertEqual(self.load(True).verify(self.a,23,old.world(9),EMPTY),'delivered')
+        self.assertEqual(self.load(True).verify(self.a,23,old.world(9),EMPTY),'reviewed')
         with self.assertRaises(ValueError):
             self.load(False).check_idle()
         self.assertEqual(self.load(False).verify(self.b,107,bag(13),EMPTY),'delivered')
+        self.load(True).release_sender(self.a,24,old.world(9))
         for giving in (True,False):
             self.load(giving).check_idle()
             with self.assertRaises(ValueError):
@@ -82,6 +83,64 @@ class DeliveryTests(unittest.TestCase):
         for token in ('West','East','South','Pines','inventory','gold','pocket','owner','members'):
             self.assertNotIn(token,self.shared.read_text())
         self.assertEqual(old.world()['inventory']['pocket']['21']['count']+12,9+13)
+
+    def reviewed(self):
+        self.take()
+        self.load(False).verify(self.b,106,bag(13),EMPTY)
+        self.load(True).verify(self.a,23,old.world(9),EMPTY)
+
+    def test_sender_does_not_unlock_on_first_final_before_peer(self):
+        self.reviewed()
+        with self.assertRaises(ValueError):
+            self.load(True).check_idle()
+        with self.assertRaises(ValueError):
+            self.load(True).release_sender(self.a,24,old.world(9))
+        with self.assertRaises(ValueError):
+            self.load(False).verify(self.b,107,bag(12),EMPTY)
+        for who in (True,False):
+            with self.assertRaises(ValueError):
+                self.load(who).check_idle()
+
+    def test_sender_release_pins_new_login_roster_balance_slot_and_reservation(self):
+        self.reviewed()
+        self.load(False).verify(self.b,107,bag(13),EMPTY)
+        other = actor(True,MEMBERS[:2]+((8,10,'South',False),))
+        changed = old.world(9)
+        changed['player']['gold'] -= 1
+        for key,login,world in [(self.a,23,old.world(9)),(other,24,old.world(9)),
+                                (self.a,24,changed),(self.b,24,old.world(9))]:
+            with self.assertRaises(ValueError):
+                self.load(True).release_sender(key,login,world)
+        progress = self.load(True).progress
+        saved = progress.value
+        for bad in [dict(slot=18),dict(reservation='a'*64),dict(stage='delivered')]:
+            progress.write(dict(saved,**bad))
+            with self.assertRaises(ValueError):
+                self.load(True).release_sender(self.a,24,old.world(9))
+        with self.assertRaises(ValueError):
+            self.load(True).check_idle()
+
+    def test_shared_receipt_replaced_between_launch_and_roster(self):
+        self.reviewed()
+        self.load(False).verify(self.b,107,bag(13),EMPTY)
+        a = self.load(True)
+        progress = self.load(False).progress
+        progress.write(dict(progress.value,reservation='b'*64))
+        with self.assertRaises(ValueError):
+            a.release_sender(self.a,24,old.world(9))
+        self.assertIsNone(self.load(True).store.value['closed'])
+
+    def test_failed_receiver_publication_never_releases_sender(self):
+        self.reviewed()
+        b = self.load(False)
+        with patch.object(b.progress,'write',side_effect=OSError('disk')):
+            with self.assertRaises(OSError):
+                b.verify(self.b,107,bag(13),EMPTY)
+        for who in (True,False):
+            with self.assertRaises(ValueError):
+                self.load(who).check_idle()
+        with self.assertRaises(ValueError):
+            self.load(True).release_sender(self.a,24,old.world(9))
 
     def test_missing_receiver_and_uncertain_delivery_do_not_authorize_take(self):
         a = self.load(True)
