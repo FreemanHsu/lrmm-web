@@ -5,15 +5,35 @@ python_bin="${LRMM_PYTHON:-}"
 if [ -z "$python_bin" ]; then
   if [ -x .venv/bin/python ]; then python_bin=.venv/bin/python; else python_bin=python3; fi
 fi
-# Preserve original source lookups on clones of the cleaned Git history.
-"$python_bin" tools/restore_history_aliases.py --install
-"$python_bin" -m unittest discover -s tests/unit -v
 # This exact build has repeatedly crashed in V8 baseline-frame root scanning
 # across unrelated VM UI suites (T609/T995/T1217/T1257/T1794). Keep every test;
 # apply the existing Sparkplug workaround once, only to this test runtime.
 if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
   node() { command node --no-sparkplug "$@"; }
 fi
+
+# A small, offline cross-feature run for client integration work. Keep the
+# explicit allowlist: tests/browser also contains real account drivers.
+if [ "${1:-}" = "--client-7-10" ]; then
+  PYTHONPATH="tests/unit${PYTHONPATH:+:$PYTHONPATH}" "$python_bin" -B -m unittest \
+    test_remote_presence test_phase7_combat test_social_party test_player_trade \
+    test_trade_reconciliation test_multiplayer_review \
+    test_phase8_pet_vitals test_pet_target_session test_pet_synthesis_journal \
+    test_fare_session test_profession_session test_quest_handoff_session \
+    test_guild_invitation test_guild_transfer test_guild_store_access
+  "$python_bin" -B tests/browser/test_pause_trade_read_offline.py
+  node --test tests/js/test_remake_connection.js tests/js/test_live_connection.js \
+    tests/js/test_minimap_ui.js tests/js/test_remote_presence.js \
+    tests/js/test_social_ui.js tests/js/test_social_crowd.js tests/js/test_phase7_combat.js \
+    tests/js/test_phase8_pet_vitals.js tests/js/test_phase8_skills.js \
+    tests/js/test_pet_target_ui.js tests/js/test_pet_synthesis_ui.js \
+    tests/js/test_fare_ui.js tests/js/test_profession_ui.js tests/js/test_quest_state_ui.js
+  exit 0
+fi
+
+# Preserve original source lookups on clones of the cleaned Git history.
+"$python_bin" tools/restore_history_aliases.py --install
+"$python_bin" -m unittest discover -s tests/unit -v
 node --test tests/js/test_battle_feedback.js
 node --test tests/js/test_field_audio.js
 node tests/js/test_live_connection.js

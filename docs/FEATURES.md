@@ -1,140 +1,6 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
-[F09](evidence/client-phase-9/quest-review.md#L471) 水果外卖与鲁啵的任务有结束编号冲突。列表同时保留日志状态与待核提示，按背包区分两种物品。146 单独进行也停用路线。
-
-[F13 宠技](evidence/client-phase-8/skills.md#L635) 主人、施法宠、目标的位置报告更新都会撤销旧选择。双端见怪物起步，未发送施法。原格更新由离线反例覆盖。
-
-[F03、F13](evidence/client-phase-7/stage-acceptance.md#L707) 手动靠近一段会检查主人与出战宠物的路线，可能经过出口时停止提交。普通地面有实服双端记录，出口反例仅离线。
-
-[F03、F12](evidence/client-phase-9/stage-acceptance.md#L1280) 马吉利塔东部的两处活动区可步行，原服双端已往返。六期实玩图，本次仅途经。
-
-[F05、F13](evidence/client-phase-8/stage-acceptance.md#L765) 宠技选怪失败时显示当前视野内最近静止怪物的名称、坐标与距离。乙实服观察七次，未成功施法。
-
-[F03、F12、F13](evidence/client-phase-9/stage-acceptance.md#L1269) 神树的路线提示和对话检查共用任务条件。出战宠物选怪未命中后按当前距离刷新提示，不会自动施法。
-
-[F03、F12](evidence/client-phase-9/travel.md#L133) 当前格阻挡提示覆盖小地图及读屏名称。[F05](evidence/client-phase-8/skills.md#L551) 北部双端未能预览宠技，未记录施法。
-
-[F03、F12](evidence/client-phase-9/stage-acceptance.md#L1167) 主人位置失效、同格新报告或移动待确认都会撤下卷轴预览。四档键盘确认与隔离写锁回归，未增加实走地图。 [安全城内传送](evidence/client-phase-9/stage-acceptance.md#L1201)四条实走方向已补，重登位置差异待核。
-
-[F03、F13](evidence/client-phase-8/stage-acceptance.md#L704) 丢失移动响应时，战斗区和装备入口提示重新登录。三槽属性和头像按当前代次重建，部分回执、四条回执和重复事件均已回放。
-
-[F14–F16](evidence/client-phase-10/stage-acceptance.md#L949) 私聊、公会发送和查名单已在丢失移动响应时验证停用。好友、职务、接任、入会和公会仓库的拦截仅作离线验证。
-
-[F03、F12、F14、F15](evidence/client-phase-7/moving-peer.md) 队伍与交易窗口在移动待核对时停用操作。丁的实服提示经过刷新、独立重登验证。组队收到邀请时仍保留本地倒计时，报价草稿保留由离线回放验证。
-
-[八 BJ](evidence/client-phase-8/gate-ready.md) 步行到出口后，新场景就绪即检查是否到达。手动停止时画面保留停止结果。
-
-[八 BF、BG](evidence/client-phase-8/pet-vitals.md#L40) 过图时暂时隐藏旧队伍读数。即使重复使用槽号和召唤代次，旧事件也不能收回新宠物或清除它的移动等待。
-
-[七 AO](evidence/client-phase-7/combat.md#L110) 多人连续出手时，旧目标离场不再中断新目标上的攻击动作。
-
-[七 B](evidence/client-phase-7/combat.md#L78) 同号复用与短暂重入分开核对。四档普通界面验证旧选中清除、战报保留和新对象血量。
-
-[W11、F01](evidence/client-phase-9/stage-acceptance.md#L1104) 静态通行与属性校验、替换失败保留原场景、全选禁行反馈和三宠血蓝快照回归通过。
-
-[F01、F09](evidence/client-phase-9/quest-review.md#L423) 实服布迈沃普两次追问和莫纳斯收费返程通过。任务簿 165–167 显示原页、背包数量、条件差异和时限未知。接取、扣除、发奖、遗迹通行待证。
-
-[八 BE](evidence/client-phase-8/advanced.md#L92) 三城五处合成助手原版菜单已核。补充复活、合成技能的入口提示及助手更换保护。未开放改名和卖宠。
-
-[I80 会长转让](evidence/client-phase-10/guild-research.md#L196) 仅限有授权配置的四人公会和原创会会长。旧名单无法重新提供已提交的确认。
-
-E11、G04、F14、F15 [右键邀请](evidence/client-phase-7/trade.md#L274) 区分交换和组队的角色编号范围。成交前再次检查同一可见对象。
-
-F03、F13、B45 [双端群疗](evidence/client-phase-8/skills.md#L516) 已核一行结果和可见施法。群体昏迷及爆裂火焰的事件等待经离线验证。
-
-F09 [新手任务簿](evidence/client-phase-9/quest-review.md#L399) 区分狩猎标题、合成图示和变异猪獠牙数量。原服日志中没有个人击杀数。
-
-F03、F13、B45、B56–58 [群体旁观](evidence/client-phase-8/skills.md#L496)覆盖群体昏迷、群体治疗和爆裂火焰。四模板动作已回放，双端实服待验。
-
-F03、F13、B43、B46、B48 [八 AZ](evidence/client-phase-8/skills.md#L463)补主人施法入口的冷却与预览失效。回避术实服一次，反击术本次只预览取消。
-
-K31、K32、K37 [拍卖与摆摊](evidence/client-phase-10/events.md#L471)补客户端点击分派、容量与 NPC 反例。网页未开放玩家市场。
-
-W43 [女神的祝福](evidence/client-phase-9/quest-review.md#L379)补重复件槽位和后续脚本可能扣除的总量。旧任务复验，不增加可交付任务数。
-
-F03、F13、B56、B58 [群体技能](evidence/client-phase-8/skills.md#L426)增加抵挡目标的原图回放。仅成功的昏迷行有眩晕后继。爆裂火焰的抵挡行仍保留火焰链。自然抵挡待验。
-
-F03、F13、B48 [反击术](evidence/client-phase-8/skills.md#L391)五档演出均有离线回归，一级本人和同格旁观有本轮原服证据，战斗反伤未验。
-
-F01、F09 [神树提示点实走](evidence/client-phase-9/quest-review.md#L346)和重开小地图坐标核对。F14–16、I89 [交接](evidence/client-phase-10/events.md#L458)在双方末次核账前保持冻结，[十 AZ](evidence/client-phase-10/events.md#L501) 已核一瓶由会长交存、会员领取和两端解锁。
-
-F15、K30 [七 AJ](evidence/client-phase-7/trade.md#L226) 纯金币成交、第三端隔离、两端刷新和三端独立存档通过。双方均收到原服终态。
-
-F14–F16 [七 AH、AI](evidence/client-phase-7/trade.md#L198) 新增前次交易凭据保存与未就绪状态的隐私保护。真实成交终态遗失仍缺样本。
-
-F01、F09、F12–13 [九 BD](evidence/client-phase-9/quest-review.md#L306) 新增马吉利塔蓝祭祀的步行入口与只读等级菜单。未增加任务或实玩地图计数。
-
-[七 AG](evidence/client-phase-7/chat.md#L103) 在本人和当前可见玩家身上短暂显示收到的普通表情。刷新和换人后不沿用旧图案。
-
-[七 AF](evidence/client-phase-7/chat.md#L76) 支持普通频道十五种表情的预览、草稿和消息图案。私聊和队聊相同字符仍按原文显示。
-
-**日常路线**　湿地与草原、白色荒野与双子峡谷、双子峡谷与沙漠岔道、劳吉塔地下二三层均可双向选择出口。选门只更新路线和小图，走动需单独确认。[四组八向验证](evidence/client-phase-9/stage-acceptance.md#L998)。
-
-**F14、F16，I28、I59–60、I89**　[原版菜单](evidence/client-phase-7/party.md#L205)首次邀请发送点仍未证实。网页双端收件已实测。[公会柜台](evidence/client-phase-10/events.md#L423)支持独立准备、交存、领取与双方核对的隔离验证，普通启动关闭。实服仍限会长本人单瓶往返证据。
-
-F07、F08 与 F12 增补[两处宠物兑换资格](evidence/client-phase-8/advanced.md#L69)及[天空哨兵](evidence/client-phase-9/sky.md#L62)的同名差异。F14、F15 的两线差异见[七 AD](evidence/client-phase-7/stage-acceptance.md#L604)。
-
-[12 月 15 日复核](evidence/client-7-10-review.md)补充 F03、F09、F12–16 的施法宠距离、任务簿可见怪物、组队与公会邀请。甲丁离场重见有原服实测，公会迟到状态和高编号施法仅有隔离验证。
-
-[七至十复核](evidence/client-7-10-review.md)补充 F03 战斗记录、F09 神树任务、F12–F16 组队应答、交易与活动风险。任务簿三次实服核对，节日入口只验禁用。原有 352 项映射不计为实服通过率。
-
-[八 AM 至 AO](evidence/client-phase-8/skills.md#L315) 补旁观抵挡、移动停止姿势与四模板回放。实服只验证迪特确认后移动的时序。[十 C](evidence/client-phase-10/events.md#L337) 补公会仓库单瓶往返与重登差额保护，实服五次独立登录通过。跨成员结算待验。
-
-[F09 任务](evidence/client-phase-9/quest-review.md#L259)补罗伊接取、重登和多格材料路线。[玩家交易](evidence/client-phase-7/trade.md#L177)新增未决时的本人差额，只在本机隔离重启验证。原服独立撤回与缺终态仍待证。
-
-[七 X](evidence/client-phase-7/trade.md#L168)、[九 AS](evidence/client-phase-9/quest-review.md#L249)、[十 AH](evidence/client-phase-10/events.md#L327) 补充交易报价、交宠记录和公会邀请的错误处理。未新增交易类型或公会权限。
-
-[八 AI 至 AL](evidence/client-phase-8/skills.md#L266) 补充 F13 的宠物自施和 F03 的同格旁观。三类目标都在收到结果时核对施法宠。宠物作为受术者已跑四模板回放，主人受术动作仍限迪特。
-
-[七 W](evidence/client-phase-7/chat.md#L66) 和[十 AG](evidence/client-phase-10/events.md#L318) 在按下发送后换收件人或编辑时保留草稿。[八 AH](evidence/client-phase-8/skills.md#L246) 为低阶回避术增加旁观动作。[九 AQ、AR](evidence/client-phase-9/quest-review.md#L213) 联动贝乐路线条件和任务重启保护。
-
-[七 V](evidence/client-phase-7/trade.md#L159) 交易重核对方代次。[八 AF、AG](evidence/client-phase-8/skills.md#L208) 增加本人遮蔽术的旁观画面和四模板治疗动作。[九 AP](evidence/client-phase-9/quest-review.md#L205) 停止冲突任务的交付路线。[十 AF](evidence/client-phase-10/events.md#L310) 处理普通会员和高级会员变更时的迟到名单。
-
-[七 U](evidence/client-phase-7/party.md#L162) 区分组队发送与答复。[九 AO](evidence/client-phase-9/quest-review.md#L184) 任务提示覆盖 37 种材料。[十 AE](evidence/client-phase-10/events.md#L300) 职级改变后旧仓库查询和确认失效。均有离线回归。
-
-[八 AE](evidence/client-phase-8/skills.md#L174) 扩展宠物技能目标表现。本人能看到换宠后具体缺哪一方的位置，收到失败时不播放成功动作。旁观端只有同主两宠均可见且绑定有效才播放。实服一次失败，成功动画仅回放。
-
-[九 AN](evidence/client-phase-9/quest-review.md#L136) 复核 W40–50、W58 的日志、三珠和恢复之叶，按 11 个任务显示缺少材料的来源，任务 1、2 可预览路线。复验接取，完成数不变。[七 T](evidence/client-phase-7/party.md#L120) 补 I59–60 两次同屏来邀的收件顺序和断开后独立存档。
-
-[十 AD](evidence/client-phase-10/stage-acceptance.md) 补 I89、F16。公会仓库只读，支持两类各 20 格。实服验证空仓、刷新和离会后不可见。合成样本验证逐格内容、同款分行和旧权限失效。未开放存取。S7、S8 待联调。
-
-[八 AB](evidence/client-phase-8/skills.md) 补 F04、F10、F13 及 E10。[八 AC](evidence/client-phase-8/stage-acceptance.md) 补同槽换宠重新选择与原槽回执。仓库换宠、召唤、收回和还原均有原服存档。遮蔽术原服失败，旁观成功特效只通过四档合成回放。S3、S5、S6 待联调。
-
-增量复核沿用 352 项编号。F14、F16 与 I59–60、I73 见[组队末段拒绝](evidence/client-phase-7/party.md)及[入会答复时限](evidence/client-phase-10/guild-research.md)。F01、F09 见[巴勒特菜单](evidence/client-phase-9/travel.md)。旧邀请失效和等级变化的保护不增加实服玩法或到达地图数。
-
-F15、K30 [三人并发交易](evidence/client-phase-7/trade.md)已实测。原配对保持，外部请求只见本人答复。会合标记复用 F03 城内步行，未改 352 项目录口径。
-
-[十 AB · F14、F16](evidence/client-phase-10/stage-acceptance.md) 三人现役名单可单独核准公会频道。甲原服核输入与刷新清空，丁、戊无会员权限。未点击发送。成员号冲突、同名换号、错版正文、撤权及旧按钮另经离线反例验证。
-
-[W27、F12、F16](evidence/client-phase-9/stage-acceptance.md) 增加五城收费方向、取消、返程余额提示和独立核账。057 的四份本地预览由原服同一对话生成，未提交。离线核 20 个方向与 180 个候选落点，不增加实玩图计数。
-
-[七 P](evidence/client-phase-7/chat.md)核 F14 的好友邀请、答复及私聊并发，甲网页实测名单与刷新，未新增好友写入。[九 AH](evidence/client-phase-9/art.md)核 F03、F04、F12 的 184 攻击画面。离线四档逐帧通过，实服进入和战斗待验。
-
-[九 AG](evidence/client-phase-9/coverage-delivery.tsv)按 F01–05 分开核资源、到达和实玩。201 个配置中 40 图有本地资源，百轮原服见 30 图，九阶段实玩新增 7 图、复验 17 图。[十 AA](evidence/client-phase-10/events.md)按 F09、F16 核三城查票，原服仅马吉利塔无票提示已验。[十 Z](evidence/client-phase-10/stage-acceptance.md)补 F14 公会仓库只读和频道同时更新。
-
-[九 AD](evidence/client-phase-9/quest-review.md) F06、F07、F09 的背包计数、任务日志与制作风险说明已接入。未新增可交付任务或可制作配方。
-
-[十 X](evidence/client-phase-10/events.md)补 F09、F16、I106–107。分清同城两队，057 实收四项，059、063 同名不同条件。没有进场或领取权限。[七 M](evidence/client-phase-7/trade.md)补 F15、K30，缺任一确认仍保留未知。
-
-[九 AB、AC](evidence/client-phase-9/stage-acceptance.md)补 F09、W32–36、W40–44、W56。Q 保留原图，另列四职业日志与背包、口袋核对。非本职业首轮问候四处有实服样本。没有增加职业交付授权。
-
-[八 X](evidence/client-phase-8/skills.md)补 F04、B41、B43、B60、B66。玩家可按出战宠位置选择八格内的静止怪物，预览时复核名字、距离和 MP。旁观宠物动作和目标特效已通过合成回放，实服仅测到移动和超距保护。
-
-[十 W](evidence/client-phase-10/stage-acceptance.md)补 F03、F14、F16。五端同图分为两组可见人物。三名会员分别读到完整名单。换角、重登后均不沿用旧名单。
-
-[九 Y、九 Z](evidence/client-phase-9/sky.md)补 F01–05，14 张任务图、四色分堆和六层材料提示。八层与 64 张分区图仅核静态来源，不计实玩。
-
-[八 W](evidence/client-phase-8/stage-acceptance.md)补 F10–11。两宠移除、扣款、失败结果、技巧增长、浏览器断流与独立重登已核。[十 T](evidence/client-phase-10/events.md)补 I112。五城体验道具有步行路标。[十 V](evidence/client-phase-10/events.md)后五城已实测分类。四处新增入口未开放领取。[九 X](evidence/client-phase-9/travel.md)补 F03–05，马吉利塔、鲁狄斯双向传送已验预览、取消、扣费、落地和重登。
-
-[九 V](evidence/client-phase-9/tree-inquiry.md)补 F03、F04、F04-2。原版任务图新增 18 页。神树后续只展示当前任务与背包数，查询、消耗、随机奖励和未启用奖励分别标注。十一句终句可预览路线。问路与任务页均不解锁任务交付。
-
-[八 V](evidence/client-phase-8/skills.md) 复核 F04、F13。低阶火球现可显示四个角色模板的本人和旁观施法动作。已比对本机原件与浏览器像素。实服波伊施放、简旁观均核到 21 步，旁观仍限有实测依据的 1、3 级。
-
-[十 S](evidence/client-phase-10/stage-acceptance.md) 复核 F07、F14、F16。五端重登及同账号换角的会籍隔离通过。公会邀请和答复显示发送中、结果不明和原服拒绝通知。原服计时仍未确认。
-
-[九 T](evidence/client-phase-9/waypoints.md) 补 F03–05、F12。只读哨兵、峡谷莫纳斯和地下七层卡兰斯的首轮菜单。白色荒野已核往返，后两处仅离线。
-
-[八 H](evidence/client-phase-8/stage-acceptance.md) 为 F04、07、11、13、16 补充单只低级复活、同种核心存取、满口袋换宠、跨图成长与重新登录。原服样本为 1 级复活及大头鹰往返，未覆盖其他低级实付。
+七至十阶段按[联合检查点](evidence/client-7-10-checkpoint.md)核对实测范围和待验项。下表按功能查阅，[历次增量记录](CLIENT-7-10-HISTORY.md#功能记录)保留每轮的原始结论。
 
 ## 第九、十阶段增量
 
@@ -146,7 +12,7 @@ F15、K30 [三人并发交易](evidence/client-phase-7/trade.md)已实测。原�
 |C–E · 战斗、随行与拾取|[去重表](evidence/client-phase-9/targets.md)、升级后停战核位、遗址拾弓换装|未遇到的敌人和掉落不计入|
 |F、H、I · 服务、操作与保护|[收费旅行](evidence/client-phase-9/stage-acceptance.md)、迪特、简和芬莉职业任务预览及日志|迪特 115 交付领奖及 116 启动已验，116 仅查进度。143 拦截多只达Q拉的交付路线。芬莉两次交付已验，材料准备单列，简第二阶段已核旧戒指、十个角、新戒指、五尾狐和经验|
 |F06、F07、F09 · 凯利的测试|[九 S](evidence/client-phase-9/stage-acceptance.md) 接取、购买一瓶、出示不扣、交药开启第二阶段|第二阶段制作关闭|
-|F、I · 特殊入口|[10p–r](evidence/client-phase-10/events.md) 公会仓库并发查看，莫纳斯目的地、体验道具分类和 Q版技能术首次领取|未验仓库存取、PK 回迁、服务端重复领取拒绝和活动截止|
+|F、I · 特殊入口|[10p–r](evidence/client-phase-10/events.md) 公会仓库并发查看，莫纳斯目的地、体验道具分类和 Q版技能术首次领取|[十 AZ](evidence/client-phase-10/events.md#L501) 已核会长交存、指定会员领取一瓶药水。其他权限、PK 回迁、服务端重复领取拒绝和活动截止待验|
 |G、H、I · 多人|[公会身份、拒绝、成立扣费、名单、频道、晋升、转让、申请、审批、退会、移除、联动重登和密集回放](evidence/client-phase-10/stage-acceptance.md)|已验即时邀请、拒绝与本地失效，原服时限和活动结算未证|
 
 ## 第八阶段增量
@@ -155,7 +21,7 @@ F15、K30 [三人并发交易](evidence/client-phase-7/trade.md)已实测。原�
 |---|---|---|---|
 |F02–08 成长和经济|四模板升级、单点和换装，357 拆合，5917 存取及出售，金币和宠物仓库，重登双端小额交易|格位冲突、满堆、溢出、四档窗口|S3–4 待联调|
 |F04、F10、F13 宠物|跨图、双击、受击用药、付费复活、卷轴和装备。装备格仅临时准备|血蓝与位置分开核对、代次撤销|S3、5 待联调|
-|F10、F11 合成|194 + 258 自然成功，反向查询 0%，二阶技巧经验增加 2，未复测随机失败|35 个有向组合，旧报价失效，写前记录、浏览器断流和重启保护已离线核验|S5 待联调|
+|F10、F11 合成|194 + 258 自然成功，反向查询 0%，二阶技巧经验增加 2。[八 W](evidence/client-phase-8/stage-acceptance.md#L383) 断流后独立重登核实一次随机失败|35 个有向组合，旧报价失效，写前记录、浏览器断流和重启保护已离线核验|S5 待联调|
 |F04、F13 技能|火球移动靶命中与未生效，宠物昏迷与结束，双向火球旁观与实例重用拦截|共享冷却、目标换代、群体中心核对|S6 待联调|
 
 见[三列报告](evidence/client-phase-8/stage-acceptance.md)。旧有分项与原版检索目录不按行累计为完成度。
