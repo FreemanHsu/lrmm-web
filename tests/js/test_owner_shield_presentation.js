@@ -14,6 +14,24 @@ function fixture(){
  p.reset(c);return {p,c,b,op,sounds,start:()=>p.observe(op,c,b),time:t=>now=t,tick:n=>{for(let i=0;i<n;i++){now+=25;b.logicTick++;p.step25ms(b)}}};
 }
 function canvas(){return {canvas:{width:256,height:256},reads:0,getImageData(x,y,width,height){this.reads++;return {width,height,data:new Uint8ClampedArray(width*height*4)}},putImageData(){}}}
+test('spectator reads exactly the 59-tick owner sequence without owning a receipt or sound',()=>{
+ const owner=fixture(),observer=fixture(),camera={x:0,y:0},ctx=canvas();
+ assert(owner.start());
+ for(let tick=0;tick<59;tick++){
+  assert.deepEqual(observer.p.poseAt(tick),owner.p.casterPose());
+  const reads=ctx.reads;
+  assert(observer.p.drawAt(tick,ctx,owner.b.actor.pos,camera));
+  assert.equal(ctx.reads,reads+1);
+  owner.tick(1);
+ }
+ for(const tick of [-1,59,1.1,NaN,Infinity]){
+  assert.equal(observer.p.poseAt(tick),null);
+  assert.equal(observer.p.drawAt(tick,ctx,owner.b.actor.pos,camera),false);
+ }
+ assert.equal(ctx.reads,59);assert.equal(observer.p.seen.size,0);
+ assert.equal(observer.p.current,null);assert.equal(observer.sounds.length,0);
+ observer.p.destroy();assert.equal(observer.p.drawAt(0,ctx,owner.b.actor.pos,camera),false);
+});
 test('pinned real30 frame pack and single96; original source remains exact',()=>{
  assert(P.validPack(pack));for(const edit of [p=>p.creation_count=2,p=>p.effect.completion_step=30,p=>p.effect.frames[0].pixels.pop(),p=>p.source_sha256['MixMaster.exe']='x',p=>p.sound.id=91,p=>p.caster.direction=1]){const bad=clone(pack);edit(bad);assert.equal(P.validPack(bad),false)}
  const f=fixture();assert(f.start());assert.equal(f.p.current.effects.length,1);assert.equal(f.sounds.length,1);assert.equal(f.sounds[0].url,'owner-shield/0096.wav');assert.equal(f.sounds[0].plays,1);assert.equal(f.start(),false);

@@ -29,6 +29,17 @@ const op=(body,status='pending',patch={})=>receipt(body,status,{kind:'pet_positi
 const choose=x=>{x.node('target').value='other_pet';x.node('target').onchange();return x};
 const choosePet=(x,slot)=>{x.node('other-target').value=String(slot);x.node('other-target').onchange()};
 const tests=[],test=(name,fn)=>tests.push([name,fn]);
+test('a different target in the old slot stays unselected even after switching modes',async()=>{
+ const x=choose(setup());choosePet(x,1);x.ui.select();x.ui.selectTarget('owner');
+ const next=state(),pet=next.world.pets['0:1'];pet.generation++;
+ next.pet_positive_capabilities.other_pet_casters[0].targets[0].generation=pet.generation;
+ x.live.motion.get(2).generation=pet.generation;
+ x.ui.sync(next);choose(x);x.ui.paint();
+ assert.equal(x.ui.select(),false);assert.equal(x.node('other-target').value,'');
+ assert.match(x.node('other-target').children[0].textContent,/重新选择/);
+ await x.ui.confirm();assert.equal(x.calls.length,0);
+ choosePet(x,1);assert.equal(x.ui.select(),true);assert.equal(x.ui.preview.target.generation,pet.generation);
+});
 test('normal controls offer two explicit targets with safe names; switching or cancelling posts nothing',async()=>{
  const x=setup(),before=copy(x.ui.world);assert.equal(x.node('other-target').hidden,true);assert.equal(x.node('other-target-label').hidden,true);
  x.node('select').onclick();choose(x);assert.equal(x.ui.preview,null);assert.equal(x.node('other-target-label').hidden,false);assert.equal(x.node('other-target').children.length,2);assert.match(x.node('other-target').children[0].textContent,/出战槽 2.*目标 <img>.*20 级/);
@@ -61,6 +72,16 @@ test('target must match current active identity and full live stats, without nee
 test('target resource bounds match the authoritative six-field uint16 contract',()=>{
  for(const resource of [0,65535]){const s=state();s.world.pets['0:1'].resource=resource;s.pet_positive_capabilities.other_pet_casters[0].targets[0].resource=resource;const x=choose(setup(s));choosePet(x,1);assert.equal(x.ui.select(),true);assert.equal(x.ui.preview.target.resource,resource);assert.equal(x.calls.length,0)}
  for(const resource of [-1,65536,true]){const s=state();s.world.pets['0:1'].resource=resource;s.pet_positive_capabilities.other_pet_casters[0].targets[0].resource=resource;const x=choose(setup(s));assert.equal(x.ui.select(),false);assert.equal(x.calls.length,0)}
+});
+test('missing positions identify both pets and never resubmit on recovery',()=>{
+ const x=choose(setup());
+ assert.ok(x.ui.select());
+ const a=x.live.motion.get(1),b=x.live.motion.get(2);
+ a.position_valid=false;b.position_requires_resync=true;x.ui.paint();
+ assert.equal(x.ui.preview,null);assert.match(x.ui.gate(),/施法宠、目标宠的位置尚未同步.*未决操作.*重新登录/);
+ a.position_valid=true;assert.match(x.ui.gate(),/^目标宠的位置/);
+ b.position_requires_resync=false;b.opcode=0x7b;assert.match(x.ui.gate(),/停稳后再预览/);
+ b.opcode=0;x.ui.paint();assert.equal(x.ui.gate(),'');assert.equal(x.ui.preview,null);assert.equal(x.calls.length,0);
 });
 test('range is caster to target at 8/9 cells; three stationary actors required',()=>{
  const x=choose(setup());Object.assign(x.live.motion.get(0),{cell:[10,10],target:[10,10]});Object.assign(x.live.motion.get(1),{cell:[100,100],target:[100,100]});Object.assign(x.live.motion.get(2),{cell:[108,108],target:[108,108]});assert.equal(x.ui.select(),true);

@@ -86,8 +86,11 @@ def _hide_slots(inventory):
     return sorted(r['slot'] for r in rows)
 
 
+REWARD_PETS = {139: (101, 18), 144: (29, 20)}
+
+
 def reward_pet(body, quest=139):
-    resource, level = {139: (101, 18), 144: (29, 20)}[quest]
+    resource, level = REWARD_PETS[quest]
     projection = PetView.from_packet(body).public()
     row = projection['view']
     if (row['storage'] != 1 or row['resource'] != resource

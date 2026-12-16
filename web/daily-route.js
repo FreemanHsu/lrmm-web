@@ -94,10 +94,19 @@ const rows={
  '160:057':[101,[24,27,74,94],102,[173,177,135,143],[27,84]],
  '160:161':[102,[232,234,69,82],101,[61,70,223,227],[232,75]],
  '161:160':[101,[62,72,229,231],102,[223,229,73,84],[67,229]],
- '161:017':[102,[154,167,25,31],103,[34,38,164,169],[160,31]]
+ '161:017':[102,[154,167,25,31],103,[34,38,164,169],[160,31]],
+ '014:023:alt':[102,[60,71,225,237],103,[86,92,42,48],[67,229]],
+ '023:014:alt':[103,[89,97,29,36],102,[67,73,222,228],[93,36]],
+ '035:036:alt':[102,[133,143,35,40],104,[220,223,217,222],[138,40]],
+ '036:038:alt':[101,[24,28,54,64],102,[219,225,68,72],[28,59]],
+ '036:035:alt':[104,[220,227,225,229],102,[133,142,41,45],[223,225]],
+ '038:036:alt':[102,[226,231,66,73],101,[29,36,56,62],[226,70]],
+ '082:083:alt':[103,[194,195,55,57],103,[145,147,76,80],[194,56]],
+ '083:082:alt':[103,[149,150,77,79],103,[190,192,54,58],[149,78]]
 };
 const neighbors=new Map();
 for(const key of Object.keys(rows)){
+ if(key.endsWith(':alt'))continue;
  const [from,to]=key.split(':');
  if(!neighbors.has(from))neighbors.set(from,[]);
  neighbors.get(from).push(to);
@@ -124,6 +133,8 @@ const landmarks=new Map([
  ['tree',       {map:'017',x:125,y:87,label:'神树'}],
  ['migrita-shop',{map:'059',x:212,y:101,label:'杂货商人'}],
  ['bumai-shop', {map:'111',x:175,y:120,label:'杂货商人'}],
+ ['friendship', {map:'111',x:154,y:106,label:'沃普（只询问）'}],
+ ['monas-111', {map:'111',x:133,y:89,label:'莫纳斯'}],
  ['forest-guide',{map:'113',x:63,y:41,label:'卡勒尼'}],
  // T950 observed several species nearby. The point lies within southern
  // XMP layer 1 (128..138,187..208) and never selects or promises a spawn.
@@ -150,8 +161,15 @@ const landmarks=new Map([
  ['demia',{map:'057',x:128,y:86,label:'狄默亚'}],
  ['dracula',{map:'023',x:55,y:69,label:'达Q拉活动区',practice:true}],
  ['mutant-mouth',{map:'015',x:123,y:39,label:'变种大嘴怪活动区',practice:true}],
+ // Previous player positions in 160 (t1802-world/pet-skills), not spawn points.
+ ['angel-bee',{map:'160',x:48,y:90,label:'天使蜜蜂活动区',practice:true}],
+ ['sharp-beetle',{map:'160',x:37,y:102,label:'尖甲虫活动区',practice:true}],
  ['pincer',{map:'161',x:112,y:84,label:'钳子怪活动区',practice:true}],
  ['sphinx',{map:'050',x:119,y:66,label:'斯芬克思活动区',practice:true}],
+ ['eye-south',{map:'052',x:122,y:176,label:'变异大眼活动区（南）',practice:true}],
+ ['eye-center',{map:'052',x:123,y:117,label:'变异大眼活动区（中）',practice:true}],
+ ['eye-north',{map:'052',x:111,y:76,label:'变异大眼活动区（北）',practice:true}],
+ ['eye-east',{map:'052',x:167,y:115,label:'变异大眼活动区（东）',practice:true}],
  ['fruit-farm',{map:'059',x:91,y:112,label:'农场主'}],
  ['fruit-vendor',{map:'063',x:189,y:80,label:'水果商贩'}],
  ['tite',       {map:'059',x:173,y:192,label:'媞特'}],
@@ -161,7 +179,56 @@ const landmarks=new Map([
  // is shared with other monsters. Check current visible targets on arrival.
  ['boxing-rabbit',{map:'025',x:78,y:208,label:'拳击兔活动区',practice:true}],
  ['practice',   {map:'023',x:203,y:149,label:'南侧练级点',practice:true}],
- ['chinchilla', {map:'023',x:98,y:196,label:'龙猫活动区',practice:true}]
+ ['chinchilla', {map:'023',x:98,y:196,label:'龙猫活动区',practice:true}],
+ // NPC travel is a separate interaction. None of these landmarks is a gate.
+ ['rooney',{map:'059',x:160,y:69,label:'鲁尼'}],
+ ['saruni',{map:'115',x:148,y:119,label:'萨鲁你',local:true}],
+ ['barret-057',{map:'057',x:159,y:104,label:'巴勒特'}],
+ ['alfred-057',{map:'057',x:88,y:131,label:'阿弗莱德'}],
+ ['hess-057',{map:'057',x:70,y:126,label:'赫斯'}],
+ ['ditt-057',{map:'057',x:152,y:47,label:'合成能手'}],
+ ['guild-057',{map:'057',x:121,y:95,label:'兵斌'}],
+ ['kelly-057',{map:'057',x:130,y:95,label:'凯利克'}],
+ ['eva',{map:'031',x:96,y:191,label:'艾娃（只询问）'}],
+ ['odin',{map:'002',x:153,y:156,label:'奥丁（只询问）'}],
+ ['shira',{map:'060',x:75,y:58,label:'隋拉（只询问）'}],
+ ['heri',{map:'050',x:138,y:98,label:'赫理（只询问）'}],
+ ['gordon',{map:'066',x:170,y:171,label:'高登（只询问）'}],
+ ['manpis',{map:'015',x:168,y:123,label:'曼皮斯（只询问）'}],
+ ['elder',{map:'052',x:45,y:39,label:'村长老奶奶（只询问）'}],
+ ['preda',{map:'021',x:191,y:194,label:'普莱达（只询问）'}],
+ ['rudis-guard',{map:'031',x:202,y:138,label:'守门者蓝焰恶魔'}],
+ ['oasis-035',{map:'035',x:167,y:65,label:'仙人掌'}],
+ ['trial-guard',{map:'035',x:203,y:98,label:'哨兵（仅查看条件）'}],
+ ['canyon-guide',{map:'131',x:99,y:152,label:'莫纳斯（仅查看目的地）'}],
+ ['cavern-keeper',{map:'087',x:120,y:160,label:'卡兰斯（仅查看条件）'}],
+ ['oasis-036',{map:'036',x:130,y:69,label:'仙人掌'}],
+ ['oasis-038',{map:'038',x:148,y:85,label:'仙人掌'}],
+ ['barret-183',{map:'183',x:206,y:126,label:'巴勒特',local:true}],
+ ['barret-184',{map:'184',x:206,y:126,label:'巴勒特',local:true}],
+ // D020.0.1–5. A route confers no menu or item entitlement.
+ ['trial-057',{map:'057',x:71,y:90,label:'体验道具'}],
+ ['trial-059',{map:'059',x:126,y:123,label:'体验道具'}],
+ ['trial-060',{map:'060',x:93,y:145,label:'体验道具'}],
+ ['trial-063',{map:'063',x:66,y:147,label:'体验道具'}],
+ ['trial-067',{map:'067',x:212,y:142,label:'体验道具'}],
+ ['monas-057',{map:'057',x:162,y:96,label:'莫纳斯',local:true}],
+ ['monas-067',{map:'067',x:93,y:169,label:'莫纳斯',local:true}],
+ // Preserve all existing legend numbers when adding town services.
+ ['expedition-057',{map:'057',x:162,y:105,label:'流氓兔 探险队（只看目的地）'}],
+ ['expedition-059',{map:'059',x:91,y:162,label:'流氓兔 探险队（只看入场条件）'}],
+ ['expedition-063',{map:'063',x:129,y:73,label:'流氓兔 探险队（只看入场条件）'}],
+ ['kambu-057',{map:'057',x:154,y:93,label:'坎布 探险队（只查入场券）'}],
+ ['kambu-059',{map:'059',x:99,y:166,label:'坎布 探险队（只查入场券）'}],
+ ['kambu-063',{map:'063',x:134,y:106,label:'坎布 探险队（只查入场券）'}],
+ ['monas-059',{map:'059',x:91,y:153,label:'莫纳斯',local:true}],
+ ['monas-060',{map:'060',x:75,y:74,label:'莫纳斯',local:true}],
+ ['monas-063',{map:'063',x:130,y:64,label:'莫纳斯',local:true}],
+ ['meet-057',{map:'057',x:117,y:99,label:'交易会合点',local:true,meeting:true}],
+ ['debi-057',{map:'057',x:163,y:89,label:'德比'}],
+ ['pet-original-057',{map:'057',x:108,y:119,label:'宠物兑换C（原级资格）'}],
+ ['pet-level-057',{map:'057',x:118,y:93,label:'宠物兑换B（升降资格）'}],
+ ['priest-057',{map:'057',x:92,y:196,label:'蓝祭祀（只看等级）'}]
 ]);
 // Presentation only. An intermediate map must still describe its own exit.
 function landmarkLabel(map,destination){
@@ -170,7 +237,9 @@ function landmarkLabel(map,destination){
 }
 function itinerary(map,destination){
  const site=landmarks.get(destination),end=site?.map??destination;
- if(!neighbors.has(map)||!neighbors.has(end)||site?.local&&map!==end)return [];
+ // A local landmark needs no walking connection to another map.
+ if(site?.local)return map===end?[map]:[];
+ if(!neighbors.has(map)||!neighbors.has(end))return [];
  const queue=[[map]],seen=new Set([map]);
  for(const path of queue){
   const current=path.at(-1);
@@ -182,17 +251,22 @@ function itinerary(map,destination){
  }
  return [];
 }
-function edge(map,destination){
+function edge(map,destination,alternate=false){
+ if(typeof alternate!=='boolean')return null;
  const site=landmarks.get(destination);
  if(site&&site.map===map){
-  const {x,y}=site,radius=site.practice?2:4;
-  return Object.freeze({from:map,to:map,destination,kind:site.practice?'practice':'supply',
+  if(alternate)return null;
+  const {x,y}=site,radius=site.meeting?0:site.practice?2:4;
+  return Object.freeze({from:map,to:map,destination,kind:site.meeting?'meeting':site.practice?'practice':'supply',
    anchor:Object.freeze({x,y}),radius,bounds:Object.freeze([x-radius,x+radius,y-radius,y+radius])});
  }
  const to=itinerary(map,destination)[1];
  if(!to)return null;
- const [attr,bounds,arrivalLayer,arrival]=rows[map+':'+to];
- return Object.freeze({from:map,to,destination,attr,bounds:Object.freeze([...bounds]),arrivalLayer,arrival:Object.freeze([...arrival])});
+ const row=rows[map+':'+to+(alternate?':alt':'')];
+ if(!row)return null;
+ const [attr,bounds,arrivalLayer,arrival]=row;
+ return Object.freeze({from:map,to,destination,attr,bounds:Object.freeze([...bounds]),arrivalLayer,
+  arrival:Object.freeze([...arrival]),...(alternate?{alternate:true}:{})});
 }
 // Static map annotations share the planner's gate and landmark definitions.
 function markers(map){
@@ -203,10 +277,18 @@ function markers(map){
  for(const [destination,site] of landmarks)if(site.map===map){
   result.push({destination,x:site.x,y:site.y,label:site.label});
  }
+ // Append after landmarks so existing minimap numbers remain stable.
+ for(const to of neighbors.get(map)||[]){
+  const row=rows[map+':'+to+':alt'];
+  if(row){const [x,y]=row[4];result.push({to,x,y,alternate:true})}
+ }
  return result;
 }
-const canonical=e=>e&&equal(e,edge(e.from,e.destination));
-const pointEdge=e=>e.kind==='supply'||e.kind==='practice';
+const canonical=e=>e&&equal(e,edge(e.from,e.destination,e.alternate));
+const pointEdge=e=>e.kind==='supply'||e.kind==='practice'||e.kind==='meeting';
+function landingMatches(e,map,cell){
+ return !!canonical(e)&&!pointEdge(e)&&map===e.to&&pair(cell)&&inBox({x:cell[0],y:cell[1]},e.arrival);
+}
 function read(frame,e){
  if(!canonical(e)||!frame||!N||!C)return null;
  const {live,world,data,nav,sim,collision}=frame,p=collision?.projection;
@@ -272,15 +354,15 @@ function withinNpcRange(m,a,nav,destination){
  const dx=Math.abs(c[0]-t[0]),dy=Math.abs(c[1]-t[1]);
  return Math.max(dx,dy)<=1||near(t)+Math.floor((Math.max(dx,dy)+dx+dy)/2)<=16;
 }
-function practiceEnvelope(r){
+function walkEnvelope(r){
  const m=r.members[0].motion,a=r.frame.sim.player.cell,c={x:m.cell[0],y:m.cell[1]};
  if(m.target[0]!==a.x||m.target[1]!==a.y||!r.allowed(c)||!r.frame.nav.walkable(c))return false;
- // A practice landmark has no NPC service radius. Preserve the reported
+ // A walking destination without a service has no NPC service radius. Preserve the reported
  // segment and the same native/mask budget used before dispatch instead.
  const reported=r.frame.nav.findNative(c,a,0);
  return reported.status==='ok'&&reported.path.length<=49&&reported.path.every(r.allowed);
 }
-const pointEnvelope=(r,e)=>e.kind==='practice'?practiceEnvelope(r):supplyEnvelope(r,e);
+const pointEnvelope=(r,e)=>e.kind!=='supply'?walkEnvelope(r):supplyEnvelope(r,e);
 function exitCell(r,e,p){
  return inBox(p,e.bounds)&&r.metadata.getUint16(2*(p.x*256+p.y),true)===e.attr;
 }
@@ -329,7 +411,7 @@ function bind(r,e){
    actors.every((old,i)=>{const m=fresh.members[i];return old.actor===m.actor&&old.motion===m.motion&&old.pet===m.pet&&
     old.state===JSON.stringify(actorState(m.actor))&&old.motionState===JSON.stringify(m.motion)&&old.petState===JSON.stringify(petState(m.pet))});
  };
- return Object.freeze({[CONTEXT]:true,...refs,epoch:stamp.epoch,generation:stamp.generation,entry_generation:stamp.entry,
+ return Object.freeze({[CONTEXT]:true,edge:e,...refs,epoch:stamp.epoch,generation:stamp.generation,entry_generation:stamp.entry,
   collisionRevision:stamp.revision,actors:Object.freeze(actors.map(m=>Object.freeze({actor:m.actor,motion:m.motion,pet:m.pet}))),current});
 }
 function nativePlan(r,goal){
@@ -407,16 +489,27 @@ function plan(frame,e){
  try{
   const r=read(frame,e);if(!r)return {status:'unavailable',reason:'current-frame'};
   const {nav,sim}=frame,from=sim.player.cell;
+  if(!nav.walkable(from))return {status:'no-route',reason:'blocked-origin',edge:e};
   const destination=p=>pointEdge(e)?inBox(p,e.bounds)&&r.allowed(p)&&nav.walkable(p):exitCell(r,e,p);
   if(destination(from))return pointEdge(e)?(pointEnvelope(r,e)?
-   (e.kind==='practice'?{status:'at-practice',edge:e}:{status:'at-service',edge:e,requiresFreshService:true}):
-   {status:'unavailable',reason:e.kind==='practice'?'practice-motion-unconfirmed':'service-motion-unconfirmed',edge:e}):{status:'at-exit',edge:e};
-  const {safe,cost,nearest}=costs(r,e,destination),id=safe.id(from),before=cost[id];
+   (e.kind!=='supply'?{status:'at-'+e.kind,edge:e}:{status:'at-service',edge:e,requiresFreshService:true}):
+   {status:'unavailable',reason:e.kind!=='supply'?e.kind+'-motion-unconfirmed':'service-motion-unconfirmed',edge:e}):{status:'at-exit',edge:e};
+  // 082→083: the edge cell (194,199) left the player on floor two.
+  // Both verified crossings used the central marker. Keep the full exit
+  // mask for the waiting check above, but never aim at an unverified edge.
+  const marker=e.from==='082'&&e.to==='083'?rows[e.alternate?'082:083:alt':'082:083'][4]:null;
+  const landing=p=>!marker||p.x===marker[0]&&p.y===marker[1];
+  const {safe,cost,nearest}=costs(r,e,p=>destination(p)&&landing(p)),id=safe.id(from),before=cost[id];
   if(!Number.isFinite(before))return {status:'no-route',reason:'no-current-gate-path',edge:e};
   const route=safe.find(from,safe.cell(nearest[id]));
   if(route.status!=='ok')return {status:'no-route',reason:'no-current-gate-path',edge:e};
   const progress=p=>{
-   if(!p)return null;
+   if(!p||marker&&destination(p.goal)&&!landing(p.goal))return null;
+   // 1707 may keep both the start and the target of the last move.
+   // Finish on an adjacent step so our own endpoints fit the trade gate.
+   // The peer's endpoints still need an independent check at invitation.
+   if(e.kind==='meeting'&&destination(p.goal)&&
+      Math.max(Math.abs(from.x-p.goal.x),Math.abs(from.y-p.goal.y))>1)return null;
    const remaining=cost[safe.id(p.goal)];
    return remaining<before-1e-6?Object.freeze({...p,remaining,previousRemaining:before}):null;
   };
@@ -453,7 +546,7 @@ function plan(frame,e){
 }
 function valid(frame,p,actualPlan){
  try{
-  if(p?.status!=='ok'||p.context?.[CONTEXT]!==true||!canonical(p.edge)||!p.context.current(frame))return false;
+  if(p?.status!=='ok'||p.context?.[CONTEXT]!==true||p.context.edge!==p.edge||!canonical(p.edge)||!p.context.current(frame))return false;
   const r=read(frame,p.edge);
   if(!r||!pathsValid(r,actualPlan)||!same(actualPlan.target,p.goal))return false;
   const sorted=a=>[...a].sort((a,b)=>a.slot-b.slot);
@@ -466,6 +559,6 @@ function valid(frame,p,actualPlan){
   });
  }catch(_){return false}
 }
-const api=Object.freeze({edge,plan,valid,arrived,atExit,itinerary,landmarkLabel,markers,withinNpcRange});
+const api=Object.freeze({edge,plan,valid,arrived,atExit,landingMatches,itinerary,landmarkLabel,markers,withinNpcRange});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.DailyRoute=api;
 })(typeof window==='object'?window:globalThis);

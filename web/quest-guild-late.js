@@ -167,7 +167,11 @@ function plan(q,a,e){
  const crossing=xp&&BigInt(xp)>=BigInt(e.hero.next_experience);
  const target=crossing?levelTarget(e.hero,e.growth,xp):null;
  if(crossing?!target:Object.hasOwn(e,'growth'))return null;
- const pocket={...e.inventory.pocket};
+ const bag=bagPlan(q,a,e.inventory.pocket);
+ return bag&&{...bag,xp,p,target};
+}
+function bagPlan(q,a,before){
+ const pocket={...before};
  if(Object.values(pocket).some(r=>!r.item||!r.count))return null;
  const [cost,needed]=a==='submit'&&costs[q]||[];
  const consumed=Object.values(pocket).filter(r=>r.item===cost).sort((l,r)=>l.slot-r.slot);
@@ -178,7 +182,7 @@ function plan(q,a,e){
  if(a==='gather'&&count(pocket,4421)>=10)return null;
  const gains=items.map(id=>addition(pocket,id));
  if(gains.some(r=>!r))return null;
- return {consumed,gains,xp,p,target};
+ return {consumed,gains};
 }
 function receipt(op){
  const {quest:q,action:a,observed:o,status}=op;
@@ -253,9 +257,60 @@ function describe(op,label){
  if(o?.growth)parts.push('等级 '+op.expected.hero.level+' → '+o.growth.level+'，自由点 '+o.growth.free_points+
   '，技能点 '+(o.growth.skill_points??'待核对')+'。');
  if(o?.quest&&op.status!=='confirmed')parts.push('日志已更新，奖励仍待核对。');
- return parts.join('');
+ return (tracks[op.quest]?title(op.quest)+' · ':'')+parts.join('');
 }
-function trackObjectives(w){
+// D013.0.1 uses the same species-wide removal loop as D008.0.1.
+// A count is not an instruction to walk to the hand-in with several pets.
+function draculaCheck(w){
+ if(w.pets_snapshot_complete!==true||!w.pets||typeof w.pets!=='object'||Array.isArray(w.pets))return '等待宠物名单同步';
+ const pets=Object.values(w.pets),matches=pets.filter(p=>p?.resource===61);
+ if(pets.some(p=>!Number.isInteger(p?.resource)||p.resource<1))return '等待宠物名单同步';
+ if(matches.length>1)return '口袋中的达Q拉可能全部被移除，请先寄存多余的达Q拉';
+ if(!matches.length)return '';
+ if(pets.some(p=>p.storage!==1))return '请先收回出战宠物';
+ if(!source(w))return '请先核对达Q拉并卸下装备';
+ if(!root.QuestGuildHunt?.validRoster(root.QuestGuildHunt.roster(w),true))return '等待宠物名单同步';
+ return '';
+}
+function materialProgress(w,q){
+ const bag=w.inventory.pocket;
+ if(!stageValid(q,{quests:w.quests,role_type:w.player?.type}))return {reason:'任务记录冲突，请先核对前后阶段'};
+ if(!Number.isInteger(w.player?.level)||w.player.level<levels[q])return {reason:'达到 '+levels[q]+' 级后再核对交付'};
+ if(costs[q]){
+  const [item,needed]=costs[q],n=count(bag,item);
+  if(n>needed||Object.values(bag).some(r=>r.item===item&&!plain(r)))
+   return {reason:'请核对背包，需要恰好 '+needed+' 份普通材料（'+names[item]+'）'};
+  if(n<needed){
+   if(q===142)return {reason:'缺少被封印的箱子，请核对背包和仓库'};
+   if(q===140&&!bagPlan(q,'gather',bag))return {reason:'请先核对三种香柚的堆叠和背包空间'};
+   return {ready:false};
+  }
+ }
+ return bagPlan(q,'submit',bag)?{ready:true}:{reason:'请先核对奖励物品的堆叠和背包空间'};
+}
+function trackProgress(w,q,waiting){
+ const bag=w.inventory.pocket;
+ const blocked=reason=>({reason});
+ if(waiting?.(q))return blocked('请先核对任务结果，勿重复提交');
+ if(boy(q))return materialProgress(w,q);
+ if(q===143){
+  const reason=draculaCheck(w);
+  if(reason)return blocked(reason);
+  if(!source(w))return {ready:false};
+  if(count(bag,4435))return blocked('背包已有认证书，请核对任务记录');
+  if(!addition(bag,4435))return blocked('请留一格背包空间领取认证书');
+ }else{
+  if(!Number.isInteger(w.player?.level)||w.player.level<levels[q])return blocked('达到 20 级后再核对交付');
+  const samples=Object.values(bag).filter(r=>r.item===4436);
+  if(!samples.length)return {ready:false};
+  if(samples.length!==1||samples[0].count!==1||!plain(samples[0]))
+   return blocked('背包需要恰好一份普通变种大嘴怪的样品');
+  if(!root.QuestGuildHunt?.validRoster(root.QuestGuildHunt.roster(w)))
+   return blocked('请先收回出战宠物，留一个宠物口袋空位并等待同步');
+ }
+ return {ready:true};
+}
+function trackObjectives(w,waiting){
  const rows=[];
  for(const key of Object.keys(tracks)){
   const q=Number(key),t=tracks[q];
@@ -263,13 +318,17 @@ function trackObjectives(w){
   if(q===143&&w.pets_snapshot_complete!==true)continue;
   const [item,needed]=costs[q]||[null,1];
   const n=q===143?Object.values(w.pets||{}).filter(p=>p?.resource===61).length:count(w.inventory.pocket,item);
-  const ready=n>=needed;
+  const {reason,ready}=trackProgress(w,q,waiting);
+  if(reason){
+   rows.push({title:t.title,progress:'待核对',goal:'核对交付条件',destination:null});
+   continue;
+  }
   rows.push({title:t.title,progress:(q===143?'达Q拉':names[item])+' '+n+'/'+needed,
    goal:ready?t.npc:t.target,destination:ready?t.home:t.route});
  }
  return rows;
 }
-function trackText(w){
+function trackText(w,waiting){
  const lines=[];
  for(const q of [132,133,143,144]){
   if(!stageValid(q,{quests:w.quests,role_type:w.player?.type}))continue;
@@ -277,45 +336,70 @@ function trackText(w){
   if(!Object.hasOwn(w.quests,q)&&w.map==='057')lines.push(t.title+'需 '+levels[q]+' 级，向'+site+'询问。');
   if(w.quests[q]!==1)continue;
   const levelUp=crosses(w.player,q);
+  const {reason,ready}=trackProgress(w,q,waiting);
+  if(reason){lines.push(t.title+'进行中。'+reason+'。');continue}
+  if(ready&&boy(q)){
+   const [item,n]=costs[q];
+   lines.push(t.title+'进行中。已备齐'+names[item]+' × '+n+'，返回马吉利塔的'+site+'交付。'+(levelUp?'预计交付后升级。':''));
+   continue;
+  }
+  if(ready){
+   const change=q===143?'将永久交出唯一的达Q拉，领取认证书':'将扣除一份样品，领取飞天龙核心';
+   lines.push(t.title+'进行中。返回马吉利塔的'+site+'核对。确认交付后'+change+'。');
+   continue;
+  }
   const extra=q===143?'请只保留一只无装备的达Q拉，收回所有出战宠物后交付。':
    q===144?'请收回所有出战宠物，并保留一个口袋空位。':'';
   lines.push(t.title+'进行中。前往'+t.map+'寻找'+t.target+'，返回马吉利塔的'+site+'交付。'+extra+(levelUp?'预计交付后升级。':''));
  }
  return lines.join(' ');
 }
-function fruitObjective(w){
+function fruitObjective(w,waiting=false){
+ // Keep a disputed active 146 visible even if the server already marked 145
+ // complete. Never create a 145 route from a 146 row or from either item.
+ if(w.quests[145]!==1&&w.quests[146]===1)
+  return {title:'找克拉卡斯的叶子',progress:'任务记录冲突',goal:'暂停交付',destination:null};
  if(w.quests[145]!==1)return null;
- const n=count(w.inventory.pocket,4423);
- return {title:title(145),progress:'水果箱子 '+n+'/1',goal:n===1?'水果商贩':'核对背包',destination:n===1?'fruit-vendor':null};
+ if(!stageValid(145,w))return {title:title(145),progress:'任务记录冲突',goal:'暂停交付',destination:null};
+ if(waiting)return {title:title(145),progress:'待核对',goal:'核对任务结果',destination:null};
+ const pocket=w.inventory.pocket,n=count(pocket,4423);
+ const ready=n===1&&Object.values(pocket).some(r=>r.item===4423&&plain(r));
+ return {title:title(145),progress:'水果箱子 '+n+'/1',goal:ready?'水果商贩':'核对背包',destination:ready?'fruit-vendor':null};
 }
-function fruitText(w){
+function fruitText(w,waiting=false){
+ if(!stageValid(145,w))return '任务记录冲突。任务 146 可能写入任务 145 的完成记录。请保留水果箱子和克拉卡斯果实，暂停交付。';
+ if(waiting)return '水果外卖请先核对任务结果，勿重复提交。';
  if(w.quests[145]===1){
   const goal=fruitObjective(w);
+  if(!goal.destination)return '水果外卖进行中。'+goal.progress+'。请核对背包，只能交付一个普通水果箱子。';
   const levelUp=crosses(w.player,145);
-  return '水果外卖进行中。'+goal.progress+'。'+(goal.destination?'送至黑尔斯波（063）水果商贩（189，80）。':'请核对水果箱子。')+
+  return '水果外卖进行中。'+goal.progress+'。送至黑尔斯波（063）水果商贩（189，80）。'+
    (levelUp?'预计交付后升级。':'');
  }
  if(w.quests[145]===2)return '水果外卖日志已完成。';
- return w.map==='059'&&!Object.hasOwn(w.quests,146)?'水果外卖可向米格瑞塔（059）农场主（91，112）询问。':'';
+ return w.map==='059'?'水果外卖可向米格瑞塔（059）农场主（91，112）询问。':'';
 }
 function objective(w,uncertain,op){
  const q=stage(w.quests);
  if(!q||w.quests[q]!==1)return null;
  const n=count(w.inventory.pocket,q===140?4421:4422);
- const read=q===141&&op?.action==='inspect'&&op.status==='sent';
+ const read=q===141&&op?.quest===141&&op.action==='inspect'&&op.status==='sent';
+ const reason=uncertain?'核对任务结果':materialProgress(w,q).reason;
  const [progress,goal,destination]=q===140?['熟的香柚 '+n+'/10',n<10?'香气之树':'贝乐',n<10?'fragrant-tree':'guild']:
   q===141?[read?'阅读已发送':'核对石碑',read?'贝乐':'久远的石碑',read?'guild':'ancient-stele']:
   ['被封印的箱子 '+n+'/1','媞特',n?'tite':null];
- return {title:title(q),progress,goal:uncertain?'核对任务结果':goal,destination:uncertain?null:destination};
+ return {title:title(q),progress,goal:reason?(uncertain?'核对任务结果':'核对交付条件'):goal,destination:reason?null:destination,reason};
 }
 function progress(w,ready,uncertain,op){
  const q=stage(w.quests);
  if(uncertain)return '请先核对工会操作、背包和奖励。';
  if(!q)return '勇士工会五个阶段的日志均已完成。';
  const lead=title(q);
+ if(!stageValid(q,w))return lead+'任务记录冲突，请先核对前后阶段。';
  if(!Object.hasOwn(w.quests,q))return lead+'需 '+(q===140?20:25)+' 级，请向'+belle+'询问。';
  if(w.quests[q]!==1||!ready)return lead+'等待任务与背包同步。';
  const row=objective(w,false,op);
+ if(row.reason)return lead+'进行中。'+row.progress+'。'+row.reason+'。';
  let next=q===140?(row.destination==='guild'?'返回'+belle+'交付。':'前往'+tree+'。每次随机采得一个，未熟和熟透的都不能入药。'):
   q===141?(row.destination==='guild'?'返回'+belle+'确认。':'阅读'+stone+'，选择「恩，看过内容了」，再回贝乐处核对。'):
   row.destination?'送到'+box+'，无需再回贝乐处。':'请核对背包和仓库。';

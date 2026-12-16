@@ -52,6 +52,7 @@ class PetHealUI {
   if(!capability(this.capability))return '当前暂不能对宠物施放治愈。';
   if(w.skills_snapshot_complete!==true||!Array.isArray(w.skills)||w.skills.filter(r=>r?.skill===6).length!==1||!w.skills.some(r=>r?.skill===6&&r.level===5))return '需完整同步已学的 5 级治愈。';
   if(!stats(p))return '等待存活角色的完整 HP、MP 同步。';
+  const cooldown=root.ownerSkillCooldown?.reason(w);if(cooldown)return cooldown;
   if(p.stats[11]<70)return '治愈需要主人 70 MP，当前 MP 不足。';
   if(!pet)return '请选择完整同步且存活的出战宠物。';
   const owner=this.stationary(0,0),dest=this.stationary(pet.slot+1,pet.generation);
@@ -66,7 +67,7 @@ class PetHealUI {
  }
  previewValid(){
   const p=this.selected(),s=this.preview;
-  return !!s&&this.current(s)&&capability(this.capability)&&!!p&&sameTarget(s.target,p)&&s.mp===this.world.player?.stats?.[11]&&s.hp===p.hp&&s.max_hp===p.max_hp&&this.world.skills_snapshot_complete===true&&Array.isArray(this.world.skills)&&this.world.skills.filter(r=>r?.skill===6).length===1&&this.world.skills.some(r=>r?.skill===6&&r.level===5);
+  return !!s&&!root.ownerSkillCooldown?.reason(this.world)&&this.current(s)&&capability(this.capability)&&!!p&&sameTarget(s.target,p)&&s.mp===this.world.player?.stats?.[11]&&s.hp===p.hp&&s.max_hp===p.max_hp&&this.world.skills_snapshot_complete===true&&Array.isArray(this.world.skills)&&this.world.skills.filter(r=>r?.skill===6).length===1&&this.world.skills.some(r=>r?.skill===6&&r.level===5);
  }
  cancel(){this.preview=null;this.note=this.flight?'已收起预览；已发送的宠物治愈不能撤销。':'已取消选择，未发送技能请求。';this.paint()}
  sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameTarget(a.target,b.target)&&['mp','hp','max_hp'].every(k=>a[k]===b.expected[k])}

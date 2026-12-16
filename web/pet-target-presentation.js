@@ -88,6 +88,12 @@ function receipt(op,context){
   typeof op.request_id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id);
 }
 class PetTargetPresentation {
+ // etcspl007 is also used by owner area skills. Share the validated pixels
+ // and their RGB555 renderer, never a pet receipt, actor or playback clock.
+ resistanceLayer(){
+  if(this.destroyed||!this.pack)return null;
+  return {...this.pack.effects.ef308,timer_calls_per_tick:1,draw:drawOrdinary};
+ }
  constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='pet-target/',soundEnabled=false,volume=1}={}){
   this.pack=validPack(pack)?pack:null;this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;
   this.context=null;this.contextIdentity=null;this.seenContext=null;this.seen=new Set();this.instances=[];this.soundStates=new Map();

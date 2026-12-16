@@ -77,6 +77,65 @@ class AreaStunSessionTests(unittest.IsolatedAsyncioTestCase):
         await self.receive(bytes(body))
         return self.b.world['entities'][f'4:{entity}']
 
+    async def test_other_area_broadcast_neither_finishes_nor_breaks_own_cast(self):
+        from test_remote_presence import introduction
+
+        peer = (self.b.world['player']['entity_id'] + 1) % 1024
+        await self.receive(introduction(owner=peer))
+        await self.submit()
+        before = deepcopy(self.result())
+        self.b.events.clear()
+        packet = self.area_packet(source=peer)
+        await self.receive(packet[:9] + b'\x02' + packet[10:])  # unsupported remote level
+        await self.receive(packet[:7] + b'\xff\x00' + packet[9:])  # unknown skill
+        await self.receive(self.area_packet(source=peer, rows=((4,27,1),(4,27,14))))
+        self.assertFalse(self.b.events)
+        await self.receive(packet)
+        self.assertEqual(self.result(), before)
+        self.assertEqual([e['type'] for e in self.b.events], ['skill_area_broadcast'])
+        event = self.b.events[-1]
+        self.assertEqual((event['source'], event['target'], event['skill']), (f'3:{peer}', '4:27', 11))
+        self.assertEqual(event['entry_generation'], self.b.entry_generation)
+        self.assertEqual(event['target_entry_generation'], self.entity()['entry_generation'])
+        self.assertTrue({'results','value','hp','operation','request_id'}.isdisjoint(event))
+        await self.mp()
+        self.assertEqual(self.result()['status'], 'pending')
+        await self.area()
+        self.assertEqual(self.result()['status'], 'confirmed')
+        self.assertEqual(len(self.frames), 1)
+
+    async def test_untrusted_source_or_malformed_rows_do_not_bypass_owner_guard(self):
+        await self.submit()
+        peer = (self.b.world['player']['entity_id'] + 1) % 1024
+        packet = self.area_packet(source=peer)
+        await self.receive(packet[:-1] + b'\x0e')
+        self.assertEqual(self.result()['status'], 'unconfirmed')
+        self.assertEqual(len(self.frames), 1)
+
+    async def test_moving_wide_secondary_is_receive_only_and_generation_bound(self):
+        async def moving(entity):
+            await self.receive(struct.pack('<BHHB4BIH5xHHB', 0x6c, (4 << 13) | entity,
+                                           (89 << 5) | 5, 0, *self.cell, *self.cell, 100, 5, 100, 100, 0))
+            return self.b.world['entities'][f'4:{entity}']
+        for entity in (1024, 2048, 8191):
+            monster = await moving(entity)
+            self.assertNotIn('skill_observations', monster)
+        await self.submit()
+        await moving(2048)  # ID reused while waiting for the list.
+        await moving(2049)  # Not present when the outgoing center was frozen.
+        await self.area(rows=((4,1024,1), (4,8191,14), (4,2048,1), (4,2049,14)))
+        await self.mp()
+        self.assertEqual(self.result()['status'], 'confirmed')
+        targets = [row['target'] for row in self.result()['results']]
+        self.assertEqual([t and t['key'] for t in targets], ['4:1024','4:8191',None,None])
+        self.assertTrue(self.observation('4:1024')['reported_success'])
+        for entity in (2048, 2049, 8191):
+            self.assertFalse(self.observation(f'4:{entity}')['reported_success'])
+        await self.end(target=1024)
+        self.assertTrue(self.observation('4:1024')['end_observed'])
+        self.assertFalse(self.observation('4:8191')['end_observed'])
+        self.assertEqual(len(self.frames), 1)
+
     async def test_actual_write_lock_wire_mp_then95_and_non_target_assets(self):
         before = deepcopy(self.b.world)
         self.assertEqual(self.b.area_stun_capability_view(), PROFILE)

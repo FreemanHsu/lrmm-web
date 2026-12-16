@@ -7,7 +7,7 @@ from movement_guard import reported_near
 from pet_summon_session import strict_equal
 from shop import buy_request
 from shop_purchase import OrdinaryPurchase, purchase_quote
-from shop_purchase_profile import ordinary_purchase_profile
+from shop_purchase_profile import ordinary_purchase_profile, travel_ring_profile, potion_profile, potion_needed
 from shop_towns import TOWNS, town_purchase_profile
 from shop_session import POLICY
 
@@ -115,12 +115,17 @@ class ShopPurchaseSession:
     raise ValueError('商品或价格已经变化，请重新选择')
    if row['kind']!=2:raise ValueError('此类商品的购买规则尚未核验')
    merchant=obj['expected_resource']
-   profile=(town_purchase_profile(merchant,row['resource']) if merchant in TOWNS
+   profile=(travel_ring_profile(merchant) if row['resource']==170
+            else potion_profile(merchant) if row['resource']==8019
+            else town_purchase_profile(merchant,row['resource']) if merchant in TOWNS
             else ordinary_purchase_profile(row['resource']))
    if profile is None:raise ValueError('此物品的生成规则尚未核验，暂未开放购买')
    if not legacy and expected['profile_id']!=profile['profile_id']:raise ValueError('物品规则已经变化，请重新选择')
    if catalog['tax_ratio']!=100:raise ValueError('此税率的原版舍入规则尚未核验，暂未开放购买')
-   if row['base_price']==0 and profile['item'] not in (311,319):raise ValueError('免费商品的结果确认规则尚未核验，暂未开放购买')
+   if profile['item']==170 and row['base_price']!=0:raise ValueError('传送戒指报价与已核验目录不符，暂未开放购买')
+   if profile['item']==8019 and (row['base_price']!=500000 or not potion_needed(w)):
+    raise ValueError('请核对凯利的测试第一阶段、背包和药水报价')
+   if row['base_price']==0 and profile['item'] not in (170,311,319):raise ValueError('免费商品的结果确认规则尚未核验，暂未开放购买')
    npc=w['entities'].get(obj['npc_key'])
    if (not npc or npc['kind']!=5 or npc['id']!=catalog['npc'] or npc['resource']!=obj['expected_resource']):raise ValueError('商人已离开或身份变化')
    p=w['player'];hp,maximum=p.get('hp'),p.get('max_hp')
@@ -164,6 +169,7 @@ class ShopPurchaseSession:
             and strict_equal({k:npc.get(k) for k in npc_before},npc_before)
             and isinstance(npc.get('cell'),(list,tuple)) and tuple(npc['cell'])==location
             and strict_equal(w['inventory']['pocket'],pocket_before)
+            and (profile['item']!=8019 or potion_needed(w))
             and 0x68 in self.seen and w.get('pets_snapshot_complete') and w.get('skills_snapshot_complete')
             and self.gold_context is g and self.inventory_intent is None
             and self.pending is None and not w['combat']['target'] and not w['pickup_pending']

@@ -9,7 +9,11 @@ const fail=()=>{throw Error('地图通行状态尚未同步，请同步当前连
 function bytes(value,length){
  if(typeof value!=='string'||value.length!==4*Math.ceil(length/3)||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value))fail();
  const raw=atob(value);if(raw.length!==length||btoa(raw)!==value)fail();
- return Uint8Array.from(raw,c=>c.charCodeAt(0));
+ // Binary strings from atob have one byte per code unit. Fill the final
+ // buffer once instead of mapping the string iterator through a JS array.
+ const out=new Uint8Array(length);
+ for(let i=0;i<length;i++)out[i]=raw.charCodeAt(i);
+ return out;
 }
 function resource(data){
  const m=data?.region_metadata;

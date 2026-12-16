@@ -329,6 +329,35 @@ class ReturnScrollSessionTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(client.zone.writer.frames), 0 if transition else 1)
             self.assertFalse(result['observed']['source85'])
 
+    async def test_stale_stationary_proof_prevents_scroll_consumption(self):
+        for field, value in [('position_requires_resync', True),
+                             ('position_requires_resync', 0), ('position_valid', 1),
+                             ('motion_revision', True), ('motion_revision', -1), ('motion_revision', None)]:
+            with self.subTest(field=field, value=value):
+                self.fresh()
+                self.b.latest[0][field] = value
+                with self.assertRaises(ValueError):
+                    await self.submit()
+                self.assertFalse(self.b.client.attempts)
+                self.assertIsNone(self.result())
+
+    async def test_new_owner_motion_while_waiting_for_writer_needs_new_scroll_preview(self):
+        for invalidate in ('tainted', 'revision', 'replacement'):
+            with self.subTest(invalidate=invalidate):
+                self.fresh()
+                self.b.latest[0].update(position_requires_resync=False, motion_revision=2)
+                client, lock, task = await self.queued()
+                if invalidate == 'tainted':
+                    self.b.latest[0]['position_requires_resync'] = True
+                elif invalidate == 'revision':
+                    self.b.latest[0]['motion_revision'] += 1
+                else:
+                    self.b.latest[0] = dict(self.b.latest[0])
+                lock.release()
+                self.assertEqual((await task)['status'], 'unconfirmed')
+                self.assertFalse(client.zone.writer.frames)
+                self.assertEqual(self.b.world['inventory']['pocket']['1'], item(99))
+
     async def test_write_lock_revalidates_context_source_life_roster_and_shared_actions(self):
         changes = [lambda b: setattr(b, 'epoch', 8),
             lambda b: setattr(b, 'entry_generation', 4),

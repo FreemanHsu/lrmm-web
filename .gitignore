@@ -17,6 +17,7 @@ web/*
 !web/animation.html
 !web/comparison.html
 !web/gameplay-ui.js
+!web/remote-presence.js
 !web/battle-hud.js
 !web/battle-hud.css
 !web/equipment.css
@@ -57,6 +58,8 @@ web/*
 !web/effects.js
 
 !web/npc-ui.js
+!web/fare-ui.js
+!web/profession-ui.js
 !web/quest-guild-hunt.js
 !web/quest-journal.js
 
@@ -94,6 +97,9 @@ web/*
 !web/minimap-ui.css
 
 !web/chat-ui.js
+!web/social-contacts.js
+!web/social-ui.js
+!web/social-ui.css
 !web/chat-ui.css
 
 !web/quickbar-ui.js
@@ -130,6 +136,7 @@ web/*
 !web/area-damage-presentation.js
 
 !web/pet543-renderer.js
+!web/ranch-effects.js
 !web/owner-weaken-presentation.js
 !web/owner-bind-presentation.js
 

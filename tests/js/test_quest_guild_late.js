@@ -82,6 +82,69 @@ test('all late actions bind the exact NPC, menu, bag and hero before preview and
   assert.deepEqual(JSON.parse(JSON.stringify(z.requests[0].body)),{...z.c,request_id:'write'});
  }
 });
+
+test('routes and advice require exact ordinary materials across slots and respect the active stage',()=>{
+ for(const [q,id,n,npc,area] of [[132,4410,6,'demia','pincer'],[133,4411,2,'demia','sphinx'],
+   [140,4421,10,'guild','fragrant-tree'],[142,4422,1,'tite',null]]){
+  const x=setup(q,'submit',[item(0,id,n)]),w=x.world,p=w.inventory.pocket;
+  delete p[0];
+  const route=()=>x.ui.objectives()[0].destination;
+  const info=()=>q<140?late.trackText(w):x.ui.guildText();
+  assert.equal(route(),area);
+  if(n>1)p[3]=item(3,id,n-1);
+  p[79]=item(79,id);
+  assert.equal(route(),npc);
+  if(q<140){assert.match(info(),/已备齐/);assert.doesNotMatch(info(),/寻找/)}
+  for(const update of [{option:1},{duration:7},{count:2}]){
+   p[79]={...item(79,id),...update};
+   assert.equal(route(),null);
+   assert.match(info(),/恰好/);
+  }
+  p[79]=item(79,id);
+  if(q!==132){
+   w.player.level=19;
+   assert.equal(route(),null);assert.match(info(),/达到/);
+  }
+  assert.equal(x.requests.length,0);
+ }
+});
+test('a stale receipt or a pending request blocks the corresponding route, including fruit',()=>{
+ for(const [q,id,n] of [[132,4410,6],[133,4411,2],[140,4421,10],[141],[142,4422,1],[145,4423,1]]){
+  const x=setup(q,'submit',id?[item(1,id,n)]:[]);
+  const route=()=>x.ui.objectives()[0].destination;
+  assert.ok(route());
+  x.ui.request={...x.c,request_id:'write'};
+  assert.equal(route(),null);
+  x.ui.request=null;
+  for(const status of ['pending','conflict','unconfirmed','confirmed']){
+   x.ui.previousOperation={quest:q,action:'submit',status};
+   assert.equal(route(),null);
+  }
+  x.ui.previousOperation={quest:q,action:'accept',status:'confirmed'};
+  assert.ok(route());
+ }
+ assert.doesNotMatch(late.fruitText(setup(145,'submit',[item(1,4423)]).world,true),/送至/);
+});
+test('reward and gathering capacity, conflicting logs and unrelated reads never authorize a route',()=>{
+ const x=setup(140,'gather');
+ x.world.inventory.pocket[4]=item(4,4419,100);
+ assert.equal(x.ui.objectives()[0].destination,null);
+ assert.match(x.ui.guildText(),/三种香柚/);
+ x.world.inventory.pocket[4]=item(4,4421,10);
+ x.world.inventory.pocket[3]=item(3,876,999);
+ assert.equal(x.ui.objectives()[0].destination,null);
+ assert.match(x.ui.guildText(),/奖励物品/);
+ delete x.world.inventory.pocket[3];
+ assert.equal(x.ui.objectives()[0].destination,'guild');
+ x.world.quests[142]=1;
+ assert.equal(x.ui.objectives()[0].destination,null);
+ assert.match(x.ui.guildText(),/冲突/);
+ const y=setup(141,'inspect');
+ y.ui.previousOperation={quest:140,action:'inspect',status:'sent'};
+ assert.equal(y.ui.objectives()[0].destination,'ancient-stele');
+ y.world.inventory.pocket[1]=item(1,875,999);
+ assert.equal(y.ui.objectives()[0].destination,null);
+});
 test('tree counts only 4421, stops at ten, requires matching exact reply and bag change',()=>{
  for(const id of [4419,4420,4421]){
   const x=setup(140,'gather',[item(0,4420,8),item(3,4421,9)]);
@@ -143,6 +206,51 @@ test('box acceptance requires an actual box, no progress inferred from a sent in
  assert.equal(setup(142,'submit',[item(4,4422)]).ui.objectives()[0].destination,'tite');
 });
 
+test('fruit tracker and stale preview stop on any 146 entry, even before or after 145',async()=>{
+ for(const state of [0,1,2,255]){
+  const y=setup(145,'submit',[item(0,4423)]);
+  assert.ok(y.ui.preview(y.d));
+  y.world.quests={145:1,146:state};
+  await y.ui.confirm();
+  assert.equal(y.requests.length,0);assert(!y.ui.draft);
+  const track=y.ui.objectives()[0];
+  assert.equal(track.destination,null);
+  assert.match(track.progress,/记录冲突/);
+  for(const log of [{146:state},{145:1,146:state},{145:2,146:state}]){
+   y.world.quests=log;y.world.map='059';
+   const text=late.fruitText(y.world);
+   assert.match(text,/记录冲突.*暂停交付/);
+   assert.doesNotMatch(text,/农场主|送至|已完成|升级/);
+  }
+ }
+});
+test('a running 146 keeps its own visible warning without a 145 destination',()=>{
+ const y=setup(145,'submit',[item(0,4423),item(1,4426)]);
+ for(const log of [{146:1},{145:2,146:1},{145:0,146:1},{145:255,146:1}]){
+  y.world.quests=log;
+  assert.deepEqual(late.fruitObjective(y.world),{title:'找克拉卡斯的叶子',progress:'任务记录冲突',goal:'暂停交付',destination:null});
+  assert.equal(y.ui.objectives().length,1);
+  y.world.quests_snapshot_complete=false;
+  assert.equal(y.ui.objectives().length,0);
+  y.world.quests_snapshot_complete=true;
+ }
+ for(const state of [0,2,255]){
+  y.world.quests={145:2,146:state};
+  assert.equal(late.fruitObjective(y.world),null);
+ }
+});
+test('a unique ordinary fruit box is required before directing a handoff',()=>{
+ const y=setup(145,'submit',[item(0,4423)]);
+ const box=y.world.inventory.pocket[0];
+ for(const field of ['option','option_level','duration','synergy','synergy_level','count']){
+  box[field]++;
+  assert.equal(y.ui.objectives()[0].destination,null);
+  assert.doesNotMatch(late.fruitText(y.world),/送至|预计交付后升级/);
+  box[field]--;
+ }
+ assert.equal(y.ui.objectives()[0].destination,'fruit-vendor');
+});
+
 test('fruit delivery uses its own locations, one box and an exact 8000 XP delta',()=>{
  const x=setup(145,'accept');
  assert.match(x.nodes['quest-action-status'].textContent,/农场主/);
@@ -200,6 +308,23 @@ test('Boy quests are type-limited, silent acceptance never synthesizes a reply',
   assert.equal(z.ui.operation.status,'confirmed');
  }
 });
+test('143 does not route duplicates, worn gear or deployed pets to a permanent hand-in',()=>{
+ const x=setup(143,'submit'),w=x.world,p=w.pets['1:5'];
+ const route=()=>x.ui.objectives()[0].destination;
+ assert.equal(route(),'mix-guild');
+ w.pets['1:6']={...p,slot:6,generation:2,level:1};
+ assert.equal(route(),null);assert.match(late.trackText(w),/全部被移除/);
+ assert.equal(x.ui.preview(x.d),false);
+ delete w.pets['1:6'];p.equipment_durations[0]=10;
+ assert.equal(route(),null);assert.match(late.trackText(w),/卸下装备/);
+ p.equipment_durations[0]=0;
+ w.pets['0:0']={...p,slot:0,storage:0,resource:7,generation:3};
+ assert.equal(route(),null);assert.match(late.trackText(w),/收回出战/);
+ delete w.pets['0:0'];assert.equal(route(),'mix-guild');
+ delete w.pets['1:5'];assert.equal(route(),'dracula');
+ w.pets_snapshot_complete=false;assert.equal(x.ui.objectives().length,0);
+ assert.equal(x.requests.length,0);
+});
 test('synthesis guild only previews the single original pet and matches its exact removal',()=>{
  for(const edit of [w=>w.pets['1:5'].equipment_items[0]=4,w=>w.pets['1:5'].generation++,
                     w=>w.pets['1:5'].origin.raw_hash='e'.repeat(64),w=>w.pet_roster_revision++,
@@ -219,6 +344,43 @@ test('synthesis guild only previews the single original pet and matches its exac
  x.event(x.operation(o));
  assert.equal(x.ui.operation.status,'confirmed');
  assert.match(x.ui.operationText(),/移除.*达Q拉.*合成助手工会认证书/);
+});
+test('Roy objectives use the current delivery conditions and stop on unresolved results',()=>{
+ for(const q of [143,144]){
+  const x=setup(q,'submit',q===143?[]:[item(4,4436)]),w=x.world;
+  const route=()=>x.ui.objectives()[0].destination;
+  const guidance=()=>{x.ui.paint();return x.nodes['quest-action-status'].textContent};
+  assert.equal(route(),'mix-guild');
+  assert.doesNotMatch(x.nodes['quest-action-status'].textContent,/进行中。前往/);
+  for(const status of ['unconfirmed','conflict','confirmed']){
+   x.ui.previousOperation=x.operation(null,status);
+   assert.equal(route(),null);
+   x.ui.previousOperation=null;
+  }
+  if(q===143){
+   w.inventory.pocket[0]=item(0,4435);
+   assert.equal(route(),null);assert.match(guidance(),/认证书/);
+   delete w.inventory.pocket[0];
+   for(let i=0;i<80;i++)w.inventory.pocket[i]=item(i,1);
+   assert.equal(route(),null);assert.match(guidance(),/背包/);
+  }else{
+   for(const patch of [{count:2},{duration:1},{option:1}]){
+    w.inventory.pocket[4]={...item(4,4436),...patch};
+    assert.equal(route(),null);assert.match(guidance(),/恰好/);
+   }
+   w.inventory.pocket[4]=item(4,4436);
+   w.player.level=19;assert.equal(route(),null);w.player.level=20;
+   w.pets_snapshot_complete=false;assert.equal(route(),null);w.pets_snapshot_complete=true;
+   w.pets['0:0']={storage:0,slot:0,resource:208};assert.equal(route(),null);
+   w.pets={};w.pet_roster_revision=21;
+   for(let slot=0;slot<20;slot++)w.pets['1:'+slot]={storage:1,slot,generation:slot+1,resource:208,
+    projection_revision:1,origin:{raw_hash:'0'.repeat(64)}};
+   assert.equal(route(),null);
+   delete w.pets['1:5'];assert.equal(route(),'mix-guild');
+   delete w.inventory.pocket[4];assert.equal(route(),'mutant-mouth');
+  }
+  assert.equal(x.requests.length,0);
+ }
 });
 test('synthesis second stage requires sample, first free pocket, matching pet and XP',()=>{
  const x=setup(144,'submit',[item(4,4436)]);

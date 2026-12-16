@@ -75,8 +75,10 @@ def scenarios(page,out,report):
     def click(name):page.locator('#pet-unequip-'+name).click()
     def capture(name):
         page.locator('#pet-unequip-panel').scroll_into_view_if_needed();page.screenshot(path=str(out/name));report['screenshots'].append(name)
+    seed(1146,'unsupported')
     page.locator('[data-panel-target="bag-panel"]').click()
-    seed(1146,'unsupported');assert page.locator('#pet-unequip-confirm').is_disabled();check('__t342.posts.length===0');done('unknown profile cannot submit')
+    assert page.get_by_role('button',name='确认宠物脱下1件',exact=True).count()==1
+    assert page.locator('#pet-unequip-confirm').is_disabled();check('__t342.posts.length===0');done('unknown profile cannot submit')
     seed(1147);choose();assert page.locator('#pet-unequip-confirm').is_enabled();capture('01-preview.png');click('cancel');check('__t342.posts.length===0');done('current worn item and server first-empty preview, cancel zero POST')
     choose();click('confirm');page.wait_for_function('__t342.posts.length===1');page.evaluate('()=>__t342.ui.confirm()')
     check('__t342.posts.length===1 && __t342.posts[0].body.expected_bag_slot===__t342.expectedBag && __t342.posts[0].body.pocket_slot===5 && __t342.posts[0].body.equipment_slot===0')

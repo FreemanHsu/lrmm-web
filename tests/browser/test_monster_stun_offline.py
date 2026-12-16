@@ -1,6 +1,7 @@
 """Normal-page stun selection/observation/recovery with synthetic events only."""
 import argparse,json
 from offline_page import ROOT,run_page
+from skill_shortcut import preview_shortcut, SHORTCUT_SOURCES
 from test_fireball_offline import SETUP as FIRE_SETUP,HISTORY
 SETUP=FIRE_SETUP.replace('1725','1742').replace('OFFLINE FIREBALL','OFFLINE STUN').replace('w.player.stats[11]=130','w.player.stats[11]=180').replace("s.fireball_capability={skill:8,level:5,target:'monster',mp_cost:65,max_distance:8,cooldown_ms:3500}","s.monster_stun_capability={skill:4,level:6,target:'monster',mp_cost:90,max_distance:8,cooldown_ms:6500,duration_ms:5500}").replace("kind:'fireball'","kind:'monster_stun'").replace('skill:8,level:5','skill:4,level:6').replace('cost:65','cost:90').replace("death_observed:status==='confirmed'","death_observed:false").replace('raw_result:1,damage:123','raw_result:1').replace('fireballUI.eventId','monsterStunUI.eventId').replace('火球术','昏迷术')
 
@@ -18,7 +19,7 @@ def verify(page,out,r):
     check('monsterStunUI.preview?.target.key==="4:23" && __calls.length===0','normal selection sends no POST')
     check('!!worldPreview.fireballGate() && !!worldPreview.petHealGate() && !!worldPreview.selfEvasionGate()','stun preview blocks all competing skill choices')
     page.locator('#skills-toggle').click();check('!monsterStunUI.busy && __calls.length===0','close cancels unsent choice')
-    panel();page.locator('#quickbar-source').select_option('skill:4:0');page.locator('#quickbar-target').select_option('0');page.locator('#quickbar-bind').click();page.locator('#quickbar-bind').blur();page.keyboard.press('F1')
+    preview_shortcut(page, 4, '#monster-stun-confirm')
     check('monsterStunUI.preview?.target.key==="4:23" && __calls.length===0','normal F1 chooses stun without submitting')
     page.locator('#monster-stun-cancel').click();check('!monsterStunUI.busy && __calls.length===0','cancel sends no POST')
     page.locator('#monster-stun-select').click();page.locator('#monster-stun-confirm').click()
@@ -39,4 +40,4 @@ def verify(page,out,r):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
-    raise SystemExit(run_page(a.output,'t742-stun-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py','tests/browser/test_fireball_live.py','tests/browser/live_owned_session.py','tests/browser/test_pet_heal_live.py'),verify))
+    raise SystemExit(run_page(a.output,'t742-stun-browser-',(__file__,*SHORTCUT_SOURCES,HISTORY,'tests/browser/test_fireball_offline.py','tests/browser/test_fireball_live.py','tests/browser/live_owned_session.py','tests/browser/test_pet_heal_live.py'),verify))

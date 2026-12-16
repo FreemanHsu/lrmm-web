@@ -212,7 +212,7 @@
  squad.append($('battle-hud'),$('member-selection'));command.append(squad,$('battle-panel'));
  const menu=document.querySelector('.native-menu');
  for(const button of menu.children){
-  button.title=({commu:'社区 · 私聊',store:'城镇商店 · 需与商人交互'})[button.dataset.nativeMenu]||button.textContent;
+  button.title=({commu:'社交 · 聊天、好友、队伍和交易',store:'城镇商店 · 需与商人交互'})[button.dataset.nativeMenu]||button.textContent;
   button.setAttribute('aria-label',button.title);
  }
  new MutationObserver(records=>{
@@ -344,20 +344,25 @@
   watch(id,text=>{if(game)message(text,id)});
  }
  watch('combat-log',text=>{if(game)message(text.split('\n').at(-1),'damage')});
- watch('chat-messages',()=>{if(game)message($('chat-messages').lastElementChild?.textContent,'whisper')});
+ watch('chat-messages',()=>{
+  const latest=$('chat-messages').lastElementChild;
+  if(!latest)for(const row of log.querySelectorAll('li.whisper'))row.remove();
+  else if(game)message(latest.textContent,'whisper');
+ });
  const target=$('field-target'),stop=$('battle-stop'),reselect=$('field-reselect');
  const recovery=$('field-recovery'),drop=$('field-drop'),position=$('field-position');
  function recoveryControl(button,id,context){
   let down;
   const reset=()=>{down=null};
-  button.onpointerdown=e=>{down=e.isPrimary&&e.button===0?context():null};
+  button.onpointerdown=e=>{down=e.isPrimary&&e.button===0?{value:context(),label:button.textContent}:null};
   button.onpointercancel=reset;
   window.addEventListener('blur',reset);
   document.addEventListener('visibilitychange',reset);
   button.onclick=e=>{
    const current=context(),source=$(id),pressed=down;reset();
    if(!current||document.hidden||!document.hasFocus()||button.hidden||recovery.hidden||
-      e.detail>1||e.detail===1&&current!==pressed||!source||source.disabled||source.hidden||
+      e.detail>1||e.detail===1&&(current!==pressed?.value||button.textContent!==pressed?.label)||
+      !source||source.disabled||source.hidden||
       button.textContent!==source.textContent)return;
    source.click();
   };
@@ -384,7 +389,10 @@
    const needsStillness=!$('bag-panel').hidden||!$('skills-panel').hidden;
    position.hidden=!!text||!sync||sync.hidden||sync.disabled||!live?.ready||
     (!live.motion.get(0)?.position_requires_resync&&!needsStillness);
-   if(!position.hidden)position.title=sync.title;
+   if(!position.hidden){
+    if(position.textContent!==sync.textContent)position.textContent=sync.textContent;
+    position.title=sync.title;
+   }
    recovery.hidden=!text&&position.hidden;
   }
   $('field-stop').hidden=stop.disabled&&!window.combatApproachUI?.intent;
@@ -393,11 +401,14 @@
  recoveryObserver.observe($('battle-panel'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden']});
  for(const panel of ['bag-panel','skills-panel'])recoveryObserver.observe($(panel),{attributes:true,attributeFilter:['hidden']});
  const draft=$('field-draft'),text=$('chat-text');
- const mirror=()=>{draft.value=text.value;draft.disabled=text.disabled};
+ const mirror=()=>{
+  if(draft.value!==text.value)draft.value=text.value;
+  if(draft.disabled!==text.disabled)draft.disabled=text.disabled;
+ };
  new MutationObserver(mirror).observe(text,{attributes:true,attributeFilter:['disabled']});
  text.addEventListener('input',mirror);$('chat-clear').addEventListener('click',mirror);
  draft.addEventListener('input',()=>{text.value=draft.value;text.dispatchEvent(new Event('input'))});
- function chat(){open('chat-panel');$('chat-recipient').focus({preventScroll:true})}
+ function chat(){open('chat-panel');window.socialUI?.show('chat');$(window.chatUI?.channel==='whisper'?'chat-recipient':'chat-text').focus({preventScroll:true})}
  $('field-whisper').onclick=chat;
  document.addEventListener('keydown',e=>{
   if(!game||!desktop.matches||!window.worldPreview?.live.ready||e.defaultPrevented||
@@ -406,7 +417,7 @@
   e.preventDefault();draft.focus({preventScroll:true});
  });
  draft.onkeydown=e=>{
-  e.stopPropagation();if(e.isComposing||e.keyCode===229||e.repeat)return;
+  e.stopPropagation();if(e.isComposing||e.keyCode===229||e.repeat||window.chatUI?.composing)return;
   if(e.key==='Enter')chat();
   if(e.key==='Escape')$('world').focus({preventScroll:true});
  };

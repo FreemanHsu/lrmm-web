@@ -36,7 +36,8 @@ def verify(page,out,r):
       for(const type of ['dragstart','dragover','drop','dragend'])document.addEventListener(type,e=>{
         if(type!=='dragover')__dragEvents.push({type,slot:e.target.closest?.('[data-slot]')?.dataset.slot,shift:e.shiftKey,types:[...(e.dataTransfer?.types||[])],effect:e.dataTransfer?.effectAllowed,prevented:e.defaultPrevented});
       });
-      document.querySelector('#quickbar>div').textContent='OFFLINE / SYNTHETIC · 背包拖放 · 零实服请求';
+      // The first div now owns the ten live buttons. Never replace its content.
+      if(document.querySelectorAll('#quickbar [data-quickbar-slot]').length!==10)throw Error('quickbar slots missing');
       const banner=document.createElement('div');banner.textContent='OFFLINE / SYNTHETIC · 合成背包 · 零实服请求';banner.style='background:#8b1616;color:white;padding:8px';document.getElementById('bag-panel').prepend(banner);
     }''')
     page.locator('[data-panel-target="bag-panel"]').click()

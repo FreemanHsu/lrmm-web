@@ -61,7 +61,7 @@ class AreaStunObservationTests(unittest.TestCase):
         self.assertFalse(AreaStunObservations(8,{**TARGET,'entry_generation':3}).public()['reported_success'])
         s.invalidate();self.assertFalse(s.public()['reported_success']);self.assertFalse(s.public()['end_observed'])
         self.assertEqual(s.public()['sequence'],7);s.observe_report(1,6);self.assertFalse(s.public()['reported_success'])
-        for bad in ({**TARGET,'key':'4:1024'},{**TARGET,'entry_generation':0}):
+        for bad in ({**TARGET,'key':'4:8192'},{**TARGET,'key':'4:0102'},{**TARGET,'entry_generation':0}):
             with self.assertRaises(ValueError):AreaStunObservations(7,bad)
 
 if __name__=='__main__':unittest.main()

@@ -17,6 +17,13 @@ def front(page, panel):
 def close(page, panel):
     window=page.locator('#'+panel)
     if window.is_visible():
+        if panel=='skills-panel':
+            # Skills use a dedicated fold control. The toolbar also folds
+            # a background skills window instead of raising it.
+            selector = '#skills-toggle' if window.get_attribute('data-front') is None else '#skills-fold'
+            page.locator(selector).click()
+            window.wait_for(state='hidden')
+            return
         front(page,panel)
         window.locator(f'[data-panel-close="{panel}"]').click()
         window.wait_for(state='hidden')

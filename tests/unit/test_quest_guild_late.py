@@ -12,6 +12,7 @@ from npc import npc_dialog
 from quest_action_profile import intent, profile
 from quest_guild_late import MENUS, REPLIES, FRUIT, REFUSAL, check_menu
 import test_quest_guild as guild
+from quest_pet_journal_cases import check_pet_history
 from test_quest_action_session import dialog, update
 
 
@@ -304,10 +305,12 @@ class GuildLateDispatch(unittest.IsolatedAsyncioTestCase):
         for item in (4422, 4423):
             with self.assertRaises(ValueError):
                 model(205, 'submit', baseline(145, True, stack(0, item, 2)))
-        blocked = baseline(145, True, stack(0, 4423))
-        blocked['quests']['146'] = 1
-        with self.assertRaises(ValueError):
-            model(205, 'submit', blocked)
+        for state in (0, 1, 2, 255):
+            for resource, action, active in [(205, 'submit', True), (206, 'accept', False)]:
+                before = baseline(145, True, stack(0, 4423)) if active else baseline(145, False)
+                before['quests']['146'] = state
+                with self.subTest(state=state, action=action), self.assertRaises(ValueError):
+                    model(resource, action, before)
 
     async def test_fruit_delivery_crosses_three_levels_before_absolute_xp(self):
         await self.place(145, True, 205)
@@ -355,7 +358,13 @@ class GuildLateDispatch(unittest.IsolatedAsyncioTestCase):
 
     async def test_boy_only_two_silent_acceptances_and_precise_material_costs(self):
         await self.place(132, False, 207)
-        self.assertIsNone(await self.read(132, False, 207))
+        # A different class cannot advance the introduction. The old fixture
+        # lacks a speaker generation and must now fail before its first send.
+        before = list(self.frames)
+        with self.assertRaises(ValueError):
+            await self.read(132, False, 207)
+        self.assertEqual(self.frames, before)
+        self.assertIsNone(self.b.quest_action_view()['candidate'])
         # Rebind through a complete synthetic 66 entry; never mutate the selected
         # role in a loaded world or bypass character-scoped operation guards.
         data = json.loads((_paths.ROOT / 'tests/fixtures/transition-entry-fixture.json').read_text())
@@ -411,6 +420,7 @@ class GuildLateDispatch(unittest.IsolatedAsyncioTestCase):
                 await self.receive(packet)
             self.assertEqual(self.operation()['status'], 'confirmed')
             self.assertEqual(self.operation()['observed']['pet']['resource'], 61 if q == 143 else 29)
+            check_pet_history(self, q)
         self.assertNotIn('1:4', self.b.world['pets'])
         self.assertEqual(self.b.world['pets']['1:0']['resource'], 29)
         self.assertFalse(self.aborted)

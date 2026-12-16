@@ -46,7 +46,10 @@ class OwnerMotionDeliveryTests(unittest.IsolatedAsyncioTestCase):
    self.b.epoch,self.b.client,self.b.world,zone,self.b.ready,self.b.entry_generation=saved;self.b.client.zone=zone
   self.assertEqual(self.b.dropped_old_updates,6)
  async def test_valid_delivery_and_unknown_slot(self):
+  self.b.entry_generation=17
   await self.receive();await self.queued[-1]
+  self.assertEqual([(e['type'],e['entry_generation']) for e in self.b.events
+                    if e['type'] in ('wire_update','update')],[('wire_update',17),('update',17)])
   self.assertEqual(len(self.updates()),1)
   self.assertEqual((self.updates()[0]['generation'],self.updates()[0]['motion_revision']),(11,1))
   del self.b.latest[3];count=len(self.queued)

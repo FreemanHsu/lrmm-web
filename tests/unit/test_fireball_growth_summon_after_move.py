@@ -16,6 +16,7 @@ class Fixture(OwnerPetSession):
  def __init__(self,state,raw,stationary=False):
   self.s=deepcopy(state);self.epoch=self.s['epoch'];self.entry_generation=self.s['entry_generation'];self.world=self.s['world'];self.latest=m.motions(self.s)
   self.rows=m.snapshot_rx_prefix(self.s,raw);self.owner_pets=m.preparation_lifecycle(self.s,self.rows)
+  self.world['pet_roster_entry_generation']=self.entry_generation
   if stationary:self.latest[0]['target']=deepcopy(self.latest[0]['cell']) # explicit synthetic legacy stationary comparison only
   self.client=SimpleNamespace(zone=object());self.owner_pet_context=(self.epoch,self.client,self.world,self.client.zone,self.entry_generation)
   self.loaded=True;self.ready=True;self.pending=None;self.motion_proof=True;self.motion_attack_tainted=False
@@ -64,6 +65,21 @@ class SummonAfterOwnerMoveTests(unittest.TestCase):
    with self.subTest(owner_field=field):
     bad=list(deepcopy(v));bad[0]['latest'][0][field]=value
     with self.assertRaises(AssertionError):prove(f,bad)
+ def test_entry_binding_is_exact_for_both_formats(self):
+  f=Fixture(self.state,self.rows);v=f.summon()
+  for x in (None,True,f.entry_generation+1):
+   with self.subTest(entry=x):
+    prior=deepcopy(f.events)
+    if x is None:del f.events[0]['entry_generation']
+    else:f.events[0]['entry_generation']=x
+    with self.assertRaisesRegex(AssertionError,'Exact lifecycle'):prove(f,v)
+    f.events=prior
+  del v[0]['world']['pet_roster_entry_generation']
+  with self.assertRaisesRegex(AssertionError,'Roster must'):prove(f,v)
+  del v[1]['world']['pet_roster_entry_generation']
+  with self.assertRaisesRegex(AssertionError,'Exact lifecycle'):prove(f,v)
+  for e in f.events:del e['entry_generation']
+  self.assertTrue(prove(f,v)['full_motion_verified'])
  def test_legacy_stationary_seed_is_unchanged(self):
   f=Fixture(self.state,self.rows,stationary=True);v=f.summon();p=prove(f,v);seed=p['latest'][1]
   self.assertTrue(seed['position_valid']);self.assertEqual(seed['position_source'],'owner_stationary_report')

@@ -45,6 +45,12 @@ VERIFIED = {
         'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
         'data/sprite/np024.an': 'b71e7c5ac13c6afbba24f6ffaecf653e064b0d836ea43cbdfe8e0d26c4dd7d07',
     }},
+    # Keep 250 as the np024 atlas owner for existing shared actors.
+    270: {'sprite': 24, 'menu_type': 51, 'files': {
+        'data/script/N0270.sct': '35ed3f409645282ef524389a6cc50495ca336079886cd08751bf96dfeeb30eee',
+        'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
+        'data/sprite/np024.an': 'b71e7c5ac13c6afbba24f6ffaecf653e064b0d836ea43cbdfe8e0d26c4dd7d07',
+    }},
     217: {'sprite': 24, 'menu_type': 51, 'files': {
         'data/script/N0217.sct': '83bab5083ce624f6a615bf978614c8075a189b1abb85950fbd1dddb5ee63a8a5',
         'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
@@ -258,6 +264,22 @@ if any(profile != VERIFIED[r] for r, profile in RETURN_PROFILES.items() if r in 
 RETURN_NPCS = {r: profile for r, profile in RETURN_PROFILES.items() if r not in VERIFIED}
 FRONTIER_NPCS.update(RETURN_NPCS)
 VERIFIED.update(RETURN_NPCS)
+TRAVEL_NPCS = npc_sources(registry(travel=True))
+if TRAVEL_NPCS.keys() & VERIFIED.keys():
+    raise ValueError('Travel NPC identity already assigned')
+FRONTIER_NPCS.update(TRAVEL_NPCS)
+VERIFIED.update(TRAVEL_NPCS)
+
+# 111's return guide has a separate SCT. Only the np028 graphics and
+# non-zero pause behaviour are shared with NPC383, never menu permissions.
+RETURN_GUIDE = {'sprite': 28, 'menu_type': 51, 'files': {
+    'data/script/N0281.sct': 'e3aec87ca9443353c207920e415d77560d376b1ad9db2f1b8539ba1d7387e322',
+    'data/sprite/np028.ina': 'deb35987a9b282173593f307f4f080aebf25ce4d750cfcb66ad1e4980ada63f6',
+    'data/sprite/np028.an': '2200f1a6b64b47886a9e94ec87f1f7fb0db690088aba238477d4f563aa5a9bc0',
+}}
+if 281 in VERIFIED:
+    raise ValueError('Duplicate return guide')
+FRONTIER_NPCS[281] = VERIFIED[281] = RETURN_GUIDE
 
 # T706: separate background-dependent pipeline, never accepted by the PNG builder.
 MARKED_VERIFIED = {

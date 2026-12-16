@@ -59,7 +59,7 @@ class SelfEvasionPresentation {
   if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(id)||this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
   const started=this.now();if(!Number.isFinite(started))return false;
   this._expirePendingSounds(started);
-  this.seen.add(id);this.current={started,tick:0,poseCancelled:false};this._playSound(this.current);return true;
+  this.seen.add(id);this.current={started,tick:0,type:context.world?.player?.type,poseCancelled:false};this._playSound(this.current);return true;
  }
  _tick(){
   this._expirePendingSounds();
@@ -69,8 +69,15 @@ class SelfEvasionPresentation {
   if(instance.tick>=41){this.current=null;return null}
   return instance.tick;
  }
- pose(){
-  const tick=this._tick();if(tick===null||tick>=30||this.current.poseCancelled)return null;
+ pose(...binding){
+  const tick=this._tick();if(tick===null||this.current.poseCancelled||binding.length&&this.current.type!==binding[0])return null;
+  return this.poseAt(tick,...binding);
+ }
+ // Remote casters have their own clock. Never advance the local sound or pose.
+ poseAt(tick,type,atlas){
+  if(this.destroyed||!this.pack||!Number.isInteger(tick)||tick<0)return null;
+  if(arguments.length>1)return root.LowFireballPresentation?.helpers?.castPose?.(type,0,tick,atlas)??null;
+  if(tick>=30)return null;
   let elapsed=tick*25;
   for(let step=0;step<this.pack.actor.step_ms.length;step++){
    const duration=this.pack.actor.step_ms[step];
@@ -82,6 +89,10 @@ class SelfEvasionPresentation {
  cancelPose(){if(this.current)this.current.poseCancelled=true}
  draw(ctx,position,camera){
   const tick=this._tick();if(tick===null)return;
+  this.drawAt(tick,ctx,position,camera);
+ }
+ drawAt(tick,ctx,position,camera){
+  if(this.destroyed||!this.pack||!Number.isInteger(tick)||tick<0||tick>=41)return;
   if(!position||!camera||![position.x,position.y,camera.x,camera.y].every(Number.isFinite))return;
   const step=tick>=40?0:Math.floor(tick/2),frame=this.pack.frames[this.pack.steps[step]];
   if(frame.width===0||frame.height===0)return;

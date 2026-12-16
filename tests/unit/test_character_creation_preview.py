@@ -26,6 +26,8 @@ class CreationPreviewTests(unittest.TestCase):
         files = json.loads((preview.ROOT / 'assets-manifest.json').read_text())['files']
         expected = {f'character-creation/type{kind}-head{head}-rgb565.png'
                     for kind, heads in enumerate(HEAD_OPTIONS) for head in heads}
+        expected.add('character-name-policy/character-name-policy.json')
+        expected.add('character-creation/character-creation-preview.json')
         self.assertFalse(expected.difference(files))
 
     def test_module_import_does_not_require_pillow_or_side_effect_modules(self):

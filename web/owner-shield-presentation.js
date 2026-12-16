@@ -99,11 +99,21 @@ class OwnerShieldPresentation {
  casterPose(binding){
   if(binding!==undefined)this.retainActor(binding);
   if(!this._live()||!this.current||this.current.poseCancelled)return null;
-  let elapsed=this.current.tick*25;
+  return this.poseAt(this.current.tick);
+ }
+ // Observers read the same 25 ms sequence without taking an owner receipt.
+ poseAt(tick){
+  if(this.destroyed||!this.pack||!Number.isInteger(tick)||tick<0||tick>=30)return null;
+  let elapsed=tick*25;
   for(let step=0;step<20;step++){const duration=this.pack.caster.step_ms[step];if(elapsed<duration)return {action:3,direction:0,step};elapsed-=duration}
   return null;
  }
  cancelPose(){if(this.current)this.current.poseCancelled=true}
+ drawAt(tick,ctx,position,camera){
+  if(this.destroyed||!this.pack||!Number.isInteger(tick)||tick<0||tick>=59)return false;
+  // At completion the frame index wraps once before removal.
+  return drawFrame(ctx,this.pack.effect.frames[tick===58?0:Math.floor(tick/2)],position,camera);
+ }
  drawAfterBody(ctx,binding,camera){
   if(!this.retainActor(binding))return false;
   let drawn=false;

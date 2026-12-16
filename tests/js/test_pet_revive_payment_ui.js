@@ -26,6 +26,16 @@ function setup(s=state(),siblings=false){
  return {ui,w,live,node,calls,choose,event,get refreshes(){return refreshes}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+test('a fresh synthesis result with zero HP is not a core and has no paid revival',()=>{
+ const s=state();
+ Object.assign(s.world.pets['1:1'],{variant:0,hp:0,resource:263,level:18,max_hp:157});
+ s.pet_revive_service.quotes=[];
+ const x=setup(s);
+ assert.match(x.node('costs').children[0].textContent,/生命为 0.*召唤条件/);
+ assert.equal(x.node('source').disabled,true);
+ assert.equal(x.node('confirm').disabled,true);
+ assert.equal(x.calls.length,0);
+});
 test('no quote keeps read service available, never estimates or submits',async()=>{
  for(const quotes of [undefined,[],null,{}]){
   const s=state();s.pet_revive_service.quotes=quotes;const x=setup(s);

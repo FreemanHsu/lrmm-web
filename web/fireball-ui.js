@@ -63,11 +63,12 @@ class FireballUI {
  }
  casterGate(){
   const w=this.world,p=w?.player;
-  if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,1023))return '等待当前连接同步。';
+  if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,8191))return '等待当前连接同步。';
   if(this.flight)return '请等待此次火球术结果；结果未明时不会重发。';
   if(!capability(this.capability))return '当前火球术配置能力未确认，暂不能施放。';
   if(!this.learned())return '需完整同步本人已学火球术等级及对应配置。';
   if(!stats(p))return '等待存活角色的完整 HP、MP 同步。';
+  const cooldown=root.ownerSkillCooldown?.reason(w);if(cooldown)return cooldown;
   if(this.cooldown())return '共享冷却剩余 '+this.cooldown()+' 秒。';
   if(p.stats[11]<this.capability.mp_cost)return `火球术需要主人 ${this.capability.mp_cost} MP，当前 MP 不足。`;
   return '';
@@ -112,7 +113,7 @@ class FireballUI {
  sync(state,generation=this.v.live.generation){
   if(!object(state)||state.epoch!==this.v.live.epoch||!int(state.epoch,Number.MAX_SAFE_INTEGER)||generation!==this.v.live.generation)return;
   if(this.boundStream===generation&&int(state.last_event_id,Number.MAX_SAFE_INTEGER)&&state.last_event_id<this.eventId)return;
-  const hasContext=typeof state.world?.map==='string'&&!!state.world.map&&int(state.world.player?.entity_id,1023);
+  const hasContext=typeof state.world?.map==='string'&&!!state.world.map&&int(state.world.player?.entity_id,8191);
   const same=this.boundEpoch===state.epoch&&(!hasContext||this.boundMap===state.world.map&&this.boundActor===state.world.player.entity_id);
   this.serial++;this.boundEpoch=state.epoch;this.boundStream=generation;this.world=state.world;this.preview=null;this.note='';
   if(hasContext){this.boundMap=this.world.map;this.boundActor=this.world.player.entity_id}
@@ -185,7 +186,7 @@ class FireballUI {
  paint(){
   if(this.preview&&!this.previewValid()){this.preview=null;this.note='目标、技能、MP 或连接已变化，请重新选择。'}
   const remaining=this.cooldown();
-  if(remaining&&this.cooldownTimer==null){
+  if(remaining&&root.ownerSkillCooldown?.world!==this.world&&this.cooldownTimer==null){
    this.cooldownTimer=setTimeout(()=>{this.cooldownTimer=null;this.paint()},Math.min(1000,Math.max(16,this.cooldownUntil-this.v.live.bridgeNow()-(remaining-1)*1000)));
   }
   const gate=this.gate(),p=this.preview,m=this.bound()?this.selected():null,op=this.bound()?this.operation:null;

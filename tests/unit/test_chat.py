@@ -3,11 +3,12 @@ import _paths
 import unittest
 import struct
 from chat import (ChatState, MAX_MESSAGES, MAX_REQUESTS, whisper_request,
+                  channel_request, parse_channel,
                   whisper_request_bytes, parse_whisper, parse_whisper_failure)
 
 
 class WhisperCodecTests(unittest.TestCase):
-    def test_native_layout_and_ascii_policy(self):
+    def test_native_layout_and_recipient_policy(self):
         self.assertEqual(whisper_request('Player2', 'hello /#%'),
                          b'\x7ePlayer2\0hello /#%\0')
         self.assertEqual(len(whisper_request('A'*12, 'B'*127)), 142)
@@ -17,7 +18,32 @@ class WhisperCodecTests(unittest.TestCase):
         self.assertEqual(parse_whisper(native),
                          dict(channel='whisper', sender='小明', text='你好'))
         with self.assertRaises(ValueError): whisper_request('小明', 'hello')
-        with self.assertRaises(ValueError): whisper_request('Player2', '你好')
+        self.assertEqual(whisper_request('Player2', '你好'),
+                         b'\x7ePlayer2\0\xc4\xe3\xba\xc3\0')
+
+    def test_chinese_mixed_text_byte_limit_and_literal_prefix(self):
+        for line in ('你'*63, '你'*63+'a', 'a'*125+'好', ' /世界 你好！　',
+                     '#秘密', '$“你好，朋友……”', '【测试】１２３ＡＢＣ～'):
+            with self.subTest(line=line):
+                wire = whisper_request('A', line)
+                self.assertEqual(wire, b'\x7eA\0'+line.encode('gbk')+b'\0')
+                self.assertEqual(parse_whisper(wire)['text'], line)
+        for line in ('你'*64, 'a'*126+'好', '　 ', '\u200b', '私聊\ufffd', '你\n',
+                     '你\0', 'a\u0085', '\ufeff', '𠀀', '龦', '你🙂'):
+            with self.subTest(line=line), self.assertRaises(ValueError) as err:
+                whisper_request('A', line)
+            self.assertNotIn(line, str(err.exception))
+
+    def test_supported_double_byte_repertoire_round_trips_in_both_codecs(self):
+        chars = (''.join(chr(n) for n in range(0x4e00, 0x9fa6)) +
+                 ''.join(chr(n) for n in range(0xff01, 0xff5f)) +
+                 '　〇、。…—·“”‘’《》〈〉「」『』【】￥')
+        for start in range(0, len(chars), 63):
+            line = chars[start:start+63]
+            wire = whisper_request('A', line)
+            self.assertEqual(len(wire), 4+2*len(line))
+            self.assertEqual(wire[3:-1], line.encode('gbk'))
+            self.assertEqual(parse_whisper(wire)['text'], line)
 
     def test_no_lossy_encoding_or_command_expansion(self):
         for name, text in [('A'*13, 'b'), ('A', 'b'*128), ('', 'b'), ('A', ''),
@@ -45,6 +71,55 @@ class WhisperCodecTests(unittest.TestCase):
         for wire in (b'\x7e'+b'a'*13+b'\0x\0', b'\x7eA\0'+b'x'*128+b'\0',
                      b'\x7e\xff\0x\0', b'\x7eA\0\x81\0'):
             with self.assertRaises(ValueError): parse_whisper(wire)
+
+
+class ChannelCodecTests(unittest.TestCase):
+    def test_local_emotes_are_exact_script_rows_one_through_fifteen(self):
+        for suffix in 'abcdefghijklmno':
+            text = '@' + suffix
+            wire = text.encode('ascii') + b'\0'
+            self.assertEqual(channel_request('local', text), b'\x7d' + wire)
+            self.assertEqual(parse_channel(b'\x7d\x34\x12A\0' + wire)['text'], text)
+            self.assertEqual(whisper_request('A', text), b'\x7eA\0' + wire)
+            with self.assertRaises(ValueError):
+                channel_request('party', text, envelope=b'UID!\x02', party_id=513)
+        for text in ('@', '@A', '@p', '@q', '@go', '@stop', '@x', '@o ', ' @a', '@a@b',
+                     '@a\n', '@a\0', '@a你好', '＠ａ'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                channel_request('local', text)
+
+    def test_different_channel_layouts_and_byte_limits(self):
+        for text in ('附近你好', '中'*63+'x'):
+            wire = text.encode('gbk')+b'\0'
+            self.assertEqual(channel_request('local', text), b'\x7d'+wire)
+            self.assertEqual(channel_request('party', text, envelope=b'UID!\x02', party_id=513),
+                             b'\xc9\x0aUID!\x01\x02'+wire)
+            self.assertEqual(parse_channel(b'\x7d\x01\x02A\0'+wire),
+                             dict(channel='local', sender='A', entity_id=513, text=text))
+            self.assertEqual(parse_channel(b'\xc9\x0aA\0'+wire),
+                             dict(channel='party', sender='A', text=text))
+        for text in ('中'*64, '/command', ' $party', '#guild', '@hello', '你\0x', '🙂'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                channel_request('local', text)
+        for channel, envelope, party in [('party', None, 3), ('party', b'UID!\x04', 3),
+                                         ('party', b'UID!\x01', True), ('local', b'UID!\0', 1),
+                                         ('guild', None, None)]:
+            with self.assertRaises(ValueError):
+                channel_request(channel, 'hello', envelope=envelope, party_id=party)
+
+    def test_strict_channel_rx_and_party_membership(self):
+        for head in (b'\x7d\x34\x12', b'\xc9\x0a'):
+            data = head+b'A\0hello\0'
+            for cut in range(len(data)):
+                with self.assertRaises(ValueError):
+                    parse_channel(data[:cut])
+            for invalid in (data+b'\0', head+b'A\0\x81\0', head+b'A'*13+b'\0text\0',
+                            head+b'A\0'+b'x'*128+b'\0', b'\xc9\x0bA\0text\0'):
+                with self.assertRaises(ValueError):
+                    parse_channel(invalid)
+        state = ChatState(3)
+        self.assertIsNone(state.receive(3, data))
+        self.assertEqual(state.snapshot()['messages'], [])
 
 
 class WhisperStateTests(unittest.TestCase):
@@ -124,14 +199,14 @@ class ExistingMultiplayerIdentityTests(unittest.TestCase):
     def test_player_and_three_pet_slots_share_owner_but_keep_distinct_keys(self):
         from entry import entity_entry, entity_motion
         # Native MakeNewHero/Hench and MakeMovingHero fixed header layouts.
-        # Opaque tails are intentionally not a claim of complete remote appearance.
+        # Empty synthetic appearance/guild/effect fields, plus 6A's extra byte/word.
         for kind in range(4):
             actor, direction, resource = 513, 7, (2 if kind == 3 else 208)
             for opcode in (0x6a, 0x6b):
                 wire = bytes([opcode]) + struct.pack('<HHBBBHI B',
                     kind << 13 | actor << 3 | direction, resource << 5 | 5,
                     0, 133, 100, 15, 0x12345678, 1) + b'Remote\0'
-                entity = entity_entry(wire)
+                entity = entity_entry(wire + bytes((55 if opcode == 0x6a else 52) if kind == 3 else 1))
                 self.assertEqual(entity['key'], f'{kind}:{actor}')
                 self.assertEqual(entity['direction'], direction)
                 self.assertEqual(entity['name'], 'Remote')
@@ -139,7 +214,7 @@ class ExistingMultiplayerIdentityTests(unittest.TestCase):
             moving = b'\x6c' + struct.pack('<HHB4BIHIB',
                 kind << 13 | actor, resource << 5 | 5, 0,
                 133, 100, 134, 101, 98765, 15, 0x12345678, 1) + b'Remote\0'
-            entity = entity_entry(moving)
+            entity = entity_entry(moving + bytes(52 if kind == 3 else 1))
             motion = entity_motion(b'\x78' + struct.pack('<HB4BI', kind << 13 | actor,
                                    5, 133, 100, 134, 101, 98765))
             self.assertEqual(entity['key'], motion['key'])

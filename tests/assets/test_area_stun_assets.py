@@ -15,6 +15,7 @@ import unittest
 from unittest import mock
 
 import build_area_stun_assets as builder
+from protocol import crypt, TABLE
 from area_stun_effect import decode_area_stun_an, blend_rgb565
 from fireball_effect import decode_marked_an
 from ina import FormatError, parse_ina_bytes
@@ -80,6 +81,19 @@ class AreaStunOriginalAssetsTests(unittest.TestCase):
         cls.base = Path(cls.tmp.name)
         cls.output = cls.base / 'pack'
         cls.pack = builder.build_area_stun_assets(CLIENT, cls.output)
+
+    def test_resisted_script_shares_only_the_first_slot(self):
+        def slots(number):
+            raw = (CLIENT / f'data/script/spl{number}.sct').read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                             builder.evidence()['sources'][f'data/script/spl{number}.sct'])
+            lines = crypt(raw, 123, TABLE[500]).decode('gb18030').splitlines()
+            return [list(map(int, line.split())) for line in lines[1:13]]
+        success, resisted = slots(210), slots(212)
+        self.assertEqual([row[0] for row in resisted], [row[0] for row in success])
+        self.assertEqual([row[0] for row in resisted], [1,1,2,0,1,0,2,0,1,0,92,150])
+        self.assertTrue(all(len(row) >= 2 and not any(row[1:]) for row in resisted))
+        self.assertEqual([row[1] for row in success][-2:], [93,161])
 
     def test_all_37_frames_669944_pixels_records_and_native_blend(self):
         count, total = 0, 0

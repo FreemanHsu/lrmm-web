@@ -15,6 +15,17 @@ class NpcSessionTests(unittest.IsolatedAsyncioTestCase):
  async def asyncTearDown(self):await test_gameplay.GameplaySession.asyncTearDown(self)
  def packet(self,npc=3):return bytes([0xa7,npc,0,2,0,0])+b'hello\0'+struct.pack('<H',256)+b'next\0'
  async def open(self,obj=None):return await self.b.api_post('/api/npc/open',obj or self.obj)
+ async def test_arena_returns_have_no_generic_open_or_select(self):
+  for rid,zone,cell in [(274,'070',[136,88]),(275,'071',[110,88]),(276,'071',[161,153])]:
+   self.b.world['map']=zone
+   self.b.world['entities']['5:3'].update(resource=rid,cell=cell,entry_generation=8)
+   obj=dict(self.obj,expected_resource=rid,npc_generation=8)
+   with self.assertRaisesRegex(ValueError,'尚未完成行为核验'):
+    await self.open(obj)
+   for choice in (2,3,4):
+    with self.assertRaisesRegex(ValueError,'尚未完成行为核验'):
+     await self.b.api_post('/api/npc/select',dict(obj,choice=choice,revision=1))
+   self.assertFalse(self.sent or self.b.dialog_session.pending or self.b.dialog_session.requests)
  async def test_actual_option_ids_preserved_but_unreviewed_action_cannot_send(self):
   await self.open();self.assertEqual(self.sent,[bytes.fromhex('a603000100')])
   await self.b.on_packet(self.packet(),1)

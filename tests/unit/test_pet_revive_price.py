@@ -60,8 +60,15 @@ class PetRevivePriceTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(json.dumps(observed).encode()).hexdigest(),
                          '015579bb53c1baa48568899524cc2f9814f4ac50a32c04c3963771ec3201a844')
 
+    def test_low_levels_only_identity_tax_enabled(self):
+        for level, fee in enumerate((1, 5, 15, 32, 55, 88), 1):
+            self.assertEqual(possible_fees(fee, 100), (fee,))
+            for tax in range(256):
+                expected = dict(price_profile=TAX100_PROFILE, fee=fee) if tax == 100 else None
+                self.assertEqual(quote(level, tax), expected)
+
     def test_other_wire_levels_are_unsupported_without_extrapolation(self):
-        for level in (0, 1, 6, 9, 25, 36, 49, 51, 219, 7132, 65535):
+        for level in (0, 9, 25, 36, 49, 51, 219, 7132, 65535):
             for tax in range(256):
                 self.assertIsNone(quote(level, tax))
 
@@ -75,7 +82,7 @@ class PetRevivePriceTests(unittest.TestCase):
         self.assertEqual(set(result['gaps']), {9, 25, 36, 49})
         self.assertEqual(result['gaps'][36], [7775, 7775, 7776, 7775, 7776, 7775,
                                               7776, 7775, 7776, 7775, 7776, 7775])
-        for level in range(7, 51):
+        for level in range(1, 51):
             q = quote(level, 100)
             self.assertEqual(q and q['fee'], result['bases'].get(level))
 

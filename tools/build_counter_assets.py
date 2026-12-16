@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build only pinned skill3/lv5 self-cast resources into an isolated build or the production counter cache."""
+"""Build pinned skill 3 self-cast resources for the original five levels."""
 import argparse
 import hashlib
 import io
@@ -27,6 +27,53 @@ SOURCE_SHA256 = {
     'data/effect/0091.wav': 'a0e406217a6262ea9742c0399ce480fc2f9b4bc14a2b70a2e2d54821f14b75b7',
     'data/sprite/hg000.ina': '74dcc73d1018e4aab721c11658884b0132ac4e6fe229131e312e893996d70e6a',
 }
+
+
+LOWER_SOURCES = {
+    'script/spl120.sct': 'be1999decaaaa81f346dea06ad48fe8331e6ebb14b1ff27662b3c9ee39f025bc',
+    'script/spl121.sct': '0e8dff5a57a62036357a09ee9b5e99088e591bf7b84446524707081961c2a612',
+    'script/spl122.sct': '7f8c2160b249cee786d757bf3d5d046593743d9a187b910ddd262c4aba1b8e37',
+    'script/spl123.sct': '96de536d971b8fe3eebab5de576ad143837249599b6e1e574cf054ad4a736ab0',
+    'sprite/ef414.ina': '1c4ef1d7b9c3726b0e8a779a225af1b4e40a15973400c873fac7e8865a66ab9c',
+    'sprite/ef414.an': '4e027bcf2df3beaf1cef95249ea356e4831057ac0766475114c9b56e6d19909c',
+    'sprite/ef290.ina': 'b99bdd50f6109d9f15c3353720fede56490d1433cfcea4ff38dc59a4b2af957c',
+    'sprite/ef290.an': 'ee5caa8c1656a31fc7b49f4ed8ba375647d6f02dedf77833e424b5ac222ad921',
+}
+
+
+def lower_effects(root):
+    def read(path):
+        raw = (Path(root)/'data'/path).read_bytes()
+        require(hashlib.sha256(raw).hexdigest()==LOWER_SOURCES[path], 'Counter input changed: '+path)
+        return raw
+
+    for script in range(120,124):
+        read(f'script/spl{script}.sct')
+    result = {}
+    for number,frames,pixels in ((414,3,15488),(290,9,34669)):
+        resource = 'ef'+str(number)
+        decoded = decode_marked_an(read('sprite/'+resource+'.an'),max_frames=frames,max_pixels=pixels)
+        images = decoded['frames']
+        require(len(images)==frames and sum(len(f['pixels']) for f in images)==pixels,'Unexpected frame data')
+        ina = parse_ina_bytes(read('sprite/'+resource+'.ina'))
+        require(ina['directions']==1 and [a['id'] for a in ina['actions']]==[0],'Unexpected actions')
+        timeline = ina['actions'][0]['steps']
+        expected = ([0,0,1,1,2,2,0,0,0,0,1,1,1,2,2,2] if number==414
+                    else [i//2 for i in range(18)])
+        require([s['layers'][0]['frame'] for s in timeline]==expected,'Unexpected counter steps')
+        steps = []
+        for i,step in enumerate(timeline):
+            require(step['events']==[-1]*5,'Unexpected counter event')
+            for j,layer in enumerate(step['layers']):
+                enabled = j==0 and (number!=414 or i>=8)
+                require(layer['order']==[j] and not layer['rotation'] and layer['raw_aux']==[0]*3
+                        and layer['flags']==(32 if enabled else 0) and (not j or layer['frame']==-1),
+                        'Unexpected counter layer')
+            # A valid frame index on a disabled layer still draws nothing.
+            steps.append(expected[i] if step['layers'][0]['flags']==32 else -1)
+        result[resource] = dict(steps=steps,frames=[
+            {k:f[k] for k in ('x','y','width','height','pixels')} for f in images])
+    return result
 
 
 def build_pack(client_root):
@@ -80,6 +127,7 @@ def build_pack(client_root):
                               limitations=['Static original evidence; Windows playback unmeasured',
                                            'RGB565 only; browser and real cast validation remain root work',
                                            'Self result1 cast presentation; nonzero value numbers not exported']))
+    pack['lower'] = lower_effects(client_root)
     return pack, wav_data
 
 
@@ -87,7 +135,7 @@ def javascript(pack):
     payload = json.dumps(pack, ensure_ascii=True, separators=(',', ':'))
     for char, escaped in (('<', '\\u003c'), ('>', '\\u003e'), ('&', '\\u0026')):
         payload = payload.replace(char, escaped)
-    return ('/* Pinned ef270 sparse writes; native OR plus u16 store, never saturate. */\n'
+    return ('/* Pinned counter effects. Sparse RGB565 writes and native OR. */\n'
             '(function(root){"use strict";const pack=' + payload + ';\n'
             'root.LRMM_COUNTER=pack;\n'
             'if(typeof module!=="undefined"&&module.exports)module.exports=pack;\n'

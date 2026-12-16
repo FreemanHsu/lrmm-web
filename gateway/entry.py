@@ -2,6 +2,7 @@
 import hashlib
 import struct
 from skill_effects import skill_effect_snapshot
+from remote_presence import read_remote_entry
 
 class Reader:
     def __init__(self, data): self.data, self.pos = data, 0
@@ -78,7 +79,7 @@ def entity_entry(body):
         e={'kind':a>>13,'id':a&8191,'resource':b>>5,'budget':b&31,'status':body[5],
            'cell':list(body[6:8]),'target':list(body[8:10]),'deadline':int.from_bytes(body[10:14],'little'),
            'level':int.from_bytes(body[14:16],'little')}
-        if e['kind'] in (0,1,2,3):e['name']=Reader(body[21:]).string()
+        if e['kind'] in (0,1,2,3):e.update(read_remote_entry(Reader(body[21:]),body[0],e))
         e['key']=f'{e["kind"]}:{e["id"]}'
         if e['kind']==4:
             if len(body)<26:raise ValueError('Truncated moving monster health')
@@ -89,7 +90,7 @@ def entity_entry(body):
     e={'kind':a>>13,'id':(a>>3)&1023,'direction':a&7,'resource':b>>5,'budget':b&31,
        'status':body[5],'cell':list(body[6:8]),'level':int.from_bytes(body[8:10],'little')}
     if e['kind']==5 and len(body)<16:raise ValueError('Truncated NPC extra byte')
-    if e['kind'] in (0,1,2,3):e['name']=Reader(body[15:]).string()
+    if e['kind'] in (0,1,2,3):e.update(read_remote_entry(Reader(body[15:]),body[0],e))
     e['key']=f'{e["kind"]}:{e["id"]}'
     if e['kind']==4:
         if len(body)<20:raise ValueError('Truncated monster health')

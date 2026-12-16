@@ -25,11 +25,11 @@ class Bridge:
   self.log=RUNTIME/'live-events.ndjson'
  def emit(self,kind,**data):
   self.serial+=1;e={'id':self.serial,'type':kind,'bridge_ms':now(),**data};self.events.append(e);self.events=self.events[-2000:]
-  # Private chat stays in the bounded live stream, never permanent diagnostics.
-  if kind!='chat_state':
+  # Private social state stays in the bounded live stream, never permanent diagnostics.
+  if kind not in ('chat_state','party_state','player_trade','guild_charter','guild_state'):
    logged=e
    if kind=='snapshot' and isinstance(e.get('state'),dict):
-    logged={**e,'state':{k:v for k,v in e['state'].items() if k!='chat'}}
+    logged={**e,'state':{k:v for k,v in e['state'].items() if k not in ('chat','party','player_trade','charter','guild_members','guild_view')}}
    with self.log.open('a')as f:f.write(json.dumps(logged,separators=(',',':'))+'\n')
   for q in list(self.listeners):
    if q.full():

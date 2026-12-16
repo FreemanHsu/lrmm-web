@@ -53,7 +53,8 @@ SOURCE_NAMES = (
     'tools/research_item_duration.py', 'gateway/starter_reward_registry.py',
     'gateway/starter_reward_journal.py', 'gateway/durable_json_store.py',
     'gateway/starter_reward_snapshot.py', 'gateway/starter_reward_manifest.py',
-    'gateway/pet_view.py', 'gateway/entry.py', 'gateway/skill_effects.py', 'gateway/npc.py',
+    'gateway/pet_view.py', 'gateway/entry.py', 'gateway/remote_presence.py',
+    'gateway/skill_effects.py', 'gateway/npc.py',
 )
 LIMITS = [
     'One fixed s_item idx3704 SELECT, 22 columns, LIMIT2 detects duplicate rows; no accounts or other items.',

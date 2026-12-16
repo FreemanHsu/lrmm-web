@@ -2,6 +2,7 @@
 import argparse
 import json
 from offline_page import ROOT, run_page
+from experience_controls import front, close
 
 CAST = 'docs/evidence/t841-self-effect-actual01/report.json'
 FOREST = 'docs/evidence/t810-map114-actual03/report.json'
@@ -30,7 +31,9 @@ def verify(page, out, report):
     page.evaluate('__seed', before)
     page.wait_for_load_state('networkidle')
     page.evaluate('s=>{window.__cast=s.world.skill_operation;window.__effect=s.world.skill_effects;window.__authority=JSON.stringify({player:worldPreview.liveWorld.player,inventory:worldPreview.liveWorld.inventory,pets:worldPreview.liveWorld.pets})}', confirmed)
+    front(page,'system-panel')
     page.locator('#sound-enabled').check()
+    close(page,'system-panel')
     page.evaluate('''async()=>{await __emit({type:'skill_effects',state:__effect});window.__authority=JSON.stringify({player:worldPreview.liveWorld.player,inventory:worldPreview.liveWorld.inventory,pets:worldPreview.liveWorld.pets});await __emit({type:'skill_operation',operation:__cast});__order=[];worldPreview.render()}''')
     check('!!counterPresentation.pack && counterPresentation.pose()?.action===3 && counterPresentation.pose()?.direction===0', 'Actual skill3lv5 receipt starts original effect and type0 action3')
     check('__order.indexOf("body")>=0 && __order.indexOf("body")<__order.indexOf("counter")', 'Counter pass1 draws after original equipped player body')

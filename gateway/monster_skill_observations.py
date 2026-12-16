@@ -18,6 +18,19 @@ def _integer(value, low, high=None):
     return type(value) is int and value >= low and (high is None or value <= high)
 
 
+def _validate_observation(epoch, target, *, max_id):
+    if not _integer(epoch, 0):
+        raise ValueError('Invalid monster skill epoch')
+    if (not isinstance(target, dict)
+            or set(target) != {'key', 'resource', 'entry_generation'}
+            or not isinstance(target['key'], str)
+            or re.fullmatch(r'4:(0|[1-9][0-9]{0,3})', target['key']) is None
+            or int(target['key'][2:]) > max_id
+            or not _integer(target['resource'], 1, 65535)
+            or not _integer(target['entry_generation'], 1, _SAFE_INTEGER)):
+        raise ValueError('Invalid monster skill target')
+
+
 class MonsterSkillObservations:
     """Skill IDs, not effect slots: matching 45 ends only that observed skill.
 
@@ -27,16 +40,7 @@ class MonsterSkillObservations:
     """
 
     def __init__(self, epoch, target):
-        if not _integer(epoch, 0):
-            raise ValueError('Invalid monster skill epoch')
-        if (not isinstance(target, dict)
-                or set(target) != {'key', 'resource', 'entry_generation'}
-                or not isinstance(target['key'], str)
-                or re.fullmatch(r'4:(0|[1-9][0-9]{0,3})', target['key']) is None
-                or int(target['key'][2:]) > 1023
-                or not _integer(target['resource'], 1, 65535)
-                or not _integer(target['entry_generation'], 1, _SAFE_INTEGER)):
-            raise ValueError('Invalid monster skill target')
+        _validate_observation(epoch, target, max_id=1023)
         self._epoch = epoch
         self._target = copy.deepcopy(target)
         self._target_id = int(target['key'][2:])

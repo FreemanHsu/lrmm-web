@@ -46,7 +46,7 @@ class SelfHealPresentation {
   if(typeof id!=='string'||!id.trim()||this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
   const started=this.now();if(!Number.isFinite(started))return false;
   this._expirePendingSounds(started);
-  this.seen.add(id);this.current={started,tick:0,poseCancelled:false};this._playSound(this.current);return true;
+  this.seen.add(id);this.current={started,tick:0,type:context.world?.player?.type,poseCancelled:false};this._playSound(this.current);return true;
  }
  _tick(){
   this._expirePendingSounds();
@@ -56,8 +56,16 @@ class SelfHealPresentation {
   if(instance.tick>=83){this.current=null;return null}
   return instance.tick;
  }
- pose(){
-  const tick=this._tick();if(tick===null||tick>=30||this.current.poseCancelled)return null;
+ pose(...binding){
+  const tick=this._tick();
+  if(tick===null||this.current.poseCancelled||binding.length&&this.current.type!==binding[0])return null;
+  return this.poseAt(tick,...binding);
+ }
+ // Pure timeline access for an observed cast. Never create an owner receipt.
+ poseAt(tick,type,atlas){
+  if(!this.pack||this.destroyed)return null;
+  if(arguments.length>1)return root.LowFireballPresentation?.helpers?.castPose?.(type,0,tick,atlas)??null;
+  if(!Number.isInteger(tick)||tick<0||tick>=30)return null;
   let elapsed=tick*25;
   for(let step=0;step<this.pack.actor.step_ms.length;step++){
    const duration=this.pack.actor.step_ms[step];
@@ -69,6 +77,10 @@ class SelfHealPresentation {
  cancelPose(){if(this.current)this.current.poseCancelled=true}
  draw(ctx,position,camera){
   const tick=this._tick();if(tick===null)return;
+  this.drawAt(tick,ctx,position,camera);
+ }
+ drawAt(tick,ctx,position,camera){
+  if(!this.pack||!Number.isInteger(tick)||tick<0||tick>=83)return;
   if(!position||!camera||![position.x,position.y,camera.x,camera.y].every(Number.isFinite))return;
   const step=tick>=82?0:Math.floor(tick/2),frame=this.pack.frames[this.pack.steps[step]];
   const x=Math.round(position.x-camera.x+frame.x),y=Math.round(position.y-camera.y+frame.y);

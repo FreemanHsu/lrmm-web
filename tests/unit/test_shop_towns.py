@@ -1,5 +1,6 @@
 """Town supply merchants, real handlers and synthetic in-memory transport only."""
 import _paths
+import csv
 import struct
 import unittest
 
@@ -56,6 +57,48 @@ class TownPurchases(unittest.IsolatedAsyncioTestCase):
         self.b.world['player'].update(type=3, level=12)
         await self.confirm(33, 211)
         self.assertEqual(self.b.world['inventory']['pocket']['0']['item'], 211)
+
+    async def test_059_repeated_herb_slots_keep_separate_quotes_and_receipts(self):
+        # Only the row order and item IDs are sourced. Both prices are test inputs.
+        with (_paths.ROOT / 'research/s0/c/npc_sale.csv').open(encoding='utf-8') as source:
+            stock = [int(r['sale_idx']) for r in csv.DictReader(source) if r['npc_idx'] == '58']
+        self.assertEqual(len(stock), 57)
+        self.assertEqual([i for i, item in enumerate(stock) if item == 299], [0, 29])
+        self.assertEqual([i for i, item in enumerate(stock) if item == 4368], [14, 43])
+        b = self.b
+        b.world['map'] = '059'
+        b.world['entities']['5:7']['resource'] = 58
+        b.reset_shop_entry()
+        await b.api_post('/api/shop/open', dict(epoch=1, request_id='herbs',
+            npc_key='5:7', expected_resource=58))
+        offers = b''.join(struct.pack('<BII', 2, item, 7 if slot == 29 else 2)
+                          for slot, item in enumerate(stock))
+        await b.on_packet(bytes([0x9c, 7, 0, 100, len(stock)]) + offers, 100)
+        balance, count = 1000, 0
+        wires = [bytes.fromhex('9b0700')]
+        for slot, unit, quantity in ((29, 7, 3), (0, 2, 2)):
+            obj = dict(self.obj, request_id=f'buy-{slot}', expected_resource=58, slot=slot,
+                       expected=dict(kind=2, resource=299, base_price=unit, tax_ratio=100,
+                                     quantity=quantity, total=quantity * unit, profile_id='ordinary-299-v1'))
+            with self.assertRaisesRegex(ValueError, '价格'):
+                await b.api_post('/api/shop/buy', dict(obj, slot=29-slot))
+            self.assertEqual(self.sent, wires)
+            pending = await b.api_post('/api/shop/buy', obj)
+            self.assertEqual((pending['status'], pending['catalog_slot']), ('pending', slot))
+            wires.append(bytes([0x9d, 7, 100, 1, slot, quantity, 0]))
+            self.assertEqual(self.sent, wires)
+            balance -= quantity * unit
+            count += quantity
+            await b.on_packet(bytes([0x85, 0, 1])+struct.pack('<HHBBIBB', 299, count, 0, 0, 0, 0, 0), 101)
+            self.assertEqual(b.world['shop_operation']['status'], 'pending')
+            await purchase.ShopPurchaseIntegration.gold(self, balance)
+            result = await b.api_post('/api/shop/buy', obj)
+            self.assertEqual((result['status'], result['catalog_slot'], result['slot'],
+                              result['unit_price'], result['total_price']),
+                             ('confirmed', slot, 0, unit, quantity * unit))
+            self.assertEqual(self.sent, wires, 'receipt lookup must not repeat a purchase')
+        self.assertEqual(b.world['inventory']['pocket']['0']['count'], 5)
+        self.assertEqual(b.world['player']['gold'], 975)
 
     async def test_059_level_22_weapon(self):
         await self.confirm(11, 212)

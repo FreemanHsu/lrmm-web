@@ -22,10 +22,10 @@ function diamond(ctx,camera,p,fill,stroke){
  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}
 }
 // Draw background objects now, return an open queue for actors and effects.
-function begin({ctx,data,ground,objects,camera,player,inspect}){
+function begin({ctx,data,ground,objects,camera,player,inspect,buffered=false}){
  const {width,height}=ctx.canvas,renderer=root.MapObjectRenderer;
- ctx.imageSmoothingEnabled=false;ctx.fillStyle='#263331';ctx.fillRect(0,0,width,height);
- renderer.drawGround(ctx,ground,data,camera);
+ ctx.imageSmoothingEnabled=false;
+ renderer.drawBase(ctx,ground,data,camera,buffered);
  const layers=[[],[],[]];
  for(const o of data.objects){
   if(!o.visible)continue;

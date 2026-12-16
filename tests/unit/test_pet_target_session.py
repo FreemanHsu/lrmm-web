@@ -222,6 +222,23 @@ class PetTargetSessionTests(unittest.IsolatedAsyncioTestCase):
         first['caster']['level'] = 1
         self.assertEqual(self.b.result()['caster']['level'], 16)
 
+    async def test_13_bit_owner_is_not_encoded_in_monster_target(self):
+        for owner in (0, 1023, 1024, 8191):
+            self.fresh()
+            self.b.world['player']['entity_id'] = owner
+            await self.submit()
+            self.assertEqual(self.b.client.attempts, [(0, 37)])
+            self.assertEqual(len(self.b.client.zone.writer.frames), 1)
+            self.b.pet(delta())
+            self.b.result(alarm(14))
+            self.assertEqual(self.b.result()['status'], 'resisted')
+        for owner in (-1, 8192, True, '1024', 1024.5):
+            self.fresh()
+            self.b.world['player']['entity_id'] = owner
+            with self.assertRaises(ValueError):
+                await self.submit()
+            self.assertFalse(self.b.client.zone.writer.frames)
+
     async def test_two_evidence_orders_and_resisted_never_project_stats(self):
         for result, expected in ((1, 'confirmed'), (14, 'resisted')):
             for first in ('mp', 'alarm'):
@@ -329,6 +346,7 @@ class PetTargetSessionTests(unittest.IsolatedAsyncioTestCase):
             lambda b: setattr(b, 'world', deepcopy(b.world)),
             lambda b: setattr(b, 'owner_pet_context', tuple(list(b.owner_pet_context))),
             lambda b: b.world['player'].update(hp=0),
+            lambda b: b.world['player'].update(entity_id=1036),
             lambda b: b.world['pets']['0:0'].update(level=17),
             lambda b: b.world['pets']['0:0'].update(stats_current=False),
             lambda b: b.world['entities']['4:37'].update(entry_generation=5),

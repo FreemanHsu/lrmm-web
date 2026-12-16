@@ -79,6 +79,7 @@ class OwnerCleanseUI {
   if(!capability(this.capability))return '当前解毒术配置能力未确认，暂不能施放。';
   if(!this.learned())return '需完整同步本人已学解毒术等级及对应配置。';
   if(!stats(p))return '等待存活角色的完整 HP、MP 同步。';
+  const cooldown=root.ownerSkillCooldown?.reason(w);if(cooldown)return cooldown;
   if(p.stats[11]<this.capability.mp_cost)return `解毒术需要主人 ${this.capability.mp_cost} MP，当前 MP 不足。`;
   if(!t)return '请选择本人或当前完整同步且存活的自有出战宠物。';
   const owner=this.stationary(0,0),dest=t.kind===3?owner:this.stationary(t.kind+1,t.generation);
@@ -95,7 +96,7 @@ class OwnerCleanseUI {
   if(this.gate())return false;const t=this.selected();
   this.preview={...this.context(),target:copy(t),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.targetName(t),effects:copy(this.preimage()),motion:this.motionStamp(t)};this.note='';this.paint();return true;
  }
- previewValid(){const s=this.preview,t=this.selected(),e=this.preimage();return !!s&&this.current(s)&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,t)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&stats(this.world.player)&&s.motion===this.motionStamp(t)&&s.effects.complete===e.complete&&sameRows(s.effects.effects,e.effects)&&!this.gate()}
+ previewValid(){const s=this.preview,t=this.selected(),e=this.preimage();return !!s&&!root.ownerSkillCooldown?.reason(this.world)&&this.current(s)&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,t)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&stats(this.world.player)&&s.motion===this.motionStamp(t)&&s.effects.complete===e.complete&&sameRows(s.effects.effects,e.effects)&&!this.gate()}
  cancel(){this.preview=null;this.note=this.flight?'已收起预览；已发送的解毒术不能撤销。':'已取消预览，未发送技能请求。';this.paint()}
  sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameTarget(a.target,b.target)&&a.mp===b.expected.mp&&a.level===b.level&&a.cost===b.expected.cost}
  currentTarget(t){const p=this.world?.pets?.['0:'+t.kind],live=this.v.live.ownerPets?.['0:'+t.kind];return t.id===this.world?.player?.entity_id&&(t.kind===3||[p,live].every(r=>r?.storage===0&&r.slot===t.kind&&r.generation===t.generation&&r.resource===t.resource))}

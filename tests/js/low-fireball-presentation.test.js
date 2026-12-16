@@ -24,7 +24,7 @@ function canvas(width=500,height=500){
   for(let row=0;row<h;row++)region.data.set(data.subarray(((row+y)*width+x)*4,((row+y)*width+x+w)*4),row*w*4);return region;
  },putImageData(region,x,y){writes.push([x,y,region.width,region.height]);for(let row=0;row<region.height;row++)data.set(region.data.subarray(row*region.width*4,(row+1)*region.width*4),((row+y)*width+x)*4)}};
 }
-function binding(){return {key:'4:16',resource:419,entry_generation:2,actor:{pos:{x:448,y:224}},caster:{pos:{x:256,y:224}},mapWidth:256,mapHeight:256,logicTick:40,ownerCell:{x:2,y:2},targetCell:{x:5,y:2},targetDirection:6,dead:false}}
+function binding(){return {key:'4:16',resource:419,entry_generation:2,actor:{pos:{x:448,y:224}},caster:{pos:{x:256,y:224}},casterType:0,mapWidth:256,mapHeight:256,logicTick:40,ownerCell:{x:2,y:2},targetCell:{x:5,y:2},targetDirection:6,dead:false}}
 function operation(b,level=1,id='one'){return {kind:'fireball',skill:8,level,status:'confirmed',request_id:id,epoch:7,target:{key:b.key,resource:b.resource,entry_generation:b.entry_generation},mp_observed:true,success_observed:true,raw_result:1,damage:200}}
 function audioHarness(play=s=>s.onplaying()){
  const sounds=[];return {sounds,audioFactory:url=>{const s={url,plays:0,pauses:0,currentTime:1,play(){this.plays++;return play(this)},pause(){this.pauses++}};sounds.push(s);return s}};
@@ -39,6 +39,71 @@ const word=(data,i)=>((data[i]>>3)<<11)|((data[i+1]>>2)<<5)|(data[i+2]>>3);
 let groups=0;
 async function test(name,run){await run();groups++;console.log('PASS '+name)}
 (async()=>{
+ await test('four actor timelines follow actual steps independently of a short or long flight',()=>{
+  for(const type of [0,1,2,3])for(const level of [1,3]){
+   const s=setup({level}),{b,p,context}=s;
+   b.casterType=type;b.actor.pos={...b.caster.pos};b.targetCell={...b.ownerCell};
+   const ticks=type<2?30:32;
+   const steps=Array.from({length:type<2?20:21},(_,tile)=>({tile,ms:tile%2?25:50}));
+   const pack={character_type:type,clips:[{action:3,direction:0,steps,duration_ms:ticks*25}]};
+   assert(s.start());
+   const observer=p.spectator(level,context,b);
+   for(const frame of steps)for(let i=0;i<frame.ms;i+=25){
+    for(const cast of [p,observer]){
+     assert.deepEqual(cast.casterPose(pack),{action:3,direction:0,step:frame.tile});
+     assert.deepEqual(cast.casterPose(),cast.casterPose(pack));
+     assert.equal(cast.step25ms(b),false);
+    }
+    s.advance();observer.step25ms(b);
+   }
+   for(const cast of [p,observer]){
+    assert.equal(cast.casterPose(pack),null);
+    if(level===3)assert.equal(cast.current,null);
+    else assert(cast.current);
+   }
+  }
+ });
+ await test('no borrowed pose on unknown type, wrong or incomplete clip, interruption or replacement',()=>{
+  const s=setup();s.b.casterType=2;assert(s.start());
+  const steps=Array.from({length:21},(_,tile)=>({tile,ms:tile%2?25:50}));
+  const clip={action:3,direction:3,steps,duration_ms:800};
+  const pack={character_type:2,clips:[clip]};
+  for(const invalid of [null,undefined,{}, {...pack,character_type:3},{...pack,clips:[]},
+    ...[{direction:1},{action:0},{duration_ms:750},{steps:steps.slice(0,20)},
+        {steps:[...steps.slice(0,20),{tile:12,ms:25}]},{steps:Array(21)}]
+      .map(change=>({...pack,clips:[{...clip,...change}]}))])assert.equal(s.p.casterPose(invalid),null);
+  s.advance(30);assert.equal(s.p.casterPose(pack).step,20);
+  s.p.cancelPose();s.advance();assert.equal(s.p.casterPose(pack),null);
+  const q=s.p.spectator(3,s.context,s.b);
+  assert.equal(q.retainActors({...s.b,casterType:3}),false);assert.equal(q.current,null);
+  for(const type of [undefined,'2',-1,4,1.5,null]){
+   const cast=s.p.spectator(1,s.context,{...s.b,casterType:type});
+   assert.equal(cast.casterPose(),null);
+   assert(cast.current.effects.length);
+  }
+ });
+ await test('observer levels share art only, with silent independent flight and no inferred reaction',()=>{
+  const {p,b,context,start}=setup();
+  assert(start());const local=p.current;
+  for(const level of [0,2,4,5,'1'])assert.equal(p.spectator(level,context,b),null);
+  assert.equal(p.spectator(1,context,{...b,actor:null}),null);
+  assert.equal(setup({pack:null}).p.spectator(3,context,b),null);
+  for(const level of [1,3]){
+   const copy={...b,targetAction:0,targetAction4Steps:12};
+   const q=p.spectator(level,context,copy),ctx=canvas(),resources=new Set();
+   assert.equal(q.pack,p.pack);assert.equal(q.observe(operation(b),context,b),false);
+   let sound=0;q.audioFactory=()=>{sound++};q.setSoundEnabled(true);
+   for(let i=0;i<100&&q.current;i++){
+    for(const effect of q.current.effects)resources.add(effect.spec.resource+':'+effect.spec.action);
+    assert.equal(q.targetPose(copy),null);
+    q.drawCasterAfterBody(ctx,copy,camera);q.drawTargetAfterBody(ctx,copy,camera);
+    copy.logicTick++;q.step25ms(copy);
+   }
+   assert.deepEqual([...resources],level===1?['ef002:0','ef002:1','ef002:2']:['ef011:0','ef010:0']);
+   assert(ctx.writes.length>0);assert.equal(sound,0);assert.equal(q.current,null);
+   assert.equal(q.seen.size,0);assert.equal(p.current,local);assert.equal(local.tick,0);
+  }
+ });
  await test('strict pack rejects changed sources, family rules, action timing, malformed pixels and WAV86 stereo',()=>{
   assert(new Presentation(syntheticPack()).pack);
   const edits=[p=>p.profile='other',p=>p.tick_ms=50,p=>p.source_sha256['MixMaster.exe']='0'.repeat(64),p=>delete p.source_sha256['data/script/spl170.sct'],

@@ -7,6 +7,8 @@ const uint=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=ma
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(x);
 const equal=(a,b)=>{if(a===b)return true;if(Array.isArray(a)||Array.isArray(b))return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>equal(v,b[i]));if(!object(a)||!object(b))return false;const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]))};
 const empty=()=>({service:null,pending:null,result:null,candidate:null,uncertain:false,revision:0});
+const chooseService='请选择附近的合成服务。';
+const assistantMaps=new Map([[16,'057'],[17,'057'],[28,'057'],[19,'060'],[21,'067']]);
 function failureDetail(op){
  const e=op.evidence,effects=e?.source_effects;
  if(e?.status!=='confirmed'||e.gold_observed!==true||e.result?.outcome!=='random_failure'||
@@ -25,9 +27,15 @@ function validFlow(f){return object(f)&&typeof f.uncertain==='boolean'&&uint(f.r
 class PetSynthesisUI {
  constructor(view){
   this.v=view;this.$=name=>document.getElementById('pet-synthesis-'+name);this.serial=0;this.version=0;this.flight=null;this.closeFlight=null;this.hidden=new Set();this.invalidResults=new Set();this.executionRequest=null;this.executionFlight=null;this.operation=null;this.previousOperation=null;this.finished=new Map();this.clear();
-  this.$('list').onchange=e=>{const n=this.world?.entities?.[e.target.value];this.selected=this.supported(n)?{key:n.key,resource:n.resource}:null;this.paint()};
+  this.$('list').onchange=e=>{
+   const n=this.world?.entities?.[e.target.value];
+   this.selected=this.supported(n)&&this.boundEpoch===this.v.live.epoch&&this.v.live.ready?
+    {...this.context(),key:n.key,resource:n.resource,instance:n.entry_generation??n,map:this.world.map}:null;
+   this.paint();
+  };
   this.$('open').onclick=()=>this.open();this.$('close').onclick=()=>this.close();
   this.$('main').onchange=()=>this.choose('main');this.$('sub').onchange=()=>this.choose('sub');
+  this.$('reverse').onclick=()=>this.reverse();
   this.$('query').onclick=()=>this.query();this.$('cancel').onclick=()=>this.cancel();
   this.$('execute').onclick=()=>this.previewExecution();this.$('confirm').onclick=()=>this.confirm();this.$('cancel-execution').onclick=()=>this.cancelExecution();
  }
@@ -41,7 +49,18 @@ class PetSynthesisUI {
   this.executionChoice=null;this.executionNote='';this.boundEpoch=state.epoch;this.serial++;this.version++;this.world=state.world;this.capabilities=state.pet_synthesis_capabilities||{};this.selected=null;this.choices={};this.queryBinding=null;this.resultBinding=null;this.intent=null;this.localUnknown=false;this.flow=empty();
   this.syncOperations(state);this.apply(state.pet_synthesis_service||empty());this.paint();
  }
- supported(n){const cap=this.capabilities[n?.resource];return !!(cap?.open&&cap.query&&(cap.read_only===true||cap.execute===true&&cap.read_only===false)&&cap.map===this.world?.map&&n?.kind===5&&uint(n.id,63)&&n.key===`5:${n.id}`)}
+ supported(n){
+  const cap=this.capabilities[n?.resource];
+  return cap?.open===true&&cap.query===true&&(cap.read_only===true||cap.execute===true&&cap.read_only===false)&&
+   n?.kind===5&&uint(n.resource,65535)&&n.resource>0&&uint(n.id,63)&&n.key===`5:${n.id}`&&
+   this.world?.entities?.[n.key]===n&&typeof cap.map==='string'&&/^\d{3}$/.test(cap.map)&&cap.map===this.world.map&&
+   (n.entry_generation===undefined||uint(n.entry_generation)&&n.entry_generation>0);
+ }
+ selectedNPC(){
+  const s=this.selected,n=this.world?.entities?.[s?.key];
+  return s&&this.current(s)&&this.v.live.ready&&this.supported(n)&&n.resource===s.resource&&
+   (n.entry_generation??n)===s.instance&&this.world.map===s.map?n:null;
+ }
  matches(s){const n=this.world?.entities?.[`5:${s?.npc}`];return !!s&&this.supported(n)&&n.resource===s.resource}
  get busy(){return !!(this.flight||this.closeFlight||this.intent||this.flow.pending||this.flow.uncertain||this.localUnknown||this.executionBusy())}
  externalBusy(){
@@ -62,10 +81,25 @@ class PetSynthesisUI {
   if(p&&p.slot!==this.choices[other]?.source.slot)this.choices[which]={...this.context(),source:copy(p),service:copy(this.flow.service)};
   this.message='请选择不同的主宠与副宠，再查询服务器结果。';this.paint();
  }
+ reverse(){
+  if(this.gate())return;
+  const {main,sub}=this.choices;
+  if(!this.selectionValid(main)||!this.selectionValid(sub)||main.source.slot===sub.source.slot){this.paint();return}
+  this.invalidateSelection();this.queryBinding=null;this.executionNote='';
+  this.choices={main:sub,sub:main};
+  this.message='已对调主副宠，旧报价已失效。请重新查询。';this.paint();
+ }
  cancel(){if(this.busy)return;this.invalidateSelection();this.message='已取消选择，未发送查询请求。';this.paint()}
  apply(flow){
+  if(this.flow.recovery)return; // Only an authoritative snapshot may replace a recovery lock.
   if(!validFlow(flow)){this.flow={...empty(),uncertain:true};this.localUnknown=true;this.invalidateSelection();this.message='服务状态无法确认，请同步当前连接。';return}
   if(flow.revision<this.flow.revision)return;
+  if(Object.hasOwn(flow,'recovery')){
+   this.invalidateSelection();
+   this.flow={...empty(),revision:flow.revision,recovery:copy(flow.recovery||{status:'unavailable'})};
+   this.message='上次合成结果待核，已暂停资产操作。请查看宠物、金币和技巧，不要重复提交。';
+   return;
+  }
   const old=this.flow.service;
   if(!equal(old,flow.service))this.invalidateSelection();
   this.flow=copy(flow);
@@ -74,7 +108,7 @@ class PetSynthesisUI {
   if(flow.result&&!this.invalidResults.has(flow.result.request_id)&&this.resultMatches(flow.result)){
    const r=flow.result;if(this.resultBinding?.request_id!==r.request_id)this.resultBinding={request_id:r.request_id,main:copy(this.source(r.main_slot)),sub:copy(this.source(r.sub_slot)),service:copy(flow.service)};
   }else this.resultBinding=null;
-  this.message=flow.uncertain?'查询结果未明，请等待同步；不会自动重发。':flow.pending?'正在等待服务器查询回复；关闭窗口不会撤回请求。':flow.service?'已收到合成服务状态。':'请选择附近的合成服务。';
+  this.message=flow.uncertain?'查询结果未明，请等待同步；不会自动重发。':flow.pending?'正在等待服务器查询回复；关闭窗口不会撤回请求。':flow.service?'已收到合成服务状态。':chooseService;
  }
  resultMatches(r){return this.serviceReady()&&r.service_revision===this.flow.service.revision&&this.source(r.main_slot)?.generation===r.main_generation&&this.source(r.sub_slot)?.generation===r.sub_generation}
  resultText(){
@@ -96,7 +130,7 @@ class PetSynthesisUI {
  }
  async open(){
   if(!this.v.live.ready||!this.world||this.busy||this.externalBusy())return;
-  const n=this.world.entities[this.selected?.key];if(!this.supported(n)||n.resource!==this.selected.resource)return;
+  const n=this.selectedNPC();if(!n){this.paint();return}
   this.invalidateSelection();return this.send('open',{epoch:this.v.live.epoch,request_id:crypto.randomUUID(),npc_key:n.key,expected_resource:n.resource});
  }
  async query(){
@@ -128,7 +162,7 @@ class PetSynthesisUI {
   }
   this.paint();
  }
- executionBusy(){return !!this.world&&!!(this.executionFlight||this.executionRequest||lockedStatus(this.operation?.status))}
+ executionBusy(){return !!this.world&&!!(this.flow.recovery||this.executionFlight||this.executionRequest||lockedStatus(this.operation?.status))}
  candidate(){
   const c=this.flow.candidate,r=this.flow.result,cap=this.capabilities[this.flow.service?.resource];
   if(cap?.execute!==true||cap.read_only!==false||!this.resultText()||!object(c)||!r||r.effective_rate<1||r.effective_rate>100)return null;
@@ -208,6 +242,14 @@ class PetSynthesisUI {
   }
  }
  operationText(){
+  if(!this.world)return '';
+  const saved=this.flow.recovery;
+  if(saved){
+   if(saved.status!=='unknown'||!uint(saved.main_slot,19)||!uint(saved.sub_slot,19)||saved.main_slot===saved.sub_slot||
+      !uint(saved.gold_before,4294967295)||!uint(saved.fee,saved.gold_before))return '合成记录暂时无法核对，请保留记录。';
+   const now=this.world.player?.gold;
+   return `主宠槽 ${saved.main_slot}，副宠槽 ${saved.sub_slot}。提交前 ${saved.gold_before} GP，报价 ${saved.fee} GP，当前 ${uint(now,4294967295)?now+' GP':'未同步'}。余额变化不能单独确认结果。`;
+  }
   const op=this.operation||(!this.executionRequest?this.previousOperation:null);if(!op)return this.executionRequest?'合成已提交，等待服务器完整确认；发送后不能撤销。':'';
   let text=op.status==='pending'?'合成已提交，等待服务器完整确认；发送后不能撤销。':op.status==='confirmed'?(op.outcome==='success'?`服务器已完整确认合成成功，扣除 ${op.fee} GP；请查看当前宠物。`:`服务器已完整确认本次随机合成失败，仍扣除 ${op.fee} GP；${failureDetail(op)}`):op.status==='rejected'?'服务器拒绝本次合成；这不是随机合成失败。':op.status==='conflict'?'合成证据存在冲突，请同步并核对当前金币与宠物；不会自动重发。':'合成结果未确认，请同步并核对当前金币与宠物；不会自动重发。';
   return op.prior_session===true?`上次操作记录（主宠槽 ${op.main_slot} / 副宠槽 ${op.sub_slot}）：${text} 此记录不确认当前资产，不会补发。`:text;
@@ -223,8 +265,8 @@ class PetSynthesisUI {
  paint(){
   const option=(value,text,disabled=false)=>{const node=document.createElement('option');node.value=value;node.textContent=text;node.disabled=disabled;return node};
   const npcs=Object.values(this.world?.entities||{}).filter(n=>this.supported(n)).sort((a,b)=>a.id-b.id);
-  const selected=this.world?.entities?.[this.selected?.key];
-  if(this.selected&&(!this.supported(selected)||selected.resource!==this.selected.resource))this.selected=null;
+  const selected=this.selectedNPC();
+  if(!selected)this.selected=null;
   this.$('list').replaceChildren(option('','请选择合成服务…'),...npcs.map(n=>option(n.key,`${this.capabilities[n.resource].name} · (${n.cell})`)));
   this.$('list').value=this.selected?.key||'';this.$('list').disabled=!this.v.live.ready||this.busy||this.externalBusy();
   this.$('open').disabled=this.$('list').disabled||!this.selected;
@@ -235,16 +277,22 @@ class PetSynthesisUI {
   if(this.queryBinding&&(!equal(this.queryBinding.expected_main,this.source(this.queryBinding.main_slot))||!equal(this.queryBinding.expected_sub,this.source(this.queryBinding.sub_slot)))){this.invalidResults.add(this.queryBinding.request_id);this.queryBinding=null}
   if(Object.values(this.choices).some(c=>!this.selectionValid(c))){this.invalidateSelection();this.message='宠物或服务已变化，请重新选择。'}
   if(this.resultBinding&&!this.resultText()){this.invalidResults.add(this.resultBinding.request_id);this.resultBinding=null;this.message='宠物或服务已变化，旧查询结果已失效。'}
-  const gate=this.gate();
+  const gate=this.flow.recovery?this.message:this.gate();
   for(const which of ['main','sub']){
    const other=which==='main'?'sub':'main',rows=[];
    for(let slot=0;slot<20;slot++){const p=this.source(slot);if(p)rows.push(option(String(slot),`槽 ${slot} · ${p.name||'宠物 #'+p.resource} · 等级 ${p.level??'?'}`,slot===this.choices[other]?.source.slot))}
    this.$(which).replaceChildren(option('',which==='main'?'请选择主宠…':'请选择副宠…'),...rows);this.$(which).value=this.choices[which]?String(this.choices[which].source.slot):'';this.$(which).disabled=!!gate;
   }
   const a=this.choices.main?.source,b=this.choices.sub?.source;
-  this.$('preview').textContent=a&&b?`主宠槽 ${a.slot} → 副宠槽 ${b.slot}。${uint(a.sex,255)&&a.sex===b.sex?'两宠性别相同；无同性合成效果时不满足普通性别条件，仍可查询服务器。':''}`:'请选择两只不同、存活且无装备的口袋宠物；如未显示，请先同步宠物后重新选择。主副方向会影响查询。';
+  this.$('preview').textContent=a&&b?`主宠槽 ${a.slot}（${a.level??'?'} 级）→ 副宠槽 ${b.slot}（${b.level??'?'} 级）。${uint(a.sex,255)&&a.sex===b.sex?'两宠性别相同；无同性合成效果时不满足普通性别条件，仍可查询服务器。':''}`:'请选择两只不同、存活且无装备的口袋宠物；如未显示，请先同步宠物后重新选择。主副方向会影响查询。';
+  this.$('reverse').disabled=!!gate||!a||!b;
   this.$('query').disabled=!!gate||!a||!b;this.$('cancel').disabled=this.busy||(!a&&!b);
-  this.$('result').textContent=this.resultText();this.paintExecution();this.$('status').textContent=[this.message,gate].filter(Boolean).join(' ');
+  this.$('result').textContent=this.resultText();this.paintExecution();
+  const idle=this.message===chooseService&&!active&&!this.busy&&this.v.live.ready&&this.world?.pets_snapshot_complete===true;
+  const guide=idle&&selected&&!this.$('open').disabled&&assistantMaps.get(selected.resource)===this.world.map;
+  this.$('status').textContent=guide?
+   '打开合成服务后可查询配方。复活请用「宠物复活服务」，查看合成技能请按 J。网页暂不支持改名和卖宠。':
+   idle||this.flow.recovery?this.message:[this.message,gate].filter(Boolean).join(' ');
  }
 }
 root.PetSynthesisUI=PetSynthesisUI;

@@ -5,7 +5,7 @@ const phaseNames={offline:'已下线',login:'独立登录中',characters:'读取
 const resumeKey='lrmm.resume.1707.v1';
 const movementKey='lrmm.movement-pending.1707.v1';
 const movementPaths=new Set(['/api/move','/api/move-actor','/api/move-members']);
-const writeMayHaveStarted=new Set([...movementPaths,'/api/attack','/api/stop']);
+const writeMayHaveStarted=new Set([...movementPaths,'/api/attack','/api/stop','/api/guild/chat','/api/guild/store']);
 const movementRecoveryPaths=new Set(['/api/logout','/api/characters/cancel','/api/resync','/api/login','/api/characters/select','/api/characters/templates']);
 const ownerError=()=>{throw Error('Invalid owner pet state')};
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
@@ -129,7 +129,7 @@ class LiveConnection {
    const r=await fetch(path,options),value=await r.json();
    if(!r.ok){
     const error=Error(value.error||'协议网关拒绝请求');
-    if(!writeMayHaveStarted.has(path))error.serverRejected=true;
+    if(!writeMayHaveStarted.has(path)&&!(['/api/guild/charter','/api/guild/duty','/api/guild/transfer','/api/guild/admission','/api/guild/departure','/api/guild/invite'].includes(path)&&data.token!=null))error.serverRejected=true;
     if(standalone&&path==='/api/attack'&&r.status===409&&attackNotSent(data,value)){
      error.serverRejected=true;error.attackTargetChanged=true;
     }
@@ -160,6 +160,13 @@ class LiveConnection {
   // A snapshot is the baseline for owner deltas. Validate before changing even
   // readiness or pending state, and detach it from onState's input object.
   let ownerRevision=null,ownerPets={},latest=state.latest;
+  // A transitioning snapshot may retain the retiring world. Only ready
+  // snapshots can establish the entry binding for roster and motion events.
+  const ownerBound=!!(state.ready&&state.world&&Object.hasOwn(state.world,'pet_roster_entry_generation'));
+  if(ownerBound&&(!integer(state.entry_generation,1)||state.world.pet_roster_entry_generation!==state.entry_generation||
+     !Object.hasOwn(state.world,'pet_roster_revision')||
+     state.world.map_collision!==undefined&&state.world.map_collision?.entry_generation!==state.entry_generation||
+     state.map!==undefined&&state.map!==state.world.map))ownerError();
   if(state.world&&Object.hasOwn(state.world,'pet_roster_revision')){
    ownerRevision=state.world.pet_roster_revision;
    if(!integer(ownerRevision,0)||!Array.isArray(latest)||latest.some(u=>!object(u)||!integer(u.slot,0,3))
@@ -177,7 +184,7 @@ class LiveConnection {
   }
   if(this.collisionCheck(()=>this.collision?.snapshot(state))===false)return;
   this.entryGeneration=state.entry_generation;this.mode=state.mode||'legacy';this.epoch=state.epoch||0;this.ready=false;this.pending.clear();this.metrics=state.metrics;this.received=[];
-  this.ownerRevision=ownerRevision;this.ownerPets=ownerPets;this.recoverySince=ownerRevision;
+  this.ownerBound=ownerBound;this.ownerRevision=ownerRevision;this.ownerPets=ownerPets;this.recoverySince=ownerRevision;
   this.slots=latest.map(u=>u.slot).sort((a,b)=>a-b);
   this.targets=new Map(latest.map(u=>[u.slot,u.target]));
   this.motion=new Map(latest.map(u=>[u.slot,u]));
@@ -243,6 +250,11 @@ class LiveConnection {
  }
  async event(e,generation=this.generation,valid=()=>true){
   if(generation!==this.generation||!valid())return;
+  // Slot and generation can repeat after loading a map. Reject a stale
+  // envelope before advancing the cursor or clearing an outstanding move.
+  if((e.type==='owner_pets'||e.type==='wire_update'||e.type==='update')&&
+     (this.ownerBound||Object.hasOwn(e,'entry_generation'))&&
+     (!this.ready||e.epoch!==this.epoch||!integer(e.entry_generation,1)||e.entry_generation!==this.entryGeneration))return;
   if(e.type==='map_collision'){
    if(e.id<=this.lastId||e.epoch!==this.epoch)return;
    if(this.collisionCheck(()=>this.collision?.event(e.collision,e.epoch))){this.lastId=e.id;if(this.ready)this.onEvent(e)}
@@ -270,6 +282,10 @@ class LiveConnection {
     cancelled.add(slot);
    }
    ownerRoster(e.pets,motion);
+   for(const [key,row] of Object.entries(e.pets)){
+    const old=this.ownerPets[key];
+    if(row.storage===0&&old?.generation===row.generation&&old.resource!==row.resource)ownerError();
+   }
    const pets=copy(e.pets);
    for(const slot of added)motion.set(slot,copy(motion.get(slot)));
    this.motion=motion;this.targets=new Map([...motion].map(([slot,actor])=>[slot,actor.target]));
@@ -282,8 +298,22 @@ class LiveConnection {
   }
   if(e.id<=this.lastId)return;this.lastId=e.id;
   if(e.epoch!==undefined&&e.epoch<this.epoch)return;
-  if(['owner_motion_eligibility','consumable_delay_state','character_color','hero_revival','chat_state','equipment_delta','equipment_operation','pet_equipment_operation','growth_operation','skill_allocation_operation','skill_learning','quest_action','quest_handoff','npc300_guidance','player_growth','player_stats','skills_state','skill_effects','skill_operation','gold','quests_state','nickname','storage_session','storage_operation','storage_purchase_operation','storage_gold_operation','storage_pet_operation','shop_session','shop_sale_session','shop_sale_operation','pet_synthesis_service','synthesis_techniques','pet_synthesis_operation','pet_revive_service','pet_revive_operation','pet_revive_all_operation','pet_revive_scroll_operation','shop_operation','pet_operation','pet_notice'].includes(e.type)&&e.epoch!==this.epoch)return;
-  if(e.type==='battle_feedback'){
+  if(e.type==='pet_position_uncertain'){
+   const m=this.motion.get(e.slot);
+   if(!this.ready||e.epoch!==this.epoch||!integer(e.entry_generation,1)||e.entry_generation!==this.entryGeneration||
+      !integer(e.slot,1,3)||!integer(e.generation,1)||!m||m.generation!==e.generation||
+      !integer(e.motion_revision,1)||e.motion_revision<=m.motion_revision)return;
+   // No movement, acknowledgement, or pending-slot change. A genuine later
+   // same-generation 76 can establish a new stationary position.
+   this.motion.set(e.slot,{...m,motion_revision:e.motion_revision,
+    position_valid:false,position_requires_resync:true,position_source:'pet_attack'});
+   this.onEvent(e);return;
+  }
+  if(['owner_motion_eligibility','consumable_delay_state','character_color','hero_revival','chat_state','party_state','player_trade','equipment_delta','equipment_operation','pet_equipment_operation','growth_operation','skill_allocation_operation','skill_learning','quest_action','quest_handoff','npc300_guidance','player_growth','player_stats','skills_state','skill_effects','skill_operation','gold','quests_state','nickname','storage_session','storage_operation','storage_purchase_operation','storage_gold_operation','storage_pet_operation','shop_session','shop_sale_session','shop_sale_operation','pet_synthesis_service','synthesis_techniques','pet_synthesis_operation','pet_revive_service','pet_revive_operation','pet_revive_all_operation','pet_revive_scroll_operation','shop_operation','pet_operation','pet_notice'].includes(e.type)&&e.epoch!==this.epoch)return;
+  // An unidentifiable result must not replace an outstanding cast or its deadline.
+  if(e.type==='skill_operation'&&(typeof e.operation?.request_id!=='string'||!e.operation.request_id.trim()||
+     e.operation.epoch!==e.epoch))return;
+  if(e.type==='guild_charter'||e.type==='guild_state'||e.type==='battle_feedback'||e.type==='skill_broadcast'||e.type==='skill_area_broadcast'||e.type==='pet_effect_end'){
    if(this.ready&&e.epoch===this.epoch&&integer(this.entryGeneration,1)&&e.entry_generation===this.entryGeneration)this.onEvent(e);
    return;
   }
@@ -331,11 +361,16 @@ class LiveConnection {
    if(!current)return;
    if(current.generation!==undefined&&(e.epoch!==this.epoch||e.generation!==current.generation
     ||!integer(e.motion_revision,0)||e.motion_revision<=(current.motion_revision??0)))return;
+   if(current.position_source==='pet_attack'&&e.position_source!=='wire_76')return;
+   if(e.slot>0&&e.position_source==='wire_76'){
+    ownerActor(e);
+    if(e.position_valid===true&&e.cell.some((n,i)=>n!==e.target[i]))return;
+   }
    this.motion.set(e.slot,e);if(e.slot===0)this.motionTargetsSeen?.add(JSON.stringify(e.target));this.targets.set(e.slot,e.target);this.onUpdate(e);
    if(this.pending.memberMove)this.confirmMemberMove(e);else this.pending.delete(e.slot);
    this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200);this.onEvent(e)
   }
-  else if(['owner_motion_eligibility','consumable_delay_state','character_color','hero_revival','chat_state','entity','entity_removed','entity_state','speed','dialog','npc_session','npc_blocks','pet','pet_snapshot','inventory','inventory_delta','inventory_operation','equipment_delta','equipment_operation','pet_equipment_operation','growth_operation','skill_allocation_operation','skill_learning','quest_action','quest_handoff','npc300_guidance','player_growth','player_stats','skills_state','skill_effects','skill_operation','gold','quests_state','nickname','storage_session','storage_operation','storage_purchase_operation','storage_gold_operation','storage_pet_operation','shop_session','shop_sale_session','shop_sale_operation','pet_synthesis_service','synthesis_techniques','pet_synthesis_operation','pet_revive_service','pet_revive_operation','pet_revive_all_operation','pet_revive_scroll_operation','shop_operation','pet_operation','system_message','pet_notice','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
+  else if(['owner_motion_eligibility','consumable_delay_state','character_color','hero_revival','chat_state','party_state','player_trade','entity','entity_removed','entity_state','speed','dialog','npc_session','fare_state','profession_state','npc_blocks','pet','pet_snapshot','inventory','inventory_delta','inventory_operation','equipment_delta','equipment_operation','pet_equipment_operation','growth_operation','skill_allocation_operation','skill_learning','quest_action','quest_handoff','npc300_guidance','player_growth','player_stats','skills_state','skill_effects','skill_operation','gold','quests_state','nickname','storage_session','storage_operation','storage_purchase_operation','storage_gold_operation','storage_pet_operation','shop_session','shop_sale_session','shop_sale_operation','pet_synthesis_service','synthesis_techniques','pet_synthesis_operation','pet_revive_service','pet_revive_operation','pet_revive_all_operation','pet_revive_scroll_operation','shop_operation','pet_operation','system_message','pet_notice','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
  }
  serverNow(){const a=this.clockAnchor;return a?(a.server_tick+this.bridgeNow()-a.received_ms+(a.source==='map_entry'?0:a.rtt_ms/2))>>>0:0}
  async move(targets){
@@ -425,9 +460,18 @@ class LiveConnection {
   this.setResumeRequested(false,generation);
   this.onEvent({type:'phase',phase:'offline',epoch:this.epoch});this.onStatus('已下线');return true;
  }
+ // Keep the event stream alive through the gateway's three-second reply
+ // window. A successful HTTP response alone does not confirm the cast.
+ waitForAreaReceipt(readIfPending){
+  const {generation,epoch,entryGeneration}=this;
+  clearTimeout(this.areaReceiptTimer);
+  this.areaReceiptTimer=setTimeout(()=>{
+   if(this.ready&&generation===this.generation&&epoch===this.epoch&&entryGeneration===this.entryGeneration)readIfPending();
+  },3500);
+ }
  refresh(){this.close();this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('正在重新读取权威状态；不会重发游戏操作');this.openEvents(this.generation)}
  async fault(ms=1500){return this.post('/api/fault',{outage_ms:ms})}
- close(){clearTimeout(this.reconnectTimer);this.generation++;this.movingPost=null;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.motion.clear();this.ownerRevision=null;this.ownerPets={};this.collision?.clear();this.queue=Promise.resolve()}
+ close(){clearTimeout(this.areaReceiptTimer);clearTimeout(this.reconnectTimer);this.generation++;this.movingPost=null;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.motion.clear();this.ownerRevision=null;this.ownerPets={};this.collision?.clear();this.queue=Promise.resolve()}
 }
 root.LiveConnection=LiveConnection;
 })(window);

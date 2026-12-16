@@ -34,7 +34,25 @@
   root[family.property]?.destroy();
   root[family.property]=null;
  }
- function clear(){version++;petVersion++;families.forEach(release);release(pet)}
+ // A visible pet can need graphics even when this character has no pet skills.
+ // Share the fixed download, never set or clear the owner's capability here.
+ let remote=null,loading=null;
+ function remotePet(){
+  if(root[pet.property]?.pack)return root[pet.property];
+  if(!loading){
+   const task=request('pet').then(pack=>{
+    if(loading!==task||!pack)return;
+    const renderer=new root.PetFamilyPresentation(pack);
+    if(renderer.pack)remote=renderer;
+   }).catch(()=>{});
+   loading=task;
+  }
+  return remote;
+ }
+ function clear(){
+  version++;petVersion++;families.forEach(release);release(pet);
+  loading=null;remote?.destroy();remote=null;
+ }
  // Pet and owner capability deltas can arrive in either order. Only the
  // corresponding family invalidates its own outstanding load.
  async function syncPet(capabilities,current,context=null){
@@ -48,15 +66,19 @@
   }
   if(root[pet.property])return [];
   try{
-   const pack=await request(pet.kind);
+   // Spectators create detached timelines. The idle loader has no receipts
+   // and can become the owner renderer without re-parsing the same pack.
+   const pack=remote?.pack||await request(pet.kind);
    if(!valid())return [];
-   const presentation=pack&&new root.PetFamilyPresentation(pack);
+   const presentation=remote||(pack&&new root.PetFamilyPresentation(pack));
    if(!presentation?.pack){
     presentation?.destroy();
     return ['pet'];
    }
    presentation.reset(context);
    root[pet.property]=presentation;
+   // If the owner won a shared request, invalidate its later observer callback.
+   loading=null;remote=null;
    return [];
   }catch(_){return valid()?['pet']:[]}
  }
@@ -90,5 +112,5 @@
   }));
   return valid()?missing:[];
  }
- root.SkillArt={sync,syncPet,clear};
+ root.SkillArt={sync,syncPet,remotePet,clear};
 })(window);

@@ -6,7 +6,7 @@ const int=(x,max=65535)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 // T773 original rules + t774-area-stun-config-01, fixed 11/lv1 only.
 const capability=x=>exact(x,['skill','level','target','mp_cost','max_distance','target_range','cooldown_ms','duration_ms'])&&x.skill===11&&x.level===1&&x.target==='monster'&&x.mp_cost===110&&x.max_distance===4&&x.target_range===4&&x.cooldown_ms===6000&&x.duration_ms===4500;
-const target=x=>exact(x,['key','resource','entry_generation'])&&typeof x.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(x.key)&&Number(x.key.slice(2))<=1023&&int(x.resource)&&x.resource>0&&int(x.entry_generation,Number.MAX_SAFE_INTEGER)&&x.entry_generation>0;
+const target=(x,maxId=1023)=>exact(x,['key','resource','entry_generation'])&&typeof x.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(x.key)&&Number(x.key.slice(2))<=maxId&&int(x.resource)&&x.resource>0&&int(x.entry_generation,Number.MAX_SAFE_INTEGER)&&x.entry_generation>0;
 const identity=x=>({key:x.key,resource:x.resource,entry_generation:x.entry_generation});
 const sameTarget=(a,b)=>!!a&&!!b&&['key','resource','entry_generation'].every(k=>a[k]===b[k]);
 const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>int(n,255));
@@ -18,7 +18,7 @@ const labels={pending:'群体昏迷术已提交，等待服务器确认；发送
 const refusals={2:'主人 MP 不足。',3:'目标距离不满足要求。',4:'共享冷却尚未结束。',5:'关系或目标条件不满足。',6:'当前禁止施放。',7:'目标不可用。',8:'地图或射线条件不满足。',9:'技能不可用，需恢复技能状态。'};
 function result(row){
  return exact(row,['kind','id','raw_result','target'])&&int(row.kind,4)&&int(row.id,8191)&&int(row.raw_result,255)&&
-  (row.target===null||row.kind===4&&target(row.target)&&row.target.key==='4:'+row.id);
+  (row.target===null||row.kind===4&&target(row.target,8191)&&row.target.key==='4:'+row.id);
 }
 function receipt(op){
  const keys=['kind','request_id','skill','level','target','expected','status','mp_observed','area_observed','results','epoch'];
@@ -64,6 +64,7 @@ class AreaStunUI {
   const w=this.world,p=w?.player,m=this.selected();
   if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,8191))return '等待当前连接同步。';
   if(this.flight)return '请等待此次群体昏迷术结果；结果未明时不会重发。';
+  const cooldown=root.ownerSkillCooldown?.reason(w);if(cooldown)return cooldown;
   if(!capability(this.capability))return '当前群体昏迷术配置能力未确认，暂不能施放。';
   if(!this.learned())return '需完整同步本人已学群体昏迷术等级及对应配置。';
   if(!stats(p))return '等待存活角色的完整 HP、MP 同步。';
@@ -78,9 +79,13 @@ class AreaStunUI {
  }
  select(){
   if(this.gate())return false;const p=this.selected();
-  this.preview={...this.context(),target:identity(p),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
+  this.preview={...this.context(),position:this.positionStamp(p),target:identity(p),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
  }
- previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
+ positionStamp(p){
+  const owner=this.v.live.motion?.get(0),center=p;
+  return JSON.stringify([owner,center].map(m=>[m?.cell,m?.target,m?.motion_revision,m?.position_valid,m?.position_requires_resync]));
+ }
+ previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&s.position===this.positionStamp(p)&&!this.v.live.pending?.size&&!root.ownerSkillCooldown?.reason(this.world)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
  cancel(){this.preview=null;this.note=this.flight?'已收起预览；已发送的群体昏迷术不能撤销。':'已取消预览，未发送技能请求。';this.paint()}
  sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameTarget(a.target,b.target)&&a.mp===b.expected.mp&&a.level===b.level&&a.cost===b.expected.cost}
  applyOperation(op){
@@ -92,7 +97,7 @@ class AreaStunUI {
   this.operation=copy(op);this.preview=null;this.note='';
   this.flight=unresolved(op)?{...this.context(),request_id:op.request_id,target:copy(op.target),mp:op.expected.mp,level:op.level,cost:op.expected.cost}:null;return true;
  }
- needsRefresh(op){return unresolved(op)&&(op.status!=='pending'||op.mp_observed||op.area_observed)}
+ needsRefresh(op){return unresolved(op)&&op.status!=='pending'}
  sync(state,generation=this.v.live.generation){
   if(!object(state)||state.epoch!==this.v.live.epoch||!int(state.epoch,Number.MAX_SAFE_INTEGER)||generation!==this.v.live.generation)return;
   if(this.boundStream===generation&&int(state.last_event_id,Number.MAX_SAFE_INTEGER)&&state.last_event_id<this.eventId)return;
@@ -120,7 +125,12 @@ class AreaStunUI {
   this.operation=null;this.flight=token;this.preview=null;this.note='群体昏迷术请求发送中，等待服务器确认；不会预扣 HP 或 MP。';this.paint();let refresh=false;
   try{
    const result=await this.v.live.post('/api/skill/area-stun',body);
-   if(this.current(token)&&this.flight?.request_id===token.request_id&&(!this.operation||result?.status==='unconfirmed'&&this.operation.status==='pending'))refresh=true;
+   if(this.current(token)&&this.flight?.request_id===token.request_id){
+    if(this.v.live.waitForAreaReceipt&&receipt(result)&&!result.prior_session&&this.sameIntent(token,result)&&
+       ['pending','confirmed'].includes(result.status)){
+     this.v.live.waitForAreaReceipt(()=>{if(this.current(token))void this.refreshOnce(token)});
+    }else if(!this.operation||result?.status==='unconfirmed'&&this.operation.status==='pending')refresh=true;
+   }
   }catch(error){
    if(this.current(token)&&this.flight?.request_id===token.request_id&&(!this.operation||this.operation.status==='pending')){
     if(error?.serverRejected&&!this.operation){this.retired.add(token.epoch+':'+token.request_id);this.flight=null;this.note='网关未提交此次群体昏迷术，请核对状态后重新选择。'}
@@ -164,7 +174,7 @@ class AreaStunUI {
   }).join('\n')+'\n名单以服务器回复为准；未出现的对象不代表被拒绝。';
  }
  paint(){
-  if(this.preview&&!this.previewValid()){this.preview=null;this.note='目标、技能、MP 或连接已变化，请重新选择。'}
+  if(this.preview&&!this.previewValid()){this.preview=null;this.note='目标、位置、技能、MP 或连接已变化，请重新选择。'}
   const gate=this.gate(),p=this.preview,m=this.bound()?this.selected():null,op=this.bound()?this.operation:null;
   this.$('target').textContent=m?`${this.name(m)} · HP ${m.hp}/${m.max_hp}${m.status===1||m.hp===0?' · 已死亡':''}`:'请在地图或怪物列表选择目标。';
   const seen=this.observation(m);

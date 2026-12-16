@@ -10,28 +10,66 @@ function setup(){
  const messages=[],moves=[],options=[];
  const g={world:{entities:{'4:1':entity}},selected:'4:1',note:s=>messages.push(s)};
  const nav={findNative:(from,to)=>({status:'ok',path:Array.from({length:to.x-from.x+1},(_,i)=>({x:from.x+i,y:from.y}))})};
- const v={live:{ready:true,epoch:1,generation:1,pending:new Map()},sim:{player:actor,pets:[]},
-  planSelectedMove(goal,s,o){options.push(o);return N.planActorMove(nav,actor,goal,o)},
-  commandSelected(goal,o){moves.push({goal,o});return {status:'ok'}}};
+ const metadata=new Uint8Array(131072);
+ const v={nav,live:{ready:true,epoch:1,generation:1,entryGeneration:1,pending:new Map(),
+  motion:new Map([[0,{generation:0,cell:[10,10]}]]),
+  collision:{status:'active',current:{metadata,projection:{epoch:1,entry_generation:1}}}},sim:{player:actor,pets:[]},
+  planSelectedMove(goal,s,o){options.push(o);return N.planActorMove(this.nav,actor,goal,o)},
+  command(goal,o,s,guard){
+   const plan=N.planActorMove(this.nav,actor,goal,o);
+   if(!guard(plan))return {status:'invalidated'};
+   moves.push({goal,o,s});return plan;
+  }};
  const ui=new Approach(v,{document:{getElementById:id=>nodes[id]},game:()=>g,selection:()=>selected});
  return {ui,v,g,actor,selected,entity,nodes,messages,moves,options};
 }
 let x=setup();x.ui.approach();assert.equal(x.moves.length,1);assert.deepEqual(x.moves[0].o,{route:'native',maxSteps:6,maxNativeSteps:8});assert.equal(x.options.length,1);
 assert.match(x.messages.at(-1),/不会自动攻击/);
-// Every call uses the existing selected-member command and only one segment.
+// The existing command gets the exact selection and only one segment.
+assert.deepEqual(x.moves[0].s,x.selected);
 for(const mutate of [x=>x.g.busy=true,x=>x.g.attackUncertain={},x=>x.g.attackFlight={},x=>x.v.live.ready=false,
- x=>x.v.live.pending.set(1,{}),x=>x.actor.route.push({x:11,y:10}),x=>x.actor.segment={},
+ x=>x.v.live.pending.set(1,{}),x=>x.actor.route.push({x:11,y:10}),x=>x.actor.segment={},x=>x.v.live.movingPost=true,
+ x=>x.v.live.movementUncertain=true,x=>x.v.live.entryGeneration++,
  x=>x.entity.status=1,x=>x.entity.hp=0,x=>delete x.g.world.entities['4:1'],
  x=>x.selected.epoch=0,x=>x.selected.mode='none',x=>x.nodes['battle-attack'].disabled=true]){
  x=setup();mutate(x);x.ui.approach();assert.equal(x.moves.length,0);assert.equal(x.nodes['battle-approach'].disabled,true);
 }
 for(const mutate of [x=>x.entity.entry_generation++,x=>x.entity.resource++,x=>x.entity.target=[23,10],
  x=>x.entity.cell=[21,10],x=>x.selected.revision++,x=>x.v.live.generation++,x=>x.g.world={entities:{'4:1':x.entity}}]){
- x=setup();const original=x.v.planSelectedMove;x.v.planSelectedMove=(...args)=>{const p=original(...args);mutate(x);return p};
+ x=setup();const original=x.v.planSelectedMove.bind(x.v);x.v.planSelectedMove=(...args)=>{const p=original(...args);mutate(x);return p};
  x.ui.approach();assert.equal(x.moves.length,0);assert.match(x.messages.at(-1),/已变化/);
 }
 x=setup();x.v.planSelectedMove=()=>({status:'blocked',path:[]});x.ui.approach();assert.equal(x.moves.length,0);assert.match(x.messages.at(-1),/未发送/);
 x=setup();x.v.planSelectedMove=()=>({status:'ok',path:[{x:10,y:10}]});x.ui.approach();assert.equal(x.moves.length,0);
+// Real map cells, synthetic monster. The native planner caps this segment at six steps.
+for(const [map,start,end,landing] of [
+ ['002',[134,230],[142,231],[140,231]], // truncated on the exit
+ ['003',[21,178],[22,180],[22,180]],    // exit strictly inside the path
+ ['160',[32,86],[38,86],[38,86]],       // ordinary ground
+]){
+ const f=setup(),data=require('../../web/maps/'+map+'/world.json');
+ const flags=Uint8Array.from(Buffer.from(data.flags_b64,'base64'));
+ const metadata=Uint8Array.from(Buffer.from(data.metadata_b64,'base64'));
+ f.v.nav=new N.Navigation(256,256,flags);f.v.nav.replaceCollision(flags);
+ f.v.live.collision.current.metadata=metadata;
+ f.actor.cell={x:start[0],y:start[1]};f.v.live.motion.get(0).cell=start;
+ f.entity.cell=f.entity.target=end;
+ const plan=N.planActorMove(f.v.nav,f.actor,{x:end[0],y:end[1]},{route:'native',maxSteps:6,maxNativeSteps:8});
+ assert.deepEqual(plan.actors[0].target,landing);
+ const layer=([x,y])=>new DataView(metadata.buffer).getUint16(2*(x*256+y),true);
+ assert(layer(start)<100&&layer(end)<100);
+ assert.equal(plan.path.some(({x,y})=>layer([x,y])>=100),map!=='160');
+ f.ui.approach();
+ assert.equal(f.moves.length,map==='160'?1:0,map);
+ if(map!=='160')assert.match(f.messages.at(-1),/出口.*未发送/);
+}
+for(const mutate of [x=>x.entity.entry_generation++,x=>x.selected.revision++,x=>x.v.live.movementUncertain=true,
+ x=>x.v.live.collision.current.metadata[2*(13*256+10)]=103,x=>x.v.live.motion.get(0).generation++,
+ x=>x.actor.cell={x:11,y:10},x=>x.v.live.collision.current.projection.entry_generation++]){
+ const f=setup(),dispatch=f.v.command.bind(f.v);
+ f.v.command=(...args)=>{mutate(f);return dispatch(...args)};
+ f.ui.approach();assert.equal(f.moves.length,0);
+}
 console.log('combat approach: bounded native segment, identity races, no retry/attack, movement and uncertain-result locks passed');
 
 // Exercise the real click, team dispatch and stop handlers with a deterministic
@@ -94,6 +132,19 @@ function scene(slot=0){
   fighting(){game.event({type:'attack_requested',epoch:7,actor:3,target:'4:1'})}};
 }
 (async()=>{
+ // The owner stays on ordinary ground while only a pet's reported
+ // origin is an exit tile on the route to the formation target.
+ for(const group of ['all',1]){
+  const f=scene(group);
+  f.game.chooseMonster('4:2');f.game.paint();
+  f.live.motion.get(1).cell=[10,9];
+  f.metadata[2*(10*256+9)]=101;
+  f.$('battle-approach').click();
+  assert.equal(f.moves.length,0);assert.match(f.$('battle-status').textContent,/出口/);
+  f.metadata[2*(10*256+9)]=0;
+  f.$('battle-approach').click();
+  assert.equal(f.moves.length,1);assert.equal(f.calls.length,0);
+ }
  for(const group of ['all','subset']){
   const f=scene(group);
   await f.start();

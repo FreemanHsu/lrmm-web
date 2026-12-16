@@ -260,16 +260,21 @@
 }
 
 #npc-route-hint{margin:4px 0;color:#ffd891;font:14px/19px system-ui;overflow-wrap:anywhere}
+#play-windows #npc-route-hint button{display:block;margin:3px 0 0;padding:2px 12px;
+ background:#214d44;color:#ffedbc;border:1px solid #a98854;border-radius:4px;font:14px/20px system-ui}
+#play-windows #npc-route-hint button:enabled:is(:hover,:focus-visible){background:#34655a;outline:2px solid #eeae47}
 .npc-speech:has(#npc-route-hint:not([hidden])){flex-wrap:wrap}
 /* P17. Keep the ACE body and choice rectangles at 125%, with room below
    for a distinct close-dialogue action and the current server status. */
 @media (min-width:981px) and (min-height:620px) {
+ #play-windows #npc-panel #npc-routes[open]~#npc-dialog #npc-route-hint{color:#234f37}
+ #play-windows #npc-panel #npc-routes[open]~#npc-dialog #npc-route-hint button{display:none}
  #play-windows #npc-panel:has(#npc-dialog:not([hidden])):has(#npc-routes:not([open])){
   width:380px;height:438px;overflow:hidden;padding:0;margin:0;border:0;box-shadow:none;
   border-radius:0;outline:0;background:url(native-hud/npcwin.png) top left / 380px 395px no-repeat;
   color:#251c13;filter:drop-shadow(1px 3px 3px #26160155);
   &>.window-title{position:absolute;inset:0 0 auto;height:62px;background:none;border:0;margin:0;padding:0}
-  &>.window-title::before,&>.window-title h2,&>.controls,#npc-figure{display:none}
+  &>.window-title::before,&>.window-title h2,&>.window-title select,&>.controls,#npc-figure{display:none}
   &>.window-title .panel-fold{
    position:absolute;top:27px;left:311px;width:49px;height:34px;padding:0;
    border:0;background:none;color:transparent;text-shadow:none;
@@ -307,5 +312,19 @@
   &>#npc-status{position:absolute;bottom:6px;left:4px;width:286px;max-height:36px;overflow:auto;
    border-radius:4px;margin:0;padding:2px 6px;color:#fff7d9;background:#193333ee;font:13px/16px system-ui}
   &>#npc-status:empty{display:none}
+  /* Keep the native title and footer. Replace the body while confirming. */
+  &>:is(#fare-panel,#profession){display:none}
+  &:has(:is(#fare-details,#profession-preview):not([hidden])) {
+   & #npc-dialog{display:none}
+   &>#fare-panel:has(#fare-details:not([hidden])),
+   &>#profession:has(#profession-preview:not([hidden])){
+    display:block;position:absolute;inset:94px 38px 84px;
+    overflow:auto;padding:4px 8px;background:#f9efd2;color:#271b10;
+    font:15px/1.55 system-ui;border:1px solid #977742;border-radius:4px;
+   }
+   & :is(#fare-panel,#profession) p{color:inherit;margin:4px 0 12px}
+   & :is(#fare-panel,#profession) button{margin:3px 0}
+   & #profession-cancel{margin-left:10px}
+  }
  }
 }

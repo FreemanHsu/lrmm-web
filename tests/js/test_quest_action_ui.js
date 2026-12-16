@@ -109,10 +109,13 @@ test('unresolved same-epoch clear remains locked; incomplete or unrelated snapsh
  assert.equal(x.ui.busy,true);const s=state();s.last_event_id=11;s.quest_action.operation=receipt({...r.body,request_id:'other'},'confirmed');x.ui.sync(s);assert.equal(x.ui.busy,true);assert.equal(x.ui.operation,null);
  r.reject(Error('old stream'));await p;assert.equal(x.refreshes,0);s.last_event_id=20;s.quest_action.operation=receipt(r.body,'unconfirmed');x.ui.sync(s);assert.equal(x.ui.operation.status,'unconfirmed');assert.equal(x.ui.busy,true);
 });
-test('sealed prior-session history survives re-entry without confirming again or blocking fresh menu',async()=>{
+test('a prior possible write blocks stale menus without treating a snapshot as confirmation',async()=>{
  const x=setup();x.preview();const p=x.ui.confirm(),r=x.calls[0];const sealed={...receipt(r.body,'unconfirmed'),prior_session:true};
  x.live.generation++;x.ui.clear();const s=state();s.last_event_id=20;s.quest_action.operation=sealed;x.ui.sync(s);assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/上次任务操作记录.*未确认/);
- assert.equal(x.preview(),true);x.ui.cancel();r.reject(Error('old'));await p;assert.equal(x.calls.length,1);assert.equal(x.refreshes,0);assert.equal(x.ui.previousOperation.status,'unconfirmed');
+ assert.equal(x.preview(),false);assert.match(x.node('status').textContent,/不要再次提交/);
+ await x.ui.confirm();r.reject(Error('old'));await p;assert.equal(x.calls.length,1);assert.equal(x.refreshes,0);assert.equal(x.ui.previousOperation.status,'unconfirmed');
+ const unsent=state();unsent.quest_action.operation={...sealed,write_started:false};
+ const fresh=setup(unsent);assert.equal(fresh.preview(),true);fresh.ui.cancel();assert.equal(fresh.calls.length,0);
  const history={...receipt({...candidate(),epoch:2,request_id:'history'},'conflict'),prior_session:true};const y=state();y.quest_action.operation=history;const z=setup(y);history.observed.dialog.text='mutated';assert.equal(z.ui.previousOperation.observed.dialog.text,'服务器原回复');assert.equal(z.ui.busy,false);assert.equal(z.calls.length,0);
 });
 test('real LiveConnection recovery changes stream once; stale refresh failure cannot overwrite terminal snapshot',async()=>{
@@ -121,6 +124,26 @@ test('real LiveConnection recovery changes stream once; stale refresh failure ca
  const s=state();s.quest_action={candidate:null,operation:receipt(r.body,'unconfirmed')};await x.live.sync(s,2);x.preview();await x.ui.confirm();assert.equal(x.calls.length,1);assert.equal(opened,1);assert.equal(x.ui.operation.status,'unconfirmed');
  const y=setup();let rejectRead;y.live.refresh=()=>new Promise((_,reject)=>rejectRead=reject);y.preview();const q=y.ui.confirm(),a=y.calls[0];a.reject(Error('lost'));await new Promise(resolve=>setImmediate(resolve));const next=state();next.last_event_id=20;next.quest_action.operation=receipt(a.body,'confirmed');y.ui.sync(next);rejectRead(Error('stale read'));await q;assert.equal(y.ui.busy,false);assert.doesNotMatch(y.node('status').textContent,/同步未完成/);
  const z=setup();z.live.refresh=()=>Promise.reject(Error('read failed'));z.preview();const pending=z.ui.confirm();z.calls[0].reject(Error('lost'));await pending;assert.equal(z.ui.busy,true);assert.match(z.node('status').textContent,/同步未完成/);await z.ui.confirm();assert.equal(z.calls.length,1);
+});
+test('active bead and tree routes follow distinct ordinary beads, leaf, and confirmed log only',()=>{
+ const x=setup(state('submit')),w=x.ui.world;
+ const route=()=>x.ui.objectives()[0];
+ assert.equal(route().destination,'003');
+ assert.equal(route().progress,'普通珠子 2/3 种');
+ w.drops={7:{item:355,count:1}};
+ w.inventory.pocket[2]={...item(2,355),option:1};
+ assert.equal(route().destination,'003');
+ w.inventory.pocket[2].option=0;
+ assert.equal(route().destination,'debi-057');
+ for(const status of ['pending','unconfirmed','conflict','confirmed']){
+  x.ui.operation={quest:1,status,action:'submit'};
+  assert.equal(route().destination,null);
+ }
+ x.ui.operation=null;w.quests[2]=1;assert.equal(route(),undefined);
+ w.quests[1]=2;assert.equal(route().destination,'023');
+ w.inventory.pocket[4]=item(4,357);assert.equal(route().destination,'tree');
+ w.quests[2]=2;assert.equal(route(),undefined);
+ assert.equal(x.calls.length,0);
 });
 function treeState(action='accept'){
  const s=state(action),c=s.quest_action.candidate;
@@ -169,6 +192,9 @@ test('task2 wrong stage, map, missing beads and completed menu are unavailable w
   const s=treeState();edit(s);const x=setup(s);assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
  }
  const s=treeState();s.world.quests['2']=2;s.quest_action={candidate:null,operation:null};s.npc_session={dialog:null};const x=setup(s);assert.match(x.node('status').textContent,/任务2「繁殖之树」已完成.*后续.*写入/);assert.equal(x.calls.length,0);
+ delete s.world.quests['1'];s.world.quests['3']=1;x.ui.paint();
+ assert.match(x.node('status').textContent,/已有神树后续任务/);
+ assert.doesNotMatch(x.node('status').textContent,/任务1「传说的序章」已完成|请使用下方独立预览/);
 });
 function guildState(action='accept'){
  const s=state(action),c=s.quest_action.candidate;
@@ -307,6 +333,42 @@ function deliveryState(){
   items:[{id:0,text,text_encoding_valid:true},choice],options:[choice]});
  return s;
 }
+test('Belle routes stop when stage, exact costs or reward space diverge',()=>{
+ for(const [build,scenarios] of [
+  [()=>guildState('submit'),[
+   w=>w.player.level=9,w=>w.player.next_experience='166214',w=>w.quests[139]=1,
+   w=>w.inventory.pocket[2]=item(2,4417),
+   w=>{for(let k=0;k<80;k++)w.inventory.pocket[k]=item(k,354)}]],
+  [deliveryState,[
+   w=>w.player.level=14,w=>w.player.next_experience='173614',w=>w.quests[140]=1,
+   w=>w.inventory.pocket[5].count=5,w=>w.inventory.pocket[12].option=1,
+   w=>w.inventory.pocket[5].duration=8,w=>w.pets_snapshot_complete=false,
+   w=>w.pets['0:0']={storage:0,slot:0},w=>w.pets['1:0'].generation=2,
+   w=>{for(let slot=1;slot<20;slot++)w.pets['1:'+slot]={...w.pets['1:0'],slot}}]]]){
+  for(const change of scenarios){
+   const x=setup(build());
+   assert.equal(x.ui.objectives()[0].destination,'guild');
+   change(x.ui.world);
+   assert.equal(x.ui.objectives()[0].destination,null,String(change));
+   assert.doesNotMatch(x.ui.guildText(),/预览交付/);
+   assert.equal(x.preview(),false);
+   assert.equal(x.calls.length,0);
+  }
+ }
+ for(const build of [deliveryState,()=>guildState('submit')]){
+  const s=build();
+  for(const inv of [s.world.inventory,s.quest_action.candidate.expected.inventory])inv.equipment[6]=item(6,5917,0);
+  const broken=setup(s);
+  assert.equal(broken.ui.objectives().length,0);
+  assert.equal(broken.preview(),false);
+ }
+ const x=setup(deliveryState()),w=x.ui.world;
+ w.inventory.pocket[12].count=5;
+ assert.equal(x.ui.objectives()[0].destination,'boxing-rabbit');
+ w.inventory.pocket[12].synergy=1;
+ assert.equal(x.ui.objectives()[0].destination,null);
+ assert.match(x.ui.guildText(),/恰好/);
+});
 function deliveryOp(body){
  const op=receipt(body,'confirmed');op.quest=op.observed.quest.quest=139;
  Object.assign(op.observed,{
@@ -402,6 +464,18 @@ test('goddess progress follows the bag and server log only',()=>{
  assert.equal(x.ui.objectives()[0].destination,'green-veg');
  x.ui.world.inventory.pocket['3']=item(3,179);
  assert.equal(x.ui.objectives()[0].destination,'ling');
+ for(const op of [{status:'pending'},{status:'conflict'},{status:'unconfirmed'},{action:'submit',status:'confirmed'}]){
+  x.ui.previousOperation={quest:105,...op};
+  assert.equal(x.ui.objectives()[0].destination,null);
+  assert.match(x.ui.goddessText(),/先核对任务结果/);
+ }
+ x.ui.previousOperation=null;
+ x.ui.world.quests[107]=1;
+ assert.equal(x.ui.objectives()[0].destination,null);
+ delete x.ui.world.quests[107];
+ x.ui.world.player.level=5;
+ assert.equal(x.ui.objectives()[0].destination,null);
+ x.ui.world.player.level=6;
  x.ui.world.quests['105']=2;x.ui.paint();
  assert.match(x.node('status').textContent,/前两个阶段已完成.*第3阶段.*洛维德（134，121）/);
  x.ui.world.quests['106']=1;x.ui.world.drops={1:{item:180,count:1}};x.ui.paint();

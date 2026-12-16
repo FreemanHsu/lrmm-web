@@ -157,9 +157,14 @@ def scenarios(page, out, report, api):
         report['screenshots'].append(name)
     def done(name):
         page.evaluate('(n)=>__t606.done(n)', name)
-    def open_menu(action):
+    def select_tree():
         panel('npc-panel')
+        # The compact reply keeps the selector folded under Daily Routes.
+        if page.locator('#npc-list').is_hidden():
+            page.locator('#npc-routes:not([open]) > summary').click()
         page.locator('#npc-list').select_option('5:3')
+    def open_menu(action):
+        select_tree()
         assert page.locator('#npc-open').is_enabled()
         base = dict(epoch=page.evaluate('worldPreview.live.epoch'), npc_key='5:3', expected_resource=251)
         api.arm('/api/npc/open', base)
@@ -267,7 +272,13 @@ def scenarios(page, out, report, api):
     old_generation = page.evaluate('worldPreview.live.generation')
     page.evaluate('()=>__t606.event({type:"phase",phase:"offline"})')
     check('!worldPreview.live.ready && document.getElementById("quest-action-confirm").disabled')
-    capture('05-interrupted-no-complete-receipt.png')
+    # A disconnect closes the play shell. Capture the actual recovery screen.
+    assert page.locator('[data-panel-target="quest-panel"]').is_hidden()
+    assert page.locator('#quest-action-confirm').is_hidden()
+    assert count('/api/quests/action') == 3
+    interrupted = '05-interrupted-no-complete-receipt.png'
+    page.screenshot(path=str(out / interrupted))
+    report['screenshots'].append(interrupted)
     restored = page.evaluate('b=>{const h=__t606,s=h.state(608,"submit"),op=h.receipt(b,h.fixture.steps[3].operation);op.status="unconfirmed";op.prior_session=true;s.quest_action.operation=op;return s}', body)
     api.arm('/api/state', response=restored)
     page.evaluate('()=>worldPreview.live.refresh()')
@@ -278,6 +289,7 @@ def scenarios(page, out, report, api):
     restored_assets = page.evaluate('()=>__t606.assets()')
     text_before = page.locator('#quest-action-status').inner_text()
     assert '进行中' in text_before and '上次任务操作记录' in text_before and '服务器已确认领取' not in text_before
+    assert '不要再次提交' in text_before and page.locator('#quest-action-confirm').is_disabled()
     page.evaluate('async ([b,g])=>{const h=__t606,op=h.receipt(b,h.fixture.steps[4].operation);await h.event({type:"quest_action",state:{candidate:null,operation:op}},607);await h.event({type:"quest_action",state:{candidate:null,operation:{...op,epoch:608}}},608,g)}', [body, old_generation])
     assert page.locator('#quest-action-status').inner_text() == text_before
     assert page.evaluate('()=>__t606.assets()') == restored_assets
@@ -287,10 +299,10 @@ def scenarios(page, out, report, api):
     done('one interruption/refresh/state GET; full snapshot restores task/assets, not absent85; late HTTP/epoch/stream never confirm or resend')
 
     page.evaluate('()=>__t606.seed(609,"complete")')
-    panel('npc-panel')
-    page.locator('#npc-list').select_option('5:3')
+    select_tree()
     assert page.locator('#npc-open').is_disabled()
-    assert '预览“向神树询问后续”，确认前不会提交' in page.locator('#npc-coverage').inner_text()
+    assert '按 Q 核对后续询问。确认询问可能写入任务进度。' in page.locator('#npc-coverage').inner_text()
+    assert '请使用下方独立预览并确认' in page.locator('#quest-action-status').inner_text()
     assert page.locator('[data-role="quest-handoff-confirm"]').is_disabled()
     page.locator('#npc-open').evaluate('(b)=>b.click()')
     check('questActionUI.operation===null && questActionUI.previousOperation===null && !questActionUI.busy')

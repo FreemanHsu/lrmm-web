@@ -99,7 +99,8 @@ class EquipmentUI {
   const reset=()=>{pressed=null};
   const observer=typeof MutationObserver==='function'?new MutationObserver(records=>{
    if(records.some(r=>r.target===panel))reset();
-   ui.paintPosition();
+   if(ui.lastRecovery!==ui.moveRecovery()||ui.lastMoving!==!!live.movingPost)ui.paint();
+   else ui.paintPosition();
   }):null;
   // The HUD mounts after this panel and repaints after the equipment reducer.
   // HUD motionChanged also sets the tooltip when a walk starts or ends
@@ -112,6 +113,10 @@ class EquipmentUI {
     if(source)observer?.observe(source,{attributes:true,attributeFilter:['hidden','disabled','title']});
    }
    const game=root.gameplay,motion=live.motion?.get(0);
+   const recovery=ui.moveRecovery();
+   const label=recovery?'移动待核对 · 请重新登录':'重新入图核对位置';
+   if(control.textContent!==label)control.textContent=label;
+   if(control.title!==(recovery||positionHint))control.title=recovery||positionHint;
    const needed=live.ready&&ui.world&&game?.world===ui.world&&game.v===ui.v&&motion&&
     !ui.stationary()&&!EquipmentUI.stationary(motion)&&source&&!source.hidden&&source.isConnected;
    if(control.hidden!==!needed)control.hidden=!needed;
@@ -206,7 +211,7 @@ class EquipmentUI {
    if(!e.target.closest('#equipment-grid [data-item]'))return reset();
    if(!c||c.kind!=='unequip'||c.cell!==e.target||!plain(e)||!e.dataTransfer){
     if(!c&&plain(e)&&this.world&&!this.gate()&&!this.stationary()){
-     this.note='未脱下装备。'+positionHint;
+     this.note='未脱下装备。'+(this.moveRecovery()||positionHint);
      this.paint();
     }
     reset();e.preventDefault();return;
@@ -247,7 +252,7 @@ class EquipmentUI {
   const lines=[`${worn?'装备':'背包'} ${slot} · ${this.name(item.item)} × ${item.count}`];
   if(profile){
    lines.push(`需要 ${profile.required_level} 级 · 角色类型${profile.can_equip_type?'符合':'不符'} · 槽 ${profile.allowed_slots.join('、')}`);
-   lines.push(this.inspect(worn?'unequip':'equip',item).reason||(!this.stationary()?positionHint:worn?'拖至背包空格脱下，放入首个空格':'双击穿上'));
+   lines.push(this.inspect(worn?'unequip':'equip',item).reason||this.moveRecovery()||(!this.stationary()?positionHint:worn?'拖至背包空格脱下，放入首个空格':'双击穿上'));
   }else if(!worn&&root.petEquipmentUI?.world===this.world&&root.petEquipmentUI?.profile?.(item.item)){
    lines.push(root.petEquipmentUI.sourceReason(item)||'宠物装备 · 选中后点击预览，再选择口袋宠物');
   }
@@ -287,10 +292,17 @@ class EquipmentUI {
   return others.some(ui=>ui?.busy)||!!(root.gameplay?.statItemBusy||transfer?.localBusy?.()||shop?.purchaseLocked?.()||shop?.openFlight||shop?.closeFlight||shop?.intent||shop?.uncertain||shop?.flow?.pending||shop?.flow?.uncertain||npc?.busy||npc?.flow?.pending||npc?.flow?.uncertain||
    ['inventory_operation','shop_operation','pet_operation','skill_operation'].some(k=>!w?.[k]?.prior_session&&['pending','unconfirmed','conflict'].includes(w?.[k]?.status))||this.v.live.pending?.size||w?.combat?.target||Object.keys(w?.pickup_pending||{}).length);
  }
+ moveRecovery(){
+  const {live}=this.v;
+  return live.movementUncertain&&!live.movingPost?live.movementRecoveryMessage?.()||'移动结果待核对，请正常退出并重新登录。':'';
+ }
  gate(ignoreOwn=false){
   const w=this.world,p=w?.player;
   if(!this.v.live.ready||!w||this.boundEpoch!==this.v.live.epoch||this.boundStream!==this.v.live.generation||this.boundMap!==w.map||this.boundActor!==p?.entity_id||!integer(p?.entity_id,65535)||!validInventory(w.inventory)||w.pets_snapshot_complete!==true||w.skills_snapshot_complete!==true)return '等待完整入图同步。';
   if(!integer(p.hp,65535)||!integer(p.max_hp,65535)||p.hp===0||p.hp>p.max_hp||p.status===1)return '角色当前无法操作，请等待存活状态同步。';
+  if(this.v.live.movingPost)return '正在发送移动，请稍候。';
+  const recovery=this.moveRecovery();
+  if(recovery)return recovery;
   if(!ignoreOwn&&this.busy||this.externalBusy(ignoreOwn))return '请等待当前操作完成或同步未确认结果。';
   return '';
  }
@@ -453,6 +465,8 @@ class EquipmentUI {
   }));
  }
  paint(){
+  this.lastRecovery=this.moveRecovery();
+  this.lastMoving=!!this.v.live.movingPost;
   this.paintPosition?.();
   this.paintInspection();
   if(this.choice&&!this.choiceValid()){this.choice=null;this.note='装备、背包、角色或能力已变化，请重新选择。'}
@@ -479,11 +493,11 @@ class EquipmentUI {
   const p=c&&this.profile(c.item),level=this.world?.player?.level;
   const requirements=p?`穿戴条件 · ${p.required_level} 级（当前 ${integer(level,65535)?level+' 级':'待同步'}） · 角色类型${p.can_equip_type?'符合':'不符'} · 装备槽 ${p.allowed_slots.join('、')}`:'';
   const preview=c?`${c.kind==='equip'?'穿上':'脱下'}「${this.name(c.item.item)}」：${check.reason||(c.kind==='equip'?`背包槽 ${c.item.slot} → 装备槽 ${check.equipment_slot}。不会自动交换。`:`装备槽 ${c.item.slot} → 由服务器选择首个空背包格。`)} 附加 ${c.item.option}/${c.item.option_level}，协同 ${c.item.synergy}/${c.item.synergy_level}；属性以服务器同步为准。`:'选择一件背包装备或已穿装备，查看限制并确认单次操作。';
-  const position=c&&!this.stationary()?'当前位置尚未确认。'+positionHint:'';
+  const position=c&&!this.stationary()&&!this.lastRecovery?'当前位置尚未确认。'+positionHint:'';
   const text=[preview,requirements,position].filter(Boolean).join('\n');
   if(this.$('preview').textContent!==text)this.$('preview').textContent=text;
   this.paintSlots(c,gate);
-  const label=c?(c.kind==='equip'?'确认穿上1件':'确认脱下1件'):'确认本次穿脱';
+  const label=c?(c.kind==='equip'?'确认角色穿上1件':'确认角色脱下1件'):'确认角色穿脱';
   if(this.$('confirm').textContent!==label)this.$('confirm').textContent=label;
   this.$('confirm').disabled=!!gate||!c||!!position||!!check?.reason;this.$('cancel').disabled=!c;
   const receipt=this.operationText();

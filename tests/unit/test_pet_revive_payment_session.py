@@ -131,6 +131,30 @@ class PetRevivePaymentTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.revive())['status'], 'confirmed')
         self.assertEqual(self.sent, [b'\x9f\x07\x64\0'])
 
+    async def test_level_one_single_quote_requires_exact_gold_and_slot19(self):
+        self.b.__class__ = StandaloneBridge
+        body = bytearray(historical_records()[0])
+        body[2] = 19
+        struct.pack_into('<H', body, 3, 488)
+        struct.pack_into('<H', body, 36, 1)
+        await self.b.on_packet(bytes(body), 104)
+        view = self.b.state()['pet_revive_service']
+        price, = [r for r in view['quotes'] if r['pocket_slot'] == 19]
+        self.assertEqual((price['level'], price['fee']), (1, 1))
+        self.assertIsNone(view['bulk_quote'])
+        self.obj.update(pocket_slot=19, expected_source=copy.deepcopy(self.b.world['pets']['1:19']))
+        for fee in (True, 0, 2, 1024):
+            with self.assertRaises(ValueError):
+                await self.revive(dict(self.obj, expected_fee=fee))
+        self.assertFalse(self.sent)
+        self.obj.update(expected_fee=1)
+        self.assertEqual((await self.revive())['status'], 'pending')
+        await self.b.on_packet(be(4999), 105)
+        self.assertEqual(self.status(), 'pending')
+        await self.b.on_packet(b'\xa4\x13', 106)
+        self.assertEqual((await self.revive())['status'], 'confirmed')
+        self.assertEqual(self.sent, [b'\x9f\x07\x64\x13'])
+
     async def test_disagreeing_level36_accepts_neither_integer(self):
         self.b.__class__ = StandaloneBridge
         body = bytearray(historical_records()[0])

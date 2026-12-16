@@ -1,6 +1,7 @@
 """Finite normal-page handoff integration; synthetic authority, no game network."""
 import argparse
 from offline_page import run_page
+from test_world_shell_offline import VIEWPORTS
 from test_quest_action_browser import SETUP
 
 SETUP_TREE = SETUP.replace("worldPreview.data,map=d.map", "MAP_WORLDS['017'],map=d.map").replace("check(map==='057','production map057')", "check(map==='017','production map017')")
@@ -40,10 +41,25 @@ def verify(page,out,r):
     check('__treeCalls.length===1 && __treeCalls[0].path==="/api/quests/tree-handoff" && Object.keys(__treeCalls[0].body).length===6 && questActionUI.busy','normal confirm makes one frozen handoff intention')
     page.evaluate("async()=>{const state={...__treeState.quest_handoff,available:false,candidates:[],operations:[__treeReply()],prevents_repeat:true,revision:9};await __t568.event({type:'quest_handoff',state})}")
     check('questHandoffUI.state.operations[0]?.status==="reply_observed" && !questActionUI.busy && !questHandoffUI.invalid','production event transport delivers terminal reply and releases unrelated actions')
-    check('document.querySelector("[data-role=quest-handoff-status]").textContent.includes("保存结果尚未核验") && questHandoffUI.state.operations[0].hidden_count===null','reply cannot claim hidden progress or saved outcome')
+    check('document.querySelector("[data-role=quest-handoff-status]").textContent.includes("保存结果尚未核验") && document.querySelector("[data-role=quest-handoff-status]").textContent.includes("尚未核实占卜师的位置") && questHandoffUI.state.operations[0].hidden_count===null','reply cannot claim hidden progress or saved outcome')
     page.evaluate("async()=>{__treeCalls[0].resolve({...__treeReply(),status:'pending',observed:null,operation_revision:2,journal_revision:2});await Promise.resolve();await Promise.resolve()}")
     check('questHandoffUI.state.operations[0].status==="reply_observed" && __treeCalls.length===1','late HTTP pending does not downgrade or resend')
     panel.screenshot(path=str(out/'reply.png'))
+    status = page.locator('[data-role="quest-handoff-status"]')
+    for width, height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width, height=height))
+        status.scroll_into_view_if_needed()
+        text = status.inner_text()
+        assert text.count('X:100,Y:100') == 1 and text.count('无法步行到达') == 1, text
+        assert '暂不提供前往路线' in text and confirm.is_disabled()
+        assert status.evaluate("""n=>{
+          const b=n.getBoundingClientRect(),p=n.closest('.play-panel').getBoundingClientRect();
+          return !scrollY && b.top>=p.top && b.bottom<=Math.min(p.bottom+1,innerHeight) &&
+            n.scrollWidth<=n.clientWidth+1 && n.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+        }"""), width
+        panel.screenshot(path=str(out/f'reply-{width}.png'))
+        r['checks'].append(f'blocked dialogue cell, no new route or submission at {width}')
+    page.set_viewport_size(dict(width=1440, height=1100))
     page.evaluate("async()=>{const live=worldPreview.live,s=structuredClone(__treeState);s.epoch++;s.last_event_id=live.lastId+1;s.world.map_collision.epoch=s.epoch;s.entry_generation++;s.quest_handoff={...questHandoffUI.state,operations:[{...__treeReply(),prior_session:true}],revision:10};live.close();await live.sync(s,live.generation);worldPreview.setPaused(true)}")
     check('!questActionUI.busy && questHandoffUI.state.operations[0].prior_session && !!questHandoffUI.gate() && __treeCalls.length===1','new entry displays history, prevents repeat, releases unrelated panels')
     check('!worldPreview.skillLearningGate() && !worldPreview.storageGate()','history does not indefinitely lock unrelated normal actions')
@@ -52,4 +68,4 @@ def verify(page,out,r):
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--output',required=True);args=parser.parse_args()
     raise SystemExit(run_page(args.output,'t1041-handoff-browser-',[
-        'tests/browser/test_quest_handoff_offline.py','tests/browser/test_quest_action_browser.py'],verify))
+        'tests/browser/test_quest_handoff_offline.py','tests/browser/test_quest_action_browser.py','tests/browser/test_world_shell_offline.py'],verify))

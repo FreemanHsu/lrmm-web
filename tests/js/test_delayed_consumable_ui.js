@@ -27,6 +27,10 @@ function tick(ms){now+=ms;for(const [id,t] of [...timers])if(t.due<=now){timers.
 function stop(u){u.resetConsumableDelay();assert.equal(timers.size,0)}
 (async()=>{
  let {u,posts,button,notes}=fixture();
+ u.itemName=()=>'普通药';
+ u.selectInventory(3);u.selectInventory(3);
+ assert.match(notes.at(-1),/点「使用1件」.*满值仍消耗.*双击不会用药/);
+ assert.equal(posts.length,0);
  u.receiveConsumableDelay(state({'299':106}));u.paint();
  assert.equal(u.consumableSelection(),null);assert.equal(button.disabled,true);assert.match(button.title,/105.*跨背包槽/);assert.match(button.textContent,/106/);
  const firstTimer=u.consumableDelayTimer;for(let i=0;i<20;i++)u.paint();assert.equal(timers.size,1);assert.equal(u.consumableDelayTimer,firstTimer,'unrelated paints do not postpone expiry');

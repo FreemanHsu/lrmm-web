@@ -13,6 +13,7 @@ from pet_revive_payment_session import PetRevivePaymentSession
 from pet_summon_session import strict_equal, SAFE_INTEGER
 from pet_synthesis_session import PetSynthesisSession
 from pet_synthesis_price import quote
+from pet_synthesis_journal import owner
 from pet_synthesis_execution import PetSynthesisIntent, parse_synthesis_execution_result
 from pet_synthesis_technique import parse_synthesis_techniques, validate_synthesis_technique_growth
 
@@ -32,10 +33,18 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
         self.invalidate_pet_synthesis_execution()
         self.pet_synthesis_execution_requests = {}
         previous = self.last_pet_synthesis_operation
-        character = self.world['player'].get('name')
-        self.pet_synthesis_operation = (
-            {**deepcopy(previous), 'prior_session': True}
-            if previous and character and character == self._last_pet_synthesis_character else None)
+        self.pet_synthesis_operation = None
+        try:
+            selected = owner(self)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            selected = None
+        if selected:
+            row = self.synthesis_journal.slots.get(str(selected[0]))
+            if previous and strict_equal(selected, self._last_pet_synthesis_character):
+                self.pet_synthesis_operation = {**deepcopy(previous), 'prior_session': True}
+            elif (row and strict_equal(selected, row['owner'])
+                  and row['receipt']['status'] in ('confirmed', 'rejected')):
+                self.pet_synthesis_operation = {**deepcopy(row['receipt']), 'prior_session': True}
         self.world.update(synthesis_techniques=None, synthesis_techniques_complete=False)
         super().reset_pet_synthesis_entry()
 
@@ -110,6 +119,7 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
             synthesis_techniques_complete=self.world.get('synthesis_techniques_complete')))
 
     def _pet_synthesis_candidate(self):
+        self.synthesis_journal.check_idle(self)
         self._pet_synthesis_ready()
         flow, opened = self.pet_synthesis_flow, self._pet_synthesis_operation
         if (not self._pet_synthesis_current(self._pet_synthesis_context)
@@ -154,6 +164,10 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
     def pet_synthesis_service_view(self):
         view = super().pet_synthesis_service_view()
         view['candidate'] = None
+        recovery = self.synthesis_journal.recovery(self)
+        if recovery:
+            view['recovery'] = recovery
+            return view
         if self.pet_synthesis_execution_pending is None:
             try:
                 view['candidate'] = self._pet_synthesis_candidate()[0]
@@ -170,6 +184,7 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
                 if r['result']['epoch'] == self.epoch]
 
     def check_pet_synthesis_idle(self):
+        self.synthesis_journal.check_idle(self)
         if self.pet_synthesis_execution_pending is not None:
             raise ValueError('请等待合成结果同步，不要重复提交')
         super().check_pet_synthesis_idle()
@@ -183,7 +198,7 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
             self.pet_synthesis_operation = deepcopy(operation['receipt']['result'])
             if self.pet_synthesis_operation['status'] != 'pending':
                 self.last_pet_synthesis_operation = deepcopy(self.pet_synthesis_operation)
-                self._last_pet_synthesis_character = operation['character']
+                self._last_pet_synthesis_character = operation['owner']
             self.emit('pet_synthesis_operation', operation=deepcopy(self.pet_synthesis_operation))
 
     def finish_pet_synthesis_execution(self, operation, status='unconfirmed'):
@@ -199,6 +214,12 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
         if result is not None:
             receipt['result']['outcome'] = ('failure' if result['outcome'] == 'random_failure'
                                             else result['outcome'])
+        try:
+            self.synthesis_journal.finish(operation)
+        except ValueError:
+            # The server outcome and durable settlement are distinct. Keep
+            # the original evidence and stop all further asset operations.
+            receipt['result'].update(status='unconfirmed', storage_error=True)
         self._publish_pet_synthesis_execution(operation)
         if self.pet_synthesis_execution_pending is operation:
             self.pet_synthesis_execution_pending = None
@@ -332,6 +353,7 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
                 raise ValueError('合成请求编号已使用或数量已达上限')
             self.check_shop_idle()
             self._pet_synthesis_other_idle()
+            selected = owner(self)
             obj = deepcopy(obj)
             candidate, sources, profile, opened, snapshot = self._pet_synthesis_execution_selection(obj)
             model_profile = {k: v for k, v in profile.items() if k != 'profile_id'}
@@ -350,27 +372,28 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
                 context=self._pet_synthesis_context, owner_context=self.owner_pet_context,
                 snapshot=snapshot, observed_snapshot=deepcopy(snapshot), candidate=candidate, profile=deepcopy(profile),
                 assets=self._pet_synthesis_assets(), observed_gold=obj['expected_gold'],
-                character=self.world['player'].get('name'), key=opened['key'],
+                owner=selected, key=opened['key'],
                 entity=opened['entity'], cell=opened['cell'])
             self.pet_synthesis_execution_requests[obj['request_id']] = receipt
             self.pet_synthesis_execution_pending = operation
             self._publish_pet_synthesis_execution(operation)
             self._publish_pet_synthesis()
             def guard():
-                if (not self._pet_synthesis_execution_current(operation)
+                if (operation['write_started'] or not self._pet_synthesis_execution_current(operation)
                         or self.pet_synthesis_execution_pending is not operation):
                     return False
                 try:
                     self._pet_synthesis_other_idle()
                     self._pet_synthesis_execution_selection(receipt['intent'], operation)
                     operation['pure'] = prepare()
-                except (ValueError, TypeError, KeyError):
+                    self.synthesis_journal.reserve(self, operation)
+                except (ValueError, TypeError, KeyError, AttributeError):
                     return False
                 operation['write_started'] = True
                 return True
             try:
                 await asyncio.wait_for(operation['context'][1].send_guarded(pure.payload, guard), SEND_TIMEOUT)
-            except (OSError, ProtocolError, TimeoutError, asyncio.CancelledError) as error:
+            except (OSError, ProtocolError, TimeoutError, asyncio.CancelledError, ValueError) as error:
                 if receipt['result']['status'] == 'pending':
                     self.finish_pet_synthesis_execution(operation)
                     self._recover_pet_synthesis_execution(operation)

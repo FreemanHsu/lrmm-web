@@ -31,6 +31,29 @@ function executionFixture(){
 }
 let groups=0;async function check(name,run){await run();groups++;console.log('PASS '+name)}
 (async()=>{
+ await check('restart recovery blocks quotes and late receipts until a fresh snapshot, including a lost A3',async()=>{
+  const f=executionFixture(),s=f.executionSnapshot();
+  s.pet_synthesis_service.recovery={status:'unknown',main_slot:0,sub_slot:1,gold_before:8210,fee:3210};
+  f.ui.sync(s);
+  assert.equal(f.ui.busy,true);
+  assert.match(f.node('status').textContent,/已暂停资产操作/);
+  assert.match(f.node('execution-status').textContent,/主宠槽 0，副宠槽 1.*8210 GP.*3210 GP.*5000 GP.*不能单独确认/);
+  f.event({...executable(),revision:9});f.receipt(f.op('confirmed'));
+  f.selectNPC();await f.ui.open();f.pair();await f.ui.query();f.ui.previewExecution();await f.ui.confirm();
+  assert.equal(f.calls.length,0);assert.equal(f.node('open').disabled,true);
+  assert.equal(f.node('confirm').disabled,true);assert.equal(f.ui.busy,true);
+  f.ui.event({type:'phase',epoch:3,phase:'offline'});
+  assert.equal(f.node('execution-status').textContent,'');assert.equal(f.ui.busy,false);
+  f.live.epoch++;f.ui.sync(f.snapshot());assert.equal(f.ui.busy,false);
+ });
+ await check('partial journal and write errors reveal no history or arbitrary field values',async()=>{
+  for(const recovery of [{status:'storage_error'},{status:'unavailable'},null,{status:'unknown',main_slot:'private'}]){
+   const f=executionFixture(),s=f.executionSnapshot();s.pet_synthesis_service.recovery=recovery;
+   f.ui.sync(s);assert.equal(f.ui.busy,true);
+   assert.equal(f.node('execution-status').textContent,'合成记录暂时无法核对，请保留记录。');
+   assert.equal(f.calls.length,0);
+  }
+ });
  await check('technique experience uses only current complete 44 state and one-based index',async()=>{
   const f=fixture({...opened(),result:result(50)});
   assert.doesNotMatch(f.node('result').textContent,/该阶技巧经验/);
@@ -52,6 +75,23 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
   assert.deepEqual(copy(f.calls[0].body),{epoch:3,request_id:'request-1',main_slot:0,sub_slot:1,expected_main:before.pets['1:0'],expected_sub:before.pets['1:1'],expected_service:service()});
   f.event({...opened(),revision:2,result:{...result(),request_id:'request-1'}});f.calls[0].reject(Error('late HTTP error'));await p;
   assert.match(f.node('result').textContent,/当前组合无法合成（0%）/);assert.equal(f.refreshes,0);assert.deepEqual(copy(f.ui.world),before);
+ });
+ await check('reverse is local, invalidates prior results and binds the new order only on query',async()=>{
+  const f=fixture();f.pair();assert.equal(f.node('reverse').disabled,false);
+  f.event(executable());assert.match(f.node('result').textContent,/50%/);
+  f.node('reverse').onclick();assert.equal(f.calls.length,0);
+  assert.equal(f.node('main').value,'1');assert.equal(f.node('sub').value,'0');
+  assert.equal(f.node('result').textContent,'');assert.equal(f.node('execute').disabled,true);
+  f.event(executable());assert.equal(f.node('result').textContent,'');
+  const p=f.ui.query();assert.equal(f.calls.length,1);
+  assert.deepEqual([f.calls[0].body.main_slot,f.calls[0].body.sub_slot],[1,0]);
+  assert.equal(f.node('reverse').disabled,true);f.ui.reverse();assert.equal(f.node('main').value,'1');
+  f.calls[0].resolve({});await p;
+ });
+ await check('reverse cannot reuse replaced or incomplete sources',async()=>{
+  const f=fixture();f.pair();f.ui.world.pets['1:1'].generation++;f.ui.reverse();
+  assert.equal(f.node('reverse').disabled,true);assert.equal(f.node('main').value,'');
+  await f.ui.query();assert.equal(f.calls.length,0);
  });
  await check('cancel selection sends no POST and same slot cannot query',async()=>{
   const f=fixture();f.pair();f.ui.cancel();assert.equal(f.calls.length,0);assert.equal(f.node('main').value,'');f.choose('main',0);f.choose('sub',0);await f.ui.query();assert.equal(f.calls.length,0);
@@ -162,6 +202,46 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
   await c.post('/api/logout',{});await c.post('/api/login',{});assert.deepEqual(fetched,['/api/logout','/api/login']);
   f.live.epoch++;f.live.generation++;f.live.ready=true;f.ui.sync(f.snapshot({...opened(),result:result(50)}));
   f.calls[0].reject(Error('late'));f.calls[1].reject(Error('late close'));await Promise.all([old,closed]);assert.equal(f.ui.busy,false);assert.match(f.node('result').textContent,/50%/);assert.equal(f.refreshes,0);
+ });
+ await check('five verified service menus explain the available pages without a quote or request',async()=>{
+  for(const [resource,map] of [[16,'057'],[17,'057'],[28,'057'],[19,'060'],[21,'067']]){
+   const f=fixture(empty()),s=f.snapshot();
+   s.world.map=map;s.world.entities['5:7'].resource=resource;
+   s.pet_synthesis_capabilities={[resource]:{open:true,query:true,read_only:true,map,name:'合成助手'}};
+   f.ui.sync(s);
+   assert.doesNotMatch(f.node('status').textContent,/关闭或变化/);
+   f.selectNPC();
+   const text=f.node('status').textContent;
+   assert.match(text,/宠物复活服务.*合成技能.*J.*改名.*卖宠/);
+   assert.doesNotMatch(text,/GP|%|报价/);
+   assert.equal(f.node('window').hidden,true);
+   f.live.ready=false;f.ui.paint();
+   assert.doesNotMatch(f.node('status').textContent,/改名/);
+   assert.equal(f.calls.length,0);
+  }
+ });
+ await check('same NPC handle and resource cannot reopen after replacement, even before repaint',async()=>{
+  const legacy=fixture(empty());
+  legacy.selectNPC();
+  const entities=legacy.ui.world.entities;
+  entities['5:7']={...entities['5:7']};
+  void legacy.ui.open();
+  assert.equal(legacy.calls.length,0);
+  assert.equal(legacy.node('open').disabled,true);
+  for(const mutate of [
+   (n,f)=>n.entry_generation++,
+   (n,f)=>f.live.generation++,
+   (n,f)=>f.live.epoch++,
+   (n,f)=>n.resource=String(n.resource),
+   (n,f)=>n.id=8,
+   (n,f)=>f.ui.capabilities[28].open=1
+  ]){
+   const f=fixture(empty()),n=f.ui.world.entities['5:7'];
+   n.entry_generation=7;f.selectNPC();mutate(n,f);
+   void f.ui.open();assert.equal(f.calls.length,0);
+   f.ui.paint();assert.equal(f.node('open').disabled,true);
+   assert.doesNotMatch(f.node('status').textContent,/改名/);
+  }
  });
  await check('selected NPC replacement clears the stale selection',async()=>{
   const f=fixture(empty());f.selectNPC();f.ui.capabilities[16]={open:true,query:true,read_only:true,map:'057',name:'合成助手'};f.ui.world.entities['5:7'].resource=16;f.ui.event({type:'entity',epoch:3});assert.equal(f.node('list').value,'');assert.equal(f.node('open').disabled,true);await f.ui.open();assert.equal(f.calls.length,0);

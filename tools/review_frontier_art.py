@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 REGISTRY = HERE / 'frontier-art.json'
 ROUTE_REGISTRY = HERE / 'return-route-art.json'
 RETURN_MAPS = ('003', '006', '023', '057', '059', '063')
+TRAVEL_EFFECTS = {'mh291':'ef343', 'mh302':'ef354', 'mh312':'ef364', 'mh315':'ef367', 'mh341':'ef393'}
 QUEST_NPCS = (205, 206, 248, 268, 271, 311, 320)
 
 
@@ -25,13 +26,18 @@ def formatted(data):
     return re.sub(r'\[[^\[\]{}]+\]', lambda m: json.dumps(json.loads(m[0])), text)
 
 
-def map_keys(routes):
+def map_keys(routes, travel=False):
+    if travel:
+        if routes:
+            raise ValueError('Select only one map group')
+        return sorted(json.loads((HERE/'map-travel.json').read_text())['maps'])
     return list(RETURN_MAPS) if routes else sorted(json.loads((HERE/'map-frontier.json').read_text())['maps'])
 
 
-def registry(*, routes=False):
-    data = json.loads((ROUTE_REGISTRY if routes else REGISTRY).read_text())
-    if sorted(data['maps']) != map_keys(routes):
+def registry(*, routes=False, travel=False):
+    path = HERE/'travel-art.json' if travel else ROUTE_REGISTRY if routes else REGISTRY
+    data = json.loads(path.read_text())
+    if sorted(data['maps']) != map_keys(routes, travel):
         raise ValueError('Review the changed map selection before exporting art')
     return data
 
@@ -67,13 +73,13 @@ def records(blob, count, name):
         pos = following
 
 
-def review(root, image, *, routes=False):
+def review(root, image, *, routes=False, travel=False):
     from research_core_save import Ext3Snapshot
     from research_quest_entry import PINS
     from protocol import crypt, TABLE
     from ina import parse_ina_bytes
     source = Path(root)/'data'
-    selected = map_keys(routes)
+    selected = map_keys(routes, travel)
     maps = {k: {'mobs': [], 'npcs': []} for k in selected}
     fs = Ext3Snapshot(image)
     try:
@@ -94,7 +100,7 @@ def review(root, image, *, routes=False):
     for offset, row in mob_rows:
         for i, zone in enumerate(row[1:7]):
             key = f'{zone:03d}'
-            if not routes and (zone, row[14]) == (23, 61):
+            if not routes and not travel and (zone, row[14]) == (23, 61):
                 quest_mobs.append([key, row[14], row[0], offset, i, row[7+i], row[19+i]])
                 monsters.add(row[14])
             if routes and (zone, row[14]) == (17, 245):
@@ -108,10 +114,10 @@ def review(root, image, *, routes=False):
         if key in maps:
             maps[key]['npcs'].append([row[0], offset])
             npcs.add(row[0])
-        elif not routes and row[0] in QUEST_NPCS:
+        elif not routes and not travel and row[0] in QUEST_NPCS:
             extra[str(row[0])] = [key, offset]
             npcs.add(row[0])
-    if not routes and not set(QUEST_NPCS) <= npcs:
+    if not routes and not travel and not set(QUEST_NPCS) <= npcs:
         raise ValueError('Missing quest NPC record')
     monster_raw = (source/'script/monster.sct').read_bytes()
     monster_sct = crypt(monster_raw, 123, TABLE[500]).decode('gb18030')
@@ -152,6 +158,8 @@ def review(root, image, *, routes=False):
         headers[str(r)] = [int(bank), int(menu), digest(raw)]
     rejected_ids = {k: v[0] for k, v in rejected.items()}
     expected = {'1128': 'missing N1128.sct', '1348': 'marked', '1420': 'marked'} if routes else {'1147': 1800}
+    if travel:
+        expected = {}
     if rejected_ids != expected:
         raise ValueError('Review NPC identity differences')
     banks, images = {}, {}
@@ -160,7 +168,10 @@ def review(root, image, *, routes=False):
         raw = (source/f'sprite/{name}.ina').read_bytes()
         ina = parse_ina_bytes(raw)
         layers = [v for i, v in enumerate(ina['names']) if ina['enabled'][i]]
-        if layers != ([name, 'mh264'] if name == 'mh120' else [name]):
+        expected = [name, 'mh264'] if name == 'mh120' else [name]
+        if travel and name in TRAVEL_EFFECTS:
+            expected = [name, TRAVEL_EFFECTS[name]]
+        if layers != expected:
             raise ValueError(f'Unexpected layer mapping for {name}')
         banks[name] = digest(raw)
         for layer in layers:
@@ -199,11 +210,12 @@ if __name__ == '__main__':
     parser.add_argument('--root-image', type=Path, default=IMAGE)
     parser.add_argument('--print-records', action='store_true')
     parser.add_argument('--routes', action='store_true', help='audit the six older areas on the return routes')
+    parser.add_argument('--travel', action='store_true', help='audit the three NPC transfer maps')
     args = parser.parse_args()
-    result = review(args.client_root, args.root_image, routes=args.routes)
+    result = review(args.client_root, args.root_image, routes=args.routes, travel=args.travel)
     if args.print_records:
         print(formatted(result))
-    elif result != registry(routes=args.routes):
+    elif result != registry(routes=args.routes, travel=args.travel):
         parser.error('Reviewed records differ from the pinned files')
     else:
         print(json.dumps({k: len(result[k]) for k in ('maps', 'monsters', 'npcs', 'rejected', 'ina', 'an')}))

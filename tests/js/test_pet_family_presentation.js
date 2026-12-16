@@ -61,6 +61,71 @@ test('growth preserves the original 15/21 layers but requires exact current leve
  }
 });
 
+test('remote 9A is silent and shares only verified assets, never an owner operation',()=>{
+ for(const resource of [327,341]){
+  const f=fixture(resource);
+  f.b.caster.level=47;
+  const event={level:4,skill:resource===327?15:21,raw_result:1};
+  for(const patch of [{raw_result:0},{raw_result:'14'},{raw_result:2},{level:3},{skill:20}]){
+   assert.equal(f.p.spectator({...event,...patch},f.c,f.b),null);
+  }
+  assert.equal(f.p.spectator(event,f.c,{...f.b,targetDead:true}),null);
+  const visual=f.p.spectator(event,f.c,f.b);
+  assert.equal(visual.pack,f.p.pack);
+  assert.equal(visual.seen.size,0);
+  assert.equal(visual.instances.length,1);
+  assert.equal(visual.instances[0].requestId,null);
+  assert.equal(visual.casterPose(f.b).action,3);
+  assert.equal(visual.observe(f.op,f.c,f.b),false);
+  visual.setSoundEnabled(true);
+  let soundAttempts=0;
+  visual.audioFactory=()=>{soundAttempts++};
+  for(let j=0;j<35;j++){f.b.logicTick++;visual.step25ms([f.b])}
+  assert.equal(visual.soundStates.size,0);
+  assert.equal(soundAttempts,0);
+  assert.equal(visual.casterPose(f.b),null);
+  assert.equal(visual.instances[0].effects.length,2);
+  assert.equal(f.p.instances.length,0);
+  assert.equal(f.p.seen.size,0);
+  assert.equal(f.sounds.length,0);
+  assert.equal(visual.retainActors([{...f.b,casterActor:{...f.b.casterActor}}]),false);
+  assert.equal(visual.instances.length,0);
+ }
+});
+
+test('9A result 14 draws the original empty lead-in and resistance layer without an owner receipt',()=>{
+ for(const resource of [327,341])for(const level of [42,47]){
+  const f=fixture(resource);
+  f.b.caster.level=level;
+  const event=Object.freeze({skill:resource===327?15:21,level:level===42?3:4,raw_result:14});
+  const p=f.p.spectator(event,f.c,f.b);
+  assert.ok(p);
+  const i=p.instances[0],ids=resources({p});
+  assert.equal(i.allowSuccessor,false);
+  assert.equal(i.requestId,null);
+  if(resource===327)assert.deepEqual(ids,['ef160','ef308']);
+  else{
+   assert.equal(ids.length,3);
+   assert.equal(ids[0],'ef070');assert.match(ids[1],/^ef07[123]$/);assert.equal(ids[2],'ef308');
+  }
+  let sounds=0;
+  p.setSoundEnabled(true);p.audioFactory=()=>{sounds++};
+  const advance=()=>{f.b.logicTick++;p.step25ms([f.b])};
+  for(let j=0;j<33;j++)advance();
+  assert.equal(i.tick,33);
+  assert.equal(draw({p,b:f.b}).length,1);
+  advance();
+  assert.equal(draw({p,b:f.b}).at(-1).x,675);
+  assert.equal(i.successorCreated,false);
+  for(let j=0;j<64;j++)advance();
+  assert.equal(i.successorCreated,false);
+  assert.equal(p.instances.length,0);
+  assert.equal(p.seen.size+f.p.seen.size+sounds+f.sounds.length+f.p.instances.length,0);
+  const next=f.p.spectator({...event,raw_result:1},f.c,f.b);
+  assert.equal(next.instances[0].allowSuccessor,resource===327);
+ }
+});
+
 test('strict source pins, original resource metadata, family slots, actor frames and sound formats',()=>{
  assert.equal(Object.keys(source.source_sha256).length,53);assert(Presentation.validPack(pack()));
  const changes=[p=>p.profile='pet20lv2-ef090-ef091-v1',p=>p.evidence_sha256='0'.repeat(64),p=>p.source_sha256.extra='x',p=>p.source_sha256['MixMaster.exe']='0'.repeat(64),

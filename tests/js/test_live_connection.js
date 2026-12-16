@@ -2,6 +2,22 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'));
 (async()=>{
+ // A delayed HTTP fallback must belong to the same stream and map entry.
+ {
+  let reads=0,timer=0,active=new Map();
+  const local={window:{},setTimeout:(fn,ms)=>{assert.equal(ms,3500);active.set(++timer,fn);return timer},
+   clearTimeout:id=>active.delete(id)};
+  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'),local);
+  const live=new local.window.LiveConnection(()=>{},()=>{},()=>{});
+  Object.assign(live,{generation:2,epoch:4,entryGeneration:9,ready:true});
+  const install=()=>live.waitForAreaReceipt(()=>reads++);
+  install();install();assert.equal(active.size,1);active.get(timer)();assert.equal(reads,1);
+  for(const field of ['generation','epoch','entryGeneration']){
+   install();live[field]++;active.get(timer)();assert.equal(reads,1);
+  }
+  install();const late=active.get(timer);live.close();late();
+  assert.equal(active.size,0);assert.equal(reads,1);
+ }
  let applied=[],hydrated=[],events=[];
  const c=new window.LiveConnection(s=>hydrated.push(s.epoch),e=>applied.push(e),()=>{},e=>events.push(e));
  const state={mode:'standalone',ready:true,phase:'online',epoch:1,metrics:[],world:{clock:{source:'map_entry',server_tick:500,received_ms:100}},latest:[0,1,2,3].map(slot=>({slot,target:[10,10]}))};
@@ -73,6 +89,59 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-
  const row=(storage,slot,generation)=>({storage,slot,generation,variant:0,stats:[1,2],origin:{slot},hp:42});
  const actor=(slot,generation,motion_revision=0)=>({slot,generation,motion_revision,cell:[10,10],target:[10,10],budget:5});
  const ownerState=()=>({...state,epoch:10,world:{...state.world,pet_roster_revision:1,pets:{'0:2':row(0,2,7),'1:4':row(1,4,8)}},latest:[{slot:0,generation:0,target:[10,10]},actor(3,7)]});
+ // One connection can change entries. Even an identical pet slot, resource
+ // and generation are insufficient to move, retire or heal a new occupant.
+ {
+  let updates=0,changes=0;
+  const live=new window.LiveConnection(()=>{},()=>updates++,()=>{},e=>{if(e.type==='owner_pets')changes++});
+  const state=ownerState();
+  state.entry_generation=12;
+  state.world.pet_roster_entry_generation=12;
+  await live.sync(state,live.generation);
+  live.pending.add(3);
+  const move={id:2,type:'update',epoch:10,...actor(3,7,1),target:[12,11]};
+  const ack={...move,id:1,type:'wire_update',slot:0,generation:0,rtt_ms:12,request_id:9};
+  const pets={...live.ownerPets};delete pets['0:2'];
+  const remove={id:3,type:'owner_pets',epoch:10,revision:2,pets,actors_added:[],
+   actors_removed:[{slot:3,generation:7}],pending_cancelled_slots:[3]};
+  const before=JSON.stringify([live.motion.get(3),live.ownerPets,live.metrics]);
+  for(const tag of [11,13,true,'12',null,undefined]){
+   for(const event of [ack,move,remove]){
+    const delayed={...event};
+    if(tag!==undefined)delayed.entry_generation=tag;
+    await live.event(delayed);
+   }
+   assert.equal(JSON.stringify([live.motion.get(3),live.ownerPets,live.metrics]),before,'old entry '+tag);
+   assert.equal(live.lastId,0);assert.ok(live.pending.has(3));
+   assert.equal(updates+changes,0);
+  }
+  for(const tag of [11,true,null,0]){
+   const invalid=structuredClone(state);
+   invalid.world.pet_roster_entry_generation=tag;
+   await assert.rejects(live.sync(invalid,live.generation),/Invalid owner pet state/);
+   assert.equal(live.entryGeneration,12);assert.ok(live.ready&&live.pending.has(3));
+  }
+  for(const extra of [{map_collision:{entry_generation:11}},{map:'057'}]){
+   const invalid=structuredClone(state);
+   invalid.map='003';
+   Object.assign(invalid.world,{map:'003'},extra);
+   await assert.rejects(live.sync(invalid,live.generation),/Invalid owner pet state/);
+   assert.equal(live.entryGeneration,12);assert.ok(live.ready&&live.pending.has(3));
+  }
+  await live.event({...ack,entry_generation:12});
+  assert.equal(live.metrics.at(-1).rtt_ms,12);
+  await live.event({...move,entry_generation:12});
+  assert.equal(updates,1);assert.ok(!live.pending.has(3));
+  await live.event({...remove,entry_generation:12});
+  assert.equal(changes,1);assert.equal(live.ownerRevision,2);
+  assert.deepEqual(live.slots,[0]);
+  const leaving=structuredClone(state);
+  Object.assign(leaving,{ready:false,phase:'transitioning',entry_generation:13});
+  await live.sync(leaving,live.generation);
+  assert.equal(live.ready,false);
+  await live.event({...move,id:4,entry_generation:13});
+  assert.equal(updates,1);
+ }
  for(const change of ['hp','mp','loss','cap','origin','other','gap','packet','double']){
   const live=new window.LiveConnection(()=>{},()=>{},()=>{},()=>{}),s=ownerState();
   Object.assign(s.world.pets['0:2'],{projection_revision:3,stats_current:true,provenance:'packet',

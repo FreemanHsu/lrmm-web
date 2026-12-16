@@ -4,6 +4,15 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const navigation=require('../../web/navigation.js');
 const contexts=[];
+function checkBadges(text,count=26){
+ assert.equal(text.length,count);
+ for(const [i,[number,x,y]] of text.entries()){
+  assert.equal(number,String(i+1));
+  for(const [other,a,b] of text.slice(0,i)){
+   assert.ok(Math.hypot(a-x,b-y)>=22,`overlap between ${other} and ${number}`);
+  }
+ }
+}
 function canvas(){
  const calls=[];
  const ctx=Object.fromEntries(['clearRect','fillRect','drawImage','beginPath','moveTo','lineTo','closePath','stroke','arc','fill'].map(name=>[name,(...args)=>calls.push([name,...args])]));
@@ -53,7 +62,15 @@ assert.deepEqual(arcs().at(-1).slice(1,3),[88,178]);
 const firstPaint=contexts[0].calls.length;ui.paint(frame);assert.equal(contexts[0].calls.length,firstPaint,'unchanged position reuses terrain and visible paint');
 ui.paint({...frame,player:actor(1,0)});
 assert.equal(nodes['minimap-position'].textContent,'坐标：(1, 0)');assert.deepEqual(arcs().at(-1).slice(1,3),[164,140]);assert.equal(created,1);
-nodes['minimap-panel'].hidden=true;ui.paint({...frame,player:actor(2,0)});nodes['minimap-panel'].hidden=false;ui.paint({...frame,player:actor(2,0)});
+nodes['minimap-panel'].hidden=true;ui.paint({...frame,player:actor(2,0)});
+blank();
+const folded=contexts[0].calls.length;
+ui.paint({...frame,player:actor(3,0)});
+assert.equal(contexts[0].calls.length,folded,'folded frames do not clear repeatedly');
+nodes['minimap-panel'].hidden=false;
+blank(); // Opening the window precedes the next scene paint.
+ui.paint({...frame,player:actor(2,0)});
+assert.equal(created,1,'terrain remains cached across a fold');
 assert.equal(nodes['minimap-position'].textContent,'坐标：(2, 0)');assert.deepEqual(arcs().at(-1).slice(1,3),[240,102]);
 for(const change of [{ready:false},{liveMode:false},{epoch:8},{generation:4},{world:{}},{data:{...map,map:'111'}},{player:actor(4,0)},{player:actor(-1,0)},{player:{cell:{x:0,y:0},pos:{x:NaN,y:0}}}]){
  ui.paint({...frame,...change});blank();ui.paint(frame);assert.equal(nodes['minimap-canvas'].hidden,false);
@@ -86,18 +103,25 @@ ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(
  assert.match(legend.textContent,/往马吉利塔北部（本段目标）/);
  assert.match(legend.textContent,/2 往马吉利塔东部/);
  assert.match(legend.textContent,/5 仓库管理员　6 瞬移能手　7 贝乐/);
- assert.match(legend.textContent,/8 合成工会罗伊　9 武器装备商人　10 光荣石碑　11 狄默亚/);
- assert.deepEqual(text.map(row=>row[0]),Array.from({length:11},(_,i)=>String(i+1)));
+ assert.match(legend.textContent,/8 合成工会罗伊　9 武器装备商人　10 光荣石碑　11 狄默亚　12 巴勒特/);
+ assert.match(legend.textContent,/13 阿弗莱德　14 赫斯　15 合成能手　16 兵斌　17 凯利克　18 体验道具/);
+ assert.match(legend.textContent,/18 体验道具　19 莫纳斯　20 流氓兔 探险队（只看目的地）　21 坎布 探险队（只查入场券）　22 交易会合点　23 德比/);
+ assert.match(legend.textContent,/23 德比　24 宠物兑换C（原级资格）　25 宠物兑换B（升降资格）/);
+ assert.match(legend.textContent,/26 蓝祭祀（只看等级）/);
+ assert.deepEqual(text.map(row=>row[0]),Array.from({length:26},(_,i)=>String(i+1)));
  assert.deepEqual(text[6].slice(1),[209.71875,176.5703125]);
  const initial=text.splice(0);
- for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手'],['161','往马吉利塔东部']]){
+ checkBadges(initial);
+ for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手'],['barret-057','巴勒特'],['hess-057','赫斯'],['ditt-057','合成能手'],['guild-057','兵斌'],['meet-057','交易会合点'],['debi-057','德比'],['kelly-057','凯利克'],['trial-057','体验道具'],['kambu-057','坎布 探险队（只查入场券）'],['expedition-057','流氓兔 探险队（只看目的地）'],['161','往马吉利塔东部']]){
   selector.value=value;active.paint(current);
   assert.ok(legend.textContent.includes(label+'（本段目标）'));
   assert.deepEqual(text.splice(0),initial);
  }
  selector.value='guild';active.paint(current);
  assert.match(legend.textContent,/贝乐（本段目标）/);assert.deepEqual(text,initial);
- selector.value='111';active.paint(current);assert.doesNotMatch(legend.textContent,/本段目标/);
+ for(const key of ['111','barret-183','barret-184','saruni']){
+  selector.value=key;active.paint(current);assert.doesNotMatch(legend.textContent,/本段目标/);
+ }
  active.clear();assert.equal(legend.textContent,'● 自己');blank();
 }
 console.log('Minimap: native terrain/boundary projection, authoritative motion, folded cache, epoch/world/map isolation, cleared accessibility text, invalid resources and destroy passed; no commands or keys.');
@@ -124,7 +148,15 @@ console.log('Minimap: native terrain/boundary projection, authoritative motion, 
  ui.paint({...next,data:{...data,map:'111',label:'布迈'}});
  assert.deepEqual(calls.filter(c=>c[0]==='drawImage').at(-1).slice(2),[0,140,280,140,0,0,560,280]);
  hover(181,43);assert.match(tip.textContent,/纯白海岸方向/);
+ const nativeLabels=[];
+ contexts[0].ctx.fillText=(...args)=>nativeLabels.push(args);
  ui.sync(state,3);assert.equal(tip.textContent,'');ui.paint(active);
+ checkBadges(nativeLabels);
+ assert.deepEqual(nativeLabels[6],['7',240,180.5]);
+ for(const [x,y] of [[234,124],[244,118]]){
+  assert.ok(calls.some(c=>c[0]==='moveTo'&&c[1]===x&&c[2]===y));
+  assert.ok(nativeLabels.every(([,a,b])=>Math.hypot(x-a,y+.5-b)>11));
+ }
  // Grid (101,85) => world (5984,-240) => native (101,64), with negative Y truncated toward zero.
  assert.deepEqual(marks().at(-1).slice(1),[196,122,14,14]);
  hover(165,73);assert.match(tip.textContent,/道具制造者/);
@@ -152,3 +184,81 @@ console.log('Minimap: native terrain/boundary projection, authoritative motion, 
  ui.destroy();assert.deepEqual(listeners,{});
 }
 console.log('Minimap: original atlas, scaled strict ordered hints, authoritative pet generations and session cleanup passed.');
+
+// The remake provides exits per entry. Its atlas, labels and selected route
+// must not be taken from the legacy daily itinerary or survive a new sync.
+{
+ const ui=new window.MinimapUI(),legend=nodes['minimap-legend'];
+ const exit={x:110,y:118,to:'003',label:'重制版出口'};
+ const routes={markers:()=>[exit],edge:(_,to)=>to===exit.to?exit:null};
+ window.REMAKE_FRONTIER={width:280,height:280,maps:{'072':{y:0,hints:[]}}};
+ const data={...map,width:256,height:256},active={...frame,data,player:actor(101,85)};
+ const other={...active,data:{...data,map:'072'},destination:'003',generation:4};
+ ui.sync({...state,map:'072',routes},4);
+ ui.paint(other);
+ assert.equal(ui.atlas.src,'remake-frontier.png');
+ ui.atlas.complete=true;ui.paint(other);
+ assert.match(legend.textContent,/往重制版出口（本段目标）/);
+ ui.paint({...other,destination:'160'});
+ assert.doesNotMatch(legend.textContent,/本段目标/);
+ ui.sync(state,3);ui.paint(active);
+ assert.equal(ui.atlas.src,'minimap/atlas.png');
+ ui.atlas.complete=true;ui.paint({...active,destination:'003'});
+ assert.match(legend.textContent,/往马吉利塔北部（本段目标）/);
+ assert.doesNotMatch(legend.textContent,/重制版出口/);
+ ui.destroy();
+ delete window.REMAKE_FRONTIER;
+}
+
+// Exercise every registered route without requiring the optional image pack.
+// On 067 a displaced service previously lost its upper rim to the HUD clip.
+{
+ const ui=new window.MinimapUI(),labels=[];
+ ui.ctx.fillText=(...args)=>labels.push(args);
+ for(let id=0;id<256;id++){
+  const map=String(id).padStart(3,'0'),count=window.DailyRoute.markers(map).length;
+  if(!count)continue;
+  const data={map,width:256,height:256};
+  ui.terrain=ui.nativeTerrain(data,ground,{});
+  ui.paintMarkers(data,'',false);
+  checkBadges(labels,count);
+  for(const [number,x,y] of labels){
+   const distance=(280-Math.abs(x-280)-2*Math.abs(y-.5-140))/Math.sqrt(5);
+   assert.ok(distance>=11,`map ${map} marker ${number} crosses the diamond clip`);
+  }
+  labels.length=0;
+ }
+ ui.destroy();
+}
+
+// On 057 a valid spawn can acquire the NPC collision bit after the first frame.
+{
+ const ui=new window.MinimapUI(),data={...map,width:256,height:256};
+ const position=nodes['minimap-position'],flags=new Uint8Array(65536);
+ const projection={map:'057',status:'active',epoch:7,entry_generation:4,width:256,height:256,revision:9};
+ const motion={slot:0,position_valid:true,target:[158,104]};
+ const f={...frame,data,player:actor(158,104),motion,collision:{projection,flags}};
+ ui.sync({...state,entry_generation:4},3);
+ ui.paint(f);ui.atlas.complete=true;
+ const point='坐标：(158, 104)';
+ ui.paint(f);assert.equal(position.textContent,point);
+ flags[158*256+104]=7;
+ const status=nodes['minimap-status'];
+ ui.paint(f);assert.equal(position.textContent,point);assert.equal(status.textContent,'此格受阻');
+ assert.match(nodes['minimap-canvas'].attrs['aria-label'],/此格受阻/);
+ const paints=contexts[0].calls.length;
+ ui.paint(f);assert.equal(contexts[0].calls.length,paints);
+ for(const change of [{map:'059'},{epoch:6},{entry_generation:3},{status:'unavailable'},{height:255}]){
+  ui.paint({...f,collision:{projection:{...projection,...change},flags}});
+  assert.equal(status.textContent,'');
+  ui.paint(f);assert.match(status.textContent,/此格受阻/);
+ }
+ for(const change of [{slot:1},{position_valid:false},{position_requires_resync:true},{target:[155,103]}]){
+  ui.paint({...f,motion:{...motion,...change}});assert.equal(status.textContent,'');
+ }
+ flags[158*256+104]=2;ui.paint(f);assert.equal(status.textContent,'');
+ flags[158*256+104]=1;ui.paint(f);assert.match(status.textContent,/此格受阻/);
+ flags[158*256+104]=0;ui.paint(f);assert.equal(status.textContent,'');
+ assert.doesNotMatch(nodes['minimap-canvas'].attrs['aria-label'],/受阻/);
+ ui.destroy();
+}

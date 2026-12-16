@@ -18,6 +18,7 @@ SCOPE = 'static_regions_and_observed_npc_primary'
 MANIFEST = Path(__file__).resolve().parents[1] / 'tools/map-registered-regions.json'
 MANIFEST_SHA256 = '4d6caa3277c7d28a2351ddd9f21185701a71dc1b4b77b96e8b1887bf7eda7efe'
 FRONTIER_SHA256 = '7ceb64343acec9e8afaf3aa0e9f233a263c29c3b848841be83cb125112d90138'
+TRAVEL_SHA256 = '69fff18c853bf61cc1ef772d93d6256eaec8e43534e55679b1a374d52841f066'
 SCT_SHA256 = '2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87'
 DECODER = dict(cipher_table='gateway/cipher-table.json',
     cipher_table_sha256='6518eedc5346ad3f3bd07fe051a7235e63a5a18888cec212fb1b2fb071927792',
@@ -52,11 +53,14 @@ def load_collision(data, map_id):
     require(type(map_id) is str)
     decoder = DECODER
     if map_id not in specs:
-        extra = MANIFEST.with_name('map-frontier.json')
+        if map_id in ('115', '183', '184'):
+            extra, digest = MANIFEST.with_name('map-travel.json'), TRAVEL_SHA256
+        else:
+            extra, digest = MANIFEST.with_name('map-frontier.json'), FRONTIER_SHA256
         raw = extra.read_bytes()
-        require(hashlib.sha256(raw).hexdigest() == FRONTIER_SHA256)
+        require(hashlib.sha256(raw).hexdigest() == digest)
         specs = json.loads(raw)['maps']
-        decoder = dict(DECODER, profile_manifest='tools/'+extra.name, profile_manifest_sha256=FRONTIER_SHA256)
+        decoder = dict(DECODER, profile_manifest='tools/'+extra.name, profile_manifest_sha256=digest)
     require(map_id in specs)
     spec = specs[map_id]
     require(type(meta) is dict and type(meta.get('schema')) is int and meta['schema'] == 1

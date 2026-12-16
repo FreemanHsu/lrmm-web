@@ -112,6 +112,20 @@ let groups=0;async function test(name,run){await run();groups++;console.log('PAS
   const s=setup();s.start();s.p.reset(null);s.p.reset(s.context);assert.equal(s.start(),false);assert.equal(s.p.instances.length,0);
   for(let i=0;i<255;i++)assert(s.start(String(i)));assert.equal(s.start('overflow'),false);s.p.reset({...s.context,generation:4});assert(s.p.observe(operation(s.bindings),s.p.context,s.bindings));s.p.destroy();s.p.reset(s.context);assert.equal(s.start('new'),false);
  });
+ await test('synthetic: type2 reaches step20 and cannot borrow a same-length type3 atlas',()=>{
+  const s=setup();s.context.world.player={type:2};assert(s.start());
+  const steps=Array.from({length:21},(_,i)=>({tile:i,ms:i%2?25:50}));
+  const clip={action:3,direction:3,duration_ms:800,steps};
+  const atlas={character_type:2,clips:[clip]};
+  s.time(750);
+  assert.equal(s.p.casterPose(2,atlas).step,20);
+  assert.equal(s.p.casterPose(3,{...atlas,character_type:3}),null);
+  assert.equal(s.p.casterPose(2,{...atlas,character_type:3}),null);
+  steps[20].ms=25;assert.equal(s.p.casterPose(2,atlas),null);steps[20].ms=50;
+  s.time(799);assert.equal(s.p.casterPose(2,atlas).step,20);
+  s.time(800);assert.equal(s.p.casterPose(2,atlas),null);
+  assert.equal(s.p.instances.length,4);
+ });
  await test('synthetic: finite750ms caster, no target pose or authority mutation, finite effects survive pose cancellation',()=>{
   const s=setup(),op=operation(s.bindings);s.context.world.player={hp:99,mp:20};s.context.world.active_skills=[];freeze(op);freeze(s.bindings);freeze(s.context);const before=copy({op,bindings:s.bindings,world:s.context.world});s.start('one',op);let time=0;
   for(let step=0;step<20;step++){s.time(time);assert.equal(s.p.pose().step,step);assert.equal(s.p.pose().direction,3);time+=step%2?25:50}

@@ -2,6 +2,7 @@
  * Synthetic lifecycle tests are separate from original asset verification. */
 (function(root){
 'use strict';
+const Low=typeof module==='object'&&module.exports?require('./low-fireball-presentation.js'):root.LowFireballPresentation;
 const PROFILE='area-heal12-ef120-ef130-ef412-rgb565-v1',MAX_REQUESTS=256;
 const SOURCE_PINS={"MixMaster.exe":"666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a","data/script/skillinfo.sct":"ef4dcddfafb61ae594a2fdd6a4bf1a3230fa0c146be990d35b2bd3f9773d0899","data/script/spl220.sct":"31149fe27c386a9cf45b1a340e0dc0cbdc76485d0ee4552174f12cd8a2d3cc53","data/script/spl221.sct":"5eb59ec5dc416e04980068c0715f2a3965e64336457af42b9895516eac2ba849","data/script/spl222.sct":"1e52d9a409b3823019e189ed01daff9acfb551dd188f922add070540e4182643","data/effect/0095.wav":"bfda132b4936c6ff754f2eb055ea39f82cc09c12bb7c50bb7c5eabc6713d69c8","data/sprite/ef120.an":"45c85fef967b2a10407293a901b74d48f2ba297aa63dc335fc27fe05c1f9fadc","data/sprite/ef120.ina":"25d1863c7393646160310f6a9d46d13e870a3b091c188ae9f10ae38ad70782e2","data/sprite/ef130.an":"654f18f01f61d95ead541e98b6c62d194871b88aff1417286c3a0b12ffff8f18","data/sprite/ef130.ina":"7700b4b58510f51ab519fddec35a4bbde5291b3e2e07f54cd9931c6cbbf5d23e","data/sprite/ef412.an":"b7083a467b1cac9d6c189bf048c93505f1d74efb4f39efe42fcd1a17df73a015","data/sprite/ef412.ina":"1c8f8be578932758fa9c1c9f5516acaa8c62c89082da505e5d61fa9da10b4090"};
 const SOUNDS=[{"id":95,"file":"0095.wav","sha256":"bfda132b4936c6ff754f2eb055ea39f82cc09c12bb7c50bb7c5eabc6713d69c8","sample_frames":49376}];
@@ -122,8 +123,8 @@ class AreaHealPresentation {
     effects:[],lastTargetCheck:-1};
    this.instances.push(instance);this._createEffect(instance,operation.level-1);
    if(sameIdentity(operation.target,binding))this._createEffect(instance,2);
-   // Root gates this minimal pose to the verified type0 caster.
-   this.caster={started,tick:0,direction:direction(binding.ownerCell,binding.targetCell),cancelled:false};created=true;
+   // Freeze the caster type independently of the last successful row.
+   this.caster={started,tick:0,type:context.world.player?.type,direction:direction(binding.ownerCell,binding.targetCell),cancelled:false};created=true;
   }
   // Consumed empty/unbound receipts cannot replay later when an actor appears.
   return created;
@@ -160,11 +161,13 @@ class AreaHealPresentation {
   }
   this.instances=this.instances.filter(instance=>!instance.effects.every(effect=>effect.removed));
  }
- casterPose(){
-  if(!this._tick()||!this.caster||this.caster.cancelled||this.caster.tick>=30)return null;
-  let elapsed=this.caster.tick*25;
-  for(let step=0;step<20;step++){const duration=step%2?25:50;if(elapsed<duration)return {action:3,direction:this.caster.direction,step};elapsed-=duration}
-  return null;
+ casterPose(type,atlas){
+  if(!this._tick()||!this.caster||this.caster.cancelled)return null;
+  const {direction,tick}=this.caster;
+  const pose=Low?.helpers?.castPose;
+  if(!pose)return null;
+  if(!arguments.length)return pose(this.caster.type??0,direction,tick);
+  return this.caster.type===type?pose(type,direction,tick,atlas):null;
  }
  pose(){return this.casterPose()}
  cancelPose(){if(this.caster)this.caster.cancelled=true}

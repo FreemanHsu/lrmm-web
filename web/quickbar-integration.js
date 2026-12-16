@@ -286,8 +286,27 @@ class QuickbarIntegration {
     const result=this.aimItem(binding,source,flight);
     if(result)return result;
    }
-   return this.activateChoice(binding,direct?flight:null,!inspect);
+   const result=this.activateChoice(binding,direct?flight:null,!inspect);
+   if(result?.ok)this.revealSkill(binding);
+   return result;
   }finally{if(flight&&!flight.pending&&this.directFlight===flight)this.directFlight=null}
+ }
+ revealSkill(binding){
+  // Panel previews may be below the fold after a shortcut opens the window.
+  // Never move keyboard focus onto a cast button or scroll the document.
+  if(binding.kind!=='skill'&&binding.kind!=='pet-skill')return;
+  const panel=typeof document!=='undefined'&&document.getElementById?.('skills-panel');
+  if(!panel||panel.hidden||binding.kind==='skill'&&binding.id===8&&root.battleHUD)return;
+  const buttons={4:'monster-stun-confirm',5:'owner-snatcher-confirm',6:'skill-self-cast',
+   8:'fireball-confirm',9:'owner-weaken-confirm',10:'owner-bind-confirm',11:'area-stun-confirm',
+   12:'area-heal-confirm',13:'area-damage-confirm',25:'owner-cleanse-confirm'};
+  const id=binding.kind==='pet-skill'?(binding.id===18?'pet-positive-confirm':'pet-target-confirm'):
+   buttons[binding.id]||'self-evasion-cast';
+  const button=document.getElementById(id);
+  if(!button||!panel.contains?.(button)||!button.getClientRects?.().length)return;
+  const box=panel.getBoundingClientRect(),control=button.getBoundingClientRect();
+  if(control.top<box.top+48||control.bottom>box.bottom-60)
+   panel.scrollTop+=control.top-box.top-panel.clientHeight/2;
  }
  activateChoice(binding,flight,allowAim=false){
   if(!binding||Array.isArray(binding)||Object.keys(binding).length!==3||!['kind','id','caster'].every(k=>Object.hasOwn(binding,k))||!Number.isInteger(binding.id)||binding.id<1||binding.id>65535||!(binding.kind==='pet-skill'?[15,18,19,20,21].includes(binding.id)&&Number.isInteger(binding.caster)&&binding.caster>=0&&binding.caster<=2:['skill','item'].includes(binding.kind)&&binding.caster===0))return {ok:false,message:'快捷项格式无效，请重新绑定。'};
@@ -305,7 +324,7 @@ class QuickbarIntegration {
    const blocked=ui.gate();if(blocked)return {ok:false,message:blocked};
    if(!current()||ui.selectedSlot!==binding.caster)return {ok:false,message:'当前出战宠或连接已变化，请重新选择。'};
    const selected=ui.select()===true;
-   if(selected&&(!current()||ui.selectedSlot!==binding.caster)){ui.cancel();return {ok:false,message:'当前出战宠或连接已变化，请重新选择。'}}
+   if(!current()||ui.selectedSlot!==binding.caster){if(selected)ui.cancel();return {ok:false,message:'当前出战宠或连接已变化，请重新选择。'}}
    return {ok:selected,message:selected?`已选择此出战宠施放${ui.skillLabel()}；请在技能面板确认或取消。`:'未能预览此宠技能，请核对当前宠物和目标。'};
   }
   if(binding.kind==='skill'){

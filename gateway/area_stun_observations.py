@@ -4,15 +4,16 @@ The caller binds the current receive context and the identity frozen before 98.
 A success row does not carry ApplySkillEffectiveTime's bool or actual duration.
 """
 from copy import deepcopy
-from monster_skill_observations import MonsterSkillObservations, _integer
+from monster_skill_observations import _integer, _validate_observation
 from skill_effects import _event
 
 
 class AreaStunObservations:
     def __init__(self, epoch, target):
-        # Share existing exact monster identity validation, not its skill4 state.
-        proof = MonsterSkillObservations(epoch, target).public()
-        self._epoch, self._target = proof['epoch'], proof['target']
+        # Moving entry 6C and result list 95 carry 13 bits. This never
+        # authorizes a center: 98 still needs a target representable in 99.
+        _validate_observation(epoch, target, max_id=8191)
+        self._epoch, self._target = epoch, deepcopy(target)
         self._target_id = int(self._target['key'][2:])
         self._sequence = 0
         self._reported_success = self._end_observed = False

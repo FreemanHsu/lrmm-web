@@ -33,12 +33,13 @@ function firstFree(r){
  return slot;
 }
 const hides=inventory=>Object.values(inventory.pocket).filter(r=>r?.item===4418).sort((a,b)=>a.slot-b.slot);
+const ordinary=x=>['option','option_level','duration','synergy','synergy_level'].every(k=>x[k]===0);
+const counter=s=>typeof s==='string'&&/^(0|[1-9][0-9]{0,19})$/.test(s)&&BigInt(s)<(1n<<64n);
 function blocked(hero,inventory,r){
  const rows=hides(inventory);
- if(rows.reduce((s,x)=>s+x.count,0)!==10||rows.some(x=>!x.count||
-    ['option','option_level','duration','synergy','synergy_level'].some(k=>x[k]!==0)))return '仅支持背包恰好有 10 张普通莱皮恩的皮时交付。';
+ if(rows.reduce((s,x)=>s+x.count,0)!==10||rows.some(x=>!Number.isInteger(x.count)||x.count<1||!ordinary(x)))return '仅支持背包恰好有 10 张普通莱皮恩的皮时交付。';
  if(!validRoster(r))return '请先收回出战宠物，保留一个口袋空位并等待同步。';
- if(![hero?.experience,hero?.next_experience].every(s=>typeof s==='string'&&/^(0|[1-9][0-9]{0,19})$/.test(s)))return '请等待角色经验同步。';
+ if(![hero?.experience,hero?.next_experience].every(counter))return '请等待角色经验同步。';
  if(BigInt(hero.experience)+8000n>=BigInt(hero.next_experience))return '奖励会触发升级，请先正常练级，升至下一级后再核对。';
  return '';
 }
@@ -73,20 +74,32 @@ function receipt(op){
  }
  return op.status!=='confirmed'||!!(o.quest&&o.dialog);
 }
+const where='马吉利塔（057）贝乐（70，151）';
+// The tracker and the status line must agree even between individual asset deltas.
+function tracking(world,uncertain){
+ const q=world.quests,h=world.player,rows=hides(world.inventory);
+ const count=rows.reduce((s,x)=>s+x.count,0);
+ const stop=(goal,advice)=>({count,goal,advice,destination:null});
+ if(uncertain)return stop('核对任务结果','请先核对工会任务结果，暂未开放交付。');
+ if(q[138]!==2||q[139]!==1||[140,141,142].some(id=>Object.hasOwn(q,id)))
+  return stop('核对任务记录','请核对勇士工会前后阶段记录。');
+ if(!Number.isInteger(h?.level)||h.level<15||h.level>65535)return stop('核对等级','请确认角色已达到 15 级。');
+ if(count<10&&rows.every(ordinary))return {count,goal:'拳击兔',destination:'boxing-rabbit',
+  advice:'前往彼斯克罗（025）击败 18 级拳击兔并拾取，按当前背包计数。'};
+ const reason=blocked(h,world.inventory,roster(world));
+ return reason?stop('核对交付条件',reason):{count,goal:'贝乐',destination:'guild',advice:`返回${where}，选择「是的」预览交付。`};
+}
 function progress(world,inventoryComplete,uncertain=false){
  if(world?.quests_snapshot_complete!==true||!object(world.quests)||world.quests['138']!==2)return '';
- const state=world.quests['139'],where='马吉利塔（057）贝乐（70，151）';
+ const state=world.quests['139'];
  if(state===undefined)return `${profile.title}需要 15 级，可向${where}询问。`;
  if(state===2)return uncertain?'本次任务日志显示第二阶段已完成，扣料与奖励仍待核对。':`${profile.title}已完成，以当前任务日志为准。`;
  if(state!==1)return '勇士工会第二阶段进度待核对。';
  const prefix=profile.title+'进行中。';
  if(inventoryComplete!==true||!object(world.inventory?.pocket))return prefix+'等待背包完整同步。';
  const rows=Object.values(world.inventory.pocket).filter(r=>r?.item===4418);
- if(rows.some(r=>!Number.isInteger(r.count)||r.count<1||r.count>10))return prefix+'请同步背包核对材料。';
- const count=rows.reduce((total,r)=>total+r.count,0);
- const advice=uncertain?'请先核对工会任务结果，暂未开放交付。':
-  count<10?'前往彼斯克罗（025）击败 18 级拳击兔并拾取，按当前背包计数。':
-  blocked(world.player,world.inventory,roster(world))||`返回${where}，选择「是的」预览交付。`;
+ if(rows.some(r=>!Number.isInteger(r.count)||r.count<1||r.count>65535))return prefix+'请同步背包核对材料。';
+ const {count,advice}=tracking(world,uncertain);
  return `${prefix}莱皮恩的皮（拳击兔的皮）${count} / 10。`+advice;
 }
 function deliveryPreview(expected){
@@ -94,7 +107,7 @@ function deliveryPreview(expected){
  return `交付「${profile.title}」将扣除 10 张莱皮恩的皮（${locations}）。预计获得 8000 经验，18 级拳击兔核心进入宠物口袋 ${firstFree(expected.roster)}。奖励可能分开发放，提交后无法撤销，结果未明时请勿重试。`;
 }
 const preview='接取「勇士工会任务第2阶段」。前往彼斯克罗（025）寻找拳击兔，收集 10 张莱皮恩的皮。本次接取不扣材料，不领取奖励。';
-const api=Object.freeze({profile,eligible,menu,receipt,progress,preview,deliveryPreview,roster,validRoster,firstFree});
+const api=Object.freeze({profile,eligible,menu,receipt,progress,tracking,preview,deliveryPreview,roster,validRoster,firstFree});
 root.QuestGuildHunt=api;
 if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window==='object'?window:globalThis);

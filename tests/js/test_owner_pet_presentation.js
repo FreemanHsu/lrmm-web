@@ -24,6 +24,7 @@ old.route=[{x:11,y:10}];old.segment={x:11,y:10};old.carry=3;
 ui.selectedPet='0:2';ui.fighting.add(2);ui.attacks.set('2:22',1000);ui.hits=[{source:'2:22',target:'4:27'},{source:'3:22',target:'4:27'}];
 receive(event(2,{'0:2':{...row(3,7),hp:90}}));
 assert.equal(sim.pets[0],old);assert.equal(old.carry,3);assert.equal(old.route.length,1);assert.equal(ui.selectedPet,'0:2');
+ui.attacks.set('4:27',{time:1000,target:'2:22'});
 receive(event(3,{'0:0':row(1,8)},[motion(1,8)],[{slot:3,generation:7}]));
 assert.equal(sim.pets.length,1);assert.equal(sim.pet.serverSlot,1);assert.notEqual(sim.pet,old);assert.equal(ui.selectedPet,null);assert.equal(ui.fighting.size,0);assert.equal(ui.attacks.size,0);assert.equal(ui.hits.length,1);
 receive(event(3,{},[],[{slot:1,generation:8}]));assert.equal(sim.pet.serverSlot,1,'stale revision ignored');

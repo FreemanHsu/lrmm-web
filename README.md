@@ -2,6 +2,10 @@
 
 同一套网页支持原 1707 测试服和自研重制版。两个入口的账号、角色和存档相互独立。
 
+**客户端七至十阶段已合入主线，待与重构客户端联调。** 原 1707 实测仍有待验项，详见下方记录。
+
+[联调清单](docs/HANDOFF.md) · [阶段结果与待验项](docs/evidence/client-7-10-checkpoint.md) · [玩家指南](docs/WORLD-LOOP.md) · [历次操作提示](docs/CLIENT-7-10-HISTORY.md#操作提示)
+
 **自研重制版 v0.9 已完成候选验收。** 开放 47 张地图，支持好友、六人组队、战斗分配、面对面交易和公会。Mac mini 候选服仅向授权设备和账号开放，尚未正式切换。详见[试玩与建号](server/README.md)、[部署与管理](server/deploy/README.md)、[分阶段验收](server/acceptance/S7-S8E.md)和[长测及恢复](server/acceptance/s8e/ACCEPTANCE.md)。下方的原服进度和网关步骤仅适用于 1707。
 
 原服入口以原客户端、配套资源和实际协议为依据，将地图探索、角色战斗、宠物管理与物品操作带到浏览器中。网页通过本地 Python 网关连接游戏服务，使用 Canvas 绘制场景；进入游戏时无需运行原 Windows 客户端。
@@ -152,7 +156,13 @@ LRMM_SSH_HOST=game-server LRMM_PYTHON=.venv/bin/python sh scripts/start.sh
 
 ## 开发与测试
 
-准备好生成缓存后，运行默认离线检查：
+准备好依赖后，可先运行七至十阶段离线专项。它覆盖多人、交易、技能、任务和公会等代表性用例，无需登录。
+
+```sh
+sh scripts/test.sh --client-7-10
+```
+
+生成缓存就绪后，运行默认全量离线检查。
 
 ```sh
 sh scripts/test.sh

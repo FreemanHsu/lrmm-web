@@ -117,9 +117,21 @@ class OrdinaryPickupTests(unittest.TestCase):
                 p.observe_rejection(attributed=True, sequence=12)
             else:
                 p.finish(status)
-            p.observe_pickup(3, 21, 7, sequence=13)
+            # An own broadcast contradicts rejection. A different hero's
+            # broadcast contradicts our confirmed pickup.
+            p.observe_pickup(3, 22 if status == 'rejected' else 21, 7, sequence=13)
             self.assertEqual(p.status, status)
             self.assertTrue(p.public()['recovery_required'])
+
+    def test_other_winner_after_rejection_does_not_retire_inventory_watch(self):
+        p = self.make()
+        p.observe_rejection(attributed=True, sequence=11)
+        self.assertIsNone(p.observe_pickup(3, 21, 7, sequence=12))
+        self.assertIsNone(p.observe_pickup(3, 21, 7, sequence=13))
+        self.assertFalse(p.public()['recovery_required'])
+        p.observe_inventory({'4': row()}, 4, sequence=14)
+        self.assertEqual(p.status, 'rejected')
+        self.assertTrue(p.public()['recovery_required'])
 
     def test_duplicate_confirmed_evidence_is_harmless(self):
         p = self.make()

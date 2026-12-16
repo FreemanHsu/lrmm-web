@@ -3,6 +3,22 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const C=require('../../web/map-collision.js'),{Navigation,Simulation}=require('../../web/navigation.js');
 const sha='a'.repeat(64),b64=b=>Buffer.from(b).toString('base64');
 const flags=new Uint8Array(65536),attrs=new Uint8Array(131072);
+// Exercise all byte values, both kinds of padding and independent storage.
+for(const size of [65536,131072]){
+ const expected=Uint8Array.from({length:size},(_,i)=>i&255),encoded=b64(expected);
+ const first=C.bytes(encoded,size),second=C.bytes(encoded,size);
+ assert.deepEqual(first,expected);
+ assert.equal(first.buffer.byteLength,size);
+ first[255]=0;
+ assert.deepEqual(second,expected);
+ assert.throws(()=>C.bytes(encoded,size-1));
+ assert.throws(()=>C.bytes(encoded+'\n',size));
+ assert.throws(()=>C.bytes(encoded.replace('/','_'),size));
+ const i=encoded.indexOf('=')-1,alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+ const noncanonical=encoded.slice(0,i)+alphabet[alphabet.indexOf(encoded[i])+1]+encoded.slice(i+1);
+ assert.equal(atob(noncanonical),atob(encoded));
+ assert.throws(()=>C.bytes(noncanonical,size));
+}
 const data={map:'057',width:256,height:256,region_metadata:{schema:1,map:'057',profile:C.PROFILE,static_label:0,scope:'region_geometry_and_static_label_only',source_sha256:{'map/057.xmp':sha}}};
 const projection=(patch={})=>({schema:1,status:'active',map:'057',epoch:10,entry_generation:3,revision:0,profile:C.PROFILE,map_sha256:sha,width:256,height:256,flags_b64:b64(flags),metadata_b64:b64(attrs),initial_list_observed:false,complete:false,scope:C.SCOPE,...patch});
 const state=(p=projection())=>({ready:true,mode:'standalone',phase:'online',epoch:10,map:'057',metrics:[],latest:[{slot:0,cell:[10,10],target:[10,10],budget:5}],world:{map:'057',map_collision:p,clock:{source:'map_entry',server_tick:1,received_ms:1}}});

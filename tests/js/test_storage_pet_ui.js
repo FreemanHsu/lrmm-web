@@ -52,6 +52,18 @@ function fixture(){
  f=fixture();const detail=f.stored();f.ui.tabs.pets.onclick();assert.equal(f.button('withdraw',0).disabled,true);let p=f.click('detail',0);assert.equal(f.calls[0].path,'/api/storage/pet_detail');assert.deepEqual(Object.keys(f.calls[0].body).sort(),['epoch','expected','generation','request_id','revision','session_id','slot']);assert.deepEqual(f.calls[0].body.expected,f.flow.state.catalog.pets[0]);
  f.flow.state.pet_details[0]=detail;f.ui.event({type:'storage_session',epoch:4,state:f.flow});f.calls[0].reject(Error('late read HTTP'));await p;assert.equal(f.refreshes,0);assert.equal(f.button('withdraw',0).disabled,false);assert.match(f.all(f.ui.petPanel).map(n=>n.textContent).join(' '),/详情已同步/);
  p=f.click('detail',0);assert.equal(f.calls[1].body.expected.raw53,19);f.calls[1].resolve({status:'received'});await p;
+ // Full pocket: two same-species cores, only the exact chosen source can be previewed.
+ f=fixture();f.ui.capabilities[84].pet_ids=[197,208,278,327,341];
+ for(let i=0;i<20;i++)f.world.pets['1:'+i]=pet(1,i,i===2||i===6?197:488);
+ f.ui.tabs.pets.onclick();
+ assert.equal(f.button('deposit',19).disabled,true);
+ assert.equal(f.button('deposit',2).disabled,false);
+ f.click('deposit',6);assert.match(f.nodes.get('storage-confirm-text').textContent,/口袋槽 6/);
+ f.nodes.get('storage-cancel').onclick();assert.equal(f.calls.length,0);
+ f=fixture();f.ui.capabilities[84].pet_ids=[197,208,278,327,341];
+ f.flow.state.pet_details[0]=f.stored(197);f.ui.tabs.pets.onclick();
+ f.click('withdraw',0);assert.match(f.nodes.get('storage-confirm-text').textContent,/仓库槽 0/);
+ f.nodes.get('storage-cancel').onclick();assert.equal(f.calls.length,0);
  // Unknown resources remain visible and detail-readable; they never become economic candidates.
  f=fixture();f.world.pets['1:5']=pet(1,5,999);f.stored(999);f.ui.tabs.pets.onclick();assert.equal(f.button('deposit').disabled,true);assert.equal(f.button('withdraw',0).disabled,true);assert.match(f.all(f.ui.petPanel).map(n=>n.textContent).join(' '),/该宠物暂不支持存取/);p=f.click('detail',0);assert.equal(f.calls[0].path,'/api/storage/pet_detail');f.calls[0].resolve({status:'received'});await p;
  const invalid=[f=>delete f.ui.capabilities[84].pet_transfer,f=>f.ui.capabilities[84].pet_ids=[],f=>f.world.pets_snapshot_complete=false,f=>f.world.skills_snapshot_complete=false,f=>f.world.quests_snapshot_complete=false,f=>delete f.world.skill_points,f=>delete f.world.inventory.equipment,f=>f.flow.state.complete=false,f=>f.flow.state.epoch=3,f=>f.flow.closed=true,f=>f.world.pets['1:5'].equipment_items[0]=1,f=>f.world.pets['1:5'].equipment_durations[1]=1,f=>f.world.pets['1:5'].equipment_slots=1,f=>delete f.world.pets['1:5'].record_hex,f=>f.world.pets['1:5'].origin.slot=3,f=>f.world.pets['1:5'].record_hex='00'.repeat(120),f=>f.world.pets['1:5'].generation=true];

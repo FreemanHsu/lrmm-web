@@ -26,6 +26,16 @@ test('module, slots, literal names, preview and cancel make zero writes',async()
  x.ui.select();x.ui.selectCaster('1');assert.equal(x.ui.preview,null);assert.equal(x.calls.length,0);assert.deepEqual(copy(x.ui.world),before);
  for(const bad of [true,false,null,'01',3,-1,1.5])assert.equal(x.ui.selectCaster(bad),false);
 });
+test('after changing roles a retired caster cannot silently become the only visible option',async()=>{
+ const x=setup();x.ui.selectCaster(1);assert.equal(x.ui.select(),true);
+ const next=state();next.epoch=4;next.last_event_id=20;x.live.epoch=4;
+ next.pet_target_capabilities.casters=next.pet_target_capabilities.casters.slice(0,1);
+ delete next.world.pets['0:1'];delete next.world.pets['0:2'];x.ui.sync(next);
+ const node=x.node('caster');assert.equal(node.children.length,2);
+ assert.equal(node.value,'');assert.match(node.children[0].textContent,/重新选择/);
+ assert.equal(x.ui.select(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
+ assert.equal(x.ui.selectCaster(0),true);assert.equal(node.value,'0');assert.equal(node.children.length,1);
+});
 test('confirm posts one exact bounded body; duplicate confirm and cancel never resend',async()=>{
  for(let slot=0;slot<3;slot++){
   const x=setup(),before=copy(x.ui.world);x.ui.selectCaster(slot);x.ui.select();const p=x.ui.confirm(),r=x.calls[0];await x.ui.confirm();x.ui.cancel();assert.equal(x.ui.select(),false);
@@ -49,6 +59,174 @@ test('complete/ready, current epoch and shared gate are required, owner CD/MP ar
  const x=setup();assert.equal(x.ui.select(),true);x.ui.cancel();delete x.view.petTargetGate;assert.equal(x.ui.select(),false);
  for(const value of [null,false,undefined,'其它操作未决']){x.view.petTargetGate=()=>value;assert.equal(x.ui.select(),false)}
  x.view.petTargetGate=()=>'';x.live.ready=false;assert.equal(x.ui.select(),false);x.live.ready=true;x.live.epoch++;assert.equal(x.ui.select(),false);
+});
+test('owner is a 13-bit source only, and changing its high bits invalidates the cast',async()=>{
+ for(const id of [0,1023,1024,8191]){
+  const s=state();s.world.player.entity_id=id;
+  const x=setup(s);
+  assert.equal(x.ui.select(),true,'owner '+id);
+  const call=x.ui.confirm();
+  assert.equal(x.calls.length,1);
+  const request=x.calls[0];
+  assert.deepEqual(request.body.target,target());
+  assert.deepEqual(Object.keys(request.body).sort(),['caster','epoch','expected','request_id','target']);
+  x.event(receipt(request.body,'resisted'));
+  request.resolve({});await call;
+  assert.equal(x.ui.operation.status,'resisted');
+  assert.equal(x.ui.busy,false);
+ }
+ for(const id of [8192,-1,true,'1024',1024.5]){
+  const s=state();s.world.player.entity_id=id;
+  const x=setup(s);assert.equal(x.ui.select(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
+ }
+ const s=state();s.world.player.entity_id=1024;
+ const x=setup(s);assert.ok(x.ui.select());
+ s.world.player.entity_id=2048;await x.ui.confirm();assert.equal(x.calls.length,0);
+ const m=s.world.entities['4:9'];
+ s.world.entities={'4:1024':{...m,key:'4:1024',id:1024}};
+ x.chosen={...target(),id:1024};x.ui.sync(s);
+ assert.equal(x.ui.select(),false);assert.equal(x.ui.candidate(),null);
+});
+test('explicit pet selection uses stationary, in-range targets only, with a stable pointer identity',async()=>{
+ const x=setup(),w=x.ui.world,m=w.entities['4:9'];
+ const picked=[];
+ x.view.pickMonster=(world,target)=>{assert.equal(world,w);picked.push(target.key);return true};
+ const add=(id,fields)=>w.entities['4:'+id]={...m,id,key:'4:'+id,cell:[101,100],...fields};
+ add(10,{target:[102,100]});add(11,{hp:0});add(12,{status:1});add(13,{entry_generation:0});
+ add(14,{kind:3});add(15,{deadline:5});add(16,{cell:[110,100]});
+ const first=x.ui.candidate();assert.equal(first.monster,m);
+ assert.equal(first.distance,7);
+ assert.ok(x.ui.pick(first));assert.equal(x.ui.preview,null);
+ m.entry_generation++;assert.equal(x.ui.pick(first),false);
+ const next=x.ui.candidate();m.cell=[109,100];assert.equal(x.ui.pick(next),false);
+ assert.equal(x.ui.candidate().distance,8);
+ const down=x.ui.candidate();add(17,{});assert.equal(x.ui.pick(down),false);
+ assert.equal(x.ui.pick(null),false);
+ x.live.motion.get(1).position_requires_resync=true;
+ assert.equal(x.ui.pick(),false);assert.match(x.ui.note,/施法宠位置/);
+ x.live.motion.delete(0);assert.equal(x.ui.pick(),false);assert.match(x.ui.note,/主人位置/);
+ assert.deepEqual(picked,['4:9']);assert.equal(x.calls.length,0);
+});
+test('report the nearest stationary range without reselecting a moving target',()=>{
+ const x=setup(),w=x.ui.world,m=w.entities['4:9'];
+ x.view.pickMonster=()=>assert.fail('out of range');
+ m.cell=[110,100];
+ assert.equal(x.ui.pick(),false);
+ assert.match(x.ui.note,/静止怪物.*9 格/);
+ assert.match(x.ui.gate(),/9 格.*超过 8 格/);
+ m.target=[109,100];x.ui.pick();
+ assert.match(x.ui.note,/没有.*静止位置/);
+ assert.doesNotMatch(x.ui.note,/9 格/);
+ m.target=m.cell;w.combat={target:'4:9'};x.ui.pick();
+ assert.match(x.ui.note,/先停止普通攻击/);
+ w.combat={};x.live.pending.add('1');x.ui.pick();
+ assert.match(x.ui.note,/移动尚未确认/);
+ assert.equal(x.calls.length,0);
+});
+test('a missed pick follows visible range changes but never selects or sends',()=>{
+ const x=setup(),m=x.ui.world.entities['4:9'],status=()=>x.node('status').textContent;
+ x.chosen=null;x.view.pickMonster=()=>assert.fail('implicit choice');
+ m.cell=[110,100];assert.equal(x.ui.pick(),false);
+ assert.match(status(),/9 格/);
+ m.target=[109,100];x.event(null,{type:'entity'});
+ assert.doesNotMatch(status(),/9 格/);assert.match(status(),/没有.*静止位置/);
+ m.cell=m.target;x.event(null,{type:'entity'});
+ assert.match(status(),/八格内有静止怪物/);assert.equal(x.ui.monster(),null);
+ assert.ok(x.node('select').disabled&&x.node('confirm').disabled);
+ x.live.pending.add('1');x.ui.paint();assert.doesNotMatch(status(),/八格内有/);
+ assert.match(status(),/移动尚未确认/);
+ x.live.pending.clear();x.ui.paint();assert.match(status(),/八格内有/);
+ x.chosen=target();x.ui.paint();assert.doesNotMatch(status(),/八格内有/);
+ assert.ok(!x.node('select').disabled&&x.node('confirm').disabled);
+ assert.equal(x.calls.length,0);
+});
+test('miss feedback never migrates to another caster, snapshot or session',()=>{
+ for(const invalidate of [x=>x.ui.selectCaster(1),x=>x.live.generation++,x=>x.ui.world.entry_generation++,x=>x.ui.world.pets['0:0'].generation++,x=>x.ui.sync(state())]){
+  const x=setup(),m=x.ui.world.entities['4:9'];x.chosen=null;
+  m.cell=[110,100];assert.equal(x.ui.pick(),false);m.cell=[109,100];
+  invalidate(x);x.ui.paint();
+  assert.doesNotMatch(x.node('status').textContent,/9 格|八格内有/);
+  assert.equal(x.calls.length,0);
+ }
+});
+test('a position warning clears on recovery without overriding other messages',()=>{
+ const x=setup(),motion=x.live.motion.get(0);
+ x.chosen=null;motion.position_requires_resync=true;
+ assert.equal(x.ui.pick(),false);assert.match(x.ui.note,/主人位置未确认/);
+ motion.position_requires_resync=false;x.shared='请先结束其他操作';x.ui.paint();
+ assert.equal(x.ui.note,'请先结束其他操作');
+ x.shared='';x.ui.paint();assert.match(x.ui.note,/八格内有静止怪物/);
+ x.ui.note='独立提示';x.ui.paint();assert.equal(x.ui.note,'独立提示');
+ assert.equal(x.ui.miss,null);assert.equal(x.calls.length,0);
+});
+test('range advice uses the visible stationary monster and caster, never an endpoint or prior sighting',()=>{
+ const x=setup(),w=x.ui.world,m=w.entities['4:9'],status=()=>x.node('status').textContent;
+ x.chosen=null;
+ x.view.pickMonster=()=>assert.fail('implicit selection');
+ x.view.monsterName=id=>id===33?'泡泡龙':'尖嘴鸡';
+ m.cell=[116,100];assert.equal(x.ui.pick(),false);
+ assert.match(status(),/泡泡龙（116，100）.*15 格/);
+ const other=w.entities['4:7']={...m,id:7,key:'4:7',resource:113,cell:[101,115]};
+ x.ui.paint();
+ assert.match(status(),/尖嘴鸡（101，115）.*15 格/);
+ assert.doesNotMatch(status(),/116，100/);
+ other.target=[103,100];x.ui.paint();
+ assert.doesNotMatch(status(),/尖嘴鸡|103，100/);
+ assert.match(status(),/泡泡龙（116，100）/);
+ m.hp=0;x.ui.paint();assert.doesNotMatch(status(),/116，100/);
+ m.hp=10;m.cell=[109,100];x.ui.paint();
+ assert.match(status(),/八格内有静止怪物.*泡泡龙（109，100）/);
+ m.entry_generation++;m.cell=[113,103];x.ui.paint();
+ assert.match(status(),/泡泡龙（113，103）.*12 格/);
+ delete w.entities['4:9'];x.ui.paint();assert.doesNotMatch(status(),/泡泡龙|113，103/);
+ assert.equal(x.calls.length,0);assert.equal(x.ui.monster(),null);
+});
+test('motion reports at the same cell retire a held pick and a preview without sending',async()=>{
+ for(const [source,reason] of [
+  [x=>x.live.motion.get(0),/主人位置/],
+  [x=>x.live.motion.get(1),/施法宠位置/],
+  [x=>x.ui.monster(),/目标位置/]
+ ]){
+  const x=setup();x.view.pickMonster=()=>assert.fail('stale press changed the target');
+  const m=source(x);
+  m.motion_revision=0;
+  const down=x.ui.candidate();assert.ok(down);
+  m.motion_revision++;
+  assert.equal(x.ui.pick(down),false);
+  assert.ok(x.ui.select());
+  m.motion_revision++;
+  await x.ui.confirm();
+  assert.equal(x.ui.preview,null);assert.equal(x.calls.length,0);
+  assert.match(x.ui.note,reason);assert.ok(x.node('confirm').disabled);
+  assert.ok(x.ui.select());x.ui.cancel();
+  delete m.motion_revision;
+  assert.ok(x.ui.select());
+  m.motion_revision=0;x.ui.paint();assert.equal(x.ui.preview,null);
+  for(const bad of [-1,false,null,1.5,Number.MAX_SAFE_INTEGER+1]){
+   m.motion_revision=bad;assert.equal(x.ui.select(),false);assert.equal(x.ui.candidate(),null);
+  }
+ }
+ const x=setup();assert.ok(x.ui.select());
+ x.live.motion.get(2).motion_revision=1;x.ui.paint();assert.ok(x.ui.preview);
+ x.ui.world.pets['0:0'].stats[11]++;x.ui.paint();
+ assert.match(x.ui.note,/施法宠 MP/);assert.equal(x.calls.length,0);
+});
+test('8bt movement after a preview clears confirmation even if the monster returns',async()=>{
+ const x=setup(),m=x.ui.monster();
+ Object.assign(x.live.motion.get(1),{cell:[35,100],target:[35,100],motion_revision:0});
+ Object.assign(m,{cell:[35,93],motion_revision:0});
+ assert.ok(x.ui.select());assert.equal(x.node('confirm').disabled,false);
+ x.now+=117;Object.assign(m,{target:[39,96],motion_revision:1});x.ui.paint();
+ assert.match(x.ui.note,/目标已开始移动/);
+ m.target=[35,93];m.motion_revision=2;
+ await x.ui.confirm();assert.equal(x.calls.length,0);assert.equal(x.ui.preview,null);
+});
+test('pet movement and target movement report separate reasons, never pick while previewing',()=>{
+ const x=setup();x.view.pickMonster=()=>assert.fail('selection changed');
+ assert.ok(x.ui.select());assert.equal(x.ui.pick(),false);assert.ok(x.ui.preview);
+ x.ui.world.entities['4:9'].target=[108,101];x.ui.paint();
+ assert.equal(x.ui.preview,null);assert.match(x.ui.gate(),/目标尚无静止位置/);
+ assert.equal(x.ui.candidate(),null);assert.equal(x.calls.length,0);
 });
 test('range is measured from the caster; full static owner/pet/monster positions required',()=>{
  const x=setup();Object.assign(x.live.motion.get(0),{cell:[1,1],target:[1,1]});assert.equal(x.ui.select(),true);

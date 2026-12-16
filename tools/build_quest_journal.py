@@ -12,9 +12,14 @@ from build_panel_icons import png, rgba, require
 from protocol import crypt, TABLE
 from research_core_icons import an_frames
 
-SHEETS = (1, 2, 104, 105, 106, 132, 133, 138, 139, 140, 141, 142, 143, 144, 145)
+SHEETS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 104, 105, 106, 107,
+          109, 110, 111, 112, 113,
+          114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127,
+          128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
+          144, 145, 146, 161, 162, 163, 165, 166, 167, 169, 170,
+          189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 212, 213, 214, 215)
 # QuestLog.sct followed by the selected quNNNN.an files in SHEETS order.
-SOURCE = '24edc0faf0eb35a579144dd9dffc0a38e1f110a5ac71485da21ae324f532414e'
+SOURCE = '8a8b3a755ec10b37d755c4be17a4825176da0bc529d997bd17b24608fb2085fd'
 
 
 def assets(client):

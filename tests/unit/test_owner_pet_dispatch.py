@@ -66,6 +66,11 @@ class OwnerPetDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(self.b.latest), {0, 1, 2, 3})
         self.assertEqual(self.b.latest[0]['generation'], 0)
         self.assertEqual(len(self.b.owner_pets.snapshot()['records']), 6)
+        generation = self.b.entry_generation
+        self.assertGreater(generation, 0)
+        self.assertEqual(self.b.world['pet_roster_entry_generation'], generation)
+        self.assertEqual([e['entry_generation'] for e in self.b.events if e['type'] == 'owner_pets'],
+                         [generation] * 6)
         for key, raw in self.raw_pets.items():
             row = self.b.world['pets'][key]
             self.assertEqual(row['origin']['record_hex'], raw[1:].hex())
@@ -123,6 +128,7 @@ class OwnerPetDispatchTests(unittest.IsolatedAsyncioTestCase):
             owner_events = [e for e in emitted if e['type'] == 'owner_pets']
             self.assertEqual(len(owner_events), 1)
             event = owner_events[0]
+            self.assertEqual(event['entry_generation'], self.b.entry_generation)
             states = [e for e in emitted if e['type'] == 'pet_target_state']
             self.assertEqual(len(states), 1)
             self.assertLess(emitted.index(event), emitted.index(states[0]))

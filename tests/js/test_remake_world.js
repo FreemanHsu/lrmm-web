@@ -62,13 +62,16 @@ test('8 cells/sec, repeated peer changes do not restart interpolation, bounded d
 test('shared scene respects original object layers, camera scaling and drag threshold',()=>{
  require('../../web/world-scene.js');
  const order=[],ctx={canvas:{width:120,height:80},fillRect(){}};
- global.MapObjectRenderer={drawGround:()=>order.push('ground'),draw:(_,__,o)=>order.push(o.id)};
+ global.MapObjectRenderer={drawBase:(_ctx,_ground,_data,_camera,buffered)=>order.push(buffered?'cached':'ground'),draw:(_,__,o)=>order.push(o.id)};
  const camera={x:0,y:0},player={pos:{x:40,y:30}};
  const data={textures:[{dx:0,dy:0,w:10,h:10}],objects:[[2,25],[0,40],[1,10],[0,20],[2,15],[0,150]]
   .map(([category,y],id)=>({visible:true,x:0,y,id,category,texture:0}))};
  const frame=WorldScene.begin({ctx,data,camera,player});
  frame.queue.push({y:30,draw:()=>order.push('hero')});frame.finish();
  assert.deepEqual(order,['ground',4,0,3,'hero',1,2]);
+ order.length=0;
+ WorldScene.begin({ctx,data,camera,player,buffered:true}).finish();
+ assert.deepEqual(order,['cached',4,0,3,1,2]);
  const p=WorldScene.pointer({...ctx.canvas,getBoundingClientRect:()=>({left:10,top:20,width:60,height:40})},{clientX:30,clientY:25});
  assert.deepEqual(p,{x:40,y:10});
  const press={start:p,camera:{...camera},moved:false};

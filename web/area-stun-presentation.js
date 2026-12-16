@@ -1,7 +1,8 @@
-/* Fixed area-stun 11/lv1 successful rows only. No gameplay mutation or requests.
+/* Fixed area-stun 11/lv1 successful and resisted rows. No gameplay mutation or requests.
  * Synthetic lifecycle tests are separate from original asset verification. */
 (function(root){
 'use strict';
+const Low=typeof module==='object'&&module.exports?require('./low-fireball-presentation.js'):root.LowFireballPresentation;
 const PROFILE='area-stun11lv1-ef150-ef161-ef411-rgb565-v1',MAX_REQUESTS=256;
 const SOURCE_PINS={"MixMaster.exe":"666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a","data/script/skillinfo.sct":"ef4dcddfafb61ae594a2fdd6a4bf1a3230fa0c146be990d35b2bd3f9773d0899","data/script/spl210.sct":"de90f04b262f56d183a4d5418f02df40ad8d5d630b72334d8ac5b78d7e26ba5b","data/script/spl211.sct":"24b5facd30aff6b0daeb4dc4a4a23c5a743dd1595b7d139eed408f87391fc90d","data/script/Sound.sct":"8dbaf3f7081f85b7051ff9511085499ecad21474d97207b295b640f2798b4872","data/sprite/ef150.ina":"772d033678e1b7995668372d50dc1d2e4b1d011e71bc388c520787ead3e18ce4","data/sprite/ef150.an":"9cf3dbb6f0cb3fccbaf8a25c0196a7641081a269b53033e06fc9fb60eebe04c1","data/sprite/ef161.ina":"7ed4b53b8e227b2e9b1e7858bce8714e032910643c95927c43a542d584e3aafa","data/sprite/ef161.an":"01fc6002b7600c012d73862dc6d149122962d6214a89862e2975efcbb6b57904","data/sprite/ef411.ina":"c3182663ef48009fea4432b67b6e6d7342fd2de96604dc38a8bc58e97c45607b","data/sprite/ef411.an":"b7dd4fd2077c485b98dff5163e564b6b0d605c38a374a50e2d0c6273d80ef810","data/effect/0092.wav":"1e708742211768dc9b736a8c2df5d33554655443cb529187fca6879436dc813c","data/effect/0093.wav":"c765c3a0166316afbd7fc0e725c257306462dd6688ed489251ead64b79fa77bd"};
 const SOUNDS=[{"id":92,"file":"0092.wav","sha256":"1e708742211768dc9b736a8c2df5d33554655443cb529187fca6879436dc813c","sample_frames":15126},{"id":93,"file":"0093.wav","sha256":"c765c3a0166316afbd7fc0e725c257306462dd6688ed489251ead64b79fa77bd","sample_frames":19784}];
@@ -56,8 +57,8 @@ function drawFrame(ctx,frame,position,camera){
  }
  ctx.putImageData(region,left,top);return true;
 }
-function targetIdentity(target){
- return !!target&&typeof target.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(target.key)&&Number(target.key.slice(2))<=1023&&
+function targetIdentity(target,maxId=8191){
+ return !!target&&typeof target.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(target.key)&&Number(target.key.slice(2))<=maxId&&
   uint(target.resource,65535)&&target.resource>0&&uint(target.entry_generation)&&target.entry_generation>0;
 }
 function identity(binding){return targetIdentity(binding)&&!!binding.actor&&typeof binding.actor==='object'}
@@ -81,8 +82,9 @@ function bindingMap(bindings){
  return map;
 }
 class AreaStunPresentation {
- constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='area-stun/'}={}){
+ constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='area-stun/',petArt=root.petTargetPresentation}={}){
   this.pack=validPack(pack)?pack:null;this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;
+  this.resist=petArt?.resistanceLayer?.()||null;
   this.context=null;this.contextIdentity=null;this.seenContext=null;this.seen=new Set();this.instances=[];this.caster=null;
   this.sounds=new Set();this.soundStates=new Map();this.soundEnabled=false;this.volume=1;this.destroyed=false;
  }
@@ -100,7 +102,7 @@ class AreaStunPresentation {
  observe(operation,context,bindings){
   if(!this._live()||!this.pack||context!==this.context||!operation||operation.kind!=='area_stun'||operation.skill!==11||operation.level!==1||
    operation.status!=='confirmed'||operation.prior_session||operation.epoch!==context.epoch||operation.mp_observed!==true||operation.area_observed!==true||
-   operation.raw_result!==1||operation.snapshot===true||['http','snapshot','history'].includes(operation.source)||!targetIdentity(operation.target)||
+   operation.raw_result!==1||operation.snapshot===true||['http','snapshot','history'].includes(operation.source)||!targetIdentity(operation.target,1023)||
    !validRows(operation.results)||!Array.isArray(bindings))return false;
   const id=operation.request_id;
   if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(id)||this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
@@ -110,13 +112,18 @@ class AreaStunPresentation {
   // Freeze every supported row before creating effects; retain server row order.
   for(const row of operation.results){
    const binding=current.get(row.target?.key);
-   if(row.raw_result!==1||!row.target||!identity(binding)||!sameIdentity(row.target,binding)||
+   const resisted=row.raw_result===14;
+   if((resisted&&!this.resist)||!row.target||!identity(binding)||!sameIdentity(row.target,binding)||
     !cell(binding.ownerCell)||!cell(binding.targetCell)||!uint(binding.targetDirection,7)||typeof binding.dead!=='boolean')continue;
    const instance={requestId:id,started,tick:0,target:{key:binding.key,resource:binding.resource,entry_generation:binding.entry_generation,actor:binding.actor},
     effects:[],successorCreated:false,lastTargetCheck:-1};
-   this.instances.push(instance);this._createEffect(instance,0);
-   if(sameIdentity(operation.target,binding))this._createEffect(instance,2);
-   this.caster={started,tick:0,direction:direction(binding.ownerCell,binding.targetCell),cancelled:false};created=true;
+   // spl212 shares slot zero with spl210, but never starts the second slot.
+   const first=this.pack.effects[0];
+   this.instances.push(instance);
+   this._createEffect(instance,resisted?{...first,script:'spl212',successor_trigger:null}:first);
+   if(sameIdentity(operation.target,binding))this._createEffect(instance,this.pack.effects[2]);
+   if(resisted)this._createEffect(instance,this.resist);
+   this.caster={started,tick:0,type:context.world.player?.type,direction:direction(binding.ownerCell,binding.targetCell),cancelled:false};created=true;
   }
   // Consumed empty/unbound receipts cannot replay later when an actor appears.
   return created;
@@ -150,16 +157,21 @@ class AreaStunPresentation {
    instance.lastTargetCheck=tick;
    // Only an actual owner update creates the successor. Do not backdate audio
    // or fabricate missed owner phases after a paused page resumes.
-   if(instance.effects[0].completed&&!instance.successorCreated){instance.successorCreated=true;this._createEffect(instance,1)}
+   const first=instance.effects[0];
+   if(first.completed&&first.pack.successor_trigger===2&&!instance.successorCreated){
+    instance.successorCreated=true;this._createEffect(instance,this.pack.effects[1]);
+   }
    for(const effect of instance.effects)if(effect.completed&&tick>effect.completedTick)effect.removed=true;
   }
   this.instances=this.instances.filter(instance=>!instance.effects.every(effect=>effect.removed));
  }
- casterPose(){
-  if(!this._tick()||!this.caster||this.caster.cancelled||this.caster.tick>=30)return null;
-  let elapsed=this.caster.tick*25;
-  for(let step=0;step<20;step++){const duration=step%2?25:50;if(elapsed<duration)return {action:3,direction:this.caster.direction,step};elapsed-=duration}
-  return null;
+ casterPose(type,atlas){
+  if(!this._tick()||!this.caster||this.caster.cancelled)return null;
+  const {direction,tick}=this.caster;
+  const pose=Low?.helpers?.castPose;
+  if(!pose)return null;
+  if(!arguments.length)return pose(this.caster.type??0,direction,tick);
+  return this.caster.type===type?pose(type,direction,tick,atlas):null;
  }
  pose(){return this.casterPose()}
  cancelPose(){if(this.caster)this.caster.cancelled=true}
@@ -171,7 +183,8 @@ class AreaStunPresentation {
    for(const effect of instance.effects){
     if(effect.removed||effect.pack.pass!==pass)continue;
     const step=effect.pack.steps[effect.step];
-    if((step.flags&0xf0)>0x10)drawn=drawFrame(ctx,effect.pack.frames[step.frame],binding.actor.pos,camera)||drawn;
+    const paint=effect.pack===this.resist?this.resist.draw:drawFrame;
+    if((step.flags&0xf0)>0x10)drawn=paint(ctx,effect.pack.frames[step.frame],binding.actor.pos,camera)||drawn;
    }
   }
   return drawn;
@@ -202,8 +215,8 @@ class AreaStunPresentation {
   if(this._soundExpired(state,this.now())){this._releaseSound(sound,true);return}
   state.playing=true;
  }
- _createEffect(instance,index){
-  const effect={pack:this.pack.effects[index],createdTick:instance.tick,step:0,completed:false,completedTick:null,removed:false};
+ _createEffect(instance,pack){
+  const effect={pack,createdTick:instance.tick,step:0,completed:false,completedTick:null,removed:false};
   instance.effects.push(effect);this._playSound(instance,effect);
  }
  _playSound(instance,effect){

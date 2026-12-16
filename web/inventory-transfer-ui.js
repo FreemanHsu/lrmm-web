@@ -3,8 +3,17 @@
 'use strict';
 const FIELDS=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
 const ZERO=['option','option_level','duration','synergy','synergy_level'];
-const TRANSFER_ITEMS=[311,319,875,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391];
-const capability=value=>!!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===3&&['profile_id','items','max_count'].every(k=>Object.hasOwn(value,k))&&value.profile_id==='ordinary-stack-transfer-v1'&&value.max_count===999&&Array.isArray(value.items)&&value.items.length===TRANSFER_ITEMS.length&&Object.keys(value.items).length===TRANSFER_ITEMS.length&&TRANSFER_ITEMS.every((id,i)=>Object.hasOwn(value.items,i)&&value.items[i]===id);
+const LEGACY_ITEMS=[311,319,875,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391];
+const TRANSFER_ITEMS=[...LEGACY_ITEMS,357].sort((a,b)=>a-b);
+function capability(snapshot,key,version,items){
+ if(!Object.hasOwn(snapshot,key))return false;
+ const value=snapshot[key];
+ return !!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===3
+  &&['profile_id','items','max_count'].every(k=>Object.hasOwn(value,k))
+  &&value.profile_id==='ordinary-stack-transfer-v'+version&&value.max_count===999
+  &&Array.isArray(value.items)&&value.items.length===items.length&&Object.keys(value.items).length===items.length
+  &&items.every((id,i)=>Object.hasOwn(value.items,i)&&value.items[i]===id);
+}
 const LOCKED=['pending','conflict','unconfirmed'];
 const STATES=['pending','confirmed','rejected','conflict','unconfirmed'];
 const copy=value=>value==null?null:JSON.parse(JSON.stringify(value));
@@ -19,7 +28,7 @@ const modeName=mode=>mode==='swap'?'交换':mode==='split'?'拆分':'合并';
 const same=(a,b)=>a===null||b===null?a===b:FIELDS.every(k=>a?.[k]===b?.[k])&&Object.keys(a||{}).length===Object.keys(b||{}).length;
 class InventoryTransferUI {
  constructor(view){
-  this.v=view;this.$=view.$|| (id=>document.getElementById(id));this.generation=0;this.world=null;this.familyEnabled=false;this.pocket={};this.operation=null;this.previous=null;this.flight=null;this.uncertain=false;this.note='';this.lastId=0;this.shared={};this.retired=new Set();this.authoritative=false;this.resetChoice();
+  this.v=view;this.$=view.$|| (id=>document.getElementById(id));this.generation=0;this.world=null;this.familyEnabled=false;this.leafEnabled=false;this.pocket={};this.operation=null;this.previous=null;this.flight=null;this.uncertain=false;this.note='';this.lastId=0;this.shared={};this.retired=new Set();this.authoritative=false;this.resetChoice();
   this.$('inventory-transfer-source').onchange=e=>this.selectSource(e.target.value);
   this.$('inventory-transfer-target').onchange=e=>this.selectTarget(e.target.value);
   this.$('inventory-transfer-count').oninput=e=>this.setQuantity(e.target.value);
@@ -34,7 +43,10 @@ class InventoryTransferUI {
   if(epoch!==this.v.live.epoch)return;
   const previous=this.operation,previousFlight=this.flight,previousAuthority=this.authoritative,sameEpoch=this.epoch===epoch;
   if(!sameEpoch){this.retired.clear();this.authoritative=false}
-  this.generation++;this.epoch=epoch;this.stream=this.v.live.generation;this.world=state.world||null;this.familyEnabled=capability(state.inventory_transfer_capability);this.snapshotReady=state.ready!==false;
+  this.generation++;this.epoch=epoch;this.stream=this.v.live.generation;this.world=state.world||null;
+  this.leafEnabled=capability(state,'inventory_transfer_capability_v2',2,TRANSFER_ITEMS);
+  this.familyEnabled=this.leafEnabled||capability(state,'inventory_transfer_capability',1,LEGACY_ITEMS);
+  this.snapshotReady=state.ready!==false;
   // Snapshot-only history never becomes the current intent or owns its locks.
   this.previous=this.validPrevious(this.world?.inventory_previous)?copy(this.world.inventory_previous):null;
   this.lastId=state.last_event_id??this.lastId;this.pocket=copy(this.world?.inventory?.pocket)||{};this.resetChoice();this.flight=null;this.note='';
@@ -54,7 +66,7 @@ class InventoryTransferUI {
   this.paint();if(this.flight?.outcome)void this.settleFlight(this.flight);
  }
  clear(){
-  this.generation++;this.world=null;this.familyEnabled=false;this.pocket={};this.previous=null;this.resetChoice();this.note='连接变化，等待权威背包同步；不会自动重发。';this.paint();
+  this.generation++;this.world=null;this.familyEnabled=false;this.leafEnabled=false;this.pocket={};this.previous=null;this.resetChoice();this.note='连接变化，等待权威背包同步；不会自动重发。';this.paint();
  }
  ready(){return !!this.world&&this.snapshotReady&&this.v.live.ready&&this.epoch===this.v.live.epoch&&this.stream===this.v.live.generation&&this.shared.pets===true&&this.shared.skills===true}
  operationLocked(op){return !!op&&!op.prior_session&&LOCKED.includes(op.status)}
@@ -64,7 +76,7 @@ class InventoryTransferUI {
  }
  locked(){return !!(window.petUI?.busy||window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))||this.localBusy())}
  readSlot(value){return typeof value==='number'?slot(value)?value:null:typeof value==='string'&&/^(0|[1-7]?[0-9])$/.test(value)?Number(value):null}
- quantitySource(item,index){return ordinary(item,index)&&(this.familyEnabled||item.item===3704)}
+ quantitySource(item,index){return ordinary(item,index)&&(item.item===357?this.leafEnabled:this.familyEnabled||item.item===3704)}
  quantityTarget(source,sourceSlot,target,targetSlot){return slot(targetSlot)&&sourceSlot!==targetSlot&&this.quantitySource(source,sourceSlot)&&(target===null?source.count>1:this.quantitySource(target,targetSlot)&&source.item===target.item&&target.count<999)}
  sourceAllowed(item,index){return this.quantitySource(item,index)||single(item,index)}
  targetAllowed(index){const item=this.pocket[index]??null;return slot(index)&&index!==this.source&&(swapPair(this.sourceItem,this.source,item,index)||this.quantityTarget(this.sourceItem,this.source,item,index))}
@@ -186,6 +198,13 @@ class InventoryTransferUI {
   $('inventory-transfer-cancel').disabled=this.source===null&&this.target===null&&!this.quantity;
   const c=this.choice,s=this.sourceItem,t=this.targetItem;
   $('inventory-transfer-preview').textContent=c?.mode==='swap'?`交换槽 ${c.source_slot} 的${itemName(s)}与槽 ${c.target_slot} 的${itemName(t)}，各1件；不使用、不丢弃物品。确认后发送。`:c?`${modeName(c.mode)} ${c.count} 个：源槽 ${c.source_slot} ${s.count} → ${s.count-c.count}；目标槽 ${c.target_slot} ${t?.count||0} → ${(t?.count||0)+c.count}。两槽总数 ${s.count+(t?.count||0)} 不变；确认后发送。`:this.target!==null?`源槽 ${this.source} × ${s.count}；目标槽 ${this.target} × ${t?.count||0}。请输入整数数量 1–${t?Math.min(s.count,999-t.count):s.count-1}。`:`选择${this.familyEnabled?'已支持的普通堆叠物品':'普通3704'}拆分合并，或两个不同种类的单件永久物品交换位置。`;
+  if(s&&this.quantitySource(s,this.source)){
+   if(t&&!c&&/^[1-9][0-9]*$/.test(this.quantity)&&Number(this.quantity)+t.count>999){
+    $('inventory-transfer-preview').textContent='每堆最多 999 个。目标槽还可合入 '+(999-t.count)+' 个，请修改数量。';
+   }else if(this.target===null&&Object.values(this.pocket).some(r=>r?.slot!==this.source&&r?.item===s.item&&r.count===999)){
+    $('inventory-transfer-preview').textContent='同款物品已满 999 个的槽位无法继续合并。可选择其他目标槽。';
+   }
+  }
   const messages={pending:'转移待确认：等待服务器同步两个槽位；发送后不能撤销。',confirmed:this.operation?.mode==='swap'?'服务器已确认物品交换，两个槽位已同步。':'服务器已确认数量转移，两个槽位已同步。',rejected:'转移未完成；请核对权威背包后重新选择。',conflict:'转移结果冲突，等待权威状态恢复；不会自动重发。',unconfirmed:'转移未完整确认，等待权威状态恢复；不会自动重发。'};
   const op=this.operation,operationText=op?`${op.prior_session?'上次记录：':''}${modeName(op.mode)} ${op.count} 个（源槽 ${op.source_slot} → 目标槽 ${op.target_slot}）。${messages[op.status]}`:'';
   const history=ready&&!op?this.previous?.operation:null;

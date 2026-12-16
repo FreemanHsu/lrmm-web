@@ -13,6 +13,7 @@ from quest_guild_hunt import DELIVERY_MENU, DELIVERY_TEXT
 from pet_view import PetView
 from test_owner_pet_session import packet
 import test_quest_guild as guild
+from quest_pet_journal_cases import check_pet_history
 from test_quest_guild import baseline, option
 from test_quest_action_session import dialog, update
 
@@ -377,6 +378,7 @@ class GuildDeliveryDispatchTests(unittest.IsolatedAsyncioTestCase):
         pet=self.b.world['pets']['1:1']
         self.assertEqual(pet['resource'],101)
         self.assertEqual(self.operation()['observed']['pet']['raw_hash'],pet['raw_hash'])
+        check_pet_history(self, 139)
         self.assertEqual({k:v for k,v in self.b.world['pets'].items() if k!='1:1'},before)
         self.assertFalse(self.aborted)
         self.assertEqual(len(self.frames),1)

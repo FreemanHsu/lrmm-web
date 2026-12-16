@@ -162,7 +162,7 @@ NPC_VIEW = '''()=>{const v=worldPreview,g=gameplay,canvas=document.getElementByI
  const key=g.actorResourceKey(e.resource,e.kind),pack=g.actorAssets[key],im=g.images[key],p=g.pos(e.key),c=v.camera;
  if(!pack||!im?.complete||!im.naturalWidth)return {status:'image_not_ready',partial:true};
  const a=v.remoteActors.get(e.key)?.player||{pos:p,direction:e.direction};
- const action=e.status===1?5:performance.now()-(g.attacks.get(e.key)||-1e6)<450?2:a.action||0;
+ const action=e.status===1?5:g.action(e.key,a.action||0);
  const clip=pack.clips[`${action}:${a.direction||0}`]||pack.clips['0:0'];
  let t=(Number.isFinite(a.elapsed)?a.elapsed:performance.now())%clip.duration,frame=clip.steps.at(-1);
  for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}

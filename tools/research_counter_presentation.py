@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded original skill3/lv5 recheck; no game/network/config access."""
+"""Bounded original skill 3 recheck, including all five self-cast levels."""
 import argparse
 import hashlib
 import json
@@ -9,7 +9,7 @@ import sys
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'gateway')]
-from build_counter_assets import build_pack, javascript, SOURCE_SHA256
+from build_counter_assets import build_pack, javascript, SOURCE_SHA256, LOWER_SOURCES
 from evasion_effect import require
 from protocol import crypt, TABLE
 from research_inventory import virtual_read
@@ -49,11 +49,20 @@ def source_summary(client_root):
     require(script[0][2:] == ['270','1','1','1','1','8','15','1','0','50','45','0','6000'], 'Header differs')
     require(script[1:13] == [[str(x),'0','0','0','0','0'] for x in
                             (1,1,2,0,1,0,2,0,1,0,91,270)], 'Effect slots differ')
-    return dict(source_sha256=SOURCE_SHA256, skill3=skill, spl124=script,
+    levels = []
+    for level, number in enumerate((414,414,290,290,270),1):
+        effect = pack if level==5 else pack['lower']['ef'+str(number)]
+        body = rows('spl'+str(119+level))
+        require(int(body[0][2])==number and int(body[0][11])==10*level and
+                [int(r[0]) for r in body[11:13]]==[91,number], 'Counter level differs')
+        levels.append(dict(level=level, effect=number, cost=int(body[0][11]),
+                           hidden_steps=effect['steps'].count(-1),
+                           effect_cleanup_ms=(len(effect['steps'])*2-1)*25))
+    return dict(source_sha256={**SOURCE_SHA256,**LOWER_SOURCES}, skill3=skill, spl124=script, levels=levels,
                 anchors=anchors, actor=pack['actor'], sound=pack['sound'], metadata=pack['metadata'],
                 outputs={'counter-assets.js':sha(javascript(pack).encode()), '0091.wav':sha(wav)},
                 limits=['Static source and offline tests only; no original Windows or live playback',
-                        'Skill3 level5 self success only; lower levels and skill7 excluded',
+                        'skill3 self success only. Top-level metadata and actor describe the legacy level 5 sample.',
                         'Nonzero result value numbers and actual combat retaliation excluded'])
 
 

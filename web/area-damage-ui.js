@@ -73,6 +73,7 @@ class AreaDamageUI {
   const w=this.world,p=w?.player,m=this.selected();
   if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,8191))return '等待当前连接同步。';
   if(this.flight)return '请等待此次爆裂火焰结果；结果未明时不会重发。';
+  const cooldown=root.ownerSkillCooldown?.reason(w);if(cooldown)return cooldown;
   if(!capability(this.capability))return '当前爆裂火焰配置能力未确认，暂不能施放。';
   if(!this.learned())return '需完整同步本人已学爆裂火焰等级及对应配置。';
   if(!stats(p))return '等待存活角色的完整 HP、MP 同步。';
@@ -87,9 +88,13 @@ class AreaDamageUI {
  }
  select(){
   if(this.gate())return false;const p=this.selected();
-  this.preview={...this.context(),target:identity(p),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
+  this.preview={...this.context(),position:this.positionStamp(p),target:identity(p),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
  }
- previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
+ positionStamp(p){
+  const owner=this.v.live.motion?.get(0),center=p;
+  return JSON.stringify([owner,center].map(m=>[m?.cell,m?.target,m?.motion_revision,m?.position_valid,m?.position_requires_resync]));
+ }
+ previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&s.position===this.positionStamp(p)&&!this.v.live.pending?.size&&!root.ownerSkillCooldown?.reason(this.world)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
  cancel(){this.preview=null;this.note=this.flight?'已收起预览；已发送的爆裂火焰不能撤销。':'已取消预览，未发送技能请求。';this.paint()}
  sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameTarget(a.target,b.target)&&a.mp===b.expected.mp&&a.level===b.level&&a.cost===b.expected.cost}
  applyOperation(op){
@@ -101,7 +106,7 @@ class AreaDamageUI {
   this.operation=copy(op);this.preview=null;this.note='';
   this.flight=unresolved(op)?{...this.context(),request_id:op.request_id,target:copy(op.target),mp:op.expected.mp,level:op.level,cost:op.expected.cost}:null;return true;
  }
- needsRefresh(op){return unresolved(op)&&(op.status!=='pending'||op.mp_observed||op.area_observed)}
+ needsRefresh(op){return unresolved(op)&&op.status!=='pending'}
  sync(state,generation=this.v.live.generation){
   if(!object(state)||state.epoch!==this.v.live.epoch||!int(state.epoch,Number.MAX_SAFE_INTEGER)||generation!==this.v.live.generation)return;
   if(this.boundStream===generation&&int(state.last_event_id,Number.MAX_SAFE_INTEGER)&&state.last_event_id<this.eventId)return;
@@ -129,7 +134,12 @@ class AreaDamageUI {
   this.operation=null;this.flight=token;this.preview=null;this.note='爆裂火焰请求发送中，等待服务器确认；不会预扣 HP 或 MP。';this.paint();let refresh=false;
   try{
    const result=await this.v.live.post('/api/skill/area-damage',body);
-   if(this.current(token)&&this.flight?.request_id===token.request_id&&(!this.operation||result?.status==='unconfirmed'&&this.operation.status==='pending'))refresh=true;
+   if(this.current(token)&&this.flight?.request_id===token.request_id){
+    if(this.v.live.waitForAreaReceipt&&receipt(result)&&!result.prior_session&&this.sameIntent(token,result)&&
+       ['pending','confirmed'].includes(result.status)){
+     this.v.live.waitForAreaReceipt(()=>{if(this.current(token))void this.refreshOnce(token)});
+    }else if(!this.operation||result?.status==='unconfirmed'&&this.operation.status==='pending')refresh=true;
+   }
   }catch(error){
    if(this.current(token)&&this.flight?.request_id===token.request_id&&(!this.operation||this.operation.status==='pending')){
     if(error?.serverRejected&&!this.operation){this.retired.add(token.epoch+':'+token.request_id);this.flight=null;this.note='网关未提交此次爆裂火焰，请核对状态后重新选择。'}
@@ -177,7 +187,7 @@ class AreaDamageUI {
   }).join('\n')+'\n名单与逐行数值以服务器回复为准；未出现的对象不代表被拒绝。';
  }
  paint(){
-  if(this.preview&&!this.previewValid()){this.preview=null;this.note='目标、技能、MP 或连接已变化，请重新选择。'}
+  if(this.preview&&!this.previewValid()){this.preview=null;this.note='目标、位置、技能、MP 或连接已变化，请重新选择。'}
   const gate=this.gate(),p=this.preview,m=this.bound()?this.selected():null,op=this.bound()?this.operation:null;
   this.$('target').textContent=m?`${this.name(m)} · HP ${m.hp}/${m.max_hp}${m.status===1||m.hp===0?' · 已死亡':''}`:'请在地图或怪物列表选择目标。';
   this.$('state').textContent=!m?'未选择当前怪物。':m.status===1||m.hp===0?'所选怪物已死亡；死亡本身不确认此次施放。':'当前怪物生命以服务器状态为准；预览不预测伤害或命中名单。';

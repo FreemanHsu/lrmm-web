@@ -1,6 +1,6 @@
 """Bounded single-pet revive prices from T335/T338 evidence; see T343.
 
-T343 covers every tax byte for levels 16/35/38. T1802 adds only tax 100
+T343 covers every tax byte for levels 16/35/38. T1802 and 8H add tax 100 only
 when all twelve integer results agree in the full T338 output replay.
 The service, wallet, source pet and real payment are checked separately.
 """
@@ -11,6 +11,7 @@ TAX100_PROFILE = 't1802-original-libm-consensus-tax100-v1'
 # tools/replay_revive_prices.py reproduces the full T338 output digest.
 # Levels 9, 25, 36, 49 differ by one GP across modes and have no quote.
 _TAX100_ONLY = {
+    1: 1, 2: 5, 3: 15, 4: 32, 5: 55, 6: 88,
     7: 129, 8: 181, 10: 316, 11: 401, 12: 498, 13: 609, 14: 733, 15: 871,
     17: 1191, 18: 1374, 19: 1573, 20: 1788, 21: 2020, 22: 2270, 23: 2536,
     24: 2821, 26: 3446, 27: 3787, 28: 4148, 29: 4528, 30: 4929, 31: 5350,

@@ -23,6 +23,129 @@ test('fixed schema/source pins and complete geometry; unknown assets fail closed
  for(const change of [p=>p.profile='other',p=>p.source_sha256.extra='x',p=>p.target.type=1,p=>p.effects.ef190.completion_step=30,p=>p.effects.ef190.steps[0].frame=1,p=>p.effects.ef190.frames[0].width++,p=>p.effects.ef190.frames[0].pixels=[[0,0,31,0]],p=>p.effects.ef190.frames[0].pixels=[[0,0,0,0x8000]],p=>p.effects.ef190.frames[0].pixels=[[1,0,0,0],[0,0,0,0]],p=>delete p.effects.ef190.steps[1],p=>delete p.effects.ef190.frames[0].pixels[0],p=>p.actors[278].direction_frames[5][0][1]=false,p=>p.sounds[96].sample_frames++]){const p=pack();change(p);assert.equal(Presentation.validPack(p),false)}
  const f=fixture();f.p=new Presentation(null);f.p.reset(f.c);assert(!f.p.observe(f.op,f.c,f.b));assert(f.p.limitations.includes('invalid_asset_pack'));
 });
+
+function selfPet(){
+ const f=fixture(),{b,op}=f;
+ const target={kind:b.caster.slot,id:12,entry_generation:9,generation:b.caster.generation};
+ Object.assign(b,{target:clone(target),targetActor:b.casterActor});
+ Object.assign(op,{kind:'pet_positive_self',target,status:'result_observed',effect_observed:false});
+ return f;
+}
+test('self pet plays once on its own body with the current facing and no hero pose',()=>{
+ for(let direction=0;direction<8;direction++){
+  const {p,b,c,op,tick,sounds}=selfPet();
+  b.targetDirection=direction;
+  assert(p.observe(op,c,b));
+  assert(!p.observe(clone(op),c,b));
+  assert.equal(p.casterPose(b).direction,direction);
+  assert.equal(p.targetPose(b),null);
+  assert(p.drawTargetAfterBody(canvas(),b,{x:0,y:0}));
+  tick(14);assert.equal(sounds.length,2);
+  assert.deepEqual(c.world.skill_effects.effects,[]);
+  assert(!p.retainActors([{...b,targetActor:clone(b.casterActor)}]));
+  assert(!p.instances.length);
+ }
+ for(const mutate of [f=>f.op.kind='pet_positive_other',f=>f.op.kind='pet_positive',
+   f=>f.op.status='confirmed',f=>f.op.effect_observed=true,f=>f.op.raw_result=0,
+   f=>f.op.result_observed=false,f=>f.op.mp_observed=false,f=>f.op.prior_session=true,
+   f=>f.op.target.kind=f.b.target.kind=1,f=>f.op.target.generation=f.b.target.generation=2,
+   f=>f.b.targetActor=clone(f.b.casterActor),f=>f.b.casterDead=true,f=>f.b.targetDead=true,
+   f=>f.op.target.entry_generation--,f=>f.op.target.id++,f=>f.op.target.resource=278]){
+  const f=selfPet();mutate(f);assert(!f.p.observe(f.op,f.c,f.b));assert(!f.sounds.length);
+ }
+ const f=selfPet();f.p.reset(f.c,f.op);assert(!f.p.observe(f.op,f.c,f.b));
+});
+test('self pet observation requires both ends of the same appearance and is silent',()=>{
+ const {p,b,c,sounds}=selfPet(),ctx=clone(c);
+ ctx.world.player.entity_id=30;
+ const ev={skill:18,level:3,raw_result:1,epoch:7,entry_generation:9,source_kind:0,target_kind:0,
+  source_id:12,target_id:12,source_entry_generation:1,target_entry_generation:1};
+ for(const [k,v] of Object.entries(ev))assert.equal(p.spectator({...ev,[k]:v+1},ctx,b),null,k);
+ const visual=p.spectator(ev,ctx,b);
+ assert(visual?.observer&&visual.casterPose(b));assert(!visual.targetPose(b));
+ assert(visual.drawTargetAfterBody(canvas(),b,{x:0,y:0}));
+ b.target.generation++;b.caster.generation++;
+ assert(!visual.retainActors([b]));
+ assert(!p.seen.size&&!p.instances.length&&!sounds.length);
+});
+function otherPet(){
+ const f=fixture();
+ const target={kind:1,id:12,entry_generation:9,generation:31,resource:269,level:30};
+ f.b.target=clone(target);
+ Object.assign(f.op,{kind:'pet_positive_other',target,status:'result_observed',effect_observed:false});
+ return f;
+}
+test('pet-only recipients do not use the owner pose pack on any of the four templates',()=>{
+ for(const make of [selfPet,otherPet])for(const type of [0,1,2,3,4,-1,true,'0',undefined]){
+  const {p,c,op,b}=make();
+  c.world.player.type=type;p.reset(c);
+  const supported=[0,1,2,3].includes(type);
+  assert.equal(p.observe(op,c,b),supported);
+  if(!supported)continue;
+  assert(p.casterPose(b));assert.equal(p.targetPose(b),null);
+  assert(p.drawTargetAfterBody(canvas(),b,{x:0,y:0}));
+  c.world.player.type=(type+1)%4;
+  assert(!p.casterPose(b));assert(!p.instances.length);
+ }
+ for(const type of [1,2,3]){
+  const {p,c,op,b}=fixture();c.world.player.type=type;p.reset(c);
+  assert(!p.observe(op,c,b));
+ }
+});
+test('another owned pet needs its own generation, result and MP, never supplies hero status',()=>{
+ const f=otherPet(),{p,op,b,c}=f;
+ assert(p.observe(op,c,b));assert.equal(p.instances.length,1);
+ assert(!p.observe(clone(op),c,b));
+ assert(p.casterPose(b));assert.equal(p.targetPose(b),null);
+ assert(p.drawTargetAfterBody(canvas(),b,{x:0,y:0}));
+ f.tick(14);assert.equal(f.sounds.length,2);
+ assert.deepEqual(c.world.skill_effects.effects,[]);
+ assert(!p.retainActors([{...b,target:{...b.target,generation:32}}]));
+ assert(!p.observe(op,c,b));assert(!p.instances.length);
+ for(const mutate of [f=>f.op.kind='pet_positive_self',f=>f.op.kind='pet_positive',
+   f=>f.op.status='confirmed',f=>f.op.effect_observed=true,f=>f.op.raw_result=0,
+   f=>f.op.mp_observed=false,f=>f.op.prior_session=true,f=>f.op.target.kind=f.b.target.kind=0,
+   f=>f.b.targetDead=true,f=>f.b.casterDead=true,f=>f.op.target.id++,f=>f.op.target.entry_generation--,
+   f=>f.b.target.generation++,f=>f.b.target.resource++,f=>f.b.target.level++,f=>f.b.target.kind=2]){
+  const g=otherPet();mutate(g);assert(!g.p.observe(g.op,g.c,g.b));assert.equal(g.sounds.length,0);
+ }
+ const g=otherPet();g.p.reset(g.c,g.op);assert(!g.p.observe(g.op,g.c,g.b));
+});
+test('two observed pets on one owner bind separate appearances and play silently',()=>{
+ const {p,b,c,sounds}=otherPet(),ctx=clone(c);
+ ctx.world.player.entity_id=30;
+ const ev={skill:18,level:3,raw_result:1,epoch:7,entry_generation:9,source_kind:0,target_kind:1,
+  source_id:12,target_id:12,source_entry_generation:1,target_entry_generation:31};
+ for(const [k,v] of Object.entries(ev))assert.equal(p.spectator({...ev,[k]:v+1},ctx,b),null,k);
+ const visual=p.spectator(ev,ctx,b);
+ assert(visual?.observer&&visual.casterPose(b));assert(!visual.targetPose(b));
+ assert(visual.drawTargetAfterBody(canvas(),b,{x:0,y:0}));
+ b.targetDead=true;assert(!visual.retainActors([b]));
+ assert(!p.instances.length&&!p.seen.size&&!sounds.length);
+});
+test('silent pet18 observation is independent of owner receipts, permissions and local type',()=>{
+ const {p,c,b,op,sounds}=fixture(),ctx=clone(c);
+ ctx.world.player={entity_id:20,type:2};
+ const ev={skill:18,level:3,raw_result:1,epoch:7,entry_generation:9,source_kind:0,target_kind:3,
+  source_id:12,target_id:12,source_entry_generation:1,target_entry_generation:9};
+ for(const [k,v] of Object.entries(ev))assert.equal(p.spectator({...ev,[k]:v+1},ctx,b),null,k);
+ for(const change of [v=>v.casterDead=true,v=>v.targetDead=true,v=>v.target.type=1,v=>v.caster.resource++,
+  v=>v.caster.level--,v=>v.caster.generation++,v=>v.target.entry_generation++])
+  {const v=clone(b);change(v);assert.equal(p.spectator(ev,ctx,v),null)}
+ assert.equal(p.spectator(ev,c,b),null);
+ const visual=p.spectator(ev,ctx,b);
+ assert(visual?.observer);assert.equal(visual.pack,p.pack);visual.setSoundEnabled(true);
+ assert(!visual.soundEnabled);assert(!visual.observe(op,ctx,b));assert.equal(visual.spectator(ev,ctx,b),null);
+ assert.equal(visual.instances.length,1);assert.equal(visual.instances[0].requestId,null);
+ assert.equal(p.instances.length,0);assert.equal(p.seen.size,0);
+ assert(visual.casterPose(b).pet_skill18);
+ for(let i=0;i<16;i++){b.logicTick++;visual.step25ms([b])}
+ assert.equal(sounds.length,0);assert.equal(visual.soundStates.size,0);
+ assert(p.observe(op,c,b));assert.equal(p.instances.length,1);
+ b.casterAction=1;assert(!visual.casterPose(b));b.casterAction=0;assert(!visual.casterPose(b));
+ assert(!visual.retainActors([{...b,targetActor:clone(b.targetActor)}]));
+ assert.equal(visual.instances.length,0);assert.equal(p.instances.length,1);
+});
 test('only confirmed current written MP+99+45 evidence can start',()=>{
  for(const change of [o=>o.kind='pet_target',o=>o.skill=19,o=>o.level=7,o=>o.epoch--,o=>o.caster.level--,o=>o.target.id++,o=>o.target.entry_generation++,o=>o.target.kind=0,o=>o.expected.effect=10,o=>o.expected.cost=15,o=>o.expected.mp=15,o=>o.mp_observed=false,o=>o.result_observed=false,o=>o.effect_observed=false,o=>o.status='pending',o=>o.status='unconfirmed',o=>o.status='rejected',o=>{o.status='resisted';o.raw_result=14},o=>o.raw_result=0,o=>o.write_started_ms=null,o=>o.write_started_ms=899,o=>o.cooldown_until++,o=>o.prior_session=true,o=>o.snapshot=true,o=>o.history=true,...['hydrate','http','snapshot','history','prior_session'].map(v=>o=>o.source=v)]){
   const f=fixture();change(f.op);assert.equal(f.p.observe(f.op,f.c,f.b),false);assert.equal(f.sounds.length,0);assert.equal(f.p.instances.length,0);

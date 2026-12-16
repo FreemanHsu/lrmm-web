@@ -20,6 +20,15 @@ function setup(s=state()){
 }
 function nextState(op){const s=state();s.epoch=4;s.last_event_id=30;s.world.map=op.to?.map||'057';s.world.player.cell=copy(op.to?.cell||[101,90]);s.world.player.target=copy(s.world.player.cell);s.return_scroll_operation=copy(op);if(op.expected_after.source)s.world.inventory.pocket[7]=copy(op.expected_after.source);else delete s.world.inventory.pocket[7];return s}
 const tests=[],test=(name,fn)=>tests.push([name,fn]);
+test('motion does not clone scene assets, changed inventory still revokes a live preview',()=>{
+ const s=state(),forbidden={toJSON(){throw Error('unrelated scene was read')}};
+ s.world.map_collision=forbidden;s.world.entities=forbidden;s.world.combat.events=forbidden;
+ const x=setup(s);x.select();assert(x.ui.preview);
+ s.world.inventory.pocket[7].count--;
+ assert.equal(x.ui.world.inventory.pocket[7].count,99);
+ x.ui.event({epoch:3,id:6,type:'update',slot:0},1);
+ assert.equal(x.ui.preview,null);assert(x.node('confirm').disabled);assert.equal(x.calls.length,0);
+});
 test('fresh count 1 and 99 preview/cancel are zero-write and source eligibility is read-only',async()=>{
  assert.equal(typeof require('../../web/return-scroll-ui.js'),'function');
  for(const count of [1,99]){const x=setup(state(count)),before=copy(x.s),serial=x.ui.serial;
@@ -79,6 +88,35 @@ test('snapshots clone capability and receipt, read source changes only for a fre
 });
 test('same-map handoff still needs the new entry and terminal receipt',async()=>{
  const x=setup();x.select();const done=x.ui.confirm(),r=x.calls[0],op=receipt(r.body,'confirmed');op.to.map='003';op.to.cell=[20,183];x.sync(nextState(op));assert.equal(x.ui.operation.status,'confirmed');r.resolve({});await done;
+});
+test('scroll preview needs the same stationary evidence until explicit use',async()=>{
+ const cases=[
+  x=>x.live.movementUncertain={epoch:3},x=>x.live.movingPost={},
+  x=>x.live.pending=new Set([2]),x=>delete x.m.position_valid,
+  x=>x.m.position_valid=1,x=>x.m.position_requires_resync=true,x=>x.m.position_requires_resync=0,
+  x=>x.m.motion_revision++,x=>x.m.motion_revision=null,
+  x=>x.live.motion.set(0,{...x.m})];
+ for(const change of cases){
+  const x=setup();x.m={...x.s.latest[0],motion_revision:2};
+  x.live.motion=new Map([[0,x.m]]);
+  assert(x.select());change(x);
+  assert.equal(await x.ui.confirm(),false);
+  assert.equal(x.calls.length,0);assert.equal(x.ui.preview,null);assert(x.node('confirm').disabled);
+  assert(!x.ui.busy);assert.equal(x.s.world.inventory.pocket[7].count,99);
+ }
+});
+test('loss requires login and a fresh choice, and never resolves a pending scroll',async()=>{
+ const x=setup();assert(x.select());
+ x.live.movementUncertain={epoch:3};x.ui.paint();
+ assert.match(x.node('status').textContent,/重新登录/);
+ assert.doesNotMatch(x.node('status').textContent,/重新入图/);
+ assert(!x.select());x.live.movementUncertain=null;x.ui.paint();
+ assert(x.node('confirm').disabled);assert(x.select());
+ const done=x.ui.confirm(),r=x.calls[0];
+ x.live.movementUncertain={epoch:3};x.ui.paint();
+ assert(x.ui.busy);assert.match(x.node('status').textContent,/回城结果/);
+ r.reject(Error('lost'));await done;await x.ui.confirm();
+ assert.equal(x.calls.length,1);assert(x.ui.busy);
 });
 test('fresh stationary motion after walking replaces the entry cell when matching receipt',async()=>{
  const x=setup();x.live.motion=new Map([[0,{slot:0,cell:[80,90],target:[80,90],position_valid:true}]]);

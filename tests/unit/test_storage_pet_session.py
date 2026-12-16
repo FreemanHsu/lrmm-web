@@ -132,6 +132,27 @@ class PetSessionTests(unittest.IsolatedAsyncioTestCase):
             await self.expire(h)
             self.assertEqual(h.client.zone.aborts, 0)
 
+    async def test_owl_core_deposit_keeps_other_same_species_slot(self):
+        from standalone import StandaloneBridge
+        h = await self.host()
+        h._storage_pet_policy = StandaloneBridge._storage_pet_policy.__get__(h)
+        h._storage_pets = StandaloneBridge._storage_pets
+        for slot in (6, 18):
+            row = bytearray.fromhex(raw(slot=slot, marker=slot+20))
+            struct.pack_into('<H', row, 2, 197)
+            struct.pack_into('<H', row, 35, 11)
+            h.owner(b'\x67' + row)
+        old = deepcopy(h.world['pets']['1:18'])
+        request = h.pet_body(source_slot=6)
+        await h.transfer_storage_pet(request)
+        first, second = h.evidence()
+        first()
+        self.assertEqual(h.operation()['status'], 'pending')
+        second()
+        self.assertEqual(h.operation()['status'], 'confirmed')
+        self.assertNotIn('1:6', h.world['pets'])
+        self.assertEqual(h.world['pets']['1:18'], old)
+
     async def test_no_evidence_from_catalog_detail_or_unapplied_owner(self):
         for body in (pet_catalog(), pet_detail(), b'\xf8\x03\x02', b'\xf8\x0c'):
             h = await self.host()

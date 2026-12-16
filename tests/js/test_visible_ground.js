@@ -33,3 +33,58 @@ for(const [width,height] of [[256,256],[128,34],[2,2],[24,90]]){
  }
 }
 console.log({cases,scanned,drawn});
+
+{
+ const {drawBase}=window.MapObjectRenderer;
+ const world={width:2,height:2,ground:[0]};
+ let builds=0,fallbacks=0,lost,dropped=false,unavailable=false;
+ const blits=[];
+ const ownerDocument={createElement(tag){
+  assert.equal(tag,'canvas');
+  const canvas={
+   addEventListener(name,fn){assert.equal(name,'contextlost');lost=fn},
+   getContext(type,opts){
+    assert.equal(type,'2d');assert.equal(opts.alpha,false);
+    if(unavailable)return null;
+    return {canvas,drawImage(){},fillRect(){builds++},isContextLost:()=>dropped};
+   }
+  };
+  return canvas;
+ }};
+ const canvas={width:1280,height:720,ownerDocument};
+ const target={canvas,drawImage(...args){if(args[0]!==atlas)blits.push(args)},fillRect(){fallbacks++}};
+ const draw=(x=0,y=0)=>drawBase(target,atlas,world,{x,y});
+ for(const [x,y,sx,sy] of [[0,0,128,64],[.5,-.5,128,63],[-128,-64,0,0],[128,64,256,128]]){
+  draw(x,y);
+  assert.deepEqual(blits.at(-1).slice(1),[sx,sy,1280,720,0,0,1280,720]);
+ }
+ assert.equal(builds,1);
+ draw(128.51,64);draw(129,-.51);
+ assert.equal(builds,3);
+ draw();
+ const before=builds;
+ world.ground=[1];draw();draw();
+ drawBase(target,{},world,{x:0,y:0});
+ drawBase(target,atlas,{...world},{x:0,y:0});
+ draw();
+ assert.equal(builds,before+4);
+ const first=blits.at(-1)[0];
+ dropped=true;lost();draw();
+ assert.equal(fallbacks,1);
+ dropped=false;draw();
+ assert.equal(builds,before+5);
+ canvas.width=1366;draw();
+ assert.notEqual(first,blits.at(-1)[0]);
+ assert.equal(builds,before+6);
+ canvas.height=2200;draw();
+ canvas.height=720;unavailable=true;draw();
+ unavailable=false;draw();
+ assert.equal(builds,before+7);
+ drawBase(target,atlas,world,{x:0,y:0},false);
+ assert.equal(fallbacks,4);
+ draw();
+ assert.equal(builds,before+8);
+ canvas.ownerDocument=null;draw();
+ assert.equal(fallbacks,5);
+ console.log('Ground viewport reuse, invalidation and direct fallback passed');
+}

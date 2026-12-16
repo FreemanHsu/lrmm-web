@@ -1,6 +1,7 @@
 """Normal skill13 player flow with explicitly synthetic receipts; no game API."""
 import argparse,json
 from offline_page import ROOT,run_page
+from skill_shortcut import preview_shortcut, SHORTCUT_SOURCES
 from test_fireball_offline import SETUP,HISTORY
 
 
@@ -22,7 +23,7 @@ def verify(page,out,r):
  check('areaDamageUI.preview?.target.key==="4:23"&&__calls.length===0','normal skill13 preview sends no request')
  check('!!worldPreview.fireballGate()&&!!worldPreview.areaStunGate()&&!!worldPreview.areaHealGate()&&!!worldPreview.storageGate()','area damage preview owns sibling skills and economic gate')
  page.locator('#skills-toggle').click();check('!areaDamageUI.busy&&__calls.length===0','folding cancels only unsent damage preview')
- panel();page.locator('#quickbar-source').select_option('skill:13:0');page.locator('#quickbar-target').select_option('0');page.locator('#quickbar-bind').click();page.locator('#quickbar-bind').blur();page.keyboard.press('F1')
+ preview_shortcut(page, 13, '#area-damage-confirm')
  check('!!areaDamageUI.preview&&__calls.length===0','F1 selects current13 without sending')
  page.locator('#area-damage-cancel').click();check('!areaDamageUI.busy&&__calls.length===0','explicit damage cancel sends nothing')
  page.locator('#area-damage-select').click();page.locator('#area-damage-confirm').click()
@@ -58,4 +59,4 @@ def verify(page,out,r):
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
- raise SystemExit(run_page(a.output,'t880-area-damage-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py'),verify))
+ raise SystemExit(run_page(a.output,'t880-area-damage-browser-',(__file__,*SHORTCUT_SOURCES,HISTORY,'tests/browser/test_fireball_offline.py'),verify))

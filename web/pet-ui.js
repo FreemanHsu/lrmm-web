@@ -17,7 +17,10 @@ const recipePairs=[
  [208,213,69],[208,249,69],[208,272,269],[258,208,272],
  [2,85,53],[194,213,29],[194,216,29],[258,249,259],[257,216,259],
  [197,193,137],[236,227,240],[213,215,263],[121,216,227],[197,57,137],
- [121,245,227],[25,121,29]
+ [121,245,227],[25,121,29],
+ [194,220,33],[65,214,69],[65,101,69],[101,29,181],[101,259,185],
+ [101,247,185],[101,214,221],[101,33,223],[29,220,263],[29,272,263],
+ [194,258,263],[65,29,269],[257,220,272],[258,195,272]
 ];
 const recipePet=(p,slot)=>p?.storage===1&&p.slot===slot&&pocketSlot(slot)&&
  Number.isSafeInteger(p.generation)&&p.generation>0&&u16(p.resource)&&p.resource>0;
@@ -38,16 +41,36 @@ function recipeHints(game,selected){
  rows.sort((a,b)=>(b.sex==='异性')-(a.sex==='异性')||a.slot-b.slot);
  return rows.map(row=>row.text);
 }
-function vitals(p){
- const ui=window.petUI,s=p.stats;
- // An old roster can remain in memory during map transfer and reconnect.
- // Only display the row from the current snapshot, including in petDetail.
- if(ui?.rosterCurrent&&(!ui.rosterCurrent()||ui.world.pets?.[p.storage+':'+p.slot]!==p))return 'HP / MP 待同步';
- if(p.storage===1&&inactive(p))return '核心待复活';
- if(p.stats_current!==true||!Array.isArray(s)||s.length!==14||![10,11,12,13].every(i=>u16(s[i]))||
-    s[10]!==p.hp||s[12]!==p.max_hp)return 'HP / MP 待同步';
- return `HP ${p.hp}/${p.max_hp} · MP ${s[11]}/${s[13]}`;
+// Generation numbers restart on entry. Compare the displayed object with
+// the live roster and its independent motion binding before showing values.
+function petStatus(p,game=window.gameplay){
+ const ui=window.petUI,live=game?.v?.live??ui?.v?.live,w=game?.world??ui?.world;
+ const key=p.storage+':'+p.slot,slot=p.slot+1;
+ if(ui?.rosterCurrent&&(!ui.rosterCurrent()||ui.world!==w||w.pets?.[key]!==p))return null;
+ if(p.storage===1&&inactive(p))return {text:'核心待复活'};
+ const active=p.storage===0,m=active&&live?.motion?.get(slot);
+ let positionPending=false;
+ if(active&&(live?.mode==='standalone'||Number.isSafeInteger(live?.ownerRevision))){
+  const row=live.ownerPets?.[key];
+  if(!live.ready||w?.pets_snapshot_complete!==true||!Number.isSafeInteger(live.ownerRevision)||w.pet_roster_revision!==live.ownerRevision||
+     w.pets?.[key]!==p||!Number.isInteger(p.slot)||p.slot<0||p.slot>2||
+     !Number.isSafeInteger(p.generation)||p.generation<1||!u16(p.resource)||!p.resource||
+     !row||!['storage','slot','generation','resource','projection_revision','stats_current','hp','max_hp'].every(k=>row[k]===p[k])||
+     ![10,11,12,13].every(i=>row.stats?.[i]===p.stats?.[i])||
+     m&&(m.slot!==slot||m.generation!==p.generation))return null;
+  positionPending=!m||m.position_valid!==true||m.position_requires_resync===true||
+   m.position_source==='owner_projection'||m.position_source==='pet_attack'||
+   ![m.cell,m.target].every(cell=>Array.isArray(cell)&&cell.length===2&&cell.every(n=>u16(n)&&n<=255))||
+   m.cell.some((n,i)=>n!==m.target[i]);
+ }
+ const s=p.stats;
+ if(p.stats_current!==true||!Array.isArray(s)||s.length!==14||!s.every(u16)||
+    s[10]!==p.hp||s[12]!==p.max_hp||p.hp>p.max_hp||s[11]>s[13])return null;
+ return {hp:s[10],mp:s[11],maxHP:s[12],maxMP:s[13],positionPending,
+  text:`HP ${s[10]}/${s[12]} · MP ${s[11]}/${s[13]}`+(positionPending?' · 位置待确认':'')+
+   (p.storage===1&&p.variant===0&&p.hp===0?' · 无需复活，召唤后请先核对生命':'')};
 }
+function vitals(p){return petStatus(p)?.text??'HP / MP 待同步'}
 // B6 carries cumulative XP. B8 supplies thresholds independently, so a
 // transient out-of-range reading cannot establish a percentage or a level.
 function growth(p){
@@ -378,7 +401,9 @@ class PetUI {
   if(!p||p.storage!==1||key!==`1:${p.slot}`){this.care.hidden=true;this.careContext=null;return}
   const targets=[0,1,2].filter(slot=>!w.pets?.[`0:${slot}`]);
   const reason=inactive(p)?'需先复活，可在下方查看复活卷轴。':
-   !this.sourceSupported(p)?'当前宠物暂不能召唤。':!targets.length?'出战槽已满，请先收回一只宠物。':
+   !this.sourceSupported(p)?'当前宠物暂不能召唤。':
+   !targets.length&&full?'口袋和出战槽都已满。可先在仓库寄存一只允许存放的口袋宠物。':
+   !targets.length?'出战槽已满，请先收回一只宠物。':
    !ready?this.gate()||'请先结束当前操作。':this.selection?'请先确认或取消当前选择。':'';
   const signature=JSON.stringify([p,targets,reason]);
   if(this.careContext&&this.pocketContextCurrent(this.careContext)&&signature===this.careContext.signature)return;
@@ -539,7 +564,8 @@ class PetUI {
  }
  clear(){this.closePocketDrag(false);this.choiceGeneration++;this.world=null;this.selection=null;this.sending=false;this.flight=null;this.receiptEpoch=null;this.superseded.clear();this.setMessage('等待服务器同步');this.paint()}
  event(e){
-  if((e.type==='phase'||e.type==='ready')&&window.gameplay?.selectedPet)window.gameplay.petDetail?.();
+  if((e.type==='phase'||e.type==='ready'||(e.type==='pet_position_uncertain'||e.type==='update')&&
+      window.gameplay?.selectedPet==='0:'+(e.slot-1))&&window.gameplay?.selectedPet)window.gameplay.petDetail?.();
   if(e.epoch===undefined||e.epoch===this.v.live.epoch){
    if(e.type==='phase'&&e.phase!=='online')this.closePocketDrag(false);
    if(e.type==='owner_pets'||e.type==='pet_snapshot')this.cancelGesture?.();
@@ -681,6 +707,7 @@ class PetUI {
 }
 PetUI.POCKET_MIME=POCKET_MIME;
 PetUI.levelProgress=growth;
+PetUI.petStatus=petStatus;
 PetUI.vitals=vitals;
 window.PetUI=PetUI;
 })();

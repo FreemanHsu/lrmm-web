@@ -22,6 +22,30 @@ MAIN_REPORT = Path('/Users/jun/Repos/lrmm-web') / REPORT_NAME
 REPORT_SHA = 'f5413cac473346046df15eb88df59572d5e78b36aad7d6c68b0b4459ce49160b'
 SOURCE_COMMIT = 'dcddec52e34ad8a94f6713e13260a789366a608a'
 SOURCE_DIGEST = 'ad35541c6de10d3a0435d9dd77e094c37b3c3adae6556df580f0f72a12fead12'
+# The T507 and T520 archives share these 30 paths at their respective commits.
+# Keep the historical allowlists independent of today's driver import closure.
+ARCHIVED_STORAGE_SOURCES = frozenset({
+    'docs/tasks/T461-storage-configuration.md', 'docs/tasks/T475-storage-save.md',
+    'docs/tasks/T505-stack-save-model.md',
+    'gateway/durable_json_store.py', 'gateway/entry.py', 'gateway/npc.py',
+    'gateway/pet_view.py', 'gateway/settings.py', 'gateway/skill_effects.py',
+    'gateway/standalone.py', 'gateway/starter_reward_journal.py',
+    'gateway/starter_reward_manifest.py', 'gateway/starter_reward_registry.py',
+    'gateway/starter_reward_session.py', 'gateway/starter_reward_snapshot.py',
+    'tests/unit/test_storage_configuration.py', 'tests/unit/test_storage_save.py',
+    'tests/unit/test_storage_stack_save_model.py',
+    'tools/check_created_character_save.py', 'tools/check_creation_slot.py',
+    'tools/check_evasion_configuration.py', 'tools/check_inventory_save.py',
+    'tools/check_npc_configuration.py', 'tools/check_starter_reward_save.py',
+    'tools/check_storage_configuration.py', 'tools/check_storage_save.py',
+    'tools/research_item_duration.py', 'tools/starter_reward_save_model.py',
+    'tools/storage_save_model.py', 'tools/storage_stack_save_model.py',
+})
+T507_SOURCES = ARCHIVED_STORAGE_SOURCES | {
+    'docs/evidence/t503-root-verification.json', 'docs/evidence/t503-stack-deposit-01/report.json',
+    'docs/tasks/T507-stack-save-driver.md', 'tests/unit/test_storage_stack_save_driver.py',
+    'tools/check_storage_stack_save.py',
+}
 OFFLINE_SHA = '54fc13cabba2d545908892ecc3ca0651a8f87bcc2ddbcd9fa2093b81e16aaaec'
 REGISTRY_SHA = '3300edd4d03be54b23cb4cd1e52336f42c6ea3702e45a5d0a252e1b9718f4549'
 RULE_PINS = {
@@ -57,7 +81,7 @@ def read_original():
 
 def verify_historical_sources(report):
     sources = report['source_sha256_start']
-    require(type(sources) is dict and len(sources) == 35 and set(sources) == set(original.SOURCE_NAMES),
+    require(type(sources) is dict and len(sources) == 35 and set(sources) == T507_SOURCES,
             'Exact original source35 inventory required')
     require(original.prior.source_digest(sources) == SOURCE_DIGEST, 'Original source digest differs')
     for name, digest in sources.items():

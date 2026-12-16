@@ -48,15 +48,30 @@ function operation(bs,level=1,id='one'){return {kind:'area_damage',skill:13,leve
 function audioHarness(play=s=>s.onplaying()){
  const sounds=[];return {sounds,audioFactory:url=>{const s={url,pauses:0,currentTime:1,play(){return play(this)},pause(){this.pauses++}};sounds.push(s);return s}};
 }
-function setup({low=syntheticPack(),area=areaPack(),audio=audioHarness(),level=1}={}){
+function setup({low=syntheticPack(),area=areaPack(),audio=audioHarness(),level=1,petArt}={}){
  let now=1000;const context={world:{map:'111'},epoch:7,generation:3},bs=bindings();
- const p=new Presentation(low,area,{now:()=>now,audioFactory:audio.audioFactory});p.reset(context);
+ const p=new Presentation(low,area,{now:()=>now,audioFactory:audio.audioFactory,petArt});p.reset(context);
  return {p,bs,context,audio,start:(op=operation(bs,level))=>p.observe(op,context,bs),time:t=>now=t,
  advance:(n=1)=>{for(let i=0;i<n;i++){bs.forEach(b=>b.logicTick++);now+=25;p.step25ms(bs)}}};
 }
 const camera={x:0,y:0};let groups=0;
 async function test(name,run){await run();groups++;console.log('PASS '+name)}
 (async()=>{
+ await test('synthetic: every template uses its own validated action 3 timeline',()=>{
+  for(const type of [0,1,2,3]){
+   const s=setup();s.context.world.player={type};assert(s.start());
+   const direction=s.p.casterPose().direction,end=type<2?750:800,last=type<2?19:20;
+   const steps=Array.from({length:last+1},(_,i)=>({tile:i,ms:i%2?25:50}));
+   const atlas={character_type:type,clips:[{action:3,direction,duration_ms:end,steps}]};
+   s.advance(end/25-1);
+   assert.equal(s.p.casterPose(type,atlas).step,last);
+   assert.equal(s.p.casterPose(type,{...atlas,character_type:type^1}),null);
+   assert.equal(s.p.casterPose(type^1,{...atlas,character_type:type^1}),null);
+   steps[0].ms=25;assert.equal(s.p.casterPose(type,atlas),null);steps[0].ms=50;
+   s.advance();
+   assert.equal(s.p.casterPose(type,atlas),null);
+  }
+ });
  await test('strict original source and center schema including event18, silent219, sparse ordering and family references',()=>{
   assert(setup().p.areaPack);assert(setup().p.pack);
   const edits=[p=>p.profile='other',p=>p.evidence_sha256='0'.repeat(64),p=>delete p.source_sha256['data/script/spl232.sct'],
@@ -85,7 +100,38 @@ async function test(name,run){await run();groups++;console.log('PASS '+name)}
   }
   const s=setup(),op=operation(s.bs);op.results.push({...row(s.bs[1]),id:8191,target:{...target(s.bs[1]),key:'4:8191'}});assert(s.start(op));assert.equal(s.p.casterPose().direction,2);
  });
- await test('center only on a real successfully bound row; empty/unbound/resist receipts consume once and retire old chains',()=>{
+ await test('resisted primary and 13-bit secondary have an independent timer, no hurt pose or asset changes',()=>{
+  for(const level of [1,2]){
+   const petArt={resistanceLayer:()=>({timer_calls_per_tick:1,ticks_per_step:2,completion_step:29,
+    steps:Array.from({length:30},(_,frame)=>({frame,visible:true})),frames:Array.from({length:30},(_,i)=>i),
+    draw:(ctx,index,pos)=>{ctx.overlay={index,pos};return true}})};
+   const s=setup({petArt}),op=operation(s.bs,level);
+   s.bs[1].actor.pos={...s.bs[1].caster.pos};
+   op.results.forEach(r=>Object.assign(r,{raw_result:14,value:0,damage_applied:false}));
+   const before=json(op);
+   assert(s.start(op));assert(!s.start(op));assert.equal(s.p.instances.length,2);
+   const [center,other]=s.p.instances;
+   assert(center.ground);assert(!other.ground);assert(center.resistance);assert(other.resistance);
+   for(let tick=0;tick<58;tick++){
+    const c=canvas();s.p.drawTargetAfterBody(c,s.bs[1],camera);
+    assert.equal(c.overlay.index,Math.floor(tick/2));assert.deepEqual(c.overlay.pos,s.bs[1].actor.pos);
+    assert.equal(other.targetPoseState,null);assert.equal(s.p.targetPose(s.bs[1]),null);
+    s.p.step25ms(s.bs);assert.equal(other.tick,tick);
+    s.advance();
+   }
+   assert(other.resistance.completed);s.advance();assert(other.resistance.removed);
+   assert.deepEqual(op,before);
+   for(const bad of [{value:1},{damage_applied:true}]){
+    const d=setup({petArt}),malformed=operation(d.bs,level);
+    Object.assign(malformed.results[0],op.results[0],bad);
+    assert(!d.start(malformed));assert.equal(d.p.instances.length,0);
+   }
+   const fresh=setup({petArt});assert(fresh.start(op));
+   fresh.bs[1].entry_generation++;fresh.p.retainActors(fresh.bs);
+   assert.equal(fresh.p.instances.length,1);assert(fresh.p.instances[0].center);
+  }
+ });
+ await test('empty/unbound or missing resist art consumes once and retires old chains',()=>{
   for(const change of [o=>o.results=[],o=>o.results=o.results.map(r=>({...r,target:null,damage_applied:false})),
    o=>o.results=o.results.map(r=>({...r,raw_result:14,value:0,damage_applied:false}))]){
    const s=setup();s.start();const op=operation(s.bs,1,'next');change(op);assert.equal(s.start(op),false);assert.equal(s.p.instances.length,0);assert(s.p.seen.has('next'));

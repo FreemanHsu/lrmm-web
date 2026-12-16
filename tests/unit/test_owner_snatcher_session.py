@@ -18,6 +18,10 @@ class OwnerSnatcherSessionTests(unittest.IsolatedAsyncioTestCase):
     stop_monster = fb.FireballSessionTests.stop_monster
     result = fb.FireballSessionTests.result
     queued = fb.FireballSessionTests.queued
+    owner_id = fb.FireballSessionTests.owner_id
+    test_bool_owner_after_write_cannot_claim_result = fb.FireballSessionTests.test_bool_owner_after_write_cannot_claim_result
+    test_high_bit_change_during_queue_sends_nothing = fb.FireballSessionTests.test_high_bit_change_during_queue_sends_nothing
+    test_out_of_domain_source_never_writes = fb.FireballSessionTests.test_out_of_domain_source_never_writes
     asyncTearDown = fb.FireballSessionTests.asyncTearDown
 
     async def asyncSetUp(self):
@@ -48,6 +52,10 @@ class OwnerSnatcherSessionTests(unittest.IsolatedAsyncioTestCase):
     async def expire(self):
         with patch('owner_snatcher_session.REPLY_TIMEOUT', 0):
             await self.timers.pop()
+
+    async def test_high_source_three_proofs(self):
+        self.owner_id(8191)
+        await self.test_full_hp_three_proofs_and_no_synthetic_healing()
 
     async def test_full_hp_three_proofs_and_no_synthetic_healing(self):
         before = deepcopy(self.b.world['player'])

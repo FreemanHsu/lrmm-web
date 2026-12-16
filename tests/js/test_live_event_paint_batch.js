@@ -86,6 +86,21 @@ function test(name,fn){return Promise.resolve().then(fn).then(()=>passes.push(na
   x.emit('update');assert.deepEqual(seen,[1,2,3,4]);assert.equal(x.painted.storageUI,undefined);
   draw();assert.equal(x.painted.storageUI,1);assert.equal(x.painted.equipmentUI,1);assert.equal(x.calls.length,0);
  });
+ await test('current attack keeps the lock and every movement, but draws once until a receipt',()=>{
+  const x=setup(),draw=frames(x),g=x.w.gameplay;
+  g.busy=true;g.selected='4:1';g.attackFlight={world:g.world,epoch:3,stream:x.live.generation,target:g.selected};
+  for(let i=1;i<=200;i++)x.emit('owner_motion_eligibility',{state:proof(i)});
+  assert.equal(g.world.owner_motion_eligibility.motion_revision,200);
+  assert.equal(x.painted.storageUI,undefined);assert(g.busy);
+  draw();assert.equal(x.painted.storageUI,1);
+  x.emit('update');x.emit('entity');assert.equal(x.painted.storageUI,2);
+  draw();assert.equal(x.painted.storageUI,2);
+  g.attackUncertain={};x.emit('update');assert.equal(x.painted.storageUI,3);
+  g.attackUncertain=null;g.attackFlight.cancelled=true;x.emit('update');assert.equal(x.painted.storageUI,4);
+  g.attackFlight.cancelled=false;g.attackFlight.epoch=2;x.emit('update');assert.equal(x.painted.storageUI,5);
+  g.attackFlight.epoch=3;x.w.shopUI.choice={};x.emit('update');assert.equal(x.painted.storageUI,6);
+  assert.equal(x.calls.length,0);
+ });
  await test('motion during hidden preview, unknown lock and user input stays synchronous',()=>{
   const x=setup(),draw=frames(x);
   x.choose();x.node('panel').hidden=true;x.ui.world.inventory.pocket[23].count=2;

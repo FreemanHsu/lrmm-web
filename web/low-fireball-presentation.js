@@ -76,7 +76,8 @@ function identity(b){
   uint(b.resource,65535)&&b.resource>0&&uint(b.entry_generation)&&b.entry_generation>0&&!!b.actor&&typeof b.actor==='object'&&
   !!b.caster&&typeof b.caster==='object'&&b.caster!==b.actor&&uint(b.mapWidth,256)&&b.mapWidth>0&&uint(b.mapHeight,256)&&b.mapHeight>0&&uint(b.logicTick);
 }
-function sameActors(a,b){return !!a&&identity(b)&&['key','resource','entry_generation','actor','caster','mapWidth','mapHeight'].every(k=>a[k]===b[k])}
+const actorFields=['key','resource','entry_generation','actor','caster','casterType','mapWidth','mapHeight'];
+function sameActors(a,b){return !!a&&identity(b)&&actorFields.every(k=>a[k]===b[k])}
 const validContext=c=>!!c&&!!c.world&&typeof c.world==='object'&&uint(c.epoch)&&uint(c.generation);
 const sameContext=(a,b)=>!!a&&!!b&&['world','epoch','generation'].every(k=>a[k]===b[k]);
 function direction(owner,target){return [[6,5,4],[7,0,3],[0,1,2]][Math.sign(target.y-owner.y)+1][Math.sign(target.x-owner.x)+1]}
@@ -100,9 +101,29 @@ function move(effect,destination,speed){
  }
  effect.residual=0;
 }
+const spectatorMode=Symbol('spectator');
+const casterTicks=type=>uint(type,3)?(type<2?30:32):0;
+// Action 3 shares the same 40 Hz timing across spells. Logic can sample
+// without an atlas. Renderers must supply the currently selected atlas.
+function castPose(type,direction,tick,pack){
+ const duration=casterTicks(type);
+ if(!uint(direction,7)||!uint(tick)||tick>=duration)return null;
+ if(arguments.length>3){
+  if(pack?.character_type!==type||!Array.isArray(pack.clips))return null;
+  const clip=pack.clips.find(c=>c?.action===3&&c.direction===direction);
+  if(clip?.duration_ms!==duration*25||!Array.isArray(clip.steps)||clip.steps.length!==(duration===32?21:20))return null;
+  for(let i=0;i<clip.steps.length;i++){
+   const frame=clip.steps[i];
+   if(frame?.ms!==(i%2?25:50)||!uint(frame.tile))return null;
+  }
+ }
+ return {action:3,direction,step:2*Math.floor(tick/3)+(tick%3===2?1:0)};
+}
 class LowFireballPresentation {
- constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='fireball-low/'}={}){
-  this.pack=validPack(pack)?pack:null;this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;
+ constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='fireball-low/'}={},mode){
+  this.observer=mode===spectatorMode;
+  this.pack=this.observer||validPack(pack)?pack:null;
+  this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;
   this.context=null;this.contextIdentity=null;this.seenContext=null;this.seen=new Set();this.current=null;
   this.sounds=new Set();this.soundStates=new Map();this.soundEnabled=false;this.volume=1;this.destroyed=false;
   this.limitations=new Set(['target_action4_only_verified_419_idle']);if(!this.pack)this.limitations.add('invalid_asset_pack');
@@ -121,7 +142,7 @@ class LowFireballPresentation {
   this.limitations.add('integer_actor_feet_required');return false;
  }
  observe(operation,context,binding){
-  if(!this._live()||!this.pack||context!==this.context||!operation||operation.kind!=='fireball'||operation.skill!==8||!Number.isInteger(operation.level)||operation.level<1||operation.level>4||
+  if(this.observer||!this._live()||!this.pack||context!==this.context||!operation||operation.kind!=='fireball'||operation.skill!==8||!Number.isInteger(operation.level)||operation.level<1||operation.level>4||
    operation.status!=='confirmed'||operation.prior_session||operation.epoch!==context.epoch||operation.mp_observed!==true||operation.success_observed!==true||
    operation.raw_result!==1||!uint(operation.damage,65535)||!identity(binding)||!operation.target||
    !['key','resource','entry_generation'].every(k=>operation.target[k]===binding[k])||!cell(binding.ownerCell)||!cell(binding.targetCell)||!uint(binding.targetDirection,7)||typeof binding.dead!=='boolean'||!this._feet(binding))return false;
@@ -129,8 +150,25 @@ class LowFireballPresentation {
   if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(id)||this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
   const time=this.now();if(!Number.isFinite(time))return false;
   this._expirePendingSounds(time);this.seen.add(id);
-  const actors=Object.fromEntries(['key','resource','entry_generation','actor','caster','mapWidth','mapHeight'].map(k=>[k,binding[k]]));
-  const instance={actors,family:this.pack.families[operation.level<=2?'1-2':'3-4'],tick:0,lastLogicTick:binding.logicTick,poseCancelled:false,targetPoseCancelled:binding.dead,targetPoseState:null,
+  return this._begin(operation.level,binding,time);
+ }
+ // The observer has no owner operation, MP, damage, audio or target reaction.
+ // Share validated art, keeping each caster's timeline separate.
+ spectator(level,context,binding){
+  if(this.destroyed||!this.pack||![1,3].includes(level)||!validContext(context)||
+     !identity(binding)||!cell(binding.ownerCell)||!cell(binding.targetCell)||
+     !foot(binding.caster.pos)||!foot(binding.actor.pos))return null;
+  const visual=new LowFireballPresentation(this.pack,{now:this.now},spectatorMode);
+  visual.reset(context);
+  visual._begin(level,binding,this.now());
+  return visual;
+ }
+ _begin(level,binding,time){
+  const actors=Object.fromEntries(actorFields.map(k=>[k,binding[k]]));
+  // hg000/100 action 3 has 20 steps. hg200/300 retain one last 50 ms step.
+  // Only the actor timeline depends on type. The projectile may finish first.
+  const poseTicks=casterTicks(actors.casterType);
+  const instance={actors,poseTicks,family:this.pack.families[level<=2?'1-2':'3-4'],tick:0,lastLogicTick:binding.logicTick,poseCancelled:false,targetPoseCancelled:binding.dead,targetPoseState:null,
    casterDirection:direction(binding.ownerCell,binding.targetCell),effects:[]};
   this.current=instance;this._create(instance,1,binding,time);return true;
  }
@@ -141,7 +179,7 @@ class LowFireballPresentation {
    step:0,timer:0,reverse:false,completed:false,completedTick:null,removed:false,error:0,residual:0,started:time,
    pos:offsetFoot(spec.motion?binding.caster:spec.attach===1?binding.caster:binding.actor,spec.offset)};
   instance.effects.push(effect);
-  if(spec.posture===2&&!binding.dead&&binding.resource===419&&binding.targetAction4Steps===12&&binding.targetAction===0){
+  if(!this.observer&&spec.posture===2&&!binding.dead&&binding.resource===419&&binding.targetAction4Steps===12&&binding.targetAction===0){
    instance.targetPoseCancelled=false;instance.targetPoseState={ticks:0};
   }
   this._playSound(instance,effect);
@@ -189,13 +227,13 @@ class LowFireballPresentation {
    }
   }
   this._expirePendingSounds(time);
-  if(!instance.targetPoseState&&instance.effects.every(e=>e.removed)&&(instance.poseCancelled||instance.tick>=30))this.current=null;
+  if(!instance.targetPoseState&&instance.effects.every(e=>e.removed)&&(instance.poseCancelled||instance.tick>=instance.poseTicks))this.current=null;
   return true;
  }
- casterPose(){
+ casterPose(...atlas){
   if(!this._live()||!this.current||this.current.poseCancelled)return null;
-  let elapsed=this.current.tick*25;
-  for(let step=0;step<20;step++){const duration=step%2?25:50;if(elapsed<duration)return {action:3,direction:this.current.casterDirection,step};elapsed-=duration}return null;
+  const {tick,casterDirection,actors}=this.current;
+  return castPose(actors.casterType,casterDirection,tick,...atlas);
  }
  targetPose(binding){
   if(!this.retainActors(binding)||!this.current.targetPoseState||!uint(binding.targetDirection,7))return null;
@@ -242,7 +280,7 @@ class LowFireballPresentation {
   if(state.playing)return;if(this._soundExpired(state,this.now())){this._releaseSound(sound,true);return}state.playing=true;
  }
  _playSound(instance,effect){
-  if(!this.soundEnabled)return;
+  if(this.observer||!this.soundEnabled)return;
   let sound;
   try{
    sound=this.audioFactory(this.baseUrl+this.pack.sounds[String(effect.spec.sound)].file);
@@ -256,7 +294,7 @@ class LowFireballPresentation {
  destroy(){this.destroyed=true;this.reset(null);this.seen.clear();this.seenContext=null}
 }
 // Pure presentation primitives shared by skill13; the skill8 entry gate is unchanged.
-LowFireballPresentation.helpers=Object.freeze({validPack,blend,drawFrame,uint,sameArray,exactKeys,cell,foot,direction,projected,offsetFoot,move});
+LowFireballPresentation.helpers=Object.freeze({castPose,validPack,blend,drawFrame,uint,sameArray,exactKeys,cell,foot,direction,projected,offsetFoot,move});
 root.LowFireballPresentation=LowFireballPresentation;
 if(typeof module==='object'&&module.exports)module.exports=LowFireballPresentation;
 })(typeof window==='object'?window:globalThis);

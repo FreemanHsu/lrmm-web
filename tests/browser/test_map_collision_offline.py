@@ -20,9 +20,14 @@ ROOT = Path(__file__).resolve().parents[2]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache-root', type=Path, default=ROOT/'web')
+    parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     cache = args.cache_root.resolve()
     out = ROOT/'var/t329-map-collision-browser'
+    if args.output:
+        out = (ROOT/args.output).resolve()
+        if out.parent!=ROOT/'var' or not out.name.startswith('t329-map-collision-') or out.exists():
+            parser.error('Fresh var/t329-map-collision-* output required')
     out.mkdir(parents=True, exist_ok=True)
     report = dict(offline=True, synthetic=True, actual_game_server=False,
                   status='running', errors=[], forbidden=[], checks=[], console=[],
@@ -71,6 +76,7 @@ def main():
               const blank=new Uint8Array(65536),attrs=new Uint8Array(131072);
               for(const [id,data] of Object.entries(MAP_WORLDS))data.region_metadata={schema:1,map:id,profile:MapCollision.PROFILE,static_label:0,scope:'region_geometry_and_static_label_only',source_sha256:{['map/'+id+'.xmp']:manifest.maps[id].sha256}};
               seed.epoch=329;seed.world.player.name='离线碰撞验证';seed.world.npc_block_centers=[];seed.world.entities={};
+              seed.entry_generation=1;seed.latest[0].generation=0;seed.latest[0].motion_revision=0;
               const projection=(revision,extra={})=>({schema:1,status:'active',map:seed.map,epoch:329,entry_generation:1,revision,profile:MapCollision.PROFILE,map_sha256:manifest.maps[seed.map].sha256,width:256,height:256,flags_b64:b64(blank),metadata_b64:b64(attrs),initial_list_observed:false,complete:false,scope:MapCollision.SCOPE,...extra});
               seed.world.map_collision=projection(0);let eventId=0;window.moveSpy=[];
               l.post=async(path,body)=>{moveSpy.push({path,body});return {sent:true}};
@@ -97,7 +103,7 @@ def main():
               await l.sync({...structuredClone(seed),world:{...structuredClone(seed.world),map_collision:projection(6)}},l.generation);v.setPaused(true);check(l.ready&&v.nav.walkable(target),'fresh snapshot restores');
               mark('Malformed current projection fails closed; valid full snapshot restores navigation');
               await l.event({id:++eventId,type:'phase',epoch:330,phase:'transitioning'});check(l.collision.current===null,'transition clears identity');
-              const next=structuredClone(seed);next.epoch=330;next.map=seed.map==='057'?'111':'057';next.world.map=next.map;next.world.map_collision=projection(0,{map:next.map,epoch:330,entry_generation:2,map_sha256:manifest.maps[next.map].sha256});
+              const next=structuredClone(seed);next.epoch=330;next.entry_generation=2;next.map=seed.map==='057'?'111':'057';next.world.map=next.map;next.world.map_collision=projection(0,{map:next.map,epoch:330,entry_generation:2,map_sha256:manifest.maps[next.map].sha256});
               await l.sync(next,l.generation);v.setPaused(true);check(v.data.map===next.map,'map resources switched');
               await emit(projection(99,{flags_b64:b64(blocked)}));check(v.liveWorld.map_collision.revision===0,'old entry ignored');
               mark('Map switch and old entry isolation');
@@ -108,9 +114,27 @@ def main():
             }''', {'seed': snapshot(), 'manifest': json.loads((ROOT/'tools/map-registered-regions.json').read_text())})
             report.update(result)
             page.locator('#world').scroll_into_view_if_needed()
+            # A snapshot refresh can clear a previous manual selection.
+            # Re-select the current party using the normal game shortcut.
+            page.locator('#world').focus()
+            page.keyboard.press('Backquote')
+            assert page.evaluate("memberSelectionUI.snapshot().mode==='all'")
             click = page.evaluate('''target=>{const p=worldPreview.screen(target),c=document.getElementById('world'),r=c.getBoundingClientRect();return {x:r.left+p.x*r.width/c.width,y:r.top+p.y*r.height/c.height}}''', result['target'])
+            assert page.evaluate("p=>document.elementFromPoint(p.x,p.y)?.id==='world'", click)
+            before = page.locator('#field-log li.status').count()
             page.mouse.click(click['x'], click['y'])
-            assert page.locator('#status').inner_text() == '该目标不可通行'
+            page.wait_for_function("n=>document.querySelectorAll('#field-log li.status').length>n", arg=before,timeout=3000)
+            observed = page.evaluate("""()=>({
+                hit:document.getElementById('hover').textContent,
+                status:document.getElementById('status').textContent,
+                selection:memberSelectionUI.snapshot()?.mode,
+                posts:moveSpy.length,ready:worldPreview.live.ready
+            })""")
+            assert observed['status']=='该目标不可通行', observed
+            assert page.locator('#field-log li.status').count()>before, observed
+            notice = page.locator('#field-log li.status').filter(has_text='该目标不可通行').last
+            notice.wait_for(state='visible',timeout=3000)
+            assert page.locator('#status').text_content() == notice.inner_text() == '该目标不可通行'
             assert page.evaluate('moveSpy.length') == 1
             report['checks'].append('Actual canvas mouse click rejects blocked cell with visible feedback and zero extra requests')
             page.evaluate('worldPreview.live.close()')

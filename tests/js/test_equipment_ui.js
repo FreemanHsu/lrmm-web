@@ -96,6 +96,31 @@ function positionSetup(){
  return {...x,doc,game,panel,motion,control,source,requests,listeners,press,click,s,hud,
   replace:()=>{source={...source}},notify:(target=source)=>notify([{target}])};
 }
+test('finishing a successful walk releases gear even without another world update',()=>{
+ const x=positionSetup();
+ x.motion.cell=[...x.motion.target];x.hud.motionChanged(x.game.v.sim);x.choose();
+ assert(!x.node('confirm').disabled);
+ x.live.movingPost={};x.live.movementUncertain={epoch:x.live.epoch};
+ x.hud.motionChanged(x.game.v.sim);
+ assert(x.node('confirm').disabled);assert.doesNotMatch(x.node('status').textContent,/重新登录/);
+ x.live.movingPost=null;x.live.movementUncertain=null;
+ x.hud.motionChanged(x.game.v.sim);assert(!x.node('confirm').disabled);
+});
+test('lost move response blocks gear changes even after a stationary projection',async()=>{
+ const x=positionSetup();
+ x.choose();x.press();
+ x.live.movementUncertain={epoch:x.live.epoch};
+ x.hud.paint();x.click();
+ assert(x.control.disabled);assert.match(x.control.textContent,/重新登录/);
+ assert.match(x.control.title,/正常退出/);
+ assert.doesNotMatch(x.node('preview').textContent,/重新入图/);
+ assert.equal(x.requests.length,0);
+ x.motion.cell=[...x.motion.target];x.hud.paint();x.ui.paint();
+ assert(x.node('confirm').disabled);assert.match(x.ui.gate(),/重新登录/);
+ await x.ui.confirm();assert.equal(x.calls.length,0);
+ x.live.movementUncertain=null;x.motion.position_requires_resync=true;x.hud.paint();
+ assert.match(x.control.textContent,/重新入图/);assert(!x.control.disabled);
+});
 test('bag position shortcut delegates only to the HUD and discards previous gear selection',async()=>{
  const x=positionSetup();
  x.choose();assert(x.ui.choice);assert(x.node('confirm').disabled);
@@ -168,7 +193,8 @@ test('9004 nonzero option and synergy survive both paths; unequip has no pocket 
  for(const kind of ['equip','unequip']){
   const s=state(),i={...item(kind==='equip'?79:6,9004),option:8,option_level:10,synergy:194,synergy_level:24};s.equipment_capabilities.items={9004:profile(9004,140)};s.world.inventory.pocket={};s.world.inventory[kind==='equip'?'pocket':'equipment'][i.slot]=i;
   if(kind==='unequip'){s.world.player.level=1;s.equipment_capabilities.items[9004].can_equip_type=false}
-  const x=setup(s);x.choose(kind,i.slot);assert.equal(x.node('confirm').disabled,false);assert.match(x.node('preview').textContent,/附加 8\/10，协同 194\/24/);if(kind==='unequip')assert.match(x.node('preview').textContent,/服务器选择首个空背包格/);
+  const x=setup(s);x.choose(kind,i.slot);assert.equal(x.node('confirm').disabled,false);
+  assert.equal(x.node('confirm').textContent,kind==='equip'?'确认角色穿上1件':'确认角色脱下1件');assert.match(x.node('preview').textContent,/附加 8\/10，协同 194\/24/);if(kind==='unequip')assert.match(x.node('preview').textContent,/服务器选择首个空背包格/);
   const p=x.ui.confirm(),r=x.calls[0];assert.equal(r.path,'/api/equipment/'+kind);assert.deepEqual(r.body.expected_item,i);assert.equal(Object.hasOwn(r.body,'pocket_slot'),kind==='equip');x.event(receipt(r.body,'confirmed',kind,7));r.resolve({});await p;assert.equal(x.ui.operation.pocket_slot,kind==='equip'?79:7);
  }
 });

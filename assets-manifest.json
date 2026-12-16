@@ -1,6 +1,22 @@
 {
   "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged. Includes original map003 (马吉利塔北部) static resources and registered region metadata; live entry acceptance is separate. Includes original NPC210 np005 and map003 quest monsters149/201/252; selection is original configuration, actual gameplay acceptance remains separate. Includes original017 and NPC251 np030; original static map and art verification, live acceptance separately recorded. Includes original059/023 and monster197 mh059; original static paths use main tileset and retain second field as source metadata. Includes original map023 NPC39/223 np005 art; service authorization unchanged and live rendering acceptance recorded separately. Includes nine original synthesis recipe partners21/29/77/101/195/213/249/258/272 with pinned sprite sources; configuration selection, actual natural acquisition and Windows visual parity remain separate. Includes original NPC18 np003 and NPC19 np011 synthesis assistant art; no new service permission, live rendering acceptance separate. Includes actual synthesized269 original mh137 actions; zero-HP ordinary summon uses server state and full8F/BC confirmation. Includes actual057 entity18/19 resources201 np045 and207 np001; entity slots are not resource IDs, service permissions unchanged. T695 adds 14 ordinary NPC art resources in actual057 view, 29 total; T706 adds separate pinned 1348/1420 marked RGB565 body-pass data and renderer; original Windows parity remains unverified, no service authorization changed. T721 adds actual111 NPC89 np069 and271 np065 ordinary art: 31 ordinary plus2 marked; service permissions unchanged. T741 root includes original fixed8lv5 ef021/ef020 dual RGB565 effects, original hidden steps, u16 overflow and WAV94; live presentation and Windows phase parity separately recorded. T769 includes pinned original skill8 levels1–4 ef002/ef011/ef010 and WAV85/86/87; low-level live casts and Windows parity remain separate. T784 adds fixed dye23017/22176 for two exact known type0 equipment combinations; original three packs unchanged. Live use and Windows parity separately recorded. T795 adds original113 map resources; previous eight map specifications unchanged, shared provenance hash updated. T839 adds original057 visible NPC269 np014 and686 np551; existing32 actors/atlases unchanged, no new service authority. T842 adds fixed skill3lv5 original ef270 and WAV91; T844 adds actual113 base actors381/421/422, extra effect810 remains unimplemented. Visual browser replay and live combat acceptance are separate. T864 adds pinned forest422 ef810 six-frame per-entity RGB565 layer; browser integration and Windows parity recorded separately. T922 includes pinned original pet15/21 levels3/7 thirteen effects, four actor action3 metadata and four original WAVs; normal browser synthetic rendering verified, Windows parity and live display separately tracked. T943 adds original NPC256 np057 and260 np048; old34 actors and PNGs unchanged; no service behavior changes. Includes seven T944 actual02 observed map014 actors with original base art; original timing/audio and Windows parity remain unverified. T997 adds pinned owner5lv7 single ef230 RGB565 layer and WAV94; live casting and Windows phase parity remain separate. T1003 normal-page inventory closes the prior manifest omission for existing area-damage13 pack; two independently rebuilt files are byte-identical, no art or behavior changed. T1055 adds original NPC300 np073 (卡勒尼), 18 steps/3900ms and six exact source frames; no new service permission or live/Windows claim. T1065 adds separately verified NPC29 np010 art; actual057 entity5:29 is resource265. T1069 adds NPC265 np012 art at its recorded entity position; no service expansion or new live claim. T1452 adds pinned owner7lv1 single ef180 with original0096 and type0 action3; original Windows comparison and actual damage benefit remain unverified. Includes original et009 Chinese world map and SCT region anchors; missing native cursor frame remains explicit and web marker is an adaptation. Includes pinned original map057 BGM track101 bytes and source manifest; playback lifecycle and original loop-count semantics are verified separately. Includes exact original159/51 drop-notification WAVs and rebuild provenance; notification flags and gameplay acceptance remain separate.",
   "files": {
+    "chat-emotes/icons.css": {
+      "bytes": 8219,
+      "sha256": "b84182c569d202f6167d31ffe5f335e8aeda70bd064b00047ad79ea844e7b843"
+    },
+    "chat-emotes/icons.png": {
+      "bytes": 63822,
+      "sha256": "42f59e013fa1bc2c0982727f492b465db733c4bed40b8780dda5fde13f601923"
+    },
+    "character-creation/character-creation-preview.json": {
+      "bytes": 27756,
+      "sha256": "3dd63510f3f69ab9a7075d6496d77b1ca20d3b281a5147c68f08c6cfe4a7273d"
+    },
+    "character-name-policy/character-name-policy.json": {
+      "bytes": 849,
+      "sha256": "bf52e09b14ad029d9d9996ec1ce6affb56cf9890143dbe8b3aea53290956c6ba"
+    },
     "character-creation/type0-head22176-rgb565.png": {
       "bytes": 5202,
       "sha256": "52df08e334087ff0340ea2d78f630066bdc4a7c05f94fb10da36f2b740248159"
@@ -194,12 +210,12 @@
       "sha256": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108"
     },
     "gameplay-assets-validation.json": {
-      "bytes": 118647,
-      "sha256": "fc87ded3481a4ff0dca851878d6076f6b6493f41f818cf8bb3465c320d58685c"
+      "bytes": 125643,
+      "sha256": "369f180678ff01850c1f3614c473ec4be77cf440dc7ab5315bbf1efb4635d4c9"
     },
     "gameplay-assets.js": {
-      "bytes": 4789471,
-      "sha256": "6688116753e1299c6c6e3ed7fc9ff5d88f6f0b2a211c57d01585a711372a2161"
+      "bytes": 5207586,
+      "sha256": "c4adc52f5f2a953b1acf0797437e485c8e7cc0a91dc250e844db834c0dcdc390"
     },
     "gameplay/1.png": {
       "bytes": 311306,
@@ -502,16 +518,16 @@
       "sha256": "37daa840e789191371ce0467b82d34ef4766a6ba03c80789c6b224ffd391d5cf"
     },
     "npc-assets-validation.json": {
-      "bytes": 37173,
-      "sha256": "06af1726f30beaa7aae765a701b4996b089a844350f9b63faaa022f9cfdf8ccd"
+      "bytes": 38939,
+      "sha256": "1b441d128580b7953a3a740fc95ad95ee224535b3d420542613b6d89b5f326ff"
     },
     "npc-assets.js": {
-      "bytes": 1188163,
-      "sha256": "a0c2e0a8815c261aad2c4b0bb7fe187a04b999f1477b3a722dacc6d1e60b016e"
+      "bytes": 1249605,
+      "sha256": "fd5845af5034aaedb1961e34af6ad92cab56e1527ca793cf28a955a1bb18079a"
     },
     "npc-assets.json": {
-      "bytes": 1188144,
-      "sha256": "1a6164dfae1b0a6e70e406816d65466e77e1114c19671296fcb542499d00a78c"
+      "bytes": 1249586,
+      "sha256": "edd07f74d7484321aefa4949c09a31f4b8a74f5a5d86fcfeb84fc8c71cde28fe"
     },
     "npc-marked-assets.js": {
       "bytes": 18037576,
@@ -842,8 +858,8 @@
       "sha256": "a0e406217a6262ea9742c0399ce480fc2f9b4bc14a2b70a2e2d54821f14b75b7"
     },
     "counter/counter-assets.js": {
-      "bytes": 3107484,
-      "sha256": "4032a35206c43473a0b7bb9426d7694fc40b8135808f1fc19a0f6fab1cd32894"
+      "bytes": 3927831,
+      "sha256": "f792cdf1f3d581e56c218f3c4b9b0b077e8e6c052cfb03504de7e72a0a0236d0"
     },
     "gameplay/381.png": {
       "bytes": 2353377,
@@ -1170,12 +1186,12 @@
       "sha256": "85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62"
     },
     "map-bgm/manifest.json": {
-      "bytes": 5264,
-      "sha256": "4e57486de98c217e15b1376b241cd3ed69f5c6bde2b980e6423e23d55fcd1213"
+      "bytes": 5306,
+      "sha256": "2cb1a8157815a32ae910b2e09b0443df8014ccec366284497e55d60101a35b8f"
     },
     "map-bgm/map-bgm-assets.js": {
-      "bytes": 2312,
-      "sha256": "054ff1d6d3508b0d52809f2feec79788a2f1e11d58da9da901182740f53e6dcc"
+      "bytes": 2336,
+      "sha256": "d25160655acac21fdc03102714f2cdc8c68253d99bbc4ed1f170d28914db5f80"
     },
     "drop-notice/0051.wav": {
       "bytes": 460844,
@@ -1374,12 +1390,12 @@
       "sha256": "7853d33e8bcf0b2aab67207d01a2d19faf200c12779903a6b59e7ae5f8190a7b"
     },
     "minimap/atlas.png": {
-      "bytes": 878505,
-      "sha256": "9118431ed9319e9b10d128ac08c99932f6c181d1898cc0cef02084b00af2e6d2"
+      "bytes": 962370,
+      "sha256": "7f3fbad40c1aa6ea6322d7727a5e38e30e59eb5a7dc02ebdb7cf748735d8a737"
     },
     "minimap/maps.js": {
-      "bytes": 6611,
-      "sha256": "de8693321ec52e0753ee48e2cfe3e1398feb2daf844715db027a702f600957c9"
+      "bytes": 6722,
+      "sha256": "25c36f3604a06a14786a1b3933543d9fd76ffd121c304a288d7b3947e22f911f"
     },
     "quest-journal/1.png": {
       "bytes": 36017,
@@ -1409,9 +1425,33 @@
       "bytes": 32429,
       "sha256": "7ac9e4d3dd04f2b9373cc7514272e46631d391969ccdb4cacb610c6d52627718"
     },
+    "quest-journal/161.png": {
+      "bytes": 34771,
+      "sha256": "4ccd3d3534409b1d53223f409dee0314ff5820d8e7966ae811bb58c691d662c9"
+    },
+    "quest-journal/162.png": {
+      "bytes": 33645,
+      "sha256": "cf49e4a6b452d8fb05a085794f9e89971a048e0cb0928c125864deba15df8d2e"
+    },
+    "quest-journal/163.png": {
+      "bytes": 39897,
+      "sha256": "88e8fada64371d42a6c2c5d89f8675b4087f921e2e2fd70769a2d56fe350985d"
+    },
+    "quest-journal/165.png": {
+      "bytes": 41816,
+      "sha256": "ba03d909208338579c1f80439bcb285768ee7eeb66445b0818bee69d61607b03"
+    },
+    "quest-journal/166.png": {
+      "bytes": 38596,
+      "sha256": "3fbc86738d0efcee8e691019483ecfc69e663f3b724478b8879fbebca69bb4ca"
+    },
+    "quest-journal/167.png": {
+      "bytes": 39538,
+      "sha256": "ca86835d1cc13df28765599ceb75f09ef9060945030b17ca6678e76102ad4405"
+    },
     "quest-journal/catalog.js": {
-      "bytes": 15495,
-      "sha256": "7d54348490e1f4ce970c8694a13bcaed1096667ad6425955b3dde973e2050d20"
+      "bytes": 16288,
+      "sha256": "f60c55f84a14ac45a874c66d7877bc02f827d3b6d04a97251e5dcefcdce834f0"
     },
     "native-hud/chatoutline.png": {
       "bytes": 3488,
@@ -3064,6 +3104,362 @@
     "appearance/type0-hb000-hw002-a0-w6108-c8569-hair-layer4-v2/contact-sheet.png": {
       "bytes": 328151,
       "sha256": "be6d0066c68c7f90092a61b3f619a0d13f70e65ebdf0eec477d585277bdca1bb"
+    },
+    "maps/115/ground-atlas.png": {
+      "bytes": 961828,
+      "sha256": "529d51fac6d0accd3728b4065d3e19c6490e01a0e43ef7f4c9c209db21ec1901"
+    },
+    "maps/115/objects-atlas.png": {
+      "bytes": 806813,
+      "sha256": "fb3576619c883bb08e0260f9922373c3ce7227a92ab0be58f3796fb61a4d6a4e"
+    },
+    "maps/115/world-data.js": {
+      "bytes": 452675,
+      "sha256": "358624fb8980dbb09597c78f41d265fd2cb205341f0eb67e72dcf3455127ed00"
+    },
+    "maps/115/world-validation.json": {
+      "bytes": 8469,
+      "sha256": "2aabf0b4a09c09c5232f6a6c4618a5e8a84f49f549d7b133e156e4275c2e366d"
+    },
+    "maps/115/world.json": {
+      "bytes": 452601,
+      "sha256": "e30ee7d65e54e50728dc1aa5245de1e38226ca0b4aa7a513b13781f022951c69"
+    },
+    "maps/183/ground-atlas.png": {
+      "bytes": 1126038,
+      "sha256": "579ac1f7a71a298533904ced667a35af2261abb29ebb3e68869ab40172a28844"
+    },
+    "maps/183/objects-atlas.png": {
+      "bytes": 2168303,
+      "sha256": "1d9befde38ab8c64d89e4e62e0027f9923f9737ba17c75848e095187350795fd"
+    },
+    "maps/183/world-data.js": {
+      "bytes": 678614,
+      "sha256": "9fb777b9ff95a7586fb8596460b511043816fa5ed5441ec68496134242bab25a"
+    },
+    "maps/183/world-validation.json": {
+      "bytes": 7683,
+      "sha256": "e0a6895995885e0e870d265fb8551d5fe862bc33635a40896b50c8bb3dec37d3"
+    },
+    "maps/183/world.json": {
+      "bytes": 678540,
+      "sha256": "2514f2023ee1a1d6cadb3ca61b7b110256d7121d81219e20ea96a582a26a1dc8"
+    },
+    "maps/184/ground-atlas.png": {
+      "bytes": 1126038,
+      "sha256": "579ac1f7a71a298533904ced667a35af2261abb29ebb3e68869ab40172a28844"
+    },
+    "maps/184/objects-atlas.png": {
+      "bytes": 2168303,
+      "sha256": "1d9befde38ab8c64d89e4e62e0027f9923f9737ba17c75848e095187350795fd"
+    },
+    "maps/184/world-data.js": {
+      "bytes": 678614,
+      "sha256": "1849b494791d8efd82a6a262b941e28d5a6cf835f1acc5dd87a4a8138d1d4826"
+    },
+    "maps/184/world-validation.json": {
+      "bytes": 7683,
+      "sha256": "49afe65d672d0633efe7c20e2e5e921631f52e8a41edfc6d922c89bdeec2d749"
+    },
+    "maps/184/world.json": {
+      "bytes": 678540,
+      "sha256": "0d352a7719d8ee2abd0aef649791d251e8cd77141fe28f9f952a7bfeff87e96b"
+    },
+    "npc/364.png": {
+      "bytes": 19720,
+      "sha256": "7237bb63d8b1c84d4ade878c645729d01f9770eb70eb0a015bd7fa2c676ee373"
+    },
+    "npc/254.png": {
+      "bytes": 17451,
+      "sha256": "cf98480ede82e99a11715c619e8d6547200a8cff8d8a40809f2abd8d782c5a92"
+    },
+    "gameplay/1026.png": {
+      "bytes": 2780194,
+      "sha256": "570ee2b6583b4440c7c2f0eddb826e0aa717c4712c91b55e89ef751a88a745cc"
+    },
+    "gameplay/833.png": {
+      "bytes": 828519,
+      "sha256": "0d9f52b21f319ef407a060eff77306d848d3a7e44a94ef9bd6d1c7ad5b2a868d"
+    },
+    "gameplay/1054.png": {
+      "bytes": 1930480,
+      "sha256": "565bb61f5cc4c661902b833faa9da3d1dc5ff5f9f2f94f3d61588f833e360341"
+    },
+    "gameplay/299.png": {
+      "bytes": 1073325,
+      "sha256": "54bb02dd4f2ec30dfcf1ea67b4c6ca73d3aca21f15c10f1f2d6b67c669265d67"
+    },
+    "gameplay/282.png": {
+      "bytes": 2563467,
+      "sha256": "3faf147c51ecd1ef28bd9b0e1013b880512174b254f929846661bdc0ea1b5f5b"
+    },
+    "gameplay/250.png": {
+      "bytes": 731537,
+      "sha256": "aa2f58d1e664d30e216a1b5a4c15cc1e61405bed6d70b4870b9b795496c3589f"
+    },
+    "gameplay/284.png": {
+      "bytes": 1761254,
+      "sha256": "bf22ba9c96f6eb6f8f4182f5df1143579c3b0543d5cfa6294233e297c9e3af07"
+    },
+    "gameplay/157.png": {
+      "bytes": 358012,
+      "sha256": "2facc70f4661c938733ca7b8a9bc7e251fc91f6f82750c45349dfdca50b243da"
+    },
+    "gameplay/1005.png": {
+      "bytes": 3105643,
+      "sha256": "11433f570e859335d215712a2da40c0b3cbf84a7377459c9fad3b4b1cf4f0fae"
+    },
+    "gameplay/1016.png": {
+      "bytes": 1458869,
+      "sha256": "6e8ee505c18947bed463eef5da6927848eac440fae5a150d22127786dac2b325"
+    },
+    "gameplay/1029.png": {
+      "bytes": 3230916,
+      "sha256": "cb11ce7e5e52dcf42b9e16b31189c696a075552d3781fc08edb195af8327c9b0"
+    },
+    "npc/270.png": {
+      "bytes": 27601,
+      "sha256": "a267ac1bd2be85cab68a66339bf719d10b1df0f6c44e87b5b84af69f81a297c1"
+    },
+    "quest-journal/3.png": {
+      "bytes": 37004,
+      "sha256": "47bb64db5ab091ac79deb522b480baa70632567cccf448cb2860801b3da6930a"
+    },
+    "quest-journal/4.png": {
+      "bytes": 34892,
+      "sha256": "06a51cef3cb6e33053dddf24451bc71be8287678db750dff5fe0b1460a2726fe"
+    },
+    "quest-journal/5.png": {
+      "bytes": 35873,
+      "sha256": "802a1b8b1e9accd9dfb9903200f63a21f504e6901ca9f6ae5884e8490cf29bf2"
+    },
+    "quest-journal/6.png": {
+      "bytes": 36150,
+      "sha256": "f3e7a647cfb1e3ac8e405a1aa8c663f43f60c046f0e8e589cf7447e5fa1e54be"
+    },
+    "quest-journal/7.png": {
+      "bytes": 30624,
+      "sha256": "6efbbf7eafa4188b169090691c67007998382d65df08aff5f319b6698db2f596"
+    },
+    "quest-journal/8.png": {
+      "bytes": 29882,
+      "sha256": "87e94678cbdf14690b6d7dcad123b99f6510b08c0abef62a34a9b25956a96ddb"
+    },
+    "quest-journal/9.png": {
+      "bytes": 30392,
+      "sha256": "cad430339423c7ccd2078ae230c97bb99f1bbbc71c7282e594c7daa1320f7455"
+    },
+    "quest-journal/10.png": {
+      "bytes": 35240,
+      "sha256": "dffe7eb934cfc6860921856fd3a7874673609199ea42daa903cc3f3ea73d1984"
+    },
+    "quest-journal/11.png": {
+      "bytes": 40330,
+      "sha256": "d849e69e5d98bba94f49550584a7c600bda24ae3364d8ad44d5741a0bca24b18"
+    },
+    "quest-journal/12.png": {
+      "bytes": 31391,
+      "sha256": "9b7c8b5aed1799c9746b1ab6e1e48420b945d5010c5a170931de66b909ea94c1"
+    },
+    "quest-journal/115.png": {
+      "bytes": 31031,
+      "sha256": "0da74321c0a5a19fdb2d152ff58f03d71d688a9eb6c80376e6f86587d6b8900d"
+    },
+    "quest-journal/116.png": {
+      "bytes": 31043,
+      "sha256": "71d9fc60c2f62ee7be61a60081e14592aee775bc48ee99339113c21be34b9a85"
+    },
+    "quest-journal/120.png": {
+      "bytes": 30566,
+      "sha256": "c29444a3c66a8f295c222f2512216ccbea88dba4f656af6c69a89205e551da0c"
+    },
+    "quest-journal/121.png": {
+      "bytes": 36596,
+      "sha256": "e315408d3fd4c1d09349b56543380cc8cb10a2a59d97ac2cfcaf84e8f11bc11c"
+    },
+    "quest-journal/126.png": {
+      "bytes": 37237,
+      "sha256": "d57e914dfc2e73d43b970e1bacd1cb9fa8032ae221dc612a86e9599c366c3081"
+    },
+    "quest-journal/127.png": {
+      "bytes": 40744,
+      "sha256": "24fccd01c8a08a9a13f0e9ae110f45a2f741d59f6adb7dd8df6b9ff176e4bd97"
+    },
+    "quest-journal/169.png": {
+      "bytes": 37674,
+      "sha256": "369b53f2be54d7e2e4afbb51da28b5653f373dbd4583af3c3ec4153adbc1b7c2"
+    },
+    "quest-journal/170.png": {
+      "bytes": 40362,
+      "sha256": "290a80370da1fe63f92129d922ed0b2ad87512a879d4544170589a8b397ebfc3"
+    },
+    "quest-journal/189.png": {
+      "bytes": 41329,
+      "sha256": "7f6343b1bda9073ef01e2a7b9939e7ef37f4fd8eef73552f5deb9841c15baaae"
+    },
+    "quest-journal/190.png": {
+      "bytes": 41854,
+      "sha256": "b0ff641bf310709628c814885fb17307329f16f97e727a7bb2d2eeda54468c76"
+    },
+    "quest-journal/191.png": {
+      "bytes": 41514,
+      "sha256": "71e291fee2cb29080a30a68ebf2375cfbceaecef1c6e9d9d4b3dcf87200f23ec"
+    },
+    "quest-journal/192.png": {
+      "bytes": 41776,
+      "sha256": "996f1da732bdeb66cf61dc245e0cceccffd51be865a2d31a680c21b6af3a7273"
+    },
+    "quest-journal/193.png": {
+      "bytes": 44642,
+      "sha256": "9cbbcf4eca2f039555b2b98c9513c3b249e904c22e3c1c7acb6b265cb38c997e"
+    },
+    "quest-journal/194.png": {
+      "bytes": 44423,
+      "sha256": "609257edad2c6b6bdabade624433f0007e84ad79368b65f5773ebab8d478e60a"
+    },
+    "quest-journal/195.png": {
+      "bytes": 44371,
+      "sha256": "3ece79e78341a08228799cc1ccac0d7255dcd71925e4f16c5682d6b1ddea3279"
+    },
+    "quest-journal/196.png": {
+      "bytes": 44544,
+      "sha256": "3fc92ae06dc5f6323af0eb3f9e6e4a0fde2ccde3d356513abf75273684357cd6"
+    },
+    "quest-journal/197.png": {
+      "bytes": 44673,
+      "sha256": "af7fc6ac38fffb72b08b917fedf88a753200a45af476f2f9babad2384f609ba0"
+    },
+    "quest-journal/198.png": {
+      "bytes": 44821,
+      "sha256": "05552873f13f104f50fcf95041e68e452f92bce7c81b5767def299c072196629"
+    },
+    "quest-journal/212.png": {
+      "bytes": 41489,
+      "sha256": "7b4f054cab8a343356e2433013c450a7a5c8e9b44c1f626686550726240a067e"
+    },
+    "quest-journal/213.png": {
+      "bytes": 42145,
+      "sha256": "09e568364563bceb038e7f69f2bca6c7419df0f218096e8650bfb078fec955ec"
+    },
+    "quest-journal/214.png": {
+      "bytes": 41811,
+      "sha256": "35a61d5f49ef3760887121ffd10538683689d0d4839f73b67da39ad7b10cc44d"
+    },
+    "quest-journal/215.png": {
+      "bytes": 46851,
+      "sha256": "f92cf5696b9ec39d7651ed540f1c743b124251f1d3b4e185bd8726cc2f647520"
+    },
+    "quest-journal/107.png": {
+      "bytes": 28896,
+      "sha256": "cd0ce36133337caf2fa0d07c6a7d6eff24b6f25e1b9e3e7659f263b9a21e3c9a"
+    },
+    "quest-journal/109.png": {
+      "bytes": 30372,
+      "sha256": "f8a2a28b43199e419fa644f60b4a0867abae6fc81823d2435cb0e743b0b3c44d"
+    },
+    "quest-journal/110.png": {
+      "bytes": 31878,
+      "sha256": "d78a64e862333605deef38092e25bb6f4d281ec1b624b3641a476d2d60648c31"
+    },
+    "quest-journal/111.png": {
+      "bytes": 35946,
+      "sha256": "3d9683909a83fee400e1b4ff63976b2d8022876ee52d249b23cf291f82f75562"
+    },
+    "quest-journal/112.png": {
+      "bytes": 33850,
+      "sha256": "6a2c83b64153068db422479e9971042e241d28832c3e1f46c378db0640380cc7"
+    },
+    "quest-journal/113.png": {
+      "bytes": 34943,
+      "sha256": "9a0344c659995211495a91df2b14ccfa84fb8faf2d8e48d06bb34ea821768207"
+    },
+    "quest-journal/114.png": {
+      "bytes": 27367,
+      "sha256": "1527644558eda860b51d69ef63385a71ec37f2e2c9ceed3c9b68667897c6165c"
+    },
+    "quest-journal/117.png": {
+      "bytes": 30898,
+      "sha256": "2231c631a0f3b012b5c53e34ff53d9429021b1b83f1fb309e5821115207c021b"
+    },
+    "quest-journal/118.png": {
+      "bytes": 31366,
+      "sha256": "444e71189ff1c2d9d87b893de0eb1ee8be3821eacea129d97daa718738cfc600"
+    },
+    "quest-journal/119.png": {
+      "bytes": 31358,
+      "sha256": "a3784ef65b95abeb7cf298c1f323f98c095cfd77b0ebea4c6fbddc343756d901"
+    },
+    "quest-journal/122.png": {
+      "bytes": 39735,
+      "sha256": "890f53b85333008db97150873541020174489effbf05e306201efae904530096"
+    },
+    "quest-journal/123.png": {
+      "bytes": 38070,
+      "sha256": "f6a3b92f068d9cb84d6da51a14ae75289a211571b400258e084fbc594aeca91c"
+    },
+    "quest-journal/124.png": {
+      "bytes": 40382,
+      "sha256": "a1d3acd2fc99d2ad6207e38f1926e55855a7acbf57ed2d3c87a81ef9b3b6ad09"
+    },
+    "quest-journal/125.png": {
+      "bytes": 34495,
+      "sha256": "9221b319472d2de3cfcaa73c76c84e7fcae31cc630c6e7394ece91ed1806e54f"
+    },
+    "quest-journal/128.png": {
+      "bytes": 38615,
+      "sha256": "831e742f6af51d333ecac2d868a9439ae4c69cda0ec0511e6059d7d69f9c286b"
+    },
+    "quest-journal/129.png": {
+      "bytes": 43393,
+      "sha256": "c5a52d1e4a44c25c02d5462a480ea4364ab5cbbb43f054d200f86bb50bc4146a"
+    },
+    "quest-journal/130.png": {
+      "bytes": 41511,
+      "sha256": "1950ca5ed0f7c12fae5ea6c7fd49915f26df7ccb4cfc31b1e04daa87830b19be"
+    },
+    "quest-journal/131.png": {
+      "bytes": 40636,
+      "sha256": "48b3fea575ab245a3e5e13924a2225d01c8fc59a9b402020013bee3e6aa7c68a"
+    },
+    "quest-journal/134.png": {
+      "bytes": 33877,
+      "sha256": "a1f9ee6d25e09d9271e11efb151b0e6ce863b40dba8efd2cda0d0e34602b253e"
+    },
+    "quest-journal/135.png": {
+      "bytes": 39961,
+      "sha256": "83e8db78c53257b42ae1f4c031eed4a25c0b658f8f1cce4258e0e3db66b4a6e5"
+    },
+    "quest-journal/136.png": {
+      "bytes": 32769,
+      "sha256": "f75f751ff3ed0b2eb4211e01b9cb72c6b2d3c664009b4e0228a724d7266ce854"
+    },
+    "quest-journal/137.png": {
+      "bytes": 35435,
+      "sha256": "ee322e5d0ca9ca799e530c26fc1e8fdf11accb05cf7c94b9a9ecc96e49d73b32"
+    },
+    "ranch-effects/1005.js": {
+      "bytes": 663901,
+      "sha256": "14b13e5e4ea1a0f905d02530e0169b20f535f69cb3caf4da2ecb313ff6b20abe"
+    },
+    "ranch-effects/1016.js": {
+      "bytes": 338285,
+      "sha256": "14e64a9dad7f67d0af59e767a9e673bfc99b70e215efa7ab7580fab06dce372a"
+    },
+    "ranch-effects/1026.js": {
+      "bytes": 3360397,
+      "sha256": "1d602c708403d1be9663db26f90fd2bbb40b6b65c0dbfe3291a61055aca76a8f"
+    },
+    "ranch-effects/1029.js": {
+      "bytes": 1195617,
+      "sha256": "8f845aa05d5530d17186fc5fc5f0583a48dbb10fb4d0beddabe5f0b1c8de8f62"
+    },
+    "ranch-effects/1054.js": {
+      "bytes": 536233,
+      "sha256": "8d93f05cbe3b0618529c4004bf2be579ca2810b11e3e83dcba3140c56a5b69d3"
+    },
+    "quest-journal/146.png": {
+      "bytes": 35340,
+      "sha256": "f01775150d2cc626c4264b0a4db132e6ebeb3545190778079f1810d6a6d0f8c3"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

@@ -387,8 +387,39 @@ class PetPositiveSession:
             self._pet_positive_outcome(operation)
         self._publish_pet_positive()
 
+    def _pet_positive_end_notice(self, body):
+        # 45 has a slot, not a generation or request ID. Relay an observation
+        # only while the same self caster is still present. Never fill a receipt.
+        op = self._pet_positive_pending
+        if (op is None or op.get('end_notice') or op['prior_session']
+                or type(op['pure']) is not PetPositiveSelfCast
+                or not self._pet_target_current(op['context'])
+                or op['owner_context'] is not self.owner_pet_context
+                or not self._pet_target_complete()):
+            return
+        result = self.pet_positive_operation_view()
+        if not result or result['status']!='result_observed':
+            return
+        caster, target = result['caster'], result['target']
+        if (target['id']!=self.world['player'].get('entity_id')
+                or target['entry_generation']!=self.entry_generation):
+            return
+        try:
+            event = skill_effects(body)
+            if event!=dict(kind=caster['slot'],entity=target['id'],action=1,
+                           effects=[dict(skill=18,effect=5)]):
+                return
+            self._pet_positive_pet(caster)
+        except ValueError:
+            return
+        op['end_notice'] = True
+        self.emit('pet_effect_end',entry_generation=self.entry_generation,
+                  owner_id=target['id'],slot=caster['slot'],pet_generation=caster['generation'],
+                  skill=18,effect=5)
+
     def observe_pet_positive_effect(self, body):
         """After the normal owner reducer; never mutate or restore effects."""
+        self._pet_positive_end_notice(body)
         operation = self._pet_positive_observing()
         if operation is not None:
             try:

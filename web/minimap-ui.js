@@ -6,6 +6,41 @@
  // 1707 43176f uses fixed scales even on maps with a 277 or 279 px AN.
  const nativePoint=p=>({x:Math.trunc(p.x*278/16384),y:Math.trunc(p.y*139/8192)+68});
  const hintPrompt='悬停查看原版地点提示';
+ // An arrival remains valid even when the next NPC placement blocks that
+ // tile for walking. Never infer a new spawn or change the marker from this.
+ function blockedHere(frame,entry){
+  const {collision,motion,data,player:{cell}}=frame,p=collision?.projection;
+  return integer(entry,1,Number.MAX_SAFE_INTEGER)&&p?.status==='active'&&p.map===data.map&&
+   p.epoch===frame.epoch&&p.entry_generation===entry&&p.width===data.width&&p.height===data.height&&
+   motion?.slot===0&&motion.position_valid===true&&!motion.position_requires_resync&&
+   motion.target?.[0]===cell.x&&motion.target[1]===cell.y&&
+   collision.flags?.length===p.width*p.height&&!!(collision.flags[cell.x*p.height+cell.y]&1);
+ }
+ // Keep the original anchor for each service. Spread only the numbered
+ // badges, in route order, so changing the selected route never moves them.
+ const offsets=[{x:0,y:0}];
+ for(let r=12;r<=72;r+=6)for(let i=0;i<16;i++){
+  const angle=i*Math.PI/8;
+  offsets.push({x:r*Math.cos(angle),y:r*Math.sin(angle)});
+ }
+ function badgePositions(points,width,height){
+  const placed=[];
+  // The HUD clips to a diamond. In normalized coordinates this is the
+  // distance to its nearest edge, allowing for the full radius and stroke.
+  const limit=1-11*Math.hypot(2/width,2/height);
+  for(const point of points){
+   let badge=point;
+   for(const d of offsets){
+    const x=point.x+d.x,y=point.y+d.y;
+    if(Math.abs(2*x/width-1)+Math.abs(2*y/height-1)>limit)continue;
+    if(points.some(q=>q!==point&&(x-q.x)**2+(y-q.y)**2<12**2))continue;
+    if(placed.some(q=>(x-q.x)**2+(y-q.y)**2<22**2))continue;
+    badge={x,y};break;
+   }
+   placed.push(badge);
+  }
+  return placed;
+ }
  function activePets(world,pets){
   return (pets||[]).filter(a=>{
    const slot=a.serverSlot-1,row=world.pets?.['0:'+slot];
@@ -55,18 +90,33 @@
    this.name.textContent='当前地图';this.position.textContent='坐标：待同步';
    this.status.textContent=message;this.legend.hidden=true;this.legend.textContent='● 自己';this.lastPaint=null;
   }
-  paintMarkers(data,destination,hasPets){
+  paintMarkers(data,destination,hasPets,alternate){
    const routes=this.context?.routes||root.DailyRoute,ctx=this.ctx;
    if(!routes||data.width!==256||data.height!==256)return;
-   const edge=routes.edge(data.map,destination),labels=[this.terrain.native?(hasPets?'■ 自己 ▪ 出战宠物':'■ 自己'):'● 自己'];
+   const edge=routes.edge(data.map,destination,alternate),labels=[this.terrain.native?(hasPets?'■ 自己 ▪ 出战宠物':'■ 自己'):'● 自己'];
    let highlighted=-1;
    ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-   routes.markers(data.map).forEach((m,i)=>{
-    const active=m.to?m.to===edge?.to:m.destination===edge?.destination;
+   const markers=routes.markers(data.map);
+   const points=markers.map(m=>this.terrain.project(this.navigation.gridToWorld(m.x,m.y)));
+   const previous=this.terrain.labels;
+   if(!previous||previous.points.length!==points.length||
+      points.some((p,i)=>p.x!==previous.points[i].x||p.y!==previous.points[i].y)){
+    this.terrain.labels={points,badges:badgePositions(points,this.canvas.width,this.canvas.height)};
+   }
+   const {badges}=this.terrain.labels;
+   points.forEach((p,i)=>{
+    const b=badges[i];
+    if(b.x===p.x&&b.y===p.y)return;
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(b.x,b.y);
+    ctx.strokeStyle='#173636';ctx.lineWidth=3;ctx.stroke();
+    ctx.strokeStyle='#d6f5e8';ctx.lineWidth=1.5;ctx.stroke();
+   });
+   markers.forEach((m,i)=>{
+    const active=m.to?m.to===edge?.to&&!!m.alternate===!!edge.alternate:m.destination===edge?.destination;
     if(active)highlighted=i+1;
-    const p=this.terrain.project(this.navigation.gridToWorld(m.x,m.y));
+    const p=badges[i];
     const label=m.to?'往'+(m.label||root.MAP_WORLDS?.[m.to]?.label||root.FRONTIER_MAPS?.[m.to]?.label||m.to):m.label;
-    labels.push(`${i+1} ${label}${active?'（本段目标）':''}`);
+    labels.push(`${i+1} ${label}${m.alternate?' · 备选':''}${active?'（本段目标）':''}`);
     ctx.beginPath();ctx.arc(p.x,p.y,10,0,Math.PI*2);
     ctx.fillStyle=active?'#94ffed':'#173636';ctx.fill();
     ctx.strokeStyle=active?'#173636':'#d6f5e8';ctx.lineWidth=1.5;ctx.stroke();
@@ -90,7 +140,7 @@
    if(this.destroyed)return;
    this.clear();
    if(!state?.ready||!state.world||typeof state.map!=='string'||!integer(state.epoch,0,Number.MAX_SAFE_INTEGER)||!integer(generation,0,Number.MAX_SAFE_INTEGER))return;
-   this.context={world:state.world,map:state.map,epoch:state.epoch,generation,routes:state.routes};
+   this.context={world:state.world,map:state.map,epoch:state.epoch,entry:state.entry_generation,generation,routes:state.routes};
   }
   nativeMap(data){
    const extra=root.REMAKE_FRONTIER?.maps?.[data.map];
@@ -148,8 +198,10 @@
     this.blank('当前位置尚未同步。');return;
    }
    if(this.panel.hidden){
-    if(this.lastPaint!==null)this.leave();
-    this.lastPaint=null;return;
+    // Reopening can expose the old canvas before the next scene frame.
+    // Drop the marker and coordinates once, retaining the terrain cache.
+    if(this.lastPaint!==null)this.blank('正在同步当前位置。');
+    return;
    }
    if(!this.terrain||this.terrain.data!==data||this.terrain.ground!==ground){
     const native=this.nativeMap(data);
@@ -160,12 +212,14 @@
    if(!this.terrain){this.blank('当前地图缩略图暂不可用。');return;}
    const destination=frame.destination??this.destination?.value,{native,project,mark}=this.terrain;
    const p=project(player.pos),pets=native?activePets(world,frame.pets).map(a=>project(a.pos)):[];
-   const key=[p.x,p.y,player.cell.x,player.cell.y,destination,...pets.flatMap(q=>[q.x,q.y])].join(',');
+   const alternate=!!root.dailyRouteAlternate?.(data.map,destination);
+   const notice=blockedHere(frame,c.entry)?'此格受阻':'';
+   const key=[p.x,p.y,player.cell.x,player.cell.y,destination,alternate,notice,...pets.flatMap(q=>[q.x,q.y])].join(',');
    if(this.lastPaint===key)return;
    const title=`${data.label} · 地图 ${data.map}`,position=`坐标：(${player.cell.x}, ${player.cell.y})`;
    if(this.name.textContent!==title)this.name.textContent=title;
    if(this.position.textContent!==position)this.position.textContent=position;
-   if(this.status.textContent)this.status.textContent='';
+   if(this.status.textContent!==notice)this.status.textContent=notice;
    this.canvas.hidden=false;this.legend.hidden=false;
    if(this.lastPaint===null)this.leave();
    const ctx=this.ctx,{width,height}=this.canvas;
@@ -174,14 +228,14 @@
     ctx.imageSmoothingEnabled=false;
     ctx.drawImage(this.atlas,0,native.y,280,140,0,0,width,height);
    }else ctx.drawImage(this.terrain.image,0,0);
-   this.paintMarkers(data,destination,pets.length>0);
+   this.paintMarkers(data,destination,pets.length>0,alternate);
    if(native){
     for(const pet of pets)mark(ctx,pet,2);
     mark(ctx,p,3);
    }else{
     ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle='#fff2a5';ctx.fill();ctx.strokeStyle='#172724';ctx.lineWidth=2;ctx.stroke();
    }
-   const aria=`${data.label}，当前位置 ${player.cell.x}，${player.cell.y}`;
+   const aria=`${data.label}，当前位置 ${player.cell.x}，${player.cell.y}`+(notice?'，'+notice:'');
    if(this.canvas.getAttribute?.('aria-label')!==aria)this.canvas.setAttribute('aria-label',aria);
    this.lastPaint=key;
   }

@@ -88,6 +88,9 @@ class ConsumptionSessionTests(unittest.IsolatedAsyncioTestCase):
         h=self.host();self.assertTrue(menu_allowed(251,h.world))
         for patcher in (lambda w:w['quests'].__setitem__('2',2),lambda w:w['quests'].__setitem__('1',1),lambda w:w.__setitem__('map','003'),lambda w:w.__setitem__('quests_snapshot_complete',False)):
             w=deepcopy(h.world);patcher(w);self.assertFalse(menu_allowed(251,w))
+        for later in ('3','9','12'):
+            self.assertFalse(menu_allowed(251,dict(h.world,quests={'1':2,later:1})))
+            self.assertFalse(menu_allowed(251,dict(h.world,quests={'1':2,'2':1,later:2})))
         h.world['quests']['2']=2;self.assertIsNone(h.quest_action_view()['candidate'])
         with self.assertRaises(TypeError):h.envelope()
         self.assertEqual(h.client.sent,[])

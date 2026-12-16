@@ -1,0 +1,28 @@
+#chat-panel #chat-emote-label[hidden] { display:none; }
+#social-switch { display:flex; gap:4px; margin:6px 0 10px; }
+#social-switch button { flex:1; }
+#social-switch [aria-pressed=true] { color:#fff8da; background:#375f53; border-color:#92b793; }
+#chat-panel :is(#social-chat,#social-party,#social-trade,#social-guild)[hidden], #social-notice[hidden] { display:none; }
+#social-notice { position:fixed; z-index:1450; top:12%; left:50%; transform:translateX(-50%); color:#fff4c0;
+ background:#264b49; border:2px solid #e0ce8e; padding:6px 14px; box-shadow:0 2px 6px #142b29aa; }
+#chat-panel :is(#social-party,#social-trade,#chat-contacts) button { margin:3px; }
+#chat-panel :is(#social-party,#social-trade,#social-guild) :is(h3,p,label) { margin:6px 0; }
+#chat-panel :is(#social-party,#social-trade,#social-guild) small { display:block; line-height:1.5; }
+#social-trade select { max-width:78%; }
+#guild-messages { max-height:7em; overflow:auto; overflow-wrap:anywhere; }
+#guild-text { width:60%; margin-right:4px; }
+#social-guild button { margin:3px 3px 3px 0; }
+#social-guild .guild-stock { margin:6px 0; }
+#social-guild .guild-stock summary { cursor:pointer; font-weight:bold; padding:4px 0; }
+#social-guild .guild-stock table { width:100%; border-collapse:collapse; margin:4px 0 8px; font-variant-numeric:tabular-nums; }
+#social-guild .guild-stock :is(th,td) { padding:4px 6px; text-align:left; border-bottom:1px solid #78644355; }
+#social-guild .guild-stock :is(th,td):last-child { text-align:right; white-space:nowrap; }
+#social-guild .guild-stock td:nth-child(2) { overflow-wrap:anywhere; }
+#social-guild .guild-stock thead { background:#375f53; color:#fff8da; }
+#social-trade input { width:6em; }
+#chat-panel .social-row,#chat-panel .social-offers>div { padding:6px 9px; margin:4px 0; border:1px solid #7a9b88; border-radius:5px; }
+#chat-panel .social-offers { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+#social-status:empty, #chat-panel [data-movement-warning]:empty { display:none; }
+#chat-panel [data-trade-action=commit] { background:#833c2c; color:#fff1cf; }
+#chat-policy { font-size:.86em; }
+#chat-panel #chat-text { min-height:3.6em; }

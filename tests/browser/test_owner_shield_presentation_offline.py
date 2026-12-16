@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse,gzip,json,sys
 R=Path(__file__).resolve().parents[2];sys.path.insert(0,str(R/'tests/browser'))
 from offline_page import run_page
+from experience_controls import front,close
 from test_owner_speed_offline import SETUP
 HISTORY='docs/evidence/t1433-first-cast-partial01/report.json.gz'
 def verify(page,out,report):
@@ -14,8 +15,8 @@ def verify(page,out,report):
   assert page.evaluate(js),label;report['checks'].append(label)
  page.evaluate('''()=>{window.__sounds=[];ownerShieldPresentation.audioFactory=url=>{const a={url,play(){this.plays=(this.plays||0)+1;return Promise.resolve()},pause(){this.stopped=true},currentTime:0};__sounds.push(a);return a};window.__effects=rows=>({epoch:worldPreview.live.epoch,kind:3,entity:worldPreview.liveWorld.player.entity_id,complete:true,effects:rows,known_absent:[]});window.__order=[];const body=liveAvatar.draw.bind(liveAvatar);liveAvatar.draw=(...args)=>{__order.push('body');return body(...args)};const effect=ownerShieldPresentation.drawAfterBody.bind(ownerShieldPresentation);ownerShieldPresentation.drawAfterBody=(...args)=>{__order.push('shield');return effect(...args)}}''')
  check('!!ownerShieldPresentation.pack && !ownerShieldPresentation.soundEnabled','original7 pack loaded; default muted')
- page.locator('#sound-enabled').check()
- if page.locator('#skills-panel').is_hidden():page.locator('#skills-toggle').click()
+ front(page,'system-panel');page.locator('#sound-enabled').check();close(page,'system-panel')
+ front(page,'skills-panel')
  page.locator('#self-evasion-choice').select_option('7:1');page.locator('#self-evasion-select').click();page.locator('#self-evasion-cancel').click()
  check('__calls.length===0 && !ownerShieldPresentation.current && __sounds.length===0','normal preview/cancel has no cast or animation')
  page.locator('#self-evasion-select').click();page.locator('#self-evasion-cast').click()
@@ -24,7 +25,7 @@ def verify(page,out,report):
  page.evaluate("()=>{__fireEvent({type:'skill_effects',state:__effects([{skill:7,effect:5}])});window.__confirmed=__receipt('confirmed');__fireEvent({type:'skill_operation',operation:__confirmed})}")
  check('!!ownerShieldPresentation.current && ownerShieldPresentation.casterPose()?.action===3 && ownerShieldPresentation.casterPose().direction===0','normal complete three-proof7 starts original action')
  check('__sounds.length===1 && __sounds[0].url==="owner-shield/0096.wav" && __sounds[0].plays===1','exact one original96 sound request')
- page.locator('#skills-toggle').click();page.evaluate('__order=[];worldPreview.render();worldPreview.render()')
+ close(page,'skills-panel');page.evaluate('__order=[];worldPreview.render();worldPreview.render()')
  check('__order.indexOf("body")<__order.indexOf("shield") && ownerShieldPresentation.current.tick===0','original layer after owner body; renders do not advance')
  page.evaluate('worldPreview.advance(600)');page.locator('#world').screenshot(path=str(out/'shield7-original-600ms-offline.png'))
  check('ownerShieldPresentation.current.tick===24','600ms uses24 real simulation ticks')
@@ -41,4 +42,4 @@ def verify(page,out,report):
  page.evaluate("window.dispatchEvent(new Event('pagehide'))")
  check('ownerShieldPresentation.context===null && ownerShieldPresentation.soundStates.size===0','pagehide releases context and audio')
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--output',required=True);a=p.parse_args();raise SystemExit(run_page(a.output,'t1452-shield-browser-',('tests/browser/test_owner_shield_presentation_offline.py',HISTORY,'tests/browser/test_owner_speed_offline.py','tests/browser/test_fireball_offline.py'),verify))
+ p=argparse.ArgumentParser();p.add_argument('--output',required=True);a=p.parse_args();raise SystemExit(run_page(a.output,'t1452-shield-browser-',('tests/browser/test_owner_shield_presentation_offline.py',HISTORY,'tests/browser/experience_controls.py','tests/browser/test_owner_speed_offline.py','tests/browser/test_fireball_offline.py'),verify))

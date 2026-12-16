@@ -85,9 +85,11 @@ def scenarios(page, out, report):
         page.screenshot(path=str(out / name))
         report['screenshots'].append(name)
 
-    page.locator('[data-panel-target="pet-revive-panel"]').click()
-    assert page.locator('#pet-revive-panel').is_visible()
     seed(342, 'unquoted')
+    page.locator('#play-tools [data-panel-target="system-panel"]').click()
+    page.locator('#service-actions [data-panel-target="pet-revive-panel"]').click()
+    assert page.locator('#pet-revive-panel').is_visible()
+    assert page.locator('#pet-revive-panel[data-front]').is_visible()
     assert page.locator('#pet-revive-window').is_visible()
     assert page.locator('#pet-revive-source').is_disabled()
     assert page.locator('#pet-revive-confirm').is_disabled()
@@ -254,7 +256,10 @@ def main(argv=None, *, setup=SETUP, scenario=scenarios,
         do_HEAD=do_PUT=do_PATCH=do_DELETE=do_OPTIONS=do_CONNECT=do_POST
 
     try:
-        server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+        # The map scripts load in a burst. Match the shared offline page harness.
+        class StaticServer(http.server.ThreadingHTTPServer):
+            request_queue_size = 128
+        server=StaticServer(('127.0.0.1',0),Handler)
         assert server.server_port!=18800
         origin=f'http://127.0.0.1:{server.server_port}';report['static_origin']=origin
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
