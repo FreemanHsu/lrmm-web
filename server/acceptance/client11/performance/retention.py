@@ -80,15 +80,18 @@ def checkpoint(m, stage, cycle, output):
     return window
 
 
-def reconnect(m):
+def reconnect(m, package):
     p = m.p
     initial = m.paths['/api/events']
     try:
         p.context.set_offline(True)
         p.locator('main[data-sync=waiting]').wait_for()
         p.wait_for_timeout(1500)
-        assert p.locator('#world').is_hidden()
-        m.mark('detached', streams=len(m.streams), pending=len(m.pending))
+        hidden=p.locator('#world').is_hidden()
+        locked=p.locator('main').evaluate('e=>e.inert')
+        m.mark('detached', streams=len(m.streams), pending=len(m.pending), hidden=hidden, locked=locked)
+        # The baseline keeps an inert stale scene. The candidate must retire it.
+        assert locked and hidden==(package!=lab.PINS['base'])
     finally:
         start = time.monotonic()
         p.context.set_offline(False)
@@ -199,7 +202,7 @@ def diagnostic(site, out):
             for n in range(1,ROUNDS+1):
                 trip(monitor)
                 windows.append(checkpoint(monitor,'travel',n,out))
-                reconnect(monitor)
+                reconnect(monitor,site.proof['package'])
                 windows.append(checkpoint(monitor,'reconnect',n,out))
             p.wait_for_timeout(6000)
             windows.append(checkpoint(monitor,'idle',ROUNDS,out))
