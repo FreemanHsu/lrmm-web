@@ -1,0 +1,34 @@
+# 11B02　050 追击与后台核验
+
+仅在本轮隔离树使用已登记的本机安装。先由主会话按 lab.py 复核包、进程、库身份与零活跃租约。使用本轮 perf 组两名模板 0、Lv40、出战三宠的合成角色，起点为 050 (215,30)。不要在自然号上执行。每轮记录在新建的私有目录 `var/client11/perf-*`，不得提交身份、存档和原始网络记录。
+
+## 追击
+
+主端用真实有头 Chrome。启动参数 `--enable-features=ThrottleMainFrameTo60Hz` 仅影响这一进程，显示器设置保持原样。每个 requestAnimationFrame 都采样；不抽帧。需要实际观察到约 16.7 ms 的前台节奏。固定 1366×768 CSS 像素，核对每轮记录的版本、缩放、视口和设备。双人场景中 B 在独立无头 Chrome 以正常网页控件产生同屏人物和三宠负载。仅 A 提交前台帧时。
+
+由主会话从本轮安装的 perf 凭据向子进程环境注入 S1_USER_A、S1_PASS_A，双人时另加 B。启动后清理这些环境变量。先执行短测，正式轮去掉 `--smoke`。命令示例只含安装名、场景、轮号。
+
+```sh
+.venv/bin/python -B -m server.acceptance.client11.performance.run base solo 1 --smoke
+.venv/bin/python -B -m server.acceptance.client11.performance.run base solo 1
+.venv/bin/python -B -m server.acceptance.client11.performance.run base pair 1
+```
+
+逐包跑单人和双人各三轮，轮号 1–3，每轮均新建干净上下文。主线对照安装名为 base，候选使用 lab.PINS 中另一个已核验的新安装名。普通网页每秒交替选择人龙 41 和恶灵 77，点击「靠近」。两者分别巡逻于 (205,34)、(205,40) 附近。只计合法追击移动，未点击普攻、未签收战斗结算。战斗、攻击音与击杀结果另验。每轮目标 603 秒，实际连续就绪时间须达到 600 秒。后台、断流、切图、加载和热身独立统计。每轮跨图 050→066→050 三趟，断流两次。另记录 CDP 下视觉视口 1.25、1.5 倍的变化，与操作系统和浏览器原生缩放分列。
+
+## 采集与复核
+
+- samples.jsonl 保留逐帧间隔、可信点击至第二帧、资源传输、长任务、可用帧、事件和 CDP 进程指标。network.jsonl 记录请求路径、状态、未结束请求数与 SSE 数量，不写请求体。仅能据此检查 HTTP 在途队列与流数量，不能直接读取浏览器内部任务队列。
+- 就绪帧间隔 p95 上限 33.4 ms，可信操作到第二帧 p95 上限 100 ms。以最近秩计算分位数。任何前台间隔超过一秒都应查原始帧、长任务和网络日志并复跑。每轮单列堆、DOM、监听器首末值和分布，持续增长仍需复核。
+- 切图就绪由画布切换到隐藏开始，至地图、代次、按钮和页面重新可用的首个前台帧。另计从点击寻路到到达后的首帧，后者包含步行。手工核位率指追击阶段主动点「本图寻路」或「回到自己」次数除以靠近次数，排除测试前回到起点。自动重连和额外移动另查。候选跨图 p95 和核位率各不高于主线 120%，主线核位率为零时单列新增原因。
+- run.json 中 issues 逐项解释。closed.json 仅在角色退出、安装复核和零租约后写入。离线重算命令为 `.venv/bin/python -B -m server.acceptance.client11.performance.report 轮次目录`。比较用 `.venv/bin/python -B -m server.acceptance.client11.performance.compare 候选名 --baseline 六个主线目录 --current 六个候选目录`。要求每版 6 个独立完整轮次、脚本摘要相同、同机同版本。脚本结果不替代异常复核。
+
+## 真后台
+
+Playwright 默认焦点覆盖可能使同一窗口换标签后 document.hidden 仍为 false。失焦和可见性事件分别落表。出现此情形，需要独立原生短测。短测关闭其临时 Chrome 进程，调试只走匿名管道，不打开调试端口。由 lab.py 核对本轮安装，取 perf 组 A 的私有凭据，单独执行，不要与前台基准同时运行。
+
+```sh
+.venv/bin/python -B -m server.acceptance.client11.performance.background base
+```
+
+另用候选名复跑。检查 visible→hidden→visible 三次采样、同窗、同一角色与单次登录，前台先靠近，切回后通过坐标控件走回原位并保存下线。原始结果保存在 `var/client11/visibility-*`。真实隐藏只签该短测的实际结果。
