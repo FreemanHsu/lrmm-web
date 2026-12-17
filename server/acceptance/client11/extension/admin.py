@@ -1,6 +1,7 @@
 """11D02. Real operator controls. Never persist passwords, cookies or preview tokens."""
 import json
 
+from .evidence import PRESETS, history, revision
 from server.acceptance.client11.lab import OPS, BASELINE, owned, save
 
 
@@ -33,14 +34,14 @@ def login(browser, site, role='maintainer'):
     p.locator('#login [name=password]').fill(entry['password'])
     state = update(p,'#login button','login')
     assert state['role']==role and state['build']['id']==site.proof['manifest']
-    assert not state['test_world'] and set(state['presets'])=={'standard','casual'}
+    assert not state['test_world'] and state['presets']==PRESETS
     assert p.locator('[data-action=publish]').is_visible()==(role=='maintainer')
     return p,state
 
 
 def preview(p, state, key):
     p.locator('#preset').select_option('standard' if key=='custom' else key)
-    values = dict(state['presets']['standard'],market_percent=104) if key=='custom' else state['presets'][key]
+    values = dict(PRESETS['standard'],market_percent=104) if key=='custom' else PRESETS[key]
     if key=='custom':
         p.locator('[name=market_percent]').fill('104')
         assert p.locator('#preset').input_value()=='custom'
@@ -52,6 +53,8 @@ def preview(p, state, key):
 
 
 def controls(browser, site, folder):
+    rows = history(site)
+    initial = site.baseline
     for role in ['operator','viewer']:
         p,state = login(browser,site,role)
         response = p.context.request.post(OPS+'preview',headers={'Origin':OPS[:-5],'X-LRMM-Admin':'1'},
@@ -64,19 +67,23 @@ def controls(browser, site, folder):
     assert state['current']==other['current']
     v = state['current']['version']
     assert state['current']['values']==state['presets']['standard']
+    assert history(site)==rows and v==initial['rules_version']
     preview(b,other,'custom')
     for offset,key in enumerate(('casual','custom','standard'),1):
         values = preview(a,state,key)
         state = update(a,'#confirm','confirm')
         assert state['current']==dict(version=v+offset,values=values)
         assert state['data']['audit'][0]['action']=='publish'
+        rows.append(revision(v+offset,site.proof['manifest'],values))
+        assert history(site)==rows
         if offset==1:
             assert click(b,'#confirm','confirm',409)['code']=='STALE_RULES'
             b.context.close()
+            assert history(site)==rows
     assert site.health()==site.pids
     site.baseline, = site.query(BASELINE)
-    assert site.baseline['rules_version']==v+3 and site.baseline['manifest']==site.proof['manifest']
+    assert site.baseline==dict(initial,rules_version=v+3)
     save(folder/'rules.json',dict(viewer=403,operator=403,concurrent='STALE_RULES',
-                                  presets=['casual','custom market=104','standard'],versions=list(range(v,v+4))))
+                                  history=rows,presets=['casual','custom market=104','standard'],versions=list(range(v,v+4))))
     preview(a,state,'casual')
     return a

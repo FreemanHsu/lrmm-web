@@ -1,10 +1,10 @@
 # 十一 D · S9-A 隔离增量
 
-只在已关联的 client-11 树根执行。前三个命令仅做离线自测、构建与查看差异。主会话在 A–C 联合候选冻结后选用 lab.PINS 中实际签名。示例取 rc1 和未用过的六位十六进制编号 d10001。计划摘要从构建命令末行读取。用已审核的摘要替代最后一条命令中的占位字符串。
+只在已关联的 client-11 树根执行。前三个命令仅做离线自测、构建与查看差异。主会话在 A–C 联合候选冻结后选用 lab.PINS 中实际签名。示例中 rcN 需替换为同时具有 X-LRMM-Content 响应头、自动重载和恢复探针的已核候选，编号 d10001 需从未用过。计划摘要从构建命令末行读取。用已审核的摘要替代最后一条命令中的占位字符串。
 
 ```sh
 .venv/bin/python -B -m unittest server.acceptance.client11.extension.test_extension
-.venv/bin/python -B -m server.acceptance.client11.extension.build rc1 d10001
+.venv/bin/python -B -m server.acceptance.client11.extension.build rcN d10001
 cat /Users/jun/Documents/lrmm/c11lab/dd10001p/{diff,disabled,plan}.json
 .venv/bin/python -B -m server.acceptance.client11.extension.run d10001 REVIEWED_SHA256
 ```
@@ -25,9 +25,9 @@ A、B 对照排除同版 401 重跑。地图与图集内容本身相同，A 图�
 
 - 两个正常玩家通过管理页生成，私密凭据留在本机。真实 Chrome 控件完成 401、击杀、自动拾核、复活、部署、经验上涨和交付，独立重登。冻结保有购买草稿的旧标签页，同一会话的另一页退出。保持旧维护预览。脚本检查零活跃租约，停止服务，单开数据库备份，验证摘要并恢复到新集群。
 - 在 B 安装的独立停服库，先 inspect，再按 store.TestInterruptedActivation 给 operator_requests 临时添加 c11_interrupt 约束，阻断离线发布的最后一笔回执。检查版本、审计、回执数量、资产摘要与原数值不变后移除该约束，再 activate。每个 DDL 事务复核本地集群身份、独占锁、指纹和零活跃租约。见 publication.json。
-- 老管理会话须过期。旧玩家页恢复后必须已失效，再导航至相同网址，复用热缓存。玩家页使用候选同源 CSP、禁止服务工作线程和 Chrome 外部域名解析，监听实际请求，不装会禁用 HTTP 缓存的 Playwright 路由。hot.json 记录缓存命中或重验证，旧报价用当前会话的请求字段做一次负向接口探测，在原过期时间前必须返回 STALE_QUOTE。没有把用户主动重载写作自动更新。
-- 新 Chrome 进程确认运营与只读均不能发布，维护员两窗并发预览，发布休闲、自定义价格 104%、标准，拒绝陈旧预览。无玩家在这些临时参数下刷进度。恢复标准后等待一个真实报价到期，核按钮状态、报价拒绝和维护预览超时。见 rules.json 与 expired.json。
-- 在 001 领取 901，实际击杀 232 至掉核，核对画布图集绘制，复活出战、培养、交付，图鉴可见。检查原 401 和旧宠，再用两个玩家交易 1 GP，逐一核账和独立重登。见 amber、mountain、post-trade.json、published.json。
-- B 停服备份恢复。旧程序 inspect 与 rollback 须同时拒绝 incompatible companion 232，随后 C 独立副本再次 inspect、activate。双账号在新 Chrome 进程复读，除掉核率和保底展示外，角色、物品、宠物、任务与余额必须相同。比较 deactivated.json、downgrade.json、recovered.json，最终所有服务停止才写 report.json。
+- 老管理会话须过期。兄弟页主动退出并收到撤销回执，旧标签页在 CDP 冻结期间须保留相同文档、角色和 20 GP 草稿。解冻后由网页自行探测变化并重载，脚本不导航该页。frozen.json 与 transition.json 记录退出、冻结、恢复、首次收到新版内容头、离页前锁定、主帧更换和新文档未登录状态。要求浏览器报告 reload，旧页没有写请求（social/view 为只读投影），重登前须看到新版本 config 200 与 state 401。实际登录计数与服务端 epoch 同时核验。玩家页使用候选同源 CSP、禁止服务工作线程和 Chrome 外部域名解析，监听实际请求，不装会禁用 HTTP 缓存的 Playwright 路由。hot.json 按自动重载后的文档和前后共有资源分别记录缓存命中及 304 重验证，旧报价用当前会话的请求字段做一次负向接口探测，在原过期时间前必须返回 STALE_QUOTE。该签名包含固定 economy-v5、NPC、角色、资产版本、有效期和市场参数，密钥随进程轮换。此项仅证明跨进程旧报价受到拒绝，不能据此证明内容 ID 单独造成失效。
+- 新 Chrome 进程确认运营与只读均不能发布，维护员两窗并发预览，发布休闲、自定义价格 104%、标准，拒绝陈旧预览。无玩家在这些临时参数下刷进度。恢复标准后等待一个真实报价到期，核按钮状态、报价拒绝和维护预览超时。发布前后按 v0.10 的字节顺序独立重算每版规则摘要，逐项比对完整历史。见 rules.json 与 expired.json。
+- 057→130 先取消不扣款，再确认 40 GP 车费，130→001→130→057 各段免费，逐段核按钮、请求、回执和余额。到达 001 后领取 901，实际击杀 232 至掉核，核对画布图集绘制，复活出战、培养、交付，图鉴可见。检查原 401 和旧宠，再用两个玩家交易 1 GP，逐一核账和独立重登。见 amber、mountain、post-trade.json、published.json。
+- B 停服备份恢复。旧程序 inspect 与 rollback 须同时拒绝 incompatible companion 232，随后 C 独立副本再次 inspect、activate。r 与 c 来自同一停机物理恢复点，系统号相同，数据和套接字目录不同，停止 r 后才启用 c。双账号在新 Chrome 进程复读，除掉核率和保底展示外，角色、物品、宠物、任务与余额必须相同。比较 deactivated.json、downgrade.json、recovered.json，最终所有服务停止才写 report.json。
 
 失败不会自动删除文件或强制停止进程。负责人核对本次后缀目录的 cluster.id、server.pid、postmaster.pid 与进程命令后，仅对归属明确的本次安装运行其 ./control stop。若发布中断，按已落库版本与审计判断，保留原副本和备份。复跑换全新编号。局部结果缺 report.json 不得标作全程通过。不得提交含账号、完整存档或令牌的运行目录。离线测试覆盖三份发布图与 Go 可执行文件内嵌内容，不产生实际浏览器、数据库或服务端验收结论。

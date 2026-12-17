@@ -1,11 +1,14 @@
 """Controls perform all gameplay. Explicit API probes only read state and reject old quotes."""
+import re
 import secrets
 import time
 from types import SimpleNamespace
 
 from server.acceptance.client11.party import main as party
 from server.acceptance.client11.lab import BASE, save
-from server.acceptance.s8b.levels import snapshot, probe, travel
+from server.acceptance.s8b.levels import snapshot, probe, move, arrive
+from .deploy import OLD, NEW
+from .evidence import headers, reused, transition
 from server.acceptance.v010.play.route import Game, battle, campaign, market, pets, ui, world
 
 DRAWS = """c => {
@@ -24,22 +27,44 @@ DRAWS = """c => {
 }"""
 
 
-def page(browser):
+def observe(p):
+    p.timeline = []
+    def request(r):
+        if not r.url.startswith(BASE+'/'):
+            ui.errors.append('unexpected destination')
+            return
+        path = r.url.removeprefix(BASE).split('?')[0]
+        ui.paths[path] += 1
+        if r.method=='POST':
+            p.timeline.append(['post',path])
+    def response(r):
+        if r.url in (BASE+'/api/config',BASE+'/api/state'):
+            p.timeline.append([r.url.split('/')[-1],r.status,r.headers.get('x-lrmm-content')])
+    p.on('request',request)
+    p.on('response',response)
+    p.on('framenavigated',lambda f:p.timeline.append(['frame']) if f==p.main_frame else None)
+    p.on('pageerror',lambda _:ui.errors.append('script error'))
+
+
+def page(browser,content=NEW):
     # Using a Playwright route disables Chrome's HTTP cache. Use the verified package's
     # same-origin CSP, a local-only browser configuration and passive CDP observation.
     ctx = browser.new_context(service_workers='block',viewport={'width':1440,'height':900})
     p = ctx.new_page()
-    p.on('request',lambda r:ui.errors.append('unexpected destination') if not r.url.startswith(BASE+'/') else None)
-    p.on('pageerror',lambda _:ui.errors.append('script error'))
+    observe(p)
+    p.content_id = content
     p.on('dialog',lambda d:d.accept() if d.message.startswith('最终确认本次交易？') else d.dismiss())
     p.set_default_timeout(20000)
     p.goto(ui.URL)
     ui.phase(p,'offline')
+    headers(p.timeline,content,401)
+    assert ['post','/api/login'] not in p.timeline
     return p
 
 
-def enter(p,key='A',expected=None):
+def enter(p,key='A',expected=None,epoch=1):
     idx = 'AB'.index(key)
+    start = len(p.timeline)
     roles = ui.login(p,key)
     if expected is None:
         assert not roles
@@ -49,6 +74,11 @@ def enter(p,key='A',expected=None):
         assert role['name']==ui.NAMES[idx] and role['id']==expected
         cid = expected
     world.enter(p,ui.NAMES[idx],cid)
+    headers(p.timeline[start:],p.content_id,200)
+    assert p.timeline[start:].count(['post','/api/login'])==1
+    actual = snapshot(p)['epoch']
+    assert actual==epoch,(key,actual,epoch)
+    p.timeline.append(['epoch',actual])
     return cid
 
 
@@ -68,10 +98,46 @@ def book(p,kind,disabled=False):
     p.locator('#compendium summary').click()
 
 
+def ride(g,dest):
+    p = g.a
+    origin = g.zone()
+    cost = {('057','130'):40,('130','001'):0,('001','130'):0,('130','057'):0}[origin,dest]
+    station = snapshot(p)['world']['travel']
+    assert station['cost']==cost and any(d['map']==dest for d in station['destinations'])
+    move(p,*station['cell'])
+    prior = party.assets(snapshot(p))
+    before = market.gold(p)
+    select = p.locator('#travel-list')
+    submit = p.locator('#travel-submit')
+    select.select_option(dest)
+    assert submit.inner_text()==f'出发 {dest} · {cost} GP'
+    if cost:
+        n = ui.paths['/api/game']
+        p.locator('#travel-cancel').click()
+        assert select.input_value()=='' and submit.is_disabled() and prior==party.assets(snapshot(p))
+        assert ui.paths['/api/game']==n
+        select.select_option(dest)
+        assert submit.inner_text()==f'出发 {dest} · {cost} GP'
+    with p.expect_response(BASE+'/api/game') as event:
+        g.cmd('travel-submit')
+    r = event.value
+    cmd = r.request.post_data_json
+    assert r.status==200 and (cmd['action'],cmd['target'],cmd['price'])==('travel',dest,str(cost))
+    arrive(p,dest)
+    now = snapshot(p)
+    after = party.assets(now)
+    assert after['version']==prior['version']+1 and after['bound']==max(0,prior['bound']-cost)
+    assert market.gold(p)==int(after['hero']['gold'])==before-cost
+    assert any(row['request_id']==cmd['request_id'] and row.get('result')==f'抵达 {dest}，旅费 {cost} GP'
+               for row in now['receipts'])
+    return dict(origin=origin,dest=dest,fare=cost,before=before,after=before-cost,cancel_checked=bool(cost))
+
+
 def play(p, folder, kind):
     original = kind==5
     zone,x,y,quest,reward = ('003',40,187,401,12) if original else ('001',55,188,901,9)
     folder.mkdir()
+    rides = []
     g = Game(p,SimpleNamespace(start=time.monotonic(),active=0,phase=None),folder)
     try:
         world.screen(p).evaluate(DRAWS)
@@ -80,7 +146,7 @@ def play(p, folder, kind):
         else:
             # 001 is not in 057's walking group. Station transfers require explicit confirmation.
             for dest in ('130','001'):
-                travel(p,dest)
+                rides.append(ride(g,dest))
             start = time.monotonic()
             while campaign.level(p)<5:
                 assert time.monotonic()-start<900 and not ui.errors
@@ -128,12 +194,12 @@ def play(p, folder, kind):
         book(p,kind)
         if not original:
             for dest in ('130','057'):
-                travel(p,dest)
+                rides.append(ride(g,dest))
         g.go('057',91,110)
         if original:
             # Ensure a single free team slot for the next release.
             assert len(g.team())==2
-        proof = dict(quest=quest,kind=kind,zone=zone,xp=reward,kills=kills,draws=draws,
+        proof = dict(rides=rides,quest=quest,kind=kind,zone=zone,xp=reward,kills=kills,draws=draws,
                      pet=egg['id'],before=[egg['level'],egg['xp']],after=[trained['level'],trained['xp']])
         save(folder/'result.json',proof)
         print(proof,flush=True)
@@ -150,7 +216,9 @@ def draft(p):
     assert p.locator('#buy-total').inner_text().startswith('20 GP')
     s = snapshot(p)
     shop = s['world']['game']['economy']['shop']
-    assert shop['near'] and shop['quote']
+    assert shop['near'] and shop['quote'] and shop['quote'].startswith(str(shop['expires'])+'.')
+    remaining = int(re.search(r'剩余 (\d+) 秒',p.locator('#shop-quote').inner_text())[1])
+    assert abs(shop['expires']-time.time()*1000-remaining*1000)<3000, 'draft crossed pricing window'
     return shop
 
 
@@ -163,48 +231,103 @@ def reject(p,shop):
     assert party.assets(snapshot(p))==party.assets(s)
 
 
-def freeze(p):
+def frozen_dom(cdp,cid):
+    # DOM-domain inspection does not evaluate application JS in the suspended page.
+    doc = cdp.send('DOM.getDocument',{'depth':0})['root']['nodeId']
+    def node(selector):
+        n = cdp.send('DOM.querySelector',dict(nodeId=doc,selector=selector))['nodeId']
+        assert n,selector
+        return n
+    node('main[data-phase="online"]')
+    node(f'#world[data-player="{cid}"]')
+    total = cdp.send('DOM.getOuterHTML',dict(nodeId=node('#buy-total')))['outerHTML']
+    assert '20 GP' in total
+    return cdp.send('Page.getFrameTree')['frameTree']['frame']['loaderId']
+
+
+RESOURCES = """hot=>performance.getEntriesByType('resource').filter(
+    r=>new URL(r.name).origin===location.origin&&(!hot||r.transferSize===0&&r.decodedBodySize>0)
+    ).map(r=>new URL(r.name).pathname)"""
+
+
+def freeze(p,cid,folder):
     shop = draft(p)
     cdp = p.context.new_cdp_session(p)
     cdp.send('Network.enable')
-    cached,not_modified,requests = set(),set(),{}
-    cdp.on('Network.requestWillBeSent',lambda e:requests.update({e['requestId']:e['request']['url']}))
+    cached,modified,requests = set(),set(),{}
+    def observe_request(e):
+        url = e['request']['url']
+        if url.startswith(BASE+'/'):
+            requests[e['requestId']] = (e['loaderId'],url.removeprefix(BASE).split('?')[0])
+    cdp.on('Network.requestWillBeSent',observe_request)
     cdp.on('Network.requestServedFromCache',lambda e:cached.add(e['requestId']))
-    cdp.on('Network.responseReceivedExtraInfo',lambda e:not_modified.add(e['requestId']) if e['statusCode']==304 else None)
-    # A sibling logs the shared owner out. Keep the reviewed 20 GP draft in
-    # the original frozen document while the service is offline.
+    cdp.on('Network.responseReceived',lambda e:cached.add(e['requestId']) if e['response'].get('fromDiskCache') else None)
+    cdp.on('Network.responseReceivedExtraInfo',lambda e:modified.add(e['requestId']) if e['statusCode']==304 else None)
+    earlier = set(p.evaluate(RESOURCES,False))
     other = p.context.new_page()
+    observe(other)
     other.goto(ui.URL)
     ui.phase(other,'online')
+    headers(other.timeline,OLD,200)
+    assert ['post','/api/login'] not in other.timeline
+    other.bring_to_front()
+    loader = frozen_dom(cdp,cid)
+    # Read only browser lifecycle and public lock indicators. No navigation or app calls.
+    markers = {'11D:freeze','11D:resume','11D:locked','11D:unlocked'}
+    p.on('console',lambda msg:p.timeline.append([msg.text]) if msg.text in markers else None)
+    p.evaluate("""()=>{
+      for (const type of ['freeze','resume']) document.addEventListener(type,e=>{
+        if(e.isTrusted) console.info('11D:'+e.type);
+      },{capture:true,once:true});
+      window.addEventListener('pagehide',()=>{
+        const busy=document.querySelector('main[inert][data-sync="waiting"]');
+        const progress=document.getElementById('login-progress');
+        console.info(busy&&progress.textContent.includes('内容已更新')?'11D:locked':'11D:unlocked');
+      },{capture:true,once:true});
+    }""")
+    p.timeline.append(['freeze'])
     cdp.send('Page.setWebLifecycleState',{'state':'frozen'})
-    ui.logout(other)
-    other.close()
-    return cdp,shop,cached,not_modified,requests
+    with other.expect_response(BASE+'/api/logout') as event:
+        ui.logout(other)
+    assert event.value.status==200 and event.value.json()['revoked']
+    p.timeline.append(['sibling_logout',200])
+    save(folder/'frozen.json',dict(sibling=other.timeline,old=p.timeline,loader=loader,draft_gp=20))
+    assert frozen_dom(cdp,cid)==loader and ['11D:freeze'] in p.timeline
+    # Keep the sibling open so closing the foreground tab cannot activate the frozen tab.
+    return cdp,shop,earlier,loader,cached,modified,requests
 
 
 def resume(p,frozen,cid,expected,folder):
-    cdp,shop,cached,modified,requests = frozen
-    cached.clear()
-    modified.clear()
-    cdp.send('Page.setWebLifecycleState',{'state':'active'})
-    ui.phase(p,'offline')
-    assert not p.locator('#world[data-player]').is_visible()
-    p.goto(ui.URL)
-    enter(p,expected=cid)
-    assert client_assets(p)==(250,1) and party.assets(snapshot(p))==expected
-    ttl = shop['expires']-int(time.time()*1000)
-    assert ttl>0,'repeat with a fresh quote, the activation exceeded its original lifetime'
-    reject(p,shop)
-    hot = p.evaluate("""()=>performance.getEntriesByType('resource').filter(
-        r=>r.transferSize===0 && r.decodedBodySize>0 && !r.name.includes('/api/')).map(r=>new URL(r.name).pathname)""")
-    paths = {requests[k].removeprefix(BASE) for k in cached|modified if k in requests}
-    assets = sorted(k for k in paths|set(hot) if k.endswith(('.js','.css','.png','.webp')))
-    assert assets, 'no cache reuse or revalidation observed'
-    save(folder/'hot.json',dict(old_tab_invalidated=True,quote='STALE_QUOTE',remaining_ms=ttl,
-                                cache_hits=len(cached),revalidated=len(modified),hot=assets,pet_count=250))
-    assert p.locator('#shop-buy input[data-slot="0"]').input_value() in ('','0')
-    ui.logout(p)
-    p.context.close()
+    cdp,shop,earlier,loader,cached,modified,requests = frozen
+    try:
+        assert frozen_dom(cdp,cid)==loader
+        with p.expect_event('framenavigated',predicate=lambda f:f==p.main_frame,timeout=45000):
+            p.timeline.append(['resume'])
+            cdp.send('Page.setWebLifecycleState',{'state':'active'})
+            p.bring_to_front()
+        ui.phase(p,'offline')
+        assert p.url==ui.URL and not p.locator('#world[data-player]').is_visible()
+        navigation = p.evaluate("()=>performance.getEntriesByType('navigation')[0].type")
+        cause = transition(p.timeline,OLD,NEW,navigation)
+        assert [e[0] for e in p.timeline if e[0].startswith('11D:')]==['11D:freeze','11D:resume','11D:locked']
+        current = cdp.send('Page.getFrameTree')['frameTree']['frame']['loaderId']
+        assert current!=loader
+        p.content_id = NEW
+        enter(p,expected=cid,epoch=3)
+        assert client_assets(p)==(250,1) and party.assets(snapshot(p))==expected
+        assert p.locator('#shop-buy input[data-slot="0"]').input_value() in ('','0')
+        assert p.timeline.count(['post','/api/login'])==2 and p.timeline.count(['frame'])==2
+        reject(p,shop)
+        ttl = shop['expires']-int(time.time()*1000)
+        assert ttl>0,'repeat with a fresh quote, the activation exceeded its original lifetime'
+        cache = reused(earlier,current,requests,cached,modified,p.evaluate(RESOURCES,True))
+        save(folder/'hot.json',dict(navigation=navigation,trigger=cause,from_loader=loader,to_loader=current,
+            quote='STALE_QUOTE',remaining_ms=ttl,process_key_rotated=True,manifest_only=False,
+            sibling_logout=True,locked_before_pagehide=True,old_writes=0,explicit_logins=2,pet_count=250,**cache))
+        ui.logout(p)
+    finally:
+        save(folder/'transition.json',p.timeline)
+        p.context.close()
 
 
 def expired(p,admin,folder):
@@ -220,12 +343,23 @@ def expired(p,admin,folder):
     save(folder/'expired.json',dict(preview='PREVIEW_EXPIRED',quote='STALE_QUOTE',wait_ms=delay))
 
 
+def refresh(p):
+    start = len(p.timeline)
+    prior = snapshot(p)
+    now = party.refresh(p)
+    part = p.timeline[start:]
+    headers(part,NEW,200)
+    assert ['post','/api/login'] not in part and prior['epoch']==now['epoch']
+    return now
+
+
 def trade(browser,a):
     b = page(browser)
     bid = enter(b,'B')
-    before = [party.refresh(p) for p in (a,b)]
+    before = [refresh(p) for p in (a,b)]
     assert party.wallet(party.assets(before[0]))>=1
     for p in (a,b):
+        p.locator('#world[data-peers="1"]').wait_for()
         party.panel(p)
     party.click(a,f'#trade-body [data-action=invite][data-target="{bid}"]','trade')
     key = party.click(b,'#trade-accept','trade')['key']
@@ -241,7 +375,7 @@ def trade(browser,a):
     result = {}
     for p,prior,cmd,delta,k in zip((a,b),before,[first,second],[-1,1],'AB',strict=True):
         p.locator('#trade-toggle[data-active=false]').wait_for()
-        now = party.refresh(p)
+        now = refresh(p)
         party.check_deal(prior,now,delta,cmd['request_id'],key)
         result[k] = party.assets(now)
         ui.logout(p)

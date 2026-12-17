@@ -8,6 +8,7 @@ import subprocess
 
 from server.acceptance.client11 import lab
 from server.acceptance.s8e.run import ARCHIVE, DATABASE, PROFILE
+from .evidence import history, revision
 from .build import guard, paths, verify, digest, owned, restricted_env, save
 
 PG = Path('/opt/homebrew/opt/postgresql@17/bin')
@@ -84,6 +85,9 @@ class Site(lab.Installation):
         self.baseline, = self.query(lab.BASELINE)
         assert self.baseline['schema']==15 and self.baseline['manifest']==self.proof['manifest']
         assert self.baseline['active']==0
+        assert self.baseline['rules_digest']==revision(1,self.proof['manifest'])['digest']
+        if self.tag=='old':
+            assert history(self)==[revision(1,OLD)]
 
     def archive(self, folder):
         assert self.check()['active']==0
@@ -142,27 +146,34 @@ class Site(lab.Installation):
 
 
 def publish(folder, old, new):
+    prior = history(old)
     restore,counts = old.archive(folder)
     new.setup(restore)
     assert new.system_id!=old.system_id and new.query(lab.BASELINE)==[counts]
+    assert history(new)==prior
     before, = new.query(AUDIT)
     inspect = new.change('inspect',OLD)
     new.fault(True)
     interrupted = new.change('activate',OLD,'c11_interrupt')
     assert new.query(AUDIT)==[before] and new.query(lab.BASELINE)==[counts]
+    assert history(new)==prior
     new.fault(False)
     success = new.change('activate',OLD)
     after, = new.query(AUDIT)
     assert after==dict(before,**{k:before[k]+1 for k in ('rules','audit','receipts')})
+    activated = revision(counts['rules_version']+1,NEW)
+    assert history(new)==prior+[activated]
     new.start()
     assert new.baseline==dict(counts,manifest=NEW,rules_version=counts['rules_version']+1,
-                              rules_digest=new.baseline['rules_digest'])
+                              rules_digest=activated['digest'])
     save(folder/'publication.json',dict(inspect=inspect,interrupted=interrupted,success=success,
-                                        before=before,after=after,cluster=new.system_id))
+                                        before=before,after=after,cluster=new.system_id,revision=activated))
 
 
 def downgrade(folder, new, reject, read):
+    prior = history(new)
     restore,counts = new.archive(folder)
+    assert len({s.data for s in (new,reject,read)})==len({s.SOCKET for s in (new,reject,read)})==3
     reject.setup(restore)
     assert reject.system_id!=new.system_id and reject.query(lab.BASELINE)==[counts]
     before, = reject.query(AUDIT)
@@ -170,14 +181,21 @@ def downgrade(folder, new, reject, read):
     for action in ('inspect','rollback'):
         codes[action] = reject.change(action,NEW,'incompatible companion 232')
         assert reject.query(AUDIT)==[before] and reject.query(lab.BASELINE)==[counts]
+        assert history(reject)==prior
     reject.call('stop')
+    assert not os.path.lexists(reject.data/'postmaster.pid')
+    assert not os.path.lexists(reject.SOCKET/'.s.PGSQL.55437')
     read.setup(restore)
+    # adopt-restored copies the same stopped PGDATA twice, preserving its system_identifier.
+    assert read.system_id==reject.system_id!=new.system_id and history(read)==prior
     assert read.query(AUDIT)==[before] and read.query(lab.BASELINE)==[counts]
     inspection = read.change('inspect',NEW)
     activation = read.change('activate',NEW)
     assert read.query(AUDIT)==[dict(before,**{k:before[k]+1 for k in ('rules','audit','receipts')})]
+    activated = revision(counts['rules_version']+1,READ)
+    assert history(read)==prior+[activated]
     read.start()
     assert read.baseline==dict(counts,manifest=READ,rules_version=counts['rules_version']+1,
-                               rules_digest=read.baseline['rules_digest'])
-    save(folder/'deactivated.json',dict(inspect=inspection,activation=activation,cluster=read.system_id))
-    save(folder/'downgrade.json',dict(rejected=codes,unchanged=before,cluster=read.system_id))
+                               rules_digest=activated['digest'])
+    save(folder/'deactivated.json',dict(inspect=inspection,activation=activation,cluster=read.system_id,revision=activated,restore=restore.name,data=str(read.data)))
+    save(folder/'downgrade.json',dict(rejected=codes,unchanged=before,cluster=reject.system_id,restore=restore.name,data=str(reject.data)))

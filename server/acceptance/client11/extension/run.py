@@ -5,7 +5,7 @@ import os
 import sys
 import traceback
 
-from .deploy import load, publish, downgrade, save
+from .deploy import OLD, NEW, READ, load, publish, downgrade, save
 from . import admin
 from server.acceptance.client11.lab import BASE
 
@@ -19,6 +19,9 @@ def run(token,pin):
             os.environ.pop(key)
     from . import play
     from .play import ui, party, snapshot
+    connection = (old.root/'web/remake-connection.js').read_text()
+    assert 'X-LRMM-Content' in connection and 'location.reload()' in connection
+    assert "'resume'" in (old.root/'web/remake.js').read_text()
     old.setup()
     old.start()
     old.provision('journey',2)
@@ -30,19 +33,19 @@ def run(token,pin):
                    args=['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND','--disable-background-networking'])
         browser = launch()
         save(folder/'run.json',dict(plan=pin,chrome=browser.version,origin=BASE,token=token))
-        p = play.page(browser)
+        p = play.page(browser,OLD)
         cid = play.enter(p)
         assert play.client_assets(p)==(249,0)
         baseline = play.play(p,folder/'amber',5)
         ui.logout(p)
         p.context.close()
-        p = play.page(browser)
-        play.enter(p,expected=cid)
+        p = play.page(browser,OLD)
+        play.enter(p,expected=cid,epoch=2)
         assert party.assets(snapshot(p))==baseline
         play.book(p,5)
         waiting,prior = admin.login(browser,old)
         admin.preview(waiting,prior,'casual')
-        frozen = play.freeze(p)
+        frozen = play.freeze(p,cid,folder)
         print('401 complete. Publishing to fresh restore.',flush=True)
         publish(folder,old,new)
         assert admin.click(waiting,'#confirm','confirm',401)['code']=='SESSION_EXPIRED'
@@ -54,7 +57,7 @@ def run(token,pin):
         browser = launch()
         pending = admin.controls(browser,new,folder)
         p = play.page(browser)
-        play.enter(p,expected=cid)
+        play.enter(p,expected=cid,epoch=4)
         assert play.client_assets(p)==(250,1) and party.assets(snapshot(p))==baseline
         play.expired(p,pending,folder)
         print('Hunting 232 and delivering 901.',flush=True)
@@ -69,10 +72,12 @@ def run(token,pin):
 
         def relog(label):
             clean = launch()
+            logins = {}
             for key in 'AB':
                 row = both[key]
-                p = play.page(clean)
-                play.enter(p,key,expected=row['hero']['id'])
+                p = play.page(clean,READ if label=='recovered' else NEW)
+                epoch = (5 if key=='A' else 2)+int(label=='recovered')
+                play.enter(p,key,expected=row['hero']['id'],epoch=epoch)
                 current = snapshot(p)
                 if label=='recovered' and key=='A':
                     pet, = (r for r in row['pets'] if r['kind']==232)
@@ -91,10 +96,11 @@ def run(token,pin):
                         play.book(p,kind,disabled=label=="recovered" and kind==232)
                 ui.shot(p,label+'-'+key)
                 ui.logout(p)
+                logins[key] = p.timeline
                 p.context.close()
             clean.close()
             assert not ui.errors
-            save(folder/(label+'.json'),dict(reloaded=['A','B'],unchanged=True))
+            save(folder/(label+'.json'),dict(reloaded=['A','B'],unchanged=True,logins=logins))
 
         relog('published')
         print('Blocking incompatible downgrade. Opening separate compatible restore.',flush=True)

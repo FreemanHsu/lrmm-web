@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 import os
 
-from . import build, deploy
+from . import build, deploy, evidence
 
 
 class EditionTest(unittest.TestCase):
@@ -85,6 +85,66 @@ class EditionTest(unittest.TestCase):
                 self.assertIn(data,binary.read_bytes())
                 self.assertNotEqual(build.digest(binary),build.BINARY)
             self.assertNotEqual(build.digest(folder/'old-lrmm'),build.digest(folder/'new-lrmm'))
+
+
+class EvidenceTest(unittest.TestCase):
+    def setUp(self):
+        a,b = deploy.OLD,deploy.NEW
+        self.trace = [['frame'],['config',200,a],['state',401,a],['post','/api/login'],
+            ['state',200,a],['freeze'],['sibling_logout',200],['resume'],['state',401,b],
+            ['frame'],['config',200,b],['state',401,b]]
+
+    def check(self,events,kind='reload'):
+        return evidence.transition(events,deploy.OLD,deploy.NEW,kind)
+
+    def test_transition(self):
+        self.assertEqual(self.check(self.trace),[['state',401,deploy.NEW]])
+        self.trace[8] = ['config',200,deploy.NEW]
+        self.assertEqual(self.check(self.trace),[['config',200,deploy.NEW]])
+
+    def test_reject_bad_evidence(self):
+        for bad in ([],[['state',401,deploy.OLD]],[['state',401,None]],
+                    [['state',401,deploy.NEW],['post','/api/game']],
+                    [['post','/api/login'],['config',200,deploy.NEW]],
+                    [['state',401,deploy.NEW],['frame']]):
+            with self.subTest(bad=bad),self.assertRaises(AssertionError):
+                self.check(self.trace[:8]+bad+self.trace[9:])
+        with self.assertRaises(AssertionError):
+            self.check(self.trace,'navigate')
+        with self.assertRaises(AssertionError):
+            self.check(self.trace[:7]+[['state',401,deploy.OLD]]+self.trace[7:])
+        with self.assertRaises(AssertionError):
+            self.check(self.trace[:-1])
+
+    def test_cache(self):
+        existing = {'/game.js','/new.png','/old.css','/image.webp','/api/config'}
+        requests = {'a':('old','/old.css'),'b':('new','/game.js'),'c':('new','/new.png')}
+        got = evidence.reused(existing,'new',requests,{'a','b','c'},{'b'},['/image.webp','/other.js'])
+        self.assertEqual(got,dict(cache_hits=['/image.webp','/new.png'],revalidated=['/game.js']))
+        with self.assertRaises(AssertionError):
+            evidence.reused(existing,'new',requests,{'a'},set(),['/other.js','/api/config'])
+
+    def test_digest(self):
+        row = evidence.revision(1,deploy.OLD)
+        self.assertEqual(row['digest'],'92ff785a2e3fc5dd1414df74a38538a4f778f66bd66703fdfde102e7772aec21')
+        self.assertEqual(row['digest'],evidence.revision(8,deploy.OLD)['digest'])
+        self.assertNotEqual(row['digest'],evidence.revision(1,deploy.NEW)['digest'])
+        self.assertNotEqual(row['digest'],evidence.revision(1,deploy.OLD,evidence.PRESETS['casual'])['digest'])
+
+    def test_legacy_import_and_observer(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        with patch.object(Path,'mkdir'):
+            from . import play
+        page = Mock()
+        play.observe(page)
+        callbacks = dict(call.args for call in page.on.call_args_list)
+        with patch.object(play.ui,'paths',play.ui.paths.copy()):
+            callbacks['request'](SimpleNamespace(url=play.BASE+'/api/login',method='POST'))
+            callbacks['response'](SimpleNamespace(url=play.BASE+'/api/state',status=401,
+                headers={'x-lrmm-content':deploy.NEW,'set-cookie':'do not log'}))
+            callbacks['framenavigated'](page.main_frame)
+        self.assertEqual(page.timeline,[['post','/api/login'],['state',401,deploy.NEW],['frame']])
 
 
 if __name__=='__main__':
