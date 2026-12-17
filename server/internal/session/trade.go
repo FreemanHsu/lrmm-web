@@ -6,6 +6,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"lrmm/internal/economy"
+	"lrmm/internal/pets"
 	"lrmm/internal/store"
 )
 
@@ -15,6 +17,8 @@ type quote struct {
 	Confirmed bool `json:"confirmed"`
 }
 type trading struct {
+	PetNames map[int]string      `json:"pet_names,omitempty"`
+	Catalog  map[int]any         `json:"catalog,omitempty"`
 	Self     string              `json:"self"`
 	From     string              `json:"from"`
 	ID       string              `json:"id"`
@@ -54,6 +58,24 @@ func (l *lease) tradePage(ctx context.Context) (trading, error) {
 	v.Self = l.actor.ID
 	history, err := l.service.db.TradeHistory(ctx, v.Self, "")
 	v.History = history
+	v.Catalog = map[int]any{}
+	v.PetNames = map[int]string{}
+	add := func(side store.TradeParticipant) {
+		for _, p := range side.Pets {
+			v.PetNames[p.Kind] = pets.Name(p.Kind)
+		}
+		for _, x := range side.Items {
+			v.Catalog[x.Kind] = economy.TradeDescription(x.Kind)
+		}
+	}
+	for _, q := range v.Sides {
+		add(q.TradeParticipant)
+	}
+	for _, r := range history {
+		for _, q := range r.Sides {
+			add(q)
+		}
+	}
 	return v, err
 }
 func (l *lease) tradeReady(now time.Time) bool {

@@ -61,7 +61,7 @@ func (a *Arena) swings(p Player, m *Monster, o *Outcome, roll func(int) int) boo
 	return swung
 }
 
-func retaliate(m *Monster, p Player, o *Outcome, roll func(int) int) bool {
+func (a *Arena) retaliate(m *Monster, p Player, o *Outcome, roll func(int) int) bool {
 	if m.victimPet == "" {
 		return false
 	}
@@ -75,6 +75,7 @@ func retaliate(m *Monster, p Player, o *Outcome, roll func(int) int) bool {
 		}
 		if hp > 0 {
 			damage, crit := strike(enemy(m), ally(pet), roll)
+			damage = a.reduce(p.Hero.ID, pet.ID, damage)
 			hp = max(0, hp-damage)
 			o.say(m.Name + "攻击，" + describe(fmt.Sprintf("宠%d", pet.Slot+1), damage, crit))
 			if o.PetHP == nil {

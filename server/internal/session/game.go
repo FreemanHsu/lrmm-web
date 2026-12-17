@@ -106,7 +106,7 @@ func (l *lease) observe(now int64) {
 	}
 	if l.dirty || l.skills == nil || now-l.skillTime >= 500 {
 		skills := s.arena.Skills(c, l.assets)
-		if !reflect.DeepEqual(l.skills, skills) {
+		if !l.dirty && !reflect.DeepEqual(l.skills, skills) {
 			l.dirty = true
 		}
 		l.skills = skills
@@ -124,7 +124,7 @@ func (l *lease) observe(now int64) {
 		ground = append(ground, visibleDrop{d.ID, d.Kind, d.Qty, d.Cell, d.Owner == c.ID, d.Protected, d.Expires, dropName(d.Kind), d.Owner != c.ID && d.Protected > now})
 	}
 	slices.SortFunc(ground, func(a, b visibleDrop) int { return strings.Compare(a.ID, b.ID) })
-	if !reflect.DeepEqual(l.monsters, monsters) || !reflect.DeepEqual(l.ground, ground) {
+	if l.dirty || !reflect.DeepEqual(l.monsters, monsters) || !reflect.DeepEqual(l.ground, ground) {
 		l.monsters, l.ground = monsters, ground
 		l.dirty = true
 	}
@@ -136,6 +136,9 @@ func copyAssets(a store.Assets) store.Assets {
 	a.Flags = stdmaps.Clone(a.Flags)
 	a.Pets = slices.Clone(a.Pets)
 	a.Pity = stdmaps.Clone(a.Pity)
+	a.ClonePetBook()
+	pets.Discover(&a)
+	a.MaterialMiss = stdmaps.Clone(a.MaterialMiss)
 	a.Bag = slices.Clone(a.Bag)
 	a.Vault = slices.Clone(a.Vault)
 	a.Gear = stdmaps.Clone(a.Gear)
@@ -204,8 +207,20 @@ func (s *Service) pickup(ch *store.Change, id string, automatic bool) string {
 		if d.Qty != 1 || !pets.Pickup(&ch.Assets, d.Kind-coreBase) {
 			return "POCKET_FULL"
 		}
+	} else if store.SharedMaterial(d.Kind) && d.Protected == d.Expires {
+		// Full-lifetime protection is durable in both ground and settlement
+		// tables. Only these fallback units are bound, never ordinary rolls.
+		if !materialOutstanding(ch.Assets, d.Kind) {
+			return "MATERIAL_LIMIT"
+		}
+		if !economy.AddBound(&ch.Assets, d.Kind, d.Qty) {
+			return "FULL"
+		}
 	} else if !economy.Add(&ch.Assets, d.Kind, d.Qty) {
 		return "FULL"
+	}
+	if ch.Assets.MaterialMiss[d.Kind] != 0 && !materialOutstanding(ch.Assets, d.Kind) {
+		clearMaterialMiss(&ch.Assets, d.Kind)
 	}
 	ch.Pickup = id
 	ch.Op.Result = fmt.Sprintf("拾取 %s ×%d", dropName(d.Kind), d.Qty)
@@ -254,6 +269,19 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 	ch.Op.RequestID, ch.Op.Digest = r.RequestID, hash
 	target, rest, solo := l.target, l.resting, l.solo
 	var cast *combat.Arena
+	if r.Mode != "" {
+		if r.Mode != "auto" || (r.Action != "cast" && r.Action != "use") {
+			return failure(422, "INVALID_REQUEST")
+		}
+		if r.Action == "use" {
+			if len(l.streams) == 0 || l.resting || l.pending != nil || l.solo != "" || l.target == "" || !s.arena.CanAttack(ch.Hero, l.target) {
+				return failure(409, "INVALID_STATE")
+			}
+			if code := autoPotion(ch, r.Target, l.autoPotionAt); code != "" {
+				return failure(409, code)
+			}
+		}
+	}
 	switch r.Action {
 	case "travel":
 		if code := travel(s.atlas, &ch, r); code != "" {
@@ -268,10 +296,12 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		if code := l.castSpell(cast, &ch, r); code != "" {
 			return failure(409, code)
 		}
-		if solo != "" {
-			target = ""
+		if r.Mode != "auto" {
+			if solo != "" {
+				target = ""
+			}
+			rest, solo = false, ""
 		}
-		rest, solo = false, ""
 	case "quest_start", "quest_finish":
 		if code := quests.Apply(s.atlas, &ch, r.Action, r.Target); code != "" {
 			return failure(409, code)
@@ -376,6 +406,9 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		if !interrupt {
 			l.motion.Stop()
 		}
+	}
+	if r.Action == "use" && r.Mode == "auto" {
+		l.autoPotionAt = ch.Now + 1200
 	}
 	l.target, l.resting, l.solo = target, rest, solo
 	if r.Action == "pet_follow" || r.Action == "pet_attack" {
@@ -536,10 +569,7 @@ func (s *Service) battle(active []*lease, now int64) {
 				s.applyShare(&ch, l.solo, award)
 			}
 			if o.Dead {
-				ch.Hero = at(ch.Hero, maps.Position{Map: "057", Cell: maps.Cell{91, 110}, Layer: 254})
-				ch.Hero.Stats.HP = combat.MaxHP(ch.Hero)
-				ch.Hero.Stats.MP = combat.MaxMP(ch.Hero)
-				ch.Op.Result += " · 已在马吉利塔复活，保留全部资产"
+				recoverHero(&ch)
 			}
 			if ch.Op.Result == "" {
 				ch.Op.Result = "休息恢复"
@@ -598,5 +628,57 @@ func (l *lease) economy(ch *store.Change, r Request) string {
 	}
 	cmd := economy.Command{Action: r.Action, Target: r.Target, NPC: r.NPC, Quote: r.Quote, Price: r.Price,
 		Amount: r.Amount, Slot: slot, Confirm: r.Confirm, Lines: r.Lines}
-	return economy.Apply(l.service.atlas, ch, cmd)
+	return economy.ApplyWithRoll(l.service.atlas, ch, cmd, l.service.roll)
+}
+
+func recoverHero(ch *store.Change) {
+	gold, _ := strconv.Atoi(ch.Hero.Gold)
+	ch.Reason = "revival"
+	ch.ReviveFee = store.RecoveryCost(gold)
+	// An invalid wallet also fails the durable fee and balance checks.
+	economy.Spend(ch, ch.ReviveFee)
+	ch.Hero = at(ch.Hero, maps.Position{Map: "057", Cell: maps.Cell{91, 110}, Layer: 254})
+	ch.Hero.Stats.HP = combat.MaxHP(ch.Hero)
+	ch.Hero.Stats.MP = combat.MaxMP(ch.Hero)
+	ch.Op.Result += fmt.Sprintf(" · 已在马吉利塔复活，支付 %d GP，经验、物品与宠物保留", ch.ReviveFee)
+}
+
+func autoPotion(ch store.Change, target string, ready int64) string {
+	if ch.Now < ready {
+		return "ITEM_COOLDOWN"
+	}
+	hp := ch.Hero.Stats.HP
+	if hp <= 0 || hp*5 >= combat.MaxHP(ch.Hero)*2 {
+		return "INVALID_STATE"
+	}
+	kind, best := 0, 8344
+	for _, x := range ch.Assets.Bag {
+		if x.Qty < 1 {
+			continue
+		}
+		if x.Kind == 4338 {
+			best = 4338
+		}
+		if x.ID == target {
+			kind = x.Kind
+		}
+	}
+	if kind != best {
+		return "INVALID_TARGET"
+	}
+	return ""
+}
+
+// An optional request keeps all 310 recipes out of the 20 Hz event stream.
+// Nothing in a returned projection grants authority to change the inventory.
+func (s *Service) Workshop(ctx context.Context, token string) Result {
+	l, err := s.lock(ctx, token)
+	if l == nil {
+		return err
+	}
+	defer l.mu.Unlock()
+	if !l.state.Ready || l.timer == nil || l.pending != nil || l.uncertain != "" || l.actor.Stats.HP <= 0 {
+		return failure(409, "INVALID_STATE")
+	}
+	return Result{200, economy.Workshop(s.atlas, l.actor, l.assets, s.now().UnixMilli())}
 }

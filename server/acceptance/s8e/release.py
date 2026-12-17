@@ -18,8 +18,8 @@ def snapshot():
       'characters',(SELECT count(*) FROM characters),
       'receipts',(SELECT count(*) FROM receipts),
       'gp',(SELECT count(*) FROM gp_ledger),
-      'wallet',(SELECT sum(gold) FROM progress),
-      'assets',(SELECT sum((state->>'version')::bigint) FROM character_assets),
+      'wallet',(SELECT coalesce(sum(gold),0) FROM progress),
+      'assets',(SELECT coalesce(sum((state->>'version')::bigint),0) FROM character_assets),
       'online',(SELECT count(*) FROM login_leases WHERE expires_at>now()))
     FROM rule_revisions
     WHERE current_database()='lrmm_s1_e2e' AND current_setting('listen_addresses')=''

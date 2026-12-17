@@ -78,7 +78,7 @@ func archiveServer(t *testing.T) (*Server, *fakeJournal, *delayedArchive) {
 	t.Helper()
 	j := &fakeJournal{started: make(chan store.OperatorChange, 2), completed: make(chan store.OperatorAudit, 2)}
 	files := &delayedArchive{make(chan context.Context, 2), make(chan struct{})}
-	s := &Server{host: "127.0.0.1:18875", db: j, files: namedArchive{files}, build: &release.Build{}, world: &session.Service{}, logins: map[string]*control{}}
+	s := &Server{host: "127.0.0.1:18975", db: j, files: namedArchive{files}, build: &release.Build{}, world: &session.Service{}, logins: map[string]*control{}}
 	for _, role := range []string{"maintainer", "viewer", "operator"} {
 		s.logins[role] = &control{identity: Identity{Name: role + "-id", Role: role}, deadline: time.Now().Add(time.Minute)}
 	}
@@ -111,13 +111,13 @@ func TestArchiveIndependentOfRequest(t *testing.T) {
 		t.Run(action, func(t *testing.T) {
 			s, j, f := archiveServer(t)
 			key := s.cookieName()
-			if key != "lrmm_ops_18875" || (&Server{host: "127.0.0.1:18873"}).cookieName() == key {
+			if key != "lrmm_ops_18975" || (&Server{host: "127.0.0.1:18973"}).cookieName() == key {
 				t.Fatal("admin cookies overlap")
 			}
 			request := func(role, path, body string) *httptest.ResponseRecorder {
 				return dispatchTest(t.Context(), s, key, role, path, body)
 			}
-			if dispatchTest(t.Context(), s, "lrmm_ops_18873", "maintainer", "read", "{}").Code != 401 {
+			if dispatchTest(t.Context(), s, "lrmm_ops_18973", "maintainer", "read", "{}").Code != 401 {
 				t.Fatal("e2e cookie accepted")
 			}
 			body := `{"action":"` + action + `"}`

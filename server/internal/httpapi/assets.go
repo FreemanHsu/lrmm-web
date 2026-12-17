@@ -90,7 +90,6 @@ func (s *Site) prepare() error {
 	if err := s.gameplay(atlas); err != nil {
 		return err
 	}
-	s.files["gameplay-assets.js"] = true
 	for _, preset := range store.Templates() {
 		i, head := preset.Type, preset.Head
 		s.files[fmt.Sprintf("appearance/type%d-hb%d00-hw%d00-a0-w%d-c%d-hair-layer4-v2/atlas.png", i, i, i, 5911+i, head)] = true
@@ -120,7 +119,7 @@ func (s *Site) verifyMaps() error {
 	for file, digest := range s.digests {
 		data, err := s.ReadFile(file)
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != digest {
-			return fmt.Errorf("missing or stale map asset %s", file)
+			return fmt.Errorf("missing or stale asset %s", file)
 		}
 	}
 	return nil

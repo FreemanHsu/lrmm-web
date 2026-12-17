@@ -8,11 +8,11 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"io"
 	"mime"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -76,7 +76,7 @@ var fields = map[string][]string{
 	"/api/party":                {"epoch", "entry_generation", "request_id", "action", "key", "target", "target_name", "mode", "party_version"},
 	"/api/social/view":          {"epoch", "entry_generation", "before"},
 	"/api/social":               {"epoch", "entry_generation", "request_id", "action", "target", "channel", "text", "scope"},
-	"/api/game":                 {"epoch", "version", "entry_generation", "asset_version", "request_id", "action", "target", "amount", "npc", "quote", "price", "confirm", "slot", "lines", "other", "key"},
+	"/api/game":                 {"epoch", "version", "entry_generation", "asset_version", "request_id", "action", "target", "amount", "npc", "quote", "price", "confirm", "slot", "lines", "other", "key", "mode"},
 	"/api/move":                 {"epoch", "version", "entry_generation", "input_seq", "action", "x", "y", "destination", "target"},
 	"/api/login":                {"account", "password", "request_id"},
 	"/api/characters/templates": {"epoch", "selection_id"},
@@ -231,7 +231,7 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch path {
-	case "/healthz", "/api/config", "/api/state", "/api/events":
+	case "/healthz", "/api/config", "/api/state", "/api/workshop", "/api/events":
 		if r.Method != "GET" {
 			reject(w, 405, "METHOD")
 			return
@@ -311,6 +311,9 @@ func (a *API) read(ctx context.Context, w http.ResponseWriter, r *http.Request, 
 			"csrf": csrf, "schema": store.Schema, "mode": "remake", "phase": "offline",
 			"environment": "local-test", "features": []string{"characters", "enter057"},
 		})
+	case "/api/workshop":
+		result := a.service.Workshop(ctx, token)
+		send(w, result.Status, result.Body)
 	case "/api/state":
 		result := a.service.State(ctx, token)
 		send(w, result.Status, result.Body)
@@ -338,6 +341,8 @@ func stream(w http.ResponseWriter, r *http.Request, events <-chan session.Event)
 	if !write(": subscribed\n\n") {
 		return
 	}
+	encoder := json.NewEncoder(w)
+	var prefix [32]byte
 	ticker := time.NewTicker(10 * time.Second)
 	defer ticker.Stop()
 	for {
@@ -352,8 +357,16 @@ func stream(w http.ResponseWriter, r *http.Request, events <-chan session.Event)
 			if !ok {
 				return
 			}
-			data, err := json.Marshal(e)
-			if err != nil || !write(fmt.Sprintf("id: %d\ndata: %s\n\n", e.ID, data)) {
+			// Encode directly into the response buffer. Encoder terminates the
+			// single data line with a newline. One more newline commits the frame.
+			controller.SetWriteDeadline(time.Now().Add(5 * time.Second))
+			head := append(prefix[:0], "id: "...)
+			head = strconv.AppendInt(head, e.ID, 10)
+			head = append(head, "\ndata: "...)
+			if _, err := w.Write(head); err != nil || encoder.Encode(e) != nil {
+				return
+			}
+			if _, err := io.WriteString(w, "\n"); err != nil || controller.Flush() != nil {
 				return
 			}
 		}

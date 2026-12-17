@@ -26,14 +26,17 @@ type stage struct {
 	flags   []int
 }
 type quest struct {
-	id                   int
-	title, npc, zone     string
-	cell                 maps.Cell
-	dialog, route        string
-	level, previous      int
-	requires             []int
-	start, finish        stage
-	item, core, xp, boss int
+	category, titleReward string
+	repeat                bool
+	kill, kills           int
+	id                    int
+	title, npc, zone      string
+	cell                  maps.Cell
+	dialog, route         string
+	level, previous       int
+	requires              []int
+	start, finish         stage
+	item, core, xp, boss  int
 }
 
 var pearls = []material{{354, 1}, {355, 1}, {356, 1}}
@@ -63,8 +66,32 @@ var catalog = append([]quest{
 		level: 6, previous: 105, requires: []int{3, 4}, start: stage{flags: []int{1019}}, finish: stage{needs: []material{{180, 1}}, flags: []int{5, 1020}}},
 }, expedition()...)
 
+func (q quest) group() string {
+	if q.category != "" {
+		return q.category
+	}
+	if q.boss > 0 {
+		return "challenge"
+	}
+	if q.id <= 2 || q.id >= 201 && q.id <= 209 || q.id == 401 {
+		return "main"
+	}
+	return "side"
+}
+
+func (q quest) progress(a store.Assets) int {
+	n := a.Flags[4000+q.id]
+	if q.repeat && a.Quests[q.id] == 1 {
+		n -= a.Flags[3000+q.id] * q.kills
+	}
+	return max(0, min(n, q.kills))
+}
+
 func (q quest) reward() string {
 	var parts []string
+	if q.titleReward != "" {
+		parts = append(parts, "称号「"+q.titleReward+"」")
+	}
 	if q.item != 0 {
 		parts = append(parts, economy.Name(q.item)+" ×1")
 	}
@@ -86,6 +113,12 @@ func count(a store.Assets, kind int) int {
 
 func (q quest) objective(a store.Assets) string {
 	var parts []string
+	if q.kill > 0 {
+		parts = append(parts, fmt.Sprintf("本图击败 %s %d/%d", combat.MobName(q.zone, q.kill), q.progress(a), q.kills))
+	}
+	if q.repeat {
+		parts = append(parts, fmt.Sprintf("已完成 %d 次，可重复接取", a.Flags[3000+q.id]))
+	}
 	if q.boss > 0 {
 		progress := "未讨伐"
 		if a.Flags[4000+q.id] == 1 {
@@ -124,7 +157,10 @@ func (q quest) objective(a store.Assets) string {
 
 func (q quest) check(c store.Character, a store.Assets, near bool) (string, string) {
 	state := a.Quests[q.id]
-	if state == 2 || a.Grants["quest:"+strconv.Itoa(q.id)] {
+	if q.repeat && state == 2 {
+		state = 0
+	}
+	if !q.repeat && (state == 2 || a.Grants["quest:"+strconv.Itoa(q.id)]) {
 		return "ALREADY_CLAIMED", "已完成"
 	}
 	if state < 0 || state > 1 {
@@ -133,7 +169,7 @@ func (q quest) check(c store.Character, a store.Assets, near bool) (string, stri
 	if c.Stats.HP <= 0 {
 		return "DEAD", "请先复活"
 	}
-	if q.previous != 0 && a.Quests[q.previous] != 2 {
+	if q.previous != 0 && a.Quests[q.previous] != 2 && !a.Grants["quest:"+strconv.Itoa(q.previous)] {
 		return "QUEST_PREREQUISITE", fmt.Sprintf("请先完成任务 %d", q.previous)
 	}
 	for _, flag := range q.requires {
@@ -146,18 +182,25 @@ func (q quest) check(c store.Character, a store.Assets, near bool) (string, stri
 	}
 	s := q.start
 	if state == 1 {
+		if q.kill > 0 && q.progress(a) < q.kills {
+			return "QUEST_KILL", "接取后在本图参与战斗并取得分配资格"
+		}
 		if q.boss > 0 && a.Flags[4000+q.id] != 1 {
 			return "QUEST_BOSS", "接取后参与击败指定首领"
 		}
 		s = q.finish
 	}
+	rounds := 0
+	if q.repeat {
+		rounds = a.Flags[3000+q.id]
+	}
 	for _, flag := range q.start.flags {
-		if a.Flags[flag] != state {
+		if a.Flags[flag] != rounds+state {
 			return "QUEST_STATE", "接取记录不符"
 		}
 	}
 	for _, flag := range q.finish.flags {
-		if a.Flags[flag] != 0 {
+		if a.Flags[flag] != rounds {
 			return "QUEST_STATE", "完成记录不符"
 		}
 	}
@@ -193,13 +236,17 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 	if a.Flags == nil {
 		a.Flags = map[int]int{}
 	}
+	titles := []string{}
 	rows := make([]map[string]any, 0, len(catalog))
 	for _, q := range catalog {
+		if q.titleReward != "" && a.Quests[q.id] == 2 {
+			titles = append(titles, q.titleReward)
+		}
 		near := economy.Near(atlas, c, q.zone, q.cell)
 		code, reason := q.check(c, a, near)
-		rows = append(rows, map[string]any{"id": q.id, "npc": q.npc, "map": q.zone, "cell": q.cell, "near": near, "title": q.title, "dialog": q.dialog, "objective": q.objective(a), "reward": q.reward(), "state": a.Quests[q.id], "allowed": code == "", "reason": reason})
+		rows = append(rows, map[string]any{"category": q.group(), "repeat": q.repeat, "title_reward": q.titleReward, "rounds": a.Flags[3000+q.id], "id": q.id, "npc": q.npc, "map": q.zone, "cell": q.cell, "near": near, "title": q.title, "dialog": q.dialog, "objective": q.objective(a), "reward": q.reward(), "state": a.Quests[q.id], "allowed": code == "", "reason": reason})
 	}
-	return map[string]any{"version": RulesVersion, "states": a.Quests, "flags": a.Flags, "rows": rows}
+	return map[string]any{"titles": titles, "version": RulesVersion, "states": a.Quests, "flags": a.Flags, "rows": rows}
 }
 
 func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
@@ -211,6 +258,9 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 	next := *ch
 	a := &next.Assets
 	state := a.Quests[q.id]
+	if q.repeat && state == 2 && action == "quest_start" {
+		state = 0
+	}
 	if state == 2 {
 		return "ALREADY_CLAIMED"
 	}
@@ -222,6 +272,7 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 	}
 	a.Bag = slices.Clone(a.Bag)
 	a.Pets = slices.Clone(a.Pets)
+	a.ClonePetBook()
 	a.Quests = stdmaps.Clone(a.Quests)
 	a.Flags = stdmaps.Clone(a.Flags)
 	if a.Quests == nil {
@@ -244,7 +295,7 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 		}
 	}
 	for _, flag := range s.flags {
-		a.Flags[flag] = 1
+		a.Flags[flag]++
 	}
 	a.Quests[q.id] = state + 1
 	next.Op.Result = "已接取「" + q.title + "」"
@@ -270,6 +321,7 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 			a.Grants = map[string]bool{}
 		}
 		a.Grants["quest:"+target] = true
+		pets.Discover(a)
 		next.Op.Result = "已完成「" + q.title + "」 · " + q.reward()
 	}
 	*ch = next

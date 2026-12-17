@@ -2,6 +2,7 @@ package quests
 
 import (
 	"fmt"
+	"lrmm/content"
 	"lrmm/internal/combat"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
@@ -54,17 +55,28 @@ func expedition() []quest {
 			route:  fmt.Sprintf("%s %s (%d,%d)，默认击败后 30 秒重现。", r.zone, r.name, r.home[0], r.home[1]),
 			start:  stage{flags: []int{2000 + id}}, finish: stage{flags: []int{3000 + id}}, xp: combat.PlannedXP(r.level) * 8})
 	}
+	for _, x := range content.Current.Quests {
+		q := quest{category: x.Category, repeat: x.Repeat, kill: x.Kill, kills: x.Kills, titleReward: x.TitleReward, id: x.ID, title: x.Title, npc: x.NPC, zone: x.Map, cell: x.Cell, level: x.Level, previous: x.Previous, dialog: x.Dialog, route: x.Route,
+			start: stage{flags: []int{2000 + x.ID}}, finish: stage{flags: []int{3000 + x.ID}, consume: true}, item: x.Item, core: x.Core, boss: x.Boss, xp: x.XP}
+		for _, need := range x.Needs {
+			q.finish.needs = append(q.finish.needs, material{need[0], need[1]})
+		}
+		out = append(out, q)
+	}
 	return out
 }
 
 // Credit is called in the settlement transaction for each frozen recipient.
 func Credit(a *store.Assets, zone string, kind int) {
-	if !combat.IsBoss(zone, kind) {
-		return
-	}
 	for _, q := range catalog {
-		if q.zone == zone && q.boss == kind && a.Quests[q.id] == 1 && a.Flags[2000+q.id] == 1 {
+		if q.zone != zone || a.Quests[q.id] != 1 || a.Flags[2000+q.id] == 0 {
+			continue
+		}
+		if q.boss > 0 && q.boss == kind && combat.IsBoss(zone, kind) {
 			a.Flags[4000+q.id] = 1
+		}
+		if q.kill > 0 && q.kill == kind && a.Flags[4000+q.id] < q.kills*a.Flags[2000+q.id] {
+			a.Flags[4000+q.id]++
 		}
 	}
 }

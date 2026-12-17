@@ -257,11 +257,11 @@ def chapter(g):
     g.walk('057')
     g.move(91,110)
     stock = market.count(p,4338)
-    qty = min(20,max(0,(market.gold(p)-500)//100))
+    qty = min(20,max(0,(market.gold(p)-500)//45))
     assert qty >= 4
     campaign.buy(g,{6:qty})
     assert market.count(p,4338)==stock+qty
-    g.mark('chapter supplies', count=qty, cost=100*qty)
+    g.mark('chapter supplies', count=qty, cost=45*qty)
     campaign.approach(g, 201)
     if campaign.quest(p,201)['state'] == '0':
         g.cmd('quest-submit')
@@ -439,7 +439,7 @@ def main(*, folder, audit, restart, extra=None, diagnose=None):
     assert socket.is_dir() and not socket.is_relative_to(root/'var/s1')
     assert not folder.is_relative_to(root/'var/s1') and not folder.is_relative_to(socket)
     assert all(callable(getattr(audit, k)) for k in ('accounts','reconcile','settlements','check'))
-    assert callable(restart) and ui.BASE == 'http://[::1]:18874'
+    assert callable(restart) and ui.BASE == 'http://[::1]:18974'
     assert ui.URL == ui.BASE+'/?mode=remake'
     routes.check()
     assert all(os.environ.get('S1_'+part+'_'+i) for part in ('USER','PASS') for i in 'ABC')

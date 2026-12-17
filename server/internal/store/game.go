@@ -13,6 +13,9 @@ import (
 func (s *Store) Assets(ctx context.Context, id string) (Assets, error) {
 	var a Assets
 	err := s.pool.QueryRow(ctx, `SELECT state FROM character_assets WHERE character_id=$1::text::bigint`, id).Scan(&a)
+	if err == nil && !validInventory(a) {
+		return Assets{}, errors.New("invalid stored inventory")
+	}
 	return a, err
 }
 
@@ -164,6 +167,9 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if err := recordItems(ctx, tx, id, op.Version, old, a, nil); err != nil {
 		return err
 	}
+	if (c.Reason == "pet_mix") != (c.MixParents != [2]string{}) || !persistentMix(old, a, c.MixParents) {
+		return rejection("INVALID_ASSETS")
+	}
 	if err := recordPets(ctx, tx, id, op.Version, old, a, nil); err != nil {
 		return err
 	}
@@ -178,8 +184,31 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if err != nil || (bank != priorBank && int64(bank)-int64(priorBank) != previous-int64(gold)) {
 		return rejection("INVALID_ASSETS")
 	}
-	if !validBoundChange(old, a, previous, int64(gold), int64(priorBank), int64(bank)) {
+	// Combat credits are free GP. A simultaneous revival spends against
+	// the post-award wallet, even when the net debit is smaller than the fee.
+	beforeDebit := previous
+	if c.Reason == "revival" {
+		beforeDebit = int64(gold) + int64(c.ReviveFee)
+		want := old.BoundGold
+		if want > int(gold) {
+			want -= min(want, c.ReviveFee)
+		}
+		if a.BoundGold != want || bank != priorBank || int64(old.BoundGold) > previous {
+			return rejection("INVALID_ASSETS")
+		}
+	}
+	if !validBoundChange(old, a, beforeDebit, int64(gold), int64(priorBank), int64(bank)) {
 		return rejection("INVALID_ASSETS")
+	}
+	if c.Reason == "revival" {
+		if c.Hero.Map != "057" || c.Hero.Cell != [2]int{91, 110} || c.ReviveFee != RecoveryCost(int(gold)+c.ReviveFee) || (len(c.Settlements) == 0 && previous != int64(gold)+int64(c.ReviveFee)) {
+			return rejection("INVALID_SETTLEMENT")
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO revival_ledger(character_id,version,fee,wallet_before,wallet_after) VALUES ($1,$2,$3,$4,$5)`, id, op.Version, c.ReviveFee, int(gold)+c.ReviveFee, gold); err != nil {
+			return err
+		}
+	} else if c.ReviveFee != 0 {
+		return rejection("INVALID_SETTLEMENT")
 	}
 	if int64(gold) != previous {
 		if _, err := tx.Exec(ctx, `INSERT INTO gp_ledger(character_id,version,reason,balance_before,balance_after,bank_before,bank_after,bound_before,bound_after,bound_bank_before,bound_bank_after)
@@ -250,11 +279,12 @@ func recordDrops(ctx context.Context, tx pgx.Tx, c Change, id int64) error {
 
 func pickup(ctx context.Context, tx pgx.Tx, c Change, before Assets) error {
 	var kind, qty int
+	var personal bool
 	err := tx.QueryRow(ctx, `WITH taken AS (
  DELETE FROM ground_drops WHERE id=$1 AND expires>$2
- AND zone=$5 AND (owner_id=$3::text::bigint OR protected_until<=$2) RETURNING id,kill_id,kind,qty)
+ AND zone=$5 AND (owner_id=$3::text::bigint OR protected_until<=$2) RETURNING id,kill_id,kind,qty,protected_until=expires AS personal), claimed AS (
  INSERT INTO pickups(drop_id,kill_id,kind,qty,picked_by,version,picked_at)
- SELECT id,kill_id,kind,qty,$3::text::bigint,$4,$2 FROM taken RETURNING kind,qty`, c.Pickup, c.Now, c.Hero.ID, c.Op.Version, c.Hero.Map).Scan(&kind, &qty)
+ SELECT id,kill_id,kind,qty,$3::text::bigint,$4,$2 FROM taken RETURNING drop_id) SELECT kind,qty,personal FROM taken JOIN claimed ON drop_id=id`, c.Pickup, c.Now, c.Hero.ID, c.Op.Version, c.Hero.Map).Scan(&kind, &qty, &personal)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return rejection("DROP_UNAVAILABLE")
 	}
@@ -269,6 +299,9 @@ func pickup(ctx context.Context, tx pgx.Tx, c Change, before Assets) error {
 	}
 	// A stale in-memory drop must never settle with a different item or
 	// quantity. Stacking may legitimately change the number of instances.
+	if SharedMaterial(kind) && personal && boundQuantity(c.Assets.Bag, kind)-boundQuantity(before.Bag, kind) != qty {
+		return rejection("INVALID_ASSETS")
+	}
 	if quantity(c.Assets.Bag, kind)-quantity(before.Bag, kind) != int64(qty) {
 		return rejection("INVALID_ASSETS")
 	}

@@ -49,7 +49,8 @@ func (l *lease) crew() []combat.Companion {
 		if m != nil {
 			cell = m.Pos.Cell
 		}
-		team = append(team, combat.Companion{Pet: pets.Effective(v, l.actor.Level), Cell: cell, Race: pets.Race(v.Kind), GearPower: pets.GearBonus(v)})
+		e := pets.Effective(v, l.actor.Level)
+		team = append(team, combat.Companion{Pet: e, Cell: cell, Race: pets.Race(v.Kind), GearPower: pets.GearBonus(v) + pets.PowerBonus(e)})
 	}
 	slices.SortFunc(team, func(a, b combat.Companion) int { return a.Slot - b.Slot })
 	return team
@@ -180,11 +181,27 @@ func (l *lease) petCommand(ch *store.Change, r Request) string {
 	if r.Slot != nil {
 		slot = *r.Slot
 	}
-	return pets.Apply(l.service.atlas, ch, pets.Command{Action: r.Action, Target: r.Target, Other: r.Other, Slot: slot, Confirm: r.Confirm}, l.service.roll)
+	return pets.Apply(l.service.atlas, ch, pets.Command{Action: r.Action, Target: r.Target, Other: r.Other, Slot: slot, Confirm: r.Confirm, Terms: &pets.MixTerms{Price: r.Price, Chance: r.Amount}}, l.service.roll)
 }
 
 // Cast against effective mana without ever replacing the persistent pet.
 func (l *lease) castSpell(a *combat.Arena, ch *store.Change, r Request) string {
+	if code := l.checkPetAuto(r); code != "" {
+		return code
+	}
+	if r.Mode == "auto" {
+		origin := l.actor
+		if l.solo != "" {
+			m := l.pet(l.solo)
+			if m == nil {
+				return "INVALID_PET"
+			}
+			origin.Cell = m.Pos.Cell
+		}
+		if !a.CanAttack(origin, l.target) {
+			return "INVALID_TARGET"
+		}
+	}
 	if r.Other == "" {
 		return a.Cast(ch, l.combatant(), r.Key, r.Target, r.Other)
 	}

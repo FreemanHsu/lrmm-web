@@ -240,8 +240,8 @@ func TestBatchAndRare(t *testing.T) {
 	}
 	Add(b, 5917, 1)
 	sell := f.order("sell")
-	sell.Lines = []Line{{ID: b.Bag[0].ID, Slot: 0, Qty: 2, Price: "5"}, {ID: b.Bag[1].ID, Slot: 1, Qty: 2, Price: "1375"}}
-	sell.Price = "1385"
+	sell.Lines = []Line{{ID: b.Bag[0].ID, Slot: 0, Qty: 2, Price: "5"}, {ID: b.Bag[1].ID, Slot: 1, Qty: 2, Price: "55"}}
+	sell.Price = "65"
 	f.check(sell, "INVALID_AMOUNT")
 	sell.Lines[1].Qty = 1
 	f.check(sell, "CONFIRM_RARE")
@@ -250,7 +250,7 @@ func TestBatchAndRare(t *testing.T) {
 	f.check(sell, "GOLD_OVERFLOW")
 	f.Hero.Gold = "0"
 	f.check(sell, "")
-	if f.Hero.Gold != "1385" || len(b.Bag) != 1 || b.Bag[0].Qty != 1 {
+	if f.Hero.Gold != "65" || len(b.Bag) != 1 || b.Bag[0].Qty != 1 {
 		t.Fatal(f.Change)
 	}
 }
@@ -324,7 +324,7 @@ func TestPublishedCatalog(t *testing.T) {
 		Items map[int]struct{ Sell string }
 		Shop  struct{ Lines []struct{ Price string } }
 	}
-	if err := json.Unmarshal(data, &view); err != nil || view.Items[5917].Sell != "1375" || view.Shop.Lines[0].Price != "20" {
+	if err := json.Unmarshal(data, &view); err != nil || view.Items[5917].Sell != "55" || view.Shop.Lines[0].Price != "20" {
 		t.Fatal(err, string(data))
 	}
 }
@@ -402,5 +402,22 @@ func TestRoadsideShopsAndQuestStacks(t *testing.T) {
 	}
 	if f.Hero.Gold != "960" {
 		t.Fatal(f.Hero.Gold)
+	}
+}
+
+func TestUpgradedOrdinarySale(t *testing.T) {
+	f := setup(t)
+	f.Assets.Bag = []store.Item{{ID: "hat", Kind: 201, Upgrade: 10, Qty: 1}}
+	cmd := f.order("sell")
+	cmd.Lines = []Line{{ID: "hat", Qty: 1, Price: "10"}}
+	cmd.Price = "10"
+	if items[201].Rare || !visibleItems(f.Assets)[5407].BoundNoSale {
+		t.Fatal("sale fixture")
+	}
+	f.check(cmd, "CONFIRM_RARE")
+	cmd.Confirm = true
+	f.check(cmd, "")
+	if f.Hero.Gold != "1010" || len(f.Assets.Bag) > 0 {
+		t.Fatal("sale receipt")
 	}
 }

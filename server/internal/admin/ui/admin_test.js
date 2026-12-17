@@ -5,7 +5,7 @@ const { test } = require("node:test");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { allowed, changes, command, tuning, post } = require("./admin.js");
+const { allowed, changes, command, tuning, post, availablePresets, rollbackBlock, verifyPreview, estimates } = require("./admin.js");
 const read = file => fs.readFileSync(path.join(__dirname, file), "utf8");
 
 test("permissions default to read-only and omit irrelevant fields", () => {
@@ -127,4 +127,58 @@ test("login clears password, preview requires a separate click, cancel/expiry in
   assert.equal(elements.login.hidden, false);
   assert.equal(elements.identity.textContent, "");
   assert.equal(elements.account.value, "");
+});
+
+const standard = { experience: 2, gold: 2, drop_percent: 100, respawn_seconds: 5, market_percent: 100,
+  mix_percent: 100, skill_percent: 100, quest_percent: 100, revive_gp: 30, core_percent: 100, fusion_percent: 100 };
+
+test("presets are server-defined and limited to the current world", () => {
+  const casual = { ...standard, experience: 3 };
+  const test = { ...standard, experience: 5, gold: 5 };
+  const presets = { standard, casual, test, unknown: standard };
+  assert.deepEqual(availablePresets({ presets }), { standard, casual });
+  assert.deepEqual(availablePresets({ presets, test_world: true }), { standard, casual, test });
+  assert.deepEqual(availablePresets({ presets: { standard: {}, casual: test, test: standard } }), {});
+  assert.deepEqual(availablePresets({ presets: { test }, test_world: "true" }), {});
+  for (const key of ["experience", "gold"]) {
+    const values = { ...standard, [key]: 5 };
+    assert.throws(() => command("maintainer", "publish", { values }), /TEST_ONLY/);
+    assert.deepEqual(command("maintainer", "publish", { values, testWorld: true }).values, values);
+  }
+  assert.throws(() => command("operator", "publish", { values: test, testWorld: true }), /OPERATOR_DENIED/);
+});
+
+test("core drops, fusion fees and success multipliers are independent", () => {
+  const values = { ...standard, core_percent: 300, fusion_percent: 50, mix_percent: 70 };
+  assert.deepEqual(command("maintainer", "publish", { values }).values, values);
+  assert.deepEqual(changes(tuning, standard, values).filter(r => r[3]).map(r => r[3]), [-30, 200, -50]);
+  assert.deepEqual(changes(estimates, { core: 40, chance: 80 }, { core: 120, chance: 40 }).map(r => r[3]), [80, -40]);
+  for (const [key, min, max] of [["fusion_percent", 50, 150], ["core_percent", 25, 300]]) {
+    for (const bad of [min - 1, max + 1, undefined]) {
+      assert.throws(() => command("maintainer", "publish", { values: { ...values, [key]: bad } }), /INVALID_RULES/);
+    }
+  }
+});
+
+test("rollback is limited to compatible manifests, valid values and world type", () => {
+  const build = { id: "current" };
+  const row = { data: { manifest: build.id, values: standard } };
+  assert.equal(rollbackBlock(row, build, false), "");
+  assert.match(rollbackBlock(row, { id: "other" }, true), /内容版本不同/);
+  assert.match(rollbackBlock({}, build, false), /存档兼容/);
+  assert.match(rollbackBlock({ data: { manifest: build.id, values: {} } }, build, false), /不完整/);
+  const test = { data: { ...row.data, values: { ...standard, experience: 5 } } };
+  assert.match(rollbackBlock(test, build, false), /隔离测试/);
+  assert.equal(rollbackBlock(test, build, true), "");
+});
+
+test("confirm requires a matching edition, complete deltas and exact server-side values", () => {
+  const before = Object.fromEntries(Object.keys(estimates).map(k => [k, 1]));
+  const next = { ...standard, core_percent: 120 };
+  const info = { version: 7, before_values: standard, after_values: next, before, after: before };
+  verifyPreview(info, 7, standard, next);
+  assert.throws(() => verifyPreview(info, 6, standard, next), /STALE_RULES/);
+  assert.throws(() => verifyPreview(info, 7, next, next), /STALE_RULES/);
+  assert.throws(() => verifyPreview(info, 7, standard, standard), /INVALID_RULES/);
+  assert.throws(() => verifyPreview({ ...info, after: { ...before, chance: undefined } }, 7, standard, next), /INVALID_RULES/);
 });

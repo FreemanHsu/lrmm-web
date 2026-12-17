@@ -30,7 +30,6 @@ import (
 	"time"
 )
 
-const origin = "http://[::1]:18872"
 const spacing = 250 * time.Millisecond
 
 type credentials struct {
@@ -43,11 +42,15 @@ type options struct {
 	n, pets              int
 	duration, p95, lag   time.Duration
 	fraction             float64
+	repeat               int
 }
 
 func (o options) valid() bool {
 	if !slices.Contains([]int{10, 25, 50, 100, 150, 200, 300}, o.n) || o.file == "" || o.layout != "same" && o.layout != "spread" || o.pets != 0 && o.pets != 3 ||
 		o.duration < 5*time.Second || o.duration > 5*time.Minute || o.p95 <= 0 || o.lag <= 0 || o.fraction < 0 || o.fraction > 1 || math.IsNaN(o.fraction) {
+		return false
+	}
+	if o.repeat < 1 || o.repeat > 900 || (o.repeat > 1 && (o.n != 50 || o.pets != 3 || o.phases != "baseline,move" || o.duration != 5*time.Minute)) {
 		return false
 	}
 	seen := map[string]bool{}
@@ -186,6 +189,10 @@ func (s *sample) result(name string, ended time.Time) fields {
 }
 func (s *sample) stop(o options) string {
 	switch {
+	case s.counts["stream_dropped"] > 0:
+		return "stream_dropped"
+	case s.counts["inactive_player"] > 0:
+		return "inactive_player"
 	case s.calls == 0:
 		return "no_requests"
 	case float64(s.fail)/float64(s.calls) > o.fraction:
@@ -250,6 +257,7 @@ type user struct {
 	read       atomic.Int64
 	slow       atomic.Bool
 	last       time.Time
+	detached   bool // last HTTP response, owned by the command goroutine
 	cancel     context.CancelFunc
 	done       chan struct{}
 }
@@ -314,6 +322,7 @@ func problem(status int, raw []byte) string {
 	return "http_" + strconv.Itoa(status)
 }
 func (u *user) call(ctx context.Context, path string, body fields, out any) bool {
+	u.detached = false
 	if !u.pace(ctx) {
 		return false
 	}
@@ -358,6 +367,7 @@ func (u *user) call(ctx context.Context, path string, body fields, out any) bool
 			reason = "ack"
 		}
 	}
+	u.detached = path == "social/view" && reason == "INVALID_PHASE"
 	return u.meter.request(label, reason, began)
 }
 
@@ -482,8 +492,12 @@ func (u *user) disconnect() {
 	}
 }
 func (u *user) reconnect(ctx context.Context) bool {
+	return u.resubscribe(ctx, false)
+}
+
+func (u *user) resubscribe(ctx context.Context, slow bool) bool {
 	u.disconnect()
-	u.slow.Store(false)
+	u.slow.Store(slow)
 	u.meter.count("disconnect")
 	if !wait(ctx, 600*time.Millisecond) || !u.subscribe(ctx) || !u.state(ctx, false) {
 		u.meter.count("resync_failed")
@@ -543,14 +557,24 @@ func (u *user) logout(ctx context.Context) {
 func (u *user) fields() fields {
 	return fields{"epoch": u.epoch, "entry_generation": u.current.Load().Entry}
 }
-func (u *user) move(ctx context.Context, to cell) {
+func (u *user) checkMovement(before int64, moved bool) {
+	if !moved || u.read.Load() <= before {
+		u.meter.count("inactive_player")
+	} else {
+		u.meter.count("active_players")
+	}
+}
+
+func (u *user) move(ctx context.Context, to cell) bool {
 	s := u.current.Load()
 	u.seq = max(u.seq, s.World.Motion.Seq) + 1
 	b := u.fields()
 	b["version"], b["input_seq"], b["action"], b["x"], b["y"] = s.Version, u.seq, "move", to[0], to[1]
 	if u.call(ctx, "move", b, nil) {
 		u.meter.count("move_accepted")
+		return true
 	}
+	return false
 }
 func (u *user) attack(ctx context.Context, index int) {
 	s := u.current.Load()
@@ -602,6 +626,19 @@ func (u *user) page(ctx context.Context) (deal, bool) {
 	ok := u.call(ctx, "social/view", u.fields(), &v)
 	return v.Trade, ok
 }
+
+// A slow reader may still have buffered frames after the server has
+// detached it. Keep the rejected request in the error rate and renew
+// the stream immediately, with the same per-frame delay. Never retry a
+// write, or change the behavior of ordinary subscribers.
+func (u *user) pollSocial(ctx context.Context, slow bool) bool {
+	if _, ok := u.page(ctx); !ok && slow && u.detached {
+		u.meter.count("slow_detached")
+		return u.resubscribe(ctx, true)
+	}
+	return true
+}
+
 func pair(sides []side, a, b string, gpA, gpB int64) bool {
 	if len(sides) != 2 || a == b {
 		return false
@@ -648,12 +685,15 @@ func transact(ctx context.Context, a, b *user) bool {
 			}
 			cmd["key"], cmd["trade_version"] = key, v.Revision
 			if action == "offer" {
-				cmd["offer"] = fields{"gp": 1, "items": []string{}, "pets": []string{}}
+				// Force a non-zero transfer so both GP ledgers are exercised.
+				amount := int64(1)
 				if u == a {
-					ga = 1
+					amount = 3
+					ga = amount
 				} else {
-					gb = 1
+					gb = amount
 				}
+				cmd["offer"] = fields{"gp": amount, "items": []string{}, "pets": []string{}}
 			}
 			if action == "confirm" && (!v.Sides[0].Locked || !v.Sides[1].Locked) {
 				return false
@@ -669,7 +709,7 @@ func transact(ctx context.Context, a, b *user) bool {
 			ID    string
 			Sides []side
 		}) bool {
-			return h.ID == key && pair(h.Sides, a.id, b.id, 1, 1)
+			return h.ID == key && pair(h.Sides, a.id, b.id, 3, 1)
 		}) {
 			return false
 		}
@@ -714,6 +754,8 @@ func phase(ctx context.Context, name string, users []*user, d time.Duration) {
 			return
 		}
 		action := 0
+		before := u.read.Load()
+		moved := false
 		for time.Now().Before(end) && ctx.Err() == nil {
 			began := time.Now()
 			switch name {
@@ -723,7 +765,9 @@ func phase(ctx context.Context, name string, users []*user, d time.Duration) {
 					if u.current.Load().World.Player.Cell == goal {
 						goal = u.home
 					}
-					u.move(ctx, goal)
+					if u.move(ctx, goal) {
+						moved = true
+					}
 				}
 			case "chat":
 				if (action+i)%3 == 0 {
@@ -732,8 +776,8 @@ func phase(ctx context.Context, name string, users []*user, d time.Duration) {
 			case "combat":
 				u.attack(ctx, i+action)
 			}
-			if time.Until(end) > spacing {
-				u.page(ctx)
+			if time.Until(end) > spacing && !u.pollSocial(ctx, slow) {
+				return
 			}
 			action++
 			if !wait(ctx, min(time.Until(end), time.Until(began.Add(1500*time.Millisecond)))) {
@@ -746,6 +790,11 @@ func phase(ctx context.Context, name string, users []*user, d time.Duration) {
 		}
 		if !u.state(ctx, true) {
 			u.meter.count("probe_failed")
+		}
+		// A /state probe does not prove that this particular SSE stream
+		// delivered an event. Check before reconnect can advance read.
+		if name == "move" && d == 5*time.Minute && ctx.Err() == nil {
+			u.checkMovement(before, moved)
 		}
 		select {
 		case <-u.done:
@@ -807,37 +856,51 @@ func run(ctx context.Context, o options, list []credentials, rt http.RoundTrippe
 		results["stop"] = "fixture_or_login"
 		code = 2
 	} else {
-		for _, name := range strings.Split(o.phases, ",") {
-			if ctx.Err() != nil {
-				break
-			}
-			phase(ctx, name, users, o.duration)
-			s := m.rotate()
-			phases = append(phases, s.result(name, time.Now()))
-			reason := s.stop(o)
-			if reason == "" && s.counts["lost_at_probe"]+s.counts["probe_failed"] > 0 {
-				reason = "stream_or_probe"
-			}
-			if reason == "" && name == "trade" && s.counts["trades_verified"] != o.n/2 {
-				reason = "trade"
-			}
-			if reason == "" {
-				switch {
-				case name == "combat" && s.counts["attack_started"] == 0:
-					reason = "no_combat"
-				case name == "chat" && s.counts["chat_sent"] == 0:
-					reason = "no_chat"
-				case (name == "move" || name == "reconnect" || name == "slow") && (s.counts["move_accepted"] == 0 || s.normal.count == 0):
-					reason = "no_movement_stream"
-				case name == "slow" && s.slow.count == 0:
-					reason = "no_slow_frames"
-				case name == "reconnect" && s.counts["resynced"] != o.n:
-					reason = "reconnect"
+	cycles:
+		for cycle := 0; cycle < o.repeat; cycle++ {
+			for _, name := range strings.Split(o.phases, ",") {
+				if ctx.Err() != nil {
+					break
+				}
+				phase(ctx, name, users, o.duration)
+				s := m.rotate()
+				result := s.result(name, time.Now())
+				phases = append(phases, result)
+				if o.repeat > 1 {
+					if err := json.NewEncoder(os.Stderr).Encode(result); err != nil {
+						results["stop"] = "telemetry"
+						code = 3
+						break cycles
+					}
+				}
+				reason := s.stop(o)
+				if reason == "" && s.counts["lost_at_probe"]+s.counts["probe_failed"] > 0 {
+					reason = "stream_or_probe"
+				}
+				if reason == "" && name == "trade" && s.counts["trades_verified"] != o.n/2 {
+					reason = "trade"
+				}
+				if reason == "" {
+					switch {
+					case name == "combat" && s.counts["attack_started"] == 0:
+						reason = "no_combat"
+					case name == "chat" && s.counts["chat_sent"] == 0:
+						reason = "no_chat"
+					case (name == "move" || name == "reconnect" || name == "slow") && (s.counts["move_accepted"] == 0 || s.normal.count == 0):
+						reason = "no_movement_stream"
+					case name == "slow" && s.slow.count == 0:
+						reason = "no_slow_frames"
+					case name == "reconnect" && s.counts["resynced"] != o.n:
+						reason = "reconnect"
+					}
+				}
+				if reason != "" {
+					results["stop"] = reason
+					code = 3
+					break cycles
 				}
 			}
-			if reason != "" {
-				results["stop"] = reason
-				code = 3
+			if ctx.Err() != nil {
 				break
 			}
 		}
@@ -848,7 +911,7 @@ func run(ctx context.Context, o options, list []credentials, rt http.RoundTrippe
 	parallel(o.n, 24, func(i int) { users[i].logout(cleanup) })
 	finish := m.rotate()
 	results["cleanup"] = finish.result("cleanup", time.Now())
-	if code == 0 && (finish.fail != 0 || finish.actions["logout"] != o.n) {
+	if code == 0 && (finish.fail != 0 || finish.actions["logout"] != o.n || finish.counts["stream_dropped"] > 0) {
 		code = 3
 		results["stop"] = "logout"
 	}
@@ -870,6 +933,7 @@ func main() {
 	flag.DurationVar(&o.p95, "max-p95", 2*time.Second, "stop after phase exceeding HTTP p95")
 	flag.DurationVar(&o.lag, "max-lag", 3*time.Second, "stop after phase exceeding normal SSE age p95")
 	flag.Float64Var(&o.fraction, "max-errors", .05, "maximum failed HTTP fraction")
+	flag.IntVar(&o.repeat, "cycles", 1, "repeat a 50-player 5m baseline and 5m movement pair without logging out")
 	flag.Parse()
 	if !o.valid() || flag.NArg() != 0 {
 		os.Stdout.WriteString("{\"exit\":2,\"stop\":\"invalid_options\"}\n")

@@ -45,7 +45,7 @@ func TestFixturesAndStages(t *testing.T) {
 	if _, ok := accounts(path, 1); ok {
 		t.Fatal("unsafe mode")
 	}
-	o := options{n: 10, file: path, layout: "same", pets: 3, phases: "baseline,move,chat,trade,combat,slow,reconnect", duration: 20 * time.Second, p95: time.Second, lag: time.Second}
+	o := options{repeat: 1, n: 10, file: path, layout: "same", pets: 3, phases: "baseline,move,chat,trade,combat,slow,reconnect", duration: 20 * time.Second, p95: time.Second, lag: time.Second}
 	for _, n := range []int{10, 25, 50, 100, 150, 200, 300} {
 		o.n = n
 		if !o.valid() {
@@ -136,7 +136,7 @@ func TestIsolatedLoginReconnectAndLogout(t *testing.T) {
 	streamCount := 0
 	u = makeUser(mock(func(r *http.Request) *http.Response {
 		u.last = time.Time{} // skip pacing only inside this fake transport
-		if r.URL.Scheme != "http" || r.URL.Host != "[::1]:18872" {
+		if r.URL.Scheme != "http" || "http://"+r.URL.Host != origin {
 			t.Fatal("non-local address")
 		}
 		var b fields
@@ -175,6 +175,10 @@ func TestIsolatedLoginReconnectAndLogout(t *testing.T) {
 			return reply(fields{"input_seq": b["input_seq"]})
 		case "/api/social":
 			return reply(fields{"request_id": b["request_id"]})
+		case "/api/social/view":
+			out := reply(fields{"code": "INVALID_PHASE"})
+			out.StatusCode = 409
+			return out
 		case "/api/logout":
 			return reply(fields{"revoked": true})
 		default:
@@ -190,9 +194,16 @@ func TestIsolatedLoginReconnectAndLogout(t *testing.T) {
 	if !u.reconnect(ctx) || streamCount != 2 || u.current.Load().Event != 5 {
 		t.Fatal("resubscription")
 	}
+	if !u.pollSocial(ctx, false) || streamCount != 2 {
+		t.Fatal("ordinary subscriber changed")
+	}
+	u.slow.Store(true)
+	if !u.pollSocial(ctx, true) || streamCount != 3 || !u.slow.Load() || u.current.Load().Event != 6 {
+		t.Fatal("slow resubscription")
+	}
 	u.logout(ctx)
 	s := m.rotate()
-	if s.fail != 0 || s.counts["resynced"] != 1 || s.actions["logout"] != 1 {
+	if s.fail != 2 || s.errors["social/view/INVALID_PHASE"] != 2 || s.counts["slow_detached"] != 1 || s.counts["resynced"] != 2 || s.actions["logout"] != 1 {
 		t.Fatal("unexpected failures")
 	}
 	raw, _ := json.Marshal(s.result("test", time.Now()))
@@ -235,10 +246,11 @@ func TestTradePairAndTerms(t *testing.T) {
 				phase = "open"
 				revision++
 			case "offer":
-				if b["offer"].(map[string]any)["gp"] != float64(1) {
+				amount := []int64{3, 1}[index]
+				if b["offer"].(map[string]any)["gp"] != float64(amount) {
 					t.Fatal("unexpected amount")
 				}
-				sides[index].GP = 1
+				sides[index].GP = amount
 				revision++
 			case "lock":
 				sides[index].Locked = true
@@ -259,11 +271,11 @@ func TestTradePairAndTerms(t *testing.T) {
 	if !transact(context.Background(), a, b) || commands != 8 || revision != 4 {
 		t.Fatal("failed normal trade")
 	}
-	if pair(sides, "a", "outsider", 1, 1) || pair(sides, "a", "b", 2, 1) {
+	if pair(sides, "a", "outsider", 3, 1) || pair(sides, "a", "b", 2, 1) {
 		t.Fatal("unexpected terms accepted")
 	}
 	sides[0].Items = []json.RawMessage{json.RawMessage("{}")}
-	if pair(sides, "a", "b", 1, 1) {
+	if pair(sides, "a", "b", 3, 1) {
 		t.Fatal("unexpected asset")
 	}
 }
@@ -284,5 +296,28 @@ func TestErrorRedactionAndRedirect(t *testing.T) {
 	raw, _ := json.Marshal(m.s.result("test", time.Now()))
 	if strings.Contains(string(raw), "sensitive") || strings.Contains(string(raw), "private") || !strings.Contains(string(raw), "http_307") {
 		t.Fatal("error redaction")
+	}
+}
+
+func TestSoakLimit(t *testing.T) {
+	o := options{n: 50, pets: 3, layout: "same", phases: "baseline,move", duration: 5 * time.Minute, repeat: 145, file: "fixtures", p95: 2 * time.Second, lag: 3 * time.Second}
+	if !o.valid() {
+		t.Fatal("bounded soak rejected")
+	}
+	o.repeat = 0
+	if o.valid() {
+		t.Fatal("zero cycles")
+	}
+	o.repeat = 145
+	for _, bad := range []int{10, 100, 300} {
+		o.n = bad
+		if o.valid() {
+			t.Fatal("unsafe repeated load")
+		}
+	}
+	o.n = 50
+	o.phases = "trade"
+	if o.valid() {
+		t.Fatal("unbounded transactions")
 	}
 }

@@ -178,7 +178,7 @@ func Serve(dir string, api func(string) http.Handler, fail chan<- error) (func()
 			closeAll()
 			return nil, errors.New("invalid game endpoint certificate")
 		}
-		host := net.JoinHostPort(r.Local.String(), "18876")
+		host := net.JoinHostPort(r.Local.String(), "18976")
 		ln, e := net.Listen("tcp4", host)
 		if e != nil {
 			closeAll()

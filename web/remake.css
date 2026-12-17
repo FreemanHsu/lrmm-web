@@ -164,3 +164,15 @@ canvas{display:block;max-width:100%;max-height:calc(100dvh - 130px);object-fit:c
 #economy-header{top:30px}
 #battle-panel button,#battle-panel select,#battle-panel input{scroll-margin-block:86px 34px}
 #quest-panel input{min-width:0;width:56px;padding:5px}
+
+#workshop,#compendium{border:1px solid #52718d;border-radius:6px;padding:8px;background:#10263a;overflow-wrap:anywhere}
+#workshop summary,#compendium summary{cursor:pointer;color:#ffe199;font-weight:bold}
+#workshop[open]>*,#compendium[open]>*{margin:5px 0}
+#workshop select,#compendium select,#workshop #work-search,#compendium #dex-filter{min-width:0;max-width:100%;flex:1 1 88px}
+#economy-panel #work-only{width:auto;vertical-align:middle;margin-right:6px}
+#work-preview,#dex-records{border-radius:4px;background:#091d2d;padding:6px;line-height:1.55}
+#work-preview,#dex-clues{white-space:pre-line}
+#work-note,#dex-clues{display:block;line-height:1.5}
+#dex-records{max-height:180px;overflow:auto;list-style:none;padding:0 6px}
+#dex-records li{padding:6px 0;border-bottom:1px solid #34536c}
+#work-confirm:enabled,#dex-read:enabled{background:linear-gradient(#bc643b,#893617)}

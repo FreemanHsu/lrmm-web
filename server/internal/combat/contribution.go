@@ -1,6 +1,10 @@
 package combat
 
-import "math/rand/v2"
+import (
+	"math/rand/v2"
+
+	"lrmm/internal/store"
+)
 
 const (
 	contributionRange  = 16
@@ -102,12 +106,20 @@ func (a *Arena) settle(m *Monster, killer Player, players []Player, o *Outcome, 
 			o.XP = min(o.XP, 2)
 		}
 	}
+	// Apply once after starter caps, before shared XP and companion pools.
+	if !IsBoss(m.zone, m.Kind) {
+		o.XP = ordinaryXP(o.XP, lowest, a.rates.Experience, m)
+	}
 	for i, d := range m.drops {
 		table := m.drops[i : i+1]
 		if !PersonalMaterial(d.kind) {
+			if store.SharedMaterial(d.kind) {
+				o.MaterialRolls = append(o.MaterialRolls, d.kind)
+			}
 			o.Items = append(o.Items, loot(table, a.rates, r)...)
 			continue
 		}
+		o.MaterialRolls = append(o.MaterialRolls, d.kind)
 		if o.Personal == nil {
 			o.Personal = make(map[string][]int)
 		}

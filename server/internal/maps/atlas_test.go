@@ -170,6 +170,8 @@ func TestStations(t *testing.T) {
 		if stop.Map == "057" {
 			expected = []string{"111", "130", "072", "091", "244"}
 		}
+		extra := map[string][]string{"057": {"246", "096", "097", "098", "099"}, "091": {"095", "118", "176", "177", "204", "238", "239", "240"}, "111": {"115", "116", "117", "181", "150", "151", "152", "153"}, "130": {"001", "183", "251", "252"}, "244": {"103", "104", "105", "106", "107", "108", "109", "110", "247"}}
+		expected = append(expected, extra[stop.Map]...)
 		trips := a.Travel(stop.Map)
 		if len(trips) != len(expected) {
 			t.Fatal("destinations", stop, trips)
@@ -198,7 +200,7 @@ func TestStations(t *testing.T) {
 func TestPublishedMapGraph(t *testing.T) {
 	a := atlas(t)
 	zones := a.Zones()
-	if len(zones) != 47 || len(a.MapAssets()) != 3*len(zones)+2 {
+	if len(zones) != 81 || len(a.MapAssets()) != 3*len(zones)+2 {
 		t.Fatal("map count / assets")
 	}
 	total := 0

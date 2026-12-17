@@ -141,6 +141,12 @@ func validateSettlementBalance(c Change, rows []Settlement, xp uint64, gold int,
 			owned[id] = p
 		}
 	}
+	if c.Reason == "revival" {
+		if c.ReviveFee != RecoveryCost(gold) {
+			return rejection("INVALID_SETTLEMENT")
+		}
+		gold -= c.ReviveFee
+	}
 	if c.Hero.Experience != strconv.FormatUint(xp, 10) || c.Hero.Gold != strconv.Itoa(gold) {
 		return rejection("INVALID_SETTLEMENT")
 	}

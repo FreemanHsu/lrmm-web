@@ -12,7 +12,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 DATABASE = 'lrmm_s1_candidate'
-BASE = 'http://[::1]:18874'
+BASE = 'http://[::1]:18974'
 PROFILE = Path('var/s1/candidate')
 RECOVERY = re.compile(r'/private/tmp/lrmm-recovery-[a-zA-Z0-9_-]{6,24}')
 ARCHIVE = re.compile(r'b-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{16}')
@@ -231,7 +231,7 @@ class Recovery:
 
 
 def main():
-    if not __debug__ or len(sys.argv) != 2 or ROOT != Path('/Users/jun/.codex/worktrees/server-s7-s8e/lrmm-web'):
+    if not __debug__ or len(sys.argv) != 2 or ROOT != Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm-web'):
         raise SystemExit('Use python3 -B server/acceptance/s8e/run.py /private/tmp/lrmm-recovery-<nonce>')
     assert Path(__file__).resolve() == ROOT/'server/acceptance/s8e/run.py'
     os.umask(0o077)

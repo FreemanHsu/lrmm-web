@@ -1,0 +1,209 @@
+package session
+
+import (
+	"encoding/json"
+	"math"
+	"strconv"
+	"testing"
+
+	"lrmm/internal/combat"
+	"lrmm/internal/economy"
+	"lrmm/internal/growth"
+	"lrmm/internal/maps"
+	"lrmm/internal/quests"
+	"lrmm/internal/store"
+	"lrmm/internal/tuning"
+)
+
+func TestV09Crystals(t *testing.T) {
+	atlas, err := maps.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := Service{atlas: atlas, drops: map[string]store.Drop{}, roll: func(n int) int { return n - 1 }}
+	ch := store.Change{Now: 10, Hero: store.Character{ID: "1", Level: 21, Experience: "0", Gold: "0", Stats: store.Templates()[0].Stats}, Assets: store.Assets{Quests: map[int]int{2: 2}}}
+	check := func(got, want string) {
+		t.Helper()
+		if got != want {
+			t.Fatalf("got %q want %q", got, want)
+		}
+	}
+	for i, row := range []struct {
+		zone                    string
+		layer, x, y, level, mob int
+	}{
+		{"052", 102, 151, 25, 21, 259}, {"033", 103, 168, 225, 40, 109}, {"031", 102, 32, 93, 60, 264},
+		{"035", 101, 218, 127, 80, 281}, {"072", 254, 98, 164, 100, 374}, {"075", 103, 27, 116, 130, 385},
+		{"091", 254, 135, 130, 150, 863}, {"094", 102, 59, 53, 170, 1909}, {"245", 102, 116, 112, 190, 2034},
+	} {
+		h := &ch.Hero
+		h.Map, h.EntryLayer, h.Cell, h.Level = row.zone, row.layer, maps.Cell{row.x, row.y}, row.level
+		h.Experience = strconv.Itoa(combat.NextXP(h.Level - 1))
+		id := strconv.Itoa(201 + i)
+		kind := 8624 + 3*min(3, i/2)
+		// Attribute a controlled successful roll. Test real settlement, ground,
+		// pickup and quest checks independently of the stochastic trial.
+		spawn := func() string {
+			s.applyShare(&ch, "", payout{cell: h.Cell, row: store.Settlement{Kind: row.mob, Drops: []store.Drop{{Kind: kind, Cell: h.Cell}}}})
+			ds := ch.Settlements[len(ch.Settlements)-1].Drops
+			if len(ds) == 0 {
+				return ""
+			}
+			d := ds[0]
+			if d.Kind != kind || d.Protected != d.Expires || d.Expires != ch.Now+120000 {
+				t.Fatal(id, d)
+			}
+			s.drops[d.ID] = d
+			return d.ID
+		}
+		if i%2 == 0 && i < 8 {
+			n := 8
+			if i == 6 {
+				n = 15
+			}
+			extra := spawn()
+			for k := range n {
+				d := spawn()
+				if k == 0 {
+					other := ch
+					other.Hero.ID = "2"
+					check(s.pickup(&other, d, false), "PROTECTED")
+					full := ch
+					if !economy.Add(&full.Assets, 5905, 80) {
+						t.Fatal("fixture")
+					}
+					check(s.pickup(&full, d, true), "FULL")
+					expired := ch
+					expired.Now += 120000
+					check(s.pickup(&expired, d, false), "DROP_GONE")
+				}
+				check(s.pickup(&ch, d, k%2 == 0), "")
+				delete(s.drops, d)
+			}
+			check(s.pickup(&ch, extra, false), "MATERIAL_LIMIT")
+			check(spawn(), "")
+			if len(ch.Assets.Bag) != 1 || !ch.Assets.Bag[0].Bound || ch.Assets.Bag[0].Qty != n {
+				t.Fatal(id)
+			}
+		}
+		check(quests.Apply(atlas, &ch, "quest_start", id), "")
+		if i == 0 {
+			here := *h
+			bank := func(action, target string) {
+				h.Map, h.EntryLayer, h.Cell = "057", 254, maps.Cell{93, 110}
+				v := economy.View(atlas, *h, ch.Assets, ch.Now)["storage"].(map[string]any)
+				check(economy.Apply(atlas, &ch, economy.Command{Action: action, Target: target, Amount: 6, NPC: v["npc"].(string), Quote: v["quote"].(string)}), "")
+				*h = here
+			}
+			bank("deposit", ch.Assets.Bag[0].ID)
+			check(spawn(), "")
+			check(quests.Apply(atlas, &ch, "quest_finish", id), "QUEST_MATERIAL")
+			bank("withdraw", ch.Assets.Vault[0].ID)
+		}
+		check(quests.Apply(atlas, &ch, "quest_finish", id), "")
+		check(quests.Apply(atlas, &ch, "quest_finish", id), "ALREADY_CLAIMED")
+		check(spawn(), "")
+		left := 0
+		for _, item := range ch.Assets.Bag {
+			left += item.Qty
+		}
+		if left != []int{5, 0, 5, 0, 5, 0, 12, 7, 0}[i] {
+			t.Fatal(id, left)
+		}
+		t.Logf("quest=%s kind=%d after=%d", id, kind, left)
+	}
+}
+
+func TestV09Flow(t *testing.T) {
+	atlas, err := maps.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, _, err := combat.Publication(atlas)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ch := store.Change{Hero: store.Character{ID: "1", Level: 200, Gold: "0", Map: "057", EntryLayer: 254, Cell: maps.Cell{91, 110}}, Now: 1}
+	market := economy.View(atlas, ch.Hero, ch.Assets, ch.Now)
+	var prices struct {
+		Items map[int]struct {
+			Sell string
+			Part string
+		}
+	}
+	b, err := json.Marshal(market)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(b, &prices); err != nil {
+		t.Fatal(err)
+	}
+	cfg := tuning.Defaults()
+	for _, m := range rows {
+		sale := 0.
+		for _, d := range m.Drops {
+			if prices.Items[d[0]].Part != "" {
+				v, err := strconv.Atoi(prices.Items[d[0]].Sell)
+				if err != nil {
+					t.Fatal(err)
+				}
+				sale += float64(v*min(10000, d[1]*cfg.DropPercent)) / 10000
+			}
+			if m.Kind == 259 && d[0] == 8624 {
+				p := float64(d[1]*cfg.DropPercent) / 10000
+				t.Logf("259 red p=%.4f P(X<=1|12)=%.8f", p, math.Pow(1-p, 12)+12*p*math.Pow(1-p, 11))
+				for _, k := range []int{3, 5, 7, 8, 15} {
+					// Distribution of waiting time to k successes.
+					prob, cdf, j := math.Pow(p, float64(k)), 0., 0
+					qs := []int{}
+					for n := k; j < 3; n++ {
+						cdf += prob
+						for j < 3 && cdf >= []float64{.5, .95, .99}[j] {
+							qs = append(qs, n)
+							j++
+						}
+						prob *= float64(n) / float64(n-k+1) * (1 - p)
+						if n > 1000 {
+							t.Fatal("non-convergent")
+						}
+					}
+					t.Logf("need=%d mean=%.2f p50/p95/p99=%v", k, float64(k)/p, qs)
+				}
+			}
+		}
+		if m.Boss || m.Kind == 197 || m.Kind == 2034 || m.Kind == 259 {
+			t.Logf("zone=%s kind=%d gp=%d expectedGearSale=%.2f", m.Zone, m.Kind, m.GP*cfg.Gold, sale)
+		}
+	}
+	for _, n := range []int{1, 2, 3, 6} {
+		xp, gp := 0, 0
+		for cursor := range n {
+			r := growth.SplitParty(48, 40, n, cursor)[0]
+			xp += r.XP
+			gp += r.GP
+		}
+		t.Logf("party=%d xp/kill/person=%.3f gp/kill/person=%.3f", n, float64(xp)/float64(n), float64(gp)/float64(n))
+	}
+	// Deterministic upper price path, no claim about actual kill speed.
+	for i := range 100 {
+		if !economy.Add(&ch.Assets, 6301, 1) || !economy.Add(&ch.Assets, 6300, 1) {
+			t.Fatal(i)
+		}
+		v := economy.View(atlas, ch.Hero, ch.Assets, ch.Now)["shop"].(map[string]any)
+		c := economy.Command{Action: "sell", NPC: v["npc"].(string), Quote: v["quote"].(string), Price: "8500"}
+		for _, item := range ch.Assets.Bag {
+			c.Lines = append(c.Lines, economy.Line{ID: item.ID, Slot: item.Slot, Qty: 1, Price: "4250"})
+		}
+		if economy.Apply(atlas, &ch, c) != "CONFIRM_RARE" || len(ch.Assets.Bag) != 2 {
+			t.Fatal("confirmation")
+		}
+		c.Confirm = true
+		if code := economy.Apply(atlas, &ch, c); code != "" || len(ch.Assets.Bag) != 0 {
+			t.Fatal(code)
+		}
+	}
+	if ch.Hero.Gold != "850000" {
+		t.Fatal(ch.Hero.Gold)
+	}
+	t.Log("100 pairs sold:", ch.Hero.Gold)
+}

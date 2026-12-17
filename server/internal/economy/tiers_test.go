@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"testing"
 
+	"lrmm/content"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
 )
@@ -28,7 +29,7 @@ func TestProgressionGear(t *testing.T) {
 	if _, err := Publication(f.Atlas); err != nil {
 		t.Fatal(err)
 	}
-	if len(offers) != 62 || len(items) != 80 {
+	if len(offers) != 62 || len(items) != 80+len(content.Current.Items)+len(content.Gear) {
 		t.Fatal("catalog sizes")
 	}
 	for typ := range 4 {
@@ -118,7 +119,7 @@ func TestTierSuppliesAndCrystals(t *testing.T) {
 		buyUnits(t, f, k, 1)
 		f.check(Command{Action: "use", Target: f.Assets.Bag[0].ID}, "")
 	}
-	if f.Hero.Stats.HP != 301 || f.Hero.Stats.MP != 151 || f.Hero.Gold != "800" {
+	if f.Hero.Stats.HP != 301 || f.Hero.Stats.MP != 151 || f.Hero.Gold != "910" {
 		t.Fatal(f.Hero)
 	}
 	for _, k := range []int{8624, 8627, 8630, 8633} {

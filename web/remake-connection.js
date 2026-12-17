@@ -22,7 +22,7 @@ const errors={
  INVALID_ACTION:'无法执行此操作。', INVALID_AMOUNT:'请核对数量与可用余额。', INVALID_SLOT:'目标格不合适，请重新选择。',
  VAULT_FULL:'仓库已满。', WRONG_TEMPLATE:'角色无法使用这件装备。', LEVEL_LOW:'等级不足。', ALREADY_FULL:'当前已满，无需补充。',
  ALREADY_HOME:'你已经在城内。', STALE_QUOTE:'报价已过期，请重新查看。', PRICE_CHANGED:'单价或总价已变，请重新核对。',
- CONFIRM_RARE:'出售稀有物品须再次确认。', INSUFFICIENT_GOLD:'金币不足。', GOLD_OVERFLOW:'余额将超出上限。',
+ CONFIRM_RARE:'出售稀有或强化物品须再次确认。', INSUFFICIENT_GOLD:'金币不足。', GOLD_OVERFLOW:'余额将超出上限。',
  PET_DEAD:'宠物待复活。', PET_ALIVE:'宠物仍然存活。', PET_EQUIPPED:'请先卸下宠物装备。', PET_STORED:'请先从仓库取出宠物。',
  NO_ITEM:'背包中缺少所需物品。', NO_RECIPE:'该方向没有开放的配方。', CONFIRM_MIX:'请核对素材与费用后确认。',
  NOT_IN_POCKET:'请先把宠物收入口袋。', POCKET_FULL:'宠物口袋已满。',
@@ -61,7 +61,9 @@ function validEconomy(g){
  if(!e)return true;
  if(!decimal(e.bank)||!e.effective||!Array.isArray(e.vault)||!e.gear||!e.items)return false;
  const item=i=>i&&typeof i.id==='string'&&i.id&&natural(i.kind)&&natural(i.qty)&&i.qty>0&&
-  decimal(e.items[i.kind]?.sell)&&i.qty<=e.items[i.kind].limit;
+  decimal(e.items[i.kind]?.sell)&&i.qty<=e.items[i.kind].limit&&
+  natural(i.upgrade??0)&&(i.upgrade??0)<=10&&natural(i.misses??0)&&
+  (!i.upgrade||e.items[i.kind].part&&i.qty===1)&&(!i.misses||i.upgrade>=7&&i.upgrade<10&&i.misses<5);
  const container=items=>items.length<=80&&items.every(i=>item(i)&&natural(i.slot)&&i.slot<80)&&
   new Set(items.map(i=>i.slot)).size===items.length;
  const bag=g.bag??[],worn=Object.values(e.gear);
@@ -84,7 +86,7 @@ function validPets({game:g,pets=[],entities}){
   const slot=p.place+'-'+p.slot;
   if(!p.id||typeof p.id!=='string'||ids.has(p.id)||slots.has(slot)||!natural(p.slot)||!(p.slot<capacity[p.place])||
      !natural(p.kind)||!natural(p.level)||!natural(p.xp)||!natural(p.bonus)||!natural(p.hp)||!natural(p.mp)||
-     !natural(p.max_hp)||!natural(p.max_mp)||p.hp>p.max_hp||p.mp>p.max_mp||!p.max_hp)return false;
+     !Number.isInteger(p.iv??0)||Math.abs(p.iv??0)>8||!natural(p.max_hp)||!natural(p.max_mp)||p.hp>p.max_hp||p.mp>p.max_mp||!p.max_hp)return false;
   ids.add(p.id);slots.add(slot);
  }
  const fields=new Set();

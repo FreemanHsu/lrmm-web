@@ -18,9 +18,10 @@ import (
 
 type rotation struct{ Deaths, Items int }
 type payout struct {
-	row    store.Settlement
-	cell   [2]int
-	notice string
+	materialRolls []int
+	row           store.Settlement
+	cell          [2]int
+	notice        string
 }
 
 // Work on a copy. The caller advances cursors only when every participant
@@ -68,7 +69,7 @@ func (s *Service) payouts(active []*lease, outcomes []combat.Outcome) (map[strin
 			for _, kind := range append(drops[id], o.Personal[id]...) {
 				row.Drops = append(row.Drops, store.Drop{Kind: kind, Cell: o.Cell})
 			}
-			byActor[id] = append(byActor[id], payout{cell: o.Cell, row: row, notice: notice.String()})
+			byActor[id] = append(byActor[id], payout{materialRolls: o.MaterialRolls, cell: o.Cell, row: row, notice: notice.String()})
 		}
 		if o.Party != "" {
 			pos.Deaths++
@@ -114,14 +115,16 @@ func (s *Service) applyShare(ch *store.Change, solo string, award payout) {
 	if pets.Roll(&ch.Assets, r.Kind, s.roll) {
 		r.Drops = append(r.Drops, store.Drop{Kind: coreBase + r.Kind, Cell: award.cell})
 	}
+	ordinary := len(r.Drops)
+	materialGuarantee(&ch.Assets, award, &r)
 	pending := r.Drops
 	r.Drops = nil
-	for _, d := range pending {
+	for i, d := range pending {
 		if !needsMaterial(ch.Assets, d.Kind) {
 			continue
 		}
 		protected := ch.Now + 15000
-		if d.Kind > coreBase || combat.PersonalMaterial(d.Kind) {
+		if i >= ordinary || d.Kind > coreBase || combat.PersonalMaterial(d.Kind) {
 			protected = ch.Now + 120000
 		}
 		r.Drops = append(r.Drops, store.Drop{ID: instance(), Kind: d.Kind, Qty: 1, Owner: ch.Hero.ID, Map: ch.Hero.Map,

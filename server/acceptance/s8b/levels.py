@@ -124,9 +124,9 @@ def shop(p, cell):
         market.fill(p,f'shop-buy input[data-slot="{slot}"]',2)
     cmd(p, 'buy-submit')
     assert [market.count(p,k) for k in (4338,4339)] == [n+2 for n in counts]
-    assert market.gold(p) == before-400
+    assert market.gold(p) == before-180
     market.panel(p,False)
-    world.record('field supplies', zone=world.state(p)['map'], cost=400)
+    world.record('field supplies', zone=world.state(p)['map'], cost=180)
 
 
 def use(p, kind):
@@ -211,8 +211,8 @@ def run(browser,accounts):
 def main():
     if not __debug__ or len(sys.argv)!=2:
         raise SystemExit('s8b requires one private fixture path and Python assertions')
-    assert ROOT==Path('/Users/jun/.codex/worktrees/server-s7-s8e/lrmm-web')
-    assert ui.BASE=='http://[::1]:18872' and audit.SOCKET==ROOT/'var/s1/e2e/socket'
+    assert ROOT==Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm-web')
+    assert ui.BASE=='http://[::1]:18972' and audit.SOCKET==ROOT/'var/s1/e2e/socket'
     path = Path(sys.argv[1])
     accounts = private_accounts(path)
     ui.ART = path.parent/'browser'

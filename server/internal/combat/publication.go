@@ -36,7 +36,7 @@ func Publication(atlas *maps.Atlas) ([]Encounter, []Ability, error) {
 	}
 	skills := []Ability{}
 	keys := map[string]bool{}
-	for _, s := range append(spells[:], specializations[:]...) {
+	for _, s := range append(append(spells[:], specializations[:]...), advancedSpells[:]...) {
 		if keys[s.key] || s.key == "" || s.name == "" || s.mp <= 0 || s.cooldownMS <= 0 {
 			return nil, nil, fmt.Errorf("invalid skill %s", s.key)
 		}

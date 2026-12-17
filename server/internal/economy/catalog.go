@@ -11,18 +11,23 @@ import (
 
 //go:generate python3 -B publish.py --write
 
-const RulesVersion = "economy-v4"
+const RulesVersion = "economy-v5"
 
 type definition struct {
-	Name        string `json:"name"`
-	Limit       int    `json:"limit"`
-	Part        string `json:"part"`
-	Level       int    `json:"level"`
-	Description string `json:"description"`
-	Sell        int    `json:"sell,string"`
-	Rare        bool   `json:"rare"`
-	Usable      bool   `json:"usable"`
-	Template    string `json:"template,omitempty"`
+	BoundNoSale bool    `json:"bound_no_sale,omitempty"`
+	Quality     int     `json:"quality,omitempty"`
+	Set         string  `json:"set,omitempty"`
+	Appearance  int     `json:"appearance,omitempty"`
+	Stats       *[6]int `json:"stats,omitempty"`
+	Name        string  `json:"name"`
+	Limit       int     `json:"limit"`
+	Part        string  `json:"part"`
+	Level       int     `json:"level"`
+	Description string  `json:"description"`
+	Sell        int     `json:"sell,string"`
+	Rare        bool    `json:"rare"`
+	Usable      bool    `json:"usable"`
+	Template    string  `json:"template,omitempty"`
 	bonus       store.Stats
 	restore     int
 }
@@ -50,7 +55,7 @@ var items = map[int]definition{
 	1330: {Name: names[1330], Limit: 1, Description: "宠物面板穿戴，力量 +3"},
 	5905: {Name: names[5905], Limit: 1, Part: "armor", Level: 1, Description: "敏捷 +5", bonus: store.Stats{Dex: 5}},
 	5911: weapon(names[5911], 0), 5912: weapon(names[5912], 1), 5913: weapon(names[5913], 2), 5914: weapon(names[5914], 3),
-	5917: {Name: names[5917], Limit: 1, Part: "gloves", Level: 10, Description: "准确 +3，幸运 +2", Sell: gloveSale, Rare: true, bonus: store.Stats{Aim: 3, Luck: 2}},
+	5917: {Name: names[5917], Limit: 1, Part: "gloves", Level: 10, Description: "准确 +3，幸运 +2", Sell: gloveSale / 25, Rare: true, bonus: store.Stats{Aim: 3, Luck: 2}},
 	8344: potion(names[8344], "HP", 60),
 	8345: potion(names[8345], "MP", 30),
 }
@@ -71,17 +76,8 @@ func StackLimit(kind int) int {
 
 // Effective never writes derived values into the persistent base attributes.
 func Effective(c store.Character, b store.Assets) store.Character {
-	for part, item := range b.Gear {
-		d := items[item.Kind]
-		if part != d.Part || !canWear(c, item.Kind) {
-			continue
-		}
-		c.Stats.Str += d.bonus.Str
-		c.Stats.Dex += d.bonus.Dex
-		c.Stats.Aim += d.bonus.Aim
-		c.Stats.Luck += d.bonus.Luck
-	}
-	return c
+	result, _ := outfit(c, b)
+	return result
 }
 
 func canWear(c store.Character, kind int) bool {

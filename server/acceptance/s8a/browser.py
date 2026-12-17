@@ -7,14 +7,14 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
-if (not __debug__ or ROOT != Path('/Users/jun/.codex/worktrees/server-s7-s8e/lrmm-web')
+if (not __debug__ or ROOT != Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm-web')
         or Path(__file__).resolve() != ROOT / 'server/acceptance/s8a/browser.py'):
     raise SystemExit('Requires the independent S8 acceptance tree and enabled assertions')
 sys.path.insert(0, str(ROOT))
 from playwright.sync_api import sync_playwright
 from server.acceptance.s7a.browser import battle, player, seen, send, ui, world
 
-ORIGIN = 'http://127.0.0.1:18873'
+ORIGIN = 'http://127.0.0.1:18973'
 OPS = ORIGIN + '/ops/'
 ART = ROOT / 'var/s7/ops'
 ROLES = ('viewer', 'operator', 'maintainer')
@@ -23,7 +23,7 @@ issues = []
 
 
 def guard():
-    assert ui.BASE == 'http://[::1]:18872'
+    assert ui.BASE == 'http://[::1]:18972'
     assert ui.URL == ui.BASE + '/?mode=remake'
     profile = ROOT / 'var/s1/e2e'
     for part in ('server.pid', 'socket', 'data'):

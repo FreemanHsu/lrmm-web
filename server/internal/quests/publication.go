@@ -26,7 +26,7 @@ func Publication(a *maps.Atlas) ([]map[string]any, error) {
 			}
 			needs = append(needs, lines)
 		}
-		rows = append(rows, map[string]any{"id": q.id, "title": q.title, "npc": q.npc, "map": q.zone, "cell": q.cell, "level": q.level, "boss": q.boss, "previous": q.previous,
+		rows = append(rows, map[string]any{"category": q.group(), "repeat": q.repeat, "title_reward": q.titleReward, "kill": q.kill, "kills": q.kills, "id": q.id, "title": q.title, "npc": q.npc, "map": q.zone, "cell": q.cell, "level": q.level, "boss": q.boss, "previous": q.previous,
 			"requires": q.requires, "materials": needs, "xp": q.xp, "item": q.item, "core": q.core, "flags": [][]int{q.start.flags, q.finish.flags}, "consume": []bool{q.start.consume, q.finish.consume}, "dialog": q.dialog, "route": q.route})
 	}
 	return rows, nil

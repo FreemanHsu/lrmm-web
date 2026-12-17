@@ -50,7 +50,7 @@ func (f *scenario) act(id int, action, want string) {
 	before, _ := json.Marshal(f.ch)
 	target := strconv.Itoa(id)
 	rows := View(f.atlas, f.ch.Hero, f.ch.Assets)["rows"].([]map[string]any)
-	if len(rows) != 23 {
+	if len(rows) != 80 {
 		f.Fatal(rows)
 	}
 	i := slices.IndexFunc(rows, func(v map[string]any) bool { return v["id"] == id })

@@ -2,11 +2,11 @@
 
 同一套网页支持原 1707 测试服和自研重制版。两个入口的账号、角色和存档相互独立。
 
-**客户端七至十阶段已合入主线，待与重构客户端联调。** 原 1707 实测仍有待验项，详见下方记录。
+**客户端七至十阶段与自研服务端 v0.10 已合入主线。** 第十一阶段联网联调仍待开展。原 1707 实测的待验项见下方记录。
 
 [联调清单](docs/HANDOFF.md) · [阶段结果与待验项](docs/evidence/client-7-10-checkpoint.md) · [玩家指南](docs/WORLD-LOOP.md) · [历次操作提示](docs/CLIENT-7-10-HISTORY.md#操作提示)
 
-**自研重制版 v0.9 已完成候选验收。** 开放 47 张地图，支持好友、六人组队、战斗分配、面对面交易和公会。Mac mini 候选服仅向授权设备和账号开放，尚未正式切换。详见[试玩与建号](server/README.md)、[部署与管理](server/deploy/README.md)、[分阶段验收](server/acceptance/S7-S8E.md)和[长测及恢复](server/acceptance/s8e/ACCEPTANCE.md)。下方的原服进度和网关步骤仅适用于 1707。
+**自研重制版 v0.10** 覆盖 81 张地图、五段 PvE、宠物合成与装备，支持六人组队、交易和公会。独立候选已完成验收，主线合入未切换运行中的服务。详见[试玩与建号](server/README.md)、[主线与候选包的区别](server/acceptance/v010/MAIN.md)、[22 项验收结论](server/acceptance/v010/DECISIONS.md)和[安装与恢复](server/acceptance/v010/RUNBOOK.md)。
 
 原服入口以原客户端、配套资源和实际协议为依据，将地图探索、角色战斗、宠物管理与物品操作带到浏览器中。网页通过本地 Python 网关连接游戏服务，使用 Canvas 绘制场景；进入游戏时无需运行原 Windows 客户端。
 
@@ -54,7 +54,7 @@
 flowchart LR
     browser["浏览器<br/>Canvas / JavaScript"] <-->|HTTP / SSE| gateway["本地网关<br/>Python / asyncio"]
     gateway <-->|游戏协议 / SSH 转发| server["1707 游戏服务"]
-    browser <-->|独立入口 HTTP / SSE| remake["重制版 v0.9 · Go"]
+    browser <-->|独立入口 HTTP / SSE| remake["重制版 v0.10 · Go"]
     remake <-->|Unix 套接字| pg[("独立 PostgreSQL")]
 ```
 
@@ -77,7 +77,7 @@ flowchart LR
 
 ## 快速开始
 
-重制版按[试玩说明](server/README.md)选择已有候选服或独立本机环境。下面的环境、账号和网关步骤只适用于原服入口。
+重制版按[试玩说明](server/README.md)准备独立环境。v0.10 需要配套的 81 图资源，请勿覆盖原服缓存。下面的环境、账号和网关步骤只适用于原服入口。
 
 ### 环境准备
 

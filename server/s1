@@ -15,7 +15,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / 'var' / 's1'
 BINARY = HOME / 'lrmm'
-PORTS = {'play': 18801, 'e2e': 18872, 'test': 18803, 'v03': 18804}
+PORTS = {'play': 18901, 'e2e': 18972, 'test': 18903, 'v03': 18904}
 os.chdir(ROOT)
 os.umask(0o077)
 # Do not inherit a remote database, a service definition or proxy for localhost.
@@ -35,7 +35,7 @@ def run(*args, **kwargs):
 
 
 def build():
-    run('go', 'build', '-trimpath', '-o', BINARY, './cmd/lrmm', cwd='server')
+    run('go', 'build', '-trimpath', '-buildvcs=false', '-o', BINARY, './cmd/lrmm', cwd='server')
 
 
 class Local:
@@ -101,7 +101,7 @@ class Local:
             connection.request('GET', '/healthz')
             response = connection.getresponse()
             return response.status == 200 and json.loads(response.read(512)) == {
-                'ok': True, 'mode': 'remake', 'schema': 13}
+                'ok': True, 'mode': 'remake', 'schema': 15}
         except (OSError, ValueError, http.client.HTTPException):
             return False
         finally:
@@ -173,6 +173,8 @@ BROWSER_SUITES = {
     's7e': ('s7e/browser.py', 'ABC'),
     's8a': ('s8a/browser.py', ''),
     's8b': ('s8b/browser.py', 'AB'),
+    's9a-play': ('v010/admin/increment.py', 'A'),
+    's9a': ('v010/admin/browser.py', ''),
     's8e-release': ('s8e/release.py', ''),
 }
 
@@ -198,7 +200,7 @@ def browser_environment(local, players):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['build', 'migrate', 'account', 'demo', 'start', 'stop',
+    parser.add_argument('command', choices=['build', 'migrate','inspect','activate','rollback', 'account', 'demo', 'start', 'stop',
                                             'restart', 'health', 'test', 'browser', *BROWSER_SUITES])
     parser.add_argument('profile', choices=list(PORTS), default='v03', nargs='?')
     args = parser.parse_args()
@@ -236,10 +238,10 @@ def main():
         if cmd == 'test':
             os.environ['S1_TEST_DSN'] = (f"host='{local.socket}' port=55437 user=lrmm_s1 "
                                          'dbname=lrmm_s1_test sslmode=disable')
-            run('go', 'test', '-count=1', '-race', '-v', './...', cwd='server')
+            run('go', 'test', '-count=1', '-race', '-timeout=30m', '-parallel=4', '-v', './...', cwd='server')
             return
-        if cmd == 'migrate':
-            run(BINARY, 'migrate', profile)
+        if cmd in ('migrate','inspect','activate','rollback'):
+            run(BINARY, cmd, profile)
         elif cmd == 'account':
             name = input('新账号（3–32 位英文、数字、_ 或 -）: ')
             password = getpass.getpass('独立密码（8–72 字节）: ')

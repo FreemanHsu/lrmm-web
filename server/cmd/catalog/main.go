@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"lrmm/internal/release"
+	"lrmm/internal/tuning"
 	"os"
 	"slices"
 )
@@ -27,12 +28,25 @@ func main() {
 	if len(os.Args) != 2 {
 		panic("usage: catalog [prior.json]")
 	}
+	if os.Args[1] == "--simulate" {
+		results := map[string]any{}
+		for name, v := range tuning.Presets(true) {
+			results[name] = map[string]any{"values": v, "preview": release.Preview(v), "isolated_only": v.CheckWorld(false) != nil}
+		}
+		if err = json.NewEncoder(os.Stdout).Encode(map[string]any{"manifest": b.ID, "presets": results}); err != nil {
+			panic(err)
+		}
+		return
+	}
 	raw, err := os.ReadFile(os.Args[1])
 	if err != nil {
 		panic(err)
 	}
 	var prior release.Build
 	if err = json.Unmarshal(raw, &prior); err != nil {
+		panic(err)
+	}
+	if err = prior.Verify(); err != nil {
 		panic(err)
 	}
 	var a, c map[string]json.RawMessage

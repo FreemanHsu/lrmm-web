@@ -100,6 +100,7 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
+	transfers map[string]transfers
 	admission sync.RWMutex
 	edition   int64
 	metrics   meter
@@ -129,6 +130,7 @@ type Service struct {
 }
 
 type lease struct {
+	autoPotionAt    int64
 	edition         int64
 	trade           *bargain
 	tradeOps        map[string]string
@@ -182,7 +184,7 @@ func New(db *store.Store, worldPath string, now func() time.Time, ttl time.Durat
 	if err != nil {
 		panic(err)
 	}
-	return &Service{rotations: map[string]rotation{}, parties: party.New(), roll: rng.IntN, arena: combat.New(atlas), drops: map[string]store.Drop{}, emergency: make(chan struct{}), atlas: atlas, db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
+	return &Service{transfers: planTransfers(atlas), rotations: map[string]rotation{}, parties: party.New(), roll: rng.IntN, arena: combat.New(atlas), drops: map[string]store.Drop{}, emergency: make(chan struct{}), atlas: atlas, db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
 }
 
 func (s *Service) Login(ctx context.Context, r Request) (string, Result) {

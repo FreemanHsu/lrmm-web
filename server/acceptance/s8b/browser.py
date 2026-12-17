@@ -42,7 +42,7 @@ def run(browser):
     pages,_=new_pair(browser)
     for i,p in enumerate(pages):
         market.starter(p,i)
-        assert p.locator('#quest-list option').count()==23
+        assert p.locator('#quest-list option').count()==len(json.loads((ROOT/"server/content/v010.json").read_bytes())["catalog"]["quests"])
         keys=p.locator('#skill-list option').evaluate_all('a=>a.map(n=>n.value)')
         assert len(keys)==9 and keys[-1]==('cleave','siphon')[i]
         p.locator('#skill-list').select_option(keys[-1])
@@ -62,7 +62,7 @@ def run(browser):
         n=market.count(a,4338)
         market.fill(a,'shop-buy input[data-slot="6"]',1)
         command(a,'buy-submit')
-        assert market.count(a,4338)==n+1 and market.gold(a)==before-100
+        assert market.count(a,4338)==n+1 and market.gold(a)==before-45
         market.panel(a,False)
         for src,idx,gate in circuit(station):
             assert world.state(a)['map']==src

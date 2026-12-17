@@ -2,6 +2,7 @@ package combat_test
 
 import (
 	"encoding/json"
+	"lrmm/content"
 	"math/rand/v2"
 	"os"
 	"slices"
@@ -312,7 +313,7 @@ func (s *campaign) route() {
 		s.Logf("type=%d team=%d end=%d kills=%d sec=%.1f gp=%d sale=%d gear=%d supplies=%d skills=%d balance=%d hp=%d mp=%d crystals=%d drops=%d rare=%d cores=%d cast=%d rank=%d pets=%v boss=%d", s.Hero.Type, s.team, end, r.kills, float64(r.ticks)/world.TickRate, r.coins, r.sale, r.equipment, r.supplies, r.skills, s.coins(), r.hp, r.mp, r.crystals, r.gearDrops, r.rare, r.cores, r.casts, s.Assets.Skills[store.CareerKey(s.Hero.Type)], levels, r.bosses)
 		last = end
 	}
-	if s.Hero.Level != 200 || len(s.Assets.Pets) != s.team || s.team == 3 && len(done) != 7 || s.Assets.Skills[store.CareerKey(s.Hero.Type)] != 3 {
+	if s.Hero.Level != 200 || len(s.Assets.Pets) != s.team || s.team == 3 && len(done) != 15 || s.Assets.Skills[store.CareerKey(s.Hero.Type)] != 3 {
 		s.Fatal("incomplete")
 	}
 	for _, part := range []string{"weapon", "armor", "gloves"} {
@@ -336,23 +337,26 @@ func TestCampaignEconomy(t *testing.T) {
 	}
 	for _, tc := range [][2]int{{0, 3}, {1, 3}, {2, 3}, {3, 3}, {0, 0}, {0, 1}} {
 		typ, team := tc[0], tc[1]
-		s := &campaign{T: t, Change: &store.Change{Hero: store.Character{ID: "1", Type: typ, Level: 1, Stats: store.Templates()[typ].Stats, Gold: "1000", Experience: "0"}, Now: 1}, atlas: atlas, arena: combat.CampaignArena(atlas, 41), rng: rand.New(rand.NewPCG(81, 28)), team: team, monsters: monsters}
-		s.home()
-		s.Assets.BoundGold = 1000
-		shop, _ := json.Marshal(economy.View(atlas, s.Hero, s.Assets, 1))
-		if err := json.Unmarshal(shop, &s.shop); err != nil {
-			t.Fatal(err)
-		}
-		s.act(economy.Command{Action: "grant", Target: "equipment"})
-		for _, i := range slices.Clone(s.Assets.Bag) {
-			s.act(economy.Command{Action: "equip", Target: i.ID})
-		}
-		s.act(economy.Command{Action: "grant", Target: "supplies"})
-		if team > 0 {
-			s.pet(pets.Command{Action: "pet_grant", Target: "2"})
-			s.pet(pets.Command{Action: "pet_team", Target: s.Assets.Pets[0].ID})
-		}
-		s.route()
+		t.Run("class"+strconv.Itoa(typ)+"-pets"+strconv.Itoa(team), func(t *testing.T) {
+			t.Parallel()
+			s := &campaign{T: t, Change: &store.Change{Hero: store.Character{ID: "1", Type: typ, Level: 1, Stats: store.Templates()[typ].Stats, Gold: "1000", Experience: "0"}, Now: 1}, atlas: atlas, arena: combat.CampaignArena(atlas, 41), rng: rand.New(rand.NewPCG(81, 28)), team: team, monsters: monsters}
+			s.home()
+			s.Assets.BoundGold = 1000
+			shop, _ := json.Marshal(economy.View(atlas, s.Hero, s.Assets, 1))
+			if err := json.Unmarshal(shop, &s.shop); err != nil {
+				t.Fatal(err)
+			}
+			s.act(economy.Command{Action: "grant", Target: "equipment"})
+			for _, i := range slices.Clone(s.Assets.Bag) {
+				s.act(economy.Command{Action: "equip", Target: i.ID})
+			}
+			s.act(economy.Command{Action: "grant", Target: "supplies"})
+			if team > 0 {
+				s.pet(pets.Command{Action: "pet_grant", Target: "2"})
+				s.pet(pets.Command{Action: "pet_team", Target: s.Assets.Pets[0].ID})
+			}
+			s.route()
+		})
 	}
 }
 
@@ -369,7 +373,7 @@ func TestCampaignFusion(t *testing.T) {
 	}
 	available := map[int]bool{}
 	for _, m := range wild {
-		if !m.Boss {
+		if rate, _ := pets.CoreOdds(m.Kind); rate > 0 {
 			available[m.Kind] = true
 		}
 	}
@@ -385,6 +389,21 @@ func TestCampaignFusion(t *testing.T) {
 	}
 	if err = json.Unmarshal(raw, &inv); err != nil {
 		t.Fatal(err)
+	}
+	// Append only the reviewed extension directions. Group by the greater
+	// of the two required parental training levels, never infer a reverse key.
+	levels := map[int]int{}
+	for _, m := range wild {
+		levels[m.Kind] = m.Level
+	}
+	for _, row := range content.Current.Recipes {
+		threshold := max(levels[row[0]]+2*row[3], levels[row[1]]+2*row[4])
+		for i := range inv.Stages {
+			if inv.Stages[i].Max >= threshold {
+				inv.Stages[i].Recipes = append(inv.Stages[i].Recipes, [2]int{row[0], row[1]})
+				break
+			}
+		}
 	}
 	publication, err := pets.Publication()
 	if err != nil {

@@ -41,10 +41,12 @@ func (l *lease) travelView() map[string]any {
 		return nil
 	}
 	list := []map[string]string{}
+	zones := a.Zones()
 	for _, dest := range a.Travel(c.Map) {
-		for _, row := range a.Zones() {
+		for _, row := range zones {
 			if row["map"] == dest.Map {
 				list = append(list, row)
+				break
 			}
 		}
 	}

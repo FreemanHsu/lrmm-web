@@ -69,7 +69,7 @@ func TradeableItem(x Item) bool {
 	case 178, 179, 180, 354, 355, 356, 357, 4417, 4418, 8624, 8627, 8630, 8633:
 		return false
 	}
-	return !x.Bound && x.Slot >= 0 && x.Kind > 0 && x.Kind < coreBase
+	return ValidEnhancement(x) && !StarterGear(x.Kind) && !x.Bound && x.Slot >= 0 && x.Kind > 0 && x.Kind < coreBase
 }
 
 type tradeMove struct {
@@ -131,6 +131,7 @@ func planTrade(order TradeOrder, before [2]TradeState) (tradePlan, error) {
 		c.Gold = strconv.Itoa(int(balance) - offer.GP)
 		a.Bag = slices.Clone(a.Bag)
 		a.Pets = slices.Clone(a.Pets)
+		a.ClonePetBook()
 		sent := TradeParticipant{CharacterID: c.ID, Name: c.Name, GP: offer.GP, Items: []Item{}, Pets: []Pet{}}
 		used := map[string]bool{}
 		for _, line := range offer.Items {
@@ -243,6 +244,7 @@ func planTrade(order TradeOrder, before [2]TradeState) (tradePlan, error) {
 			a.Pets = append(a.Pets, x)
 			p.moves = append(p.moves, tradeMove{"pet", x.ID, x.ID, incoming.CharacterID, c.ID, x.Kind, 1})
 		}
+		a.RememberRoster()
 		if !validInventory(*a) {
 			return p, rejection("INVALID_ASSETS")
 		}

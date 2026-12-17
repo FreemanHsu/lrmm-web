@@ -92,7 +92,7 @@ func TestContributionEligibilityAndLowestLevel(t *testing.T) {
 			b.credit(m, q)
 			var o Outcome
 			b.settle(m, q, []Player{v, q}, &o, rand.New(&b.stream))
-			if slices.Contains(o.Eligible, p.Hero.ID) != tc.ok || !slices.Contains(o.Eligible, q.Hero.ID) || o.Gold != 36 || tc.ok && o.XP != 2 || !tc.ok && o.XP != 200 {
+			if slices.Contains(o.Eligible, p.Hero.ID) != tc.ok || !slices.Contains(o.Eligible, q.Hero.ID) || o.Gold != 36 || tc.ok && o.XP != 2 || !tc.ok && o.XP != 6 {
 				t.Fatal(o)
 			}
 		})
@@ -269,5 +269,56 @@ func TestContributionIndependentQuestRolls(t *testing.T) {
 	}
 	if different < 50 || different > 150 {
 		t.Fatal("coupled quest rolls", different)
+	}
+}
+
+func TestOrdinaryPaceAfterCaps(t *testing.T) {
+	a, p, q := partyFixture(t)
+	m := &a.mobs[9] // 017: authored 100, default rate 2
+	for _, tc := range []struct{ lowest, want int }{{1, 2}, {2, 12}, {3, 26}, {4, 8}, {5, 8}, {6, 8}, {9, 8}, {10, 6}, {11, 5}, {14, 2}, {15, 1}, {20, 1}, {21, 1}, {50, 1}, {51, 1}, {100, 1}, {101, 1}, {200, 1}} {
+		p.Hero.Map, p.Hero.Cell, p.Hero.Level = m.zone, m.home, tc.lowest
+		q.Hero.Map, q.Hero.Cell, q.Hero.Level = m.zone, m.home, 200
+		a.credit(m, p)
+		a.credit(m, q)
+		var o Outcome
+		a.settle(m, q, []Player{p, q}, &o, rand.New(&a.stream))
+		if len(o.Eligible) != 2 || o.XP != tc.want || o.Gold != 36 || !slices.Equal(o.MaterialRolls, []int{178}) {
+			t.Fatal(tc, o)
+		}
+	}
+}
+
+func TestFirstStrikeRotation(t *testing.T) {
+	a, p, _ := partyFixture(t)
+	m := &a.mobs[0]
+	players := make([]Player, 7)
+	for i := range players {
+		players[i] = p
+		players[i].Hero.ID = string(rune('a' + i))
+		players[i].Admission = players[i].Hero.ID
+	}
+	for n := range 18 {
+		if n > 0 {
+			*m = a.rebirth(*m)
+		}
+		for i := 1; i <= 6; i++ {
+			players[i].Target = m.ID
+		}
+		players[0].Target = ""
+		order := a.swingOrder(players)
+		if n%6 == 0 && order == nil {
+			continue
+		}
+		if order[0] != 0 {
+			t.Fatal(order)
+		}
+		for i := 1; i <= 6; i++ {
+			if order[i] != 1+(i-1+n)%6 {
+				t.Fatal(n, order)
+			}
+		}
+		if !slices.Equal(a.Clone().swingOrder(players), order) {
+			t.Fatal("retry changed rotation")
+		}
 	}
 }

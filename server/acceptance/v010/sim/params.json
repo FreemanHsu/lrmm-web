@@ -1,0 +1,10 @@
+{
+  "aim_ms": 1300,
+  "pickup_ms": 350,
+  "menu_ms": 1200,
+  "use_ms": 450,
+  "quest_ms": 8500,
+  "party_ms": 600,
+  "trip_ms": 2200,
+  "party_kills": 40
+}

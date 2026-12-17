@@ -60,12 +60,13 @@ type OperatorAccount struct {
 	Names    []string `json:"names"`
 }
 type OperatorCharacter struct {
-	Account string            `json:"account"`
-	Hero    Character         `json:"hero"`
-	Assets  Assets            `json:"assets"`
-	GP      []json.RawMessage `json:"gp"`
-	Items   []json.RawMessage `json:"items"`
-	Pets    []json.RawMessage `json:"pets"`
+	Account  string            `json:"account"`
+	Hero     Character         `json:"hero"`
+	Assets   Assets            `json:"assets"`
+	GP       []json.RawMessage `json:"gp"`
+	Revivals []json.RawMessage `json:"revivals"`
+	Items    []json.RawMessage `json:"items"`
+	Pets     []json.RawMessage `json:"pets"`
 }
 type OperatorAudit struct {
 	Operator    string `json:"operator"`
@@ -325,6 +326,7 @@ FROM operator_audit ORDER BY sequence_no DESC LIMIT 100`, pgx.RowToStructByPos[O
 			}{
 				{&c.GP, `SELECT version,reason,balance_before,balance_after,delta,counterpart,bank_before,bank_after,bank_delta,
 bound_before,bound_after,bound_bank_before,bound_bank_after FROM gp_ledger WHERE character_id=$1::text::bigint ORDER BY version DESC`},
+				{&c.Revivals, `SELECT version,fee,wallet_before,wallet_after FROM revival_ledger WHERE character_id=$1::text::bigint ORDER BY version DESC`},
 				{&c.Items, `SELECT version,item_id,prior,current_state,opening FROM item_ledger WHERE character_id=$1::text::bigint ORDER BY version DESC,item_id`},
 				{&c.Pets, `SELECT version,pet_id,prior,current_state FROM pet_ledger WHERE character_id=$1::text::bigint ORDER BY version DESC,pet_id`},
 			} {

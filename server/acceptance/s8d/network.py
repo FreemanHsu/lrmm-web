@@ -32,9 +32,9 @@ def run(folder):
     import http.client
     tls = ssl.create_default_context(cafile=str(cert))
     tls.minimum_version = ssl.TLSVersion.TLSv1_3
-    urls = [f'https://{addr}:18876' for addr in (lan, vpn)]
+    urls = [f'https://{addr}:18976' for addr in (lan, vpn)]
     for i, host in enumerate([lan, vpn]):
-        c = http.client.HTTPSConnection(str(host),18876,context=tls,timeout=8)
+        c = http.client.HTTPSConnection(str(host),18976,context=tls,timeout=8)
         for path, origin, status in [('/healthz',i,200),('/api/state',i,401),('/api/config',1-i,403),
                                       ('/ops/',i,404),('/debug/pprof/',i,404)]:
             c.request('GET', path, headers={'Origin':urls[origin]})
@@ -42,7 +42,7 @@ def run(folder):
             assert r.status == status
             body = r.read()
             if path == '/healthz':
-                assert json.loads(body) == dict(mode='remake',ok=True,schema=13)
+                assert json.loads(body) == dict(mode='remake',ok=True,schema=15)
         c.close()
     ui.credentials = setup['accounts']
     ui.ART = folder

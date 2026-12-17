@@ -75,21 +75,34 @@ func Near(a *maps.Atlas, c store.Character, zone string, target maps.Cell) bool 
 		}
 	}
 	// Follow legal steps, not straight-line distance through walls.
-	queue := []maps.Cell{c.Cell}
-	seen := map[maps.Cell]bool{c.Cell: true}
-	for depth := 0; depth < 3 && !seen[target]; depth++ {
-		var next []maps.Cell
-		for _, cell := range queue {
-			for _, to := range a.Steps(c.Map, cell) {
-				if !seen[to] {
-					seen[to] = true
-					next = append(next, to)
+	// At most 49 cells are reachable in three king steps. Keep the
+	// original legal-step graph including gate and corner checks.
+	var seen [7][7]bool
+	var queue [49]maps.Cell
+	var neighbors [8]maps.Cell
+	seen[3][3] = true
+	queue[0] = c.Cell
+	start, end := 0, 1
+	if c.Cell == target {
+		return true
+	}
+	for range 3 {
+		limit := end
+		for ; start < limit; start++ {
+			for _, to := range a.AppendSteps(neighbors[:0], c.Map, queue[start]) {
+				if to == target {
+					return true
+				}
+				x, y := to[0]-c.Cell[0]+3, to[1]-c.Cell[1]+3
+				if !seen[x][y] {
+					seen[x][y] = true
+					queue[end] = to
+					end++
 				}
 			}
 		}
-		queue = next
 	}
-	return seen[target]
+	return false
 }
 
 func (n counter) quote(c store.Character, version, expires int64) string {
@@ -121,13 +134,32 @@ func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[strin
 	}
 	s := shopAt(c.Map).view(a, c, b.Version, now)
 	s["lines"] = shelf()
-	return map[string]any{"version": RulesVersion, "shop": s, "storage": storage.view(a, c, b.Version, now),
-		"bound_gold": b.BoundGold, "bound_bank": b.BoundBank, "items": items, "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": Effective(c, b).Stats}
+	current, active := outfit(c, b)
+	out := map[string]any{"version": RulesVersion, "shop": s, "storage": storage.view(a, c, b.Version, now),
+		"bound_gold": b.BoundGold, "bound_bank": b.BoundBank, "items": visibleItems(b), "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": current.Stats, "sets": active}
+	if s["near"] == true {
+		out["workshop"] = map[string]any{"version": b.Version, "expires": s["expires"], "npc": s["npc"], "quote": s["quote"]}
+	}
+	return out
 }
 
 func trade(a *maps.Atlas, ch *store.Change, cmd Command) string {
+	if code := checkQuote(a, ch, cmd); code != "" {
+		return code
+	}
+	switch cmd.Action {
+	case "buy", "sell":
+		return exchange(ch, cmd)
+	case "deposit", "withdraw":
+		return transfer(ch, cmd)
+	default:
+		return bank(ch, cmd)
+	}
+}
+
+func checkQuote(a *maps.Atlas, ch *store.Change, cmd Command) string {
 	n := storage
-	if cmd.Action == "buy" || cmd.Action == "sell" {
+	if cmd.Action == "buy" || cmd.Action == "sell" || cmd.Action == "craft" || cmd.Action == "enhance" {
 		n = shopAt(ch.Hero.Map)
 	}
 	if n.id != cmd.NPC {
@@ -141,14 +173,7 @@ func trade(a *maps.Atlas, ch *store.Change, cmd Command) string {
 	if err != nil || ch.Now >= expires || !hmac.Equal([]byte(cmd.Quote), []byte(n.quote(ch.Hero, ch.Assets.Version, expires))) {
 		return "STALE_QUOTE"
 	}
-	switch cmd.Action {
-	case "buy", "sell":
-		return exchange(ch, cmd)
-	case "deposit", "withdraw":
-		return transfer(ch, cmd)
-	default:
-		return bank(ch, cmd)
-	}
+	return ""
 }
 
 // Both wallet balances are unsigned 32-bit GP represented as decimal strings.
@@ -224,13 +249,13 @@ func exchange(ch *store.Change, cmd Command) string {
 				return "INVALID_AMOUNT"
 			}
 			d := items[b.Bag[i].Kind]
-			if d.Sell <= 0 {
+			if d.Sell <= 0 || b.Bag[i].Bound && store.SharedMaterial(b.Bag[i].Kind) {
 				return "NOT_FOR_SALE"
 			}
 			if l.Price != strconv.Itoa(d.Sell) {
 				return "PRICE_CHANGED"
 			}
-			if d.Rare && !cmd.Confirm {
+			if (d.Rare || b.Bag[i].Upgrade > 0 || b.Bag[i].Misses > 0) && !cmd.Confirm {
 				return "CONFIRM_RARE"
 			}
 			if b.Bag[i].Bound {
@@ -284,11 +309,7 @@ func transfer(ch *store.Change, cmd Command) string {
 	if cmd.Amount <= 0 || cmd.Amount > x.Qty {
 		return "INVALID_AMOUNT"
 	}
-	id := ""
-	if cmd.Amount == x.Qty {
-		id = x.ID
-	}
-	if !insert(to, x.Kind, cmd.Amount, id, x.Bound) {
+	if !insertItem(to, x, cmd.Amount) {
 		return full
 	}
 	take(from, i, cmd.Amount)

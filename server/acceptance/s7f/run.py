@@ -51,8 +51,9 @@ def summarize(samples,windows):
         **{k:sum(w[k] for w in windows) for k in ['overflow','overruns','truncated']})
 
 def run(n,layout,pets,duration,phases):
+    if not __debug__: raise SystemExit('enabled assertions required')
     assert n in [10,25,50,100,150,200,300] and layout in ['same','spread'] and pets in [0,3] and 5<=duration<=300
-    assert Path.cwd().resolve()==ROOT and ROOT==Path('/Users/jun/.codex/worktrees/server-s7-s8e/lrmm-web')
+    assert Path.cwd().resolve()==ROOT and ROOT==Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm-web')
     assert shutil.disk_usage(V).free>20*1024**3
     pid=(PROFILE/'server.pid').read_text().strip()
     assert pid.isdecimal() and sample(pid,None)['free']>3*1024**3
@@ -75,6 +76,8 @@ def run(n,layout,pets,duration,phases):
                     for line in log:
                         if 'lrmm_sample ' in line:
                             windows.append(json.loads(line.split('lrmm_sample ')[1]))
+                    if shutil.disk_usage(V).free<20*1024**3:
+                        stopped='disk pressure'
                     if s['free']<3*1024**3 or s['rss']>2*1024**2 or s['age']>1500:
                         stopped='memory or lock pressure'
                     if len(samples)>=5 and min(r['cpu'] for r in samples[-5:])>500:
@@ -104,7 +107,7 @@ def run(n,layout,pets,duration,phases):
         print(phase['phase'],phase['success'],phase['fail'],phase['errors'],phase['counts'],flush=True)
     data.update(resource=summary,stopped=stopped)
     (folder/'report.json').write_text(json.dumps(data,indent=2))
-    if client.returncode or stopped or not windows or summary['online']!=n or summary['truncated'] or summary['steps'].get('p95',0)>=50000:
+    if client.returncode or stopped or not windows or summary['online']!=n or summary['truncated'] or summary['steps'].get('p95',50000)>=50000:
         raise SystemExit(client.returncode or 4)
 
 if __name__=='__main__':

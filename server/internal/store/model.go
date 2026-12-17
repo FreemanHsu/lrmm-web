@@ -97,6 +97,7 @@ func normalizeName(input string) (string, string, error) {
 }
 
 type Pet struct {
+	IV    int    `json:"iv,omitempty"`
 	Bound bool   `json:"bound,omitempty"`
 	ID    string `json:"id"`
 	Kind  int    `json:"kind"`
@@ -113,30 +114,37 @@ type Pet struct {
 }
 
 type Assets struct {
-	BoundGold int             `json:"bound_gold,omitempty"`
-	BoundBank int             `json:"bound_bank,omitempty"`
-	PetCursor int             `json:"pet_cursor,omitempty"`
-	Skills    map[string]int  `json:"skills"`
-	Quests    map[int]int     `json:"quests"`
-	Flags     map[int]int     `json:"flags"`
-	Pets      []Pet           `json:"pets"`
-	Pity      map[int]int     `json:"pity"`
-	MixSkill  int             `json:"mix_skill"`
-	Version   int64           `json:"version"`
-	Points    int             `json:"points"`
-	Auto      bool            `json:"auto"`
-	Bag       []Item          `json:"bag"`
-	Gear      map[string]Item `json:"gear"`
-	Vault     []Item          `json:"vault"`
-	Bank      string          `json:"bank"`
-	Grants    map[string]bool `json:"grants"`
+	PetDex       map[int]bool    `json:"pet_dex,omitempty"`
+	RecipeDex    map[string]bool `json:"recipe_dex,omitempty"`
+	MixMiss      map[string]int  `json:"mix_miss,omitempty"`
+	MixBound     map[string]bool `json:"mix_bound,omitempty"`
+	MaterialMiss map[int]int     `json:"material_miss,omitempty"`
+	BoundGold    int             `json:"bound_gold,omitempty"`
+	BoundBank    int             `json:"bound_bank,omitempty"`
+	PetCursor    int             `json:"pet_cursor,omitempty"`
+	Skills       map[string]int  `json:"skills"`
+	Quests       map[int]int     `json:"quests"`
+	Flags        map[int]int     `json:"flags"`
+	Pets         []Pet           `json:"pets"`
+	Pity         map[int]int     `json:"pity"`
+	MixSkill     int             `json:"mix_skill"`
+	Version      int64           `json:"version"`
+	Points       int             `json:"points"`
+	Auto         bool            `json:"auto"`
+	Bag          []Item          `json:"bag"`
+	Gear         map[string]Item `json:"gear"`
+	Vault        []Item          `json:"vault"`
+	Bank         string          `json:"bank"`
+	Grants       map[string]bool `json:"grants"`
 }
 type Item struct {
-	Bound bool   `json:"bound,omitempty"`
-	ID    string `json:"id"`
-	Kind  int    `json:"kind"`
-	Qty   int    `json:"qty"`
-	Slot  int    `json:"slot"`
+	Upgrade int    `json:"upgrade,omitempty"`
+	Misses  int    `json:"misses,omitempty"`
+	Bound   bool   `json:"bound,omitempty"`
+	ID      string `json:"id"`
+	Kind    int    `json:"kind"`
+	Qty     int    `json:"qty"`
+	Slot    int    `json:"slot"`
 }
 type Drop struct {
 	ID        string `json:"id"`
@@ -151,6 +159,9 @@ type Drop struct {
 
 // Change describes one character's post-step state with its pre-step asset version.
 type Change struct {
+	// Ephemeral ordered inputs for the durable pity transition. Never client data.
+	MixParents  [2]string    `json:"-"`
+	ReviveFee   int          `json:"revive_fee,omitempty"`
 	Settlements []Settlement `json:"settlements,omitempty"`
 	Now         int64        `json:"now"`
 	Account     string       `json:"account"`

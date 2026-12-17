@@ -57,13 +57,12 @@ function separate(actors){
 // Cosmetic projection only. Advanced items retain their real IDs in the
 // world, gear and receipts. The local renderer has one verified starter set
 // per profession but no verified sprite bank for these advanced tiers.
-const advancedArmor=new Set([262,264,266,268,6179,6245,6267,6278,6300]);
-const advancedWeapons=new Set([8368,8369,8370,8371,8390,8391,8392,8393,8412,8413,8414,8415,
- 198,208,218,228,6185,6186,6187,6188,6251,6252,6253,6254,6273,6274,6275,6276,
- 6284,6285,6286,6287,6306,6307,6308,6309]);
 function appearance({type,head,weapon,armor}){
- if(advancedArmor.has(armor))armor=5905;
- if(advancedWeapons.has(weapon))weapon=5911+Number(type);
+ // The published catalog requires exactly these visual mappings for every
+ // wearable armor and weapon, including all crafted items. Keep actual IDs
+ // on the actor for comparisons, selection and equipment changes.
+ if(armor)armor=5905;
+ if(weapon)weapon=5911+Number(type);
  const equipment={};
  if(weapon)equipment[1]={item:weapon};
  if(armor)equipment[3]={item:armor};

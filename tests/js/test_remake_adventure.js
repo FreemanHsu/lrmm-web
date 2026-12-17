@@ -37,8 +37,8 @@ test('shared entry opens the remake only on the local game profiles',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
  const script=fs.readFileSync(require.resolve('../../web/world-player.js'),'utf8');
  for(const [hostname,port,allowed] of [
-  ['[::1]','18801',true],['[::1]','18802',true],['[::1]','18804',true],['[::1]','18872',true],
-  ['[::1]','18803',false],['[::1]','18800',false],['localhost','18804',false],
+  ['[::1]','18901',true],['[::1]','18902',true],['[::1]','18904',true],['[::1]','18972',true],
+  ['[::1]','18872',false],['[::1]','18874',false],['[::1]','18974',true],['[::1]','18903',false],['[::1]','18800',false],['localhost','18904',false],
  ]){
   let calls=0;
   const main={textContent:''};

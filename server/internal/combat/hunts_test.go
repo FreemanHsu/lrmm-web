@@ -39,7 +39,7 @@ func TestHuntDropBoundaries(t *testing.T) {
 func TestHuntAtlas(t *testing.T) {
 	a, _ := fixture(t)
 	rows, skills, err := Publication(a.atlas)
-	if err != nil || len(rows) != 102 || len(skills) != 12 || len(a.mobs) != len(rows) {
+	if err != nil || len(rows) != 270 || len(skills) != 30 || len(a.mobs) != len(rows) {
 		t.Fatal(err, len(rows), len(skills))
 	}
 	if !reflect.DeepEqual(allSpawns()[:len(spawns)], spawns[:]) {
@@ -50,7 +50,7 @@ func TestHuntAtlas(t *testing.T) {
 	for _, r := range rows {
 		wild[r.Kind] = true
 	}
-	if len(wild) != 81 {
+	if len(wild) != 249 {
 		t.Fatal(len(wild))
 	}
 	for _, h := range huntSites {
@@ -108,7 +108,7 @@ func TestHuntPartyAndRespawn(t *testing.T) {
 		if len(o.Eligible) != 2 || len(o.Items) < 1 || !reflect.DeepEqual(o.Personal[p.Hero.ID], o.Personal[q.Hero.ID]) || len(o.Personal[p.Hero.ID]) != 1 || !PersonalMaterial(o.Personal[p.Hero.ID][0]) {
 			t.Fatal(m, o)
 		}
-		if o.XP != 8*PlannedXP(m.Level) || o.Gold != 8*(15+m.Level/5) {
+		if o.XP != RouteXP(m.xp, m.Level, m.Level, 2) || o.Gold != 2*m.gold {
 			t.Fatal(o)
 		}
 		again := Outcome{}
@@ -156,4 +156,54 @@ func TestHuntBossDeathAndReentry(t *testing.T) {
 		return
 	}
 	t.Fatal("245 boss missing")
+}
+
+func TestOrdinaryBudget(t *testing.T) {
+	for _, b := range []struct{ from, to, hp, xp int }{{1, 3, 100, 100}, {4, 9, 200, 32}, {10, 20, 185, 50}, {21, 50, 205, 65}, {51, 100, 390, 55}, {101, 150, 530, 50}, {151, 200, 550, 50}} {
+		for l := b.from; l <= b.to; l++ {
+			hp, xp := ordinaryBudget(l)
+			if hp != b.hp || xp != b.xp {
+				t.Fatal(l, hp, xp)
+			}
+			base := 100 + 24*l
+			if l <= 20 {
+				base = 48 + 8*l
+			}
+			site := huntSite{level: l}
+			if got := huntSpawn(site).hp; got != (base*b.hp+99)/100 {
+				t.Fatal("ordinary health", l, got)
+			}
+			if l > 20 {
+				site.boss = true
+				v := huntSpawn(site)
+				b := bossBudget(l)
+				if v.hp != base*8 || v.xp != (PlannedXP(l)*b.XPPercent+99)/100 || v.gold != ((15+l/5)*b.GoldPercent+99)/100 {
+					t.Fatal("boss budget", l, v)
+				}
+			}
+		}
+	}
+}
+
+func TestBossBands(t *testing.T) {
+	expected := [...]bossBand{{50, 400, 400, 25}, {100, 300, 300, 15}, {150, 220, 175, 10}, {180, 200, 150, 5}, {200, 150, 125, 5}}
+	if bossPace != expected || !reflect.DeepEqual(PacePublication()["boss"], expected) {
+		t.Fatal("boss publication")
+	}
+	for _, site := range allSpawns() {
+		if !IsBoss(site.zone, site.kind) {
+			continue
+		}
+		var rule bossBand
+		for _, row := range expected {
+			if site.level <= row.Through {
+				rule = row
+				break
+			}
+		}
+		base := PlannedXP(site.level)
+		if site.xp != (base*rule.XPPercent+99)/100 || site.gold != ((15+site.level/5)*rule.GoldPercent+99)/100 || len(site.drops) < 3 || !PersonalMaterial(site.drops[0].kind) || site.drops[0].percent != 100 || site.drops[1].percent != 100 || site.drops[2].percent != rule.ArmorChance {
+			t.Fatal(site.zone, site.kind, rule, site)
+		}
+	}
 }

@@ -31,7 +31,7 @@ import (
 )
 
 const (
-	root       = "/Users/jun/.codex/worktrees/server-s7-s8e/lrmm-web"
+	root       = "/Users/jun/.codex/worktrees/server-v0-10/lrmm-web"
 	outputRoot = root + "/var/s8"
 	profile    = root + "/var/s1/e2e"
 	socket     = profile + "/socket"

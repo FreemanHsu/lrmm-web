@@ -44,13 +44,32 @@ func TestControlledMixAndPity(t *testing.T) {
 		t.Fatal("pity after reload", err)
 	}
 	x, y := l.assets.Pets[0].ID, l.assets.Pets[1].ID
-	attempt := func() Request { r := req("pet_mix", x); r.Other = y; r.Confirm = true; return r }
+	attempt := func() Request {
+		r := req("pet_mix", x)
+		r.Other = y
+		r.Confirm = true
+		r.Price = "100"
+		r.Amount = 80
+		return r
+	}
 	check(t, play(attempt()), 409, "PET_DEAD")
 	if l.actor.Gold != "1000" {
 		t.Fatal("charged for rejection")
 	}
 	check(t, play(req("pet_revive", y)), 200, "")
 	original := copyAssets(l.assets)
+	s.roll = func(int) int { t.Fatal("stale preview drew a result"); return 0 }
+	for _, q := range []struct {
+		price  string
+		chance int
+	}{{"", 0}, {"101", 80}, {"100", 79}} {
+		stale := attempt()
+		stale.Price, stale.Amount = q.price, q.chance
+		check(t, play(stale), 409, "STALE_QUOTE")
+		if l.actor.Gold != "970" || !reflect.DeepEqual(l.assets, original) {
+			t.Fatal("stale preview charged or changed assets")
+		}
+	}
 	s.roll = miss
 	failed := attempt()
 	check(t, play(failed), 200, "")
