@@ -1,6 +1,8 @@
 """11B03. Visible Chrome controls on one verified client-11 installation."""
 import argparse
+import hashlib
 import json
+import re
 import os
 from pathlib import Path
 import platform
@@ -12,7 +14,9 @@ from urllib.parse import urlsplit
 
 from server.acceptance.client11.lab import BASE, LAB, PINS, ROOT, Installation
 from server.acceptance.client11.party import main as party
-from server.acceptance.client11.progression.verify import MODES, read, threshold, verify
+from server.acceptance.client11.progression.verify import MODES, compute, evidence, read, threshold, verify
+from server.acceptance.client11.progression.proof import fresh_hero, saved_record
+from server.acceptance.client11.extension.evidence import revision
 from server.acceptance.s8e.run import ARCHIVE, digest, owned, save
 from server.acceptance.v010.play.timing import Clock
 
@@ -20,13 +24,15 @@ OUTPUT = ROOT/'var/client11'
 
 
 def restore_source(instance, folder):
-    assert folder.parent==OUTPUT and folder.name.startswith('progression-')
+    assert folder.parent==OUTPUT and re.fullmatch('progression-[a-z0-9_]{8}',folder.name)
+    assert re.fullmatch('restore[1-9][0-9]*',instance.root.name)
     owned(folder, directory=True, private=True)
     prior = read(folder, 'run')
     assert prior['mode']=='seed' and read(folder, 'result')==verify(folder)
     marker = owned(LAB/(instance.root.name+'-source.json'), private=True)
     data = json.loads(marker.read_bytes())
     source = data['source']
+    assert re.fullmatch('rc[1-9][0-9]*',source) and PINS[source]==data['package']
     assert source in PINS and source!=instance.root.name and LAB/source==Path(prior['installation'])
     assert data['package']==prior['package']==instance.proof['package']
     assert str(data['system_id'])==instance.system_id!=prior['system_id']
@@ -36,10 +42,11 @@ def restore_source(instance, folder):
     assert data['sha256']==meta['sha256']==digest(owned(backup/'database.dump'))
     assert meta['name']==data['archive'] and meta['database']=='lrmm_s1_candidate'
     assert meta['rules_digest']==prior['rules_digest']==instance.baseline['rules_digest']
+    assert meta['schema']==15 and meta['rules_version']==prior['rules_version']==instance.baseline['rules_version']
     assert meta['software_sha256']==instance.proof['binary'] and meta['manifest']==instance.proof['catalog']
     seed = read(folder, 'final')
     return dict(data, system_id=instance.system_id, source_system_id=prior['system_id'],
-                saved=seed['assets'], epoch=seed['epoch'], prior=folder.name)
+                seed_sha256=digest(owned(folder/'seal.json',private=True)),saved=seed['assets'], epoch=seed['epoch'], prior=folder.name)
 
 
 class RouteClock(Clock):
@@ -82,7 +89,7 @@ class Network:
                 return
             # Do not read login bodies, request headers or cookies.
             data = req.post_data_json if path!='login' and req.method=='POST' else {}
-            fields = {k:data[k] for k in ('action','epoch','entry_generation','request_id','asset_version') if k in data}
+            fields = {k:data[k] for k in ('action','epoch','entry_generation','request_id','asset_version','version','input_seq') if k in data}
             if player=='primary':
                 if 'epoch' in fields:
                     self.epochs.add(fields['epoch'])
@@ -113,6 +120,7 @@ def grouped(browser, p, route, folder, network, second):
     assert guest['world']['player']['id']==bid
     aid = route.world.state(p)['player']
     for page in (p,b):
+        page.locator('#world[data-peers="1"]').wait_for()
         page.locator('#party-toggle').click()
     party.click(p,'#party-body [data-action=create]','party')
     party.click(p,f'#party-body [data-action=invite][data-target="{bid}"]','party')
@@ -139,6 +147,7 @@ def grouped(browser, p, route, folder, network, second):
 
 def connected(p, route, initial, folder):
     ui, world = route.ui, route.world
+    started = time.time()
     prior = ui.paths['/api/events']
     again = world.reset(p)
     refresh = ui.paths['/api/events']-prior
@@ -149,7 +158,7 @@ def connected(p, route, initial, folder):
         assert s['epoch']==initial['epoch'] and party.assets(s)==party.assets(initial)
     assert ui.paths['/api/login']==1 and refresh>0 and reconnect>0
     save(folder/'connection.json',dict(epoch=initial['epoch'], login_count=1,
-         refresh=refresh, reconnect=reconnect, ended=time.time()))
+         refresh=refresh, reconnect=reconnect, started=started, ended=time.time()))
 
 
 def play(p, route, mode, initial, folder, network, streams):
@@ -218,12 +227,13 @@ def journey(browser, route, args, folder, network, proof, players):
     world.enter(p,name,cid)
     initial = world.reset(p)
     assert initial['world']['player']['id']==cid
+    fresh_hero(initial['world']['player'],template)
     save(folder/'initial.json', party.compact(initial))
     if proof:
-        assert initial['epoch']>proof['epoch'] and party.assets(initial)==proof['saved']
+        assert initial['epoch']==proof['epoch']+1 and party.assets(initial)==proof['saved']
         grouped(browser,p,route,folder,network,players['B'])
     else:
-        assert initial['world']['game']['version']==0
+        assert initial['epoch']==1 and initial['world']['game']['version']==0
     if mode=='seed':
         route.battle.command(p,'grant-gold')
         route.market.panel(p)
@@ -237,11 +247,42 @@ def journey(browser, route, args, folder, network, proof, players):
     end = world.reset(p)
     save(folder/'final.json', party.compact(end))
     assert end['epoch']==initial['epoch'] and end['world']['player']['id']==cid
-    ui.logout(p)
+    with p.expect_response(BASE+'/api/logout') as event:
+        ui.logout(p)
+    reply = event.value
+    assert reply.status==200
+    saved = saved_record(party.compact(end),end['version'],reply.request.post_data_json,reply.json())
+    save(folder/'saved.json',saved)
     p.context.close()
     assert not ui.errors and not ui.paths['/live-connection.js']
     assert ui.paths['/api/login']==ui.paths['/api/characters/select']==ui.paths['/api/logout']==1
     return completed
+
+
+def owner(player):
+    return hashlib.sha256(player.encode()).hexdigest()
+
+
+def account(site, player, *, prior=None):
+    # Only the fingerprint enters SQL, never a password, cookie or account name.
+    fp = owner(player)
+    row, = site.query(f"""SELECT json_build_object(
+        'epoch',l.epoch,'released',l.expires_at IS NULL,
+        'actors',(SELECT count(*) FROM characters WHERE account=l.account),
+        'cid',c.id::text,'assets',a.state->'version',
+        'logout',(SELECT json_build_object('request_id',r.request_id,'saved_version',r.version)
+                  FROM receipts r WHERE r.account=l.account AND r.epoch=l.epoch AND r.kind='logout'))
+        FROM login_leases l LEFT JOIN characters c ON c.account=l.account
+        LEFT JOIN character_assets a ON a.character_id=c.id
+        WHERE NOT l.disabled AND encode(sha256(convert_to(l.account,'UTF8')),'hex')='{fp}'""")
+    expected = dict(epoch=0,released=True,actors=0,cid=None,assets=None,logout=None)
+    if prior:
+        saved = read(prior,'saved')
+        assert fp==read(prior,'run')['owner']
+        expected.update(epoch=saved['epoch'],actors=1,cid=saved['cid'],assets=saved['asset_version'],
+                        logout={k:saved[k] for k in ('request_id','saved_version')})
+    assert row==expected,'wrong actor, prior login, unreleased lease or unconfirmed save'
+    return fp
 
 
 def main():
@@ -253,10 +294,19 @@ def main():
     args = ap.parse_args()
     assert bool(args.prior)==(args.mode=='restored')
     instance=Installation(args.installation)
+    assert instance.baseline['rules_digest']==revision(instance.baseline['rules_version'],instance.proof['catalog'])['digest']
+    assert re.fullmatch('[a-z][a-z0-9-]*',args.group) and not re.fullmatch('source|high[0-9]+|perf',args.group)
+    if args.mode=='seed':
+        assert re.fullmatch('rc[1-9][0-9]*',args.installation)
     proof=restore_source(instance,args.prior) if args.prior else None
     players=instance.players(args.group)
     assert set(players)==set('AB' if args.mode in ('seed','restored') else 'ABCD')
     assert len({pair[0] for pair in players.values()})==len(players)
+    assert all(len(pair)==2 and all(isinstance(v,str) and v for v in pair) for pair in players.values())
+    player = players['ABCD'[MODES[args.mode]]][0]
+    identity = account(instance,player,prior=args.prior)
+    if args.mode in ('seed','restored'):
+        account(instance,players['B'][0])
     for k in list(os.environ):
         if k.startswith(('PG','S1_','LRMM_','DEBUG','PWDEBUG')):
             del os.environ[k]
@@ -271,7 +321,9 @@ def main():
         try:
             save(folder/'run.json',dict(instance.proof, mode=args.mode, chrome=browser.version,
                 platform=platform.platform(), script=digest(Path(__file__)), route=digest(Path(route.__file__)),
+                owner=identity,rules_version=instance.baseline['rules_version'],
                 rules_digest=instance.baseline['rules_digest'], system_id=instance.system_id,
+                scripts={p.name:digest(p) for p in Path(__file__).parent.glob('*.py')},
                 head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()))
             if proof:
                 save(folder/'restore.json',proof)
@@ -286,10 +338,13 @@ def main():
             network.file.close()
             browser.close()
     instance.check()
+    assert account(instance,player,prior=folder)==identity
     save(folder/'confirmed.json', dict(instance.proof, system_id=instance.system_id))
     if completed:
-        result=verify(folder)
+        result=compute(folder)
         save(folder/'result.json', result)
+        save(folder/'seal.json',evidence(folder))
+        assert verify(folder)==result
         print(json.dumps(result,ensure_ascii=False),flush=True)
     else:
         save(folder/'stopped.json',dict(completed=False))
