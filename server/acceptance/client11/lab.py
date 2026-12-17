@@ -19,6 +19,9 @@ PINS = {'base': '096db8e984ab1d12324fa5b1dc465c20b1f1b3810705b9477d9103800f1b03a
 PINS['rc1'] = '777b28dc80e7222fb26238357404819096b591e4e1324eacc5e79a42ac5f17dc'
 PINS['rc2'] = '072d7505370d878aa8245ced613871d902f5e7763882ca3beba36f83cb413755'
 
+PINS['rc3'] = '0e00fa1bb053697217a19989ed92b91014592e67f1fd46394653a0f53b9e753e'
+PINS['restore1'] = PINS['withdraw1'] = PINS['rc3']
+
 
 class Installation:
     query = Recovery.query

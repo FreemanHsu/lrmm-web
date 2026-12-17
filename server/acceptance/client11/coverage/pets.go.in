@@ -1,0 +1,72 @@
+package pets
+
+import (
+	"encoding/json"
+	"fmt"
+	"lrmm/internal/store"
+	"strconv"
+	"testing"
+)
+
+func TestClient11Directions(t *testing.T) {
+	f := setup(t)
+	f.Hero.Level = 200
+	book, err := Publication()
+	if err != nil || len(costs) != 120 {
+		t.Fatal(err)
+	}
+	for _, r := range book["recipes"].([][6]int) {
+		f.Hero.Gold = "1000000"
+		f.Assets = store.Assets{}
+		for i, k := range r[:2] {
+			if !Pickup(&f.Assets, k) {
+				t.Fatal(r)
+			}
+			f.check(Command{Action: "pet_revive", Target: f.Assets.Pets[i].ID}, "")
+		}
+		a := &f.Assets
+		v := quoteMix(a.Pets[0], a.Pets[1], true, f.Hero.Gold, *a)
+		cmd := Command{Action: "pet_mix", Target: a.Pets[0].ID, Other: a.Pets[1].ID, Confirm: true}
+		if v.MainLevel != species[r[0]].level+2*r[3] || v.SubLevel != species[r[1]].level+2*r[4] || v.Cost != r[5] || v.Kind != r[2] {
+			t.Fatal(r, v)
+		}
+		if r[3]+r[4] > 0 {
+			f.check(cmd, "LEVEL_LOW")
+		}
+		a.Pets[0].Level = v.MainLevel
+		a.Pets[1].Level = v.SubLevel
+		reverse := costs[[2]int{r[1], r[0]}]
+		if reverse == 0 {
+			f.check(Command{Action: "pet_mix", Target: cmd.Other, Other: cmd.Target, Confirm: true}, "NO_RECIPE")
+		}
+		a.Pets[1].Bound = true
+		cmd.Confirm = false
+		f.check(cmd, "CONFIRM_MIX")
+		cmd.Confirm = true
+		for miss := 0; miss < 3; miss++ {
+			v = quoteMix(a.Pets[0], a.Pets[1], true, f.Hero.Gold, *a)
+			if !v.Allowed || !v.Bound || v.Misses != miss || v.Guaranteed != (miss == 2) {
+				t.Fatal(r, v)
+			}
+			cmd.Terms = &MixTerms{Price: strconv.Itoa(v.Cost + 1), Chance: v.Chance}
+			f.check(cmd, "STALE_QUOTE")
+			cmd.Terms.Price = strconv.Itoa(v.Cost)
+			if miss < 2 {
+				f.check(cmd, "", 99)
+				if len(a.Pets) != 2 || a.Pets[0].ID != cmd.Target || a.Pets[1].ID != cmd.Other || a.MixSkill != 0 {
+					t.Fatal("loss", r)
+				}
+			} else {
+				if v.Chance != 100 {
+					t.Fatal(r, v)
+				}
+				f.check(cmd, "")
+			}
+		}
+		if len(a.Pets) != 1 || a.Pets[0].Kind != r[2] || !a.Pets[0].Bound || a.Pets[0].Level != v.Level || a.Pets[0].Bonus != v.Bonus || a.MixSkill != 1 || len(a.MixMiss) > 0 || f.Hero.Gold != strconv.Itoa(1000000-60-3*r[5]) {
+			t.Fatal("result", r)
+		}
+		proof, _ := json.Marshal(map[string]any{"recipe": r, "reverse_cost": reverse, "main_level": v.MainLevel, "sub_level": v.SubLevel, "result_level": a.Pets[0].Level, "fee_paid": 3 * r[5], "attempts": 3})
+		fmt.Printf("C11 recipes %s\n", proof)
+	}
+}

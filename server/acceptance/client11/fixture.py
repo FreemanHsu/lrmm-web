@@ -10,7 +10,12 @@ import tempfile
 from .lab import ROOT, Installation, digest, restricted_env, save
 
 
-def render(site, performance=True):
+STORAGE = 'high7'
+STORAGE_KIND = 'storage-39-v1'
+
+
+def render(site, performance=True, *, storage=False):
+    assert not (performance and storage)
     source = ROOT/'server/acceptance/s8b/main.go'
     assert digest(source) == 'de217bd8eae159532d7ebc2336b465a1a80f56e0ef6d1eb41056f50b33c727d4'
     text = source.read_text()
@@ -35,13 +40,37 @@ def render(site, performance=True):
         assert text.count(old)==1, old
         if performance or old.startswith(('/', 'root ', '"lrmm_', 'config.', 'AND ')):
             text=text.replace(old,new)
+    if storage:
+        # Dedicated storage sample. Preserve the standard three team members,
+        # 25,000 bound GP and all rates. Neither misses nor skill are seeded.
+        anchor = '\tch := store.Change{Account: account, Epoch: epoch,'
+        assert text.count(anchor)==1
+        text=text.replace(anchor, """    for _, kind := range []int{5980,5981,5982} {
+        if !economy.AddBound(&a,kind,1) {
+            return store.Change{}, errors.New("invalid fixture set")
+        }
+    }
+    for i:=0; i<78; i++ {
+        kind:=[]int{2,85}[i%2]
+        if !pets.Pickup(&a,kind) {
+            return store.Change{}, errors.New("invalid fixture materials")
+        }
+        p:=&a.Pets[len(a.Pets)-1]
+        p.Place,p.Slot,p.Bound,p.HP,p.MP="vault",i,true,p.MaxHP,p.MaxMP
+    }
+    if len(a.Pets)!=81 || len(a.Bag)!=7 || len(a.MixMiss)!=0 || a.MixSkill!=0 {
+        return store.Change{}, errors.New("invalid storage fixture")
+    }
+"""+anchor).replace('S8-B and S8-C 预置高等级边界样本','11A3 预置仓库、套装与合成素材')
     return text
 
 
-def high_accounts(site, group):
+def high_accounts(site, group, *, storage=False):
+    assert storage==(group==STORAGE)
     assert re.fullmatch(r'high[1-9][0-9]*',group)
     data = site.players(group)
     assert data['system_id'] == site.system_id and data['package'] == site.proof['package']
+    assert data.get('special')==(STORAGE_KIND if storage else None)
     rows = data['accounts']
     assert len(rows)==len({row['account'] for row in rows})==3
     assert all(row['account'].startswith('high_') and row['password'] and
@@ -61,7 +90,8 @@ def create(name,group='perf'):
     (ROOT/'var/client11').mkdir(mode=0o700,exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix='fixture-', dir=ROOT/'var/client11'))
     source = folder/'main.go'
-    source.write_text(render(site,perf))
+    storage=group==STORAGE
+    source.write_text(render(site,perf,storage=storage))
     overlay = folder/'overlay.json'
     path = ROOT/'server/acceptance/client11/perfsetup/main.go'
     assert not path.exists()
@@ -82,8 +112,11 @@ def create(name,group='perf'):
         assert all(len(row['ids'])==1 for row in data)
         save(dest, {k:[r['account'],r['password']] for k,r in zip('AB',data,strict=True)})
     else:
-        save(dest, dict(system_id=site.system_id, package=site.proof['package'],accounts=data))
-        high_accounts(site,group)
+        record=dict(system_id=site.system_id, package=site.proof['package'],accounts=data)
+        if storage:
+            record['special']=STORAGE_KIND
+        save(dest,record)
+        high_accounts(site,group,storage=storage)
     save(folder/'provenance.json',dict(site.proof, source=digest(source), tool=digest(binary)))
     print(folder)
 
