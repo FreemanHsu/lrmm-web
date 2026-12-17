@@ -51,6 +51,40 @@ function health(ctx,x,y,hp,max,color){
  ctx.fillStyle='#15222d';ctx.fillRect(x-28,y-1,56,7);
  ctx.fillStyle=color;ctx.fillRect(x-27,y,Math.round(54*hp/max),5);
 }
+// A portrait is bound to this slot's actual instance, including while its
+// atlas is still loading. Peer sprites never drive the private HUD.
+function clearFace(c){
+ if(!c.face)return;
+ c.face.image.removeEventListener('load',c.face.draw);
+ c.face.canvas.remove();
+ c.card.removeAttribute('title');
+ c.face=null;
+}
+function showFace(c,actor,kind,image,frame,detail){
+ if(!image)return clearFace(c);
+ if(c.face?.actor===actor&&c.face.image===image){
+  if(c.card.title!==detail)c.card.title=detail;
+  return;
+ }
+ clearFace(c);
+ c.card.title=detail;
+ const canvas=make('canvas');
+ canvas.className='party-portrait';
+ canvas.width=canvas.height=32;
+ canvas.dataset.actor=actor;canvas.dataset.kind=kind;
+ canvas.setAttribute('aria-hidden','true');
+ c.card.insertBefore(canvas,c.hp);
+ function draw(){
+  if(c.face?.canvas!==canvas||!image.naturalWidth)return;
+  const {sx,sy,w,h}=frame||{sx:0,sy:0,w:image.naturalWidth,h:Math.min(image.naturalWidth,image.naturalHeight)};
+  const scale=32/Math.max(w,h),width=Math.round(w*scale),height=Math.round(h*scale);
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(image,sx,sy,w,h,(32-width)>>1,(32-height)>>1,width,height);
+ }
+ c.face={actor,image,canvas,draw};
+ if(image.naturalWidth)draw();
+ else image.addEventListener('load',draw,{once:true});
+}
 class RemakeGame {
  constructor(world){
   this.world=world;this.net=world.transport;
@@ -106,6 +140,8 @@ class RemakeGame {
   for(const n of ['name','state','hp','mp','xp'])set(this.card[n],'');
   for(const n of ['hp','mp','xp'])this.card[n].style.removeProperty('--fill');
   this.card.card.classList.remove('danger');
+  clearFace(this.card);
+  for(const card of this.pets.cards)clearFace(card);
   el('target-health').style.removeProperty('--target-hp');
   for(const n of ['auto','rest','gold'])set(this.controls[n],'');
   this.controls.auto.removeAttribute('aria-pressed');
@@ -166,15 +202,42 @@ class RemakeGame {
    while(log.childElementCount>16)log.lastChild.remove();
   }
   this.paint();
+  this.portraits(w);
+ }
+ portraits(w){
+  const p=w.player,c=this.card,key='hero:'+p.type+':'+p.head;
+  if(!this.images.has(key)&&Number.isInteger(p.type)&&Number.isInteger(p.head)){
+   const image=new Image();
+   image.src='character-creation/type'+p.type+'-head'+p.head+'-rgb565.png';
+   this.images.set(key,image);
+  }
+  const details=(card,level,xp)=>[card.name.textContent,level,card.hp.textContent,card.mp.textContent,xp].filter(Boolean).join('\n');
+  showFace(c,p.id,'hero',this.images.get(key),null,details(c,'',c.xp.textContent));
+  for(const [slot,card] of this.pets.cards.entries()){
+   const r=w.game.pets?.list?.find(pet=>pet.place==='team'&&pet.slot===slot);
+   if(!r||card.card.hidden||card.card.dataset.id!==r.id){
+    clearFace(card);
+    continue;
+   }
+   const pack=root.GAMEPLAY_ASSETS[r.kind],step=pack?.clips['0:0']?.steps[0];
+   const frame=step&&pack.textures[step.texture];
+   const level='实际 Lv.'+r.level+' · 有效 Lv.'+(r.effective_level??r.level);
+   const xp=r.next_xp?'经验 '+r.xp+' / '+r.next_xp:'满级';
+   showFace(card,r.id,r.kind,frame&&this.sprite(r.kind),frame,details(card,level,xp));
+  }
+ }
+ sprite(kind){
+  const pack=root.GAMEPLAY_ASSETS[kind];
+  if(pack&&!this.images.has(kind)){
+   const image=new Image();image.src=pack.atlas;this.images.set(kind,image);
+  }
+  return this.images.get(kind);
  }
  syncActors(actors,rows,now){
   const seen=new Set();
   for(const m of rows){
    seen.add(m.id);
-   const pack=root.GAMEPLAY_ASSETS[m.kind];
-   if(pack&&!this.images.has(m.kind)){
-    const image=new Image();image.src=pack.atlas;this.images.set(m.kind,image);
-   }
+   this.sprite(m.kind);
    const a=actors.get(m.id),to=project(m.cell);
    if(!a)actors.set(m.id,{pos:to,to,from:to,at:now-200,direction:0,row:m});
    else{
@@ -307,6 +370,6 @@ class RemakeGame {
   if(!owner&&row.max_hp)health(this.world.ctx,actor.pos.x-view.x,actor.pos.y-view.y-88,row.hp,row.max_hp,'#69efbf');
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={RemakeGame,distance,nearest,dropText,hitAt,live};
+if(typeof module==='object'&&module.exports)module.exports={RemakeGame,distance,nearest,dropText,hitAt,live,showFace,clearFace};
 else root.RemakeGame=RemakeGame;
 })(globalThis);

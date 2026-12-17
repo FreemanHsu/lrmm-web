@@ -166,7 +166,8 @@ def play(p, route, mode, initial, folder, network, streams):
     ui = route.ui
     clock.listen(p)
     clock.begin(initial['world']['player']['id'])
-    class Journey(route.Game):
+    from ..calendarcheck.capture import MaterialCapture
+    class Journey(MaterialCapture, route.Game):
         def mark(self, event, **data):
             if event=='anchor_retry':
                 self.clock.end_wait()
@@ -323,6 +324,7 @@ def main():
                 platform=platform.platform(), script=digest(Path(__file__)), route=digest(Path(route.__file__)),
                 owner=identity,rules_version=instance.baseline['rules_version'],
                 rules_digest=instance.baseline['rules_digest'], system_id=instance.system_id,
+                material_capture=digest(Path(__file__).parents[1]/'calendarcheck/capture.py'),
                 scripts={p.name:digest(p) for p in Path(__file__).parent.glob('*.py')},
                 head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()))
             if proof:

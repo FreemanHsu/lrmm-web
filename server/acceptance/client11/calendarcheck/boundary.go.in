@@ -1,0 +1,138 @@
+package quests
+
+import (
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"strconv"
+	"testing"
+	"time"
+
+	"lrmm/internal/economy"
+	"lrmm/internal/maps"
+	"lrmm/internal/store"
+)
+
+// No clock injection. These dates label two external timelines. Only the
+// ordinary saved assets cross the cut; the game has no calendar parameter.
+func checkpoint11(t *testing.T, f *scenario) {
+	before, err := json.Marshal(f.ch.Assets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var loaded store.Assets
+	if err = json.Unmarshal(before, &loaded); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(View(f.atlas, f.ch.Hero, f.ch.Assets), View(f.atlas, f.ch.Hero, loaded)) {
+		t.Fatal("journal changed on reload")
+	}
+	f.ch.Assets = loaded
+}
+
+func npc11(f *scenario, q quest) {
+	h := &f.ch.Hero
+	h.Map, h.Cell, h.Level = q.zone, q.cell, 200
+	for layer := 0; layer < 256; layer++ {
+		if f.atlas.Valid(maps.Position{Map: h.Map, Cell: h.Cell, Layer: layer}) {
+			h.EntryLayer = layer
+			return
+		}
+	}
+	f.Fatal(q.id)
+}
+
+func TestCalendar11(t *testing.T) {
+	zone, err := time.LoadLocation("Asia/Shanghai")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range catalog {
+		if !q.repeat {
+			continue
+		}
+		var baseline []byte
+		for i, hour := range []int{12, 23} {
+			begin := time.Date(2026, 12, 31, hour, 59, 59, 0, zone)
+			end := begin.Add(2 * time.Second)
+			if (begin.Day() != end.Day()) != (i == 1) {
+				t.Fatal("date labels")
+			}
+			f := setup(t)
+			npc11(f, q)
+			a := &f.ch.Assets
+			xp, _ := strconv.Atoi(f.ch.Hero.Experience)
+			for round := 1; round <= 2; round++ {
+				f.act(q.id, "start", "")
+				if q.progress(*a) != 0 {
+					t.Fatal("prior kills reused")
+				}
+				for j := 0; j < q.kills; j++ {
+					f.act(q.id, "finish", "QUEST_KILL")
+					if j == q.kills-1 {
+						checkpoint11(t, f)
+						if q.progress(*a) != j || !store.CompatibleBounty(*a, q.id, q.kills) {
+							t.Fatal(q.id, "progress")
+						}
+					}
+					Credit(a, q.zone, q.kill)
+				}
+				f.act(q.id, "finish", "")
+				f.act(q.id, "finish", "ALREADY_CLAIMED")
+				checkpoint11(t, f)
+				if !store.CompatibleBounty(*a, q.id, q.kills) || a.Flags[3000+q.id] != round || a.Flags[4000+q.id] != round*q.kills || f.ch.Hero.Experience != strconv.Itoa(xp+round*q.xp) {
+					t.Fatal(q.id, "settlement")
+				}
+			}
+			got, err := json.Marshal(f.ch)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if i == 0 {
+				baseline = got
+			} else if string(baseline) != string(got) {
+				t.Fatal("nondeterministic replay")
+			}
+			fmt.Printf("A4 %d %d %d %d %d\n", q.id, i, q.kills, q.xp, a.Flags[3000+q.id])
+		}
+	}
+}
+
+func TestMaterial11(t *testing.T) {
+	f := setup(t)
+	a := &f.ch.Assets
+	for _, id := range []int{1, 2, 138, 139, 201, 202, 401} {
+		for _, q := range catalog {
+			if q.id != id {
+				continue
+			}
+			npc11(f, q)
+			for i, s := range []stage{q.start, q.finish} {
+				act := []string{"start", "finish"}[i]
+				before := map[int]int{}
+				for _, m := range s.needs {
+					if count(*a, m.kind) < m.count {
+						f.act(q.id, act, "QUEST_MATERIAL")
+						if !economy.AddBound(a, m.kind, m.count) {
+							t.Fatal(q.id)
+						}
+					}
+					before[m.kind] = count(*a, m.kind)
+				}
+				checkpoint11(t, f)
+				f.act(q.id, act, "")
+				checkpoint11(t, f)
+				for _, m := range s.needs {
+					delta := before[m.kind] - count(*a, m.kind)
+					if s.consume && delta != m.count || !s.consume && delta != 0 {
+						t.Fatal(q.id, act)
+					}
+					fmt.Printf("MAT %d %d %d %d %d\n", id, i+1, m.kind, before[m.kind], count(*a, m.kind))
+				}
+				if i == 1 {
+					f.act(q.id, "finish", "ALREADY_CLAIMED")
+				}
+			}
+		}
+	}
+}

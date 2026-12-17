@@ -169,8 +169,8 @@ class RemakeConnection {
      // Do not accept an older page's draft or erase pending receipt keys.
      this.reloading=true;
      this.stop();
-     this.state=null;
      this.view.lock(true,'内容已更新，正在重新载入…');
+     this.state=null;
      root.location.reload();
      throw Error('content changed');
     }

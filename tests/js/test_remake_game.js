@@ -164,3 +164,36 @@ test('economy projection rejects duplicated instances, ambiguous shelves and num
   {vault:[{...game.bag[0],id:'i2',qty:1000}]},{shop:{...service,lines:[line,line]}},
   {shop:{...service,lines:[{...line,price:5}]}}])assert.throws(()=>read(patch));
 });
+
+test('portrait swaps are instance-bound, including same species, late load and slot removal',t=>{
+ const {showFace,clearFace}=require('../../web/remake-game.js');
+ const old=global.document;
+ t.after(()=>{if(old)global.document=old;else delete global.document});
+ const draws=[],cards=[];
+ global.document={createElement:tag=>{
+  assert.equal(tag,'canvas');
+  return {dataset:{},setAttribute(){},getContext:()=>({drawImage:(...args)=>draws.push(args)}),
+   remove(){cards.splice(cards.indexOf(this),1)}};
+ }};
+ const c={hp:{},card:{insertBefore(n,ref){assert.equal(ref,c.hp);cards.push(n)},removeAttribute(k){delete this[k]}}};
+ const image=new EventTarget(),frame={sx:2,sy:5,w:24,h:48};
+ showFace(c,'a',85,image,frame,'宠1');
+ const first=c.face;
+ showFace(c,'b',85,image,frame,'宠2');
+ assert.equal(cards.length,1);
+ assert.equal(cards[0].dataset.actor,'b');
+ assert.equal(c.card.title,'宠2');
+ image.naturalWidth=60;
+ first.draw();
+ assert.equal(draws.length,0);
+ image.dispatchEvent(new Event('load'));
+ assert.deepEqual(draws[0].slice(1),[2,5,24,48,8,0,16,32]);
+ showFace(c,'b',85,image,frame,'宠2 · 新经验');
+ assert.equal(c.card.title,'宠2 · 新经验');
+ assert.equal(draws.length,1);
+ clearFace(c);
+ assert.equal(cards.length,0);
+ assert.equal(c.card.title,undefined);
+ showFace(c,'a','hero',Object.assign(new EventTarget(),{naturalWidth:41,naturalHeight:95}),null,'主人');
+ assert.deepEqual(draws[1].slice(1),[0,0,41,41,0,0,32,32]);
+});

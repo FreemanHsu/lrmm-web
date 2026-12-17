@@ -95,6 +95,8 @@ canvas{display:block;max-width:100%;max-height:calc(100dvh - 130px);object-fit:c
 #battle-panel button{font-size:13px;padding:5px 8px}
 #battle-panel .party-bar{font-size:12px;line-height:17px}
 #battle-hud{text-align:left}
+#battle-hud .party-portrait{top:25px;background:#0d2028;border-radius:5px}
+#battle-hud .party-portrait~.party-bar.xp{margin-left:0}
 #battle-attack,#grant-gold:enabled{background:linear-gradient(#bc643b,#893617)}
 #battle-panel #game-auto[aria-pressed=true]{background:#276756;border-color:#78d2aa}
 #battle-panel small,#battle-status{color:#c6ddec}
