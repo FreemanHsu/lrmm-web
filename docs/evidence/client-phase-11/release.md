@@ -1,0 +1,53 @@
+# 猎人 MM Web · 客户端十一联合包操作手册
+
+适用本机受控试玩候选 rc6。服务端运行平台为 Apple Silicon macOS，依赖 PostgreSQL 17，浏览器兼容性单独验收。默认只开放本机回环。新世界从零开始，不导入 1707。此处只说明操作和验收标准，实际状态见[验收记录](../../../server/acceptance/CLIENT-11.md)。
+
+## 包与重建
+
+|对象|SHA-256|
+|---|---|
+|lrmm-client11-macos-arm64.tar，893880320 字节|`e7a541f07fd24363c4d3564cc546e62202ec5334b419ab67784a1fdf2bf57de0`|
+|包内 SHA256SUMS，563 项|`890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9`|
+|lrmm|`ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a`|
+
+交付目录 `/Users/jun/Documents/lrmm/client-11-rc6/`。外层 SHA256SUMS 核 tar，包内同名文件核候选内容。开发树使用本地已授权自研版缓存，按 [MAIN](../../../server/acceptance/v010/MAIN.md) 核 926 项及跟踪文件，准备隔离 Go 离线依赖。运行代码以 2b2a8bfc 为准，验收工具使用十一分支后续提交。项目根执行，两个输出目录必须全新。
+
+```sh
+set -eu
+umask 077
+server/contentctl check
+server/deploy/package "$PWD/var/rebuild11"
+python3 -B -m server.acceptance.client11.distribute "$PWD/var/rebuild11" "$PWD/var/dist11"
+```
+
+打包器只写清单与逐项核过的包文件。eab4619c 与 2b2a8bfc 两次产物分别重打后 cmp 一致。没有开发库、PG 数据、密钥、账号、预置存档或 D 实验内容。清单摘要固定后若任何一项变化须另立版本、重新评估受影响的验收。
+
+## 首次安装
+
+独立短路径，绝对路径最长 55 字节，目录及父目录不得允许组或其他人写入。应先核游戏和管理端口空闲，遇到冲突即保留在用服务。以下命令只用于新空世界，恢复目标用后文流程。PG 17 工具路径按实机选定。
+
+```sh
+set -eu
+umask 077
+cd /Users/jun/Documents/lrmm/client-11-rc6
+shasum -a 256 -c SHA256SUMS
+dst="$HOME/lrmm11"
+mkdir -m 700 "$dst"
+tar -xf lrmm-client11-macos-arm64.tar -C "$dst"
+cd "$dst"
+test "$(shasum -a 256 SHA256SUMS | cut -d ' ' -f1)" = "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9"
+shasum -a 256 -c SHA256SUMS
+./prepare /opt/homebrew/opt/postgresql@17/bin
+./control init
+./control foreground
+```
+
+另一终端在同根用 `./control status` 和 `./control monitor`。管理页 [127.0.0.1:18975](http://127.0.0.1:18975/ops/) 用本机 operator 单独创建合成玩家。首次凭据仅见本机 0600 文件 `var/s1/candidate/initial-access.json`，按[部署说明](../../../server/deploy/README.md)保管和轮换。游戏在 [IPv6 回环 18974](http://[::1]:18974/?mode=remake) 用普通玩家登录、建角、选角、领取补给。先“退出并下线”，验证保存后再关页。管理身份不作玩家使用。
+
+## 升级、备份和恢复
+
+- v0.9 的演练只接受[固定合成输入](../../../server/acceptance/client11/upgrade/README.md)。在两个新簇独立恢复相同文件，核 33 表、schema 13 和旧规则后依次 inspect、activate、migrate，目标 schema 15。比较两簇、42 项账本检查和历史回执。第三个新簇复读旧输入验证退回。任何不一致隔离副本，不能用旧程序读取新增资产。该流程没有授权升级任何真实服。
+- 现行 v0.10 的停写及恢复由 [recovery.py](../../../server/acceptance/client11/recovery.py) 编排。确认只有一个写入端，所有用户保存下线，原请求号和回执相符，登录租约全部释放，两完整采样窗口待存清零。核进程命令、PID、根目录、集群号和游戏账本。执行 `./control stop`，再 `./control db-start`，核停写前后快照一致。只有数据库运行时执行 `./control backup`，核归档 metadata、程序、库名、规则、人数、GP 与 dump 散列。
+- 在源根运行 `./control restore 归档名` 得到新的已停机目录，核 restored.json 与源元数据相同。复查源账本和运营审计后停源库。另解包并 prepare 到独立根，跳过 init，在新根运行 `./control adopt-restored 恢复目录绝对路径`，再 db-start，核新集群号、角色投影、关系、全部账本、备份与恢复审计。备份截点内该笔备份记录仍在进行中，源端完成后应成功，新端另有恢复成功记录。异常保留两个现场和请求号，归属不明不得强停。
+- **写前撤回**。保持新端未接玩家且停库，原端仅启动库重核原快照及审计，确认无新增写入后停库。再显式选择唯一验收端。
+- **写后撤回**。原端继续关闭。先在当前端核实新增请求及保存记录，重复停写、完整备份和独立恢复流程。用保有增量的新副本核重启前后角色和强化装备，再开放该副本做单次回售验证。保留所有旧快照和增量，不以较早备份覆盖新进度。此项仅限兼容程序的副本切回，跨版本降级阻断另见 D。

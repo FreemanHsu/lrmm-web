@@ -1,0 +1,94 @@
+id	来源定位	确有证据的结果	剩余缺口	可落地的最短补验步骤
+B03	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:131	网页按出战位交换、收回和重新派出，复登同槽	差异：全选与单宠换位独立，未见多选集合	三个卡片依次选择后查选中数与请求目标，单列全选缺项
+B04	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:292	网页数字前九项按技能顺序显示	差异：无已证成员组保存	记录三宠选择后组合键的选中数与写入数，核重登
+B05	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:373	数字 1 实际发火球	差异：无已证召回编组	切宠后用空组键和数字键，区分选中变化与技能请求
+B06	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:460	重登核宠槽与固定快捷顺序	差异：未证自定义组或快捷栏持久化	重登前后比较组入口、按钮顺序和当前技能，不移植原服编组
+B07	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:139	Shift 点宠物卡后仍只有一个选中实例	差异：场景追加选择未证	同种两宠逐次 Shift 点卡和场景，记实例与零误移动
+B08	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:264	右拖及同格右键查看期间无移动或游戏请求	差异：未证右拖后有成员集合	框过三宠核选择数、右键菜单和出手目标
+B09	2c545c6b server/acceptance/CLIENT-11.md:127 server/acceptance/client11/feedback/main.py:155	双端核主人原地及单宠抵达 96,110，随后归队回执	本轮：三宠轨迹和旧命令失效	待跑 walking，分散后逐宠归队，核跨门槽位及拒绝旧操作
+B11	2c545c6b server/acceptance/CLIENT-11.md:127 server/acceptance/client11/feedback/main.py:155	点地只提交指定宠物实例	差异：未证任意子集移动	待跑 walking 对照另两宠和主人不动，另查是否有子集入口
+B14	2c545c6b server/acceptance/CLIENT-11.md:127 server/acceptance/client11/feedback/main.py:205	网页单宠独攻，双方见主人目标空和宠物锁敌，有宠1回执	本轮：独战承伤与越距边界	补双端近远各一次，核受击对象、归队清敌和普通攻击切换
+B15	2c545c6b server/acceptance/CLIENT-11.md:127 server/acceptance/client11/feedback/main.py:220	单宠改普攻，两端见主人和宠物同目标及一次击杀	本轮：三宠同时贡献和逐只伤害	补三宠普攻，按同怪实例关联四个来源、旁观生命和结算
+B16	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:349	两只不同琥珀球连续转火，三个出战实例均改目标，补药取消	本轮：移动目标、旧怪追击与旁观残留	补移动中换敌，双端核旧目标残留和增援条件
+B17	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:349	普攻两次后停止，1.7 秒无再发，三宠和主人清目标	本轮：断流后不恢复自动命令	补停手后断流恢复，核新快照无目标且无自动提交
+B18	2c545c6b server/acceptance/CLIENT-11.md:127 server/acceptance/client11/feedback/main.py:38	后台收到琥珀球伤害且零音效，前台有击杀声音节点	本轮：伤害值、命中、抵挡和未知结果尚未逐笔对应	补双端受击前后 HP、怪物实例和战斗消息，丢帧列未知
+B19	2c545c6b server/acceptance/CLIENT-11.md:101-105 server/acceptance/client11/party/main.py	两名组员共同击杀两次，各拾取一次，各 15 经验，旁观 C 零收益	本轮：3、6 人和实际治疗贡献、离队与离线资格	另跑多端贡献组，按同次击杀核活动窗口、伤害、有效治疗和 PG 分账
+B21	2c545c6b server/acceptance/CLIENT-11.md:161 server/internal/session/game.go:340	普通长测记战斗与补给，未单列休息开关	本轮：主动休息、起立、满值、受击与移动	新驱动在受伤后休息核逐次实收，分别起立、移动和受击后查状态
+B26	2c545c6b server/acceptance/CLIENT-11.md:143,157 server/acceptance/client11/bands/journeys.py:414	网页三次回 057，合成旧字段 130 保留且伪造落点被拒	v0.10 默认回村；未证自由设置复活点	复核角色页与村庄服务入口，记录未开放的设置差异，不新增原服功能
+B27	2c545c6b server/acceptance/CLIENT-11.md:121 server/acceptance/client11/desktop/run.py:317	四档属性区核四按钮、未分配点及经验	本轮：单点后面板与有效值读回	待跑 shops 重登并补属性原号查回执，比较加点前后派生值
+B28	2c545c6b server/acceptance/CLIENT-11.md:161 server/acceptance/v010/play/route.py:165	普通模板 0 终态力量 54，本项加点 48 次	本轮：力量单点原号及派生属性未独立查重	待跑 shops 核 str 加一、自由点减一，另补丢回包原号与重登
+B29	2c545c6b server/acceptance/CLIENT-11.md:161 server/acceptance/v010/play/route.py:165	普通模板 0 终态敏捷 53，本项加点 48 次	本轮：敏捷单点原号及派生属性未独立查重	待跑 shops 核 dex 加一、自由点减一，另补丢回包原号与重登
+B30	2c545c6b server/acceptance/CLIENT-11.md:161 server/acceptance/v010/play/route.py:165	普通模板 0 终态准确 53，本项加点 48 次	本轮：准确单点原号及派生属性未独立查重	待跑 shops 核 aim 加一、自由点减一，另补丢回包原号与重登
+B31	2c545c6b server/acceptance/CLIENT-11.md:161 server/acceptance/v010/play/route.py:165	普通模板 0 终态幸运 5，长测未加幸运	本轮：幸运单点原号及派生属性未独立查重	待跑 shops 核 luck 加一、自由点减一，另补丢回包原号与重登
+B32	2c545c6b server/acceptance/CLIENT-11.md:149-161 server/acceptance/client11/progression/verify.py	模板 0 网页自然 Lv50，另三模板自然 Lv3，满级未走普通号	本轮要求一条自然 Lv50 与其余首段；预置封顶分列	引用 015-natural 与三样本，待跑 bands 高阶核 Lv200 上限和经验条，勿写四号自然满级
+B33	2c545c6b server/acceptance/CLIENT-11.md:121 server/acceptance/client11/desktop/run.py:305	四档能选火球，详情 15 MP 且启用	v0.10 使用列表；高阶项可达待验	待跑 skillplay 四模板逐项比对列表和高阶键，列旧分页差异
+B34	2c545c6b server/acceptance/CLIENT-11.md:115,119 server/acceptance/client11/coverage/combat.go.in:75	Go 合成逐阶学习及不足额拒绝，网页准备号已学火球	本轮：各职业基础学习及费用	待跑 skillplay 对照新学前后点数、金币、技能等级和重登
+B35	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38	Go 合成非本职业拒绝，可学组合逐阶核等级费用	本轮：高阶可学状态与真实等级不足拒绝	待跑 skillplay 四模板，核 180 档末阶被拒和 200 档实际扣费
+B36	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:166	Go 合成满阶继续学习被拒	本轮：网页 SP 与每阶消耗未逐项列明	待跑 skillplay 按职业记录剩余点、费用、满阶禁用与重登
+B38	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:292	网页前九项固定对应数字键，输入框及修饰键保护	v0.10 固定前九；自定义绑定未开放	用已有 010-controls 对照重登键序，另列自定义差异
+B39	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:292	技能按钮数量与列表相等并按顺序生成	差异：无已证清格动作	逐格查删除或清空入口与重登顺序，保留固定栏差异
+B40	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:292	前九项有数字，后续按钮无数字前缀	差异：无已证快捷翻页	待跑 skillplay 核第十项后可点，另查翻页入口及按键不串位
+B41	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:373	数字 1 火球定向扣 15 MP，冷却期间重复操作未提交	本轮：其他人物和宠物技能、换选和打断	待跑 skillplay 按施法键和目标实例核受理、耗蓝、读条及终态
+B42	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:320	背包 8345 两次各加 30 MP，换敌解除补药	v0.10 自动红药；自由快捷目标未证	新驱动核低于 40% 优先 4338、间隔和停止；手动宠药单独验
+B43	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38	Go 合成 30 键 252 合法职业阶次，核费用、耗蓝、冷却边界及中断	本轮：网页受理、换代和断流行为待补	待跑 skillplay 四模板，另补施法中移动、目标失效和断流
+B44	2c545c6b server/acceptance/CLIENT-11.md:115 server/internal/combat/advanced.go:32	Go 覆盖施法及中断，未按护盾逐击核减伤	本轮：叠加、一次性、过期及抵挡	待跑 skillplay，另在双端区分命中与抵挡，核前两击及过期后扣血
+B45	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:327	Go 合成 whirlwind 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 whirlwind；自身四格范围与次目标保护	待跑 skillplay whirlwind；补同屏两敌，比较主伤和次伤、范围外与保留 1 HP
+B46	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:37	Go 合成 guard 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 guard；下次减伤，不等于回避	待跑 skillplay guard；补五秒内连续两击核一次性减免，再测过期
+B47	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:402	Go 合成 cleave 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 cleave；迪特力量追加	待跑 skillplay cleave；补比对力量、等级修正、暴击和目标生命
+B48	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:158	Go 合成 countershot 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 countershot；主动追击加成，无被动反击证明	待跑 skillplay countershot；补分别取追本人和追他人的同类目标，核伤害差
+B49	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:391	Go 合成 stun 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 stun；震慑与抵挡	待跑 skillplay stun；补记录目标停走停攻、恢复秒数，抵挡单列
+B50	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:320	Go 合成 siphon 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 siphon；按实伤回血，非夺财	待跑 skillplay siphon；补残血简对低血怪命中，算实际伤害、回复上限和钱包
+B51	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:351	Go 合成 heal 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 heal；自身治疗实际增量	待跑 skillplay heal；补先受伤再施法，核 30/45/60 上限和被打断时零回复
+B52	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:79	Go 合成 barrier 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 barrier；逐击固定吸收，不代表隐身	待跑 skillplay barrier；补对照八秒内外实收伤害和目标可见性
+B53	2c545c6b server/acceptance/CLIENT-11.md:115,123 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:406	Go 合成 fireball 逐合法阶次核 MP、冷却、中断及非空结算消息；网页数字 1 扣 15 MP	本轮核 fireball；单体命中和射程边界	待跑 skillplay fireball；补比较八格内外、换敌后伤害、抵挡和落空
+B54	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:396	Go 合成 weaken 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 weaken；八秒攻击底数降低	待跑 skillplay weaken；补记入效、到期、同怪前后攻击与抵挡
+B55	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:127	Go 合成 frost_arrow 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 frost_arrow；禁移动保留近身攻击	待跑 skillplay frost_arrow；补记录定身格、近身受击和恢复移动
+B56	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:327	Go 合成 snare 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 snare；范围定身，非全体停攻	待跑 skillplay snare；补主敌及四格内外各记位移、攻击、抵挡和生命
+B57	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:351	Go 合成 chorus 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 chorus；群体实收和范围	待跑 skillplay chorus；补本人、五格内外宠物与旁观队友分别核非零回复和上限
+B58	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:327	Go 合成 nova 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 nova；以目标为中心溅射	待跑 skillplay nova；补记录两敌位置、视线、次伤折半及保留 1 HP
+B59	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:410	Go 合成 bite 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 bite；指定出战宠扣蓝和伤害	待跑 skillplay bite；补选择同种双宠，核仅原宠 MP 减少及实际命中
+B60	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:32	Go 合成 stun 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 stun；人物震慑不能充作宠物昏迷	待跑 skillplay stun；补查列表 pet 标记及实际扣蓝者，旧宠技缺项单列
+B61	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:410	Go 合成 bite 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 bite；猛咬未提供夺物证明	待跑 skillplay bite；补分开核击中和死亡掉落，查背包和钱包无抢夺写入
+B62	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:88	Go 合成 pet_mend 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 pet_mend；宠物自身实际治疗	待跑 skillplay pet_mend；补受伤后用不同种族核恢复、封顶与另一宠不变
+B63	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:100	Go 合成 pet_shell 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 pet_shell；宠物护盾与种族分档	待跑 skillplay pet_shell；补两种族比对八秒内外受击、同类百分比取高和归属
+B64	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:140	Go 合成 pet_flame 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 pet_flame；焰息按宠等级和种族追加	待跑 skillplay pet_flame；补核选中宠物实扣 MP、有效等级和目标 HP
+B65	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:31	Go 合成 weaken 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 weaken；人物虚弱未证明宠物可施放	待跑 skillplay weaken；补核技能行 pet 标记、请求及双方 MP，旧宠技另列
+B66	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:290	Go 合成 focus 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 focus；人物战意惠及出战宠，非宠物主动施放	待跑 skillplay focus；补核主人扣蓝与十秒内外主宠伤害
+B67	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:140	Go 合成 pet_flame 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 pet_flame；焰息未证范围爆炎	待跑 skillplay pet_flame；补同屏邻敌对照，查只有所选怪结算
+B68	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:396	Go 合成 weaken 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 weaken；降攻击不等于持续毒伤	待跑 skillplay weaken；补核八秒弱化及无其他攻击窗口的 HP，单列毒技缺项
+B69	2c545c6b server/acceptance/CLIENT-11.md:115,123 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:406	Go 合成 fireball 逐合法阶次核 MP、冷却、中断及非空结算消息；网页数字 1 扣 15 MP	本轮核 fireball；直接火伤未证附毒	待跑 skillplay fireball；补命中后保持无攻击，记录生命事件和无附毒入口
+B70	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:147	Go 合成 purge 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 purge；消目标虚弱追加伤害，非自身解毒	待跑 skillplay purge；补先施虚弱，再净火，比普通净火的状态和伤害
+B71	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:37	Go 合成 guard 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 guard；一次性减伤不等于反弹	待跑 skillplay guard；补不出手只受击，核敌方生命与保护消耗
+B72	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:127	Go 合成 frost_arrow 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 frost_arrow；禁移动不等于停攻	待跑 skillplay frost_arrow；补定身后近身待敌反击，记格与受伤
+B73	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:290	Go 合成 focus 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 focus；增攻击底数未证提速	待跑 skillplay focus；补对照同目标增益前后攻击间隔和实伤
+B74	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/advanced.go:127	Go 合成 snare 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 snare；敌定身不等于自身急行	待跑 skillplay snare；补记录施法者前后同路线耗时及敌位移，列旧能力缺口
+B75	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:351	Go 合成 chorus 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 chorus；群体回血未证解毒	待跑 skillplay chorus；补核实际群疗和可选状态入口，不用生命增量代替解毒
+B76	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:38-166 server/internal/combat/skills.go:327	Go 合成 nova 逐合法阶次核 MP、冷却、中断及非空结算消息	本轮核 nova；范围即时伤害未证群毒	待跑 skillplay nova；补逐怪对照本击及后续无操作窗口生命变化
+B77	2c545c6b server/acceptance/CLIENT-11.md:119 server/acceptance/client11/desktop/run.py:143	准备号 003 击杀 28 次后口袋两只琥珀球，死亡态	本轮：核心落地来源和物种保底未按次关联	补单物种连续击杀，将 pity、本人地面物、拾取和新 ID 对应
+B78	2c545c6b server/acceptance/CLIENT-11.md:119,127 server/acceptance/client11/feedback/main.py:205	两只核心入袋可核；另有手动拾取一份，种类未在摘要确认	本轮：不能把普通拾取代签手动获核	关闭自动，双端记录核心归属、旁观拒绝、满袋和拾取后唯一实例
+B79	2c545c6b server/acceptance/CLIENT-11.md:113 server/acceptance/client11/boundaries/run.py:143	初宠 2 经领取及穿带可定位	本轮：任务赠宠、合成、交易来源未拆账	待跑 bands 高阶奖励、workshop 合成与转手，分别核新增和旧 ID
+B80	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:131	三宠卡头像和数值切换、重登已核	本轮：同种实例与有效值、图鉴分开	待跑 petchecks，核双实例详情和同种图鉴仅一条
+B81	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:145	网页三宠先收回口袋再派出	本轮：袋内指定格移位和同槽禁用	待跑 skillplay 的 pocket，核 0→2 和重复槽不可点
+B82	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:145	出战位交换可核，非口袋互换	本轮：同种对调、死宠及装备边界	待跑 petchecks 双实例互换，另核死宠不能顶替出战
+B83	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:139	卡片选择与出战分开操作	差异：双击立即召唤未证	在口袋双击后统计写入，再显式派宠，记录交互差异
+B84	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:145	按实例先空出全队再回填三槽及换位	本轮：口袋到指定占位及未决时目标	待跑 petchecks 指定槽与旧版本拒绝，按实例复核
+B85	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:145	三宠收回，空位头像隐藏，重新出战且重登	本轮：满口袋的收回或交换	补 20 个口袋位后收回，分别核空目标与指定占位
+B86	2c545c6b server/acceptance/CLIENT-11.md:123 server/acceptance/client11/controls/main.py:432	三宠过门后卡片与原槽一致，复登对照	本轮：20 口袋、80 宠仓及跨图三类合账	待跑 storage 满仓及 walking 过门，另补满口袋快照和复登
+B87	2c545c6b server/acceptance/CLIENT-11.md:157 server/acceptance/client11/revivecheck/main.py:93	合成恢复与用药拒绝已有，未证明空闲恢复	差异：空闲与主动休息、药品分开	待跑 revivecheck 网页，缺血和缺蓝各静置 12.5 秒，记录窗口限定
+B88	2c545c6b server/acceptance/CLIENT-11.md:157 server/acceptance/client11/revivecheck/main.py:84	合成 PG 各耗 8344、8345 一份，原号及新号重复分测	本轮：网页实收、有效上限和满值禁用	待跑 revivecheck 网页，逐宠核药、有效血蓝上限和原号查账
+B89	2c545c6b server/acceptance/CLIENT-11.md:143 server/acceptance/client11/bands/journeys.py:437	006 实战宠死亡，434 后原宠 HP 正值	本轮：死亡限制；原服石化表现单列	待跑 revivecheck 网页，确认死宠状态、禁用按钮和恢复前后实例
+B90	2c545c6b server/acceptance/CLIENT-11.md:161 server/acceptance/client11/progression/verify.py	模板 0 到 Lv50 时三宠出战，宠经验累计 2108867	本轮：单宠升级前后、受限有效等级和 IV 不重抽	待跑 petchecks，补同宠跨升级的实级、有效值、经验和重登
+B91	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/combat.go.in:88	Go 合成宠技核错误实例、宠 MP 不足及离队中断	本轮：网页换宠、实际目标和有效等级	待跑 skillplay 四宠技，切选择后核原实例扣蓝，另测撤下中断
+B92	2c545c6b server/acceptance/CLIENT-11.md:123,127 server/acceptance/client11/feedback/main.py:286	转火与后台解除自动补药，反馈样本无自动提交	本轮：自动宠技成功、冷却、停止及重连未证	新驱动实际触发 mode=auto，核出战宠扣蓝，停手与断流后不重发
+B93	2c545c6b server/acceptance/CLIENT-11.md:119,157 server/acceptance/client11/desktop/run.py:161	准备号在 057 两宠总付 60，合成单宠扣 30	本轮：网页单只收费、离点禁用和丢响应	待跑 revivecheck 网页，查原请求、绑定余额和另一实例
+B95	2c545c6b server/acceptance/CLIENT-11.md:143,157 server/acceptance/client11/bands/journeys.py:437	网页 434 扣一并恢复原宠，合成 PG 核重复拒绝和重放	本轮：网页丢包查账独立于合成重交	待跑 revivecheck 网页，截一次回复，查原号且只减一卷
+B96	2c545c6b server/acceptance/CLIENT-11.md:143 server/acceptance/client11/bands/journeys.py:428	初宠两次进入宠仓第 4 格	本轮：80 宠满仓和带装存宠	待跑 storage 的 capacity，核末两槽、禁用、指定交换和重登
+B97	2c545c6b server/acceptance/CLIENT-11.md:143 server/acceptance/client11/bands/journeys.py:456	取回同宠出战，复登仍在队	本轮：占满时取回及交叉交换	待跑 storage 和 petchecks，核原 ID、装备和槽位读回
+B103	2c545c6b server/acceptance/CLIENT-11.md:113 server/acceptance/client11/boundaries/run.py:125	100 GP 购 1330，穿卸再穿、+3 文案与复登实例核对	本轮仅单腰带；实际力量与重复提交待对账	核装备前后有效加成和唯一性，待跑 storage 带装存取
+B104	2c545c6b server/acceptance/CLIENT-11.md:113,145 server/acceptance/client11/boundaries/run.py:166	普通卸装并再穿已核，shops 首轮停在 78 格	本轮：80 格拒绝、腾位返原件及交易条件	待跑 shops2 或 storage；核 FULL 无回执、原件重试与绑定拒交
+B108	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/pets.go.in:28	Go 合成 120 有向配方，缺反向时报无配方	本轮：网页发现、主副选择和交换	待跑 workshop 的 2+85 及反向，核卷册和预览可用条件
+B109	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/pets.go.in:46	Go 合成逐次计失败，两败后 100%	本轮：网页概率、金币与绑定提示	待跑 storage 的 fusion，多组记录概率、费用和连败提示
+B110	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/pets.go.in:43	Go 合成无确认及错价拒绝	本轮：网页取消、失效和丢响应	待跑 workshop 核取消、确认和原号；过期报价须单独取拒绝
+B111	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/pets.go.in:66	Go 合成第三次生成指定绑定产物，核等级、继承和清连败	本轮：真实 2+85 成功与新实例持久化	待跑 workshop，对照双亲消失、子代主槽、图鉴和重登
+B112	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/pets.go.in:54	Go 合成强制两败，双亲保留、技巧不增，总费用核三次	本轮：网页实际失败、同号查账与两败后必成	待跑 storage 多对合成和 workshop 丢响应，仅有实际失败样本才计
+B113	2c545c6b server/acceptance/CLIENT-11.md:115 server/acceptance/client11/coverage/pets.go.in:66	Go 合成从零成功加一，非技巧上限验证	本轮：连胜至 10 和失败不增	待跑 storage 的 fusion，第 10 次与后续成功均查技巧上限及重登

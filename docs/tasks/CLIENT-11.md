@@ -64,3 +64,9 @@ eab4619c 原服专用树专项 228 与 3 项、默认 Python 9858 项含 8 项�
 A–C 固定 890f5f03…，运行来源 eab4619c，2b2a8bfc 同清单。清洁原服对照树停在 2b2a8bfc。已复核三端、入口、旅行、社交、四档 80 项、声音与失焦、前两段、低余额和三个模板，详见[验收记录](../../server/acceptance/CLIENT-11.md)。原服仅离线。三条补验工具见 [walking](../../server/acceptance/client11/walking/README.md)、[skillplay](../../server/acceptance/client11/skillplay/README.md)、[revivecheck](../../server/acceptance/client11/revivecheck/README.md)。普通新号自然 Lv50 仅认 progression-df0_wnlp 本次原始活动与完整封存。长测期间不动在线安装或计时脚本，不并发争抢怪物。
 
 仍需跟进 relations2、shops2、layers、walking、revextra、工坊和转手、三种桌面实机、恢复与撤回、050、服务影响、高级预置、S9-A 切版及逐项签字。Windows 新机已按授权处于审核模式，已装 Chrome ARM64。临时入口尚未开启，核实来宾后只限许可的 vmnet1 地址。实测后关闭入口并返回首次设置关机。D 构建计划 d10001 已离线复核，不与运行中实例共用端口。
+
+### 2026-12-18 清晨检查点
+
+普通新号模板 0 自然 Lv50 已封存，净 21528.599 秒，墙钟 24703.869 秒，计时与恢复实玩完全分开。完成[交付包和手册](../evidence/client-phase-11/release.md)，新目录实际解包，回验文件及执行位，两个构建的 tar 字节一致。运行库 rc6 与分发目录保持隔离。三线对 015 时点待验逐行作[交叉复核](../evidence/client-phase-11/review/README.md)，继续补测。
+
+加工阶段核完原号，仅允许 workshop1 从装备 230 后的唯一状态继续。relations2 中断已核账和释放，续测另组。其他专项按晚间检查点推进。
