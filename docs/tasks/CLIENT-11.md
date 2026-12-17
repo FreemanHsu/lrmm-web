@@ -58,3 +58,9 @@ rc5 原服离线专项成功。默认 Python 9858 项跳过 8 项，JS 跳过 1 
 ### rc6 双入口复核
 
 eab4619c 原服专用树专项 228 与 3 项、默认 Python 9858 项含 8 项跳过及 JS 含 1 项跳过，均退出 0。主会话在 rc6 预览 entry-rc6-6ibq8t35 发现自研目录缺原服样式，专用树又复现误带重制参数离页时画布已移除，blur 和 visibilitychange 触发两次 cancelAim 异常。只在原服脚本容许画布已卸载。预览检查专用树干净和 web 同源。boundaries-rc6-jpjgmy1g 首次导航被 Chrome 解析规则阻止，未登录。三种回环例外写法只有 EXCLUDE ::1 实测 HTTP 200，D 另限管理回环。两次均未提交业务动作。入口离线 10 项、辅助 20 项通过，需专用树回归、自研重建与实机重测。
+
+### 2026-12-17 晚间检查点
+
+A–C 固定 890f5f03…，运行来源 eab4619c，2b2a8bfc 同清单。清洁原服对照树停在 2b2a8bfc。已复核三端、入口、旅行、社交、四档 80 项、声音与失焦、前两段、低余额和三个模板，详见[验收记录](../../server/acceptance/CLIENT-11.md)。原服仅离线。三条补验工具见 [walking](../../server/acceptance/client11/walking/README.md)、[skillplay](../../server/acceptance/client11/skillplay/README.md)、[revivecheck](../../server/acceptance/client11/revivecheck/README.md)。普通新号自然 Lv50 仅认 progression-df0_wnlp 本次原始活动与完整封存。长测期间不动在线安装或计时脚本，不并发争抢怪物。
+
+仍需跟进 relations2、shops2、layers、walking、revextra、工坊和转手、三种桌面实机、恢复与撤回、050、服务影响、高级预置、S9-A 切版及逐项签字。Windows 新机已按授权处于审核模式，已装 Chrome ARM64。临时入口尚未开启，核实来宾后只限许可的 vmnet1 地址。实测后关闭入口并返回首次设置关机。D 构建计划 d10001 已离线复核，不与运行中实例共用端口。
