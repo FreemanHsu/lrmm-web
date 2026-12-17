@@ -61,7 +61,7 @@ def preview(browser, web):
         f = (web/path).resolve()
         if (req.method != 'GET' or not req.url.startswith(origin+'/') or
                 not f.is_relative_to(web) or path.startswith('api/') or not f.is_file()):
-            errors.append('unexpected preview request')
+            errors.append('unexpected preview request: '+path)
             return route.abort()
         seen.add(path)
         route.fulfill(path=f)
@@ -79,6 +79,7 @@ def preview(browser, web):
     p.goto(origin+'/?mode=remake')
     assert p.locator('main').inner_text() == '重制版请通过独立本机入口打开。'
     assert p.evaluate('()=>!window.worldPreview && !window.startRemake')
+    p.goto('about:blank')  # pagehide and visibilitychange after wrong-origin teardown
     ctx.close()
     assert not errors, errors
     return dict(legacyScripts=old, previewFiles=len(seen), rejectedWrongOrigin=True)

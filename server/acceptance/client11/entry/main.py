@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import secrets
+import subprocess
 import tempfile
 import time
 from urllib.parse import urlsplit
@@ -303,8 +304,14 @@ def music_disconnect(p, cdp):
 
 
 def run(browser, site):
-    old = preview(browser, ROOT/'web')
-    note('synthetic-offline-preview', **old)
+    legacy = ROOT.parents[1]/'client-11-offline'/ROOT.name
+    assert legacy.resolve() == legacy and legacy != ROOT
+    assert (legacy/'web/chat-emotes/icons.css').is_file()
+    sha = subprocess.check_output(['git','rev-parse','HEAD'], cwd=legacy, text=True).strip()
+    assert not subprocess.check_output(['git','status','--porcelain'], cwd=legacy)
+    subprocess.run(['git','diff','--exit-code','--quiet',sha,'--','web'], cwd=ROOT, check=True)
+    old = preview(browser, legacy/'web')
+    note('synthetic-offline-preview', offlineCommit=sha, **old)
     ctx = browser.new_context(viewport={'width': 1360, 'height': 920}, service_workers='block')
     ctx.route('**/*', ui.only_local)
     p = ctx.new_page()
@@ -426,7 +433,7 @@ def main():
     print(ui.ART, flush=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=ui.CHROME, headless=True,
-            args=['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND'])
+            args=['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE ::1'])
         save(ui.ART/'run.json', dict(site.proof, chrome=browser.version, headless=True,
              before=site.baseline, system=site.system_id))
         try:

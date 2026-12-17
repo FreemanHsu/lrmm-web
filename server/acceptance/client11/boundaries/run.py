@@ -311,7 +311,7 @@ def main():
     ui.ART = Path(tempfile.mkdtemp(prefix='boundaries-'+args.candidate+'-', dir=lab.LAB))
     print(ui.ART, flush=True)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel='chrome', args=['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND'])
+        browser = pw.chromium.launch(channel='chrome', args=['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE ::1'])
         lab.save(ui.ART/'run.json', dict(site.proof, chrome=browser.version, headless=True,
                   system=site.system_id, before=site.baseline, source=checks))
         try:

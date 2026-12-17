@@ -30,7 +30,7 @@ def run(token,pin):
     with ui.sync_playwright() as pw:
         def launch():
             return pw.chromium.launch(executable_path=ui.CHROME,headless=True,
-                   args=['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND','--disable-background-networking'])
+                   args=['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE ::1, EXCLUDE 127.0.0.1','--disable-background-networking'])
         browser = launch()
         save(folder/'run.json',dict(plan=pin,chrome=browser.version,origin=BASE,token=token))
         p = play.page(browser,OLD)
