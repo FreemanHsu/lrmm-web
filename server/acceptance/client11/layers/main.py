@@ -11,6 +11,7 @@ import traceback
 from PIL import Image
 
 from server.acceptance.client11 import lab
+from server.acceptance.client11.walking.checks import followers, zone
 from server.acceptance.client11.compat.peer import ledger
 from server.acceptance.client11.controls.main import seat
 from server.acceptance.client11.desktop import run as d
@@ -66,14 +67,15 @@ def clips(frames,pack):
     return {k:sorted(v) for k,v in hits.items()}
 
 
-def markers(data, ids, same=False):
+def markers(data, ids):
     slots = data['slots']
     assert data['owner'] and data['legend'].startswith('■ 自己')
     assert [(s['slot'],s['id']) for s in slots]==sorted(ids.items())
     assert len(data['probes'])==len(ids)
+    cells=followers(zone(data['map']),tuple(data['cell']))
     for s,p in zip(slots,data['probes']):
         assert s['hp']>0 and s['slot']==p['slot'] and p['hits']>=3, p
-        assert not same or s['cell']==data['cell']
+        assert tuple(s['cell'])==cells[s['slot']]
     for i,count in enumerate(data['total']):
         assert (count>12)==(i in ids), (i,count)
         assert ('◜ '+str(i+1) in data['legend'])==(i in ids)
@@ -84,7 +86,7 @@ def markers(data, ids, same=False):
 gaps=[]
 
 
-def minimap(p, label, ids, same=False):
+def minimap(p, label, ids):
     panel=p.locator('#minimap-panel')
     if not panel.is_visible():
         p.locator('#minimap-toggle').click()
@@ -95,7 +97,7 @@ def minimap(p, label, ids, same=False):
     flow.save(label,data)
     ui.shot(p,label)
     try:
-        markers(data,ids,same)
+        markers(data,ids)
     except AssertionError:
         gaps.append(label)
         flow.log("marker-gap",label=label)
@@ -247,24 +249,24 @@ def run(browser,site,packs):
             flow.log('submit',**actions[-1])
     a.on('request',record)
     v0=int(a.locator('#battle-panel').get_attribute('data-version'))
-    first=minimap(a,'initial',order,True)
+    first=minimap(a,'initial',order)
     assert len([row for row in d.pet_rows(a) if row['place']=='pocket'])<=17
     assert a.locator('#game-bag li').count()<=78
     for width,height in [(1280,720),(1366,768),(1440,900),(1920,1080)]:
         a.set_viewport_size(dict(width=width,height=height))
-        minimap(a,'viewport-'+str(width),order,True)
+        minimap(a,'viewport-'+str(width),order)
     a.set_viewport_size(dict(width=1360,height=920))
     assert not actions
     for i in (2,1,0):
         seat(a,order[i],'pocket',None)
-        minimap(a,'recall-'+str(i),{j:order[j] for j in range(i)},True)
+        minimap(a,'recall-'+str(i),{j:order[j] for j in range(i)})
     for i in (0,1,2):
         seat(a,order[i],'team',i)
-        minimap(a,'deploy-'+str(i),{j:order[j] for j in range(i+1)},True)
+        minimap(a,'deploy-'+str(i),{j:order[j] for j in range(i+1)})
     assert slots(a)==order
     b,bid=enter(browser,'B')
     b.locator('#world[data-peer-pets="3"]').wait_for()
-    minimap(b,'observer-empty',{},True)
+    minimap(b,'observer-empty',{})
     a.bring_to_front()
     a.locator('#world[data-peers="1"]').wait_for()
     restored=layers(a,b)
@@ -293,7 +295,7 @@ def run(browser,site,packs):
     a.context.close()
     a,new=enter(browser,'A')
     assert new==aid and slots(a)==order
-    minimap(a,'relogin',order,True)
+    minimap(a,'relogin',order)
     final=flow.refresh(a)
     assert final['epoch']>saved['epoch'] and flow.assets(final)==flow.assets(saved)
     ui.logout(a)

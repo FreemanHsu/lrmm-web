@@ -32,17 +32,21 @@ class TestLayers(unittest.TestCase):
                 compare_pixels(f,image)
 
     def test_arcs(self):
-        row=dict(owner=True,legend='■ 自己　出战宠物　◜ 1',total=[30,0,0],
-                 cell=[91,110],slots=[dict(id='p',slot=0,hp=1,cell=[91,110])],
+        row=dict(map='057',owner=True,legend='■ 自己　出战宠物　◜ 1',total=[30,0,0],
+                 cell=[91,110],slots=[dict(id='p',slot=0,hp=1,cell=[90,109])],
                  probes=[dict(slot=0,hits=9)],aria='位置，出战宠物 1')
-        markers(row,{0:'p'},True)
+        markers(row,{0:'p'})
+        row['slots'][0]['cell']=[91,110]
+        with self.assertRaises(AssertionError):
+            markers(row,{0:'p'})
+        row['slots'][0]['cell']=[90,109]
         row['total'][2]=31
         with self.assertRaises(AssertionError):
-            markers(row,{0:'p'},True)
+            markers(row,{0:'p'})
         row['total'][2]=0
         row['probes'][0]['hits']=0
         with self.assertRaises(AssertionError):
-            markers(row,{0:'p'},True)
+            markers(row,{0:'p'})
 
     def test_js(self):
         for name in ('observe.js','pixels.js'):
