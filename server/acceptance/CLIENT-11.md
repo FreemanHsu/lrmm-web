@@ -40,3 +40,9 @@
 - c2f51c0e，rc2 清单 072d7505370d878aa8245ced613871d902f5e7763882ca3beba36f83cb413755，主线后 7 个网页文件变化。两次均 562 项、程序和内容与上表相同。主会话跑重制、地图、音频与管理页 Node 118 项通过，未跳过。原服离线树 131f3a0b 专项和默认均成功退出。默认 Python 报告 9858 项含 8 跳过，JS 另有 1 跳过。
 - [性能采样](client11/performance/README.md)使用基线安装独立 050 预置，fixture-u3du2iw5。第一次短测未满足 60 Hz，第二次双人短测仅确认 16.7 ms 中位数、两种追击、三宠负载和 6 次切图。真实后台另测。预置脚本以哈希固定 S8-B 输入，临时 Go overlay 绑定当前专属 PG 系统号，不改归档源码。不能作为自然成长证据。
 - [桌面](client11/desktop/README.md)、[成长](client11/progression/README.md)、[工坊](client11/workshop/README.md)与性能统计合计 20 个自动化辅助单测通过。实际逐项验收另记。
+
+### rc2 升级与 A、D 驱动复核
+
+主会话在 rc2 执行 `upgrade.run rc2` 及 `upgrade.run rc2 --review upgrade-w_zrk_p7`。合成输入 38f972e900f4fa1e46fed304438d19de5acb4e223d3594688e9997af52dcfe95。升级两次 6.245 和 5.993 秒，第三簇读回旧档 1.793 秒。各簇已停。33 表、42 项核验、角色数、GP、旧操作和冲突结果与基线预演一致。此项只覆盖该输入。18fb50d9 离线树专项和默认退出 0，默认 Python 9858 含 8 项跳过，后续修复另跑。
+
+玩法线的[五段与多人路线](client11/bands/README.md)和验收线的[增量专项](client11/extension/README.md)由主会话运行 `unittest server.acceptance.client11.bands.test_bands server.acceptance.client11.extension.test_extension`，13 项通过，包含三份内容的编译及相互差异检查。这里只验证工具，尚未以此签收真实场景。验收线复核 c2f51c0e 冷却、快捷键与停止路径，定向 Node 26 项通过。
