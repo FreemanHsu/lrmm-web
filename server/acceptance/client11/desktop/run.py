@@ -156,10 +156,10 @@ def prepare(p):
         assert not ui.errors
         if len(pet_rows(p)) >= 3:
             break
-    deploy(p)
-    assert len([r for r in pet_rows(p) if r['place']=='team' and int(r['hp'])]) == 3
+    assert len(pet_rows(p)) >= 3
     walk(p, '057')
     move(p, '057', 91, 110)
+    revive_and_deploy(p)
     return {'kills': kills, 'xp': meter(p, '#game-xp'), 'team': 3}
 
 
@@ -497,6 +497,20 @@ def main():
                 raise SystemExit(1)
         finally:
             browser.close()
+
+
+def revive_and_deploy(p):
+    arrive(p, '057', '91,110')
+    initial = pet_rows(p)
+    assert len(initial) == 3 and len({r['id'] for r in initial}) == 3
+    for row in initial:
+        if not int(row['hp']):
+            p.locator('#pet-list').select_option(row['id'])
+            assert p.locator('#pet-revive').is_enabled()
+            game(p, 'pet-revive')
+            assert any(r['id']==row['id'] and int(r['hp'])>0 for r in pet_rows(p))
+    deploy(p)
+    assert {r['id'] for r in pet_rows(p) if r['place']=='team' and int(r['hp'])} == {r['id'] for r in initial}
 
 
 if __name__ == '__main__':
