@@ -121,7 +121,8 @@ class Adventure{
    make('small','guide-route'),
    make('strong','','旅行站'),make('small','travel-tip'),line(this.to),
    line(button('travel-go','靠近站点',()=>this.approach({...game.w.travel,map:game.w.map})),
-    button('travel-submit','',()=>this.depart())));
+    button('travel-submit','',()=>this.depart()),
+    button('travel-cancel','取消行程',()=>this.cancelTravel())));
   const axis=key=>{
    const input=make('input','path-'+key);
    Object.assign(input,{type:'number',min:0,max:255,placeholder:key.toUpperCase()});
@@ -169,7 +170,15 @@ class Adventure{
   }
   this.paint();
  }
+ // A ride draft is local. Never abandon a submitted receipt or interrupt
+ // a separate walking route when the player clears the proposed ride.
+ cancelTravel(){
+  if(this.game.net.gameOp?.id)return;
+  this.to.value='';
+  this.paint();
+ }
  depart(){
+  if(this.game.net.gameOp?.id)return;
   const station=this.game.w.travel,target=this.to.value;
   if(!station?.near||!station.destinations?.some(d=>d.map===target))return;
   this.game.net.game('travel',{target,price:String(station.cost)});
@@ -202,7 +211,7 @@ class Adventure{
   }
   if(this.zone!==w.map){
    this.zone=w.map;
-   this.to.replaceChildren(...(w.travel?.destinations||[]).map(r=>new Option(r.map+' '+r.label,r.map)));
+   this.to.replaceChildren(new Option('请选择目的地',''),...(w.travel?.destinations||[]).map(r=>new Option(r.map+' '+r.label,r.map)));
    this.index=routeIndex(w);
    this.destination.replaceChildren(...w.maps.map(z=>new Option(z.map+' '+z.label,z.map)));
    this.destination.value=w.map;
@@ -273,7 +282,9 @@ class Adventure{
   set(el('travel-tip'),travel?'站点 ('+travel.cell+') · 由 057 出发收费，返程免费。':'本区旅行站位于 '+this.index.groups.get(this.game.w.map)+'。');
   el('travel-go').disabled=!travel||travel.near;
   el('travel-submit').disabled=busy||!travel?.near||!this.to.value;
-  set(el('travel-submit'),'出发 '+this.to.value+' · '+(travel?.cost||0)+' GP');
+  el('travel-cancel').hidden=!travel;
+  el('travel-cancel').disabled=busy||!this.to.value;
+  set(el('travel-submit'),this.to.value?'出发 '+this.to.value+' · '+(travel?.cost||0)+' GP':'出发');
   this.to.hidden=!travel;
  }
  queue(ctx,camera,project,label,hits){
