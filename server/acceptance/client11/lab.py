@@ -22,13 +22,20 @@ PINS['rc2'] = '072d7505370d878aa8245ced613871d902f5e7763882ca3beba36f83cb413755'
 PINS['rc3'] = '0e00fa1bb053697217a19989ed92b91014592e67f1fd46394653a0f53b9e753e'
 ENTRY_BINARY = '384a7be1651bb5f1701de79a0745f1c4874b301e66ae17321a12921cc0ff3693'
 PINS['rc4'] = '8344209e4df0b880303d7dbf0f980bde1ea43813b5190a1952d0ebc527c82303'
-ENTRY_PACKAGES = {PINS['rc4']}
-PINS['restore1'] = PINS['withdraw1'] = PINS['winpc1'] = PINS['rc4']
+PINS['rc5'] = 'ca69dc360cd451a2d1b79bc9aa1794b48cc6252770705d4bde56cde54c860aa1'
+CATALOG_BINARY = 'ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a'
+PINS['restore1'] = PINS['withdraw1'] = PINS['winpc1'] = PINS['rc5']
+PINS['rc5load'] = PINS['rc5high'] = PINS['rc5perf'] = PINS['rc5']
 
 
 def binary_for(package):
     assert package in PINS.values()
-    return ENTRY_BINARY if package in ENTRY_PACKAGES else BINARY
+    if package == PINS['rc5']:
+        return CATALOG_BINARY
+    if package == PINS['rc4']:
+        return ENTRY_BINARY
+    assert package in {PINS[key] for key in ('base','rc1','rc2','rc3')}
+    return BINARY
 
 
 class Installation:

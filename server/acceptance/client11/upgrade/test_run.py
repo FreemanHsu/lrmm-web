@@ -70,7 +70,7 @@ class TrialTests(unittest.TestCase):
             run.verify(self.root)
 
     def test_install_pin_and_unlisted_file(self):
-        install = self.root/'fixture'
+        install = self.root/'rc1'
         install.mkdir(0o700)
         (install/'web').mkdir(0o700)
         lines = []
@@ -83,16 +83,16 @@ class TrialTests(unittest.TestCase):
         manifest.write_text(''.join(lines))
         manifest.chmod(0o600)
         with patch.object(run, 'LAB', self.root), patch.object(run.lab, 'BINARY', run.digest(install/'lrmm')), \
-                patch.object(run.lab, 'PINS', {'fixture': run.digest(manifest)}):
-            self.assertEqual(run.install_check('fixture'), install)
+                patch.dict(run.lab.PINS, {'rc1': run.digest(manifest)}):
+            self.assertEqual(run.install_check('rc1'), install)
             with self.assertRaises(ValueError):
-                run.install_check('../fixture')
+                run.install_check('../rc1')
             write(install/'web/extra.js', 'unexpected')
             with self.assertRaises(ValueError):
-                run.install_check('fixture')
+                run.install_check('rc1')
             write(manifest, 'wrong')
             with self.assertRaisesRegex(ValueError, 'package pin'):
-                run.install_check('fixture')
+                run.install_check('rc1')
 
     def test_snapshot_mismatch_stops_before_trial(self):
         snapshot = self.root/'fake.dump'

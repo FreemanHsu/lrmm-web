@@ -51,3 +51,18 @@ class Performance(TestCase):
         self.assertFalse(compare(before,after))
         self.assertEqual(len(compare(before,after|dict(position_rate=.01))),1)
         self.assertEqual(len(compare(before,after|dict(usable=dict(p95=121)))),1)
+
+    def test_interrupted_round_selection(self):
+        from .series import include
+        row = dict(issues=['document.hidden not observed'],interruptions=[])
+        self.assertTrue(include(row))
+        row['issues'].append('continuous foreground window')
+        for kind in ['hidden','unfocused']:
+            row['interruptions']=[dict(kind=kind)]
+            self.assertFalse(include(row))
+        for kind in ['sync','loading']:
+            with self.assertRaises(ValueError):
+                include(dict(row,interruptions=[dict(kind=kind)]))
+        row['issues'].append('frame or response threshold')
+        with self.assertRaises(ValueError):
+            include(row)

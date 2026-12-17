@@ -32,3 +32,7 @@ Playwright 默认焦点覆盖可能使同一窗口换标签后 document.hidden �
 ```
 
 另用候选名复跑。检查 visible→hidden→visible 三次采样、同窗、同一角色与单次登录，前台先靠近，切回后通过坐标控件走回原位并保存下线。原始结果保存在 `var/client11/visibility-*`。真实隐藏只签该短测的实际结果。
+
+## 同一版本连续采样
+
+用 `.venv/bin/python -B -m server.acceptance.client11.performance.series base` 离线检查已有轮次。候选传实际安装名。另加 `--run-missing` 时每个缺失轮号只跑一次，不能并行。标准与 run.py、observe.js、report.py 摘要保持原样。仅跳过明确标为短测的样本和有失焦或隐藏记录且只有该类中断的轮次。保留原始目录，出现其他异常、未收尾或同轮重复合格则停止复核。后台没有观察到隐藏或失焦的记录保持原判，由 background 单列验证。
