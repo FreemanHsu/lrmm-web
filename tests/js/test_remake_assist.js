@@ -84,3 +84,24 @@ test('potion works independently without a pet, never buys stock or uses MP item
  g.version++;assist.until=0;g.bag=g.bag.filter(i=>i.kind===4339);assist.send();
  assert.equal(sent.length,1);
 });
+
+test('manual stop and replacement orders disarm before any ACK, including rejected orders',t=>{
+ const {assist,arm,sent,g,game}=setup(t);
+ for(const id of ['battle-stop','battle-attack','game-rest','pet-attack','pet-follow']){
+  arm();assert.ok(assist.timer);
+  game.panel.closest=()=>({id});
+  game.panel.dispatchEvent(new Event('click'));
+  assert.equal(assist.timer,null);assert.equal(assist.lock,null);assert.equal(assist.med.checked,false);
+  assert.match(assist.note.textContent,/已关闭/);
+  g.version++;assist.sync();assist.send();
+  assert.deepEqual(sent,[]);
+ }
+});
+test('another login at an equal version has no pending preference or prior send watermark',t=>{
+ const {assist,arm,net,sent}=setup(t);
+ arm();assist.send();assert.equal(sent.length,1);
+ assist.clear(true);net.generation++;
+ assert.equal(assist.lock,null);assert.equal(assist.skill.value,'');assert.equal(assist.until,0);
+ assist.sync();assert.equal(assist.timer,null);assert.equal(assist.pet.checked,false);
+ arm();assist.send();assert.equal(sent.length,2);
+});

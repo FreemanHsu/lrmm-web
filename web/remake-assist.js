@@ -41,12 +41,27 @@ class Assist {
   game.monsters.addEventListener('change',()=>this.clear());
   game.pets.list.addEventListener('change',()=>this.clear());
   game.panel.addEventListener('pointerdown',()=>this.manual(),true);
+  // Also catch keyboard activation and commands dispatched through the
+  // scene. A refused command need not produce a new target or a snapshot.
+  game.panel.addEventListener('click',e=>{
+   const button=e.target.closest?.('button');
+   if(['battle-stop','battle-attack','game-rest','pet-attack','pet-follow'].includes(button?.id))this.disarm();
+  },true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)this.clear()});
  }
- clear(){
+ clear(newEntry=false){
+  if(newEntry){
+   this.last=-1;this.until=0;this.keys=null;
+   this.skill.replaceChildren();
+  }
   clearTimeout(this.timer);this.timer=null;
   this.lock=null;this.med.checked=this.pet.checked=false;
   this.note.textContent='仅限当前战斗，换目标即关闭。优先大红，其次小红。';
+ }
+ disarm(){
+  if(!this.lock)return;
+  this.clear();
+  this.note.textContent='自动协助已关闭。请核对当前战斗后再手动开启。';
  }
  manual(){
   clearTimeout(this.timer);this.timer=null;

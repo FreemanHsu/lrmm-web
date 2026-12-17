@@ -232,6 +232,9 @@ class RemakeWorld {
  }
  move(action,fields){
   if(!this.state||!this.transport.connected||this.transport.busy)return;
+  // Stop local assistance before sending. Even a rejected route must not
+  // resume the previous order while the player is trying to move or stop.
+  this.game.adventure.assist.disarm();
   if(this.game.pets.walk){this.game.pets.cancel();this.game.pets.paint()}
   this.closeMenu();this.follow=true;this.errorUntil=0;
   this.marker=action==='move'||action==='pet_move'?{...fields,time:performance.now()}:null;

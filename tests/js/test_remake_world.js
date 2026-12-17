@@ -180,3 +180,18 @@ test('scene sound is opt-in, respects zero volume and background, releases the a
  document.hidden=false;enabled.checked=false;enabled.onchange();sound.play('close');
  assert.deepEqual(tones,[]);assert.equal(closed.length,1);assert.equal(sound.context,null);
 });
+
+test('manual movement stops assist before the request, without relying on an accepted path',()=>{
+ const {RemakeWorld}=browserScene({document:{getElementById:()=>({})}});
+ for(const action of ['move','navigate','stop','pet_move']){
+  const order=[];
+  const transport={connected:true,move:cmd=>order.push(cmd)};
+  const game={pets:{},adventure:{assist:{disarm:()=>order.push('disarm')}}};
+  const view={transport,state:initial,game,closeMenu(){}};
+  RemakeWorld.prototype.move.call(view,action,{x:90,y:100});
+  assert.deepEqual(order,['disarm',action]);
+  transport.connected=false;
+  RemakeWorld.prototype.move.call(view,action,{x:91,y:109});
+  assert.deepEqual(order,['disarm',action]);
+ }
+});
