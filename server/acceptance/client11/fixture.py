@@ -91,7 +91,7 @@ def create(name,group='perf'):
     assert re.fullmatch(r'perf|high[1-9][0-9]*',group)
     perf = group=='perf'
     site = Installation(name)
-    assert name == 'base' or name.startswith('rc')
+    assert name == 'base' or (name == 'base2' and perf) or name.startswith('rc')
     assert site.baseline['active']==0
     dest = site.credentials(group)
     assert not os.path.lexists(dest)

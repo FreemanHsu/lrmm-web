@@ -57,7 +57,7 @@ if __name__=='__main__':
     if not __debug__:
         raise SystemExit('assertions required')
     parser = ArgumentParser()
-    parser.add_argument('candidate',choices=tuple(k for k in PINS if k!='base'))
+    parser.add_argument('candidate',choices=tuple(k for k in PINS if PINS[k]!=PINS['base']))
     parser.add_argument('--baseline',nargs=6,type=Path,required=True)
     parser.add_argument('--current',nargs=6,type=Path,required=True)
     args = parser.parse_args()

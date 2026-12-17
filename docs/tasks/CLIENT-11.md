@@ -70,3 +70,5 @@ A–C 固定 890f5f03…，运行来源 eab4619c，2b2a8bfc 同清单。清洁�
 普通新号模板 0 自然 Lv50 已封存，净 21528.599 秒，墙钟 24703.869 秒，计时与恢复实玩完全分开。完成[交付包和手册](../evidence/client-phase-11/release.md)，新目录实际解包，回验文件及执行位，两个构建的 tar 字节一致。运行库 rc6 与分发目录保持隔离。三线对 015 时点待验逐行作[交叉复核](../evidence/client-phase-11/review/README.md)，继续补测。
 
 加工阶段核完原号，仅允许 workshop1 从装备 230 后的唯一状态继续。relations2 中断已核账和释放，续测另组。其他专项按晚间检查点推进。
+
+主会话已核 016、017，11A15、F15 和 11A20 已过。交易受方使用 workshop1 组，后续在写后撤回副本用 workshop-7wfbl822 核回售。因 Chrome 自动更新，新主线性能安装 base2 先 prepare，待独占窗口 init。对照与候选分开。战斗线追加 [combatcheck](../../server/acceptance/client11/combatcheck/README.md)，待实跑，连同对照准备共 24 项定向测试通过。
