@@ -1,7 +1,7 @@
 """Offline invariants. No browser, service or account initialization."""
 import unittest
 
-from .checks import fresh, roster, guild_guard, reject, prefix, check_writes
+from .checks import fresh, roster, guild_guard, reject, prefix, check_writes, group_name, transition, reply_fields
 
 
 class Checks(unittest.TestCase):
@@ -9,7 +9,7 @@ class Checks(unittest.TestCase):
         rows={k:['c11_'+k,'dummy'] for k in 'ABC'}
         fresh('relations',rows)
         for g,players in [('social',rows),('relations',dict(rows,C=rows['A'])),('relations',dict(rows,D=rows['A']))]:
-            with self.assertRaises(AssertionError):
+            with self.assertRaises((AssertionError,ValueError)):
                 fresh(g,players)
 
     def test_reservation(self):
@@ -22,6 +22,26 @@ class Checks(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 roster(dict(view,party=dict(group,members=[a,dict(b,**{field:value})])),['1','2'],'1',['2'])
         roster(dict(team=False,team_scope='',party=dict(id='',leader='',members=[])),[],'')
+
+    def test_groups(self):
+        for valid in ('relations','relations2','relations12'):
+            self.assertEqual(group_name(valid),valid)
+        for bad in ('relations0','relations1','relations02','social','relations/2','relations2x'):
+            with self.assertRaises(ValueError):
+                group_name(bad)
+
+    def test_party_transition(self):
+        before=dict(party=dict(id='X',version=1))
+        transition(dict(party=dict(id='X',version=2)),before)
+        for key,v in [('X',1),('X',0),('Y',2)]:
+            with self.assertRaises(AssertionError):
+                transition(dict(party=dict(id=key,version=v)),before)
+
+    def test_reply_diagnostics(self):
+        fields=reply_fields('one',409,dict(code='PARTY_STALE',committed=False,text='secret'))
+        self.assertEqual(fields,dict(request_id='one',received_id=None,
+                                     status=409,code='PARTY_STALE',committed=False))
+        self.assertEqual(reply_fields('two',200,dict(request_id='two'))['received_id'],'two')
 
     def test_guard(self):
         ids=['1','2','3']

@@ -1,11 +1,11 @@
 # rc6 三端关系、权限与过期名册
 
-由主会话在客户端十一工作树执行。仅限隔离回环 rc6 和专用 relations 组，使用 A、B、C 三个从未创建角色的普通合成空号。避免其他角色进入 057 或制造聊天流量。不得借用 social 账号或公会。预置命令仅在尚未建组时运行一次。
+由主会话在客户端十一工作树执行。仅限隔离回环 rc6 和专用 relations 或从 relations2 起的全新编号组，使用 A、B、C 三个从未创建角色的普通合成空号。避免其他角色进入 057 或制造聊天流量。不得借用 social 账号或公会。预置命令仅在尚未建组时运行一次。
 
 ```sh
 .venv/bin/python -B -m unittest server.acceptance.client11.relations.test_relations
-.venv/bin/python -B -m server.acceptance.client11.lab rc6 relations 3
-.venv/bin/python -B -m server.acceptance.client11.relations.main rc6 relations --history
+.venv/bin/python -B -m server.acceptance.client11.lab rc6 relations2 3
+.venv/bin/python -B -m server.acceptance.client11.relations.main rc6 relations2 --history
 ```
 
 去掉 `--history` 会跳过翻页、滚动锚点、跟随尾页和限流。请首次运行即决定是否包含，不能用相同角色重跑。附加段至少约 62 秒，仅向同组两人发私聊，第三端检查不可见。主段另有一条世界消息。只点普通页面控件，延迟浏览器已发出的单次 POST，原样放行。只对一次名册轮询模拟断网，观察恢复。记录响应与请求 ID，未自行构造游戏或社交写请求。读回通过原页面轮询、刷新、重登完成。
@@ -17,3 +17,5 @@
 - 仅记录当次四个玩家面板的控件和截图。I15 受让预拒、I19–23 键位截图帮助、I37–38 斜线与快速回复、I43–45 表情和命令、I49–50 导出喇叭、I52–53 在线筛选及自设状态、I60 反向组队申请、I68 NPC 菜单、I78–79 会员历史等，不能凭相邻动作判为通过。I24–31 和 I47 等由其他专项取证。
 
 私有输出 `var/client11/relations-*` 含 run、roles、visible-panels、events.jsonl、截图、core 和 result。core 只表示主要关系流程和重登断言已完成，完整签收须核 result 的 history 选项。失败保留现场，先按私有事件核对已提交请求与当前成员，不重放、不清库、不自动解散任何遗留公会。
+
+组队人数、队长和在线状态必须先在发起端可见，再等待该页下一份普通轮询，核同队版本递增。没有重发旧写请求。失败时 failure.json 保存已提交及已收到响应的请求号、响应内请求号、状态、code、committed 和未收到响应的编号。缺失字段保留 null，不推断已提交或未提交。公会跨端编辑先等名册版本，再填写草稿。

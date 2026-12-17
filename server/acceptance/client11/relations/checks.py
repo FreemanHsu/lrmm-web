@@ -1,9 +1,16 @@
 """Pure invariants for the isolated, three-character relations run."""
 from collections import Counter
+import re
+
+
+def group_name(group):
+    if not re.fullmatch(r'relations(?:[2-9]|[1-9][0-9]+)?',group):
+        raise ValueError('expected relations or a new numbered group starting at relations2')
+    return group
 
 
 def fresh(group, players):
-    assert group=='relations' and set(players)==set('ABC')
+    assert group_name(group)==group and set(players)==set('ABC')
     assert all(len(row)==2 and row[0].startswith('c11_') and row[1] for row in players.values())
     assert len({v[0] for v in players.values()})==3
 
@@ -23,6 +30,19 @@ def roster(page,ids,leader,offline=()):
             assert m['online'] and m['map']=='057'
             assert 0<m['hp']<=m['max_hp'] and 0<=m['mp']<=m['max_mp']
     return party['id']
+
+
+def transition(view,previous):
+    party=view['party']
+    assert party['version']>0 and party['id']
+    if previous:
+        prior=previous['party']
+        assert prior['id']==party['id'] and party['version']>prior['version']
+
+
+def reply_fields(sent_id,status,data):
+    return dict(request_id=sent_id,status=status,received_id=data.get('request_id'),
+                code=data.get('code'),committed=data.get('committed'))
 
 
 def guild_guard(g,key,name,ids,leader):

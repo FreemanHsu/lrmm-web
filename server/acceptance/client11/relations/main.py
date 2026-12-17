@@ -11,7 +11,7 @@ from ..lab import BASE, ROOT, Installation
 from ..party.main import OUTPUT, assets, click, digest, log, panel, refresh, save, social, ui
 from ..social import main as s
 from ..competition.main import hold
-from .checks import fresh, roster, guild_guard, reject, prefix, check_writes
+from .checks import fresh, roster, guild_guard, reject, prefix, check_writes, group_name, transition, reply_fields
 
 SOCIAL=BASE+'/api/social'
 VIEW=SOCIAL+'/view'
@@ -44,23 +44,40 @@ def party(p):
     p.locator('#party-panel').wait_for()
 
 
-def act_party(p,kind,target=''):
+def act_party(p,kind,target='',*,current=None):
     party(p)
     selector=f'#party-body [data-action="{kind}"]'
     if target:
         selector+=f'[data-target="{target}"]'
+    if kind in ('invite','transfer','remove','leave'):
+        assert current and current['party']['self']==p.locator('#world').get_attribute('data-player')
+        group=current['party']
+        assert group['id'] and group['version']>0
+        selector+=f'[data-key="{group["id"]}"]:enabled'
     cmd=click(p,selector,'party')
+    if current:
+        assert cmd['key']==group['id'] and cmd['party_version']==group['version']
     assert cmd['action']==kind and cmd.get('target','')==target
     log('party',action=kind,target=target,party_version=cmd['party_version'])
 
 
-def checked_team(p,expected,leader,offline=()):
+def checked_team(p,expected,leader,offline=(),*,after=None):
     party(p)
+    # A new command must not use an invite button which survived an old poll.
+    # Wait for the visible roster first, then observe a subsequent ordinary poll.
+    if expected:
+        p.locator('#party-title').filter(has_text=f'{len(expected)} / 6').wait_for()
+        p.locator(f'#party-body [data-member="{leader}"]').filter(has_text='队长').wait_for()
+    else:
+        p.locator('#party-body [data-action=create]').wait_for()
+    assert p.locator('#party-body [data-member]').count()==len(expected)
     for uid in expected:
         online=str(uid not in offline).lower()
         p.locator(f'#party-body [data-member="{uid}"][data-online="{online}"]').wait_for()
     state=social(p)
     key=roster(state,expected,leader,offline)
+    if expected:
+        transition(state,after)
     for uid in expected:
         node=p.locator(f'#party-body [data-member="{uid}"]')
         node.wait_for()
@@ -75,7 +92,7 @@ def checked_team(p,expected,leader,offline=()):
                 assert bar.text_content()==f'{meter.upper()} {row[meter]} / {row["max_"+meter]}'
         if absent:
             assert '席位保留至' in node.inner_text()
-    log('roster',party=key,members=list(expected),leader=leader,offline=list(offline))
+    log('roster',party=key,version=state['party']['version'],members=list(expected),leader=leader,offline=list(offline))
     return state
 
 
@@ -120,8 +137,14 @@ def directory(p,key,name,intro,size):
     assert not p.locator('#guild-body [data-member], #guild-notice-text').count()
 
 
-def edit(p,key,field,text):
-    assert len(text)==120
+def edit(p,key,field,text,expected=None):
+    # The client discards form fields on version changes. Synchronize before typing.
+    if expected:
+        p.locator(f'#guild-body[data-version="{expected}"]').wait_for()
+    initial=s.guild(p)
+    assert initial['id']==key and len(text)==120
+    if expected:
+        assert initial['version']==expected
     entry=p.locator('#guild-'+field)
     button=p.locator('#guild-'+field+'-save')
     entry.fill(text+'界')
@@ -129,11 +152,14 @@ def edit(p,key,field,text):
     ui.shot(p,'too-long-'+field)
     entry.fill(text)
     assert entry.get_attribute('aria-invalid')=='false' and button.is_enabled()
-    cmd=s.act(p,field,key)
-    assert cmd['text']==text
+    version=initial['version']
+    selector=f'#guild-body[data-version="{version}"] [data-action="{field}"][data-key="{key}"]'
+    cmd=s.request(p,selector,field,'guild')
+    assert cmd['text']==text and cmd['guild_version']==version
     current=s.guild(p)
-    assert current[field]==text and text in p.locator('#guild-'+field+'-text').text_content()
+    assert current['version']>version and current[field]==text and text in p.locator('#guild-'+field+'-text').text_content()
     log('length',field=field,rejected=121,accepted=120,version=current['version'])
+    return current['version']
 
 
 def leader_only(p):
@@ -147,6 +173,7 @@ class Run(s.Session):
         super().__init__(browser)
         self.sent=[]
         self.received=[]
+        self.replies=[]
         self.pending={}
         self.names=ui.NAMES[:3]
 
@@ -176,8 +203,18 @@ class Run(s.Session):
 
         def receive(reply):
             if reply.url in ENDPOINTS:
-                self.received.append(reply.request.post_data_json['request_id'])
-                log('reply',player=k,status=reply.status,request_id=self.received[-1])
+                cmd=reply.request.post_data_json
+                try:
+                    data=reply.json()
+                except Exception:
+                    data={}
+                    self.errors.append('unreadable reply')
+                fields=reply_fields(cmd['request_id'],reply.status,data)
+                self.replies.append(dict(fields,player=k,action=cmd['action']))
+                self.received.append(cmd['request_id'])
+                log('reply',**self.replies[-1])
+                if reply.status==200 and fields['received_id']!=cmd['request_id']:
+                    self.errors.append('unmatched reply')
 
         p.on('request',observe)
         p.on('response',receive)
@@ -277,28 +314,35 @@ class Run(s.Session):
             assert social(p)['trade']['phase']=='idle'
             panels_off(p)
         act_party(a,'create')
-        act_party(a,'invite',y)
+        solo=checked_team(a,[x],x)
+        act_party(a,'invite',y,current=solo)
         act_party(b,'reject')
         a.locator(f'#party-body [data-action=invite][data-target="{y}"]').wait_for()
-        act_party(a,'invite',y)
+        solo=checked_team(a,[x],x)
+        assert not solo['party']['outgoing']
+        act_party(a,'invite',y,current=solo)
         act_party(b,'accept')
-        act_party(a,'invite',z)
+        pair=checked_team(a,[x,y],x,after=solo)
+        act_party(a,'invite',z,current=pair)
         act_party(c,'accept')
-        before=checked_team(a,[x,y,z],x)
+        before=checked_team(a,[x,y,z],x,after=pair)
         checked_team(c,[x,y,z],x)
         panels_off(c)
         self.leave('C')
-        checked_team(a,[x,y,z],x,[z])
+        reserved=checked_team(a,[x,y,z],x,[z],after=before)
         ui.shot(a,'reserved')
         c=self.enter('C')
-        back=checked_team(a,[x,y,z],x)
+        back=checked_team(a,[x,y,z],x,after=reserved)
         assert back['party']['id']==before['party']['id']
         checked_team(c,[x,y,z],x)
         timed_out_view(a,'不送出'+self.token)
         self.expect('A',f'确认把队长转交给「{self.names[1]}」？')
-        act_party(a,'transfer',y)
-        checked_team(a,[x,y,z],y)
-        checked_team(b,[x,y,z],y)
+        current=checked_team(a,[x,y,z],x)
+        assert current['party']['version']==back['party']['version']
+        act_party(a,'transfer',y,current=current)
+        switched=checked_team(a,[x,y,z],y,after=current)
+        owner=checked_team(b,[x,y,z],y,after=current)
+        assert switched['party']['version']==owner['party']['version']
         assert not a.locator('#party-body [data-action=remove],#party-body [data-action=transfer]').count()
         ui.shot(b,'new-leader')
         for p in (a,c):
@@ -310,24 +354,30 @@ class Run(s.Session):
         held=hold(c,'#chat-send','send',SOCIAL)
         assert held[1]['scope']==scope
         self.expect('B',f'确认移除队员「{self.names[2]}」？')
-        act_party(b,'remove',z)
+        act_party(b,'remove',z,current=owner)
         resume(c,held,'SOCIAL_DENIED')
         c.locator('#social-channel option[value=team]:disabled').wait_for(state='attached')
         assert c.locator('#chat-text').input_value()=='' and c.locator('#social-channel').input_value()=='nearby'
         assert not s.hidden(c,[old,stale])['team']
         assert not s.hidden(a,[stale])['party']['outgoing']
         ui.shot(c,'removed')
-        act_party(b,'invite',z)
+        removed=checked_team(b,[x,y],y,after=owner)
+        act_party(b,'invite',z,current=removed)
         act_party(c,'accept')
-        now=checked_team(c,[x,y,z],y)
+        now=checked_team(c,[x,y,z],y,after=removed)
         assert now['team_scope'] and scope!=now['team_scope']
         panels_off(c)
         s.hidden(c,[old,stale])
         assert s.send(c,'team',new)['scope']==now['team_scope']
         s.seen(a,new)
+        previous=removed
+        remaining=[x,y,z]
         for key,p in (('C',c),('A',a),('B',b)):
+            current=checked_team(p,remaining,y,after=previous)
             self.expect(key,'确认退出当前队伍？')
-            act_party(p,'leave')
+            act_party(p,'leave',current=current)
+            previous=current
+            remaining.remove(self.ids[key])
             assert not self.pending
             checked_team(p,[],'')
             panels_off(p)
@@ -357,7 +407,9 @@ class Run(s.Session):
         s.act(b,'apply',key)
         b.locator(f'#guild-body [data-action=withdraw][data-key="{key}"]').wait_for()
         assert not b.locator(f'#guild-body [data-action=apply][data-key="{key}"]').count()
+        a.locator(f'#guild-body [data-action=approve][data-target="{y}"]').wait_for()
         s.act(b,'withdraw',key)
+        a.locator(f'#guild-body [data-action=approve][data-target="{y}"]').wait_for(state='detached')
         assert not s.guild(a)['applicants']
         s.act(b,'apply',key)
         s.act(a,'approve',key,y)
@@ -366,17 +418,23 @@ class Run(s.Session):
         assert not b.locator('#guild-intro').count() and not b.locator('#guild-disband').count()
         long_intro=('新简介'+self.token).ljust(120,'介')
         notice=('会内'+self.token).ljust(120,'告')
-        edit(a,key,'intro',long_intro)
-        edit(b,key,'notice',notice)
+        version=edit(a,key,'intro',long_intro)
+        edit(b,key,'notice',notice,expected=version)
         directory(c,key,name,long_intro,2)
         s.hidden(c,[notice])
         ui.shot(c,'public-directory')
         s.act(b,'invite',key,z)
+        invitation=c.locator(f'#guild-body [data-action=decline][data-key="{key}"]')
+        invitation.wait_for()
         s.act(b,'revoke',key,z)
+        invitation.wait_for(state='detached')
         assert not social(c)['guild_view']['invitations']
         for answer in ('decline','accept'):
             s.act(b,'invite',key,z)
+            invitation.wait_for()
             s.act(c,answer,key)
+            if answer=='decline':
+                b.locator(f'#guild-body [data-action=invite][data-target="{z}"]').wait_for()
         full={x:'leader',y:'deputy',z:'member'}
         g=s.roles(b,key,full)
         assert g['intro']==long_intro and g['notice']==notice
@@ -407,10 +465,12 @@ class Run(s.Session):
         assert not s.hidden(c,[notice])['guild']
         s.act(c,'apply',key)
         s.act(b,'approve',key,z)
+        s.roles(a,key,target)
         self.expect('A',f'确认退出「{name}」？')
         s.act(a,'leave',key)
         s.act(a,'apply',key)
         s.act(b,'approve',key,x)
+        s.roles(a,key,target)
         secret='解散前'+self.token
         s.send(a,'guild',secret)
         for p in (b,c):
@@ -544,7 +604,7 @@ class Run(s.Session):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('installation',choices=['rc6'])
-    ap.add_argument('group',choices=['relations'])
+    ap.add_argument('group',type=group_name)
     ap.add_argument('--history',action='store_true')
     args=ap.parse_args()
     site=Installation(args.installation)
@@ -588,6 +648,8 @@ def main():
                  frames=run.frames,writes=len(run.sent),logins=7))
             print('verified relations',flush=True)
         except Exception:
+            save('failure',dict(submitted=run.sent,received=run.received,replies=run.replies,
+                 unanswered=[rid for rid in run.sent if rid not in run.received]))
             for k,p in run.pages.items():
                 if not p.is_closed() and p.locator('#world').is_visible():
                     ui.shot(p,'failure-'+k)
