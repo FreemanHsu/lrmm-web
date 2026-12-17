@@ -55,6 +55,11 @@ def log(stage, **fields):
         print(stage, flush=True)
 
 
+def verify_departure(key, trace):
+    assert trace['same'] and not trace['closed']
+    assert trace['states'] == ([False] if key == 'C' else [True, False]), (key, trace)
+
+
 def check_public(state):
     w = state['world']
     for peer in (w['entities'] or {}).values():
@@ -261,7 +266,9 @@ class Run:
         if key == 'C':
             self.inspect_text(json.dumps(view,ensure_ascii=False))
             assert not team['id'] and not team['members'] and not self.violations
-        if p.locator('#minimap-panel').is_hidden():
+        if label == 'left':
+            assert p.locator('#minimap-panel').is_visible()
+        elif p.locator('#minimap-panel').is_hidden():
             p.locator('#minimap-toggle').click()
         canvas = p.locator('#minimap-canvas')
         target = f'同屏队友 {len(expected)} 人'
@@ -292,8 +299,37 @@ class Run:
             self.inspect_text(p.content())
             assert not self.violations
         canvas.screenshot(path=ui.ART/f'map-{label}-{key}.png')
+        if label == 'settled':
+            p.evaluate("""()=>{
+                const panel=document.querySelector('#minimap-panel'), c=document.querySelector('#minimap-canvas');
+                const states=[], trace={closed:panel.hidden, states};
+                function record(label) {
+                    const value=label.includes('同屏队友');
+                    if(states.at(-1)!==value) states.push(value);
+                }
+                record(c.getAttribute('aria-label'));
+                const watch=new MutationObserver(records=>{
+                    for(const r of records){
+                        if(r.target===panel)trace.closed=true;
+                        else record(r.oldValue || '');
+                    }
+                    record(c.getAttribute('aria-label') || '');
+                });
+                watch.observe(panel,{attributes:true,attributeFilter:['hidden']});
+                watch.observe(c,{attributes:true,attributeFilter:['aria-label'],attributeOldValue:true});
+                window.__w08End=()=>{
+                    watch.disconnect();
+                    trace.same=panel===document.querySelector('#minimap-panel') &&
+                        c===document.querySelector('#minimap-canvas');
+                    delete window.__w08End;
+                    return trace;
+                };
+            }""")
+        trace = p.evaluate('()=>window.__w08End()') if label=='left' else None
+        if trace is not None:
+            verify_departure(key, trace)
         self.map_checks.append(dict(label=label,player=key,zone=zone,visible=len(visible),
-                                    eligible=len(expected),blue=blue))
+                                    eligible=len(expected),blue=blue,departure=trace))
         log('peer-map', **self.map_checks[-1])
         if label != 'settled':
             p.locator('#minimap-toggle').click()

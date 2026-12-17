@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 from server.acceptance.client11.party.main import (
-    ROOT, check_deal, check_public, guard, shards, wallet,
+    ROOT, verify_departure, check_deal, check_public, guard, shards, wallet,
 )
 
 
@@ -26,6 +26,15 @@ class Accounting(unittest.TestCase):
 
     def check(self):
         check_deal(self.before, self.after, -2, 'op', 'abc')
+
+    def test_dynamic_departure(self):
+        trace = dict(same=True,closed=False,states=[True,False])
+        verify_departure('A',trace)
+        verify_departure('C',dict(trace,states=[False]))
+        for key, changes in [('B',dict(closed=True)), ('A',dict(same=False)),
+                             ('A',dict(states=[False])), ('C',dict(states=[False,True,False]))]:
+            with self.assertRaises(AssertionError):
+                verify_departure(key,dict(trace,**changes))
 
     def test_good(self):
         self.check()

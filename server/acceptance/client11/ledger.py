@@ -9,7 +9,8 @@ from .lab import Installation, ROOT, digest, owned
 
 def verify(name, folder):
     inst = Installation(name)
-    assert re.fullmatch(r'party-[a-z0-9_]{8}', folder)
+    competition = bool(re.fullmatch(r'competition-'+re.escape(name)+r'-[a-z0-9_]{8}',folder))
+    assert competition or re.fullmatch(r'party-[a-z0-9_]{8}', folder)
     src = owned(ROOT/'var/client11'/folder, directory=True, private=True)
 
     def read(file):
@@ -18,7 +19,11 @@ def verify(name, folder):
     run, result = read('run'), read('result')
     assert run['sha256'] == inst.proof['package'] and run['root'] == str(inst.root)
     assert run['cluster'] == digest(inst.profile/'cluster.id')
-    assert result['mode'] in ('ordinary','faults')
+    if competition:
+        assert result['mode']=='competition'
+        assert len(set(result['no_deals']+[result['deal']]))==4
+    else:
+        assert result['mode'] in ('ordinary','faults')
     ids = result['ids']
     assert len(set(ids.values())) == 3 and set(ids) == set('ABC')
     ledger = {r['id']:r for r in inst.query(audit.accounts_sql(list(ids.values()), recovered=True))}
