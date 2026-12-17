@@ -9,7 +9,7 @@ import sys
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parents[3]
-CLIENT = "09fcedacf506fc68fd7ab5197327013d2b67c5b3"
+CLIENT = "6d93ef55579e662c8b9194016f3f5f0a6efb9058"
 SERVER = "eab8ea657e42b758b370b8365f247a6164ac1a54"
 
 

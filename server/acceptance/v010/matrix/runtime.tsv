@@ -24,7 +24,7 @@ case	status	channel	observation	evidence	next	owner
 11B01	待验	静态	小地图宠物投影及音效开关存在断点	matrix/REVIEW.md	补四档分辨率、音频、焦点和指针命中	客户端
 11B02	待验	负载	有服务端世界步和 SSE，没有对等网页帧时采样	soak/CAPACITY.md	补 050 或等价追击的帧、堆和断流残留	客户端
 11B03	通过	网页	单登录净 21470.416 秒到 Lv50，高阶分开，另有组队；节奏另判	play/RESULTS.md,PARTY.md,V0.10.md	保留自然与预置两套证据	服务端
-11B04	部分	负载	短压至 150，200 同图超线停止，长稳在测	soak/CAPACITY.md	等待长稳完成、停写重启和核账	服务端
+11B04	通过	负载	50 人连续 66 小时 52 分，短压 150 通过，200 同图超线停止，重启和恢复一致	soak/CAPACITY.md,soak/ENDURANCE.md	不外推 72 小时、300 人或持续同图能力	服务端
 11C01	通过	恢复	新库与自研 13→15 分离，30 份旧回执读回，9 笔重放及冲突核对	recovery/README.md,RUNBOOK.md	十一 C 同步删除 1707 导入前提	联调
 11C02	通过	恢复+网页	新资产加密往返、异机回读、空库恢复、重登写入、再重启一致	recovery/README.md	撤回时先评估备份后窗口	服务端
 11D01	部分	网页	003 第 25 杀获核、培养、交 401、重登核账	admin/README.md	补真实旧标签页和缓存跨版本更新	联调
