@@ -255,7 +255,8 @@ class Workshop:
     def mix(self,p):
         r=self.r
         stock=assets(r.world.reset(p))['pets']
-        base, = [x for x in stock if x['kind']==2 and x.get('bound')]
+        base=min((x for x in stock if x['kind']==2 and x.get('bound') and x['place']=='team'),
+                 key=lambda x:x['slot'])
         sub=next(x for x in stock if x['kind']==85 and not x.get('bound'))
         for pet in (base,sub):
             uid=pet['id']
@@ -309,6 +310,32 @@ class Workshop:
         a=self.enter('A',0)
         kills=self.farm(a)
         hat=self.make(a)
+        return self.finish(a,kills,hat)
+
+    def resume(self,site,player,prior):
+        # No replay. Require the original completed enhancement series and exactly
+        # one subsequent equip, with no intervening login, mix or asset change.
+        from . import checkpoint
+        from ..storage.main import verify_save
+        start, mined, last, tries, failures, drops = checkpoint.load(site,player,prior)
+        a=self.pages['A']=self.r.ui.open_page(self.browser)
+        self.net.listen(a,'A')
+        role,=self.r.ui.login(a,'A')
+        assert role['id']==start['cid']
+        self.r.world.enter(a,role['name'],role['id'])
+        snap=self.r.world.reset(a)
+        assert snap['epoch']==start['epoch']+1
+        current=assets(snap)
+        assert current['version']==last['receipt']['version']+1
+        hat=current['gear']['helmet']
+        assert hat['kind']==230 and hat['upgrade']==10 and not hat.get('bound')
+        assert self.r.market.gold(a)==last['gp'] and self.r.market.count(a,5407)==last['ore']
+        assert verify_save(site,snap)
+        self.note('resumed',source=prior.name,epoch=snap['epoch'],version=current['version'])
+        self.drops=drops
+        return self.finish(a,mined['kills'],dict(id=hat['id'],level=10,tries=tries,failures=failures))
+
+    def finish(self,a,kills,hat):
         product=self.mix(a)
         before=projected(self.r.world.reset(a))
         assert before['assets']['grants']['quest:401']
@@ -425,10 +452,10 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('installation')
     ap.add_argument('group')
-    ap.add_argument('mode', choices=['craft','transfer'])
+    ap.add_argument('mode', choices=['craft','resume','transfer'])
     ap.add_argument('--prior',type=Path)
     args=ap.parse_args()
-    assert bool(args.prior)==(args.mode=='transfer')
+    assert bool(args.prior)==(args.mode!='craft')
     instance=Installation(args.installation)
     players=instance.players(args.group)
     assert set(players)=={'A','B'} and players['A'][0]!=players['B'][0]
@@ -454,13 +481,16 @@ def main():
         network=Network(out)
         w=Workshop(browser,route,out,network)
         try:
-            save(out/'run.json',dict(meta, mode=args.mode, chrome=browser.version,
+            save(out/'run.json',dict(meta, mode='craft' if args.mode=='resume' else args.mode, chrome=browser.version,
                 prior=args.prior.name if args.prior else None, platform=platform.platform(),
                 script=digest(Path(__file__)), pid=(instance.profile/'server.pid').read_text().strip(),
                 head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()))
-            result=w.transfer(args.prior) if args.prior else w.craft()
+            if args.mode=='resume':
+                result=w.resume(instance,players['A'][0],args.prior)
+            else:
+                result=w.transfer(args.prior) if args.prior else w.craft()
             assert not ui.errors and not ui.paths['/live-connection.js']
-            assert ui.paths['/api/login']==ui.paths['/api/logout']==(4 if args.prior else 2)
+            assert ui.paths['/api/login']==ui.paths['/api/logout']==(4 if args.mode=='transfer' else 2)
             instance.check()
             save(out/'result.json',result)
             print('verified',args.mode,flush=True)

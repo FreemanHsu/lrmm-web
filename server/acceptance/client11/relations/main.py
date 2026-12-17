@@ -67,7 +67,7 @@ def checked_team(p,expected,leader,offline=(),*,after=None):
     # Wait for the visible roster first, then observe a subsequent ordinary poll.
     if expected:
         p.locator('#party-title').filter(has_text=f'{len(expected)} / 6').wait_for()
-        p.locator(f'#party-body [data-member="{leader}"]').filter(has_text='队长').wait_for()
+        p.locator(f'#party-body [data-member="{leader}"] .party-line > span').filter(has_text='队长').wait_for()
     else:
         p.locator('#party-body [data-action=create]').wait_for()
     assert p.locator('#party-body [data-member]').count()==len(expected)
@@ -83,7 +83,8 @@ def checked_team(p,expected,leader,offline=(),*,after=None):
         node.wait_for()
         absent=uid in offline
         assert node.get_attribute('data-online')==str(not absent).lower()
-        assert ('队长' in node.inner_text())==(uid==leader)
+        role=node.locator('.party-line > span').inner_text().split(' · ')
+        assert ('队长' if uid==leader else '队员') in role
         for meter in ('hp','mp'):
             bar=node.locator('.'+meter)
             assert bar.is_hidden()==absent

@@ -344,14 +344,14 @@ T251	server/acceptance/client11/bands/team.py	251	bd06e74275d8153d35a5de72714ec1
 U214	server/acceptance/client11/workshop/main.py	214	45a083d5805527874bdb033dbf603e70bef5d4edce76ab67b860a8fd6bbb9c61	assert gp==market.gold(p) and ore==market.count(p,5407)
 U218	server/acceptance/client11/workshop/main.py	218	b841db382fc6705ffccd8b5f06d7a787013863213b6053dc5c0a5339ab1c8942	assert gp-market.gold(p)==cost and ore-market.count(p,5407)==offer['needs'][0][1]
 U252	server/acceptance/client11/workshop/main.py	252	ce077aa98614a34f1becd8ffcfdab8aaf8bda5de3a6d8a864830c102d441f562	assert hat['upgrade']==10 and hat['id']==uid and not hat.get('bound')
-U268	server/acceptance/client11/workshop/main.py	268	def845d03a540c5981cc8c592b4ec4885359bcca90f78ebe5f97933399fef5d0	r.pets.pet(p,uid,'revive')
-U273	server/acceptance/client11/workshop/main.py	273	b17b5e4f61af8cd53ab4d95609ba93d6ac13c34132e64e44b9aeda7af6be4fe0	assert '此方向暂无可用配方' in p.locator('#pet-preview').inner_text()
-U274	server/acceptance/client11/workshop/main.py	274	0bc83c87da142d4ae699ce697c54f4773321e408f3e6cd673ff8f518a8ea9641	assert p.locator('#pet-mix').is_disabled()
-U288	server/acceptance/client11/workshop/main.py	288	ce2a3f82c678c43f4e42ef5a1f6a7c975c75a1a4241aee57a2f5a1f3d31ae420	assert r.market.gold(p)==gp
-U291	server/acceptance/client11/workshop/main.py	291	c6de36f77d3b01a854244789688839beb0c5b4480d801d09a983b0b26a53ba1a	result=self.confirm(p,'pet-confirm','pet_mix',not i)
-U345	server/acceptance/client11/workshop/main.py	345	39cacbf50c8cb509c90f818f1baef2bef5d39abe3dc60c59ad34bfd2abc38d19	assert '+10' in line.get_attribute('aria-label')
-U352	server/acceptance/client11/workshop/main.py	352	5f13b8bfa2878a994f802e3c5ef94e34463f27d8862415642cff6528199acb97	assert r.market.count(a,230)==1 and gp==r.market.gold(a)
-U392	server/acceptance/client11/workshop/main.py	392	e90e23879885f2f1e36661793c1eae264c405db76f60293fd543e83eae32cde5	self.note('final', key=key, confirmations=ids, superseded=superseded)
+U269	server/acceptance/client11/workshop/main.py	269	def845d03a540c5981cc8c592b4ec4885359bcca90f78ebe5f97933399fef5d0	r.pets.pet(p,uid,'revive')
+U274	server/acceptance/client11/workshop/main.py	274	b17b5e4f61af8cd53ab4d95609ba93d6ac13c34132e64e44b9aeda7af6be4fe0	assert '此方向暂无可用配方' in p.locator('#pet-preview').inner_text()
+U275	server/acceptance/client11/workshop/main.py	275	0bc83c87da142d4ae699ce697c54f4773321e408f3e6cd673ff8f518a8ea9641	assert p.locator('#pet-mix').is_disabled()
+U289	server/acceptance/client11/workshop/main.py	289	ce2a3f82c678c43f4e42ef5a1f6a7c975c75a1a4241aee57a2f5a1f3d31ae420	assert r.market.gold(p)==gp
+U292	server/acceptance/client11/workshop/main.py	292	c6de36f77d3b01a854244789688839beb0c5b4480d801d09a983b0b26a53ba1a	result=self.confirm(p,'pet-confirm','pet_mix',not i)
+U372	server/acceptance/client11/workshop/main.py	372	39cacbf50c8cb509c90f818f1baef2bef5d39abe3dc60c59ad34bfd2abc38d19	assert '+10' in line.get_attribute('aria-label')
+U379	server/acceptance/client11/workshop/main.py	379	5f13b8bfa2878a994f802e3c5ef94e34463f27d8862415642cff6528199acb97	assert r.market.count(a,230)==1 and gp==r.market.gold(a)
+U419	server/acceptance/client11/workshop/main.py	419	e90e23879885f2f1e36661793c1eae264c405db76f60293fd543e83eae32cde5	self.note('final', key=key, confirmations=ids, superseded=superseded)
 V135	server/acceptance/client11/calendarcheck/observe.py	135	d6912fa2aed1d5173d58811cb14c9cbf39ce4afe113df455f0c112ad6804d6c5	assert material['request_sha256']==sha256(req['request_id'].encode()).hexdigest()
 V190	server/acceptance/client11/calendarcheck/observe.py	190	4530f49d2cd209afd157fae7370a7f8d9bbec01bc5267a59bebb3a59d1f5be10	assert [(r['quest'],r['state']) for r in rows]==[(n,s) for n in CHAPTER for s in (1,2)]
 V199	server/acceptance/client11/calendarcheck/observe.py	199	87a0dafb5ac13a209dc776d12ae10ed26461fce3231c7bf260dca30c89bb2eff	assert e['previous']==counter[n] and e['total']==counter[n]+1
