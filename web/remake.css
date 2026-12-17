@@ -6,6 +6,10 @@ body:has([data-phase="online"]){background:#102230}
 main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 #entry,.play-panel,.hud{padding:20px;max-width:100%;background:#13283cef;border:2px solid #d7af70;border-radius:12px;box-shadow:0 0 0 3px #2b3043,0 10px 24px #05162766}
 #entry{width:340px}
+#entry-music{font-size:14px;color:#c4dfef;margin-top:6px}
+#entry-music summary{cursor:pointer}
+#entry-music #bgm-controls{float:none;margin-top:6px}
+#entry-music label:has(#sound-enabled),#entry-music #sound-volume{display:none}
 .server-name,.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .server-name strong{font-size:24px;color:#ffdc8a;letter-spacing:2px}
 .server-name span,#login-progress{color:#c4dfef;font-size:14px}

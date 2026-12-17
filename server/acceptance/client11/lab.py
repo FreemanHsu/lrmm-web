@@ -20,7 +20,13 @@ PINS['rc1'] = '777b28dc80e7222fb26238357404819096b591e4e1324eacc5e79a42ac5f17dc'
 PINS['rc2'] = '072d7505370d878aa8245ced613871d902f5e7763882ca3beba36f83cb413755'
 
 PINS['rc3'] = '0e00fa1bb053697217a19989ed92b91014592e67f1fd46394653a0f53b9e753e'
-PINS['restore1'] = PINS['withdraw1'] = PINS['rc3']
+ENTRY_BINARY = '384a7be1651bb5f1701de79a0745f1c4874b301e66ae17321a12921cc0ff3693'
+ENTRY_PACKAGES = set()
+
+
+def binary_for(package):
+    assert package in PINS.values()
+    return ENTRY_BINARY if package in ENTRY_PACKAGES else BINARY
 
 
 class Installation:
@@ -40,7 +46,7 @@ class Installation:
         assert digest(manifest) == PINS[name]
         self.app, self.control = owned(self.root/'lrmm'), owned(self.root/'control')
         self.signatures = {p: digest(p) for p in (self.app, self.control)}
-        assert self.signatures[self.app] == BINARY
+        assert self.signatures[self.app] == binary_for(PINS[name])
         subprocess.run(['shasum','-a','256','-c','SHA256SUMS'], cwd=self.root, check=True,
                        env=restricted_env(), stdout=subprocess.DEVNULL)
         self.data = owned(self.profile/'data', directory=True, private=True)
@@ -52,7 +58,7 @@ class Installation:
         self.pids = self.health()
         self.baseline, = self.query(BASELINE)
         assert self.baseline['schema'] == 15 and self.baseline['manifest'] == CONTENT
-        self.proof = dict(package=PINS[name], binary=BINARY, installation=str(self.root),
+        self.proof = dict(package=PINS[name], binary=self.signatures[self.app], installation=str(self.root),
                           catalog=CONTENT, origin=BASE, schema=15)
 
     def check(self):

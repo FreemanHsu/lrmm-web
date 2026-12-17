@@ -157,7 +157,7 @@ def summarize(windows):
 
 
 def compared(left, right):
-    keys = ('platform','chrome','viewport','screen','scripts','args','headed','origin','schema','binary','catalog')
+    keys = ('platform','chrome','viewport','screen','scripts','args','headed','origin','schema','catalog')
     def read(path):
         assert json.loads((path/'closed.json').read_text())['clean']
         meta = json.loads((path/'meta.json').read_text())
@@ -169,6 +169,7 @@ def compared(left, right):
     b,y = read(right)
     assert a['package']==lab.PINS['base'] and b['package'] in set(lab.PINS.values())-{a['package']}
     assert all(a[k]==b[k] for k in keys)
+    assert b['binary']==lab.binary_for(b['package'])
     assert a['origin']==lab.BASE and a['binary']==lab.BINARY and a['catalog']==lab.CONTENT
     def extract(r):
         return {stage:{k:dict(collected=v['collected']['values'],after=v['after']['values'],

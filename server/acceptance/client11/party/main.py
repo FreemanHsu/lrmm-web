@@ -147,7 +147,10 @@ def move(p, x, y):
 
 
 class Run:
-    def __init__(self, browser):
+    def __init__(self, browser, peer_map=False):
+        self.peer_map = peer_map
+        self.leaving = None
+        self.map_checks = []
         self.browser = browser
         self.private = set()
         self.pages = {}
@@ -198,7 +201,13 @@ class Run:
 
         p.on('request', track)
         p.on('response', lambda r: track(r.request, r))
-        p.on('dialog', lambda d: d.accept() if d.message.startswith('最终确认本次交易？') else d.dismiss())
+        def dialog(d):
+            leave = self.leaving == key and d.message == '确认退出当前队伍？'
+            if leave or d.message.startswith('最终确认本次交易？'):
+                d.accept()
+            else:
+                d.dismiss()
+        p.on('dialog', dialog)
         roles = ui.login(p, key)
         name = ui.NAMES['ABC'.index(key)]
         if expected is None:
@@ -237,6 +246,95 @@ class Run:
         c.locator('#trade-close').click()
         log('observer-'+label, frames=self.frames-start, checked=len(self.private))
 
+    def markers(self, label, key, expected, zone='057'):
+        if not self.peer_map:
+            return
+        p = self.pages[key]
+        p.bring_to_front()
+        p.locator(f'#world[data-map="{zone}"][data-moving=false]').wait_for()
+        view = social(p)
+        team = view['party']
+        visible = set(p.locator('#nearby-players [data-peer]').evaluate_all('xs=>xs.map(x=>x.dataset.peer)'))
+        allowed = {m['id'] for m in team['members'] if m['online'] and m['map']==zone
+                   and m['id'] != team['self']} if view['team'] else set()
+        assert visible & allowed == set(expected), (key,label,visible,allowed,expected)
+        if key == 'C':
+            self.inspect_text(json.dumps(view,ensure_ascii=False))
+            assert not team['id'] and not team['members'] and not self.violations
+        if p.locator('#minimap-panel').is_hidden():
+            p.locator('#minimap-toggle').click()
+        canvas = p.locator('#minimap-canvas')
+        target = f'同屏队友 {len(expected)} 人'
+        query = f'[aria-label*="{target}"]' if expected else ':not([aria-label*="同屏队友"])'
+        p.locator('#minimap-canvas'+query).wait_for()
+        legend = p.locator('#minimap-legend').inner_text()
+        aria = canvas.get_attribute('aria-label')
+        assert all((target in text if expected else '同屏队友' not in text) for text in (legend,aria))
+        assert team['id'] == '' or team['id'] not in legend+aria
+        # 057 native atlas, exact projection of (91,110) at the town meeting point.
+        # Count only the new #63aeff strokes. Compare with the same scene before joining.
+        blue = canvas.evaluate("""c=>{
+            const x=Math.trunc((91+110+1)*32*278/16384)*c.width/280;
+            const y=(Math.trunc((110-91+1)*16*139/8192)+68)*c.height/140;
+            const bytes=c.getContext('2d').getImageData(x-12,y-12,25,25).data;
+            let n=0;
+            for(let i=0;i<bytes.length;i+=4)if(bytes[i]===99&&bytes[i+1]===174&&bytes[i+2]===255)n++;
+            return n;
+        }""") if zone == '057' else None
+        if blue is not None:
+            if label == 'before':
+                self.blue[key] = blue
+            if expected:
+                assert blue > self.blue[key], (label,key,blue)
+            else:
+                assert blue <= self.blue[key], (label,key,blue)
+        if key == 'C':
+            self.inspect_text(p.content())
+            assert not self.violations
+        canvas.screenshot(path=ui.ART/f'map-{label}-{key}.png')
+        self.map_checks.append(dict(label=label,player=key,zone=zone,visible=len(visible),
+                                    eligible=len(expected),blue=blue))
+        log('peer-map', **self.map_checks[-1])
+        if label != 'settled':
+            p.locator('#minimap-toggle').click()
+
+    def roster_maps(self, label, ids, joined):
+        if not self.peer_map:
+            return
+        if label == 'before':
+            self.blue = {}
+        for key in 'ABC':
+            p = self.pages[key]
+            if p.locator('#trade-panel').is_visible():
+                p.locator('#trade-close').click()
+            p.locator('#world[data-peers="2"]').wait_for()
+            other = 'B' if key == 'A' else 'A'
+            self.markers(label,key,[ids[other]] if joined and key != 'C' else [])
+
+    def departure(self, ids, saved):
+        if not self.peer_map:
+            return
+        self.roster_maps('settled',ids,True)
+        b = self.pages['B']
+        b.locator('#party-toggle').click()
+        self.leaving = 'B'
+        try:
+            body = click(b, '#party-body [data-action=leave]', 'party')
+            assert body['action']=='leave'
+        finally:
+            self.leaving = None
+        b.locator('#party-title').filter(has_text='组队').wait_for()
+        b.locator('#party-close').click()
+        a = self.pages['A']
+        a.locator('#party-toggle').click()
+        a.locator('#party-title').filter(has_text='1 / 6').wait_for()
+        a.locator('#party-close').click()
+        self.roster_maps('left',ids,False)
+        for k in 'AB':
+            now = refresh(self.pages[k])
+            assert now['epoch']==saved[k]['epoch'] and assets(now)==assets(saved[k])
+        log('peer-map-left', unchanged=True)
+
     def diagnostics(self):
         for key, p in self.pages.items():
             if p.is_closed() or not p.locator('#world').is_visible():
@@ -249,6 +347,7 @@ class Run:
 def group(run, a, b, c, ids):
     for p in (a, b, c):
         p.locator('#world[data-map="057"][data-peers="2"]').wait_for()
+    run.roster_maps('before', ids, False)
     for p in (a, b):
         p.locator('#party-toggle').click()
     click(a, '#party-body [data-action=create]', 'party')
@@ -291,6 +390,7 @@ def group(run, a, b, c, ids):
     for key in 'AB':
         run.private.update(i['id'] for i in assets(run.latest[key])['bag'])
     run.third('party', 96)
+    run.roster_maps('joined', ids, True)
 
 
 def shards(a):
@@ -355,6 +455,11 @@ def hunt(run, a, b, c):
         assert int(done['hero']['experience']) == int(after[k]['hero']['experience'])+12
         assert wallet(done) == wallet(after[k])
         ui.shot(p, k+'-401')
+        if k == 'A' and run.peer_map:
+            a.locator('#world[data-peers="1"]').wait_for()
+            b.locator('#world[data-peers="0"]').wait_for()
+            run.markers('split','A',[])
+            run.markers('split','B',[],'003')
     c.locator('#world[data-peers="2"]').wait_for()
     log('quest-401', kills=turn+1, shared=shared)
     return shared
@@ -474,6 +579,7 @@ def journey(run, faults):
     log('cancelled', key=cancel)
     if faults:
         faults_before(run, a, b, ids['B'], before)
+        run.roster_maps('recovered',ids,True)
     key = order(run, a, b, ids['B'], True)
     assert key != cancel
     run.third('locked', 96)
@@ -500,6 +606,7 @@ def journey(run, faults):
     save('saved', {k: compact(v) for k, v in saved.items()})
     log('settled', key=key, record=record)
     run.third('settled', 91)
+    run.departure(ids,saved)
     observer = refresh(c)
     check_public(observer)
     run.inspect_text(json.dumps(observer, ensure_ascii=False))
@@ -530,7 +637,7 @@ def journey(run, faults):
     assert ui.paths['/api/login'] == ui.paths['/api/characters/select'] == ui.paths['/api/logout'] == 5
     assert ui.paths['/api/game'] and not run.violations
     return dict(mode='faults' if faults else 'ordinary', ids=ids, shared=shared, deal=key,
-                observer_frames=run.frames, confirmations={k: v['request_id'] for k, v in final.items()})
+                peer_map=run.map_checks, observer_frames=run.frames, confirmations={k: v['request_id'] for k, v in final.items()})
 
 
 def inspect_prior(run, prior, meta):
@@ -556,10 +663,13 @@ def main():
     parser.add_argument('--package', type=Path, required=True)
     parser.add_argument('--sha256', required=True)
     parser.add_argument('--origin', choices=[ORIGIN], required=True)
+    parser.add_argument('--peer-map', action='store_true', help='W08 on candidates with teammate markers')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--faults', action='store_true')
     mode.add_argument('--inspect', type=Path)
     args = parser.parse_args()
+    if args.inspect and args.peer_map:
+        parser.error('--inspect never runs W08 or issues new party commands')
     os.umask(0o077)
     ui.BASE, ui.URL = args.origin, args.origin+'/?mode=remake'
     ui.credentials = {k: (os.environ.pop('S1_USER_'+k), os.environ.pop('S1_PASS_'+k)) for k in 'ABC'}
@@ -574,11 +684,11 @@ def main():
     print(ui.ART, flush=True)
     with ui.sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=ui.CHROME, headless=True, args=['--no-proxy-server'])
-        run = Run(browser)
+        run = Run(browser,args.peer_map)
         try:
             save('run', dict(meta, chrome=browser.version, platform=platform.platform(),
                  head=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
-                 script=digest(Path(__file__)), faults=args.faults, inspect=bool(args.inspect)))
+                 script=digest(Path(__file__)), faults=args.faults, inspect=bool(args.inspect), peer_map=args.peer_map))
             result = inspect_prior(run, args.inspect, meta) if args.inspect else journey(run, args.faults)
             assert guard(args.package, args.sha256) == meta
             save('result', result)

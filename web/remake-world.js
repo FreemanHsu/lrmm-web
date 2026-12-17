@@ -326,6 +326,10 @@ class RemakeWorld {
   this.canvas.hidden=false;
   this.hud();
  }
+ syncParty(party,until){
+  const live=this.state?.ready&&this.transport.connected&&this.generation===this.transport.generation;
+  this.minimap.syncParty(live?party:null,until);
+ }
  sync(state){
   const {world:w}=state,now=performance.now(),gen=this.transport.generation;
   const entering=!this.state||this.state.epoch!==state.epoch||this.state.entry_generation!==state.entry_generation||this.generation!==gen;
@@ -436,7 +440,7 @@ class RemakeWorld {
    while(labels.some(p=>Math.abs(p.x-x)<120&&Math.abs(p.y-y)<21))y+=22;
    labels.push({x,y});label(ctx,a.row.name,x,y,a===self?'#fff7bd':'#99f6ff');
   }
-  this.minimap.paint({...assets,liveMode:true,ready:true,generation:this.generation,epoch:state.epoch,
+  this.minimap.paint({...assets,now,liveMode:true,ready:true,generation:this.generation,epoch:state.epoch,
    world:state.world,entry_generation:state.entry_generation,pets:this.game.companions,
    player:{pos:self.pos,cell:point(self.row.cell)},destination:legDestination(self.row,this.routes.markers(),this.dest.value)});
   this.raf=requestAnimationFrame(t=>this.draw(t));

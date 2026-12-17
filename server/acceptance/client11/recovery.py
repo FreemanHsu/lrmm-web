@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import time
 
-from .lab import BINARY, CONTENT, LAB, PINS, ROOT, Installation, digest, owned, restricted_env, save
+from .lab import binary_for, CONTENT, LAB, PINS, ROOT, Installation, digest, owned, restricted_env, save
 from server.acceptance.s8e.run import ARCHIVE, BASELINE, Recovery
 from server.acceptance.v010.audit import audit
 
@@ -85,7 +85,7 @@ def snapshot(db, out):
 def command(root, *args):
     assert root.parent==LAB and root.name in PINS
     assert digest(owned(root/'SHA256SUMS'))==PINS[root.name]
-    assert digest(owned(root/'lrmm'))==BINARY
+    assert digest(owned(root/'lrmm'))==binary_for(PINS[root.name])
     assert digest(owned(root/'control'))==digest(ROOT/'server/deploy/control')
     return subprocess.check_output([root/'control',*args],cwd=root,env=restricted_env(),
                                    timeout=600,text=True).strip()
@@ -152,7 +152,7 @@ def rehearsal(name, target, groups):
     path = src.profile/'backups'/archive
     meta = json.loads(owned(path/'metadata.json',private=True).read_bytes())
     assert meta['name']==archive and meta['database']=='lrmm_s1_candidate'
-    assert meta['software_sha256']==BINARY and meta['sha256']==digest(owned(path/'database.dump',private=True))
+    assert meta['software_sha256']==src.proof['binary'] and meta['sha256']==digest(owned(path/'database.dump',private=True))
     assert all(meta[key]==v for key,v in before[0].items() if key!='active')
     t1 = time.monotonic()
     restored = Path(command(src.root,'restore',archive))

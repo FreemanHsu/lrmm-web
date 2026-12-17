@@ -109,10 +109,13 @@
   }
   _read(k){try{return this.storage?.getItem('lrmm.bgm.'+k)}catch(_){return null}}
   _save(k,v){try{this.storage?.setItem('lrmm.bgm.'+k,v)}catch(_){/* Playback does not depend on persistent storage. */}}
+  _hasEntryTracks(){
+   return this.maps===expanded||this.maps===frontier||this.remake&&this.packValid;
+  }
   entry(phase){
    if(this.destroyed)return;
    const screen=phase==='offline'||phase==='login'||phase==='characters'?'server':phase==='selecting'?'characters':null;
-   if(!screen||this.maps!==expanded&&this.maps!==frontier){this.clear();return}
+   if(!screen||!this._hasEntryTracks()){this.clear();return}
    if(this.context?.screen===screen)return;
    this.clear();
    this.context={screen,track:entryTracks[screen]};
@@ -120,7 +123,7 @@
   }
   _valid(){
    const c=this.context;
-   if(c?.screen)return (this.maps===expanded||this.maps===frontier)&&Object.hasOwn(entryTracks,c.screen)&&c.track===entryTracks[c.screen];
+   if(c?.screen)return this._hasEntryTracks()&&Object.hasOwn(entryTracks,c.screen)&&c.track===entryTracks[c.screen];
    return !!c&&live(c.state,c.generation)&&key(c.state,c.generation)===c.key;
   }
   _active(r){

@@ -58,7 +58,7 @@ def install_check(name):
         paths.add(relative)
         require(digest(owned(install/relative)) == sha, relative)
     require({'lrmm', 'control', 'prepare', 'assets.txt', 'server/world/057.json'} <= paths and
-            digest(owned(install/'lrmm')) == lab.BINARY, 'candidate binary')
+            digest(owned(install/'lrmm')) == lab.binary_for(lab.PINS[name]), 'candidate binary')
     # trial() clones only lrmm, server and web. No unlisted input in either copied subtree.
     for prefix in ('web', 'server'):
         for root, folders, files in os.walk(owned(install/prefix, directory=True)):
@@ -167,7 +167,7 @@ def main():
     parser.add_argument('--review', metavar='FOLDER', help='recheck an existing private evidence set, without PG')
     args = parser.parse_args()
     os.umask(0o077)
-    pins = dict(package=lab.PINS[args.name], binary=lab.BINARY, installation=str(LAB/args.name))
+    pins = dict(package=lab.PINS[args.name], binary=lab.binary_for(lab.PINS[args.name]), installation=str(LAB/args.name))
     if args.review:
         require(re.fullmatch(r'upgrade-[a-zA-Z0-9_-]{8}', args.review), 'evidence directory')
         folder = owned(owned(LAB, directory=True, private=True)/args.review, directory=True, private=True)

@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from server.acceptance.client11.lab import LAB, ROOT, CONTENT, PINS, BINARY, digest, owned, restricted_env, save
+from server.acceptance.client11.lab import LAB, ROOT, CONTENT, PINS, BINARY, binary_for, digest, owned, restricted_env, save
 
 GO = '/opt/homebrew/bin/go'
 SOURCE = ROOT/'server/content/extension.json'
@@ -112,7 +112,8 @@ def build(candidate, token):
     assert re.fullmatch('rc[1-9][0-9]*',candidate)
     base = owned(LAB/candidate,directory=True,private=True)
     verify(base,PINS[candidate])
-    assert digest(owned(base/'lrmm'))==BINARY
+    source_binary = binary_for(PINS[candidate])
+    assert digest(owned(base/'lrmm'))==source_binary
     dirs = paths(token)
     assert all(not os.path.lexists(p) for p in dirs.values())
     folder = dirs['plan']
@@ -122,7 +123,7 @@ def build(candidate, token):
     manifest = (base/'SHA256SUMS').read_text()
     names = [line[66:] for line in manifest.splitlines()]
     assert names[:4]==['lrmm','control','prepare','assets.txt'] and set(names[4:])==set((base/'assets.txt').read_text().splitlines())
-    assert manifest.count(BINARY+'  lrmm\n')==1
+    assert manifest.count(source_binary+'  lrmm\n')==1
     for tag in ('old','new','reject','read'):
         dest = dirs[tag]
         version = dict(reject='old').get(tag,tag)
@@ -140,8 +141,8 @@ def build(candidate, token):
         else:
             subprocess.run(['/bin/cp','-c',dirs[version]/'lrmm',dest/'lrmm'], check=True,env=restricted_env())
         sha = digest(dest/'lrmm')
-        assert sha!=BINARY
-        (dest/'SHA256SUMS').write_text(manifest.replace(BINARY+'  lrmm\n',sha+'  lrmm\n'))
+        assert sha!=source_binary
+        (dest/'SHA256SUMS').write_text(manifest.replace(source_binary+'  lrmm\n',sha+'  lrmm\n'))
         pin = digest(dest/'SHA256SUMS')
         verify(dest,pin)
         proof['editions'][tag]=dict(package=pin,binary=sha,manifest=pubs[version]['id'])

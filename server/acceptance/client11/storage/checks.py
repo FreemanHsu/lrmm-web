@@ -122,6 +122,18 @@ def capacity(w,p,name):
     prior=market.gold(p)
     levels.cmd(p,'sell-submit')
     assert market.gold(p)==game(p)['economy']['bound_gold']==prior+50
+    market.panel(p,False)
+    pets.pet(p,a,'unequip')
+    recovered=[item for item in game(p)['bag'] if item['id']==worn]
+    assert len(recovered)==1 and recovered[0]['bound'] and recovered[0]['kind']==1330
+    assert not pets.byid(p,a).get('gearId')
+    # Equip chooses the first compatible belt, not necessarily the last one removed.
+    pool={item['id'] for item in game(p)['bag']}
+    pets.pet(p,a,'equip')
+    equipped=pets.byid(p,a)['gearId']
+    assert equipped in pool and {item['id'] for item in game(p)['bag']}==pool-{equipped}
+    w.note('pet-unequip-retry',returned=worn,equipped=equipped)
+    market.panel(p)
     p.locator('#storage-open').click()
     assert market.choose(p,1330,0,'vault-list')==stored
     levels.cmd(p,'item-withdraw')
@@ -131,7 +143,7 @@ def capacity(w,p,name):
     assert len({v['id'] for v in g['bag']+g['economy']['vault']})==159
     ui.shot(p,'released')
     return dict(bag_full=80,vault_full=80,pet_vault_full=80,bank=600,bound_sale=50,
-                wallet=market.gold(p),vault_after=79,restored_item=stored,worn=worn,full_unequip="FULL")
+                wallet=market.gold(p),vault_after=79,restored_item=stored,worn=equipped,returned_belt=worn,full_unequip="FULL")
 
 
 def outfit(w,p,name):

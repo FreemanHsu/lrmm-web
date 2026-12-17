@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from server.acceptance.client11.lab import BASE, BINARY, CONTENT, PINS
+from server.acceptance.client11.lab import BASE, binary_for, CONTENT, PINS
 from server.acceptance.v010.play.timing import replay, rows
 
 MODES = {'seed':0, 'restored':0, 'lv50':0, 'sample1':1, 'sample2':2, 'sample3':3}
@@ -50,7 +50,7 @@ def verify(folder):
     meta = read(folder, 'run')
     mode = meta['mode']
     assert meta['origin']==BASE and meta['package']==PINS[Path(meta['installation']).name]
-    assert meta['binary']==BINARY and meta['catalog']==CONTENT and meta['schema']==15
+    assert meta['binary']==binary_for(meta['package']) and meta['catalog']==CONTENT and meta['schema']==15
     assert read(folder,'confirmed')['system_id']==meta['system_id']
     start, finish = read(folder,'initial'), read(folder,'final')
     epoch = start['epoch']

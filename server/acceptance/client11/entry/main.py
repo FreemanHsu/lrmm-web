@@ -85,10 +85,10 @@ def verify_assets(p, web):
     assert all(ui.paths['/'+s] for s in scripts)
     paths = {}
     for suffix in ('/live-connection.js', '/daily-route.js', '/world.json', '/maps/039/world-data.js',
-                   '/maps/039/movement.bin', '/map-bgm/0.mp3', '/play-shell.js'):
+                   '/maps/039/movement.bin', '/map-bgm/10.mp3', '/play-shell.js'):
         paths[suffix] = client.get(BASE+suffix, max_redirects=0).status
         assert paths[suffix] == 404, suffix
-    for suffix in ('/map-bgm/9.mp3', '/minimap/atlas.png', '/remake-frontier.png', '/world-data.js'):
+    for suffix in ('/map-bgm/0.mp3', '/map-bgm/6.mp3', '/map-bgm/9.mp3', '/minimap/atlas.png', '/remake-frontier.png', '/world-data.js'):
         r = client.get(BASE+suffix, max_redirects=0)
         paths[suffix] = r.status
         assert r.status == 200 and r.body() == (web/suffix[1:]).read_bytes()
@@ -246,6 +246,62 @@ def check_roster(cards, ids, indices, claimed):
         hero(card, i, ids[i], 1000 if i in claimed else 0)
 
 
+def media(cdp):
+    # The game uses detached new Audio() instances. Observe native players without
+    # replacing Audio, play(), event listeners or the game's own playback logic.
+    group = 'entry-music'
+    try:
+        prototype = cdp.send('Runtime.evaluate', dict(expression='HTMLAudioElement.prototype',
+                                                     objectGroup=group))['result']['objectId']
+        rows = cdp.send('Runtime.queryObjects', dict(prototypeObjectId=prototype,
+                                                    objectGroup=group))['objects']['objectId']
+        data = cdp.send('Runtime.callFunctionOn', dict(objectId=rows, returnByValue=True,
+            functionDeclaration="""function(){
+              return this.filter(a=>a instanceof HTMLAudioElement && (!a.paused||a.hasAttribute('src')))
+                .map(a=>({src:a.src,paused:a.paused,muted:a.muted,volume:a.volume,time:a.currentTime}));
+            }"""))
+        assert 'exceptionDetails' not in data
+        return data['result']['value']
+    finally:
+        cdp.send('Runtime.releaseObjectGroup',dict(objectGroup=group))
+
+
+def music(p, cdp, label, track=None):
+    status = '正在播放' if track is not None else ('已关闭' if label=='muted' else '进入支持的地图')
+    p.locator('#bgm-status').filter(has_text=status).wait_for()
+    assert p.locator('#bgm-enabled').is_checked() == (label!='muted')
+    rows = media(cdp)
+    if track is None:
+        assert not rows, (label, rows)
+        note('music-'+label, players=0)
+        return
+    first, = rows
+    p.wait_for_timeout(250)
+    last, = media(cdp)
+    for audio in (first,last):
+        assert audio['src']==BASE+f'/map-bgm/{track}.mp3' and not audio['paused']
+        assert not audio['muted'] and audio['volume']>0
+    assert last['time']>first['time']
+    note('music-'+label, track=track, players=1, seconds=[first['time'],last['time']])
+
+
+def music_disconnect(p, cdp):
+    before = audit(read(p))
+    counters = writes()
+    assert before['phase']=='selecting'
+    try:
+        p.context.set_offline(True)
+        p.locator('main[data-sync=waiting]').wait_for()
+        music(p,cdp,'disconnected')
+        streams(p,'selection-disconnected',0)
+    finally:
+        p.context.set_offline(False)
+    ui.phase(p,'selecting')
+    music(p,cdp,'restored',0)
+    streams(p,'selection-restored')
+    assert audit(read(p)) == before and counters == writes()
+
+
 def run(browser, site):
     old = preview(browser, ROOT/'web')
     note('synthetic-offline-preview', **old)
@@ -271,7 +327,18 @@ def run(browser, site):
     web = site.root/'web'
     verify_assets(p, web)
     timeout_login(p)
-    assert ui.login(p, 'A') == []
+    p.locator('#entry-music summary').click()
+    assert not p.locator('#bgm-enabled').is_checked()
+    with p.expect_response(lambda r: r.url==BASE+'/map-bgm/6.mp3' and r.status in (200,206)):
+        p.locator('#bgm-enabled').check()
+    p.locator('#bgm-status').filter(has_text='正在播放').wait_for()
+    with p.expect_response(lambda r: r.url==BASE+'/map-bgm/0.mp3' and r.status in (200,206)):
+        assert ui.login(p, 'A') == []
+    p.locator('#bgm-status').filter(has_text='正在播放').wait_for()
+    p.locator('#bgm-enabled').uncheck()
+    p.locator('#bgm-status').filter(has_text='已关闭').wait_for()
+    p.locator('#entry-music summary').click()
+    note('music',login=6,selection=0,disabled=True)
     streams(p, 'ui-manual-retry')
     ids = [ui.create(p, 0)]
     draft = duplicate(p)
@@ -302,16 +369,33 @@ def run(browser, site):
         assert s['epoch'] > previous
         probe(p, 'characters/select', select(s, ids[0], previous), 'STALE_SESSION')
         previous = exercise(p, i, ids[i])
+    # Keep music enabled across the final A session, which has no intentional reload.
+    cdp = p.context.new_cdp_session(p)
     for key, indices in [('A', [0, 1, 2]), ('B', [3])]:
+        if key == 'A':
+            p.locator('#entry-music summary').click()
+            p.locator('#bgm-enabled').check()
+            music(p,cdp,'login',6)
         check_roster(ui.login(p, key), ids, indices, indices)
+        if key == 'A':
+            music(p,cdp,'selecting',0)
+            music_disconnect(p,cdp)
         i = indices[0]
         p.locator('#character-selection label').filter(has_text=ui.NAMES[i]).click()
         with p.expect_response(API+'characters/select') as selected:
             ui.click(p, '进入游戏')
         assert selected.value.status == 202
         world(p, i, ids[i], 1000)
+        if key == 'A':
+            music(p,cdp,'entered',101)
         ui.logout(p)
+        if key == 'A':
+            music(p,cdp,'logout',6)
+            p.locator('#bgm-enabled').uncheck()
+            music(p,cdp,'muted')
+            p.locator('#entry-music summary').click()
         streams(p, 'ui-relogin-'+key, 0)
+    cdp.detach()
     ctx.close()
     assert scripts == set(verify(render((web/'index.html').read_text()), True)) | {'world-data.js'}, scripts
     assert writes() == [6, 5, 6, 4, 0, 6], writes()

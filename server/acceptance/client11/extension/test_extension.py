@@ -53,7 +53,7 @@ class EditionTest(unittest.TestCase):
             def fake(*args):
                 Path(args[args.index('-o')+1]).write_text(args[args.index('-overlay')+1])
             with patch.object(build,'LAB',lab),patch.object(build,'PINS',{'rc9':build.digest(manifest)}), \
-                 patch.object(build,'BINARY',build.digest(source/'lrmm')),patch.object(build,'go',fake), \
+                 patch.object(build,'binary_for',return_value=build.digest(source/'lrmm')),patch.object(build,'go',fake), \
                  patch.object(build,'catalogs',return_value=editions),patch('builtins.print'):
                 build.build('rc9','ef1234')
                 with self.assertRaises(AssertionError):
