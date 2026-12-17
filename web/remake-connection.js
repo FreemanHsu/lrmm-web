@@ -142,6 +142,8 @@ class RemakeConnection {
  constructor(view){
   this.view=view;
   this.generation=0;
+  this.contentID=null;
+  this.reloading=false;
   this.state=null;
   this.busy=false;
   this.connected=false;
@@ -155,9 +157,26 @@ class RemakeConnection {
   try{if(id)sessionStorage.setItem(pendingKey,id);else sessionStorage.removeItem(pendingKey)}catch{}
  }
  async request(path,body){
+  if(this.reloading)throw Error('content changed');
   const init={mode:'same-origin',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)};
   if(body)Object.assign(init,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':this.csrf},body:JSON.stringify(body)});
+  const g=this.generation;
   const response=await fetch('/api/'+path,init);
+  if(!body&&(path==='config'||path==='state')&&g===this.generation){
+   const id=response.headers?.get('X-LRMM-Content');
+   if(id&&/^[a-f0-9]{64}$/.test(id)){
+    if(this.contentID&&id!==this.contentID){
+     // Do not accept an older page's draft or erase pending receipt keys.
+     this.reloading=true;
+     this.stop();
+     this.state=null;
+     this.view.lock(true,'内容已更新，正在重新载入…');
+     root.location.reload();
+     throw Error('content changed');
+    }
+    this.contentID=id;
+   }
+  }
   const data=await response.json();
   if(!response.ok)throw Object.assign(Error(errors[data.code]||'请求未完成，请核对状态。'),{status:response.status,code:data.code});
   return data;
@@ -183,6 +202,7 @@ class RemakeConnection {
   this.timer=setTimeout(()=>this.sync(),1200);
  }
  async sync(note=''){
+  if(this.reloading)return;
   this.stop();
   const g=this.generation;
   this.view.lock(true,'正在同步会话…');
@@ -335,7 +355,7 @@ class RemakeConnection {
   }
  }
  async send(path,fields={}){
-  if(this.busy||(!this.connected&&path!=='login'))return;
+  if(this.reloading||this.busy||(!this.connected&&path!=='login'))return;
   const s=this.state;
   const body={...fields};
   const write=path!=='characters/templates';

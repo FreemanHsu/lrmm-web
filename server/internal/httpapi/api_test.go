@@ -312,3 +312,29 @@ func TestOfferJSON(t *testing.T) {
 		}
 	}
 }
+
+func TestCatalogHeader(t *testing.T) {
+	const host = "[::1]:18801"
+	api := New(host, &session.Service{}, http.NotFoundHandler(), nil)
+	api.ContentID = strings.Repeat("ab", 32)
+	for _, row := range []struct {
+		path   string
+		status int
+		want   string
+	}{
+		{"/api/config", 200, api.ContentID},
+		{"/api/state", 401, api.ContentID},
+		{"/api/config?unexpected", 400, ""},
+		{"/api/unknown", 501, ""},
+		{"/", 404, ""},
+	} {
+		w := httptest.NewRecorder()
+		api.ServeHTTP(w, httptest.NewRequest("GET", "http://"+host+row.path, nil))
+		if w.Code != row.status || w.Header().Get("X-LRMM-Content") != row.want {
+			t.Errorf("%s: status %d, header %q", row.path, w.Code, w.Header().Get("X-LRMM-Content"))
+		}
+		if row.want != "" && w.Header().Get("Cache-Control") != "no-store" {
+			t.Error("catalog probe is cacheable")
+		}
+	}
+}

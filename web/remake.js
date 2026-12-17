@@ -181,6 +181,11 @@ root.startRemake=function(){
  transport.sync();
  root.addEventListener('offline',()=>{if(transport.connected)transport.retry()});
  root.addEventListener('online',()=>{if(!transport.connected&&!transport.busy)transport.sync()});
+ // A frozen tab may miss the stream close while another tab signs out.
+ // Probe only the catalog. A state refresh still goes through sync().
+ document.addEventListener('resume',()=>{
+  if(!leaving&&transport.contentID)transport.request('config').catch(()=>{});
+ });
  root.addEventListener('pagehide',()=>{leaving=true;transport.stop();transport.state=null;transport.view.show(null);main.inert=true});
  root.addEventListener('pageshow',e=>{leaving=false;if(e.persisted)transport.sync()});
 };

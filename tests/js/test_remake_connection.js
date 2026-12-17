@@ -114,3 +114,59 @@ test('lost logout cannot show a save confirmation',async t=>{
  assert.equal(c.state,null);
  assert.doesNotMatch(views.at(-1).note,/已保存/);
 });
+
+function catalog(t){
+ const id='a'.repeat(64),next='b'.repeat(64),requests=[],locks=[];
+ const view={lock:(...args)=>locks.push(args),show:()=>assert.fail('stale paint')};
+ const c=new RemakeConnection(view),stream={close(){this.closed=true}};
+ let reloads=0;
+ c.stream=stream;c.connected=true;c.state=first;
+ const previous=Object.getOwnPropertyDescriptor(global,'location');
+ Object.defineProperty(global,'location',{value:{reload:()=>reloads++},configurable:true});
+ const response=(content,status=200)=>({ok:status===200,status,
+  headers:{get:name=>name==='X-LRMM-Content'?content:null},json:async()=>({})});
+ const answer=[];
+ t.mock.method(global,'fetch',async(path,options)=>{
+  requests.push(path);
+  assert.equal(options.cache,'no-store');
+  return answer.shift();
+ });
+ t.after(()=>{
+  c.stop();
+  if(previous)Object.defineProperty(global,'location',previous);
+  else delete global.location;
+ });
+ return {c,id,next,stream,answer,response,requests,locks,reloads:()=>reloads};
+}
+test('catalog change on expiry retires the old document once without replay or loss of pending ID',async t=>{
+ const {c,id,next,stream,answer,response,requests,locks,reloads}=catalog(t);
+ answer.push(response(id),response(id),response(next,401),response(next));
+ await c.request('config');
+ await c.request('state');
+ c.pending='unresolved';
+ await Promise.all([assert.rejects(c.request('state'),/content changed/),c.request('config')]);
+ assert.equal(reloads(),1);
+ assert.ok(stream.closed&&!c.connected&&!c.state);
+ assert.equal(c.pending,'unresolved');
+ assert.equal(locks.length,1);
+ assert.equal(locks[0][0],true);
+ await c.sync();
+ await c.send('login');
+ assert.deepEqual(requests,['/api/config','/api/state','/api/state','/api/config']);
+});
+test('late catalog probes, absent or malformed headers and unrelated endpoints do not reload',async t=>{
+ const {c,id,next,answer,response,reloads}=catalog(t);
+ answer.push(response(id),response(next),response(null),response(next.toUpperCase()),response(next));
+ await c.request('config');
+ const old=c.request('state');
+ c.stop();
+ await old;
+ await c.request('config');
+ await c.request('config');
+ await c.request('workshop');
+ assert.equal(c.contentID,id);
+ assert.equal(reloads(),0);
+ answer.push(response(next));
+ await assert.rejects(c.request('config'),/content changed/);
+ assert.equal(reloads(),1);
+});

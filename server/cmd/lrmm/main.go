@@ -151,6 +151,11 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 		return err
 	}
 	service.Configure()
+	gameAPI := func(host string) http.Handler {
+		api := httpapi.New(host, service, assets, pool.Ping)
+		api.ContentID = fingerprint.ID
+		return api
+	}
 	var stopAdmin, stopPrivate func()
 	adminExit := make(chan error, 3)
 	if path := os.Getenv("LRMM_OPS_FILE"); path != "" {
@@ -192,7 +197,7 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 		if os.Getenv("LRMM_OPS_FILE") == "" {
 			return errors.New("candidate requires local operator credentials")
 		}
-		shutdown, e := private.Serve(filepath.Join(cfg.Root, "var", "s1", "candidate"), func(host string) http.Handler { return httpapi.New(host, service, assets, pool.Ping) }, adminExit)
+		shutdown, e := private.Serve(filepath.Join(cfg.Root, "var", "s1", "candidate"), gameAPI, adminExit)
 		if e != nil {
 			return e
 		}
@@ -200,7 +205,7 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 		defer shutdown()
 	}
 	service.StartWorld()
-	api := httpapi.New(cfg.Addr, service, assets, pool.Ping)
+	api := gameAPI(cfg.Addr)
 	server := &http.Server{
 		Handler:           api,
 		ReadHeaderTimeout: 5 * time.Second,
