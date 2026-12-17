@@ -1,6 +1,7 @@
 """A is the actual platform being tested. B only accepts the in-game invitation."""
 import argparse
 import json
+import os
 import re
 import secrets
 import tempfile
@@ -74,7 +75,11 @@ def receive(site, browser, seed):
     p.locator('#social-toggle').click()
     p.locator('#social-chat').click()
     print('Peer ready. Type 你好 in nearby chat, then invite the only peer.',flush=True)
-    p.locator('#chat-messages p').filter(has_text='你好').first.wait_for(timeout=900000)
+    chat=p.locator('#chat-messages li[data-channel=nearby]').filter(
+        has=p.locator('small').filter(has_text=re.compile('附近 '+re.escape(ui.NAMES[0])+'$')),
+        has_text=re.compile('你好$'))
+    chat.locator('p').wait_for(timeout=900000)
+    assert chat.count()==1 and chat.locator('p').inner_text()=='你好'
     ui.shot(p,'ime')
     p.locator('#social-close').click()
     p.locator('#trade-toggle').click()
@@ -92,10 +97,10 @@ def receive(site, browser, seed):
     after=party.social(p)['trade']
     assert after['phase']=='idle' and not after['history']
     ui.shot(p,'closed')
-    lab.save(ui.ART/'peer.json',dict(invite=t,open=opened,after=after))
     ui.logout(p)
     p.context.close()
-    assert not ui.errors
+    assert not ui.errors and ui.paths['/api/logout']==1
+    lab.save(ui.ART/'peer.json',dict(invite=t,open=opened,after=after,logout=True,nearby=True))
     print('Peer logged out. Move, defeat one amber, refresh A and log out.',flush=True)
 
 
@@ -103,7 +108,13 @@ def verify(site, seed, path):
     proof=json.loads(lab.owned(path/'run.json',private=True).read_bytes())
     assert proof['group']==seed['group'] and proof['cluster']==seed['cluster']==site.system_id
     assert proof['package']==seed['package']==site.proof['package']
-    assert proof['action']=='receive' and (path/'peer.json').is_file()
+    assert proof['action']=='receive'
+    record=json.loads(lab.owned(path/'peer.json',private=True).read_bytes())
+    assert record['logout'] and record['nearby']
+    t=record['invite']
+    assert t['from']==seed['ids'][0] and t['id']==record['open']['id']
+    assert [record[k]['phase'] for k in ('invite','open','after')]==['invited','open','idle']
+    assert not record['after']['history']
     assert site.check()['active']==0
     a,b=ledger(site,seed['ids'])
     assert b==seed['before'][1] and not a['trades'] and a['map']=='003'
@@ -122,6 +133,9 @@ def run(site, group, action, prior=None):
         verify(site,json.loads(lab.owned(seed,private=True).read_bytes()),
                lab.owned(lab.LAB/prior,directory=True,private=True))
         return
+    for key in list(os.environ):
+        if key.startswith(('DEBUG','PWDEBUG','S1_','PG','LRMM_')):
+            del os.environ[key]
     ui.BASE,ui.URL=lab.BASE,lab.BASE+'/?mode=remake'
     ui.credentials=site.players(group)
     assert set(ui.credentials)==set('AB')

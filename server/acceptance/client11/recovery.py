@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import time
 
+from . import drain
 from .lab import binary_for, CONTENT, LAB, PINS, ROOT, Installation, digest, owned, restricted_env, save
 from server.acceptance.s8e.run import ARCHIVE, BASELINE, Recovery
 from server.acceptance.v010.audit import audit
@@ -68,6 +69,7 @@ def audit_sql():
 
 def snapshot(db, out):
     out.mkdir(mode=0o700)
+    leases = drain.assert_idle(db)
     first, = db.query(BASELINE)
     assert first['active']==0 and first['schema']==15 and first['manifest']==CONTENT
     ledger, = db.query(audit_sql())
@@ -77,6 +79,8 @@ def snapshot(db, out):
         raise ValueError(problems)
     more = {r['table']:r for r in db.query(extra_sql())}
     assert len(more)==len(EXTRA)+2 and db.query(BASELINE)==[first]
+    assert drain.assert_idle(db)==leases
+    save(out/'leases.json',leases)
     save(out/'extra.json',more)
     save(out/'summary.json',first)
     return first, ledger, more
@@ -137,6 +141,7 @@ def rehearsal(name, target, groups):
     start = time.monotonic()
     before = snapshot(src,folder/'before')
     initial = operators(src,folder/'before')
+    drain.verify(src,folder/'before')
     assert src.check()==before[0]
     # stop refuses foreign PIDs or other PG clients. A failure leaves all evidence in place.
     command(src.root,'stop')

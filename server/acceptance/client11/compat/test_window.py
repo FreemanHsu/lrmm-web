@@ -30,3 +30,27 @@ ethernet0.generatedAddress = "00:0c:29:01:02:03"'''
             args[key]=value
             with self.subTest(key=key), self.assertRaises(AssertionError):
                 scope(**args)
+
+class Shutdown(unittest.TestCase):
+    def test_cleanup_even_when_stop_refuses(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from unittest.mock import Mock,patch
+        from . import window
+        for change in (False,True):
+            with TemporaryDirectory() as td, patch.object(window,'closed') as check:
+                root=Path(td).resolve()
+                site=SimpleNamespace(profile=root,data=root,call=Mock(side_effect=RuntimeError))
+                net=root/'network.json'
+                net.write_text('[]')
+                net.chmod(0o600)
+                st=net.stat()
+                if change:
+                    net.write_text('[1]')
+                with self.assertRaisesRegex(RuntimeError,'service'):
+                    window.shutdown(site,root,True,st,[])
+                check.assert_called_once()
+                self.assertEqual(net.exists(),change)
+                self.assertFalse((root/'closed.json').exists())
+                self.assertTrue((root/'check-required.json').exists())

@@ -10,6 +10,7 @@ import re
 import signal
 import subprocess
 import tempfile
+import threading
 import time
 
 from server.acceptance.client11 import lab
@@ -40,7 +41,7 @@ def scope(guest, vmx, interface, leases, now):
     def stamp(field):
         date=re.search(field+r'\s+\d\s+(\d{4}/\d\d/\d\d \d\d:\d\d:\d\d);',block)
         return calendar.timegm(time.strptime(date[1],'%Y/%m/%d %H:%M:%S'))
-    assert stamp('starts')<=now<stamp('ends')
+    assert stamp('starts')<=now<stamp('ends')-60
     return [dict(local=HOST,clients=[guest])]
 
 
@@ -50,9 +51,9 @@ def route(guest):
     assert 'answer VNET_1_HOSTONLY_SUBNET 172.16.75.0' in conf
     assert 'answer VNET_1_HOSTONLY_NETMASK 255.255.255.0' in conf
     assert 'answer VNET_1_VIRTUAL_ADAPTER yes' in conf and 'answer VNET_1_NAT yes' not in conf
-    local=subprocess.check_output(['/sbin/route','-n','get',guest],text=True)
+    local=subprocess.check_output(['/sbin/route','-n','get',guest],text=True,timeout=5)
     assert re.search(r'^\s*interface:\s*'+IFACE+r'\s*$',local,re.M)
-    interface=subprocess.check_output(['/sbin/ifconfig',IFACE],text=True)
+    interface=subprocess.check_output(['/sbin/ifconfig',IFACE],text=True,timeout=5)
     return scope(guest,lab.owned(VM).read_text(),interface,LEASES.read_text(),time.time())
 
 
@@ -68,21 +69,52 @@ def listen(site):
     return sorted(row[1:] for row in lines.splitlines() if row.startswith('n'))
 
 
+def closed():
+    p=subprocess.run(['/usr/sbin/lsof','-nP','-iTCP:18976','-sTCP:LISTEN','-Fn'],
+                     capture_output=True,timeout=10)
+    assert p.returncode==1 and not p.stdout and not p.stderr, 'check TLS listener'
+
+
 def window(name,group,guest):
     assert re.fullmatch('winpc[1-9][0-9]*',name) and re.fullmatch('windows[1-9][0-9]*',group)
     site=lab.Installation(name)
     assert not site.check()['active'] and site.check()['accounts']==2
     assert listen(site)==['127.0.0.1:18975','[::1]:18974']
+    closed()
+    seed=json.loads(lab.owned(site.credentials(group+'-roles'),private=True).read_bytes())
+    assert seed['cluster']==site.system_id and seed['package']==site.proof['package'] and seed['group']==group
+    assert set(site.players(group))==set('AB') and peer.ledger(site,seed['ids'])==seed['before']
     proposal=route(guest)
     net=site.profile/'network.json'
     audit=Path(tempfile.mkdtemp(prefix='tls-',dir=lab.LAB))
     print(audit,flush=True)
+    staged=audit/'proposal.json'
+    lab.save(staged,proposal)
+    identity=staged.stat()
     site.call('stop')
     assert not os.path.lexists(net)
-    lab.save(net,proposal)
     attempted=False
+    done=threading.Event()
+    def supervise():
+        while not done.wait(10):
+            try:
+                assert proposal==route(guest)
+            except Exception:
+                if not done.is_set():
+                    os.kill(os.getpid(),signal.SIGALRM)
+                return
+    def close(signum,frame):
+        raise TimeoutError('test window closed')
+    signals=(signal.SIGALRM,signal.SIGHUP,signal.SIGTERM,signal.SIGINT)
+    guard=threading.Thread(target=supervise,daemon=True)
+    for sig in signals:
+        signal.signal(sig,close)
     try:
-        pin=public_key(site.profile/'server.crt') if (site.profile/'server.crt').exists() else None
+        signal.alarm(2100)
+        guard.start()
+        assert not os.path.lexists(net)
+        staged.rename(net)
+        pin=public_key(lab.owned(site.profile/'server.crt',private=True)) if (site.profile/'server.crt').exists() else None
         if not pin:
             output=subprocess.check_output([site.app,'cert','candidate'],cwd=site.root,
                                            env=lab.restricted_env(),text=True)
@@ -96,26 +128,46 @@ def window(name,group,guest):
         expected=sorted(['127.0.0.1:18975','[::1]:18974',HOST+':18976'])
         assert listen(site)==expected and not site.check()['active']
         lab.save(audit/'window.json',dict(site.proof,started=time.time(),pin=pin,bind=expected,route=proposal))
-        def close(signum,frame):
-            raise TimeoutError('test window closed')
-        signal.signal(signal.SIGALRM,close)
-        signal.alarm(2100)
         peer.run(site,group,'receive')
         while site.check()['active']:
             time.sleep(3)
         assert route(guest)==proposal and listen(site)==expected
         print('Client signed out',flush=True)
     finally:
+        for sig in signals:
+            signal.signal(sig,signal.SIG_IGN)
+        done.set()
         signal.alarm(0)
+        shutdown(site,audit,attempted,identity,proposal)
+
+
+def shutdown(site,audit,attempted,identity,proposal):
+    net=site.profile/'network.json'
+    errors=[]
+    try:
         if attempted:
-            # stop revalidates both the executable owner and the PG cluster,
-            # including partial startup. Never kill an unrecognised PID.
+            # Never signal an unrecognised PID. Still retire our own route on failure.
             site.call('stop')
         assert not os.path.lexists(site.profile/'server.pid') and not os.path.lexists(site.data/'postmaster.pid')
-        assert json.loads(lab.owned(net,private=True).read_bytes())==proposal
-        net.rename(audit/'disabled.json')
-        lab.save(audit/'closed.json',dict(stopped=time.time(),absent=not os.path.lexists(net)))
-        print('Isolated service stopped and route disabled',flush=True)
+    except Exception:
+        errors.append('service')
+    try:
+        if os.path.lexists(net):
+            assert os.path.samestat(identity,lab.owned(net,private=True).stat())
+            assert json.loads(net.read_bytes())==proposal
+            net.rename(audit/'disabled.json')
+        assert not os.path.lexists(net)
+    except Exception:
+        errors.append('configuration')
+    try:
+        closed()
+    except Exception:
+        errors.append('listener')
+    if errors:
+        lab.save(audit/'check-required.json',dict(failed=errors,at=time.time()))
+        raise RuntimeError('Check private service immediately: '+', '.join(errors))
+    lab.save(audit/'closed.json',dict(stopped=time.time(),absent=True,listener=False))
+    print('Isolated service stopped and route disabled',flush=True)
 
 
 if __name__=='__main__':
