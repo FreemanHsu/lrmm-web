@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+第十一阶段的[逐项差异](../evidence/client-phase-11/matrix/items.tsv)与[流程](../evidence/client-phase-11/matrix/flows.tsv)单列自研入口。原服未证的技能打断、材料脚本冲突、收费落点和活动资格，仍按历史证据保留。
+
 [F09](../evidence/client-phase-9/quest-review.md#L471) 保留 146 的叶子标题和原版果实说明图。只有 4426 是鲁啵检查的果实。按两项脚本的结束编号和相同经验请求加网页提醒，未实交。
 
 [F13 宠物技能](../evidence/client-phase-8/skills.md#L635) 两端在 160 见同一灵球起步。网页撤销预览，未发技能。原格刷新也撤销是网页保护逻辑，原版表现和原服结算仍缺证。

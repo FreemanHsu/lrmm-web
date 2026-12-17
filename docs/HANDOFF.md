@@ -1,5 +1,9 @@
 # 联合开发交接 · 2026-12-17
 
+## 十一阶段工作树
+
+按[执行记录](tasks/CLIENT-11.md)与[逐项证据](evidence/client-phase-11/matrix/README.md)接续。先核实当前安装、摘要、端口、集群身份、在线租约和私有记录，再执行下一项。保持 v0.10 规则。原服只做历史对照和离线回归。A–C 采用同一冻结包，D 只用独立实验副本。历史合入记录如下。
+
 ## 当前主线与第十一阶段
 
 服务端 `d72fb7ce` 合入含客户端七至十阶段的 `f9ae6651`。先按[主线合入记录](../server/acceptance/v010/MAIN.md)区分两套缓存和两份包，再逐条核对[30 个场景](../server/acceptance/v010/matrix/RUNTIME.md)与[原服检查点](evidence/client-7-10-checkpoint.md)。本次合入未进行线上切换或第十一阶段实服验收。

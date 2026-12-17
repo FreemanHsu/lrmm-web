@@ -46,3 +46,9 @@
 主会话在 rc2 执行 `upgrade.run rc2` 及 `upgrade.run rc2 --review upgrade-w_zrk_p7`。合成输入 38f972e900f4fa1e46fed304438d19de5acb4e223d3594688e9997af52dcfe95。升级两次 6.245 和 5.993 秒，第三簇读回旧档 1.793 秒。各簇已停。33 表、42 项核验、角色数、GP、旧操作和冲突结果与基线预演一致。此项只覆盖该输入。18fb50d9 离线树专项和默认退出 0，默认 Python 9858 含 8 项跳过，后续修复另跑。
 
 玩法线的[五段与多人路线](client11/bands/README.md)和验收线的[增量专项](client11/extension/README.md)由主会话运行 `unittest server.acceptance.client11.bands.test_bands server.acceptance.client11.extension.test_extension`，13 项通过，包含三份内容的编译及相互差异检查。这里只验证工具，尚未以此签收真实场景。验收线复核 c2f51c0e 冷却、快捷键与停止路径，定向 Node 26 项通过。
+
+### 11C02 停写、凭据与核账
+
+主会话在独立安装核实身份、完整清单、规则、PID 和空闲租约。先跑 [seed](client11/progression/README.md)，再从本树根运行 `.venv/bin/python -B -m server.acceptance.client11.recovery 源名 新名 restoreplay`，必要时追加同源普通玩家组。两根须事先登记同一摘要，新名使用未占用的 restore 或 withdraw 加正整数。程序执行停服与单独起库、备份、空集群恢复、验签、独立安装采用、核账、关库及写前退回源库的只读核查。源和目标最终都停机。任一步异常先查明归属与写入，保留两端，不自动重放。
+
+业务 20 表和规则摘要、16 份附加完整投影、完整运维历史逐笔核对。CLI 先登记 backup 后导出，导出时该次尚未完成，故只容许恢复点多出对应的一条 pending 及其原请求。源库此时应有成功的 backup 与 restore 两条。旧运维记录必须原样保留。采用完毕再启动目标，按原组接续恢复实玩。写后撤回用最新增量执行同样流程至独立 withdraw 根，核对新增的回执与资产后再重登。禁止将写前快照盖回。
