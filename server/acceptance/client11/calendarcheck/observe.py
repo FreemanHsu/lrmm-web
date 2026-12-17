@@ -152,14 +152,33 @@ def missions(events,network,player,quests,chapter=False):
     return result
 
 
+def chapter_sessions(network):
+    transitions = []
+    for i,r in enumerate(network):
+        if r['path'] in ('login','characters/select','logout'):
+            transitions.append((i,r))
+    assert [(r['path'],r['event'],r['status']) for _,r in transitions]==[
+        (path,event,status if event=='response' else None)
+        for path,status in (('login',200),('characters/select',202),('logout',200))
+        for event in ('request','response')]*2
+    epochs=[]
+    for offset in (0,6):
+        select,selected,leave,released = [r for i,r in transitions[offset+2:offset+6]]
+        assert select['request_id']==selected['request_id']!=leave['request_id']==released['request_id']
+        assert select['epoch']==selected['epoch']==leave['epoch']==released['epoch']
+        epochs.append(select['epoch'])
+    assert epochs[1]==epochs[0]+1
+    for i,r in enumerate(network):
+        if r['path']=='game':
+            assert transitions[3][0]<i<transitions[4][0] and r['epoch']==epochs[0]
+
+
 def check_chapter(folder,run,events,network,quests):
     report = progression.read(folder,'report')
     assert all(report[k]==v for k,v in run.items())
     assert run['mode']=='chapter' and run['synthetic_levels'] is True and run['net_time_credit']==0
     assert report['logins']==2 and {r['player'] for r in network}=={'B'}
-    sessions = [(r['path'],r['status']) for r in network if r['event']=='response' and
-                r['path'] in ('login','characters/select','logout')]
-    assert sessions==[('login',200),('characters/select',202),('logout',200)]*2
+    chapter_sessions(network)
     assert not any(r['event']=='failed' and r['path'] in ('move','game','logout','characters/select') for r in network)
     sample, = report['samples']
     assert sample['quests']==CHAPTER and sample['paid']=={str(n):v for n,v in Counter(CHAPTER).items()}

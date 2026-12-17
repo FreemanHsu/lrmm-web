@@ -91,3 +91,16 @@ class CalendarTests(TestCase):
         self.assertEqual(run.a.evaluate.call_count,2)
         run.mark.assert_called_once_with('material',quest=401,state=2,version=5,costs=[[376,2,1]],
                                          request_sha256=o.sha256(b'r').hexdigest())
+
+    def test_chapter_sessions(self):
+        def visit(epoch):
+            return [dict(path=path,event=event,status=status if event=='response' else None,
+                         epoch=epoch,request_id=path+str(epoch))
+                    for path,status in [('login',200),('characters/select',202),('logout',200)]
+                    for event in ['request','response']]
+        first,second = visit(3),visit(4)
+        game = [dict(path='game',epoch=3)]
+        o.chapter_sessions(first[:4]+game+first[4:]+second)
+        for bad in (game+first+second,first+second+game,first[:4]+game+first[4:]+visit(3)):
+            with self.assertRaises(AssertionError):
+                o.chapter_sessions(bad)

@@ -1,10 +1,10 @@
 # 补验 Chrome 已开放的操作
 
-由主会话在独立工作树、空闲且已经登记的候选上执行。先完成同一包的 desktop --prepare，使用专属 desktop 或 desktop-后缀两账号组，A 和 B 都在 057 (91,110)。只对已有 canvas.party-portrait 的新版候选运行，命令中的 rc5 换成对应版本。A 需要三只活宠出战、已学火球及 8345 蓝药，若开场 MP 不足 15 须备两瓶。示例沿用已准备的 rc5 desktop 组，不会再次建角。图形桌面全程留给本程序，和其他实测分时运行。
+由主会话在独立工作树、空闲且已经登记的候选上执行。先完成同一包的 desktop --prepare，使用专属 desktop 或 desktop-后缀两账号组，A 和 B 都在 057 (91,110)。只对已有 canvas.party-portrait 的新版候选运行，命令中的 rc6 换成对应版本。A 需要三只活宠出战、已学火球及 8345 蓝药，若开场 MP 不足 15 须备两瓶。示例沿用已准备的 rc6 desktop 组，不会再次建角。图形桌面全程留给本程序，和其他实测分时运行。
 
 ```sh
 .venv/bin/python -B -m unittest server.acceptance.client11.controls.test_controls
-.venv/bin/python -B -m server.acceptance.client11.controls.main rc5 desktop
+.venv/bin/python -B -m server.acceptance.client11.controls.main rc6 desktop
 ```
 
 有头 Chrome 使用 1360×920 CSS 视口。此为额外异常分支。四档主场景仍以 desktop 为准。私有输出路径在启动时打印，run.json 含版本、脚本及 review.tsv 摘要，events.jsonl 含关键提交和观察，result.json 仅在重登及离线账本核对后生成。A 将改变宠物位、作战、耗药并返回原槽与原地图。异常中止应先核对提交、租约、位置、宠物槽和背包，勿直接重跑。B 仅在自己的页面拦掉一次同源小地图图集以观察降级，所有游戏写均来自普通控件。右拖和标题拖动只记实际表现。没有游戏内浮窗拖放或操作系统拖窗通过结论。

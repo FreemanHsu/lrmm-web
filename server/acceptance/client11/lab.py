@@ -26,11 +26,14 @@ PINS['rc5'] = 'ca69dc360cd451a2d1b79bc9aa1794b48cc6252770705d4bde56cde54c860aa1'
 CATALOG_BINARY = 'ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a'
 PINS['restore1'] = PINS['withdraw1'] = PINS['winpc1'] = PINS['rc5']
 PINS['rc5load'] = PINS['rc5high'] = PINS['rc5perf'] = PINS['rc5']
+PINS['rc6'] = '890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9'
+PINS['restore2'] = PINS['withdraw2'] = PINS['winpc2'] = PINS['rc6']
+PINS['rc6load'] = PINS['rc6high'] = PINS['rc6perf'] = PINS['rc6']
 
 
 def binary_for(package):
     assert package in PINS.values()
-    if package == PINS['rc5']:
+    if package in {PINS['rc5'], PINS['rc6']}:
         return CATALOG_BINARY
     if package == PINS['rc4']:
         return ENTRY_BINARY
