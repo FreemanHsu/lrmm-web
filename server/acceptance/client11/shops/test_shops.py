@@ -1,5 +1,6 @@
 import unittest
 from copy import deepcopy
+from .checks import group_name, split_source, deposited
 from .checks import HP, MP, bank, buy, refill, ready, items, game, split_check, audit
 
 
@@ -66,3 +67,34 @@ class TestShop(unittest.TestCase):
         for corrupt in (wrong,rows[:1],rows+[dict(id='c')],rows+rows):
             with self.assertRaises(AssertionError):
                 audit(corrupt,events)
+
+    def test_groups(self):
+        for value in ('shops','shops2','shops10'):
+            self.assertEqual(group_name(value),value)
+        for bad in ('shops0','shops02','shops-2','shops2/','other','shops２'):
+            with self.assertRaises(ValueError):
+                group_name(bad)
+
+    def test_78_slots_to_full_and_vault(self):
+        for kind,bound in ((376,False),(HP,False),(MP,True)):
+            bag = [row(i,1,True,MP if i<64 else HP) for i in range(75)]
+            bag += [row(75,1,True,431),row(76,33,bound,kind),row(77,5,False,HP)]
+            if not bound:
+                del bag[76]['bound']
+            s = snap(bag,(114,1,3,2))
+            for slot in (78,79):
+                source = split_source(s)
+                self.assertEqual(source['kind'],kind)
+                after = deepcopy(s)
+                game(after)['bag'][76]['qty']-=1
+                game(after)['bag'].append(dict(source,slot=slot,id=str(slot),qty=1))
+                single = split_check(s,after,source,slot,1)
+                s = after
+            moved = deepcopy(s)
+            game(moved)['economy']['vault']=[dict(game(moved)['bag'].pop(),slot=0)]
+            self.assertEqual(deposited(s,moved,single)['id'],'79')
+            game(moved)['economy']['vault'][0]['bound']=not bound
+            with self.assertRaises(AssertionError):
+                deposited(s,moved,single)
+        with self.assertRaises(AssertionError):
+            split_source(snap([row(0,79)]))

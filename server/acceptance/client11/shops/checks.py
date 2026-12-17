@@ -1,5 +1,6 @@
 """Pure checks. Wallet and bank totals each include their bound subset."""
 from collections import Counter
+import re
 
 HP, MP, BELT = 8344, 8345, 1330
 SHELF = {0:(HP,20), 1:(MP,20), 3:(HP,25), 5:(BELT,100)}
@@ -59,6 +60,33 @@ def refill(s):
     qty = max(2,80-n,max(b,g-b)//20+1)
     assert 0<b<g and qty*20<=g and t==4 and u==3
     return {0:1,1:qty-1}
+
+
+def group_name(value):
+    if not re.fullmatch(r'shops(?:[1-9][0-9]*)?',value):
+        raise ValueError('expected shops or shopsN')
+    return value
+
+
+def split_source(s):
+    # The purchase counts all potions. Every stack with qty > 1 can split,
+    # including unbound drops. Do not assume the final singleton is bound.
+    bag = game(s)['bag']
+    assert len(bag)<80 and sum(items(s).values())>=80
+    return max(bag,key=lambda r:r['qty'])
+
+
+def deposited(full, after, single):
+    assert len(game(full)['bag'])==80 and len(game(after)['bag'])==79
+    assert not items(full,True) and funds(full)==funds(after)
+    assert items(after)+items(after,True)==items(full)
+    stored, = game(after)['economy']['vault']
+    assert stored['id']==single['id'] and stored['qty']==single['qty']==1
+    assert stored['kind']==single['kind'] and bool(stored.get('bound'))==bool(single.get('bound'))
+    remaining = {r['id']:r for r in game(full)['bag']}
+    assert remaining.pop(single['id'])==single
+    assert remaining=={r['id']:r for r in game(after)['bag']}
+    return stored
 
 
 def split_check(before, after, source, slot, n):

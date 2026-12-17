@@ -10,12 +10,14 @@ import tempfile
 from .lab import ROOT, Installation, digest, restricted_env, save
 
 
+SKILLS = 'high9'
+SKILLS_KIND = 'skills-archer180-v1'
 STORAGE = 'high7'
 STORAGE_KIND = 'storage-39-v1'
 
 
-def render(site, performance=True, *, storage=False):
-    assert not (performance and storage)
+def render(site, performance=True, *, storage=False, skills=False):
+    assert sum((performance, storage, skills)) <= 1
     source = ROOT/'server/acceptance/s8b/main.go'
     assert digest(source) == 'de217bd8eae159532d7ebc2336b465a1a80f56e0ef6d1eb41056f50b33c727d4'
     text = source.read_text()
@@ -40,6 +42,11 @@ def render(site, performance=True, *, storage=False):
         assert text.count(old)==1, old
         if performance or old.startswith(('/', 'root ', '"lrmm_', 'config.', 'AND ')):
             text=text.replace(old,new)
+    if skills:
+        anchor = '{125, 2, maps.Position{Map: "074", Layer: 101, Cell: maps.Cell{55, 228}}, 421, 6253, 6245}'
+        assert text.count(anchor)==1
+        text=text.replace(anchor, '{180, 2, maps.Position{Map: "094", Layer: 102, Cell: maps.Cell{59, 53}}, 1911, 6286, 6300}')
+        text=text.replace('S8-B and S8-C 预置高等级边界样本','11A04 预置四职业技能边界')
     if storage:
         # Dedicated storage sample. Preserve the standard three team members,
         # 25,000 bound GP and all rates. Neither misses nor skill are seeded.
@@ -65,12 +72,13 @@ def render(site, performance=True, *, storage=False):
     return text
 
 
-def high_accounts(site, group, *, storage=False):
+def high_accounts(site, group, *, storage=False, skills=False):
+    assert skills==(group==SKILLS)
     assert storage==(group==STORAGE)
     assert re.fullmatch(r'high[1-9][0-9]*',group)
     data = site.players(group)
     assert data['system_id'] == site.system_id and data['package'] == site.proof['package']
-    assert data.get('special')==(STORAGE_KIND if storage else None)
+    assert data.get('special')==(STORAGE_KIND if storage else SKILLS_KIND if skills else None)
     rows = data['accounts']
     assert len(rows)==len({row['account'] for row in rows})==3
     assert all(row['account'].startswith('high_') and row['password'] and
@@ -91,7 +99,10 @@ def create(name,group='perf'):
     folder = Path(tempfile.mkdtemp(prefix='fixture-', dir=ROOT/'var/client11'))
     source = folder/'main.go'
     storage=group==STORAGE
-    source.write_text(render(site,perf,storage=storage))
+    skills=group==SKILLS
+    if skills:
+        assert re.fullmatch(r'rc[1-9][0-9]*high', name)
+    source.write_text(render(site,perf,storage=storage,skills=skills))
     overlay = folder/'overlay.json'
     path = ROOT/'server/acceptance/client11/perfsetup/main.go'
     assert not path.exists()
@@ -115,8 +126,10 @@ def create(name,group='perf'):
         record=dict(system_id=site.system_id, package=site.proof['package'],accounts=data)
         if storage:
             record['special']=STORAGE_KIND
+        if skills:
+            record['special']=SKILLS_KIND
         save(dest,record)
-        high_accounts(site,group,storage=storage)
+        high_accounts(site,group,storage=storage,skills=skills)
     save(folder/'provenance.json',dict(site.proof, source=digest(source), tool=digest(binary)))
     print(folder)
 

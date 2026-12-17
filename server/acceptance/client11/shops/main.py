@@ -14,7 +14,8 @@ from ..extension.evidence import revision
 from ..progression.main import Network, account, OUTPUT
 from ..workshop.main import Workshop, projected, save, digest
 from ..storage.main import verify_save
-from .checks import HP, MP, BELT, SHELF, items, game, funds, bank, buy, ready, refill, split_check, audit
+from .checks import group_name, split_source, deposited
+from .checks import MP, BELT, SHELF, items, game, funds, bank, buy, ready, refill, split_check, audit
 
 
 def one(s, kind, bound, vault=False):
@@ -181,10 +182,8 @@ class Shop(Workshop):
         start = len(game(before)['bag'])
         assert start<80 and not items(before,True)
         for _ in range(start,80):
-            row = max((r for r in game(self.s)['bag'] if r['kind'] in (HP,MP)
-                       and r.get('bound')),key=lambda r:r['qty'])
-            assert row['qty']>1
-            single = self.split(p,row,1)
+            single = self.split(p,split_source(self.s),1)
+        full = self.s
         assert len(game(self.s)['bag'])==80 and '80 / 80' in p.locator('#game-capacity').inner_text()
         p.locator('#pet-list').select_option(pet)
         self.command('pet-unequip','pet_unequip',('FULL','背包已满'),target=pet)
@@ -193,10 +192,8 @@ class Shop(Workshop):
         p.locator(f'#game-bag [data-id="{single["id"]}"] button').click()
         p.locator('#item-amount').fill('1')
         self.command('item-deposit','deposit',target=single['id'],amount=1)
-        assert len(game(self.s)['bag'])==79
-        placed = one(self.s,single['kind'],True,True)
-        assert placed['qty']==1 and placed['id']==single['id']
-        assert items(self.s)+items(self.s,True)==items(before)
+        placed = deposited(full,self.s,single)
+        self.note('stored-single',kind=placed['kind'],bound=bool(placed.get('bound')))
         p.locator('#pet-list').select_option(pet)
         self.command('pet-unequip','pet_unequip',target=pet)
         assert not self.r.pets.byid(p,pet)['gearId'] and one(self.s,BELT,True)['id']==belt
@@ -326,7 +323,7 @@ class Shop(Workshop):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('installation',choices=['rc6'])
-    parser.add_argument('group',choices=['shops'])
+    parser.add_argument('group',type=group_name)
     args = parser.parse_args()
     for key in list(os.environ):
         if key.startswith(('PG','DEBUG','PWDEBUG','S1_','LRMM_')):
