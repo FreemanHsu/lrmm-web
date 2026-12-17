@@ -68,7 +68,70 @@ function appearance({type,head,weapon,armor}){
  if(armor)equipment[3]={item:armor};
  return {player:{type,color:head},inventory:{equipment,pocket:{}},pets_snapshot_complete:true};
 }
-if(typeof module==='object'&&module.exports){module.exports={Motion,sample,separate,appearance};return}
+// Navigation may span several maps. Only the accepted target identifies
+// this leg. An idle selection merely previews a directly connected exit.
+function exitRoutes(exits,names){
+ const markers=(exits||[]).map(({exit,to})=>({...point(exit),to,label:names.get(to),key:exit.join(':')}));
+ return {markers:()=>markers,edge:(_,key)=>markers.find(m=>m.to===key||m.key===key)};
+}
+function legDestination(motion,markers,choice){
+ if(!motion.destination)return choice;
+ return markers.find(m=>m.x===motion.target[0]&&m.y===motion.target[1])?.key||'';
+}
+// v0.10 game receipts carry the asset version and localized result but no
+// separate sound event. Match only known receipt forms. Never infer pickup
+// from a disappearing drop or infer a hit from a nearby HP bar.
+function receiptSounds(previous,state){
+ const sounds=[],low=previous?.world.game?.version,high=state.world.game?.version;
+ if(!(high>low)||previous.epoch!==state.epoch||previous.entry_generation!==state.entry_generation||
+    previous.world.player.id!==state.world.player.id)return sounds;
+ for(const op of state.receipts||[]){
+  if(op.kind!=='game'||op.character_id!==state.world.player.id||!(op.version>low&&op.version<=high)||!op.request_id)continue;
+  if(op.request_id.startsWith('tick-')&&/ -[1-9]\d*(?: |$)/.test(op.result))sounds.push('battle');
+  if(/(?:^| )拾取 .+ ×[1-9]\d*$/.test(op.result))sounds.push('pickup');
+ }
+ return sounds;
+}
+// Short local cues. No media fetch or playback until a user gesture.
+class SceneSounds {
+ constructor(enabled,volume){
+  this.enabled=enabled;enabled.checked=false;
+  volume.oninput=volume.onchange=()=>{if(this.output)this.output.gain.value=Number(volume.value)};
+  enabled.onchange=()=>{
+   if(!enabled.checked)return this.clear();
+   try{
+    enabled.title='';this.context=new root.AudioContext();
+    this.output=this.context.createGain();
+    this.output.connect(this.context.destination);volume.oninput();
+    const context=this.context;
+    context.resume().catch(()=>{if(context===this.context)this.fail()});
+   }catch{this.fail()}
+  };
+ }
+ fail(){
+  this.clear();this.enabled.checked=false;
+  this.enabled.title='浏览器未允许播放音效，请重新开启。';
+ }
+ clear(){
+  const context=this.context;this.output=this.context=null;
+  if(context)context.close().catch(()=>{});
+ }
+ play(kind){
+  const c=this.context;
+  if(c?.state!=='running'||document.hidden||!this.enabled.checked||!this.output.gain.value)return;
+  const [from,to,seconds]={battle:[190,65,.085],pickup:[660,1320,.16],close:[460,320,.075]}[kind];
+  try{
+   const tone=c.createOscillator(),envelope=c.createGain(),t=c.currentTime;
+   tone.type='triangle';tone.frequency.setValueAtTime(from,t);
+   tone.frequency.exponentialRampToValueAtTime(to,t+seconds);
+   envelope.gain.setValueAtTime(0,t);envelope.gain.linearRampToValueAtTime(.2,t+.006);
+   envelope.gain.exponentialRampToValueAtTime(.0001,t+seconds);
+   tone.connect(envelope);envelope.connect(this.output);
+   tone.start(t);tone.stop(t+seconds);
+  }catch{this.fail()}
+ }
+}
+if(typeof module==='object'&&module.exports){module.exports={Motion,sample,separate,appearance,exitRoutes,legDestination,receiptSounds,SceneSounds};return}
 const loading=new Map();
 function mapData(id){
  if(loading.has(id))return loading.get(id);
@@ -111,9 +174,9 @@ class RemakeWorld {
   dest.setAttribute('aria-label','目的地');
   const start=this.start=make('button','自动寻路','walk-start'),stop=el('walk-stop'),center=el('center');
   const bgm=el('bgm-controls'),mini=el('minimap-panel'),toggle=el('minimap-toggle');
-  el('sound-enabled').parentNode.remove();el('sound-volume').remove();
+  this.sounds=new SceneSounds(el('sound-enabled'),el('sound-volume'));
   bgm.append(el('bgm-status'));
-  this.music=new root.MapBGMUI({storage:null});this.minimap=new root.MinimapUI();
+  this.music=new root.MapBGMUI({storage:null,source:'remake'});this.minimap=new root.MinimapUI();
   this.menu=make('div','','player-menu');this.menu.hidden=true;
   this.peers=make('div','','nearby-players');
   const hud=el('position').parentElement;
@@ -127,7 +190,11 @@ class RemakeWorld {
   start.onclick=()=>this.move('navigate',{destination:dest.value});
   stop.onclick=()=>this.move('stop');stop.textContent='停止移动';
   center.onclick=()=>{this.follow=true};
-  toggle.onclick=()=>{mini.hidden=!mini.hidden;toggle.setAttribute('aria-expanded',String(!mini.hidden))};
+  toggle.setAttribute('aria-keyshortcuts','N');toggle.title='小地图（N）';
+  toggle.onclick=()=>{
+   mini.hidden=!mini.hidden;toggle.setAttribute('aria-expanded',String(!mini.hidden));
+   if(mini.hidden)this.sounds.play('close');
+  };
   mini.querySelector('button').onclick=()=>toggle.click();
   this.bind();
  }
@@ -139,7 +206,7 @@ class RemakeWorld {
   this.selected=actor;
   const title=make('strong',actor.row.name+' · Lv.'+actor.row.level);
   const close=make('button','关闭'),focus=make('button','查看位置');
-  close.onclick=()=>this.closeMenu();
+  close.onclick=()=>{if(this.selected===actor){this.closeMenu();this.sounds.play('close')}};
   focus.onclick=()=>{
    if(this.selected!==actor)return;
    this.follow=false;this.center(actor.pos);this.closeMenu();
@@ -185,7 +252,7 @@ class RemakeWorld {
   };
   c.onpointerdown=e=>{
    this.closeMenu();
-   if(e.button!==0||e.buttons!==1||!this.assets)return;
+   if(e.button!==0||e.buttons!==1||!this.assets||this.press)return;
    this.press={pointerId:e.pointerId,start:scene.pointer(c,e),camera:{...this.camera},time:performance.now()};
    this.press.hit=this.game.hit(this.press.start);this.press.walk=this.game.pets.walk;
    c.setPointerCapture(e.pointerId);
@@ -197,11 +264,14 @@ class RemakeWorld {
    if(this.assets)this.hover={...cell,valid:this.assets.nav.walkable(cell)};
   };
   c.onpointerleave=()=>{this.hover=null};
-  c.onpointercancel=c.onlostpointercapture=()=>{this.press=null};
+  c.onpointercancel=c.onlostpointercapture=e=>{if(this.press?.pointerId===e.pointerId)this.press=null};
   c.onpointerup=e=>{
-   const press=this.press;this.press=null;
-   if(!press||e.button!==0||press.pointerId!==e.pointerId||press.moved||performance.now()-press.time>650)return;
+   const press=this.press;
+   if(!press||press.pointerId!==e.pointerId)return;
+   this.press=null;
+   if(e.button!==0||press.moved||performance.now()-press.time>650)return;
    const p=scene.pointer(c,e),goal=root.WorldNavigation.worldToGrid(p.x+this.camera.x,p.y+this.camera.y);
+   if(Math.hypot(press.start.x-p.x,press.start.y-p.y)>6||p.x<0||p.y<0||p.x>=c.width||p.y>=c.height)return;
    if(press.walk||this.game.pets.walk)return this.game.pets.point(press.walk,goal);
    if(press.hit){
     const hit=this.game.hit(p);
@@ -211,7 +281,11 @@ class RemakeWorld {
    this.move('move',goal);
   };
   document.addEventListener('keydown',e=>{
-   if(!this.state||e.key!=='Escape')return;
+   if(!this.state||!this.transport.connected||this.transport.busy||e.defaultPrevented||e.repeat||e.isComposing||
+      e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('select,input,textarea,[contenteditable]'))return;
+   if(e.key==='n'||e.key==='N')return el('minimap-toggle').click();
+   if(e.key!=='Escape')return;
+   this.press=null;
    if(this.game.pets.walk||this.game.pets.pending){this.game.pets.cancel();this.game.pets.paint()}
    else if(!this.menu.hidden)this.closeMenu();
    else if(!el('minimap-panel').hidden)el('minimap-toggle').click();
@@ -219,7 +293,8 @@ class RemakeWorld {
   });
  }
  clear(retainMusic=false){
-  cancelAnimationFrame(this.raf);this.token={};
+  cancelAnimationFrame(this.raf);this.token={};this.errorUntil=0;
+  if(!retainMusic){this.sounds.clear();this.sounds.enabled.checked=false}
   this.minimap.clear();if(!retainMusic){this.music.clear();this.music.watermark=null}
   this.assets=this.state=this.press=this.marker=this.hover=this.self=this.routes=null;this.follow=true;
   this.game.clear(retainMusic);this.closeMenu();this.actors.clear();this.peers.replaceChildren();this.dest.replaceChildren();
@@ -264,11 +339,13 @@ class RemakeWorld {
    const isolated=!this.dest.options.length;
    if(isolated)this.dest.add(new Option('请到旅行站乘车',''));
    this.dest.disabled=this.start.disabled=isolated;
-   const markers=(w.exits||[]).map(({exit,to})=>({...point(exit),to,label:names.get(to)}));
-   this.routes={markers:()=>markers,edge:(_,to)=>markers.find(m=>m.to===to)};
+   this.routes=exitRoutes(w.exits,names);
    const view={...state,source:'remake',connected:true,map:w.map,routes:this.routes};
-   this.minimap.sync(view,gen);this.music.sync(view,gen);
+   this.music.sync(view,gen);
   }
+  this.minimap.sync({source:'remake',ready:state.ready,epoch:state.epoch,entry_generation:state.entry_generation,
+   world:w,map:w.map,routes:this.routes},gen);
+  for(const cue of receiptSounds(this.state,state))this.sounds.play(cue);
   const previous=this.state?.world.motion;
   this.state=state;
   const rows=[{...w.player,...w.motion,weapon:w.game?.weapon,armor:w.game?.armor},...Object.values(w.entities||{})];
@@ -357,7 +434,8 @@ class RemakeWorld {
    labels.push({x,y});label(ctx,a.row.name,x,y,a===self?'#fff7bd':'#99f6ff');
   }
   this.minimap.paint({...assets,liveMode:true,ready:true,generation:this.generation,epoch:state.epoch,
-   world:this.minimap.context.world,player:{pos:self.pos,cell:point(self.row.cell)},destination:self.row.destination||this.dest.value});
+   world:state.world,entry_generation:state.entry_generation,pets:this.game.companions,
+   player:{pos:self.pos,cell:point(self.row.cell)},destination:legDestination(self.row,this.routes.markers(),this.dest.value)});
   this.raf=requestAnimationFrame(t=>this.draw(t));
  }
 }

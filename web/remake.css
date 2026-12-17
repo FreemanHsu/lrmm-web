@@ -64,7 +64,7 @@ canvas{display:block;max-width:100%;max-height:calc(100dvh - 130px);object-fit:c
 #walk-start{background:linear-gradient(#b45e35,#883617)}
 #nearby-players:not(:empty)::before{content:"附近玩家";color:#a1dcd8}
 #bgm-controls{float:right;font-size:13px;color:#b7d0e4}
-#bgm-volume{padding:0;width:86px}
+#bgm-volume,#sound-volume{padding:0;width:86px}
 #bgm-controls button{padding:3px 8px}
 #status{display:inline-block}
 #player-menu,#minimap-panel{position:absolute;z-index:1;top:64px;right:10px;max-width:calc(100% - 20px)}

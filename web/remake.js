@@ -98,7 +98,11 @@ root.startRemake=function(){
   lock(busy,note){
    main.inert=busy;
    if(busy){world.closeMenu();world.press=null}
-   if(!transport.connected)social.sync(null);
+   if(!transport.connected){
+    social.sync(null);
+    // Invalidate asynchronous map loads and old skill targets before reconnect.
+    if(world.state)world.clear();
+   }
    progress.hidden=!busy||!note;
    progress.textContent=note||'';
    main.dataset.sync=busy?'waiting':'ready';

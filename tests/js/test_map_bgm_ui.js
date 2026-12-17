@@ -161,3 +161,37 @@ test('desktop pack must match the two entry paths, all map rows and all pinned t
   assert.equal(f.audios.length,0);
  }
 });
+
+test('v4 keeps gateway and remake maps separate, including conflicting map 115 and track pins',()=>{
+ const {readFileSync}=require('node:fs'),vm=require('node:vm');
+ const window={};
+ for(const file of ['frontier-index.js','map-bgm-ui.js']){
+  vm.runInNewContext(readFileSync(path.resolve(__dirname,'../../web',file),'utf8'),{window});
+ }
+ const sample=desktopPack();sample.profile_id='original1707-route-bgm-v4';
+ for(const [id,m] of Object.entries(window.FRONTIER_MAPS))sample.maps[id]=m.music;
+ for(const [id,bytes,sha256] of [
+  [7,576784,'baeba68ce0b0aafb7a4506b17e3dd72099d791b69f9518bde761958b6159830c'],
+  [9,1870367,'6ce46511155923dd61562a04b730ef6101a54fc73038c6b77213e90ea10f5886']
+ ])sample.tracks[id]={src:'map-bgm/'+id+'.mp3',bytes,sha256};
+ const extra=window.REMAKE_FRONTIER={maps:{},music:{}};
+ for(const id of ['115','183',...Array.from({length:42},(_,i)=>String(i+300))]){
+  extra.maps[id]={};extra.music[id]=4;
+ }
+ const load=(assets,source)=>new window.MapBGMUI({document:{getElementById:()=>new Node()},assets,source,storage:null});
+ const original=load(sample);
+ assert.equal(original.routeTrack({map:'115'}),8);
+ assert.equal(original.routeTrack({map:'115',source:'remake'}),null);
+ assert.equal(load(sample,'remake').packValid,false);
+ for(const key of ['115','183','184'])delete sample.maps[key];
+ assert.equal(load(sample).packValid,false);
+ const game=load(sample,'remake');
+ assert.equal(game.routeTrack({map:'115',source:'remake'}),4);
+ assert.equal(game.routeTrack({map:'184',source:'remake'}),undefined);
+ assert.equal(game.routeTrack({map:'115'}),null);
+ extra.music['115']=8;
+ assert.equal(load(sample,'remake').packValid,false);
+ assert.equal(game.routeTrack({map:'115',source:'remake'}),4);
+ extra.music['115']=4;sample.tracks[4].bytes++;
+ assert.equal(load(sample,'remake').packValid,false);
+});

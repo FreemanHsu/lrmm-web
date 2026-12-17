@@ -88,3 +88,95 @@ test('coincident sprites are distinct without changing the projected point',()=>
  b.pos.x+=24;separate([a,b]);assert.deepEqual([a.shift,b.shift],[-12,12]);
  b.pos.x+=32;separate([a,b]);assert.deepEqual([a.shift,b.shift],[0,0]);
 });
+
+// The navigation target is the current gate, not the final map of a long trip.
+test('map highlights the accepted gate en route and preserves an idle manual choice',()=>{
+ const {exitRoutes,legDestination}=require('../../web/remake-world.js');
+ const routes=exitRoutes([{exit:[5,2],to:'003'},{exit:[6,9],to:'003'}],new Map());
+ const markers=routes.markers();
+ assert.equal(routes.edge('',legDestination({destination:'050',target:[6,9]},markers,'004')),markers[1]);
+ assert.equal(legDestination({destination:'050',target:[5,2]},markers,'004'),'5:2');
+ assert.equal(legDestination({destination:'050',target:[1,2]},markers,'004'),'');
+ assert.equal(legDestination({destination:'',target:[5,2]},markers,'004'),'004');
+});
+test('local sounds follow new own game receipts, not health changes, movement, or prior results',()=>{
+ const {receiptSounds}=require('../../web/remake-world.js');
+ const before={...initial,world:{...world,game:{version:5}}};
+ const receipt={request_id:'tick-12',version:6,character_id:'8',kind:'game',result:'宠1 黑球球 -23 拾取 琥珀球 ×1'};
+ const after={...before,world:{...world,game:{version:6}},receipts:[receipt]};
+ assert.deepEqual(receiptSounds(before,after),['battle','pickup']);
+ assert.deepEqual(receiptSounds(null,after),[]);
+ assert.deepEqual(receiptSounds(after,after),[]);
+ for(const patch of [{character_id:'9'},{version:5},{version:7},{kind:'trade'},{result:'目标无效或超出射程'},{result:'自动拾取开启'},{result:'宠1 黑球球闪避'}]){
+  assert.deepEqual(receiptSounds(before,{...after,receipts:[{...receipt,...patch}]}),[]);
+ }
+ for(const change of [{entry_generation:2},{epoch:3}])assert.deepEqual(receiptSounds(before,{...after,...change}),[]);
+});
+
+function browserScene(extra={}){
+ const {readFileSync}=require('node:fs'),vm=require('node:vm');
+ const env={WorldNavigation,performance,...extra};
+ for(const file of ['world-scene','remake-world']){
+  vm.runInNewContext(readFileSync(__dirname+'/../../web/'+file+'.js','utf8'),env);
+ }
+ return env;
+}
+test('N and Escape respect IME, editors and stream locks, pointer releases stay with their press',()=>{
+ const sent=[],listeners={},toggle={click:()=>sent.push('toggle')};
+ const document={addEventListener:(key,fn)=>listeners[key]=fn,getElementById:id=>id==='minimap-panel'?{hidden:true}:toggle};
+ const {RemakeWorld}=browserScene({document});
+ const c={width:1280,height:820,setPointerCapture(){},getBoundingClientRect:()=>({left:10,top:10,width:640,height:410})};
+ const scene={state:initial,canvas:c,camera:{x:0,y:0},transport:{connected:true},assets:{},
+  move:action=>sent.push(action),menu:{hidden:true},closeMenu(){},game:{pets:{},hit:()=>null}};
+ RemakeWorld.prototype.bind.call(scene);
+ const key=(key,fields={})=>listeners.keydown({key,target:{},...fields});
+ for(const change of [{isComposing:true},{keyCode:229},{repeat:true},{target:{closest:()=>true}},{ctrlKey:true},{defaultPrevented:true}]){
+  key('n',change);key('Escape',change);
+ }
+ scene.transport.connected=false;key('N');key('Escape');scene.transport.connected=true;
+ assert.deepEqual(sent,[]);
+ key('N');key('Escape');assert.deepEqual(sent.splice(0),['toggle','stop']);
+ const press={button:0,buttons:1,pointerId:1,clientX:230,clientY:90},other={...press,pointerId:2};
+ c.onpointerdown(press);c.onpointerdown(other);c.onpointerup(other);c.onlostpointercapture(other);c.onpointerup(press);
+ assert.deepEqual(sent.splice(0),['move']);
+ c.onpointerdown(press);c.onpointerup({...press,clientX:234}); // eight physical pixels, no move event
+ c.onpointerdown(press);c.onpointercancel(press);c.onpointerup(press);
+ c.onpointerdown(press);key('Escape');c.onpointerup(press);
+ assert.deepEqual(sent,['stop']);
+});
+test('late map script, atlas and movement cannot repaint a superseded entry',async()=>{
+ let script,finish;
+ const document={head:{append:el=>script=el},createElement:()=>({remove(){}})};
+ const held=new Promise(resolve=>finish=resolve);
+ const env=browserScene({document,MAP_WORLDS:{},MapObjectRenderer:{validateWorld(){}},
+  Image:class{decode(){return held}},fetch:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(65536)})});
+ const view={token:{},state:initial,assets:null,draw:()=>assert.fail('stale draw')};
+ const load=()=>env.RemakeWorld.prototype.load.call(view,view.token);
+ const scriptReady=()=>{env.MAP_WORLDS['057']={map:'057'};script.onload()};
+ const old=load();view.token={};scriptReady();await old;
+ assert.equal(view.assets,null);
+ const wait=load();scriptReady();await new Promise(resolve=>setImmediate(resolve));
+ view.token={};finish();await wait;assert.equal(view.assets,null);
+});
+test('scene sound is opt-in, respects zero volume and background, releases the audio context',()=>{
+ const tones=[],closed=[];
+ const param={setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}};
+ class AudioContext {
+  constructor(){this.state='running';this.currentTime=1}
+  createGain(){return {connect(){},gain:{...param}}}
+  createOscillator(){return {connect(){},frequency:{...param,setValueAtTime:f=>tones.push(f)},start(){},stop(){}}}
+  async resume(){}
+  async close(){closed.push(this)}
+ }
+ const document={hidden:false},enabled={checked:true},volume={value:'0.5'};
+ const {SceneSounds}=browserScene({document,AudioContext,module:{exports:{}}}).module.exports;
+ const sound=new SceneSounds(enabled,volume);
+ sound.play('close');assert.equal(enabled.checked,false);assert.deepEqual(tones,[]);
+ enabled.checked=true;enabled.onchange();assert.equal(sound.output.gain.value,.5);
+ sound.play('battle');sound.play('pickup');sound.play('close');
+ assert.deepEqual(tones.splice(0),[190,660,460]);
+ volume.value='0';volume.oninput();sound.play('pickup');
+ volume.value='1';volume.onchange();document.hidden=true;sound.play('battle');
+ document.hidden=false;enabled.checked=false;enabled.onchange();sound.play('close');
+ assert.deepEqual(tones,[]);assert.equal(closed.length,1);assert.equal(sound.context,null);
+});

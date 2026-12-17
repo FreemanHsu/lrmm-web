@@ -262,3 +262,38 @@ console.log('Minimap: original atlas, scaled strict ordered hints, authoritative
  assert.doesNotMatch(nodes['minimap-canvas'].attrs['aria-label'],/受阻/);
  ui.destroy();
 }
+
+// The remake replaces the world object on every event. Only the local visible
+// team shares positions with its scene actors, never peer pets or old entries.
+{
+ const ui=new window.MinimapUI(),legend=nodes['minimap-legend'],surface=nodes['minimap-canvas'];
+ const data={...map,width:256,height:256},player=actor(101,85);
+ const routes={markers:()=>[],edge:()=>null};
+ const pets=[0,1,2].map(slot=>({id:'own'+slot,kind:11,hp:20,slot}));
+ const peers=[{...pets[0],id:'peer'}];
+ const actors=new Map([...pets,...peers].map(row=>[row.id,{row:{...row,mine:row.id!=='peer'},pos:player.pos}]));
+ const own={map:'057',player:{id:'7'},pets};
+ const view={...state,source:'remake',world:own,entry_generation:9,routes};
+ const current={...frame,world:own,player,data,pets:actors,entry_generation:9};
+ const draw=()=>ui.paint(current);
+ ui.sync(view,3);draw();ui.atlas.complete=true;
+ const n=arcs().length;draw();
+ assert.equal(arcs().length-n,3,'one colored arc for each living pet, including all three on the owner');
+ assert.match(legend.textContent,/出战宠物.*1.*2.*3/);
+ assert.match(surface.attrs['aria-label'],/出战宠物.*1.*2.*3/);
+ const terrain=ui.terrain;
+ const next={...own,pets:[pets[1],{...pets[2],hp:0}]};
+ ui.sync({...view,world:next},3);
+ current.world=next;draw();
+ assert.equal(ui.terrain,terrain);
+ assert.match(legend.textContent,/出战宠物.*2/);
+ assert.doesNotMatch(legend.textContent,/1|3/);
+ actors.get('own1').row.slot=0;draw();assert.doesNotMatch(legend.textContent,/出战宠物/);
+ actors.get('own1').row.slot=1;draw();assert.match(legend.textContent,/出战宠物/);
+ ui.sync({...view,world:next,entry_generation:10},3);draw();blank();
+ current.entry_generation=10;draw();assert.match(legend.textContent,/出战宠物/);
+ current.world={...next,pets:[]};ui.sync({...view,world:current.world,entry_generation:10},3);draw();
+ assert.doesNotMatch(surface.attrs['aria-label'],/出战宠物/);
+ assert.doesNotMatch(legend.textContent,/出战宠物/);
+ ui.destroy();
+}

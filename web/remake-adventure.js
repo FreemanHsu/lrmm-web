@@ -15,6 +15,11 @@ function advice(w){
  if(!g.pets.mix_skill)return '003 出产黑球球和蹦蹦兔核心。复活后按此顺序合成奶嘴鹰。';
  return '接取、交付和旅行均需在服务点附近。选择任务可查看路线。';
 }
+function skillShortcut(e){
+ if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.repeat||e.altKey||e.ctrlKey||e.metaKey||
+    !/^[1-9]$/.test(e.key)||e.target.closest?.('select,input,textarea,[contenteditable]'))return -1;
+ return Number(e.key)-1;
+}
 function castFields(row,enemy,pet){
  const f={key:row.key};
  if(row.enemy){if(!enemy)return;f.target=enemy.id}
@@ -129,9 +134,10 @@ class Adventure{
   game.panel.append(skills,journal,this.status);
   this.visit=id=>{this.quest.value=String(id);this.paint();jump('quest-panel')};
   document.addEventListener('keydown',e=>{
-   if(!this.data||e.repeat||e.altKey||e.ctrlKey||e.metaKey||!/^[1-9]$/.test(e.key)||
-    e.target.closest?.('select,input,textarea,[contenteditable]')||!this.game.net.connected)return;
-   this.cast(this.data.skills.rows[Number(e.key)-1]);
+   const index=skillShortcut(e);
+   if(index<0||!this.data||!this.game.net.connected||this.game.net.busy)return;
+   const row=this.data.skills.rows[index];
+   if(row)this.cast(row);
   });
  }
  remember(){this.saved={quest:this.quest.value,skill:this.skill.value,destination:this.destination.value}}
@@ -278,6 +284,6 @@ class Adventure{
   ctx.beginPath();ctx.arc(0,0,25+5*Math.sin(performance.now()/95),0,2*Math.PI);ctx.stroke();ctx.restore();
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={castFields,advice,skillDetails,Adventure,markers,routeIndex,routeStep};
+if(typeof module==='object'&&module.exports)module.exports={skillShortcut,castFields,advice,skillDetails,Adventure,markers,routeIndex,routeStep};
 root.RemakeAdventure=Adventure;
 })(globalThis);

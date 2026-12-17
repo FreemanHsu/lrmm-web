@@ -60,3 +60,14 @@ test('quest markers use the current floor and separate overlapping contacts',()=
  assert.ok(rows[1].offset-rows[0].offset>=26);
  assert.equal(markers([{...local,state:2},{...local,id:309}],'094')[0].q.id,309);
 });
+
+test('skill shortcuts ignore consumed keys, composition, held keys and editable controls',()=>{
+ const {skillShortcut}=require('../../web/remake-adventure.js');
+ const key={key:'9',target:{}};
+ assert.equal(skillShortcut(key),8);
+ assert.equal(skillShortcut({...key,key:'1'}),0);
+ for(const extra of [{key:'0'},{key:'a'},{keyCode:229},{isComposing:true},{repeat:true},
+   {metaKey:true},{altKey:true},{ctrlKey:true},{defaultPrevented:true},{target:{closest:()=>true}}]){
+  assert.equal(skillShortcut({...key,...extra}),-1);
+ }
+});
