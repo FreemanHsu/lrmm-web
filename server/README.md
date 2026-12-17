@@ -1,6 +1,6 @@
 # 自研游戏服务端 · v0.10 独立候选
 
-[安装与恢复](acceptance/v010/RUNBOOK.md) · [综合验收](acceptance/V0.10.md) · [v0.9 分阶段实测](acceptance/S7-S8E.md) · [v0.9 长测、恢复与切换建议](acceptance/s8e/ACCEPTANCE.md) · [部署与登录](deploy/README.md) · [首发地区和职业](acceptance/s8b/ACCEPTANCE.md) · [备份恢复](internal/archives/README.md) · [本轮约定](prompts/V0.10.md)
+[22 项终验结论](acceptance/v010/DECISIONS.md) · [安装与恢复](acceptance/v010/RUNBOOK.md) · [综合验收](acceptance/V0.10.md) · [v0.9 分阶段实测](acceptance/S7-S8E.md) · [v0.9 长测、恢复与切换建议](acceptance/s8e/ACCEPTANCE.md) · [部署与登录](deploy/README.md) · [首发地区和职业](acceptance/s8b/ACCEPTANCE.md) · [备份恢复](internal/archives/README.md) · [本轮约定](prompts/V0.10.md)
 
 候选服保留 1707 及原有试玩档，使用独立的空白世界。测试账号及进度只用于本次候选验证。版本为 schema 015、内容 v010，正式启用需另行决定。
 
