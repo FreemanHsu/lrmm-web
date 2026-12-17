@@ -20,6 +20,14 @@ BARE='/appearance/type1-hb100-unarmed-a0-w0-c10719-hair-layer4-v2/atlas.png'
 ARMED=BARE.replace('unarmed','hw100').replace('w0-c','w5912-c')
 
 
+def configure(r,primary):
+    # s2 loads its own s1 module. Pages belong to the social driver; keep the
+    # counter and credential source there while syncing route URLs and shots.
+    assert r.ui is not primary and r.ui is r.world.ui is r.battle.ui
+    assert primary.BASE==BASE and primary.URL==BASE+'/?mode=remake'
+    r.ui.BASE,r.ui.URL,r.ui.ART=primary.BASE,primary.URL,primary.ART
+
+
 def guard(site):
     accounts=[pair[0] for pair in ui.credentials.values()]
     assert len(set(accounts))==3 and all(re.fullmatch('c11_[a-f0-9]{16}',k) for k in accounts)
@@ -302,11 +310,12 @@ def main():
     from server.acceptance.v010.play import route as r
     site=Installation(args.installation)
     ui.credentials=site.players(args.group)
-    assert set(ui.credentials)==set('ABC') and r.ui is ui
+    assert set(ui.credentials)==set('ABC')
     assert OUTPUT.resolve()==OUTPUT
     OUTPUT.mkdir(parents=True,exist_ok=True)
     ui.BASE,ui.URL=BASE,BASE+'/?mode=remake'
     ui.ART=Path(tempfile.mkdtemp(prefix=args.group+'-',dir=OUTPUT))
+    configure(r,ui)
     print(ui.ART,flush=True)
     with ui.sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=ui.CHROME,headless=True,args=['--no-proxy-server'])

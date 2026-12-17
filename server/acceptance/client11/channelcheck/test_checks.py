@@ -47,3 +47,16 @@ class Checks(unittest.TestCase):
         rows[3]['hit']=False
         with self.assertRaises(AssertionError):
             nav(rows)
+
+    def test_route_ui(self):
+        from types import SimpleNamespace as NS
+        from .main import BASE,configure
+        primary=NS(ART='same',BASE=BASE,URL=BASE+'/?mode=remake',paths={'login':2})
+        second=NS(ART='old',BASE='old',URL='old',paths={})
+        r=NS(ui=second,world=NS(ui=second),battle=NS(ui=second))
+        configure(r,primary)
+        self.assertEqual((second.ART,second.BASE,second.URL),('same',BASE,primary.URL))
+        self.assertFalse(second.paths)
+        self.assertEqual(primary.paths,{'login':2})
+        with self.assertRaises(AssertionError):
+            configure(r,second)
