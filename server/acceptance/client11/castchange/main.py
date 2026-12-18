@@ -206,7 +206,7 @@ class Changes(Combat):
             assert self.frames[ack['version']]['cast']=='fireball'
             message=event['message']
             invalid='施法中断，目标失效或超距' in message
-            self.note('race',spawn=enemy,attempt=attempt,ack=ack,event=event,invalid=invalid)
+            self.note('race',spawn=enemy,attempt=attempt,ack=ack,settlement=event,invalid=invalid)
             if invalid:
                 assert not hp(a,enemy) and not hp(b,enemy) and event['mp']==entry['mp']-15
                 assert a.locator('#quick-fireball').is_disabled()
