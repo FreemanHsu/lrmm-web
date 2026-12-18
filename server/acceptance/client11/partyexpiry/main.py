@@ -88,7 +88,9 @@ def delay(b,key,end,tick):
     with b.expect_response(URL) as event:
         released=now()
         elapsed=(time.monotonic_ns()-tick)//1000000
-        route.continue_()
+        # The page route takes precedence over the context route. Apply
+        # its origin check and request counter once before forwarding.
+        ui.only_local(route)
     reply=event.value
     expired(key,end,captured,released,elapsed,cmd,reply.request.post_data_json,reply.status,reply.json())
     b.locator('#party-status').filter(has_text='邀请已失效').wait_for()
