@@ -343,3 +343,15 @@ high17 的 craftcheck-991g6mzf 先失败、后成功。两个回包都在服务�
 [limits](client11/limits/README.md) 新号 limits-limits-j3v7772d。在零点页面实际检查四键禁用与无提交，PG 的 TestGameOwnershipAndLostReply 拒 NO_POINTS 并复核资产。自然与首段样本引用 015，单点与查回见 016 和 027。另跑 limits-domain-ox0zvpue 的 18 项 Go 覆盖，57a11f3a，四个职业每个各 199 个边界，升级预算 597，满级不再增加。未将该项写成四个网页实玩至 Lv200。
 
 057 和 111 的货架、绑定 GP、三笔不足与一笔报价到期均查账。余额 940 时买 48 瓶被拒，买 47 的旧单过期后 808 ms 送达被拒，再取报价成交 940，回城重登仍持 48 瓶。TestBatchAndRare 验 GOLD_OVERFLOW，TestRecoveryFlows 验绑定 376 为 NOT_FOR_SALE。两者均是合成测试。结合 016、022、032 的普通与强化物回售，签 11A05、11A10、F05 和 F10。三线相关脚本同树共 46 模块 252 项离线测试通过。
+
+### 053–054 · 工坊实时时限和自然出战宠升级
+
+high18 B0 的 limits-high18-lq4m4cji，057 工坊两次真实等待。一次审阅到期后 864 ms 观察到已关闭，无提交。另一次原确认跨报价到期 803 ms，返回 STALE_QUOTE，无业务回执。重取后只制作一件 201，实扣 102 GP、5407 两份和 376 一份。023 击杀一只取得 5917，回 057 先取消再确认售出得 55 GP。版本 37 另登录核实，回执、金额与背包一致。
+
+[只读流水核对](client11/petledger.py) 用 `.venv/bin/python -B -m server.acceptance.client11.petledger`。先核 015 自然路线封存摘要和 030 的第二份停写备份摘要，pg_restore 仅向管道输出 pet_ledger，不连数据库。按该角色及三个宠物实例截至版本 93769 按序复算，每笔 prior 与上笔终态相等，末项与网页资产完全一致。程序核对实体键和个体值，报告只列槽位。另查 rc6 Go race 的 TestEffectiveAndHistorical、TestProjectRoundTrip 和 TestAllThresholds 通过。
+
+| 出战槽 | 种类 | 记录数 | 起止等级 | 终态有效等级 | 终态经验 | 个体值 | 终态 HP、MP 上限 |
+|---|---|---:|---|---:|---:|---:|---|
+| 1 | 2 | 3241 | 1→48 | 48 | 44023 | -1 | 330、113 |
+| 2 | 149 | 3240 | 3→48 | 48 | 44058 | -6 | 318、108 |
+| 3 | 2 | 3241 | 1→48 | 48 | 44026 | 2 | 337、116 |
