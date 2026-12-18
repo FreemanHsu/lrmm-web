@@ -188,15 +188,32 @@ class Walk(Workshop):
     def late_return(self,p,site,ids):
         prior=self.snapshot(p)
         assert prior['world']['map']=='057' and self.r.market.count(p,431)==1
-        held,stops,uses=[],[],[]
+        stops,uses=[],[]
         def game_request(req):
             if req.url==BASE+'/api/game':
                 body=req.post_data_json
                 uses.append({k:body[k] for k in ('action','request_id','entry_generation','asset_version','target') if k in body})
         p.on('request',game_request)
         url=BASE+'/maps/003/movement.bin'
-        p.route(url,lambda route:held.append(route),times=1)
-        p.evaluate('()=>{walkTrace.seen=[]}')
+        # Let the browser complete its original transfer. Only hold delivery
+        # of the unmodified GET Response, independent of POST route changes.
+        p.evaluate("""url=>{
+          const native=window.fetch, t=window.walkTrace;
+          t.seen=[]; t.arrived=false; t.delivered=false;
+          const gate=new Promise(resolve=>{t.release=resolve});
+          window.fetch=async function(...args){
+            const pending=native.apply(this,args);
+            if(typeof args[0]!=='string'||new URL(args[0],location.href).href!==url)return pending;
+            window.fetch=native;
+            const original=await pending;
+            t.status=original.status;
+            t.bytes=(await original.clone().arrayBuffer()).byteLength;
+            t.arrived=true;
+            await gate;
+            t.delivered=true;
+            return original;
+          };
+        }""",url)
         p.locator('#walk-destination').select_option('003')
         nav,ack=d.press(p,'#walk-start','move')
         assert nav['action']=='navigate' and nav['destination']=='003' and ack['input_seq']==nav['input_seq']
@@ -208,10 +225,10 @@ class Walk(Workshop):
         p.route(BASE+'/api/move',lambda route:stops.append(route),times=1)
         p.locator('#walk-stop').click()
         deadline=time.monotonic()+80
-        while not held or not stops:
+        while not stops or not p.evaluate('walkTrace.arrived'):
             assert time.monotonic()<deadline and not self.r.ui.errors
             p.wait_for_timeout(80)
-        resource,=held
+        assert p.evaluate('[walkTrace.status,walkTrace.bytes,walkTrace.delivered]')==[200,65536,False]
         stale,=stops
         body=stale.request.post_data_json
         assert body['action']=='stop' and body['entry_generation']==prior['entry_generation']
@@ -243,9 +260,9 @@ class Walk(Workshop):
         assert self.r.market.count(p,431)==0
         assert p.locator('#walk-destination option[value="003"]').count()==1
         assert not p.locator('#walk-destination option[value="057"]').count()
-        with p.expect_response(url) as late:
-            resource.continue_()
-        assert late.value.status==200 and len(late.value.body())==65536
+        assert p.evaluate('walkTrace.delivered') is False
+        p.evaluate('()=>walkTrace.release()')
+        p.wait_for_function('()=>walkTrace.delivered')
         p.wait_for_timeout(500)
         assert p.evaluate('walkTrace.seen')==['057']
         new=self.snapshot(p)
