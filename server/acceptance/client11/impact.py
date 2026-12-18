@@ -120,11 +120,29 @@ def replay(name):
     assert not status and not stopped and watch.accounting(delta,N,'same',1)
     assert all(delta[k]>0 for k in ('kills','hero_xp','combat_gp'))
     data=json.loads((out/'client.json').read_bytes())
+    finish(site,out,totals,data,delta,last)
+
+
+def verify_streams(data, stats):
+    """S7F slow readers may detach. Require full recovery and exact accounting."""
+    slow, = [p for p in data['phases'] if p['phase']=='slow']
+    for phase in data['phases']:
+        if phase is not slow:
+            assert phase['service']['overflow']==0
+            assert not phase['counts'].get('slow_detached')
+    count=slow['counts'].get('slow_detached',0)
+    assert stats['overflow']==slow['service']['overflow']==count==slow['fail']
+    assert slow['errors']==({'social/view/INVALID_PHASE':count} if count else {})
+    assert slow['counts']['resynced']==slow['counts']['disconnect']==count+N//10
+
+
+def finish(site,out,totals,data,delta,last):
     validate(data)
     coverage={}
     stats,_=watch.measure(out,data['phases'],N,coverage)
     assert not coverage['issues'] and stats['online']==N and not stats['truncated']
-    assert not stats['overflow'] and stats['steps']['p95']<50000 and site.check()==totals
+    verify_streams(data,stats)
+    assert stats['steps']['p95']<50000 and site.check()==totals
     lab.save(out/'result.json',dict(data,resource=stats,coverage=coverage,delta=delta,checks=len(last['checks'])))
     print('audited',len(last['checks']),'online',stats['online'],'steps',stats['steps'],flush=True)
 
