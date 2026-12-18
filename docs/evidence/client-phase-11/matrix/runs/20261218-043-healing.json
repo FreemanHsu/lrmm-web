@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-18",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "c3cf1f698ccc3fd4dfa6c1cc091b9319aafd6b87",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.112 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "rc6high high11 contribution-healing-sgzgsf7i，094 首领 1911 三场",
+  "rows": [
+    {
+      "id": "B57",
+      "action": "两人满血零疗、停攻等待、受击后有效自疗三场对照",
+      "page": "普通网页点名攻击与生命合唱，双方同格",
+      "accepted": "三次独立死亡，各核成员和版本",
+      "write": "前两场仅 A 收 154 GP，末场两人各得 77 GP",
+      "event": "生命合唱只影响自己与己方出战宠，未给队友加血",
+      "final": "按有效治疗分配，零治疗不增加资格",
+      "relogin": "两人均退出独立重登，查保存与三次死亡，无重复",
+      "actual": "合唱各扣 10 MP。同格伤员 1252 未获治疗，施法者 1345→1365 时队友不变。027 另有自宠 +14；五格内存活与六格外见 skilleffects。",
+      "gap": "无",
+      "result": "通过"
+    },
+    {
+      "id": "B19",
+      "action": "两人满血零疗、停攻等待、受击后有效自疗三场对照",
+      "page": "普通网页点名攻击与生命合唱，双方同格",
+      "accepted": "三次独立死亡，各核成员和版本",
+      "write": "前两场仅 A 收 154 GP，末场两人各得 77 GP",
+      "event": "生命合唱只影响自己与己方出战宠，未给队友加血",
+      "final": "按有效治疗分配，零治疗不增加资格",
+      "relogin": "两人均退出独立重登，查保存与三次死亡，无重复",
+      "actual": "满血与 33.487 秒前旧伤害均不得分配。另场旧伤害 33.702 秒，自疗 +20 后 4.742 秒见结算，双方均有收益。",
+      "gap": "距离与队籍见下一组。",
+      "result": "待验"
+    }
+  ]
+}
