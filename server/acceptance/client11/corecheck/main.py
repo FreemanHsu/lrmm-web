@@ -239,7 +239,6 @@ class Core(Session):
         self.note('starter',pet=starter)
 
     def run(self,site,rows):
-        from ..party.main import offline
         self.deadline=time.monotonic()+1500
         a,b=[self.open_slot(row,k,0) for row,k in zip(rows,'AB',strict=True)]
         team=self.prepare(a,b)
@@ -253,7 +252,7 @@ class Core(Session):
         self.return_home(b,uid)
         prior=snap(a)
         assert any(r['id']==uid for r in prior['world']['drops'])
-        again=offline(a)
+        again=self.r.world.offline(a,1800)
         assert projected(prior)==projected(again) and prior['epoch']==again['epoch']
         assert len(again['world']['pets'])==3
         node=ground(a,uid)
