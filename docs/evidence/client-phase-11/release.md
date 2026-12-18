@@ -12,7 +12,7 @@
 |包内 SHA256SUMS，563 项|`890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9`|
 |lrmm|`ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a`|
 
-交付目录 `/Users/jun/Documents/lrmm/client-11-rc6/`。外层 SHA256SUMS 核 tar，包内同名文件核候选内容。开发树使用本地已授权自研版缓存，按 [MAIN](../../../server/acceptance/v010/MAIN.md) 核 926 项及跟踪文件，准备隔离 Go 离线依赖。运行代码以 2b2a8bfc 为准，验收工具使用十一分支后续提交。项目根执行，两个输出目录必须全新。
+交付目录 `/Users/jun/Documents/lrmm/client-11-rc6/`。外层 SHA256SUMS 核 tar，包内同名文件核候选内容。开发树使用本地已授权自研版缓存，按 [MAIN](../../../server/acceptance/v010/MAIN.md) 核 926 项及跟踪文件，准备隔离 Go 离线依赖。运行代码以 2b2a8bfc 为准，使用含 distribute.py 的十一分支工具树（已核 eb2f66c8，Go 1.27.4、Python 3.14.4）。项目根执行，两个输出目录必须全新。
 
 ```sh
 set -eu
@@ -22,6 +22,7 @@ server/deploy/package "$PWD/var/rebuild11"
 python3 -B -m server.acceptance.client11.distribute "$PWD/var/rebuild11" "$PWD/var/dist11"
 cp docs/evidence/client-phase-11/PLAY.md var/dist11/PLAY.md
 cmp docs/evidence/client-phase-11/PLAY.md var/dist11/PLAY.md
+test "$(shasum -a 256 var/dist11/lrmm-client11-macos-arm64.tar | cut -d ' ' -f1)" = "e7a541f07fd24363c4d3564cc546e62202ec5334b419ab67784a1fdf2bf57de0"
 ```
 
 打包器只写清单与逐项核过的包文件。eab4619c 与 2b2a8bfc 两次产物分别重打后 cmp 一致。没有开发库、PG 数据、密钥、账号、预置存档或 D 实验内容。清单摘要固定后若任何一项变化须另立版本、重新评估受影响的验收。
@@ -50,7 +51,7 @@ shasum -a 256 -c SHA256SUMS
 
 ## 升级、备份和恢复
 
-- v0.9 的演练只接受[固定合成输入](../../../server/acceptance/client11/upgrade/README.md)。在两个新簇独立恢复相同文件，核 33 表、schema 13 和旧规则后依次 inspect、activate、migrate，目标 schema 15。比较两簇、42 项账本检查和历史回执。第三个新簇复读旧输入验证退回。任何不一致隔离副本，不能用旧程序读取新增资产。该流程没有授权升级任何真实服。
+- v0.9 的演练只接受[固定合成输入](../../../server/acceptance/client11/upgrade/README.md)。在两个新簇独立恢复相同文件，核 33 表、schema 13 和旧规则后依次 inspect、activate、migrate，目标 schema 15。比较两簇、42 项账本检查和历史回执。第三个新簇复读旧输入验证退回。`--review` 只复核既有报告。六类冲突另用[异常合成存档](../../../server/acceptance/client11/abnormal/README.md)的 `--postgres` 在全新集群执行。任何不一致隔离副本，不能用旧程序读取新增资产。该流程没有授权升级任何真实服。
 - 以下是独立安装的人工步骤。确认只有一个写入端，所有用户保存下线，原请求号和回执相符，登录租约全部释放，两完整采样窗口待存清零。核进程命令、PID、根目录、集群号和游戏账本。执行 `./control stop`，再 `./control db-start`，核停写前后快照一致。只有数据库运行时执行 `./control backup`，核归档 metadata、程序、库名、规则、人数、GP 与 dump 散列。
 - 在源根运行 `./control restore 归档名` 得到新的已停机目录，核 restored.json 与源元数据相同。复查源账本和运营审计后停源库。另解包并 prepare 到独立根，跳过 init，在新根运行 `./control adopt-restored 恢复目录绝对路径`，再 db-start，核新集群号、角色投影、关系、全部账本、备份与恢复审计。源端新增 backup 和 restore 两条 success。目标端仅多出快照截点那一条 backup pending，不能在目标端寻找此次 restore success。用源端审计、归档摘要、新集群号及全账比对确认接管。异常保留两个现场和请求号，归属不明不得强停。
 - **写前撤回**。保持新端未接玩家且停库，原端仅启动库重核原快照及审计，确认无新增写入后停库。再显式选择唯一验收端。

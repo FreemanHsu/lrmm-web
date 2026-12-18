@@ -23,7 +23,7 @@ A、B 对照排除同版 401 重跑。地图与图集内容本身相同，A 图�
 
 ## 运行保护与复核
 
-构建计划的 SHA-256 覆盖 plan.json，内含源候选包摘要和各版包、二进制与内容标识。验收运行脚本不在包清单内。已构建但尚未启动的 d10001 沿用审核时的原摘要。已启动过的副本不复用。除上述五个目录外，预先确认 dd10001a-journey.json 与 dd10001a-journey.pending 未被占用。
+构建计划的 SHA-256 覆盖 plan.json，内含源候选包摘要和各版包、二进制与内容标识。验收运行脚本不在包清单内。示例 d10001 已封存，复验须换新编号及对应计划摘要。已启动过的副本不复用。除上述五个目录外，预先确认 dd10001a-journey.json 与 dd10001a-journey.pending 未被占用。
 
 - 商店按 30 秒时间段报价，期限为段首加 120 秒。若当前投影不足 110 秒，先在 057 通过寻路走到 (90,110) 再回 (91,110)，核对资产不变，随后填草稿。开草稿至少剩 105 秒。frozen.json 记录 expires_ms、frozen_at_ms 和相差的 remaining_ms。hot.json 的 quote_window 应沿用同一 expires_ms，且 freeze_ms 等于先前 remaining_ms，满足 freeze_ms ≥ before_reject_ms ≥ after_reject_ms > 0。拒绝后仍核原号期限，不保存报价令牌。超期或时钟倒退中止。expired.json 另测自然过期。
 - 5 与 232 只允许在确认本次未掉核且保底计数吻合时继续狩猎。已掉核则停止追击，等待自动拾取，必要时按掉落格寻路。amber 或 mountain 的 events.jsonl 记录目标核心入袋实例和本人 tick 回执。第 25 杀同样先核入袋。
