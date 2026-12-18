@@ -6,6 +6,14 @@ class TestSkillplay(unittest.TestCase):
     def setUp(self):
         self.skills=catalog()
 
+    def test_template_report(self):
+        from .main import uncovered
+        observed=dict.fromkeys(ASSIGN[0][4].split(),'reported')
+        self.assertEqual(len(uncovered(self.skills,observed)),22)
+        self.assertEqual(uncovered(self.skills,self.skills),[])
+        with self.assertRaises(AssertionError):
+            uncovered(self.skills,{'unknown':'reported'})
+
     def test_four_templates(self):
         total=0
         for i,(_,_,level,_,group) in enumerate(ASSIGN):

@@ -360,6 +360,11 @@ def player(browser,site,rows,t,expect,resume):
     return proof
 
 
+def uncovered(expect,observed):
+    assert set(observed)<=set(expect)
+    return sorted(set(expect)-set(observed))
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('installation',choices=['rc6high'])
@@ -399,7 +404,7 @@ def main():
     gaps={k:v for k,v in observed.items() if v not in ('reported','zero-heal','resisted','miss')}
     flow.save('rows',review)
     flow.save('result',dict(leases=assert_idle(site),observed=observed,gaps=gaps,
-              uncovered=sorted(set(expect)-observed),limits='see README.md, no automatic verdicts'))
+              uncovered=uncovered(expect,observed),limits='see README.md, no automatic verdicts'))
     print('Observed',len(observed),'skills. Unresolved',gaps,flush=True)
     assert not gaps
 
