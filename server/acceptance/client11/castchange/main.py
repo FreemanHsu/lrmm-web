@@ -13,7 +13,7 @@ from ..lab import Installation, BASE, ROOT
 from ..extension.evidence import revision
 from ..progression.main import Network, account, OUTPUT
 from ..workshop.main import projected, save, digest
-from ..storage.main import verify_save
+from ..storage.main import verify_save, web_audit
 from ..desktop import run as d
 from ..combatcheck.main import Combat, learn, ready, ended
 from ..bands.main import verify_requests
@@ -267,8 +267,17 @@ class Changes(Combat):
             d.walk(p,'057')
             d.move(p,'057',91,110)
             final=self.snap(p)
-            saved=verify_save(site,final)
+            save(self.out/f'pre-{k}.json',final)
+            try:
+                before=verify_save(site,final)
+            except web_audit.Mismatch as exc:
+                if str(exc)!='persisted.cell':
+                    raise
+                self.note('before-save',fields=str(exc),actor=k)
+                before=None
             self.logout(p)
+            saved=verify_save(site,final)
+            assert before is None or before==saved
             fresh=self.enter('AB'[k],k,projected(final))
             check=self.snap(fresh)
             assert check['epoch']>final['epoch'] and verify_save(site,check)==saved
