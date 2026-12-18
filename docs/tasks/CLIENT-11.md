@@ -72,3 +72,7 @@ A–C 固定 890f5f03…，运行来源 eab4619c，2b2a8bfc 同清单。清洁�
 加工阶段核完原号，仅允许 workshop1 从装备 230 后的唯一状态继续。relations2 中断已核账和释放，续测另组。其他专项按晚间检查点推进。
 
 主会话已核 016、017，11A15、F15 和 11A20 已过。交易受方使用 workshop1 组，后续在写后撤回副本用 workshop-7wfbl822 核回售。因 Chrome 自动更新，新主线性能安装 base2 先 prepare，待独占窗口 init。对照与候选分开。战斗线追加 [combatcheck](../../server/acceptance/client11/combatcheck/README.md)，待实跑，连同对照准备共 24 项定向测试通过。
+
+### 2026-12-18 晚间检查点
+
+[验收记录](../../server/acceptance/CLIENT-11.md) 已至 033。空库、两次自研 v0.9 升级、恢复、同次登录 7200.780 秒、重启、增量撤回、二级副本回售和 PID 拒停均已实测。rc6、restore2、withdraw2 已停，原件和快照保留。rc6high 的十组预置已生成，high6 收益已验，后续分组不要重复创建。复核发现附近频道按正文发斜线串，明确私聊另有控件。见[旧交互复核](../evidence/client-phase-11/review/scope-gaps.tsv)，待逐项处置。当前仍不批准切换。
