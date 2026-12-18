@@ -337,3 +337,9 @@ high17 的 craftcheck-991g6mzf 先失败、后成功。两个回包都在服务�
 [同图复核](client11/announce/README.md) announce-hxfos_bn。057 三个普通角色，七次登录与退出。附近频道的两种斜线正文都实际到达第三人，点名私聊只有收发双方。按消息 ID 核 PG 的两份三人受众、一份双人受众，41 帧和三端首次、刷新及重登收件范围相符。I37 按旧斜线密语预期记失败，禁止把这两种写法当作私聊。11A22 的明确收件人和旧式输入分开。隔离库内仅三端活跃时由运营页发一条合成系统公告。一次确认一次审计，未改变 GP 或银行。三人都不能从玩家公告频道发言。降职刷新和好友离开再上线通过。补齐 11A19 已开放只读部分，详见[独立复核](../../docs/evidence/client-phase-11/review/social-audit.md)。
 
 [转火](client11/visibility/README.md) visibility-pr0eym6r 在真实隐藏条件未满足时中止，查两次攻击已回 200，A 17 份玩法回执、B 零，两人无击杀或拾取，待过期后取消选角。新组 visibility-cp86fjlu 只采双端战斗，三次操作号、同代次恢复和重登核过。真实切页证据来自同一 rc6 的 011。027 低血两药，028 自动和手拾，rc6-race.log 的 TestAutoPotion、TestAdvancedAuto、TestAdvancedEffectivePetCast、TestGameOwnershipAndLostReply 均明确 PASS。服务端合成冷却边界与网页实测分开，未把无头焦点当作系统切换。
+
+### 052 · 经验阈值与商店边界
+
+[limits](client11/limits/README.md) 新号 limits-limits-j3v7772d。在零点页面实际检查四键禁用与无提交，PG 的 TestGameOwnershipAndLostReply 拒 NO_POINTS 并复核资产。自然与首段样本引用 015，单点与查回见 016 和 027。另跑 limits-domain-ox0zvpue 的 18 项 Go 覆盖，57a11f3a，四个职业每个各 199 个边界，升级预算 597，满级不再增加。未将该项写成四个网页实玩至 Lv200。
+
+057 和 111 的货架、绑定 GP、三笔不足与一笔报价到期均查账。余额 940 时买 48 瓶被拒，买 47 的旧单过期后 808 ms 送达被拒，再取报价成交 940，回城重登仍持 48 瓶。TestBatchAndRare 验 GOLD_OVERFLOW，TestRecoveryFlows 验绑定 376 为 NOT_FOR_SALE。两者均是合成测试。结合 016、022、032 的普通与强化物回售，签 11A05、11A10、F05 和 F10。三线相关脚本同树共 46 模块 252 项离线测试通过。
