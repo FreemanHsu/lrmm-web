@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-18",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "97ca3242cee082ee15f646ccd5a531dade6a995c",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.112 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "bands-chapter-1c0xjyfe，Lv70 模板 1，high5 B0 依据 20261218-035-chapter 复核新服适用范围，沿用原样本和环境，无新增实测。",
+  "rows": [
+    {
+      "id": "W35",
+      "action": "按任务先后接取、获取材料、结算及重接，核 510 和称号",
+      "page": "查看任务 NPC、地图、允许状态和重复次数",
+      "accepted": "32 次接取与交付，405、502、506 各两轮",
+      "write": "13 个不同任务 16 次领取，510 实收 66712 经验",
+      "event": "核累计击杀、材料变化和当前目标",
+      "final": "破夜鸣钟者称号保留，无旧分支动作",
+      "relogin": "同角色独立重登，31 字段、任务标记、奖励次数和称号均一致",
+      "actual": "核接取、交付和再次接取实际状态，NPC、目标和前置相符。按当前前置、路由与任务实收验，旧多页分支延期。",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}
