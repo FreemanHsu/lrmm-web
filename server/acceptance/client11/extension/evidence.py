@@ -55,6 +55,10 @@ def core_state(world, kind, kills):
     return 'miss',None
 
 
+# Distinct from 232 so the new pet and cleared pity counter stay unambiguous.
+training_site = ('001',55,193,245)
+
+
 def retirement(players, totals):
     assert set(players)==set('AB')
     assert all('232' not in r['pity'] for r in players.values())

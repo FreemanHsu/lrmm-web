@@ -8,7 +8,7 @@ from server.acceptance.client11.party import main as party
 from server.acceptance.client11.lab import BASE, save
 from server.acceptance.s8b.levels import snapshot, probe, move, arrive
 from .deploy import OLD, NEW
-from .evidence import core_state, fresh_delay, headers, quote_window, reused, transition
+from .evidence import core_state, fresh_delay, headers, quote_window, reused, training_site, transition
 from server.acceptance.v010.play.route import Game, battle, campaign, market, pets, ui, world
 
 DRAWS = """c => {
@@ -206,12 +206,12 @@ def play(p, folder, kind):
         p.locator('#pet-slot').fill('')
         g.cmd('pet-team')
         assert find()['place']=='team'
-        # Train against other species so a second drop cannot stand in for this pet.
+        # A level 5 hero gets only 3 XP from 113, leaving zero for the pets.
         for _ in range(45):
             if original:
                 g.hunt('003',27,182,85,149,201,252)
             else:
-                g.hunt('001',55,183,113)
+                g.hunt(*training_site)
             trained = find()
             if (trained['level'],trained['xp'])>(egg['level'],egg['xp']):
                 break

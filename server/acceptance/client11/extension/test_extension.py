@@ -11,6 +11,14 @@ from . import build, deploy, evidence
 
 
 class EditionTest(unittest.TestCase):
+    def test_training_encounter(self):
+        zone,x,y,kind = evidence.training_site
+        catalog = json.loads(build.CATALOG.read_bytes())['catalog']
+        encounter, = (r for r in catalog['encounters'] if r['Zone']==zone and r['Kind']==kind)
+        self.assertEqual((encounter['Cell'],encounter['Level'],encounter['XP']),([x,y],7,24))
+        self.assertNotIn(kind,(113,232))
+        self.assertFalse(encounter['Boss'])
+
     def test_pair(self):
         source = build.SOURCE.read_bytes()
         old,new = [build.edition(source,k) for k in ('old','new')]
