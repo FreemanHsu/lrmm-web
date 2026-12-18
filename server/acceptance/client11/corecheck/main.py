@@ -50,8 +50,13 @@ class Core(Session):
         p.locator('#skill-list').select_option('pet_shell')
         command(self,p,'skill-learn','learn',key='pet_shell')
         start=pets(game(p))[uid]
-        command(self,p,'skill-cast','cast',key='pet_shell',other=uid)
+        cast=command(self,p,'skill-cast','cast',key='pet_shell',other=uid)
+        # The cast and its effect each have a separate receipt. Start the
+        # observation after settlement so the second write is not idle time.
+        p.locator('#skill-status[data-casting=""]').wait_for(state='attached',timeout=5000)
         g=game(p)
+        assert g['version']==cast['version']+1
+        self.note('settled',version=g['version'])
         depleted=pets(g)[uid]
         assert start['mp']==depleted['mp']+6
         rows=[]
