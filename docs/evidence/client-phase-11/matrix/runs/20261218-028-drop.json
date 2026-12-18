@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-18",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "7bfc876df5953ec20aea08c735f1630b701b4455",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.112 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "dropcheck-ubcde2su 两个未组队新号，A 击杀，B 旁观争拾",
+  "rows": [
+    {
+      "id": "K08",
+      "action": "手动争拾、延迟到过期、丢响应、自动拾取和换图",
+      "page": "两独立页面，16 格可见、17 格不可见，6 格拾取过远",
+      "accepted": "按掉落实例区分保护、超距、争抢和过期",
+      "write": "A 拾取 2、B 拾取 1，四笔拒绝无入账",
+      "event": "两端核掉落移除和地图范围",
+      "final": "A 击杀 4，双方返回 057",
+      "relogin": "两人独立重登核账，未释放租约为零",
+      "actual": "保护期拒绝 B，公开争拾 8344 仅 A 成功，376 丢响应由 B 原号查回。另测真实过期与 A 自动拾取。四笔拒绝无成功回执。",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}
