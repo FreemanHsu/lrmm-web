@@ -111,7 +111,7 @@ class Session(Workshop):
         levels.cmd(p,'grant-supplies')
         r.market.panel(p,False)
         r.pets.home(p)
-        self.note('high7',seat=key+str(slot),epoch=start['epoch'])
+        self.note('storage-fixture',seat=key+str(slot),epoch=start['epoch'])
         return p
 
     def fixture(self,site,rows,mode):
@@ -182,7 +182,7 @@ def main():
         players=site.players(args.group)
         assert set(players)=={'A','B'}
     else:
-        assert args.group==STORAGE
+        assert args.group in STORAGE
         rows=high_accounts(site,args.group,storage=True)
         players={key:(r['account'],r['password']) for key,r in zip('ABC',rows,strict=True)}
     for key in list(os.environ):

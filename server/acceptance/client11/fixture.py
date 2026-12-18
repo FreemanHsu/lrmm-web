@@ -12,7 +12,7 @@ from .lab import ROOT, Installation, digest, restricted_env, save
 
 SKILLS = 'high9'
 SKILLS_KIND = 'skills-archer180-v1'
-STORAGE = 'high7'
+STORAGE = frozenset(('high7','high14','high15','high16'))
 STORAGE_KIND = 'storage-39-v1'
 
 
@@ -74,7 +74,7 @@ def render(site, performance=True, *, storage=False, skills=False):
 
 def high_accounts(site, group, *, storage=False, skills=False):
     assert skills==(group==SKILLS)
-    assert storage==(group==STORAGE)
+    assert storage==(group in STORAGE)
     assert re.fullmatch(r'high[1-9][0-9]*',group)
     data = site.players(group)
     assert data['system_id'] == site.system_id and data['package'] == site.proof['package']
@@ -98,7 +98,7 @@ def create(name,group='perf'):
     (ROOT/'var/client11').mkdir(mode=0o700,exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix='fixture-', dir=ROOT/'var/client11'))
     source = folder/'main.go'
-    storage=group==STORAGE
+    storage=group in STORAGE
     skills=group==SKILLS
     if skills:
         assert re.fullmatch(r'rc[1-9][0-9]*high', name)
