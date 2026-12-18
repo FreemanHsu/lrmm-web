@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 from .. import lab
-from . import compare, run, positioned
+from . import compare, run, positioned, console
 
 ORDER = [(mode,n) for mode in ('solo','pair') for n in range(1,4)]
 SEPARATE = {'document.hidden not observed','focus loss not observed'}
@@ -43,7 +43,11 @@ def select(parent, name, *, fixed=False):
             if not positioned.matching(meta['chrome_args'],fixed):
                 print('Separate launch configuration',path.name,result['issues'],flush=True)
                 continue
-            if include(result):
+            eligible = include(result)
+            if fixed and not console.verified(path):
+                print('Console interrupted',path.name,flush=True)
+                continue
+            if eligible:
                 assert (mode,n) not in accepted, 'multiple qualifying trials'
                 accepted[mode,n]=path
             else:
@@ -76,7 +80,11 @@ def main():
         launcher=positioned if args.fixed_window else run
         for mode,n in missing:
             assert site.check()['active']==0
-            subprocess.run([sys.executable,'-B','-m',launcher.__name__,name,mode,str(n)],env=env,check=True)
+            command = [sys.executable,'-B','-m',launcher.__name__,name,mode,str(n)]
+            if args.fixed_window:
+                console.launch(command,env,parent,f'perf-{name}-{mode}-{n}-')
+            else:
+                subprocess.run(command,env=env,check=True)
             assert site.check()['active']==0
             accepted=select(parent,name,fixed=args.fixed_window)
     if len(accepted)==len(ORDER):

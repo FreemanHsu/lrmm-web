@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from server.acceptance.client11.lab import binary_for, CONTENT, PINS, BASE
+from server.acceptance.client11.performance import console
 from server.acceptance.client11.performance.report import stats, summary, assess
 
 
@@ -27,6 +28,8 @@ def collect(dirs, label):
     for folder in dirs:
         meta = read(folder/'meta.json')
         assert not meta['smoke'] and meta['headed']
+        if any(arg.startswith('--window-position=') for arg in meta['chrome_args']):
+            assert console.verified(folder), 'console interrupted or unavailable'
         assert meta['package']==PINS[label] and meta['origin']==BASE
         assert meta['binary']==binary_for(PINS[label]) and meta['catalog']==CONTENT and meta['schema']==15
         same = {k:meta[k] for k in ('chrome','chrome_args','platform','viewport','screen','scripts')}
