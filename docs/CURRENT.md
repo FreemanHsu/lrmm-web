@@ -1,6 +1,8 @@
-# 当前事实 · 2026-12-17
+# 当前事实 · 2026-12-18
 
 ## 客户端十一联调中
+
+[rc6 交付评审](evidence/client-phase-11/README.md)汇总安装、恢复、兼容与逐项核验。试玩前先读[频道说明](evidence/client-phase-11/PLAY.md)。
 
 从 131f3a0b 开始的 [十一阶段](tasks/CLIENT-11.md)在独立工作树进行。主线复现、合成账号的组队战斗与交易、第三端隐私和双端独立重登见[联调记录](../server/acceptance/CLIENT-11.md)。正式服、既有候选和客户端入口均未切换。
 
