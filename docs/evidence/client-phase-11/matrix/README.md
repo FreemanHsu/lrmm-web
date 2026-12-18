@@ -50,3 +50,7 @@ python3 -B "$M/matrix.py" --strict
 |11A19|[公会动作](../../../../server/internal/store/guild.go#L193) 限基本会务，未识别的动作拒绝 INVALID_REQUEST。[公告](../../../../web/remake-social.js#L98) 禁止普通玩家发言，[服务端](../../../../server/internal/store/social.go#L61) 拒绝 SOCIAL_DENIED。公会内部公告另按权限验收。普通[经济动作](../../../../server/internal/economy/inventory.go#L202) 与直接交易不代表市场、活动、公款或攻城开放。攻击在 [game.go](../../../../server/internal/session/game.go#L329) 校验目标，另核玩家不是可攻击怪物。|
 |11A20|[宠物面板](../../../../web/remake-pets.js#L71) 有穿卸腰带。[服务端](../../../../server/internal/pets/pets.go#L282) 只取 1330，重复穿戴 PET_EQUIPPED，卸下失败 FULL 时保留原件。核腾位、转手和重登，不推断成对饰品、时效、转移或共鸣。|
 |11A21|[宠物操作](../../../../server/internal/pets/pets.go#L196) 走实例、地点与动作检查，未知动作可能先被实例或存放状态拒绝。另核扩槽、售弃、转换及保护材料无入口。[任务](../../../../server/internal/quests/quests.go#L252) 仅支持已知任务接取及完成，无旧动态脚本调用或通用任务取消动作。对照三珠两段实际扣除，保留 W51–55 处置。|
+
+## 本机检索
+
+在专树根目录运行 `python3 -B docs/evidence/client-phase-11/matrix/view.py /新的私有目录/review.html`。输出文件须不存在。导出前核四张表与运行记录，导出文件内嵌三张结果表、旧交互决定和逐次证据，不读原始凭据或存档。浏览器直接打开，无需服务。切表重置搜索，空格分词取交集，按当前表内的编号、正文和观察检索。待验和失败优先展示，按版本标出异版记录。快照只覆盖生成时的记录，后续签收应重新导出，保留历史文件与严格检查。
