@@ -134,8 +134,12 @@ class Visibility(Combat):
         med.check()
         assert med.is_checked()
         first=self.both('switched',y,y)
-        self.hide()
-        self.both('returned',y,y)
+        if self.target_only:
+            self.partial.append('native-visibility')
+            p.wait_for_timeout(650)
+        else:
+            self.hide()
+            self.both('returned',y,y)
         self.r.ui.shot(p,'owner')
         self.r.ui.shot(self.b,'observer')
         self.cmd('battle-stop')
@@ -176,7 +180,8 @@ class Visibility(Combat):
         self.snap=snapshot
         p=self.enter('A',0)
         b=self.enter('B',1)
-        self.cover=p.context.new_page()
+        if not self.target_only:
+            self.cover=p.context.new_page()
         self.setup(p,b)
         self.cmd('grant-gold')
         self.manual()
@@ -219,7 +224,7 @@ class Visibility(Combat):
         assert again['epoch']>final['epoch'] and verify_save(site,again)==proof
         assert not again['world']['game']['target'] and not p.locator('#assist-potion').is_checked()
         self.logout(p)
-        return dict(mode='visibility',saved=proof,uncovered=self.partial+[
+        return dict(mode='targets' if self.target_only else 'visibility',saved=proof,uncovered=self.partial+[
             'custom-potion-hotkey','pet-potion-target','reinforcement','individual-hit-attribution'])
 
 
@@ -227,6 +232,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('installation',choices=['rc6high'])
     parser.add_argument('group',type=c.group_name)
+    parser.add_argument('--target-only',action='store_true',help='no tab switch, headless combat only')
     args = parser.parse_args()
     for key in list(os.environ):
         if key.startswith(('PG','DEBUG','PWDEBUG','S1_','LRMM_')):
@@ -246,11 +252,12 @@ def main():
     ui = route.ui
     ui.ART,ui.BASE,ui.URL,ui.credentials = out,BASE,BASE+'/?mode=remake',players
     with ui.sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=ui.CHROME,headless=False,args=['--no-proxy-server'])
+        browser = pw.chromium.launch(executable_path=ui.CHROME,headless=args.target_only,args=['--no-proxy-server'])
         network = Network(out)
         w = Visibility(browser,route,out,network)
+        w.target_only=args.target_only
         try:
-            save(out/'run.json',dict(site.proof,group=args.group,system_id=site.system_id,
+            save(out/'run.json',dict(site.proof,group=args.group,target_only=args.target_only,system_id=site.system_id,
                  chrome=browser.version,platform=platform.platform(),rules=site.baseline['rules_digest'],
                  scripts={n:digest(Path(__file__).with_name(n)) for n in ('main.py','checks.py')},
                  head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()))

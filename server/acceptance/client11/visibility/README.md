@@ -13,3 +13,5 @@
 - B42 实测技能消耗 6 MP 后，保留宠物选择，从背包按实例使用 8345。主人回满，宠物不变。网页 remake-economy.js 的 itemAction 用背包实例发 use，server/internal/economy/inventory.go 中 8345 仅补主人。自定义药格、F 键快捷用药、指定宠物药水目标在此版未提供，不得据此签过。自动药阈值和优先次序另见 combatcheck。
 
 打印出的私有 visibility-* 目录保留 run.json、work.jsonl、network.jsonl、stream.json、commands.json、ledger.json 和截图。缺 result.json 即中断，查看 uncovered。任一端未见 chase 时追击待验。离线单测只检查判据，不计真实浏览器结果或活跃时长。
+
+另可给 main 加 `--target-only`，在无头 Chrome 专测转火和停战，保留 650 ms 战斗观察，但不创建遮挡页。run.json 明示开关，result.json 的 mode 为 targets 且 uncovered 包含 native-visibility。此路径不得用于签真实后台。独立切页与回前台的证据来自 [feedback](../feedback/README.md) 真实 Chrome 测试。桌面锁定或驱动模拟焦点时不得把失焦当作隐藏。

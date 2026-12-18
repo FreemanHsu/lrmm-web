@@ -1,0 +1,35 @@
+// Overlay-only. Exercise character XP (not pet XP) without changing the catalog.
+package combat
+
+import (
+	"strconv"
+	"testing"
+
+	"lrmm/internal/store"
+)
+
+func TestClient11HeroThresholds(t *testing.T) {
+	if len(store.Templates()) != 4 || NextXP(1) != 14 || NextXP(199) != 1965490000000000 {
+		t.Fatal("unexpected template count or XP boundary")
+	}
+	for kind, template := range store.Templates() {
+		c := store.Character{Type: kind, Level: 1, Experience: "0", Stats: template.Stats}
+		previous, budget := 0, 0
+		for level := 1; level < 200; level++ {
+			x := NextXP(level)
+			if x <= previous+1 || Gain(&c, x-previous-1) != 0 || c.Level != level || c.Experience != strconv.Itoa(x-1) {
+				t.Fatalf("template %d level %d just below threshold", kind, level)
+			}
+			budget += Gain(&c, 1)
+			if c.Level != level+1 || budget != 3*level || c.Experience != strconv.Itoa(x) ||
+				c.Stats.HP != 100+12*level || c.Stats.MP != 50+5*level {
+				t.Fatalf("template %d level %d threshold award", kind, level)
+			}
+			previous = x
+		}
+		if NextXP(c.Level) != 0 || Gain(&c, 1) != 0 || c.Level != 200 || c.Experience != strconv.Itoa(previous+1) {
+			t.Fatalf("template %d cap", kind)
+		}
+		t.Logf("template %d, 199 boundaries, cap Lv200, points %d", kind, budget)
+	}
+}
