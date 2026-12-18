@@ -71,9 +71,11 @@ def chase(data,network,mode,review):
     entries={s.get('entry') for s in samples}
     expected=('3','1','3') if mode=='pair' else ('3','0','0')
     if not samples or len(entries)!=1 or None in entries or any(
-            s.get('map')!='050' or s['mode']!='ready' or
+            s.get('map')!='050' or
             tuple(s.get(k) for k in ('pets','peers','peerPets'))!=expected for s in samples):
         review.add('population, map or entry drift')
+    if any(s['mode']!='ready' for s in samples):
+        review.add('non-ready chase sample')
     spacing=intervals([start]+[s['at'] for s in samples]+[end])
     if min(spacing)<0 or max(spacing)>2000:
         review.add('one-second sampling gap')

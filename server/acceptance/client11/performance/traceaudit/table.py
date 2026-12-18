@@ -27,8 +27,7 @@ from .__main__ import inspect, SEPARATE
 from ... import lab
 from .. import compare, report
 
-DEFAULT=['--no-proxy-server','--enable-features=ThrottleMainFrameTo60Hz']
-FIXED=DEFAULT+['--window-position=100,100']
+DEFAULT, FIXED = compare.DEFAULT, compare.FIXED
 ORDER=[(m,n) for m in ('solo','pair') for n in (1,2,3)]
 GAUGES={'heap_bytes':'JSHeapUsedSize','dom_connected':'dom','nodes':'Nodes',
         'listeners':'JSEventListeners','http':'http','sse':'streams'}

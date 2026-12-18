@@ -38,7 +38,12 @@ def launch(command, env, parent, prefix):
             else:
                 samples.append((time.time_ns(), sample()))
                 break
-    folder, = set(parent.glob(prefix+'*')) - before
+    created = set(parent.glob(prefix+'*')) - before
+    if len(created) != 1:
+        if code:
+            raise subprocess.CalledProcessError(code, command)
+        raise ValueError('Expected exactly one new trial folder')
+    folder, = created
     lab.owned(folder, directory=True, private=True)
     lab.save(folder/'console.json', dict(folder=folder.name, samples=samples))
     if code:

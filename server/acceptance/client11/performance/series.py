@@ -43,11 +43,10 @@ def select(parent, name, *, fixed=False):
             if not positioned.matching(meta['chrome_args'],fixed):
                 print('Separate launch configuration',path.name,result['issues'],flush=True)
                 continue
-            eligible = include(result)
             if fixed and not console.verified(path):
-                print('Console interrupted',path.name,flush=True)
+                print('Console interrupted, review before rerun',path.name,result['issues'],flush=True)
                 continue
-            if eligible:
+            if include(result):
                 assert (mode,n) not in accepted, 'multiple qualifying trials'
                 accepted[mode,n]=path
             else:

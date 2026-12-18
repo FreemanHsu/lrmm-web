@@ -53,3 +53,30 @@ class Console(TestCase):
             self.assertTrue((folder/'closed.json').exists())
             self.assertEqual(console.json.loads((folder/'console.json').read_text())['samples'][1][1], 'locked')
             process.terminate.assert_not_called()
+
+    def test_failure_before_folder_creation(self):
+        with TemporaryDirectory() as tmp, patch.object(console, 'sample', return_value='open'), \
+                patch.object(console.subprocess, 'Popen') as popen:
+            popen.return_value.__enter__.return_value.wait.return_value = 17
+            with self.assertRaises(console.subprocess.CalledProcessError) as failure:
+                console.launch(['trial'], {}, Path(tmp), 'test-')
+            self.assertEqual(failure.exception.returncode, 17)
+
+    def test_fixed_pair_and_alerts(self):
+        from . import compare
+        base = dict(issues=[['solo', 1, 'document.hidden not observed']],
+                    identity=dict(chrome_args=compare.FIXED), usable=dict(p95=10), position_rate=0)
+        self.assertEqual(compare.formal(base, base), ([], []))
+        alert = ['pair', 2, 'continuous foreground window']
+        relative, flags = compare.formal(base, base | dict(usable=dict(p95=13), issues=[alert]))
+        self.assertTrue(relative)
+        self.assertEqual(flags, [alert])
+        old = base | dict(identity=dict(chrome_args=compare.DEFAULT))
+        with self.assertRaises(AssertionError):
+            compare.formal(old,old)
+        meta = dict(installation=str(compare.LAB/'base2'), chrome_args=compare.FIXED)
+        with patch.object(console, 'verified', return_value=False):
+            with self.assertRaisesRegex(AssertionError, 'console'):
+                compare.check_launch(meta, Path('sample'), 'base2')
+        with self.assertRaises(AssertionError):
+            compare.check_launch(meta, Path('sample'), 'rc6perf')

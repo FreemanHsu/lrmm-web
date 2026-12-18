@@ -1,6 +1,6 @@
 # 11B02 前台追击离线复核
 
-在本轮独立树根目录运行。不启动浏览器或服务，不连接数据库，不读取凭据。单测自造内存样本。实测仅接受主会话显式传入的完整非短测轮次目录，读取 meta、closed、run、samples、network 五份文件，结果写到标准输出。不要提交原日志或把私有目录发到外部。
+在本轮独立树根目录运行。不启动浏览器或服务，不连接数据库，不读取凭据。单测自造内存样本。实测仅接受主会话显式传入的完整非短测轮次目录，读取 meta、closed、run、samples、network 五份文件，固定位置组加查 console.json 的锁定状态。结果写到标准输出。不要提交原日志或把私有目录发到外部。
 
 ```sh
 python3 -B -m unittest server.acceptance.client11.performance.traceaudit.test_traceaudit

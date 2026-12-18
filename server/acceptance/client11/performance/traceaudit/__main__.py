@@ -26,7 +26,7 @@ def inspect(folder,installation):
     mode,n=meta['mode'],meta['trial']
     assert mode in ('solo','pair') and n in (1,2,3)
     assert root.name.startswith(f'perf-{installation}-{mode}-{n}-')
-    assert meta['installation']==str(lab.LAB/installation)
+    compare.check_launch(meta,root,installation)
     assert meta['package']==lab.PINS[installation] and meta['binary']==lab.binary_for(meta['package'])
     assert meta['catalog']==lab.CONTENT and meta['origin']==lab.BASE and meta['schema']==15
     assert meta['scripts']=={name:lab.digest(Path(__file__).resolve().parents[1]/name) for name in SCRIPTS}
@@ -87,7 +87,7 @@ def main():
     output={'sets':[left]}
     if args.current:
         right=group(args.current,'rc6perf')
-        assert left['identity']==right['identity']
+        assert left['identity']==right['identity'] and left['identity']['chrome_args']==compare.FIXED
         output['sets'].append(right)
         output['relative_issues']=compare.compare(left,right)
     print(json.dumps(output,ensure_ascii=False,indent=2))

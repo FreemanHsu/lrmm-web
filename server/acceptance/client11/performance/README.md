@@ -21,7 +21,7 @@
 - samples.jsonl 保留逐帧间隔、可信点击至第二帧、资源传输、长任务、可用帧、事件和 CDP 进程指标。network.jsonl 记录请求路径、状态、未结束请求数与 SSE 数量，不写请求体。仅能据此检查 HTTP 在途队列与流数量，不能直接读取浏览器内部任务队列。
 - 就绪帧间隔 p95 上限 33.4 ms，可信操作到第二帧 p95 上限 100 ms。以最近秩计算分位数。任何前台间隔超过一秒都应查原始帧、长任务和网络日志并复跑。每轮单列堆、DOM、监听器首末值和分布，持续增长仍需复核。
 - 切图就绪由画布切换到隐藏开始，至地图、代次、按钮和页面重新可用的首个前台帧。另计从点击寻路到到达后的首帧，后者包含步行。手工核位率指追击阶段主动点「本图寻路」或「回到自己」次数除以靠近次数，排除测试前回到起点。自动重连和额外移动另查。候选跨图 p95 和核位率各不高于主线 120%，主线核位率为零时单列新增原因。
-- run.json 中 issues 逐项解释。closed.json 仅在角色退出、安装复核和零租约后写入。离线重算命令为 `.venv/bin/python -B -m server.acceptance.client11.performance.report 轮次目录`。比较用 `.venv/bin/python -B -m server.acceptance.client11.performance.compare 候选名 --baseline 六个主线目录 --current 六个候选目录`。要求每版 6 个独立完整轮次、脚本摘要相同、同机同版本。脚本结果不替代异常复核。
+- run.json 中 issues 逐项解释。closed.json 仅在角色退出、安装复核和零租约后写入。离线重算命令为 `.venv/bin/python -B -m server.acceptance.client11.performance.report 轮次目录`。比较用 `.venv/bin/python -B -m server.acceptance.client11.performance.compare rc6perf --baseline 六个主线目录 --current 六个候选目录`。仅比较 base2 与 rc6perf 固定位置样本。要求每版 6 个独立完整轮次、脚本摘要相同、同机同版本。正式或相对告警返回 2，后台独立复核。脚本结果不替代异常复核。
 
 ## 真后台
 
