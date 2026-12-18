@@ -319,3 +319,9 @@ high8 B0，petchecks-zzzqqxol 两只绑定黑球球换位，同登录过期操�
 high12 的 contribution-range-dv8p3lr8 验 16 格有、17 格无、退队无。high13 的 contribution-travel-jt6tcu26 验断流留席无、步行 093 无。五场各 154 GP，无资格者不分英雄与宠物经验。三组独立核死亡记录、成员、收入与重登。结合 036 补齐 11A14 和 F14。均为预置高等级，不抵扣实玩时长。
 
 [技能效果独立复验](client11/skilleffects/README.md) 在临时 Go 覆盖中检验 90 组分级效果和 252 种合法准入，零跳过。群攻主目标抵挡时次目标仍单独判定，死亡或超范围宠物不获合唱。此为合成逻辑，不计网页命中率。
+
+### 045–047 · 技能边界与合成失败回执
+
+主会话 f42c3cb9 独立复跑 [skilleffects](client11/skilleffects/README.md)，client11-effects-qzeswc2w，日志摘要 f7a0ca963124f24ace34a57c1ec4f60058b4f6a60933a976e5a8bc17aa95d1e3。11 个顶层测试、90 个按阶效果、252 种准入，33 行映射。045–046 沿用 041–042 的网页样本和脚本版本，对照 [逐项判据](client11/skilleffects/mapping.tsv) 复核新服键。网页不推导公式，离线结果不推导原服同效。未见的旧法术与实际新服职责分开。
+
+high17 的 craftcheck-991g6mzf 先失败、后成功。两个回包都在服务受理后截断，均由页面查原操作号。第一次扣 100、双亲保留、技巧 0，重登后才允许发起新的合成，另扣 100、得 53、技巧 1。保底证据仍用 039。
