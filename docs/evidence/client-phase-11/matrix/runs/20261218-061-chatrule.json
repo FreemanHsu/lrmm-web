@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-18",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "f3fae7f9c5667e39bf3ca0b85b2c7f82077abc71",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.112 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "announce-hxfos_bn，rc6high 独立三空号，057 同屏，全库仅 A、B、C 在线。原样本补充复核。",
+  "rows": [
+    {
+      "id": "I37",
+      "action": "三端同图交叉查频道、公告、好友上线、会内职务变动",
+      "page": "合成标记，两条附近、一条点名私聊、独立管理上下文公告一次",
+      "accepted": "管理预览不写，确认一份请求与一份审计。私聊仅 A、B",
+      "write": "两条附近各三人受众，私聊两人，系统公告一份，无资产变化",
+      "event": "核 41 帧，好友上下线、降职刷新、非会员不可见会内公告",
+      "final": "三人均可见两条附近原文，私聊 C 不可见。三端只读公告 ID 相同",
+      "relogin": "七次登录退出匹配，三人刷新和重登核消息与权限",
+      "actual": "按用户确认的当前频道规则复核同一 rc6。两种斜线均按附近正文发送，第三人可见。点名私聊只有双方收到。交付目录 PLAY.md 和手册均在首屏警示，网页无自动拦截。",
+      "gap": "无",
+      "result": "通过",
+      "supersedes": "20261218-050-announce"
+    }
+  ]
+}
