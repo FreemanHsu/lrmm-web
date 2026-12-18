@@ -84,10 +84,11 @@ class Journal(Workshop):
         self.r.market.panel(p)
         for key in ('equipment','supplies'):
             d.game(p,'grant-'+key)
+        from server.acceptance.s8b.levels import snapshot
         reset=self.r.world.reset
         def bag():
-            return reset(p)['world']['game']['bag']
-        initial=reset(p)['world']['game']
+            return snapshot(p)['world']['game']['bag']
+        initial=snapshot(p)['world']['game']
         for item in initial['bag']:
             desc=initial['economy']['items'][str(item['kind'])]
             row=p.locator(f"""#game-bag [data-id="{item['id']}"] button""")
@@ -137,6 +138,7 @@ class Journal(Workshop):
         assert len(split)==len(initial['bag'])+1 and contents(split)==contents(initial['bag'])
         assert any(x['kind']==8344 and x['qty']==2 and x['slot']==78 and x['bound'] for x in split)
         self.note('split',ack=receipt)
+        self.r.market.panel(p)
         result=d.game(p,'item-sort')
         items=sorted(bag(),key=lambda x:x['slot'])
         assert [x['slot'] for x in items]==list(range(len(initial['bag'])))
