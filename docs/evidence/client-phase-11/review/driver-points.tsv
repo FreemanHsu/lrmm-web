@@ -362,7 +362,7 @@ W198	server/acceptance/client11/extension/play.py	198	6928e0392eba5be185ce937fca
 W204	server/acceptance/client11/extension/play.py	204	2b63b28ffbbe66e7b0ef64f5152df7499b02e05ad63c0ed1490b669dce9ad3e6	g.cmd('pet-revive' if p.locator('#pet-revive').is_enabled() else 'pet-scroll')
 W216	server/acceptance/client11/extension/play.py	216	9b2e71aff26fcf9ea90c0e9e43c4d540d4b765c098b21353c5be60ef80fe02da	if (trained['level'],trained['xp'])>(egg['level'],egg['xp']):
 W220	server/acceptance/client11/extension/play.py	220	648fa44e83025b9e539082f28eed64ea9ff625e06e0f049b6d5b71dba4a797ca	assert trained['id']==egg['id'] and trained.get('iv',0)==egg.get('iv',0)
-W367	server/acceptance/client11/extension/play.py	367	6778960a3fef081e68c1551e36655cdea439039fccbf8a685126a1e6752d9876	"assert p.locator('#shop-buy input[data-slot=""0""]').input_value() in ('','0')"
+W382	server/acceptance/client11/extension/play.py	382	6778960a3fef081e68c1551e36655cdea439039fccbf8a685126a1e6752d9876	"assert p.locator('#shop-buy input[data-slot=""0""]').input_value() in ('','0')"
 X26	server/acceptance/client11/boundaries/contracts.py	26	2a709fea44a7dca7870900ffb778d5a01b81272fabe30ac86aeb63f96b3d61e9	assert not CLOSED.search(row), row
 X42	server/acceptance/client11/boundaries/contracts.py	42	d7ccd2ce92d3f62d49dca17bc3fbe5bd8d51fba2d36feb46f9b406bc1ca0fec7	"assert set(re.findall(r'""/api/([^""]+)""\s*:', routes)) == ROUTES"
 X45	server/acceptance/client11/boundaries/contracts.py	45	3150a59d17a2055f52bc6e47e7c466e114f35105534a7ff324cc45b4a7bd5963	"assert '""/api/quests/'+key+'"": true' in retired"
