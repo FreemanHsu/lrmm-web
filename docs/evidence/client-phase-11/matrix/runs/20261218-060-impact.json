@@ -11,7 +11,7 @@
   "channel": "服务负载",
   "evidence": "server/acceptance/CLIENT-11.md",
   "reviewer": "主会话",
-  "sample": "rc6load/var/s7，10 个合成参与者同图 30 宠，零浏览器，各 20 秒七阶段。",
+  "sample": "rc6load/var/s7，10 个合成参与者同图 30 宠，零浏览器，各 20 秒七阶段。原始采样 4fbd56d4，96f260d5 按阶段分类计数复核，未重放业务。",
   "rows": [
     {
       "id": "11B04",
