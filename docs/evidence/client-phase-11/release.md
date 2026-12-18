@@ -20,6 +20,8 @@ umask 077
 server/contentctl check
 server/deploy/package "$PWD/var/rebuild11"
 python3 -B -m server.acceptance.client11.distribute "$PWD/var/rebuild11" "$PWD/var/dist11"
+cp docs/evidence/client-phase-11/PLAY.md var/dist11/PLAY.md
+cmp docs/evidence/client-phase-11/PLAY.md var/dist11/PLAY.md
 ```
 
 打包器只写清单与逐项核过的包文件。eab4619c 与 2b2a8bfc 两次产物分别重打后 cmp 一致。没有开发库、PG 数据、密钥、账号、预置存档或 D 实验内容。清单摘要固定后若任何一项变化须另立版本、重新评估受影响的验收。
@@ -49,7 +51,9 @@ shasum -a 256 -c SHA256SUMS
 ## 升级、备份和恢复
 
 - v0.9 的演练只接受[固定合成输入](../../../server/acceptance/client11/upgrade/README.md)。在两个新簇独立恢复相同文件，核 33 表、schema 13 和旧规则后依次 inspect、activate、migrate，目标 schema 15。比较两簇、42 项账本检查和历史回执。第三个新簇复读旧输入验证退回。任何不一致隔离副本，不能用旧程序读取新增资产。该流程没有授权升级任何真实服。
-- 现行 v0.10 的停写及恢复由 [recovery.py](../../../server/acceptance/client11/recovery.py) 编排。确认只有一个写入端，所有用户保存下线，原请求号和回执相符，登录租约全部释放，两完整采样窗口待存清零。核进程命令、PID、根目录、集群号和游戏账本。执行 `./control stop`，再 `./control db-start`，核停写前后快照一致。只有数据库运行时执行 `./control backup`，核归档 metadata、程序、库名、规则、人数、GP 与 dump 散列。
+- 以下是独立安装的人工步骤。确认只有一个写入端，所有用户保存下线，原请求号和回执相符，登录租约全部释放，两完整采样窗口待存清零。核进程命令、PID、根目录、集群号和游戏账本。执行 `./control stop`，再 `./control db-start`，核停写前后快照一致。只有数据库运行时执行 `./control backup`，核归档 metadata、程序、库名、规则、人数、GP 与 dump 散列。
 - 在源根运行 `./control restore 归档名` 得到新的已停机目录，核 restored.json 与源元数据相同。复查源账本和运营审计后停源库。另解包并 prepare 到独立根，跳过 init，在新根运行 `./control adopt-restored 恢复目录绝对路径`，再 db-start，核新集群号、角色投影、关系、全部账本、备份与恢复审计。备份截点内该笔备份记录仍在进行中，源端完成后应成功，新端另有恢复成功记录。异常保留两个现场和请求号，归属不明不得强停。
 - **写前撤回**。保持新端未接玩家且停库，原端仅启动库重核原快照及审计，确认无新增写入后停库。再显式选择唯一验收端。
 - **写后撤回**。原端继续关闭。先在当前端核实新增请求及保存记录，重复停写、完整备份和独立恢复流程。用保有增量的新副本核重启前后角色和强化装备，再开放该副本做单次回售验证。保留所有旧快照和增量，不以较早备份覆盖新进度。此项仅限兼容程序的副本切回，跨版本降级阻断另见 D。
+
+[本轮自动化演练](../../../server/acceptance/client11/recovery.py) 专用于 c11lab 白名单和开发树下已核验的 var/rc6 包，不能直接用于上文的 `$HOME/lrmm11`。每次须用未使用过且摘要一致的目标根。脚本完成接管、只读回看并停两端，另在私有目录保存合成组凭据副本和 `目标名-source.json`。restore2 和 withdraw2 是封存现场，不能原地重复演练。
