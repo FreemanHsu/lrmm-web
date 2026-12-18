@@ -19,6 +19,49 @@ def history(site):
                          FROM rule_revisions ORDER BY version""")
 
 
+def fresh_delay(now_ms, expires):
+    # market.go rounds each observed quote down to a 30 s bucket, then adds 120 s.
+    # State can hold the prior bucket until the next player projection.
+    if expires-now_ms>=110000:
+        return None
+    phase = now_ms%30000
+    return 0 if phase<4000 else 30100-phase
+
+
+def quote_window(expires, frozen_at, before, after):
+    assert frozen_at<=before<=after<expires, 'old quote expired or clock regressed'
+    assert expires-frozen_at<=120000
+    return dict(expires_ms=expires,freeze_ms=expires-frozen_at,
+                before_reject_ms=expires-before,after_reject_ms=expires-after)
+
+
+def core_state(world, kind, kills):
+    """Only an observed miss allows another kill. Pity resets on drop, not pickup."""
+    assert kind in (5,232) and 1<=kills<=25 and world['game']['auto']
+    roster = world['game']['pets']
+    pets = [r for r in roster['list'] if r['kind']==kind]
+    ground = [r for r in world['drops'] or [] if r['mine'] and r['kind']==100000+kind]
+    assert len(pets)+len(ground)<=1, 'duplicate target core'
+    if pets or ground:
+        assert str(kind) not in roster['pity']
+        if pets:
+            pet = pets[0]
+            assert pet['place']=='pocket' and not pet['hp'] and not pet.get('bound')
+            return 'pocket',pet
+        row = ground[0]
+        assert row['qty']==1 and row['expires']==row['protected']
+        return 'ground',row
+    assert kills<25 and roster['pity'].get(str(kind))==kills, 'no observed miss or core'
+    return 'miss',None
+
+
+def retirement(players, totals):
+    assert set(players)==set('AB')
+    assert all('232' not in r['pity'] for r in players.values())
+    assert [sum(p['kind']==232 for p in players[k]['pets']) for k in 'AB']==[1,0]
+    assert totals=={'characters':2,'pending_232':0}, 'cannot remove a referenced core counter'
+
+
 def headers(events, content, state):
     replies = [e for e in events if e[0] in ('config','state')]
     assert replies and all(e[2]==content for e in replies), 'unexpected release header'

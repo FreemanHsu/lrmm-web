@@ -6,7 +6,7 @@ import sys
 import traceback
 
 from .deploy import OLD, NEW, READ, load, publish, downgrade, save
-from . import admin
+from . import admin, evidence
 from server.acceptance.client11.lab import BASE
 
 
@@ -103,6 +103,13 @@ def run(token,pin):
             save(folder/(label+'.json'),dict(reloaded=['A','B'],unchanged=True,logins=logins))
 
         relog('published')
+        # The read edition has no 232 core counter. Check both the independently
+        # reloaded player views and the entire stopped-writing rehearsal world.
+        totals, = new.query("""SELECT json_build_object('characters',count(*),
+            'pending_232',count(*) FILTER (WHERE (state::jsonb->'pity') ? '232'))
+            FROM character_assets""")
+        evidence.retirement(both,totals)
+        save(folder/'retirement.json',totals)
         print('Blocking incompatible downgrade. Opening separate compatible restore.',flush=True)
         read = sites['read']
         downgrade(folder,new,sites['reject'],read)

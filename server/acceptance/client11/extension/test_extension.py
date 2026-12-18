@@ -87,6 +87,74 @@ class EditionTest(unittest.TestCase):
             self.assertNotEqual(build.digest(folder/'old-lrmm'),build.digest(folder/'new-lrmm'))
 
 
+class GuardTest(unittest.TestCase):
+    def test_quote_window(self):
+        self.assertIsNone(evidence.fresh_delay(90100,210000))
+        self.assertEqual(evidence.fresh_delay(90100,180000),0)
+        self.assertEqual(evidence.fresh_delay(115100,210000),5000)
+        self.assertEqual(evidence.quote_window(210000,90100,209900,209999),
+                         dict(expires_ms=210000,freeze_ms=119900,before_reject_ms=100,after_reject_ms=1))
+        for stamps in [(90100,209900,210000),(90100,210001,210002),(90100,91000,90900),
+                       (90100,90099,91000),(89999,91000,92000)]:
+            with self.assertRaises(AssertionError):
+                evidence.quote_window(210000,*stamps)
+
+    def setUp(self):
+        self.drop = dict(id='drop',kind=100232,cell=[55,188],mine=True,qty=1,protected=120,expires=120)
+        self.egg = dict(id='pet',kind=232,place='pocket',hp=0)
+        self.receipt = dict(character_id='7',kind='game',result='拾取 山参核心 ×1',request_id='tick-ok')
+
+    def state(self, ground=False, pocket=False, **pity):
+        world = dict(player=dict(id='7'),drops=[self.drop] if ground else [],
+                     game=dict(auto=True,pets=dict(list=[self.egg] if pocket else [],pity=pity)))
+        return dict(world=world,receipts=[self.receipt])
+
+    def test_only_miss_can_continue(self):
+        self.assertEqual(evidence.core_state(self.state(**{'232':24})['world'],232,24),('miss',None))
+        self.assertEqual(evidence.core_state(self.state(**{'5':1})['world'],5,1),('miss',None))
+        for state in [self.state(),self.state(**{'232':25}),self.state(True,True),
+                      self.state(True,False,**{'232':1}),self.state(False,True,**{'232':1})]:
+            with self.assertRaises(AssertionError):
+                evidence.core_state(state['world'],232,25)
+        self.drop['mine'] = False
+        with self.assertRaises(AssertionError):
+            evidence.core_state(self.state(True)['world'],232,25)
+
+    def test_ground_before_pocket(self):
+        from unittest.mock import Mock
+        with patch.object(Path,'mkdir'):
+            from . import play
+        for delayed in (True,False):
+            p,g = Mock(),Mock()
+            g.counts = {232:25}
+            p.locator.return_value.get_attribute.return_value = self.egg['id']
+            sequence = [self.state(True), self.state(delayed,not delayed), self.state(False,True)]
+            with patch.object(play,'snapshot',side_effect=sequence), patch.object(play,'move') as move:
+                self.assertEqual(play.acquired(p,g,232),self.egg)
+                if delayed:
+                    move.assert_called_once_with(p,55,188)
+                else:
+                    move.assert_not_called()
+                g.hunt.assert_not_called()
+                g.cmd.assert_not_called()
+        self.receipt['character_id'] = 'wrong'
+        with patch.object(play,'snapshot',return_value=self.state(False,True)),self.assertRaises(AssertionError):
+            play.acquired(p,g,232)
+
+    def test_no_retired_pity_counters(self):
+        people = dict(A=dict(pets=[self.egg],pity={'113':1}),B=dict(pets=[],pity={}))
+        counts = dict(characters=2,pending_232=0)
+        evidence.retirement(people,counts)
+        with self.assertRaises(AssertionError):
+            evidence.retirement(people,dict(counts,pending_232=1))
+        for key in 'AB':
+            with self.assertRaises(AssertionError):
+                evidence.retirement(dict(people,**{key:dict(people[key],pity={'232':0})}),counts)
+        people['A']['pets'].append(self.egg)
+        with self.assertRaises(AssertionError):
+            evidence.retirement(people,counts)
+
+
 class EvidenceTest(unittest.TestCase):
     def setUp(self):
         a,b = deploy.OLD,deploy.NEW

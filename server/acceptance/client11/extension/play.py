@@ -8,7 +8,7 @@ from server.acceptance.client11.party import main as party
 from server.acceptance.client11.lab import BASE, save
 from server.acceptance.s8b.levels import snapshot, probe, move, arrive
 from .deploy import OLD, NEW
-from .evidence import headers, reused, transition
+from .evidence import core_state, fresh_delay, headers, quote_window, reused, transition
 from server.acceptance.v010.play.route import Game, battle, campaign, market, pets, ui, world
 
 DRAWS = """c => {
@@ -133,6 +133,35 @@ def ride(g,dest):
     return dict(origin=origin,dest=dest,fare=cost,before=before,after=before-cost,cancel_checked=bool(cost))
 
 
+def acquired(p, g, kind):
+    kills = g.counts[kind]
+    stage,row = core_state(snapshot(p)['world'],kind,kills)
+    if stage=='miss':
+        return None
+    if stage=='ground':
+        # Let automatic pickup finish other items from this kill first. Approach
+        # only the observed coordinates, never issue a second pickup or attack.
+        g.mark('core-ground',kind=kind,drop=row['id'],cell=row['cell'])
+        p.wait_for_timeout(1000)
+        stage,row = core_state(snapshot(p)['world'],kind,kills)
+        if stage=='ground':
+            move(p,*row['cell'])
+            g.field = None
+    option = p.locator(f'#pet-list option[data-kind="{kind}"][data-place="pocket"]')
+    option.wait_for(state='attached',timeout=10000)
+    state = snapshot(p)
+    stage,egg = core_state(state['world'],kind,kills)
+    assert stage=='pocket' and option.get_attribute('value')==egg['id']
+    name = {5:'琥珀球',232:'山参'}[kind]
+    matches = [r for r in state['receipts'] if r['kind']=='game' and
+               r['character_id']==state['world']['player']['id'] and
+               '拾取 '+name+'核心 ×1' in r.get('result','')]
+    assert len(matches)==1 and matches[0]['request_id'].startswith('tick-'), 'missing unique auto-pickup receipt'
+    receipt = matches[0]
+    g.mark('core-picked',kind=kind,pet=egg['id'],kills=kills,receipt=receipt)
+    return egg
+
+
 def play(p, folder, kind):
     original = kind==5
     zone,x,y,quest,reward = ('003',40,187,401,12) if original else ('001',55,188,901,9)
@@ -156,17 +185,20 @@ def play(p, folder, kind):
         assert g.state(quest)==1
         assert all(int(r['kind'])!=kind for r in pets.roster(p))
         start = time.monotonic()
-        while not any(int(r['kind'])==kind for r in pets.roster(p)):
+        egg = None
+        while egg is None:
             assert time.monotonic()-start<900 and not ui.errors and g.counts[kind]<25
+            prior_kills = g.counts[kind]
             g.level = campaign.level(p)
             g.hunt(zone,x,y,kind)
+            if g.counts[kind]>prior_kills:
+                egg = acquired(p,g,kind)
         kills = g.counts[kind]
         draws = p.evaluate('k=>window.drawCount[k]',kind)
         assert draws>0 and 1<=kills<=25
         def find():
             return next(r for r in snapshot(p)['world']['game']['pets']['list'] if r['kind']==kind)
-        egg = find()
-        assert egg['place']=='pocket' and not egg.get('bound')
+        assert egg==find()
         p.locator('#pet-list').select_option(egg['id'])
         if not egg['hp']:
             g.cmd('pet-revive' if p.locator('#pet-revive').is_enabled() else 'pet-scroll')
@@ -250,8 +282,22 @@ RESOURCES = """hot=>performance.getEntriesByType('resource').filter(
     ).map(r=>new URL(r.name).pathname)"""
 
 
+def millis():
+    return time.time_ns()//1000000
+
+
 def freeze(p,cid,folder):
+    prior = snapshot(p)
+    delay = fresh_delay(millis(),prior['world']['game']['economy']['shop']['expires'])
+    if delay is not None:
+        # Obtain a new projection in the fresh pricing bucket, before drafting.
+        assert prior['world']['player']['cell']==[91,110] and prior['world']['map']=='057'
+        p.wait_for_timeout(delay)
+        move(p,90,110)
+        move(p,91,110)
+        assert party.assets(snapshot(p))==party.assets(prior)
     shop = draft(p)
+    assert 105000<=shop['expires']-millis()<=120000,'quote was not refreshed'
     cdp = p.context.new_cdp_session(p)
     cdp.send('Network.enable')
     cached,modified,requests = set(),set(),{}
@@ -285,20 +331,23 @@ def freeze(p,cid,folder):
         console.info(busy&&progress.textContent.includes('内容已更新')?'11D:locked':'11D:unlocked');
       },{capture:true,once:true});
     }""")
+    frozen_at = millis()
+    assert 0<shop['expires']-frozen_at<=120000
     p.timeline.append(['freeze'])
     cdp.send('Page.setWebLifecycleState',{'state':'frozen'})
     with other.expect_response(BASE+'/api/logout') as event:
         ui.logout(other)
     assert event.value.status==200 and event.value.json()['revoked']
     p.timeline.append(['sibling_logout',200])
-    save(folder/'frozen.json',dict(sibling=other.timeline,old=p.timeline,loader=loader,draft_gp=20))
+    save(folder/'frozen.json',dict(sibling=other.timeline,old=p.timeline,loader=loader,draft_gp=20,
+        expires_ms=shop['expires'],frozen_at_ms=frozen_at,remaining_ms=shop['expires']-frozen_at))
     assert frozen_dom(cdp,cid)==loader and ['11D:freeze'] in p.timeline
     # Keep the sibling open so closing the foreground tab cannot activate the frozen tab.
-    return cdp,shop,earlier,loader,cached,modified,requests
+    return cdp,shop,earlier,loader,cached,modified,requests,frozen_at
 
 
 def resume(p,frozen,cid,expected,folder):
-    cdp,shop,earlier,loader,cached,modified,requests = frozen
+    cdp,shop,earlier,loader,cached,modified,requests,frozen_at = frozen
     try:
         assert frozen_dom(cdp,cid)==loader
         with p.expect_event('framenavigated',predicate=lambda f:f==p.main_frame,timeout=45000):
@@ -317,12 +366,14 @@ def resume(p,frozen,cid,expected,folder):
         assert client_assets(p)==(250,1) and party.assets(snapshot(p))==expected
         assert p.locator('#shop-buy input[data-slot="0"]').input_value() in ('','0')
         assert p.timeline.count(['post','/api/login'])==2 and p.timeline.count(['frame'])==2
+        before = millis()
+        assert before<shop['expires'],'quote already expired before cross-release probe'
         reject(p,shop)
-        ttl = shop['expires']-int(time.time()*1000)
-        assert ttl>0,'repeat with a fresh quote, the activation exceeded its original lifetime'
+        window = quote_window(shop['expires'],frozen_at,before,millis())
+        ttl = window['after_reject_ms']
         cache = reused(earlier,current,requests,cached,modified,p.evaluate(RESOURCES,True))
         save(folder/'hot.json',dict(navigation=navigation,trigger=cause,from_loader=loader,to_loader=current,
-            quote='STALE_QUOTE',remaining_ms=ttl,process_key_rotated=True,manifest_only=False,
+            quote='STALE_QUOTE',remaining_ms=ttl,quote_window=window,process_key_rotated=True,manifest_only=False,
             sibling_logout=True,locked_before_pagehide=True,old_writes=0,explicit_logins=2,pet_count=250,**cache))
         ui.logout(p)
     finally:
