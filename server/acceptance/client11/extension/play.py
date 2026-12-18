@@ -317,6 +317,7 @@ def freeze(p,cid,folder):
     headers(other.timeline,OLD,200)
     assert ['post','/api/login'] not in other.timeline
     other.bring_to_front()
+    assert p.evaluate('document.hidden') and other.evaluate('!document.hidden')
     loader = frozen_dom(cdp,cid)
     # Read only browser lifecycle and public lock indicators. No navigation or app calls.
     markers = {'11D:freeze','11D:resume','11D:locked','11D:unlocked'}
@@ -335,6 +336,11 @@ def freeze(p,cid,folder):
     assert 0<shop['expires']-frozen_at<=120000
     p.timeline.append(['freeze'])
     cdp.send('Page.setWebLifecycleState',{'state':'frozen'})
+    for _ in range(50):
+        if ['11D:freeze'] in p.timeline:
+            break
+        other.wait_for_timeout(50)
+    assert ['11D:freeze'] in p.timeline and frozen_dom(cdp,cid)==loader
     with other.expect_response(BASE+'/api/logout') as event:
         ui.logout(other)
     assert event.value.status==200 and event.value.json()['revoked']

@@ -6,7 +6,7 @@
 .venv/bin/python -B -m unittest server.acceptance.client11.extension.test_extension
 .venv/bin/python -B -m server.acceptance.client11.extension.build rcN d10001
 cat /Users/jun/Documents/lrmm/c11lab/dd10001p/{diff,disabled,plan}.json
-.venv/bin/python -B -m server.acceptance.client11.extension.run d10001 REVIEWED_SHA256
+.venv/bin/python -B -m server.acceptance.client11.extension.lifecycle d10001 REVIEWED_SHA256
 ```
 
 运行前由负责人确认其他服务已按自身规程停写，两个既有环回端口 18974 和 18975 空闲。不配网络文件，不注册后台启动，不对原服发请求。运行入口只接受本次全新安装，串行使用一个服务。脚本只在专用临时副本做故障注入，不读取其他安装的数据库和账号。构建只读候选 SHA256SUMS 列出的文件，按清单单独克隆程序配套的网页、地图和图集，不复制候选 var。Go overlay 只替换构建时的 extension.json。额外查看 old/new/read.catalog 以及对应 simulation，核对变化及不变部分。
@@ -39,3 +39,5 @@ A、B 对照排除同版 401 重跑。地图与图集内容本身相同，A 图�
 - B 停服备份恢复。旧程序 inspect 与 rollback 须同时拒绝 incompatible companion 232，随后 C 独立副本再次 inspect、activate。r 与 c 来自同一停机物理恢复点，系统号相同，数据和套接字目录不同，停止 r 后才启用 c。双账号在新 Chrome 进程复读，除掉核率和保底展示外，角色、物品、宠物、任务与余额必须相同。比较 deactivated.json、downgrade.json、recovered.json，最终所有服务停止才写 report.json。
 
 失败不会自动删除文件或强制停止进程。负责人核对本次后缀目录的 cluster.id、server.pid、postmaster.pid 与进程命令后，仅对归属明确的本次安装运行其 ./control stop。若发布中断，按已落库版本与审计判断，保留原副本和备份。复跑换全新编号。局部结果缺 report.json 不得标作全程通过。不得提交含账号、完整存档或令牌的运行目录。离线测试覆盖三份发布图与 Go 可执行文件内嵌内容，不产生实际浏览器、数据库或服务端验收结论。
+
+运行入口 lifecycle 仅在临时工具副本将 Playwright 默认强制焦点改为关闭。原包、已安装依赖和两端业务代码均不改。检查源文件摘要，退出清理副本。必须先看到真实 document.hidden 和可信 freeze 事件，再从同上下文另一页退出。没有这些观测即失败。d10001 旧演练已使用，不再启动，示例换全新编号。
