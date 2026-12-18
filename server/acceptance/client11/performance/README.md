@@ -36,3 +36,7 @@ Playwright 默认焦点覆盖可能使同一窗口换标签后 document.hidden �
 ## 同一版本连续采样
 
 用 `.venv/bin/python -B -m server.acceptance.client11.performance.series base` 离线检查已有轮次。候选传实际安装名。另加 `--run-missing` 时每个缺失轮号只跑一次，不能并行。标准与 run.py、observe.js、report.py 摘要保持原样。仅跳过明确标为短测的样本和有失焦或隐藏记录且只有该类中断的轮次。保留原始目录，出现其他异常、未收尾或同轮重复合格则停止复核。后台没有观察到隐藏或失焦的记录保持原判，由 background 单列验证。
+
+## 多显示器环境
+
+本机同时连接 144 Hz 显示器时，未指定位置的窗口实测可出现 13.9 毫秒中位数，不满足预定的 60 Hz。使用 `performance.series base2 --fixed-window --run-missing` 和 `performance.series rc6perf --fixed-window --run-missing` 各取全新六轮。仅增加 Chrome 启动参数 `--window-position=100,100`，不改系统显示设置或采样、统计脚本。实际是否达到 60 Hz 仍由每次原始帧判定。每完成一轮核对告警，刷新率不符即停止后续采样。复算时仍带 `--fixed-window`，两种启动参数的样本必须分开，旧轮仍核完整性并打印告警。必须同一配置完成两组六轮，并逐轮复核所有异常。

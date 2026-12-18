@@ -66,3 +66,19 @@ class Performance(TestCase):
         row['issues'].append('frame or response threshold')
         with self.assertRaises(ValueError):
             include(row)
+
+class Placement(TestCase):
+    def test_distinct_launch_sets(self):
+        from .positioned import matching, POSITION
+        from .run import CHROME_ARGS
+        fixed = [*CHROME_ARGS, POSITION]
+        for mode in (True, False):
+            self.assertEqual(matching(fixed, mode),mode)
+            self.assertNotEqual(matching(CHROME_ARGS, mode),mode)
+            with self.assertRaises(ValueError):
+                matching(['--window-position=0,0'], mode)
+
+    def test_refresh_mismatch_is_blocking(self):
+        from .series import include
+        with self.assertRaises(ValueError):
+            include(dict(issues=['60 Hz not confirmed']))

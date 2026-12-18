@@ -29,7 +29,7 @@ def collect(dirs, label):
         assert not meta['smoke'] and meta['headed']
         assert meta['package']==PINS[label] and meta['origin']==BASE
         assert meta['binary']==binary_for(PINS[label]) and meta['catalog']==CONTENT and meta['schema']==15
-        same = {k:meta[k] for k in ('chrome','platform','viewport','screen','scripts')}
+        same = {k:meta[k] for k in ('chrome','chrome_args','platform','viewport','screen','scripts')}
         identity = identity or same
         assert same==identity
         key = meta['mode'],meta['trial']
