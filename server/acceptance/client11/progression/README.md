@@ -4,12 +4,12 @@
 
 ## 运行
 
-源安装示例名为 rc5，新安装为 restore1。两号组 restoreplay 在源安装预建，两个普通账号都为空。四号组 natural 另建，所有账号均为空。新安装需要保留源两号组的合成凭据，由主会话放到新安装对应的私有组文件。以下命令逐个执行，不在两个副本同时开放写入。
+源安装示例名为 rc6，新安装为 restore2。两号组 restoreplay 在源安装预建，两个普通账号都为空。四号组 natural 另建，所有账号均为空。新安装需要保留源两号组的合成凭据，由主会话放到新安装对应的私有组文件。以下命令逐个执行，不在两个副本同时开放写入。
 
 ```sh
-.venv/bin/python -B -m server.acceptance.client11.progression.main rc5 restoreplay seed
+.venv/bin/python -B -m server.acceptance.client11.progression.main rc6 restoreplay seed
 # 源端停写、备份、恢复至新集群和核账完毕，再在新安装执行
-.venv/bin/python -B -m server.acceptance.client11.progression.main restore1 restoreplay restored --prior "$SEED_OUTPUT"
+.venv/bin/python -B -m server.acceptance.client11.progression.main restore2 restoreplay restored --prior "$SEED_OUTPUT"
 # 另一个四号组，安装选择该组实际所在的获准独立世界
 .venv/bin/python -B -m server.acceptance.client11.progression.main "$INSTANCE" natural lv50
 .venv/bin/python -B -m server.acceptance.client11.progression.main "$INSTANCE" natural sample1

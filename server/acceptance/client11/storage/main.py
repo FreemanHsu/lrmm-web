@@ -22,6 +22,8 @@ def read(path):
 
 
 def restore_chain(site,run):
+    match=re.fullmatch(r'withdraw([1-9][0-9]*)',site.root.name)
+    assert match and re.fullmatch(r'rc[1-9][0-9]*',Path(run['installation']).name)
     chain=[]
     name,system=site.root.name,site.system_id
     seen=set()
@@ -44,7 +46,8 @@ def restore_chain(site,run):
         assert meta['name']==marker['archive'] and meta['database']=='lrmm_s1_candidate'
         chain.append(marker)
         name,system=source,previous
-    assert chain and run['system_id']==system
+    assert len(chain)==2 and chain[0]['source']=='restore'+match[1]
+    assert run['system_id']==system
     return chain
 
 
@@ -163,10 +166,18 @@ def main():
     parser.add_argument('group')
     parser.add_argument('mode',choices=('capacity','set','mix','resale'))
     parser.add_argument('--prior',type=Path)
+    parser.add_argument('--restart',type=Path)
+    parser.add_argument('--withdrawal',type=Path)
     args=parser.parse_args()
-    assert bool(args.prior)==(args.mode=='resale')
+    assert all(bool(arg)==(args.mode=='resale') for arg in (args.prior,args.restart,args.withdrawal))
     site=Installation(args.installation)
     if args.prior:
+        from ..restart.verify import verify
+        from ..drain import assert_idle
+        assert_idle(site)
+        verify(args.restart,args.withdrawal)
+        report=read(args.withdrawal/'result.json')
+        assert report['target']==site.root.name and report['system_id']==site.system_id
         source=resale_source(site,args.group,args.prior)
         players=site.players(args.group)
         assert set(players)=={'A','B'}

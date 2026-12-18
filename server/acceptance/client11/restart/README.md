@@ -4,13 +4,13 @@
 
 ## 运行前
 
-- 先完成 [恢复实玩](../progression/README.md) 的 restored 路线和正常退出。`RESTORED_OUTPUT` 是该次成功目录的绝对路径，保留 seed 目录、归档及两号组。示例使用 restore1 和 restoreplay，按实际获准恢复实例与组名替换。仅支持 [lab.py](../lab.py) 已固定包的 restoreN，拒绝 rc、base、withdraw 和网络配置。
+- 先完成 [恢复实玩](../progression/README.md) 的 restored 路线和正常退出。`RESTORED_OUTPUT` 是该次成功目录的绝对路径，保留 seed 目录、归档及两号组。示例使用 restore2 和 restoreplay，按实际获准恢复实例与组名替换。仅支持 [lab.py](../lab.py) 已固定包的 restoreN，拒绝 rc、base、withdraw 和网络配置。
 - 确认所有其他写入方已停，保持独占至后续撤回演练完成。该安装的服务和专属 PG 应已运行，停写前不得留其他活动账号、管理操作、脚本或外部 PG 客户端。工具核当前实例及租约，无法替代操作人对独占窗口的控制。
 - 本轮 restored 完成后不得先用主号再登录。曾发生失败、未决写入或 PID 异常时，保留目录、现场与独占标记，先核账和进程归属。工具不强杀、不删除 PID、不自动重试业务动作。
 
 ```sh
 .venv/bin/python -B -m unittest server.acceptance.client11.restart.test_restart server.acceptance.client11.test_recovery server.acceptance.client11.progression.test_progression
-.venv/bin/python -B -m server.acceptance.client11.restart.main restore1 restoreplay --prior "$RESTORED_OUTPUT" --hold-for-recovery
+.venv/bin/python -B -m server.acceptance.client11.restart.main restore2 restoreplay --prior "$RESTORED_OUTPUT" --hold-for-recovery
 ```
 
 首行打印私有 `var/client11/restart-*` 目录，作为 `RESTART_OUTPUT`。同一长测目录仅允许创建一份运行标记。看到 `PASS` 后再切到另一终端。某些终端退出即回收后台进程，故示例加 `--hold-for-recovery` 保持命令会话。等待期间仅看对应 server.pid，后续 recovery 移除该文件或 PID 改变后退出。不会自行停机。

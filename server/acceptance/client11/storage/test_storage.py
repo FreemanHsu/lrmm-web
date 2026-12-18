@@ -71,6 +71,13 @@ class StorageTest(unittest.TestCase):
              patch.object(main,'read',side_effect=lambda p:markers[p.name]), \
              patch.object(main,'owned',side_effect=owned),patch.object(main,'digest',return_value='dump'):
             assert len(main.restore_chain(site,run))==2
+            first=SimpleNamespace(root=root/'restore1',system_id='2',proof=site.proof)
+            with self.assertRaises(AssertionError):
+                main.restore_chain(first,run)
+            markers['withdraw1-source.json']['source']='rc3'
+            with self.assertRaises(AssertionError):
+                main.restore_chain(site,run)
+            markers['withdraw1-source.json']['source']='restore1'
             with self.assertRaises(AssertionError):
                 main.restore_chain(site,dict(run,installation=str(site.root)))
             markers['restore1-source.json']['source']='withdraw1'
