@@ -233,3 +233,11 @@ walking-7m_5we6m 从新号重跑，延迟真实响应而不修改内容。三宠
 ### 11C02 · 开放写入前
 
 中断后 PID 12109 已不存在，PG 归属独立 rc6，未发强停信号。经 control foreground 恢复回环，预检 preflight-tfoyjzfn 56 号 57 角色，未释放租约为零。progression-1iiuanqp 普通初号获取 1000 GP 后保存。rehearsal-bk0m8are 校验两窗停写、全库 42 项、20 表与 16 组补充摘要，58 号 58 角色、钱包合计 332587 GP、银行 612。备份 4.042 秒、恢复 6.338 秒、接管 19.624 秒、撤回只读复查 4.545 秒，含检查共 48.991 秒。备份 SHA-256 7d14ad3053bc3953cf56cf4e8698aeb1de85b63292f431d191928029b264d57c。恢复至 restore2，新集群写入前重开原库只读比对，核操作记录差异并停原库。恢复实玩与写后撤回另记。
+
+### 029–032 · 12 月 18 日恢复、净活跃、重启和保留增量撤回
+
+7bfc876d 启动 progression-1qzf4kpb，见 [计时复核](client11/progression/README.md)。恢复世界组队、刷新一次、重连一次后，实玩墙钟 9420.769 秒，排除 2219.989 秒，净 7200.780 秒，六图 2144 杀、37 次拾取，三宠和 6 个任务。单一登录始终第 2 代。自动化网页操作，不计人工时长。seal.json SHA-256 43e2ae21eff6aaf0d7dedf4c9fbd04a535c764787e7784184666a5b2004b36de，progression.verify 再算通过。独立新号自然成长及其他模板仍见 015。
+
+213235ac 在 restore2 执行 [重启和增量](client11/restart/README.md)，restart-d4ewjjzw 仅变更自动拾取一次，停止 0.570 秒，就绪 7.479 秒，应用和 PG PID 均换。旧会话从 200 到三次 401。两次退出保存版本按各自代次为 7、5。第二次备份后独立恢复至 withdraw2，rehearsal-8ge1aqo8，备份摘要 535cdb5cf0dd3476c8b99f00d8bc6656f37d5292366529d7c5a8b0e3bf087132。备份 4.066 秒、恢复 6.626 秒、接管 16.967 秒、撤回回看 4.340 秒，含核查共 46.424 秒。58 号 59 角色、457135 GP、银行 612，回执从 134251 到 164940。两份均有 4 条社交关系、2 公会、5 会员、45 份公会回执。restart.verify 带 --withdrawal 联合通过。
+
+[回售](client11/storage/README.md) 仅在 withdraw2 进行，storage-resale-b9j1y1uj 复核两级摘要后实测受让方 230 +10 存取及回售，3 → 8 GP，31 字段一致。两窗清空已停。另用 [pidcheck](client11/pidcheck.py) 在新空库 pid-694g3orr 用短时子进程复现归属不符。control stop 拒绝且子进程自然退出 0，确认 PID 消失后正常清过期标记。未碰其他进程。
