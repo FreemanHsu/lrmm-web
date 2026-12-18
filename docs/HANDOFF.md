@@ -4,7 +4,7 @@
 
 [候选总览](evidence/client-phase-11/README.md)和[旧交互决定](evidence/client-phase-11/review/legacy-decisions.md)记录本轮边界。保持 rc6 的显式频道规则。分发时请让试玩者先读包旁的 PLAY.md。
 
-按[执行记录](tasks/CLIENT-11.md)与[逐项证据](evidence/client-phase-11/matrix/README.md)接续。先核实当前安装、摘要、端口、集群身份、在线租约和私有记录，再执行下一项。保持 v0.10 规则。原服只做历史对照和离线回归。A–C 采用同一冻结包，D 只用独立实验副本。d10004 已完成并停机，不复用原目录。Windows 临时 TLS 入口已撤，新机已关。余项按[084 检查点](evidence/client-phase-11/review/followup.md)和后续新记录核实。截至 087，已核两套离线回归，性能专用两组角色和 macOS 实机角色均已准备，所有本轮服务已停。按[087 后接续](tasks/CLIENT-11.md#2026-12-19--087-后接续)核验，避免重复建号。历史合入记录如下。
+按[执行记录](tasks/CLIENT-11.md)与[逐项证据](evidence/client-phase-11/matrix/README.md)接续。先核实当前安装、摘要、端口、集群身份、在线租约和私有记录，再执行下一项。保持 v0.10 规则。原服只做历史对照和离线回归。A–C 采用同一冻结包，D 只用独立实验副本。d10004 已完成并停机，不复用原目录。Windows 临时 TLS 入口已撤，新机已关。余项按[084 检查点](evidence/client-phase-11/review/followup.md)和后续新记录核实。截至 088，已核两套离线回归和[两图物件及四图区域补证](evidence/client-phase-11/matrix/runs/20261219-088-mapreview.json)，性能专用两组角色和 macOS 实机角色均已准备，所有本轮服务已停。按[087 后接续](tasks/CLIENT-11.md#2026-12-19--087-后接续)核验，避免重复建号。历史合入记录如下。
 
 ## 当前主线与第十一阶段
 

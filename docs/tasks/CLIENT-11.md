@@ -102,3 +102,7 @@ A–C 固定 890f5f03…，运行来源 eab4619c，2b2a8bfc 同清单。清洁�
 - 解锁桌面后先查显示器、Chrome 版本、端口与本机状态。base2 和 rc6perf 已各准备相同路线的 perf 组，不要重建。每次只启一个独立安装。按[采样步骤](../../server/acceptance/client11/performance/README.md)执行固定位置两组六轮，原始轮次分别核锁屏、连续性与 60 Hz。各自按 background、retention、cachecheck 核隐藏、回收与冷暖加载，停服前核账与排空。比较以两组同版数据为准。
 - winpc2 的 safari1、chrome1 角色均已分别走到 003 (40,187)，准备记录为 compat-dfgwpox6、compat-f2vvli3s。先核本机唯一写入端和现有账号，按[实机路径](../../server/acceptance/client11/compat/README.md)从 receive 继续，不重复 prepare。I47 必须实际系统粘贴。原机和已关机的 Windows 测试机均不需要启动。
 - [八项复核](../evidence/client-phase-11/review/followup.md)内除 I47 外的七项需要分别确认范围。新决定须保留原观察和旧版缺口，不可直接修改结果表。若改包，重新核受影响实测。
+
+### 2026-12-19 · 088 补证
+
+基于 42f17971 的合成镜头与两套纯内存模型，已补 W12、W22 的[逐项记录](../evidence/client-phase-11/matrix/runs/20261219-088-mapreview.json)。真实网页记录 040、081 仍可展开。88ade255 后重验 57 模块 305 测通过。新离线快照 review-088.html 的 SHA-256 为 f720edeac56e7d6090bc124387d523a478ca025990b72a70502e9b5d3904c044。无头 Chrome 断网检索新记录匹配两行，核实合成标识、各表状态与证据展开。保留 087 文件。桌面锁定，实机、性能及七项范围决定仍按上一节接续。
