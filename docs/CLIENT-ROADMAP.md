@@ -149,7 +149,7 @@
 
 ### 十一 D · S9-A 增量兼容
 
-A–C 冻结后，用[独立副本](../server/acceptance/client11/extension/README.md)先验 401，再发布一条新任务和一种新宠，核旧页、缓存、获核、培养、重登、权限、并发预览、激活中断、备份和停用后读档。旧程序无法识别新资产时必须拒绝降级。实验数据不得带回联合包。单列结果，不外推到 S9-B/C。
+A–C 冻结后，用[独立副本](../server/acceptance/client11/extension/README.md)先验 401，再发布一条新任务和一种新宠，核旧页、缓存、获核、培养、重登、权限、并发预览、激活中断、备份和停用后读档。旧程序无法识别新资产时必须拒绝降级。实验数据不得带回联合包。单列结果，不外推到 S9-B/C。本轮 [077](evidence/client-phase-11/matrix/runs/20261218-077-increment.json) 和 [078](evidence/client-phase-11/matrix/runs/20261218-078-control.json) 已验证限定版本链。停用只指山参野外掉核，原实例和任务仍可读。
 
 <a id="acceptance"></a>
 ## 共同验收与交付记录

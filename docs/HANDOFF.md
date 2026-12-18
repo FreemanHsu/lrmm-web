@@ -1,10 +1,10 @@
-# 联合开发交接 · 2026-12-17
+# 联合开发交接 · 2026-12-19
 
 ## 十一阶段工作树
 
 [候选总览](evidence/client-phase-11/README.md)和[旧交互决定](evidence/client-phase-11/review/legacy-decisions.md)记录本轮边界。保持 rc6 的显式频道规则。分发时请让试玩者先读包旁的 PLAY.md。
 
-按[执行记录](tasks/CLIENT-11.md)与[逐项证据](evidence/client-phase-11/matrix/README.md)接续。先核实当前安装、摘要、端口、集群身份、在线租约和私有记录，再执行下一项。保持 v0.10 规则。原服只做历史对照和离线回归。A–C 采用同一冻结包，D 只用独立实验副本。历史合入记录如下。
+按[执行记录](tasks/CLIENT-11.md)与[逐项证据](evidence/client-phase-11/matrix/README.md)接续。先核实当前安装、摘要、端口、集群身份、在线租约和私有记录，再执行下一项。保持 v0.10 规则。原服只做历史对照和离线回归。A–C 采用同一冻结包，D 只用独立实验副本。d10004 已完成并停机，不复用原目录。Windows 临时 TLS 入口已撤，新机已关。余项按[084 检查点](evidence/client-phase-11/review/followup.md)和后续新记录核实。历史合入记录如下。
 
 ## 当前主线与第十一阶段
 
