@@ -94,3 +94,11 @@ A–C 固定 890f5f03…，运行来源 eab4619c，2b2a8bfc 同清单。清洁�
 ### 2026-12-19 · 补验至 084
 
 独立副本 d10004 已通过 11D01、02，Windows 11 Chrome 已验并关机，临时 TLS 已停。补查双端治疗、切图、焦点、换号与过期邀约。当前 269 通过、75 不适用、[8 待验](../evidence/client-phase-11/review/followup.md)，16 流程通过，30 场景中 11B01、02 未签。新 Chrome 默认位置的六轮主线样本均因刷新条件不符排除，见[性能复核](../evidence/client-phase-11/performance.md)。先保持桌面解锁，核同条件前台、后台与资源，再独立核 macOS Chrome、Safari 和系统粘贴。不得重建已存在的账号，原有实测按原版本保留。
+
+### 2026-12-19 · 087 后接续
+
+已核两套缓存、分发包、重制版网页、离线两套脚本、服务端 PG 与竞态、验收工具和索引。[回归台账](../../server/acceptance/CLIENT-11.md)保留误用缓存和正确重跑。087 时差异 269 通过、75 不适用、8 待验，场景 28 通过，流程 16 通过。桌面锁定，未完成全阶段验收。主线、分发和备份保持不动。
+
+- 解锁桌面后先查显示器、Chrome 版本、端口与本机状态。base2 和 rc6perf 已各准备相同路线的 perf 组，不要重建。每次只启一个独立安装。按[采样步骤](../../server/acceptance/client11/performance/README.md)执行固定位置两组六轮，原始轮次分别核锁屏、连续性与 60 Hz。各自按 background、retention、cachecheck 核隐藏、回收与冷暖加载，停服前核账与排空。比较以两组同版数据为准。
+- winpc2 的 safari1、chrome1 角色均已分别走到 003 (40,187)，准备记录为 compat-dfgwpox6、compat-f2vvli3s。先核本机唯一写入端和现有账号，按[实机路径](../../server/acceptance/client11/compat/README.md)从 receive 继续，不重复 prepare。I47 必须实际系统粘贴。原机和已关机的 Windows 测试机均不需要启动。
+- [八项复核](../evidence/client-phase-11/review/followup.md)内除 I47 外的七项需要分别确认范围。新决定须保留原观察和旧版缺口，不可直接修改结果表。若改包，重新核受影响实测。

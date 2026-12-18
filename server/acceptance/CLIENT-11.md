@@ -447,3 +447,14 @@ partyexpiry-czboockk 的请求和响应各 11 笔，4 个邀请，过期的原�
 ### 085–087 · 兼容与性能证据补索引
 
 085 将 079 角色的同一次操作关联 11B01，不是新增实机样本。086–087 只记主线对照，脚本版本按 meta.commit 分组，完整帧表见[性能报告](../../docs/evidence/client-phase-11/performance.md)。12 月 18 日开始采样，跨日至 19 日完成。两组运行时采集文件摘要相同。11B01、11B02 仍待验。不得把空页定位、历史浏览器或未达 60 Hz 的轮次计入验收。
+
+### 12 月 19 日 · 087 后回归
+
+主会话在 codex/client-11，清单、程序、内容、规则、schema 同 2b2a8bfc 冻结的 rc6。工作树、系统、目标与命令见[任务记录](../../docs/tasks/CLIENT-11.md)与[手册](../../docs/evidence/client-phase-11/release.md)。本批只复核验收工具、分发与离线套件。私有日志在 var/client11/closing-41roy3OR。
+
+- 我最先误在 926 项自研缓存树调用两条原服脚本。专项虽退出 0 也不采用。默认套件在 Python 部分终止，9852 测、1 失败、2 错误、8 跳过。缺 web/game-catalog.json、web/maps/115/world.json 及 web/character-name-policy/。这三处共 4 个文件只在原服缓存清单中。未补拷、覆盖或合并生成资源。full.log、client.log 两份原始日志保留。
+- 自研树与原服离线树分别按 MAIN.md 核 926、870 个对象。后者为 client-11-offline/lrmm-web，分离头 2b2a8bfc，运行资源和原服脚本与当前分支一致。重新运行 `sh scripts/test.sh --client-7-10`，Python 228+3 项、Node 专项成功。默认 `sh scripts/test.sh` 退出 0，Python 9858 测历时 708.144 秒，跳过 8。前述两个错误、一个失败涉及的 6+1+1 测均通过。JavaScript 跳过 1 项可选原始资源检查。原始素材及 i386 可选项不计通过。离线树仍干净。
+- 自研树 fd8f75b5 执行 `python3 -B server/check.py`，352 条、18 契约样例、6 事件流检查、163 状态路径通过。`server/s1 test` 使用独立 PG17 和 Go race，20 个包、265 个顶层测试成功，无竞态报告和跳过。核对测试簇 PID 和目录后执行 `server/s1 stop test`，核已停。共享 s8e 工具 14 测通过。`server/contentctl check` 核 558 条，v010.json 摘要 6d7bc9eb…，未变更参数。
+- f836936f 补齐管理页后，`node --no-sparkplug --test tests/js/test_remake_*.js tests/js/test_minimap_ui.js tests/js/test_map_bgm_ui.js tests/js/test_field_audio.js server/internal/admin/ui/admin_test.js` 共 126 项成功，无跳过。与此前 118 项有重合，不累计。fccac24b 提交的验收工具 56 模块 303 测通过。矩阵 9 测、静态复核 8 测、入口定位 4 测通过。严格模式仍拒签 8 项与两个场景，未放松条件。
+- 逐项读取 tar 并比对内部清单，563 项一致，外部摘要和 PLAY.md 复核一致。导出 review-087.html，SHA-256 为 de659767faa575879800b6195adb01a6bb44a25b155168714d66c774ef341d36。Chrome 159.0.8154.112 无头离线复验 352/30/16、待验 8/2/0、I37 决定与受理、11B02 异版标识、空查询和重置，1366、768、390 宽未横溢。无外部请求。这是报告页面回归，不算游戏实机验收。
+- rc6perf 验签后从空库建立独立 perf 预置。fixture-0lryh0j2 为两名模板 0、Lv40、各三宠，起点 050 (215,30)。drain-rc6perf-gvgkx_xn 核两租约释放、2 代次、连续两个两秒窗口在线与待存均为零后停服。没有开展锁屏时的固定位置追击。
