@@ -326,10 +326,15 @@ def freeze(p,cid,folder):
       for (const type of ['freeze','resume']) document.addEventListener(type,e=>{
         if(e.isTrusted) console.info('11D:'+e.type);
       },{capture:true,once:true});
-      window.addEventListener('pagehide',()=>{
+      // Console events can be lost at document teardown. Persist only three
+      // booleans in this disposable tab, independently of app operation keys.
+      const key='client11:pagehide:lock';
+      if(sessionStorage.getItem(key)!==null)throw Error('stale lifecycle observation');
+      window.addEventListener('pagehide',event=>{
         const busy=document.querySelector('main[inert][data-sync="waiting"]');
         const progress=document.getElementById('login-progress');
-        console.info(busy&&progress.textContent.includes('内容已更新')?'11D:locked':'11D:unlocked');
+        sessionStorage.setItem(key,JSON.stringify([event.isTrusted,!!busy,
+          !!progress&&progress.textContent.includes('内容已更新')]));
       },{capture:true,once:true});
     }""")
     frozen_at = millis()
@@ -364,7 +369,11 @@ def resume(p,frozen,cid,expected,folder):
         assert p.url==ui.URL and not p.locator('#world[data-player]').is_visible()
         navigation = p.evaluate("()=>performance.getEntriesByType('navigation')[0].type")
         cause = transition(p.timeline,OLD,NEW,navigation)
-        assert [e[0] for e in p.timeline if e[0].startswith('11D:')]==['11D:freeze','11D:resume','11D:locked']
+        assert [e[0] for e in p.timeline if e[0].startswith('11D:')]==['11D:freeze','11D:resume']
+        lock=p.evaluate("""()=>{const key='client11:pagehide:lock',flags=sessionStorage.getItem(key);
+            sessionStorage.removeItem(key);return JSON.parse(flags)}""")
+        save(folder/'pagehide.json',dict(trusted_inert_updated=lock))
+        assert lock==[True,True,True]
         current = cdp.send('Page.getFrameTree')['frameTree']['frame']['loaderId']
         assert current!=loader
         p.content_id = NEW
