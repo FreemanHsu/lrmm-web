@@ -49,7 +49,16 @@ def moved(start,end,item,src,dst):
     assert len(old)==len(new)==1
     source,a=old[0]
     target,b=new[0]
-    assert source==src and target==dst and a==item and b==dict(a,slot=b['slot'])
+    assert source==src and target==dst and a==item
+    # gameView decorates bag rows only. Gear and vault contain raw store.Item.
+    def stored(loc,row):
+        raw=dict(row)
+        if loc=='bag':
+            assert raw['kind']==201 and raw.pop('name',None)=='狩猎拳套'
+        else:
+            assert 'name' not in raw
+        return raw
+    assert stored(dst,b)==dict(stored(src,a),slot=b['slot'])
     assert b['slot']==-1 if dst=='gear' else 0<=b['slot']<80
     assert end['version']==start['version']+1
     return b

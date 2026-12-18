@@ -43,10 +43,37 @@ class Checks(unittest.TestCase):
 
     def test_deposit(self):
         item=dict(kind=201,id='token',bound=True,upgrade=1,qty=1,slot=6)
-        start=dict(version=3,bag=[item],economy=dict(vault=[],gear={}))
+        bag=dict(item,name='狩猎拳套')
+        start=dict(version=3,bag=[bag],economy=dict(vault=[],gear={}))
         def stored(**kw):
             return dict(version=4,bag=[],economy=dict(vault=[dict(item,slot=0,**kw)],gear={}))
-        self.assertEqual(moved(start,stored(),item,'bag','vault'),dict(item,slot=0))
+        self.assertEqual(moved(start,stored(),bag,'bag','vault'),dict(item,slot=0))
         for end in (stored(bound=False),stored(upgrade=0),dict(stored(),bag=[item]),dict(stored(),version=5)):
             with self.assertRaises(AssertionError):
-                moved(start,end,item,'bag','vault')
+                moved(start,end,bag,'bag','vault')
+
+    def test_game_view_roundtrip(self):
+        raw=dict(kind=201,id='weapon',qty=1,bound=True,upgrade=1,misses=1)
+        bag=dict(raw,name='狩猎拳套',slot=6)
+        worn=dict(raw,slot=-1)
+        vaulted=dict(raw,slot=0)
+        def frame(v,bag=None,gear=None,vault=None):
+            return dict(version=v,bag=[bag] if bag else [],
+                        economy=dict(gear={'weapon':gear} if gear else {},vault=[vault] if vault else []))
+        a=frame(1,bag=bag)
+        b=frame(2,gear=worn)
+        c=frame(3,bag=bag)
+        d=frame(4,vault=vaulted)
+        e=frame(5,bag=bag)
+        current=bag
+        for start,end,src,dst,expected in ((a,b,'bag','gear',worn),(b,c,'gear','bag',bag),
+                                           (c,d,'bag','vault',vaulted),(d,e,'vault','bag',bag)):
+            current=moved(start,end,current,src,dst)
+            self.assertEqual(current,expected)
+        for key,value in [('bound',False),('upgrade',0),('misses',2),('kind',202),('qty',2),
+                          ('id','other'),('name','狩猎拳套'),('slot',0)]:
+            with self.subTest(key=key),self.assertRaises(AssertionError):
+                moved(a,frame(2,gear=dict(worn,**{key:value})),bag,'bag','gear')
+        for invalid in (dict(bag,name='other'),dict(raw,slot=6)):
+            with self.assertRaises(AssertionError):
+                moved(b,frame(3,bag=invalid),worn,'gear','bag')
