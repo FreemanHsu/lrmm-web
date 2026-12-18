@@ -35,3 +35,25 @@ def service(key, row, near):
     assert ('报价有效' if near else '请靠近') in row['quote']
     if not near:
         assert all(row['blocked'])
+
+
+def category(error):
+    """Only return static codes. Playwright messages may include form data."""
+    message = str(error).lower()
+    for fragment, code in (
+        ('cannot read properties of undefined', 'missing-object'),
+        ('cannot read properties of null', 'missing-node'),
+        ('is not a function', 'not-callable'),
+        ('execution context was destroyed', 'context-replaced'),
+        ('different context', 'wrong-context'),
+        ('target page, context or browser has been closed', 'closed'),
+        ('strict mode violation', 'nonunique-selector'),
+        ('content security policy', 'script-policy'),
+        ('syntaxerror', 'js-syntax'),
+        ('referenceerror', 'js-reference'),
+        ('typeerror', 'js-type'),
+        ('timeout', 'timeout'),
+    ):
+        if fragment in message:
+            return code
+    return 'assertion' if isinstance(error, AssertionError) else 'other'

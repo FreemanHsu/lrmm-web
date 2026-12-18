@@ -11,9 +11,10 @@ from ..lab import BASE, ROOT, Installation
 from ..party.main import Run, ui, refresh, save, log, digest, OUTPUT
 from ..desktop import run as d
 from ..controls.main import cards
+from ..feedback.main import engage
 from ..progression.main import account
 from ..social import main as s
-from .checks import detail, group, service, transition
+from .checks import category, detail, group, service, transition
 
 OBSERVER = Path(__file__).with_name('observe.js')
 
@@ -176,6 +177,50 @@ def services(p):
     d.move(p,'057',91,110)
 
 
+def observe_fight(p, tones):
+    # The handle binds status and teardown to the exact execution context where
+    # the observer was created. Do not use wait_for_function on a global.
+    log('observer-install')
+    handle = p.evaluate_handle('() => (' + OBSERVER.read_text() + ')()')
+    try:
+        for _ in range(100):
+            status = handle.evaluate('observer => observer.status()')
+            if status['firstError'] or status['events']:
+                break
+            p.wait_for_timeout(50)
+        log('observer-ready', **status)
+        print('observer',status['frames'],status['events'],status['firstError'] or 'ok',flush=True)
+        assert not status['firstError'] and status['frames'] and status['events']
+        ui.shot(p,'level-before')
+        hero=p.locator('#battle-hud .party-card').first.locator('strong')
+        for i in range(24):
+            if d.meter(p,'#battle-hud .party-card:first-child .hp')<55:
+                d.use(p,8344)
+            xp=d.meter(p,'#game-xp')
+            enemy,cmd=engage(p,False)
+            assert cmd['target']==enemy
+            p.locator(f'#monster-list option[value="{enemy}"]').wait_for(state='detached',timeout=50000)
+            for _ in range(100):
+                if d.meter(p,'#game-xp')>xp:
+                    break
+                p.wait_for_timeout(50)
+            assert d.meter(p,'#game-xp')>xp
+            p.locator('#drop-list option[data-mine=true]').first.wait_for(state='detached')
+            p.wait_for_timeout(350)
+            log('kill',number=i+1,level=hero.inner_text(),xp=d.meter(p,'#game-xp'))
+            if not hero.inner_text().endswith(' Lv.1'):
+                break
+        p.locator('#jump-battle-hud').click()
+        ui.shot(p,'level-after')
+    finally:
+        try:
+            trace=handle.evaluate('observer => observer.finish()')
+            save('feedback',dict(trace, nodes=tones))
+        finally:
+            handle.dispose()
+    return trace
+
+
 def advance(p):
     d.game(p,'grant-gold')
     p.locator('#economy-toggle').click()
@@ -197,29 +242,7 @@ def advance(p):
     cdp.send('WebAudio.enable')
     p.locator('#sound-enabled').check()
     p.locator('#jump-battle-hud').click()
-    p.evaluate(OBSERVER.read_text())
-    p.wait_for_function("window[Symbol.for('client11.panels')].events.length>0")
-    ui.shot(p,'level-before')
-    hero=p.locator('#battle-hud .party-card').first.locator('strong')
-    for i in range(24):
-        if d.meter(p,'#battle-hud .party-card:first-child .hp')<55:
-            d.use(p,8344)
-        xp=d.meter(p,'#game-xp')
-        enemy=d.amber(p)
-        cmd,_=d.press(p,'#battle-attack','game')
-        assert cmd['target']==enemy
-        p.locator(f'#monster-list option[value="{enemy}"]').wait_for(state='detached',timeout=50000)
-        p.wait_for_function(r"xp=>+document.querySelector('#game-xp').textContent.match(/\d+/)[0]>xp",arg=xp)
-        p.locator('#drop-list option[data-mine=true]').first.wait_for(state='detached')
-        p.wait_for_timeout(350)
-        log('kill',number=i+1,level=hero.inner_text(),xp=d.meter(p,'#game-xp'),
-            tones=len([x for x in tones if 'oscillator' in x.lower()]))
-        if not hero.inner_text().endswith(' Lv.1'):
-            break
-    p.locator('#jump-battle-hud').click()
-    ui.shot(p,'level-after')
-    trace=p.evaluate("window[Symbol.for('client11.panels')]")
-    save('feedback',dict(trace, nodes=tones))
+    trace=observe_fight(p,tones)
     assert not trace['errors']
     change=transition(trace['events'])
     log('level-transition',change=change,frames=len(trace['frames']),
@@ -303,4 +326,4 @@ if __name__=='__main__':
         for frame in traceback.extract_tb(exc.__traceback__):
             if frame.filename.startswith(str(ROOT)):
                 print(Path(frame.filename).name,frame.lineno,frame.name)
-        raise SystemExit(type(exc).__name__) from None
+        raise SystemExit(type(exc).__name__+' '+category(exc)) from None

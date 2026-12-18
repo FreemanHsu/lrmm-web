@@ -34,3 +34,9 @@ class Checks(unittest.TestCase):
             service('shop',dict(row,blocked=[True,False]),False)
         with self.assertRaises(AssertionError):
             service('storage',row,False)
+
+    def test_diagnostics(self):
+        from .checks import category
+        self.assertEqual(category(ValueError('secret Cannot read properties of undefined')), 'missing-object')
+        self.assertEqual(category(RuntimeError('private content')), 'other')
+        self.assertEqual(category(AssertionError('private content')), 'assertion')
