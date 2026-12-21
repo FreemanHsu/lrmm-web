@@ -118,3 +118,7 @@ A–C 固定 890f5f03…，运行来源 eab4619c，2b2a8bfc 同清单。清洁�
 [Chrome 原生输入和双端互操作](../evidence/client-phase-11/matrix/runs/20261221-095-chrome.json)已核账。I47 通过，352 项中 277 通过、75 不适用。待验场景为 11B01 的 Safari 链路与 11B02。winpc2 已停，safari1 沿用现有准备，先核实 Safari 私密窗口与回环入口，再启陪测。
 
 095 离线快照 review-095.html 已核断网、筛选、逐行决定、键盘与四档布局，SHA-256 为 46c63527a2b3b7a70f195b5752b769a8c48db61e53c1e1e2325cd52dcaf5f862。17:36 base2 [单人三轮](../evidence/client-phase-11/performance.md)已逐帧复核，双人首轮锁屏排除。仍用 --fixed-window --run-missing 按原脚本续取双人三轮和候选六轮。
+
+### 2026-12-21 · 主线后台与双人接续
+
+773e3947 同版主线有效轮次为单人 1–3、双人 1。21:23 锁屏打断双人 2，保留排除。主线已另取真实隐藏、四次回收和冷热缓存，私有目录与告警见[性能报告](../evidence/client-phase-11/performance.md)。四轮回收的两处堆增长另以独立进程把 retention.ROUNDS 设为 16，主线和候选同样执行。原四轮保留，复算 16 轮时同样显式设置轮数。首四轮和最后四轮均报告，若仍持续增长须继续定位。前台采集脚本、阈值、固定位置、验收矩阵均不变。
