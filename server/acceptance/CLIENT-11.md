@@ -479,3 +479,7 @@ partyexpiry-czboockk 的请求和响应各 11 笔，4 个邀请，过期的原�
 ### 095 · macOS Chrome 与系统粘贴
 
 12 月 21 日 13:58–14:01，8e08407b，[实机操作](../../docs/evidence/client-phase-11/compatibility.md)与 [095](../../docs/evidence/client-phase-11/matrix/runs/20261221-095-chrome.json)。同一份 rc6，winpc2 的 chrome1 组合。compat-8kv27ah6 保存了 B 的三张截图、同号交易生命周期及核账。A 的系统粘贴由原生控件可访问性值及禁用状态核实，警告文案由 025 另验。A 双端核账前后回执 5→14，无成交，B 资产与账本未变。17:14 核 drain-winpc2-31cujo8u，16 条租约均释放，31 个代次，连续两个零窗口后停服。转 Safari 时桌面连接中断，未使用 safari1。
+
+### 12 月 21 日 · 主线单人三轮与服务收尾
+
+base2 的固定窗口单人补测与双人中断见[前台实测](../../docs/evidence/client-phase-11/performance.md)。19:09 复核 drain-base2-156rkbf8，18 个代次，两条租约均释放，两个完整窗口在线和待处理均为 0。已停服。外层 tar 校验通过，分发的 PLAY.md 与工作树逐字节相同。矩阵严格检查仍按预期拒签 11B01、11B02。

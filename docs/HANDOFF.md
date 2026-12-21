@@ -4,7 +4,7 @@
 
 [候选总览](evidence/client-phase-11/README.md)和[旧交互决定](evidence/client-phase-11/review/legacy-decisions.md)记录本轮边界。保持 rc6 的显式频道规则。分发时请让试玩者先读包旁的 PLAY.md。
 
-按[执行记录](tasks/CLIENT-11.md)与[逐项证据](evidence/client-phase-11/matrix/README.md)接续。先核实当前安装、摘要、端口、集群身份、在线租约和私有记录，再执行下一项。保持 v0.10 规则。原服只做历史对照和离线回归。A–C 采用同一冻结包，D 只用独立实验副本。d10004 已完成并停机，不复用原目录。Windows 临时 TLS 入口已撤，新机已关。12 月 21 日[七项范围决定](evidence/client-phase-11/review/followup.md)与 PLAY.md 已同步。余项为 I47、11B01 和 11B02。截至 094，已核两套离线回归和[两图物件及四图区域补证](evidence/client-phase-11/matrix/runs/20261219-088-mapreview.json)，性能专用两组角色和 macOS 实机角色均已准备，所有本轮服务已停。按[执行记录](tasks/CLIENT-11.md)最新条目核验，避免重复建号。历史合入记录如下。
+按[执行记录](tasks/CLIENT-11.md)与[逐项证据](evidence/client-phase-11/matrix/README.md)接续。先核实当前安装、摘要、端口、集群身份、在线租约和私有记录，再执行下一项。保持 v0.10 规则。原服只做历史对照和离线回归。A–C 采用同一冻结包，D 只用独立实验副本。d10004 已完成并停机，不复用原目录。Windows 临时 TLS 入口已撤，新机已关。12 月 21 日[七项范围决定](evidence/client-phase-11/review/followup.md)与 PLAY.md 已同步。[095](evidence/client-phase-11/matrix/runs/20261221-095-chrome.json) 实机签收 macOS Chrome 与 I47。仅余 11B01 的 Safari 路径与 11B02。主线固定位置单人三轮可用，双人首轮锁屏，需补主线双人三轮与候选六轮，另验两组真实后台、回收和冷暖启动。已核两套离线回归和[两图物件及四图区域补证](evidence/client-phase-11/matrix/runs/20261219-088-mapreview.json)，性能专用两组角色和 Safari 的 safari1 已准备。19:09 本轮服务已停。按[执行记录](tasks/CLIENT-11.md)最新条目核验，避免重复建号。历史合入记录如下。
 
 ## 当前主线与第十一阶段
 
