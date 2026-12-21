@@ -53,3 +53,13 @@ Playwright 默认焦点覆盖可能使同一窗口换标签后 document.hidden �
 ```
 
 在 1、4、8、16、24、32 次切图返回和重连后各取一份分组统计。最后静置再取一次。沿用正常网页按钮、活动租约检查、回到 050 同格与三宠校验。浏览器快照只在内存中按类别合并，不保留字符串、引用边、对象 ID 或调用栈。私有目录的 categories.json 中 counts 是节点个数，shallow_bytes 是该类别的节点自身字节之和，metrics 是拍照前双回收后的页面指标，resources 是资源计时缓冲区条目数。必须同时核对 meta.json、登录与移动回执、closed.json。每次快照都会扰动回收和编译，同一对象可由不同种类节点共同表示。不能用各类合计推导 JS 堆、进程总内存或直接证明某个对象泄漏。不能将该诊断算作前台、后台或四次回收的验收数据。
+
+延长实验分别在全新进程使用以下参数，安装名按实际独立实例填写。扩展类别只影响原生与对象分类，其他未命名节点归入其类型。比较时只在同一行命令对应的主线、候选之间比较。每条命令使用全新私有目录，原 32 次记录保留。
+
+```sh
+.venv/bin/python -B -c 'from server.acceptance.client11.performance import heap_profile as hp; hp.STOPS+=(48,64,80,96); hp.main()' base2
+.venv/bin/python -B -c 'from server.acceptance.client11.performance import heap_profile as hp; hp.STOPS=(1,4,8,16,32,48,64,96,128,160,192,224,256); hp.CLASSES=hp.CLASSES.union("InternalNode PerformanceEntry PerformanceLongTaskTiming PerformanceLongAnimationFrameTiming PerformanceEventTiming PerformanceNavigationTiming PerformanceScriptTiming PerformanceObserver PerformanceServerTiming PerformanceMark PerformanceMeasure PerformancePaintTiming PerformanceTiming ResourceTimingInfo ResourceResponse ResourceRequest XMLHttpRequest EventListener EventTarget Event MessageEvent Request Response Text HTMLScriptElement HTMLDivElement Node DOMTokenList CSSStyleDeclaration DOMRect ImageData ScriptPromiseResolver CanvasRenderingContext2D MutationObserver URL Window DocumentFragment ArrayBufferData".split()); hp.main()' base2
+.venv/bin/python -B -m server.acceptance.client11.performance.resource_lifetime base2
+```
+
+resource_lifetime 单独做 80 次往返和重连，按预设关键词汇总原生对象。第 80 次检查后只清理本页 Performance 时间线中的资源计时，保留 HTTP 缓存，静置 60 秒后刷新本页并验证原登录仍可用。新的文档重新安装测量观察器。只作释放对照。memory.tsv 中的 code_bytes 与 other_native_bytes 由堆分类实验产生，后者为未单列的原生分组，256 次时单列项目更多。resource_bytes 只在释放对照中统计。无对应计量的字段填短横线。

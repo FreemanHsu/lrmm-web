@@ -483,3 +483,7 @@ partyexpiry-czboockk 的请求和响应各 11 笔，4 个邀请，过期的原�
 ### 12 月 21 日 · 主线单人三轮与服务收尾
 
 base2 的固定窗口单人补测与双人中断见[前台实测](../../docs/evidence/client-phase-11/performance.md)。19:09 复核 drain-base2-156rkbf8，18 个代次，两条租约均释放，两个完整窗口在线和待处理均为 0。已停服。外层 tar 校验通过，分发的 PLAY.md 与工作树逐字节相同。矩阵严格检查仍按预期拒签 11B01、11B02。
+
+### 12 月 21–22 日 · 内存观察窗口
+
+[资源复核](../../docs/evidence/client-phase-11/performance.md)新增 140 个检查点。按[实测说明](client11/performance/README.md)在两边各 4 次独立无头实验，另有一次候选探索。使用已核验的 050 perf 组三宠合成角色，不重建账号。均保存退出并核账。主线停服 drain-base2-d8libenb、v9z1xcne、ynq54im4、n3m70z8x 分别为 25、31、33、34 个代次。候选 drain-rc6perf-igef3qg3、bwhccuav 分别为 4、7 个代次，均核实两条租约释放和两个零窗口。12 月 22 日 00:39 本轮各服务已停。
