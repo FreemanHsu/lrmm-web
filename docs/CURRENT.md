@@ -1,8 +1,8 @@
-# 当前事实 · 2026-12-19
+# 当前事实 · 2026-12-21
 
 ## 客户端十一联调中
 
-[rc6 交付评审](evidence/client-phase-11/README.md)汇总安装、恢复、兼容与逐项核验。试玩前先读[频道说明](evidence/client-phase-11/PLAY.md)。
+[rc6 交付评审](evidence/client-phase-11/README.md)汇总安装、恢复、兼容与逐项核验。试玩前先读[频道、换装、复活及声画说明](evidence/client-phase-11/PLAY.md)。[七项延期决定](evidence/client-phase-11/review/followup.md)已按首发范围复核，原始缺口保留。
 
 从 131f3a0b 开始的 [十一阶段](tasks/CLIENT-11.md)在独立工作树进行。主线复现、合成账号的组队战斗与交易、第三端隐私和双端独立重登见[联调记录](../server/acceptance/CLIENT-11.md)。正式服、既有候选和客户端入口均未切换。恢复后同次登录净 7200.780 秒，独立新号已达 Lv50。Windows 11 Chrome 的隔离实机路径通过，S9-A 实验版本已封存。[兼容性](evidence/client-phase-11/compatibility.md)和[性能](evidence/client-phase-11/performance.md)仍按组合独立判定。
 

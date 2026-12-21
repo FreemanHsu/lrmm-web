@@ -18,7 +18,10 @@ def snapshot():
     with (HERE.parent/'review/legacy-decisions.tsv').open(encoding='utf8', newline='') as f:
         decisions = list(csv.DictReader(f, delimiter='\t'))
     check(len(decisions) == 63, 'check the approved legacy scope')
-    for item in decisions:
+    with (HERE.parent/'review/scope-20261221.tsv').open(encoding='utf8', newline='') as f:
+        added = list(csv.DictReader(f, delimiter='\t'))
+    check({r['id'] for r in added} == {'K12','W12','W28','V06','V07','V10','W22'}, 'scope mismatch')
+    for item in decisions + added:
         record = records[item['id']]
         check('decision' not in record, 'duplicate decision')
         record['decision'] = {k: item[k] for k in list(item)[1:9]}
