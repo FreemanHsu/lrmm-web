@@ -42,3 +42,14 @@ Playwright 默认焦点覆盖可能使同一窗口换标签后 document.hidden �
 本机同时连接 144 Hz 显示器时，未指定位置的窗口实测可出现 13.9 毫秒中位数，不满足预定的 60 Hz。使用 `performance.series base2 --fixed-window --run-missing` 和 `performance.series rc6perf --fixed-window --run-missing` 各取全新六轮。仅增加 Chrome 启动参数 `--window-position=100,100`，不改系统显示设置或采样、统计脚本。实际是否达到 60 Hz 仍由每次原始帧判定。每完成一轮核对告警，刷新率不符即停止后续采样。复算时仍带 `--fixed-window`，两种启动参数的样本必须分开，旧轮仍核完整性并打印告警。必须同一配置完成两组六轮，并逐轮复核所有异常。
 
 固定位置组还由外层进程在开始前、约每五秒及正常结束时读取 macOS 锁定标记。只保存时间、状态与轮次目录名到私有 console.json。状态不明或锁定时不启动下一轮，中途锁定让当前轮正常保存退出，整轮不采纳。窗口不足 600 秒、时钟倒退、两次检查相隔超过十秒也不采纳。逐帧焦点与可见性仍单独核验，轮询无法排除间隔内短暂锁屏。
+
+## 堆增长定位
+
+四次回收诊断有告警时，先按同样步骤在单独进程做 16 次往返。与原四次分开，原始目录均保留。16 次版本的汇总和比较也需使用相同的 ROUNDS 值。另做 32 次浏览器堆分类观测，默认使用新建的无头 Chrome，仅用于定位内存。两边均由主会话先核身份，各在自己的服务运行期间执行。把下面的 base2 换为 rc6perf 可在候选执行。
+
+```sh
+.venv/bin/python -B -c 'from server.acceptance.client11.performance import retention,console; assert console.sample()=="open"; retention.ROUNDS=16; retention.main()' base2
+.venv/bin/python -B -m server.acceptance.client11.performance.heap_profile base2
+```
+
+在 1、4、8、16、24、32 次切图返回和重连后各取一份分组统计。最后静置再取一次。沿用正常网页按钮、活动租约检查、回到 050 同格与三宠校验。浏览器快照只在内存中按类别合并，不保留字符串、引用边、对象 ID 或调用栈。私有目录的 categories.json 中 counts 是节点个数，shallow_bytes 是该类别的节点自身字节之和，metrics 是拍照前双回收后的页面指标，resources 是资源计时缓冲区条目数。必须同时核对 meta.json、登录与移动回执、closed.json。每次快照都会扰动回收和编译，同一对象可由不同种类节点共同表示。不能用各类合计推导 JS 堆、进程总内存或直接证明某个对象泄漏。不能将该诊断算作前台、后台或四次回收的验收数据。
