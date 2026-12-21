@@ -116,3 +116,5 @@ A–C 固定 890f5f03…，运行来源 eab4619c，2b2a8bfc 同清单。清洁�
 ### 2026-12-21 · 095
 
 [Chrome 原生输入和双端互操作](../evidence/client-phase-11/matrix/runs/20261221-095-chrome.json)已核账。I47 通过，352 项中 277 通过、75 不适用。待验场景为 11B01 的 Safari 链路与 11B02。winpc2 已停，safari1 沿用现有准备，先核实 Safari 私密窗口与回环入口，再启陪测。
+
+095 离线快照 review-095.html 已核断网、筛选、逐行决定、键盘与四档布局，SHA-256 为 46c63527a2b3b7a70f195b5752b769a8c48db61e53c1e1e2325cd52dcaf5f862。17:36 base2 [单人三轮](../evidence/client-phase-11/performance.md)已逐帧复核，双人首轮锁屏排除。仍用 --fixed-window --run-missing 按原脚本续取双人三轮和候选六轮。
