@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-23",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.113 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "commit": "a6266f2d6cda54c3dcd9aaef10984cc0351c8f0c",
+  "sample": "bands-income-y4j8riie，high6 高阶预置两号仅核收益，时长来自 133 的独立普通恢复号",
+  "rows": [
+    {
+      "id": "11B03",
+      "active_seconds": 7204.679,
+      "lv50_run": "20261222-109-natural",
+      "action": "独立高级号在 094 打固定 1911，在 245 分别打普通 2034 与固定 2035，各两次",
+      "page": "两号各从 22990 GP 开始，现场核目标、经验、钱包、绑定额和结算",
+      "accepted": "1911 每杀 154 GP、135538888887 经验，2034 每杀 110 GP、5191052631578 经验，2035 每杀 138 GP、15573157894734 经验",
+      "write": "钱包分别到 23298 和 23486，绑定额均仍为 22990，交易笔数均零",
+      "event": "1911 两场分别用药 2、1 次。另四场均为零，击杀收益与其他收支分列",
+      "final": "高级号不计时。133 独立恢复号一次登录、六图、三宠、六项任务，净活跃 7204.679 秒",
+      "relogin": "高阶两号独立回看，普通号重启核读见 134，完整存档核对见 135",
+      "actual": "恢复单号净活跃 7204.679 秒，109 普通新号自然 Lv50，110 另三模板首段，三类目标收益核清",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}
