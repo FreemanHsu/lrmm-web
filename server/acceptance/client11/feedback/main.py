@@ -11,6 +11,7 @@ import time
 import traceback
 
 from server.acceptance.client11 import lab
+from server.acceptance.client11.performance import console
 from server.acceptance.client11.compat.peer import ledger
 from server.acceptance.client11.desktop import run as desktop
 from server.acceptance.client11.party import main as flow
@@ -352,6 +353,8 @@ def main():
     if bool(args.prior)!=(args.mode=='focus'):
         parser.error('--prior feedback-xxxxxxxx is required for focus only')
     assert re.fullmatch('feedback(?:-[a-z0-9]+)?',args.group) and lab.BASE==flow.ORIGIN
+    if console.sample() != "open":
+        parser.error("A visible, unlocked desktop is required for the feedback probe.")
     site = lab.Installation(args.installation)
     assert not site.baseline['active']
     ui.BASE,ui.URL = lab.BASE,lab.BASE+'/?mode=remake'

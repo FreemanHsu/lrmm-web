@@ -1,11 +1,11 @@
 # 11A03 / B16 / B42 实际切页与转火
 
-由主会话在客户端十一工作树根目录执行，独占已验清单的 rc6high、v0.10 原参数、零在线。使用两个普通未登录账号，不加载 high 预置。第二条只用于尚未建立的组。中断留现场，查账后另选 visibility2 等新组，禁止盲重试。需要可交互的图形桌面，运行时勿抢焦点。
+由主会话在客户端十一工作树根目录执行，独占已验清单的 rc7high、v0.10 原参数、零在线。使用两个普通未登录账号，不加载 high 预置。第二条只用于尚未建立的组。中断留现场，查账后另选 visibility2 等新组，禁止盲重试。需要可交互的图形桌面，运行时勿抢焦点。
 
 ```sh
 .venv/bin/python -B -m unittest server.acceptance.client11.visibility.test_visibility
-.venv/bin/python -B -m server.acceptance.client11.lab rc6high visibility 2
-.venv/bin/python -B -m server.acceptance.client11.visibility.main rc6high visibility
+.venv/bin/python -B -m server.acceptance.client11.lab rc7high visibility2 2
+.venv/bin/python -B -m server.acceptance.client11.visibility.main rc7high visibility2
 ```
 
 - A 为模板 0，B 为模板 1，分开 Chrome 上下文。B 全程旁观，不加入队伍。两人同到 003 (27,182)。按普通页面控件提交，双端只读 state、SSE 和受隔离的回执核账。选中第二只时应保持原攻击并解除自动补药，重新按普攻才转火。核本人和旁观主人与一宠目标、两怪 HP，保留前后截图。怪物主动追击和玩家攻击分开。停止后旧怪仍可反击，主人与宠物不得自动重选或重发。
@@ -15,3 +15,5 @@
 打印出的私有 visibility-* 目录保留 run.json、work.jsonl、network.jsonl、stream.json、commands.json、ledger.json 和截图。缺 result.json 即中断，查看 uncovered。任一端未见 chase 时追击待验。离线单测只检查判据，不计真实浏览器结果或活跃时长。
 
 另可给 main 加 `--target-only`，在无头 Chrome 专测转火和停战，保留 650 ms 战斗观察，但不创建遮挡页。run.json 明示开关，result.json 的 mode 为 targets 且 uncovered 包含 native-visibility。此路径不得用于签真实后台。独立切页与回前台的证据来自 [feedback](../feedback/README.md) 真实 Chrome 测试。桌面锁定或驱动模拟焦点时不得把失焦当作隐藏。
+
+完整切页在读取账号前检查控制台锁定状态，锁定或无法判断时停止，不计实测。无头 --target-only 仍可独立检查转火。

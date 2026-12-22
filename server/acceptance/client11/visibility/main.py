@@ -10,6 +10,7 @@ import time
 import traceback
 
 from ..lab import Installation, BASE, ROOT
+from ..performance import console
 from ..extension.evidence import revision
 from ..progression.main import Network, account, OUTPUT
 from ..workshop.main import projected, save, digest
@@ -234,6 +235,8 @@ def main():
     parser.add_argument('group',type=c.group_name)
     parser.add_argument('--target-only',action='store_true',help='no tab switch, headless combat only')
     args = parser.parse_args()
+    if not args.target_only and console.sample() != "open":
+        parser.error("A visible, unlocked desktop is required for the tab switch.")
     for key in list(os.environ):
         if key.startswith(('PG','DEBUG','PWDEBUG','S1_','LRMM_')):
             del os.environ[key]
