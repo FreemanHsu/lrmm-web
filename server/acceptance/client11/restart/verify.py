@@ -87,8 +87,20 @@ def windows(folder, meta, summary, extra):
 
 
 def match_withdraw(meta, report, final, stages):
+    c.restore_name(report['source'])
     assert re.fullmatch(r'withdraw[1-9][0-9]*',report['target'])
-    assert report['source']==Path(meta['installation']).name
+    match_backup(meta,report,final,stages)
+
+
+def match_backup(meta, report, final, stages):
+    source,target=report['source'],report['target']
+    if re.fullmatch(r'rc[1-9][0-9]*',source):
+        c.restore_name(target)
+    else:
+        c.restore_name(source)
+        assert re.fullmatch(r'withdraw[1-9][0-9]*',target)
+    assert meta['installation']==str(LAB/source)
+    assert all(isinstance(v,str) and v.isdecimal() for v in (meta['system_id'],report['system_id']))
     assert report['package']==meta['package']==PINS[report['source']]==PINS[report['target']]
     assert report['system_id']!=meta['system_id'] and report['totals']==final[0]
     assert recovery.ARCHIVE.fullmatch(report['archive']) and c.HEX.fullmatch(report['sha256'])

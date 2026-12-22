@@ -166,3 +166,13 @@ c11fresh winpc4 walkchecks1 1 walkchecks.main
 c11fresh winpc4 switchkeys1 2 switchkeys.main
 c11fresh winpc4 partyexpiry1 2 partyexpiry.main
 ```
+
+## 双份宠物流水和未开放范围
+
+两份恢复记录均完成后，按事先封存的自然组样本摘要运行，LV50 与两轮 REHEARSAL 变量均是本轮成功输出的绝对路径。程序读取两份已核来源的备份并逐版本比较三只出战宠，检查等级、经验和实例连续性，不登录数据库。
+
+```sh
+c11run petledger rc7 --sample "$LV50" --restore "$REHEARSAL_RC7_RESTORE3" --withdrawal "$REHEARSAL_RESTORE3_WITHDRAW3" --seal "$LV50_SEAL_SHA256"
+```
+
+scope 完成后另按[核对器说明](../../../docs/evidence/client-phase-11/impact/boundaries/README.md)复算界面结果。自动提取仅提供索引，不自动签收。
