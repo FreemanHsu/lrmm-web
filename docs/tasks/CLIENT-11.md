@@ -138,3 +138,9 @@ rc6 的 .113 四档 80 项均命中。Safari 原生登录失败，禁止签完�
 ### 2026-12-22 · rc7 冻结
 
 [安装手册](../evidence/client-phase-11/release.md)与同目录试玩说明已对齐分发包。构建代码 f4f0ef4c，打包树 993e8922，外层 tar ed1aef3cc8fb8f04f8d2ca31fd0ab633a1310d5d8c6b974fbd65cfc13cdcc990，893880320 字节。server/contentctl check 与独立重建通过，第二份内清单及 tar 均用 cmp 逐字节复核。旧版 review-097.html 已核离线筛选、键盘和窄屏，SHA-256 为 18fff4fe5d08ea930e8b5b4017da9822b15cde1e805d77ebb3abea972396736f。未改旧分发物。新建[复验队列](../evidence/client-phase-11/impact/README.md)，D 两行单列，A–C 从 396 行待验重新开始。
+
+### 2026-12-22 · rc7 复验入口
+
+本轮[复跑顺序与备份依赖](../../server/acceptance/client11/REPLAY.md)区分主源、独立高阶样本、恢复前后和实机。12:14 前一批失败样本结束，winpc2 的 B 等待 900 秒超时，租约自然到期后经普通登录取消选角，双方资产未变。drain-winpc2-e8un_uoc 核 16 租约均释放、33 个登录代次、连续两个零窗口，已停。新包 winpc4 以空库冷启，safari1 预备 compat-9t8w6caz，陪测 compat-6z87cdj3。原生 Safari 无痕、默认缩放已能登录，角色勾选后进入按钮可用。进入时 Mac 锁屏，当前不签后续实机结果。
+
+rc7high、rc7perf、rc7load、winpc3 从新 tar 分别解压并核 563 项，私有 PG17 初始化后已停，没有启动这四个游戏实例。专树与原服离线树分别核 926、870 项，离线树切至 f4f0ef4c。rc7-default-YVefmfZs 中 client-7-10 的 228 + 3 项 Python 和 Node 专项通过。server/check.py 含 18 契约样例、6 事件流、163 路径、352 条映射通过。重制版 Node 等合计 127 通过、无跳过。60 个 client11 模块 312 项通过。默认脚本与服务端竞态仍须收尾。
