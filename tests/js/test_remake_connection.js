@@ -170,3 +170,35 @@ test('late catalog probes, absent or malformed headers and unrelated endpoints d
  await assert.rejects(c.request('config'),/content changed/);
  assert.equal(reloads(),1);
 });
+
+test('only same-origin POST overrides no-referrer for Safari and carries CSRF, redirects fail closed',async t=>{
+ const c=new RemakeConnection({});
+ c.csrf='synthetic';
+ const requests=[];
+ t.mock.method(global,'fetch',async(path,init)=>{
+  requests.push([path,init]);
+  return {ok:true,json:async()=>({})};
+ });
+ const body={name:'星辰'};
+ await c.request('login',body);
+ await c.request('config');
+ await c.request('state');
+ assert.deepEqual(requests.map(([path])=>path),['/api/login','/api/config','/api/state']);
+ for(const [,init] of requests){
+  assert.equal(init.mode,'same-origin');
+  assert.equal(init.redirect,'error');
+  assert.equal(init.cache,'no-store');
+ }
+ const post=requests[0][1];
+ assert.equal(post.method,'POST');
+ assert.equal(post.referrerPolicy,'strict-origin');
+ assert.equal(post.headers['X-CSRF-Token'],'synthetic');
+ assert.equal(post.headers['Content-Type'],'application/json');
+ assert.deepEqual(JSON.parse(post.body),body);
+ for(const [,get] of requests.slice(1)){
+  assert.equal(get.method??'GET','GET');
+  assert.equal(get.referrerPolicy,undefined);
+  assert.equal(get.headers?.['X-CSRF-Token'],undefined);
+  assert.equal(get.body,undefined);
+ }
+});

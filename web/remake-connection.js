@@ -159,7 +159,9 @@ class RemakeConnection {
  async request(path,body){
   if(this.reloading)throw Error('content changed');
   const init={mode:'same-origin',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)};
-  if(body)Object.assign(init,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':this.csrf},body:JSON.stringify(body)});
+  // WebKit sends Origin: null under the page's no-referrer policy.
+  // Same-origin POSTs need the origin, never the page path or query.
+  if(body)Object.assign(init,{method:'POST',referrerPolicy:'strict-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':this.csrf},body:JSON.stringify(body)});
   const g=this.generation;
   const response=await fetch('/api/'+path,init);
   if(!body&&(path==='config'||path==='state')&&g===this.generation){
