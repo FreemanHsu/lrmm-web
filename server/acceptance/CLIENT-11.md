@@ -509,3 +509,9 @@ base2 的固定窗口单人补测与双人中断见[前台实测](../../docs/evi
 rc7-default-YVefmfZs 由 5352566e 发起。原服离线树 f4f0ef4c，web、gateway、scripts 与 tests 无差异，缓存 870 项。sh scripts/test.sh --client-7-10 的 Python 228+3 通过，Node 24 通过。sh scripts/test.sh 成功退出，Python 报告 9858 项，874.913 秒，跳过 8 项。JavaScript 另跳过 1 项可选原始资源。两套回归均为离线，未接 1707。已复查离线树干净。
 
 自研缓存 926 项验签成功。server/check.py、127 个 Node 测试、60 个验收模块 312 项通过。server/s1 test 独立测试 PG，Go race 20 个包、265 个顶层测试，零失败、跳过及竞态报告。已核 PID、命令、PG 目录和私有套接字后停测试簇。
+
+## 101–102 · rc7 的 S9-A 再验
+
+9b83ca14 以 extension.build rc7 d10005 新建四个独立副本，逐一核 diff、disabled、plan，三版 catalog 和 simulation 与 d10004 逐字节相同。仅本次计划用于 extension.lifecycle，SHA-256 为 bd3d6ba868b5e71d627178dee1ff0bee1251938fa92acf67824aa0c0e295f5c7。Chrome 159.0.8154.113 无头，临时驱动副本关闭强制焦点。逐份比对连接脚本均为 rc7，三版程序和内容 ID 分别同 077–078。四实例的包清单为 A 与拒绝副本 b3a3dfd7be955b113780ec14170a8210129a13717d7001f63840d5cfa214768e，B 273a682cf57669afa0908171462ab756a186e2ce556047c47cc5cd5dc3611cf1，C cc385d35542112441aeb86b40e7321c5db1fb4974d71a94b97742186347a29a3。D 固定本次增量 B，仅为独立试验。
+
+[101](../../docs/evidence/client-phase-11/matrix/runs/20261222-101-extension.json) 旧报价冻结时剩 118249 ms，拒绝前后 91434、91417 ms，进程密钥与内容均变化，不能单独归因为版本号。[102](../../docs/evidence/client-phase-11/matrix/runs/20261222-102-retirement.json) 另等自然到期。A、B 两次 dump 的 SHA-256 为 84786b50a541b1626dea87044f02270f35b17945d6c62e37d7349a4165d82b98 与 b201d42971dc244fa9721f7ef0838fbcaa4bb36bcafbd19360723152213cf231。全库两角色无未决 232 保底。分别核对两版独立重登及四副本已停、无网络配置。试验内容与数值未带回主候选。
