@@ -63,3 +63,9 @@ Playwright 默认焦点覆盖可能使同一窗口换标签后 document.hidden �
 ```
 
 resource_lifetime 单独做 80 次往返和重连，按预设关键词汇总原生对象。第 80 次检查后只清理本页 Performance 时间线中的资源计时，保留 HTTP 缓存，静置 60 秒后刷新本页并验证原登录仍可用。新的文档重新安装测量观察器。只作释放对照。memory.tsv 中的 code_bytes 与 other_native_bytes 由堆分类实验产生，后者为未单列的原生分组，256 次时单列项目更多。resource_bytes 只在释放对照中统计。无对应计量的字段填短横线。
+
+## 浏览器升级
+
+固定位置相同但 Chrome 的完整版本变化时，分别复算。例为 `performance.series base2 --fixed-window --chrome-version 159.0.8154.113`，新采样在末尾加 `--run-missing`。候选换为 rc6perf。实际命令使用前述 Python 模块前缀。旧版传 159.0.8154.112 离线复算，不降级系统浏览器。
+
+调度器新增采样默认读取已安装应用的版本，开始前和每次启动前核对。记录选择使用浏览器实际报告的版本。其他版本仍复核清单、脚本、统计、关闭状态与中断，另列其告警，不填补当前版本的轮号。同版本同轮不得重复入组。跨组比较仍核两边每版六次，不改变 run.py、report.py 或 observe.js。

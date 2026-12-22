@@ -126,3 +126,7 @@ A–C 固定 890f5f03…，运行来源 eab4619c，2b2a8bfc 同清单。清洁�
 ### 2026-12-22 · 两版内存复核与余项
 
 主线有效 60 Hz 样本为单人三轮及双人 1、2。双人 3 的 oniv3jym 锁屏排除，按原命令补一轮。主线后台、冷暖、4 次与 16 次回收已有独立样本。rc6perf 仍需六轮正式前台及同法四组诊断。两边各 32、96、256 次堆分类与 80 次刷新均已[复核](../evidence/client-phase-11/performance.md)，不能抵扣上述实测。11B01 仍须 Safari 使用 winpc2 的 safari1 组合。各安装不同时启动。
+
+### 2026-12-22 · 08:41 完整版本分组
+
+两套安装均已停，沿用现有 perf 组。Chrome .113 已替换 .112。按[启动说明](../../server/acceptance/client11/performance/README.md)显式带 --chrome-version 159.0.8154.113，分别在 base2、rc6perf 采固定位置完整六轮和短诊断。旧版单人 1–3、双人 1–2 只在 .112 组有效。原始数据和中断告警保留。Safari 独立，winpc2 的 safari1 未启。
