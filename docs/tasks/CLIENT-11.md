@@ -130,3 +130,7 @@ A–C 固定 890f5f03…，运行来源 eab4619c，2b2a8bfc 同清单。清洁�
 ### 2026-12-22 · 08:41 完整版本分组
 
 两套安装均已停，沿用现有 perf 组。Chrome .113 已替换 .112。按[启动说明](../../server/acceptance/client11/performance/README.md)显式带 --chrome-version 159.0.8154.113，分别在 base2、rc6perf 采固定位置完整六轮和短诊断。旧版单人 1–3、双人 1–2 只在 .112 组有效。原始数据和中断告警保留。Safari 独立，winpc2 的 safari1 未启。
+
+### 2026-12-22 · 096–097
+
+rc6 的 .113 四档 80 项均命中。Safari 原生登录失败，禁止签完整兼容。独立三策略对照见联调记录。连接脚本修复 f4f0ef4c，新清单 06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d，仅一项差异，二进制和内容未变。涉及会话及全部写请求，原长测、恢复和登录结果只作历史对照。新实例 winpc4 用于 macOS，winpc3 留作 Windows。

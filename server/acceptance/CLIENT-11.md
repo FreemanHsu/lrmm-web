@@ -487,3 +487,9 @@ base2 的固定窗口单人补测与双人中断见[前台实测](../../docs/evi
 ### 12 月 21–22 日 · 内存观察窗口
 
 [资源复核](../../docs/evidence/client-phase-11/performance.md)新增 140 个检查点。按[实测说明](client11/performance/README.md)在两边各 4 次独立无头实验，另有一次候选探索。使用已核验的 050 perf 组三宠合成角色，不重建账号。均保存退出并核账。主线停服 drain-base2-d8libenb、v9z1xcne、ynq54im4、n3m70z8x 分别为 25、31、33、34 个代次。候选 drain-rc6perf-igef3qg3、bwhccuav 分别为 4、7 个代次，均核实两条租约释放和两个零窗口。12 月 22 日 00:39 本轮各服务已停。
+
+## 2026-12-22 · rc6 的原生 Safari 登录阻断
+
+096 从同一 tar 新装 rc6view，PG17.12，schema 15，空库，.113 无头网页重新核实四档 80 组合。私有 desktop-wybky922 的事件、截图摘要、accounting.json 与 drain-rc6view-y1xn89os 两窗口一致。097 为 winpc2 普通玩家 A 的三个失败尝试，B 已登录等待。登录失败未记录凭据、报文或具体 HTTP 状态。
+
+另在 [::1] 的临时回环地址 18972 提供 no-referrer 页面，配置请求设置短时 HttpOnly 测试 cookie，随后同源 JSON POST 空对象，带固定测试头，拒绝跳转。真实 Safari 无痕窗口及服务端均观察到三次 cookie、站点与头校验匹配。默认策略的 Origin 为 null，Referer 为空。same-origin 返回匹配的 Origin，但含页面路径。strict-origin 返回匹配的 Origin，Referer 只含源。这是独立诊断，不能算作游戏登录成功。f4f0ef4c 只为同源 POST 指明 strict-origin，保留服务器来源检查、反跨站请求伪造校验和拒绝重定向。定向测试 11/11，重制版 Node 回归通过。563 项仅 web/remake-connection.js 变动，二进制逐字节一致。
