@@ -7,7 +7,7 @@ import os
 import argparse
 
 from .. import lab
-from . import retention, run
+from . import compare, retention, run
 from ...s1 import browser as ui
 
 
@@ -100,7 +100,7 @@ def probe(site, browser, out):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('installation',choices=('base2','rc6perf'))
+    parser.add_argument('installation',choices=compare.INSTALLATIONS)
     args=parser.parse_args()
     site=lab.Installation(args.installation)
     assert site.baseline['active']==0

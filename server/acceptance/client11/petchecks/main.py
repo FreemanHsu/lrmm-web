@@ -382,7 +382,7 @@ def idle(site):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('installation',choices=('rc6high',))
+    parser.add_argument('installation',choices=('rc6high','rc7high',))
     parser.add_argument('group',choices=('high8',))
     args=parser.parse_args()
     site=Installation(args.installation)

@@ -69,3 +69,23 @@ resource_lifetime 单独做 80 次往返和重连，按预设关键词汇总原�
 固定位置相同但 Chrome 的完整版本变化时，分别复算。例为 `performance.series base2 --fixed-window --chrome-version 159.0.8154.113`，新采样在末尾加 `--run-missing`。候选换为 rc6perf。实际命令使用前述 Python 模块前缀。旧版传 159.0.8154.112 离线复算，不降级系统浏览器。
 
 调度器新增采样默认读取已安装应用的版本，开始前和每次启动前核对。记录选择使用浏览器实际报告的版本。其他版本仍复核清单、脚本、统计、关闭状态与中断，另列其告警，不填补当前版本的轮号。同版本同轮不得重复入组。跨组比较仍核两边每版六次，不改变 run.py、report.py 或 observe.js。
+
+## rc7perf 与 Chrome .113
+
+保留 rc6perf 命令和原始证据。新组先确认两套独立安装已登记并分别具备 perf 角色。按前述规程一次只启动一个服务，每次采集前确认零租约、屏幕解锁。固定位置组按实际完整版本单列，禁止混用 .112 与 .113。分别在对应服务运行期间执行以下采集。
+
+```sh
+P=server.acceptance.client11.performance
+.venv/bin/python -B -m "$P.series" base2 --fixed-window --chrome-version 159.0.8154.113 --run-missing
+.venv/bin/python -B -m "$P.series" rc7perf --fixed-window --chrome-version 159.0.8154.113 --run-missing
+```
+
+分别将两次输出的六个有效目录存为 BASE、RC 数组。离线执行以下核验。traceaudit 未传 --candidate 时仍按 rc6perf 读取 --current。
+
+```sh
+.venv/bin/python -B -m "$P.compare" rc7perf --baseline "${BASE[@]}" --current "${RC[@]}"
+.venv/bin/python -B -m "$P.traceaudit" base2 "${BASE[@]}" --candidate rc7perf --current "${RC[@]}"
+.venv/bin/python -B -m "$P.traceaudit.table" rc7perf "${RC[@]}"
+```
+
+冷暖缓存保留原 cachecheck.main 文件和旧入口。新入口按 [缓存规程](cachecheck/README.md) 串行采集，分别用 `-m "$P.cachecheck" base2` 和 `-m "$P.cachecheck" rc7perf`，再以 `-m "$P.cachecheck" --candidate rc7perf --compare "$BASE_CACHE" "$RC_CACHE"` 离线比较。后台、回收、heap_profile 和 resource_lifetime 同样接受 rc7perf，按原规程独立采集。

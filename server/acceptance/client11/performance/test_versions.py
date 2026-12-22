@@ -55,3 +55,31 @@ class Versions(TestCase):
             (prior/'closed.json').write_text('{"clean":false}')
             with self.assertRaises(AssertionError):
                 select(new)
+
+    def test_candidate_selection(self):
+        from .traceaudit import __main__ as audit
+        from . import compare
+        folders=['a','b','c','d','e','f']
+        for candidate,flags in [('rc6perf',[]),('rc7perf',['--candidate','rc7perf'])]:
+            args=['audit','base2',*folders,'--current',*folders,*flags]
+            identity=dict(chrome='159.0.8154.113',chrome_args=compare.FIXED)
+            with patch('sys.argv',args), patch.object(audit,'group') as group, \
+                 patch.object(compare,'compare',return_value=[]), patch('builtins.print'):
+                group.return_value=dict(identity=identity,rounds=[])
+                audit.main()
+                self.assertEqual([c.args[1] for c in group.call_args_list],['base2',candidate])
+
+    def test_cache_pair(self):
+        from .cachecheck import __main__ as cache
+        from . import compare
+        for candidate in compare.CANDIDATES:
+            args=['cache','--candidate',candidate,'--compare','left','right']
+            with patch('sys.argv',args), patch.dict('os.environ'), patch('builtins.print'), \
+                 patch.object(cache.probe,'replay') as replay, patch.object(cache.probe,'same_machine') as check:
+                replay.side_effect=[(dict(system_id=i,chrome='159.0.8154.113'),{}) for i in (1,2)]
+                cache.main()
+                self.assertEqual([c.args[1] for c in replay.call_args_list],['base2',candidate])
+                check.assert_called_once()
+        self.assertEqual(cache.probe.NAMES,('base2','rc6perf'))
+        self.assertEqual(cache.probe.scripts()['main.py'],
+                         'ec658c394a5f46a23ab1ba4bcd1b9d6ced9b09964fef27715a801717af8686e9')

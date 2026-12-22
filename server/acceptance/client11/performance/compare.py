@@ -8,6 +8,8 @@ from server.acceptance.client11.performance import console
 from server.acceptance.client11.performance.report import stats, summary, assess
 
 
+CANDIDATES = ('rc6perf','rc7perf')
+INSTALLATIONS = ('base2', *CANDIDATES)
 DEFAULT = ['--no-proxy-server','--enable-features=ThrottleMainFrameTo60Hz']
 FIXED = DEFAULT + ['--window-position=100,100']
 SEPARATE = {'document.hidden not observed','focus loss not observed'}
@@ -78,7 +80,7 @@ if __name__=='__main__':
     if not __debug__:
         raise SystemExit('assertions required')
     parser = ArgumentParser()
-    parser.add_argument('candidate',choices=['rc6perf'])
+    parser.add_argument('candidate',choices=CANDIDATES)
     parser.add_argument('--baseline',nargs=6,type=Path,required=True)
     parser.add_argument('--current',nargs=6,type=Path,required=True)
     args = parser.parse_args()

@@ -1,4 +1,4 @@
-"""rc6 / relations / three empty synthetic players. Ordinary Chrome controls only."""
+"""rc6/rc7 / relations / three empty synthetic players. Ordinary Chrome controls only."""
 import argparse
 from pathlib import Path
 import platform
@@ -604,7 +604,7 @@ class Run(s.Session):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument('installation',choices=['rc6'])
+    ap.add_argument('installation',choices=['rc6','rc7'])
     ap.add_argument('group',type=group_name)
     ap.add_argument('--history',action='store_true')
     args=ap.parse_args()

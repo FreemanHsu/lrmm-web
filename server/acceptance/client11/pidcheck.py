@@ -1,4 +1,5 @@
 """11C02. Test control's foreign PID and expired PID paths on a new stopped empty cluster."""
+import argparse
 import os
 from pathlib import Path
 import subprocess
@@ -10,9 +11,12 @@ from .lab import LAB, ROOT, PINS, digest, owned, restricted_env, save
 def main():
     if not __debug__ or Path.cwd()!=ROOT:
         raise SystemExit('use client-11 root with assertions')
+    parser=argparse.ArgumentParser()
+    parser.add_argument('candidate',choices=('rc6','rc7'),nargs='?',default='rc6')
+    candidate=parser.parse_args().candidate
     os.umask(0o077)
-    src=owned(ROOT/'var/rc6',directory=True)
-    assert digest(owned(src/'SHA256SUMS'))==PINS['rc6'] and not os.path.lexists(src/'var')
+    src=owned(ROOT/'var'/candidate,directory=True)
+    assert digest(owned(src/'SHA256SUMS'))==PINS[candidate] and not os.path.lexists(src/'var')
     base=owned(LAB,directory=True,private=True)
     folder=Path(tempfile.mkdtemp(prefix='pid-',dir=base))
     root=folder/'empty'
@@ -41,7 +45,7 @@ def main():
         assert call('ps','-p',str(witness.pid),'-o','pid=',check=False).returncode==1
     call('./control','stop')
     assert not os.path.lexists(pidfile) and not os.path.lexists(profile/'data/postmaster.pid')
-    result=dict(package=PINS['rc6'],live_refused=True,witness_exit=0,stale_cleared=True)
+    result=dict(package=PINS[candidate],live_refused=True,witness_exit=0,stale_cleared=True)
     save(folder/'result.json',result)
     print(result)
 

@@ -1,4 +1,5 @@
 """Local Go checks. No DSN or service access. Require individual PASS markers."""
+import argparse
 import os
 from pathlib import Path
 import subprocess
@@ -19,7 +20,11 @@ TESTS={
 def main():
     if not __debug__ or ROOT!=Path.cwd() or ROOT!=Path('/Users/jun/.codex/worktrees/client-11/lrmm-web'):
         raise SystemExit('expected isolated tree with assertions')
+    parser=argparse.ArgumentParser()
+    parser.add_argument('candidate',choices=('rc6','rc7'),nargs='?',default='rc6')
+    candidate=parser.parse_args().candidate
     os.umask(0o077)
+    assert digest(ROOT/'var'/candidate/'SHA256SUMS')==PINS[candidate]
     out=ROOT/'var/client11'
     assert out.resolve()==out
     out.mkdir(exist_ok=True,parents=True)
@@ -46,7 +51,7 @@ def main():
         assert all(run.stdout.count('--- PASS: '+name+' (')==1 for name in tests)
         logs[pkg]=digest(log)
     save(folder/'result.json',dict(source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
-         compared_package=PINS['rc6'],catalog=CONTENT,tests=TESTS,logs=logs,overlay=digest(src),
+         compared_package=PINS[candidate],catalog=CONTENT,tests=TESTS,logs=logs,overlay=digest(src),
          driver=digest(Path(__file__)),channel='synthetic source checks'))
 
 

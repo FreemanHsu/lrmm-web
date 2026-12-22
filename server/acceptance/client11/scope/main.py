@@ -273,7 +273,7 @@ def journey(browser,guards,snaps):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('candidate',choices=['rc6'])
+    parser.add_argument('candidate',choices=['rc6','rc7'])
     parser.add_argument('group',nargs='?',default='scope')
     args = parser.parse_args()
     assert re.fullmatch(r'scope(?:-[a-z0-9]+)?',args.group)
@@ -283,7 +283,7 @@ def main():
     ui.credentials = site.players(args.group)
     assert set(ui.credentials) == {'A','B'}
     ui.BASE, ui.URL = lab.BASE, lab.BASE+'/?mode=remake'
-    ui.ART = Path(tempfile.mkdtemp(prefix='scope-rc6-',dir=lab.LAB))
+    ui.ART = Path(tempfile.mkdtemp(prefix=f'scope-{args.candidate}-',dir=lab.LAB))
     print(ui.ART,flush=True)
     guards, snaps = {k:Fence(k) for k in 'AB'}, {}
     with ui.sync_playwright() as pw:

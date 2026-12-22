@@ -1,4 +1,5 @@
 """Offline combat overlays. Only the Go compiler needs the local module cache."""
+import argparse
 from collections import Counter
 import csv
 import hashlib
@@ -8,10 +9,12 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from ..lab import PINS
+
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[3]
-BASE='eab4619c'
-PIN='890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9'
+
+BASES={'rc6':'eab4619c','rc7':'f4f0ef4c'}
 CAT='dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa'
 TESTS=('TestClient11Effects','TestClient11Spells','TestAdvancedWards','TestAdvancedSkills',
        'TestAreaResistAndStatus','TestSpecializations','TestSpecializationActualHealing',
@@ -19,10 +22,10 @@ TESTS=('TestClient11Effects','TestClient11Spells','TestAdvancedWards','TestAdvan
        'TestCastOutcomesCostAndRangeRecheck')
 
 
-def sources():
+def sources(base):
     paths=['server/internal/'+name for name in ('combat','world','store','maps','tuning')]
     paths.extend(['server/content/v010.json','server/go.mod','server/go.sum'])
-    subprocess.run(['git','diff','--exit-code','--quiet',BASE,'--',*paths],cwd=ROOT,check=True)
+    subprocess.run(['git','diff','--exit-code','--quiet',base,'--',*paths],cwd=ROOT,check=True)
     files=[HERE/'effects.go.in',HERE/'run.py',HERE/'mapping.tsv',HERE.parent/'coverage/combat.go.in']
     for rel in paths:
         p=ROOT/rel
@@ -33,10 +36,14 @@ def sources():
 def main():
     if not __debug__ or Path.cwd()!=ROOT:
         raise SystemExit('Run from worktree root with assertions enabled')
+    parser=argparse.ArgumentParser()
+    parser.add_argument('candidate',choices=('rc6','rc7'),nargs='?',default='rc6')
+    candidate=parser.parse_args().candidate
     os.umask(0o077)
+    base=BASES[candidate]
     out=Path(tempfile.mkdtemp(prefix='client11-effects-',dir='/private/tmp'))
     print(out,flush=True)
-    before=sources()
+    before=sources(base)
     published=json.loads((ROOT/'server/content/v010.json').read_bytes())
     assert published['id']==CAT
     skills={r['Key']:r for r in published['catalog']['skills']}
@@ -85,8 +92,8 @@ def main():
         if row['id']=='B44':
             row['cases'].append('TestAdvancedWards')
         assert set(row['cases'])<=set(passed)
-    assert sources()==before
-    report=dict(kind='synthetic-go-only',base=BASE,reference_package=PIN,manifest=CAT,
+    assert sources(base)==before
+    report=dict(kind='synthetic-go-only',base=base,reference_package=PINS[candidate],manifest=CAT,
                 skills=30,effects=len(effects),admissions=len(admissions),items=len(rows),
                 tests=TESTS,go_log_sha256=hashlib.sha256((out/'go.log').read_bytes()).hexdigest())
     print(report)

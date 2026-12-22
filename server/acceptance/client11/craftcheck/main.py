@@ -169,7 +169,7 @@ class Session(Workshop):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('installation',choices=('rc6high',))
+    parser.add_argument('installation',choices=('rc6high','rc7high',))
     parser.add_argument('group',type=group)
     parser.add_argument('--seat',choices=SEATS,default='A0')
     parser.add_argument('--all',action='store_true',help='Try unused seats until the first failed roll and its follow-up success')

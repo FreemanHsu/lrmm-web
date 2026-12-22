@@ -1,4 +1,4 @@
-"""rc6 ordinary controls. No clipboard or administrator actions."""
+"""rc6/rc7 ordinary controls. No clipboard or administrator actions."""
 import argparse
 from pathlib import Path
 import platform
@@ -303,7 +303,7 @@ def switch(run,a,b,c,r,private):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['rc6'])
+    parser.add_argument('installation',choices=['rc6','rc7'])
     parser.add_argument('group',type=group_name)
     parser.add_argument('--history',action='store_true')
     args=parser.parse_args()

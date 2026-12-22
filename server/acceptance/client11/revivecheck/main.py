@@ -181,7 +181,7 @@ def main():
     if not __debug__ or Path.cwd()!=ROOT:
         raise SystemExit('client-11 worktree and assertions required')
     parser=argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['rc6'])
+    parser.add_argument('installation',choices=['rc6','rc7'])
     parser.add_argument('group',choices=['revextra'])
     args=parser.parse_args()
     site=Installation(args.installation)

@@ -296,7 +296,7 @@ class Visual(Combat):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['winpc2'])
+    parser.add_argument('installation',choices=['winpc2','winpc3','winpc4'])
     parser.add_argument('group',type=c.group_name)
     args = parser.parse_args()
     for key in list(os.environ):

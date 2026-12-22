@@ -150,11 +150,11 @@ def exercise(site, browser):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('installation', choices=['winpc2'])
+    parser.add_argument('installation', choices=['winpc2','winpc3','winpc4'])
     parser.add_argument('group', type=group)
     args = parser.parse_args()
     site = Installation(args.installation)
-    assert site.proof['package'] == PINS['rc6'] and not site.baseline['active']
+    assert site.proof['package'] == PINS['rc6' if args.installation == 'winpc2' else 'rc7'] and not site.baseline['active']
     ui.credentials = site.players(args.group)
     assert set(ui.credentials) == {'A','B'} and len({v[0] for v in ui.credentials.values()}) == 2
     assert OUTPUT.resolve() == OUTPUT

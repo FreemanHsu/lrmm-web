@@ -322,7 +322,7 @@ class Shop(Workshop):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['rc6'])
+    parser.add_argument('installation',choices=['rc6','rc7'])
     parser.add_argument('group',type=group_name)
     args = parser.parse_args()
     for key in list(os.environ):

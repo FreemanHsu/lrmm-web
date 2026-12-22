@@ -210,7 +210,7 @@ def run(site,browser):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['winpc2'])
+    parser.add_argument('installation',choices=['winpc2','winpc3','winpc4'])
     parser.add_argument('group',type=group)
     args=parser.parse_args()
     site=Installation(args.installation)

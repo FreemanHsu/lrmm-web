@@ -75,10 +75,14 @@ def group(paths,installation):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('installation',choices=['base2','rc6perf'])
+    parser.add_argument('installation',choices=compare.INSTALLATIONS)
     parser.add_argument('folders',type=Path,nargs='+')
     parser.add_argument('--current',type=Path,nargs=6)
+    parser.add_argument('--candidate',choices=compare.CANDIDATES,
+                        help='Installation for --current. Defaults to rc6perf for archived comparisons.')
     args=parser.parse_args()
+    if args.candidate and not args.current:
+        parser.error('--candidate requires --current')
     if not __debug__ or Path.cwd()!=lab.ROOT:
         parser.error('run from client-11 worktree with assertions enabled')
     if args.current and (args.installation!='base2' or len(args.folders)!=6):
@@ -86,7 +90,7 @@ def main():
     left=group(args.folders,args.installation)
     output={'sets':[left]}
     if args.current:
-        right=group(args.current,'rc6perf')
+        right=group(args.current,args.candidate or 'rc6perf')
         assert left['identity']==right['identity'] and left['identity']['chrome_args']==compare.FIXED
         output['sets'].append(right)
         output['relative_issues']=compare.compare(left,right)

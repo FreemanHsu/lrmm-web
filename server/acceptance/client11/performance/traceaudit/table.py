@@ -2,7 +2,7 @@
 
 python3 -B -m server.acceptance.client11.performance.traceaudit.table base2 DIR1 DIR2 DIR3 DIR4 DIR5 DIR6
 
-Pass rc6perf for the candidate or base for the historical reference. Run once per
+Pass rc6perf or rc7perf for the candidate or base for the historical reference. Run once per
 configuration. The TSV is buffered until all six directories have been checked.
 Exit 2 preserves failed, historical or review-only rows. Exit 1 emits no table
 for invalid evidence. Exit 0 does not clear separate native background warnings
@@ -122,7 +122,7 @@ def row(name,identity,trace,source):
 
 
 def table(paths,name):
-    if not __debug__ or name not in ('base','base2','rc6perf') or len(paths)!=6 or len(set(paths))!=6:
+    if not __debug__ or name not in ('base',*compare.INSTALLATIONS) or len(paths)!=6 or len(set(paths))!=6:
         raise ValueError('expected six distinct trials')
     traces={}
     identity=None
@@ -154,7 +154,7 @@ def table(paths,name):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('installation',choices=('base','base2','rc6perf'))
+    parser.add_argument('installation',choices=('base',*compare.INSTALLATIONS))
     parser.add_argument('folders',type=Path,nargs=6)
     args=parser.parse_args()
     if not __debug__ or Path.cwd()!=lab.ROOT:

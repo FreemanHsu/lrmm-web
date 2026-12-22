@@ -1,4 +1,4 @@
-"""rc6high. Only UI writes, local read-only state and ledger checks."""
+"""rc6high/rc7high. Only UI writes, local read-only state and ledger checks."""
 import argparse
 import os
 from pathlib import Path
@@ -161,7 +161,7 @@ class Jewelry(Workshop):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['rc6high'])
+    parser.add_argument('installation',choices=['rc6high','rc7high'])
     parser.add_argument('group',choices=['high18','high21'])
     args=parser.parse_args()
     for key in list(os.environ):

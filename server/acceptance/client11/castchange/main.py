@@ -302,7 +302,7 @@ class Changes(Combat):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['rc6high'])
+    parser.add_argument('installation',choices=['rc6high','rc7high'])
     parser.add_argument('group',type=c.group_name)
     args = parser.parse_args()
     for key in list(os.environ):

@@ -1,4 +1,5 @@
-"""Read a pinned rc6 package only. Region changes below are offline model inputs."""
+"""Read a pinned rc6/rc7 package only. Region changes below are offline model inputs."""
+import argparse
 from base64 import b64encode, b64decode
 from collections import Counter
 import csv
@@ -15,24 +16,26 @@ from tools import research_map_region_updates as oracle
 from .. import lab
 
 HERE = Path(__file__).resolve().parent
-ROOT = lab.ROOT/'var/rc6'
 PAINT = ('014', '112')
 
 
-def pinned():
-    sums = (ROOT/'SHA256SUMS').read_bytes()
-    assert sha256(sums).hexdigest() == lab.PINS['rc6']
+def pinned(candidate='rc6'):
+    assert candidate in ('rc6','rc7')
+    root = lab.ROOT/'var'/candidate
+    sums = (root/'SHA256SUMS').read_bytes()
+    assert sha256(sums).hexdigest() == lab.PINS[candidate]
     files = {name:digest for digest,name in
              (line.split('  ',1) for line in sums.decode().splitlines())}
     assert len(files)==563
-    return files
+    return root,files
 
 
 def read(files, key):
-    path = ROOT/key
-    assert path.resolve()==path and path.is_relative_to(ROOT)
+    root,checksums = files
+    path = root/key
+    assert path.resolve()==path and path.is_relative_to(root)
     data = path.read_bytes()
-    assert sha256(data).hexdigest()==files[key]
+    assert sha256(data).hexdigest()==checksums[key]
     return data
 
 
@@ -82,7 +85,8 @@ def compare(world, label, regions):
 
 def coverage(files):
     rows, selected, history = [],{},{}
-    for name in sorted(k for k in files if k.endswith('/world-data.js')):
+    _,checksums = files
+    for name in sorted(k for k in checksums if k.endswith('/world-data.js')):
         raw = read(files,name).decode()
         head,body = raw.split('"] = ',1)
         world,_ = json.JSONDecoder().raw_decode(body)
@@ -142,8 +146,11 @@ def paint(files,selected):
 if __name__=='__main__':
     if not __debug__ or Path.cwd()!=lab.ROOT:
         raise SystemExit('Run from the client 11 worktree with assertions enabled')
+    parser=argparse.ArgumentParser()
+    parser.add_argument('candidate',choices=('rc6','rc7'),nargs='?',default='rc6')
+    candidate=parser.parse_args().candidate
     os.umask(0o077)
-    files = pinned()
+    files = pinned(candidate)
     rows,selected,history = coverage(files)
     dest = Path(tempfile.mkdtemp(dir=lab.ROOT/'var/client11',prefix='mapreview-'))
     print(dest,flush=True)
@@ -153,5 +160,6 @@ if __name__=='__main__':
         writer.writerows(rows)
     lab.save(dest/'region-checks.json',history)
     results = paint(files,selected)
+    results.update(candidate=candidate,package=lab.PINS[candidate])
     lab.save(dest/'paint.json',results)
     print(json.dumps(results))

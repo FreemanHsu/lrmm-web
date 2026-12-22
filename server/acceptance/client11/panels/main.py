@@ -1,4 +1,4 @@
-"""rc6, one fresh ordinary player. Synthetic composition, no host clipboard access."""
+"""rc6/rc7, one fresh ordinary player. Synthetic composition, no host clipboard access."""
 import argparse
 from pathlib import Path
 import platform
@@ -293,7 +293,7 @@ def exercise(browser,site):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['rc6','rc6high','winpc2'])
+    parser.add_argument('installation',choices=['rc6','rc7','rc6high','rc7high','winpc2','winpc3','winpc4'])
     parser.add_argument('group',type=group)
     args=parser.parse_args()
     site=Installation(args.installation)

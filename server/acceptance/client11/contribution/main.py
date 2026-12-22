@@ -1,4 +1,4 @@
-"""Admission and contribution edges on the isolated rc6high installation."""
+"""Admission and contribution edges on the isolated rc6high/rc7high installation."""
 import argparse
 import json
 import os
@@ -241,7 +241,7 @@ def run(browser,site,accounts,net,mode):
 def main():
     global T,L
     parser=argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['rc6high'])
+    parser.add_argument('installation',choices=['rc6high','rc7high'])
     parser.add_argument('mode',choices=PLAN)
     parser.add_argument('group',choices=('high11','high12','high13'))
     args=parser.parse_args()

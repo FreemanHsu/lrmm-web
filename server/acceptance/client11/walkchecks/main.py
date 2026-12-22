@@ -1,4 +1,4 @@
-"""Ordinary winpc2 loopback client. Observe scene presentation without changing the application."""
+"""Ordinary winpc2/3/4 loopback client. Observe scene presentation without changing the application."""
 import argparse
 import hashlib
 import os
@@ -260,7 +260,7 @@ class WalkChecks(Workshop):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['winpc2'])
+    parser.add_argument('installation',choices=['winpc2','winpc3','winpc4'])
     parser.add_argument('group',type=group_name)
     args = parser.parse_args()
     for key in list(os.environ):

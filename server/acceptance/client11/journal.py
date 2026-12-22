@@ -1,4 +1,4 @@
-"""Ordinary player, quest journal/whole-stack movements and receipts on rc6."""
+"""Ordinary player, quest journal/whole-stack movements and receipts on rc6/rc7."""
 import argparse
 from collections import Counter
 import json
@@ -167,7 +167,7 @@ class Journal(Workshop):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['rc6'])
+    parser.add_argument('installation',choices=['rc6','rc7'])
     parser.add_argument('group',type=group_name)
     args = parser.parse_args()
     for key in list(os.environ):

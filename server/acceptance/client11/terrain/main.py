@@ -1,4 +1,4 @@
-"""Ordinary rc6high client. Observe scene presentation without changing the application."""
+"""Ordinary rc6high/rc7high client. Observe scene presentation without changing the application."""
 import argparse
 import hashlib
 import os
@@ -172,7 +172,7 @@ class Terrain(Workshop):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['rc6high'])
+    parser.add_argument('installation',choices=['rc6high','rc7high'])
     parser.add_argument('group',type=group_name)
     args = parser.parse_args()
     for key in list(os.environ):

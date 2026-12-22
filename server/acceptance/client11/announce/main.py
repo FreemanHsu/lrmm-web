@@ -1,4 +1,4 @@
-"""rc6 only. Three new synthetic players and one operator announcement."""
+"""rc6/rc7 only. Three new synthetic players and one operator announcement."""
 import argparse
 import json
 from pathlib import Path
@@ -207,7 +207,7 @@ def exercise(site, run):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('installation', choices=['rc6high', 'winpc2'])
+    ap.add_argument('installation', choices=['rc6high','rc7high', 'winpc2','winpc3','winpc4'])
     ap.add_argument('group')
     args = ap.parse_args()
     assert re.fullmatch(r'announce(?:[2-9]|[1-9][0-9])?', args.group)

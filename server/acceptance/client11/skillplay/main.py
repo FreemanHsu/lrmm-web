@@ -367,7 +367,7 @@ def uncovered(expect,observed):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('installation',choices=['rc6high'])
+    parser.add_argument('installation',choices=['rc6high','rc7high'])
     parser.add_argument('group',choices=['high9'],nargs='?',default='high9')
     parser.add_argument('--templates',type=int,nargs='+',choices=range(4),default=list(range(4)))
     parser.add_argument('--resume',action='store_true',help='re-enter a partially tested character and recast all assigned skills')

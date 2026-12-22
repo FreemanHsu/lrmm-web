@@ -338,7 +338,7 @@ def observe(browser,other):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('installation',choices=['rc6'])
+    parser.add_argument('installation',choices=['rc6','rc7'])
     parser.add_argument('group',nargs='?',default='soundcheck')
     args=parser.parse_args()
     assert re.fullmatch('soundcheck(?:-[a-z0-9]+)?',args.group) and flow.ORIGIN==lab.BASE

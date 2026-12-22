@@ -230,7 +230,7 @@ class Visibility(Combat):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('installation',choices=['rc6high'])
+    parser.add_argument('installation',choices=['rc6high','rc7high'])
     parser.add_argument('group',type=c.group_name)
     parser.add_argument('--target-only',action='store_true',help='no tab switch, headless combat only')
     args = parser.parse_args()
