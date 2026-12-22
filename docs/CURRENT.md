@@ -1,10 +1,10 @@
-# 当前事实 · 2026-12-21
+# 当前事实 · 2026-12-23
 
 ## 客户端十一联调中
 
-[rc6 交付评审](evidence/client-phase-11/README.md)汇总安装、恢复、兼容与逐项核验。试玩前先读[频道、换装、复活及声画说明](evidence/client-phase-11/PLAY.md)。[七项延期决定](evidence/client-phase-11/review/followup.md)已按首发范围复核，原始缺口保留。
+从 131f3a0b 开始的[第十一阶段](tasks/CLIENT-11.md)在独立工作树进行。[rc7 交付评审](evidence/client-phase-11/README.md)汇总安装、恢复、兼容和逐项证据。试玩前请读[频道、换装、复活及声画说明](evidence/client-phase-11/PLAY.md)。未合入主线，未切换服务。
 
-从 131f3a0b 开始的 [十一阶段](tasks/CLIENT-11.md)在独立工作树进行。主线复现、合成账号的组队战斗与交易、第三端隐私和双端独立重登见[联调记录](../server/acceptance/CLIENT-11.md)。正式服、既有候选和客户端入口均未切换。恢复后同次登录净 7200.780 秒，独立新号已达 Lv50。Windows 11 与 macOS Chrome 的隔离实机路径均通过，S9-A 实验版本已封存。352 项中 277 通过、75 不适用，16 条流程通过。30 个场景已通过 28 个，仍待 [Safari 实测](evidence/client-phase-11/compatibility.md)和[两版前台性能对比及资源复核](evidence/client-phase-11/performance.md)。
+[本轮联调](../server/acceptance/CLIENT-11.md)已核双人战斗交易、第三端隐私、双方独立重登、两次升级及写入前后撤回。恢复后一次登录净活跃 7,204.679 秒，另一个普通号自然 Lv50。S9-A 在独立副本通过。352 项中 273 通过、75 不适用、4 待验，场景通过 27/30，流程通过 15/16。原生输入、真实切页、受控私网、三组合[兼容性](evidence/client-phase-11/compatibility.md)及[性能](evidence/client-phase-11/performance.md)尚未验完。
 
 ## 自研服务端 v0.10
 

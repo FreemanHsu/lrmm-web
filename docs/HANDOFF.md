@@ -1,10 +1,14 @@
-# 联合开发交接 · 2026-12-21
+# 联合开发交接 · 2026-12-23
 
 ## 十一阶段工作树
 
-[候选总览](evidence/client-phase-11/README.md)和[旧交互决定](evidence/client-phase-11/review/legacy-decisions.md)记录本轮边界。保持 rc6 的显式频道规则。分发时请让试玩者先读包旁的 PLAY.md。
+按[候选总览](evidence/client-phase-11/README.md)、[执行记录](tasks/CLIENT-11.md)和[验收台账](../server/acceptance/CLIENT-11.md)接续。A–C 冻结为 rc7，清单起始 06e3cc0a。D 用 d10005，已停。原服仅作历史和离线对照。rc7、restore3、withdraw3 保留停写，勿再建号。保持明确频道和[七项延期决定](evidence/client-phase-11/review/followup.md)，试玩者先读 PLAY.md。
 
-按[执行记录](tasks/CLIENT-11.md)与[逐项证据](evidence/client-phase-11/matrix/README.md)接续。先核实当前安装、摘要、端口、集群身份、在线租约和私有记录，再执行下一项。保持 v0.10 规则。原服只做历史对照和离线回归。A–C 采用同一冻结包，D 只用独立实验副本。d10004 已完成并停机，不复用原目录。Windows 临时 TLS 入口已撤，新机已关。12 月 21 日[七项范围决定](evidence/client-phase-11/review/followup.md)与 PLAY.md 已同步。[095](evidence/client-phase-11/matrix/runs/20261221-095-chrome.json) 实机签收 macOS Chrome 与 I47。仅余 11B01 的 Safari 路径与 11B02。主线固定位置单人三轮可用，双人首轮锁屏，需补主线双人三轮与候选六轮，另验两组真实后台、回收和冷暖启动。已核两套离线回归和[两图物件及四图区域补证](evidence/client-phase-11/matrix/runs/20261219-088-mapreview.json)，性能专用两组角色和 Safari 的 safari1 已准备。19:09 本轮服务已停。按[执行记录](tasks/CLIENT-11.md)最新条目核验，避免重复建号。历史合入记录如下。
+1. 先核包、端口、集群标识、进程、租约和已有组。新操作仅在指定隔离副本，上一实例连续两窗清空并停库后再换。任何中断先查原回执与存档。
+2. winpc4 回环新组补[真实切页](../server/acceptance/client11/feedback/README.md)，另按 visibility 复验。核 11A03、F03 的战斗停止与恢复。锁屏或一开始已隐藏的样本不能签收。
+3. 按[三组合规程](../server/acceptance/client11/compat/README.md)复验 11B01、I19、I32、I47、L01。原生 Safari 已到选角，使用新组继续。Windows 实机记录仍是 rc6，新机已返回首次设置并关机，临时入口已撤。仅用专用新机核实后的 vmnet1 来宾地址，管理端保持回环，测后撤入口并关机。
+4. base2 与 rc7perf 的 perf 组已建，按[性能规程](../server/acceptance/client11/performance/README.md)串行。Chrome 159.0.8154.113 固定窗口组只采纳主线单人第一轮，还需主线五轮、候选六轮，另核后台、冷暖与回收。按实际完整版本分组，不与 .112 混合。
+5. 重算[三表](evidence/client-phase-11/matrix/README.md)，校验影响索引。全部签收前保留严格检查的失败。
 
 ## 当前主线与第十一阶段
 

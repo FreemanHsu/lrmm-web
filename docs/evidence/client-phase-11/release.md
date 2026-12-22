@@ -1,6 +1,6 @@
 # 猎人 MM Web · 客户端十一联合包操作手册
 
-**[试玩前请读](PLAY.md) · 斜线不能私聊**　请点击好友的“私聊”，核实频道和收件人再发送。rc7 不识别旧斜线密语。在“附近”输入 `/角色名 消息` 或 `/w 角色名 消息` 时，同图附近玩家可读到整条内容。上一版三端实测见 [050](matrix/runs/20261218-050-announce.json)。本轮确认保留明确频道规则，旧斜线命令延期。分发目录另附同内容的 PLAY.md，与 tar 并列，程序包不变。
+**[试玩前请读](PLAY.md) · 斜线不能私聊**　请点击好友的“私聊”，核实频道和收件人再发送。rc7 不识别旧斜线密语。在“附近”输入 `/角色名 消息` 或 `/w 角色名 消息` 时，同图附近玩家可读到整条内容。本版三端实测见 [150](matrix/runs/20261223-150-announce.json)。本轮确认保留明确频道规则，旧斜线命令延期。分发目录另附同内容的 PLAY.md，与 tar 并列，程序包不变。
 
 适用本机受控试玩候选 rc7。服务端运行平台为 Apple Silicon macOS，依赖 PostgreSQL 17，浏览器兼容性单独验收。默认只开放本机回环。新世界从零开始，不导入 1707。此处只说明操作和验收标准，实际状态见[验收记录](../../../server/acceptance/CLIENT-11.md)。
 
@@ -12,7 +12,7 @@
 |包内 SHA256SUMS，563 项|`06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d`|
 |lrmm|`ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a`|
 
-交付目录 `/Users/jun/Documents/lrmm/client-11-rc7/`。外层 SHA256SUMS 核 tar，包内同名文件核候选内容。开发树使用本地已授权自研版缓存，按 [MAIN](../../../server/acceptance/v010/MAIN.md) 核 926 项及跟踪文件，准备隔离 Go 离线依赖。运行代码以 f4f0ef4c 为准，使用含 distribute.py 的十一分支工具树（已核 993e8922，Go 1.27.4、Python 3.14.4）。项目根执行，两个输出目录必须全新。
+交付目录 `/Users/jun/Documents/lrmm/client-11-rc7/`。外层 SHA256SUMS 核 tar，包内同名文件核候选内容。开发树使用本地已授权自研版缓存，按 [MAIN](../../../server/acceptance/v010/MAIN.md) 核 926 项及跟踪文件，准备隔离 Go 离线依赖。重建时使用十一分支完整版本 22d0b0a1，含 rc7 发布摘要、分发工具和同版 PLAY.md。运行代码源自 f4f0ef4c，该较早提交的打包摘要仍指向 rc6。构建使用 Go 1.27.4、Python 3.14.4。项目根执行，两个输出目录必须全新。
 
 ```sh
 set -eu
@@ -35,6 +35,7 @@ test "$(shasum -a 256 var/dist11/lrmm-client11-macos-arm64.tar | cut -d ' ' -f1)
 set -eu
 umask 077
 cd /Users/jun/Documents/lrmm/client-11-rc7
+test "$(shasum -a 256 lrmm-client11-macos-arm64.tar | cut -d ' ' -f1)" = "ed1aef3cc8fb8f04f8d2ca31fd0ab633a1310d5d8c6b974fbd65cfc13cdcc990"
 shasum -a 256 -c SHA256SUMS
 dst="$HOME/lrmm11"
 mkdir -m 700 "$dst"
@@ -53,8 +54,9 @@ shasum -a 256 -c SHA256SUMS
 
 - v0.9 的演练只接受[固定合成输入](../../../server/acceptance/client11/upgrade/README.md)。在两个新簇独立恢复相同文件，核 33 表、schema 13 和旧规则后依次 inspect、activate、migrate，目标 schema 15。比较两簇、42 项账本检查和历史回执。第三个新簇复读旧输入验证退回。`--review` 只复核既有报告。六类冲突另用[异常合成存档](../../../server/acceptance/client11/abnormal/README.md)的 `--postgres` 在全新集群执行。任何不一致隔离副本，不能用旧程序读取新增资产。该流程没有授权升级任何真实服。
 - 以下是独立安装的人工步骤。确认只有一个写入端，所有用户保存下线，原请求号和回执相符，登录租约全部释放，两完整采样窗口待存清零。核进程命令、PID、根目录、集群号和游戏账本。执行 `./control stop`，再 `./control db-start`，核停写前后快照一致。只有数据库运行时执行 `./control backup`，核归档 metadata、程序、库名、规则、人数、GP 与 dump 散列。
-- 在源根运行 `./control restore 归档名` 得到新的已停机目录，核 restored.json 与源元数据相同。复查源账本和运营审计后停源库。另解包并 prepare 到独立根，跳过 init，在新根运行 `./control adopt-restored 恢复目录绝对路径`，再 db-start，核新集群号、角色投影、关系、全部账本、备份与恢复审计。源端新增 backup 和 restore 两条 success。目标端仅多出快照截点那一条 backup pending，不能在目标端寻找此次 restore success。用源端审计、归档摘要、新集群号及全账比对确认接管。异常保留两个现场和请求号，归属不明不得强停。
+- 在源根运行 `./control restore 归档名` 得到新的已停机目录，核 restored.json 与源元数据相同。复查源账本和运营审计后用 `./control stop` 停源库。另解包并 prepare 到独立根，跳过 init，在新根运行 `./control adopt-restored 恢复目录绝对路径`，再 db-start，核新集群号、角色投影、关系、全部账本、备份与恢复审计。源端新增 backup 和 restore 两条 success。目标端仅多出快照截点那一条 backup pending，不能在目标端寻找此次 restore success。用源端审计、归档摘要、新集群号及全账比对确认接管。异常保留两个现场和请求号，归属不明不得强停。
+- 仅数据库运行时，应用层的 `status` 和 `monitor` 会报告离线。源端和接管端都在各自安装根用 `./control stop` 停库。接管后由目标根的 `prepare` 提供本地管理员凭据，不能沿用源端管理员凭据。
 - **写前撤回**。保持新端未接玩家且停库，原端仅启动库重核原快照及审计，确认无新增写入后停库。再显式选择唯一验收端。
 - **写后撤回**。原端继续关闭。先在当前端核实新增请求及保存记录，重复停写、完整备份和独立恢复流程。用保有增量的新副本核重启前后角色和强化装备，再开放该副本做单次回售验证。保留所有旧快照和增量，不以较早备份覆盖新进度。此项仅限兼容程序的副本切回，跨版本降级阻断另见 D。
 
-[本轮自动化演练](../../../server/acceptance/client11/recovery.py) 专用于 c11lab 白名单和开发树下已核验的 var/rc7 包，不能直接用于上文的 `$HOME/lrmm11`。每次须用未使用过且摘要一致的目标根。脚本完成接管、只读回看并停两端，另在私有目录保存合成组凭据副本和 `目标名-source.json`。restore2 和 withdraw2 是封存现场，不能原地重复演练。
+[本轮自动化演练](../../../server/acceptance/client11/recovery.py) 专用于 c11lab 白名单和开发树下已核验的 var/rc7 包，不能直接用于上文的 `$HOME/lrmm11`。每次须用未使用过且摘要一致的目标根。脚本完成接管、只读回看并停两端，另在私有目录保存合成组凭据副本和 `目标名-source.json`。rc7、restore3、withdraw3 和此前的 restore2、withdraw2 都是封存现场，不能原地重复演练。

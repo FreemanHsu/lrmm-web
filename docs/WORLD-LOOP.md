@@ -6,6 +6,8 @@
 
 重制世界请从侧栏「任务」进入任务簿。普通死亡回 057 (91,110)，不能指定当前地图为复活点。聊天时先核频道，旧斜线写法会按当前频道发送。[试玩注意事项](evidence/client-phase-11/PLAY.md)和[版本差异](evidence/client-phase-11/review/followup.md)单列。
 
+勇士工会第二阶段任务 139 要交十张 4418。交付前为宠物口袋留出空位，奖励是一只绑定的 Lv18 拳击兔核心，需要复活。见[普通号赠核及入仓复核](evidence/client-phase-11/matrix/runs/20261223-162-questcore.json)。[自然成长记录](evidence/client-phase-11/growth-rc7.md)与恢复后 120 分钟窗口使用不同角色。
+
 ## 原服历史路线
 
 按 Q 打开[任务簿](evidence/client-phase-9/quest-review.md#L471)。若水果外卖或「找克拉卡斯的叶子」标为待核，请保留箱子和果实，暂停交付。打开任一冲突页可分别查看两种物品的背包数量。

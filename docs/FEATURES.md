@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+rc7 的[试玩说明](evidence/client-phase-11/PLAY.md)列出频道与收件人、单槽直接替换、固定复活地点和声画差异。原生系统操作与四档窗口分列在[兼容表](evidence/client-phase-11/compatibility.md)。
+
 [十一阶段矩阵](evidence/client-phase-11/matrix/README.md)把下表与 352 条原版行为、30 个自研场景、16 个流程分开核对。重制版已补出战宠物小地图标记、独立音效开关、施法冷却检查与协助停止条件。每项是否已在候选签收，以矩阵的实测版本和缺口为准。另见[重制版的单槽换装、复活和表现差异](evidence/client-phase-11/review/followup.md)。
 
 七至十阶段按[联合检查点](evidence/client-7-10-checkpoint.md)核对实测范围和待验项。下表按功能查阅，[历次增量记录](CLIENT-7-10-HISTORY.md#功能记录)保留每轮的原始结论。
