@@ -30,6 +30,7 @@ PINS['rc5load'] = PINS['rc5high'] = PINS['rc5perf'] = PINS['rc5']
 PINS['rc6'] = '890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9'
 PINS['restore2'] = PINS['withdraw2'] = PINS['winpc2'] = PINS['rc6']
 PINS['rc6load'] = PINS['rc6high'] = PINS['rc6perf'] = PINS['rc6']
+PINS['rc6view'] = PINS['rc6']  # clean desktop replay after Chrome update
 
 
 def binary_for(package):
