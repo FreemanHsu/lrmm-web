@@ -338,9 +338,13 @@ def native(site, group, prior):
     flow.save('focus',dict(prior=prior,observer=observer,result=data))
 
 
+# Keep the recovery source offline. Only the named loopback fixture may supplement it.
+INSTALLATIONS = tuple(n for n in lab.PINS if re.fullmatch(r'rc\d+', n) or n == 'winpc4')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('installation',choices=[n for n in lab.PINS if re.fullmatch(r'rc\d+',n)])
+    parser.add_argument('installation',choices=INSTALLATIONS)
     parser.add_argument('group')
     parser.add_argument('mode',choices=['scene','focus'])
     parser.add_argument('--prior')

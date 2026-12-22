@@ -1,10 +1,15 @@
 """Pure checks. No account access, browser, or installation."""
 from copy import deepcopy
 import unittest
-from .main import battle, pickup, check_focus
+from .main import INSTALLATIONS, battle, pickup, check_focus
 
 
 class Evidence(unittest.TestCase):
+    def test_installations(self):
+        self.assertIn('rc7', INSTALLATIONS)
+        self.assertIn('winpc4', INSTALLATIONS)
+        self.assertTrue(set(INSTALLATIONS).isdisjoint({'winpc3', 'rc7load', 'rc7perf', 'restore3', 'withdraw3'}))
+
     def test_fight(self):
         hit = dict(request_id='tick-1',result='琥珀球 -3 宠1 · 琥珀球 -5')
         miss = dict(request_id='tick-2',result='琥珀球闪避')
