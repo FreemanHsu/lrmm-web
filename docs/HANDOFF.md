@@ -6,7 +6,7 @@
 
 1. 先核包、端口、集群标识、进程、租约和已有组。新操作仅在指定隔离副本，上一实例连续两窗清空并停库后再换。任何中断先查原回执与存档。
 2. winpc4 回环新组补[真实切页](../server/acceptance/client11/feedback/README.md)，另按 visibility 复验。核 11A03、F03 的战斗停止与恢复。锁屏或一开始已隐藏的样本不能签收。
-3. 按[三组合规程](../server/acceptance/client11/compat/README.md)复验 11B01、I19、I32、I47、L01。原生 Safari 已到选角，使用新组继续。Windows 实机记录仍是 rc6，新机已返回首次设置并关机，临时入口已撤。仅用专用新机核实后的 vmnet1 来宾地址，管理端保持回环，测后撤入口并关机。
+3. 按[三组合规程](../server/acceptance/client11/compat/README.md)复验 11B01、I19、I32、I47、L01。三对角色已就位，winpc4 用 chrome1 和 safari2，winpc3 仅用 windows1。核对原始账本后直接进入 receive 或受控窗口步骤，不重复 prepare。原生 Safari 的 safari1 中断现场保留。Windows 实机记录仍是 rc6，新机已返回首次设置并关机，临时入口已撤。仅用专用新机核实后的 vmnet1 来宾地址，管理端保持回环，测后撤入口并关机。
 4. base2 与 rc7perf 的 perf 组已建，按[性能规程](../server/acceptance/client11/performance/README.md)串行。Chrome 159.0.8154.113 固定窗口组只采纳主线单人第一轮，还需主线五轮、候选六轮，另核后台、冷暖与回收。按实际完整版本分组，不与 .112 混合。
 5. 重算[三表](evidence/client-phase-11/matrix/README.md)，校验影响索引。全部签收前保留严格检查的失败。
 
