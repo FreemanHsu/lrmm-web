@@ -122,10 +122,14 @@ async function run(){
   for(const kind of ['focus','blur'])window.addEventListener(kind,()=>record(kind));
  })()`);
  await click('#battle-attack');
- await until(async()=>(await view()).target);
+ stage='attack receipt';
+ await until(()=>probe(`!!document.querySelector('#battle-panel').dataset.target &&
+  !document.querySelector('#battle-stop').disabled`));
  const target=(await view()).target;
  await click('#assist-potion');
  const before=await view(),armed=before.armed;
+ stage='assist armed='+armed+' same='+String(before.target===target)+' audio='+before.enabled+
+  ' hidden='+before.hidden+' focus='+before.focused;
  assert.ok(armed&&before.target===target&&before.enabled);
  stage='background';
  await send('Target.activateTarget',{targetId:next.targetId});
