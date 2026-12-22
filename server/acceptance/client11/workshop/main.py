@@ -21,6 +21,13 @@ def chance(level, misses):
     return 100 if misses == 4 else base[level]+10*misses
 
 
+def mix_partner(stock):
+    # The quest reward can be the only 85. Both kinds of parent are legal.
+    eligible = [pet for pet in stock if pet['kind'] == 85 and pet['place'] in ('team', 'pocket')]
+    assert eligible, 'no accessible 85 for directed mix'
+    return min(eligible, key=lambda pet: bool(pet.get('bound')))
+
+
 def projected(state):
     g = state['world']['game']
     return dict(assets=assets(state), dex=g['pets']['dex'], mix_skill=g['pets']['mix_skill'],
@@ -257,7 +264,7 @@ class Workshop:
         stock=assets(r.world.reset(p))['pets']
         base=min((x for x in stock if x['kind']==2 and x.get('bound') and x['place']=='team'),
                  key=lambda x:x['slot'])
-        sub=next(x for x in stock if x['kind']==85 and not x.get('bound'))
+        sub=mix_partner(stock)
         for pet in (base,sub):
             uid=pet['id']
             if pet['gear'].get('kind'):

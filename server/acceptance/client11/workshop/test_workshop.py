@@ -1,10 +1,19 @@
 """Synthetic invariants only. No service or browser."""
 from copy import deepcopy
 import unittest
-from server.acceptance.client11.workshop.main import chance, validate_moved
+from server.acceptance.client11.workshop.main import chance, mix_partner, validate_moved
 
 
 class Rules(unittest.TestCase):
+    def test_mix_partner(self):
+        reward = dict(kind=85, place='team', bound=True)
+        caught = dict(kind=85, place='pocket')
+        invalid = [dict(kind=85, place='vault'), dict(kind=2, place='team')]
+        self.assertIs(mix_partner(invalid + [reward]), reward)
+        self.assertIs(mix_partner([reward, caught]), caught)
+        with self.assertRaisesRegex(AssertionError, 'no accessible 85'):
+            mix_partner(invalid)
+
     def test_base_chance(self):
         self.assertEqual([chance(i,0) for i in range(10)], [100,100,100,85,75,65,55,40,30,20])
 
