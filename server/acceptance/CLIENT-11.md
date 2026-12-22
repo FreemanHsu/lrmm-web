@@ -515,3 +515,9 @@ rc7-default-YVefmfZs 由 5352566e 发起。原服离线树 f4f0ef4c，web、gate
 9b83ca14 以 extension.build rc7 d10005 新建四个独立副本，逐一核 diff、disabled、plan，三版 catalog 和 simulation 与 d10004 逐字节相同。仅本次计划用于 extension.lifecycle，SHA-256 为 bd3d6ba868b5e71d627178dee1ff0bee1251938fa92acf67824aa0c0e295f5c7。Chrome 159.0.8154.113 无头，临时驱动副本关闭强制焦点。逐份比对连接脚本均为 rc7，三版程序和内容 ID 分别同 077–078。四实例的包清单为 A 与拒绝副本 b3a3dfd7be955b113780ec14170a8210129a13717d7001f63840d5cfa214768e，B 273a682cf57669afa0908171462ab756a186e2ce556047c47cc5cd5dc3611cf1，C cc385d35542112441aeb86b40e7321c5db1fb4974d71a94b97742186347a29a3。D 固定本次增量 B，仅为独立试验。
 
 [101](../../docs/evidence/client-phase-11/matrix/runs/20261222-101-extension.json) 旧报价冻结时剩 118249 ms，拒绝前后 91434、91417 ms，进程密钥与内容均变化，不能单独归因为版本号。[102](../../docs/evidence/client-phase-11/matrix/runs/20261222-102-retirement.json) 另等自然到期。A、B 两次 dump 的 SHA-256 为 84786b50a541b1626dea87044f02270f35b17945d6c62e37d7349a4165d82b98 与 b201d42971dc244fa9721f7ef0838fbcaa4bb36bcafbd19360723152213cf231。全库两角色无未决 232 保底。分别核对两版独立重登及四副本已停、无网络配置。试验内容与数值未带回主候选。
+
+## 103–105 · rc7 三端实玩与中断核账
+
+12:51–12:57 的 party1 和 party2 分别按 party/main.py --peer-map 及增加 --faults 执行。两个目录都有 result.json 和经 ledger.verify 读库生成的 verified.json。103 在 003 有两次共享收益，104 有三次。两组的取消与成交分别核对。后一组过期邀请返回 409 TRADE_STALE，最终确认返回 200 后丢失，在原请求号下查回，两人各有一份交易回执。专业用例仍须补上竞争与实物。
+
+105 的 competition-rc7-oxne6zev 于 12:57:30 启动，最后一步为 expiry-wait。更新中断后只读核实三人账目，确认无成交，不算已完成。13:02 核游戏进程已退出，原试验库归属正确，未对其他进程发送信号。该库三个租约均已过期但尚未释放，只对残留的专用 PG 执行原控制器 stop，不将此情形计入正常停写演练。
