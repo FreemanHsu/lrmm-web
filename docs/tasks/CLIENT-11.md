@@ -134,3 +134,7 @@ A–C 固定 890f5f03…，运行来源 eab4619c，2b2a8bfc 同清单。清洁�
 ### 2026-12-22 · 096–097
 
 rc6 的 .113 四档 80 项均命中。Safari 原生登录失败，禁止签完整兼容。独立三策略对照见联调记录。连接脚本修复 f4f0ef4c，新清单 06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d，仅一项差异，二进制和内容未变。涉及会话及全部写请求，原长测、恢复和登录结果只作历史对照。新实例 winpc4 用于 macOS，winpc3 留作 Windows。
+
+### 2026-12-22 · rc7 冻结
+
+[安装手册](../evidence/client-phase-11/release.md)与同目录试玩说明已对齐分发包。构建代码 f4f0ef4c，打包树 993e8922，外层 tar ed1aef3cc8fb8f04f8d2ca31fd0ab633a1310d5d8c6b974fbd65cfc13cdcc990，893880320 字节。server/contentctl check 与独立重建通过，第二份内清单及 tar 均用 cmp 逐字节复核。旧版 review-097.html 已核离线筛选、键盘和窄屏，SHA-256 为 18fff4fe5d08ea930e8b5b4017da9822b15cde1e805d77ebb3abea972396736f。未改旧分发物。新建[复验队列](../evidence/client-phase-11/impact/README.md)，D 两行单列，A–C 从 396 行待验重新开始。
