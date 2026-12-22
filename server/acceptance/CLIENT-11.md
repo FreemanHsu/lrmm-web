@@ -501,3 +501,11 @@ base2 的固定窗口单人补测与双人中断见[前台实测](../../docs/evi
 ## 2026-12-22 · rc7 离线复核
 
 099 的四个入口依次为 coverage.run、skilleffects.run rc7、mapreview.main rc7、limits.domain rc7。独立输出见[合成记录](../../docs/evidence/client-phase-11/matrix/runs/20261222-099-domain.json)。四模板各 199 个升级边界，最高 200 级、597 点。图 014、112 分别观察 12,258 和 12,060 毫秒。与 088 同样未证明旧物件动画。合成结果不签网页通过。
+
+## 2026-12-22 · rc7 回归与 Safari 首次复验
+
+[100](../../docs/evidence/client-phase-11/matrix/runs/20261222-100-safari.json) 的原生登录越过 097 阻断点。角色选中，进入按钮可用，尝试进入后桌面锁定，无法核实页面结果。未确认任何后续实机动作。B 未收到消息，等待 900 秒超时。确认租约及两人合成账目后，以隔离管理页依次停用、启用 A/B，逐次核目标和审计。两号均已启用且前后资产相同，两租约完全释放，4 个登录代次。drain-winpc4-ubr7yuv3 两个完整零窗口后 12:33 停服停库。这是中断清理，不能计为正常下线。
+
+rc7-default-YVefmfZs 由 5352566e 发起。原服离线树 f4f0ef4c，web、gateway、scripts 与 tests 无差异，缓存 870 项。sh scripts/test.sh --client-7-10 的 Python 228+3 通过，Node 24 通过。sh scripts/test.sh 成功退出，Python 报告 9858 项，874.913 秒，跳过 8 项。JavaScript 另跳过 1 项可选原始资源。两套回归均为离线，未接 1707。已复查离线树干净。
+
+自研缓存 926 项验签成功。server/check.py、127 个 Node 测试、60 个验收模块 312 项通过。server/s1 test 独立测试 PG，Go race 20 个包、265 个顶层测试，零失败、跳过及竞态报告。已核 PID、命令、PG 目录和私有套接字后停测试簇。
