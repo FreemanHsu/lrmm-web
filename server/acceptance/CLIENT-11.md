@@ -497,3 +497,7 @@ base2 的固定窗口单人补测与双人中断见[前台实测](../../docs/evi
 ## 2026-12-22 · rc7 存档升级
 
 098 使用新安装 rc7，源快照 SHA-256 为 38f972e900f4fa1e46fed304438d19de5acb4e223d3594688e9997af52dcfe95。upgrade.run rc7 后用 --review upgrade-p8avefe3 复查，abnormal.run --postgres 的两组合成用例通过，详见 [098](../../docs/evidence/client-phase-11/matrix/runs/20261222-098-upgrade.json)。与 020 的输入相同，三簇和异常簇均是本次新建，未用旧结果抵扣。
+
+## 2026-12-22 · rc7 离线复核
+
+099 的四个入口依次为 coverage.run、skilleffects.run rc7、mapreview.main rc7、limits.domain rc7。独立输出见[合成记录](../../docs/evidence/client-phase-11/matrix/runs/20261222-099-domain.json)。四模板各 199 个升级边界，最高 200 级、597 点。图 014、112 分别观察 12,258 和 12,060 毫秒。与 088 同样未证明旧物件动画。合成结果不签网页通过。
