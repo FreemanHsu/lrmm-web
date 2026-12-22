@@ -32,10 +32,14 @@ PINS['restore2'] = PINS['withdraw2'] = PINS['winpc2'] = PINS['rc6']
 PINS['rc6load'] = PINS['rc6high'] = PINS['rc6perf'] = PINS['rc6']
 PINS['rc6view'] = PINS['rc6']  # clean desktop replay after Chrome update
 
+PINS['rc7'] = '06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d'
+PINS['restore3'] = PINS['withdraw3'] = PINS['winpc3'] = PINS['winpc4'] = PINS['rc7']
+PINS['rc7load'] = PINS['rc7high'] = PINS['rc7perf'] = PINS['rc7view'] = PINS['rc7']
+
 
 def binary_for(package):
     assert package in PINS.values()
-    if package in {PINS['rc5'], PINS['rc6']}:
+    if package in {PINS['rc5'], PINS['rc6'], PINS['rc7']}:
         return CATALOG_BINARY
     if package == PINS['rc4']:
         return ENTRY_BINARY
