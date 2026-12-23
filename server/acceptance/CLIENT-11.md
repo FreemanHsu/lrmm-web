@@ -640,3 +640,7 @@ winpc4 的 feedback-3 见 166。同窗失焦和隐藏后解除补药，一条后
 rc7high 的 visibility2 在 visibility-bhbdkmzb 转火后未见隐藏，保留失败。九个网页命令均按原请求号对到唯一回执，A、B 的玩法回执分别 17 和 0，无击杀、拾取或成交。closevisibility-1mzao5je 核双端自然过期后只登录并取消选角，资产无变化。visibility3 在 visibility-0qm8qrqa 关闭强制焦点后，遮挡页创建过早，首次重载时未见角色图层。两端均在 057，零玩法命令和回执，等租约到期后在 closevisibility-z5vj0h_e 核账并解除。
 
 9f0d7a87 仅在转火完成后新建遮挡页，同窗检查通过。[原生可见性复验](client11/visibility/README.md)使用已验摘要的临时驱动副本，关闭强制焦点后 SHA-256 为 a452ef18195782eba06faa6b230f54d9f3c8832cd3f23c6031f007bbf2fd3cbf。visibility4 的真实同窗事件、双端目标、断线和重登见 167。未扩及自订药格、指定宠物用药、增援与逐击归属。09:19 drain-rc7high-7bysv_rw 核 64 条租约全释放、149 代次、两个空窗，已停。
+
+### 2026-12-23 · 平台 A 操作预演
+
+base2 的单人第二轮因最后一次检查锁定排除，drain-base2-ennpdmma 核 2 租约全释放、39 代次和两个空窗后关闭。winpc4 单用合成 chrome2，未动 chrome1、safari2、windows1。ae0a2ade 工作树另加本次 actor.py，准备 compat-nyvftt8l，B 旁端 compat-6enow5y7，A 为 actorpilot-rir4fb_u。两端为 Chrome 159.0.8154.113 无头，直接填入合成文字。邀请从未开放到接受、主动取消，零成交。A 实走至 003 (41,187)，一杀一拾，经验从 0 到 2，钱包 1000 到 1012，刷新保持。B 账本一致。双方已退出，peer verify 通过。drain-winpc4-qii_nhie 核 18 租约全释放、32 代次及两个空窗，已停。此次只验证测试步骤，未签收平台或原生输入。
