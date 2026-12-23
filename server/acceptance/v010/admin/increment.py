@@ -11,10 +11,10 @@ ROOT = Path(__file__).resolve().parents[4]
 if not __debug__ or Path(__file__).resolve() != ROOT / 'server/acceptance/v010/admin/increment.py':
     raise SystemExit('Use the isolated tree with enabled assertions')
 sys.path.insert(0, str(ROOT))
-from server.acceptance.s8a import browser as ops
-from server.acceptance.s7a.browser import probe
-from server.acceptance.s8b.levels import deny, snapshot
-from server.acceptance.s6 import campaign
+from tests.e2e.admin import browser as ops
+from tests.e2e.social.browser import probe
+from tests.e2e.progression.levels import deny, snapshot
+from tests.e2e.campaign import campaign
 
 battle, market, world, ui = campaign.battle, campaign.market, campaign.world, campaign.ui
 

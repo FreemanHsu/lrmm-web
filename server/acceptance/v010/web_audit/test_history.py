@@ -1,7 +1,7 @@
 """Compatibility is limited to null and absent empty counters."""
 import unittest
 
-from server.acceptance.audit import adventure_record
+from tests.integration.audit import adventure_record
 
 
 class HistoryTests(unittest.TestCase):

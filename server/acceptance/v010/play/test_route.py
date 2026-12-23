@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from server.acceptance.s6.maps import walk
+from tests.e2e.campaign.maps import walk
 from server.acceptance.v010.play import route
 
 

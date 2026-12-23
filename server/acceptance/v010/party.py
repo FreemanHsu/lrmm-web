@@ -8,8 +8,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from server.acceptance import audit
-from server.acceptance.s8c.browser import Round, settlements
+from tests.integration import audit
+from tests.integration.coverage.browser import Round, settlements
 from server.acceptance.v010.high.common import launch, levels, safe, ui, world
 from server.acceptance.v010.high.verify_set import digest
 from server.acceptance.v010.web_audit import web_audit

@@ -4,8 +4,8 @@ import json
 import re
 import time
 
-from server.acceptance.s6 import campaign
-from server.acceptance.s8b.levels import arrive, go, move
+from tests.e2e.campaign import campaign
+from tests.e2e.progression.levels import arrive, go, move
 
 ui, world, battle, market, pets = campaign.ui, campaign.world, campaign.battle, campaign.market, campaign.pets
 EQUIPMENT = {20: (8368, 262, 242), 40: (8390, 264, 244), 60: (8412, 266, 246)}

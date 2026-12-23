@@ -1,5 +1,5 @@
 """Resume the workshop owner after restart, transfer the crafted item and a wild pet."""
-from server.acceptance.s7d import browser as trade
+from tests.e2e.trade import browser as trade
 from server.acceptance.v010.workshop.main import (ui, world, battle, market, pets, current,
                                                    move, json, os)
 

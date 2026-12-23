@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[4]
 assert __debug__ and ROOT==Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm-web')==Path.cwd()
 sys.path.insert(0,str(ROOT))
-from server.acceptance.s8e.run import BASELINE, Recovery, owned, digest, restricted_env
+from tests.recovery.restore.run import BASELINE, Recovery, owned, digest, restricted_env
 from server.acceptance.v010.play.route import ui, world, battle
 from server.acceptance.v010.web_audit import web_audit as check
 

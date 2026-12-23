@@ -11,7 +11,7 @@ if __package__:
 else:
     import chapter as c
 
-from server.acceptance.s6.maps import walk,station,sail
+from tests.e2e.campaign.maps import walk,station,sail
 
 
 def actions(cap):

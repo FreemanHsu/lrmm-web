@@ -4,9 +4,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from acceptance.client11.entry.entries import STYLES, verify
-
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent))
+
+from tests.e2e.client.entry.entries import STYLES, verify
 
 
 def load(name):

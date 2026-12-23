@@ -1,0 +1,216 @@
+"""Normal play from an empty character. All actionable IDs come from controls."""
+import re
+from tests.e2e.pets import browser as pets
+
+market,battle,world,ui=pets.market,pets.battle,pets.world,pets.ui
+
+def level(p):
+    return int(re.search(r'等级\s*(\d+)',p.locator('#position').inner_text())[1])
+
+def mana(p):
+    return battle.meter(p,'#battle-hud .party-card:first-child .mp')
+
+def skill(p,key):
+    return p.locator(f'#skill-list option[value="{key}"]').evaluate('n=>({...n.dataset})')
+
+def quest(p,n):
+    return p.locator(f'#quest-list option[value="{n}"]').evaluate('n=>({...n.dataset})')
+
+def buy(g,stock):
+    p=g.a
+    market.panel(p)
+    p.locator('#shop-open').click()
+    for slot,qty in stock.items():
+        market.fill(p,f'shop-buy input[data-slot="{slot}"]',qty)
+    g.cmd('buy-submit')
+    market.panel(p,False)
+
+def use(g,kind):
+    p=g.a
+    market.panel(p)
+    market.choose(p,kind)
+    g.cmd('item-use')
+    market.panel(p,False)
+
+def train(g,key,rank=1):
+    p=g.a
+    p.locator('#skill-list').select_option(key)
+    while int(skill(p,key)['level'])<rank:
+        g.mark('learn',result=g.cmd('skill-learn')['result'])
+
+def approach(g,n):
+    p=g.a
+    q=quest(p,n)
+    p.locator('#quest-list').select_option(str(n))
+    if world.state(p)['map']!=q['map']:
+        with p.expect_response(ui.BASE+'/api/move') as r:
+            p.locator('#quest-go').click()
+        assert r.value.status==200
+        g.arrive(p,q['map'])
+        assert p.locator('#quest-list').input_value()==str(n)
+    if quest(p,n)['near']!='true':
+        with p.expect_response(ui.BASE+'/api/move') as r:
+            p.locator('#quest-go').click()
+        assert r.value.status==200
+        g.arrive(p,q['map'],q['cell'].split(','))
+    assert quest(p,n)['near']=='true'
+
+def submit(g,n,lose=False):
+    p=g.a
+    approach(g,n)
+    q=quest(p,n)
+    step=int(q['state'])
+    assert step<2 and q['allowed']=='true',(q,p.locator('#quest-reason').inner_text())
+    label=p.locator('#quest-reward').inner_text()
+    kinds=(354,355,356,357,178,179,180,4417,4418)
+    def items():return [market.count(p,k) for k in kinds]
+    old=items()
+    xp,gp=battle.xp(p),market.gold(p)
+    roster={r['id'] for r in pets.roster(p)}
+    if lose:
+        def drop(route):
+            response=route.fetch()
+            assert response.status==200
+            route.abort()
+        p.route(ui.BASE+'/api/game',drop,times=1)
+        with p.expect_response(lambda r:'/api/operations/' in r.url) as res:
+            p.locator('#quest-submit').click()
+        receipt=res.value.json()
+        assert res.value.status==200 and receipt['replayed']
+        p.wait_for_function("v=>Number(document.querySelector('#battle-panel').dataset.version)>=v",arg=receipt['version'])
+    else:
+        receipt=g.cmd('quest-submit')
+    assert int(quest(p,n)['state'])==step+1
+    expected=old[:]
+    if n==2:
+        for i in ([3] if step else range(3)):expected[i]-=1
+    if step and n==138:expected[7]+=1
+    if step and n==139:
+        expected[8]-=10
+        fresh=[v for v in pets.roster(p) if v['id'] not in roster]
+        assert len(fresh)==1 and fresh[0]['kind']=='101' and fresh[0]['hp']=='0'
+        g.reward_bird=fresh[0]['id']
+        assert '绑定' in p.locator(f'#pet-list option[value="{g.reward_bird}"]').text_content()
+    assert expected==items() and market.gold(p)==gp
+    assert battle.xp(p)-xp==({138:600,139:8000}.get(n,0) if step else 0)
+    g.mark('quest',quest=n,state=step+1,before=old,after=expected,recovered=lose,
+           gp=gp,xp=battle.xp(p),label=label,result=receipt['result'])
+    if step:ui.shot(p,'quest-'+str(n))
+
+def fight(g,kind):
+    p=g.a
+    if battle.health(p)[0]<60:battle.rest(p)
+    before=battle.xp(p)
+    first={r['id'] for r in pets.roster(p)}
+    for _ in range(5):
+        battle.choose(p,kind)
+        r=g.cmd('battle-attack',status=None)
+        if r.get('code')=='INVALID_TARGET':
+            with p.expect_response(ui.BASE+'/api/move'):
+                p.locator('#battle-approach').click()
+            p.wait_for_timeout(260)
+            world.wait(p,moving='false')
+            continue
+        assert not r.get('code'),r
+        p.wait_for_function(r"""x=>Number(document.querySelector('#game-xp').textContent.match(/\d+/)[0])>x ||
+          !document.querySelector('#battle-panel').dataset.target""",arg=before,timeout=55000)
+        if battle.xp(p)>before:break
+    assert battle.xp(p)>before,(kind,world.state(p))
+    p.wait_for_timeout(325)
+    g.counts[kind]=g.counts.get(kind,0)+1
+    if before<14<=battle.xp(p):g.mark('first level',xp=battle.xp(p))
+    for v in pets.roster(p):
+        if v['id'] not in first:g.mark('wild core',kind=v['kind'],kills=g.counts[kind])
+    if g.counts[kind]%5==0:g.mark('hunt',kind=kind,n=g.counts[kind],level=level(p),xp=battle.xp(p))
+
+def farm(g,kind,until,limit=60):
+    for _ in range(limit):
+        if until():return
+        fight(g,kind)
+    assert until(),(kind,limit)
+
+def start(g):
+    a,b=g.pages
+    for i,p in enumerate((a,b)):
+        market.starter(p,i,**getattr(g,'starter_options',{}).get(i,{}))
+    pets.stock(a)
+    market.inventory(a)
+    g.arrive(a,'057')
+    approach(g,139)
+    assert g.cmd('quest-submit',status=409)['code']=='QUEST_PREREQUISITE'
+    submit(g,1)
+    assert g.cmd('quest-submit',status=409)['code']=='QUEST_MATERIAL'
+    train(g,'fireball')
+    train(g,'heal')
+    world.nav(b,'003')
+    g.walk('003')
+    world.wait(b,map='003',moving='false',peers=1)
+    world.check_public(g.snapshot(b),g.ids[0])
+    for i in range(7):fight(g,(149,201,252)[i%3])
+    assert level(a)>=2
+    g.cmd('stat-str')
+    for k,v in [(149,354),(201,355),(252,356)]:
+        farm(g,k,lambda:market.count(a,v)>0)
+    ui.shot(a,'pearls')
+    g.walk('057')
+    submit(g,1)
+    g.move(91,110)
+    world.nav(b,'057')
+    g.mark('pearls verified')
+
+def field(g):
+    a,b=g.pages
+    submit(g,2)
+    if not market.count(a,357):
+        assert g.cmd('quest-submit',status=409)['code']=='QUEST_MATERIAL'
+    g.walk('023')
+    g.move(35,171)
+    farm(g,197,lambda:market.count(a,357) and market.count(a,5917))
+    submit(g,2)
+    g.mark('first quest chain complete')
+    pets.home(a)
+    market.shop(a)
+    market.storage(a)
+    buy(g,{2:8,4:3,0:5,1:6})
+    g.cmd('pet-grant-2')
+    g.starter=next(v['id'] for v in pets.roster(a) if v['kind']=='2' and int(v['hp']))
+    g.mark('starter claimed')
+    pets.pet(a,g.starter,'team',0)
+    pets.pet(a,g.starter,'equip')
+    world.nav(b,'003')
+    g.walk('003')
+    world.wait(b,map='003',peers=1,**{'peer-pets':1})
+    world.check_public(g.snapshot(b),g.ids[0])
+    hp=battle.health(a)
+    target=pets.solo(a,g.starter,2)
+    battle.victory(a,target)
+    assert battle.health(a)[0]==hp[0] or battle.health(a)[0]==battle.health(a)[1]
+    pets.pet(a,g.starter,'follow')
+    g.mark('independent pet fight')
+    def find(kind):
+        return next((r['id'] for r in pets.roster(a) if int(r['kind'])==kind and r['hp']=='0'),None)
+    for kind,slot in [(85,1),(2,2)]:
+        farm(g,kind,lambda:find(kind),15)
+        uid=find(kind)
+        if kind==85:g.rabbit=uid
+        else:g.ball=uid
+        if kind==2:
+            pets.home(a)
+            pets.pet(a,uid,'revive')
+        else:pets.pet(a,uid,'scroll')
+        pets.pet(a,uid,'team',slot)
+    pets.pet(a,g.ball,'team',0)
+    pets.pet(a,g.rabbit,'vault',2)
+    pets.pet(a,g.rabbit,'team',1)
+    g.walk('003')
+    world.wait(b,**{'peer-pets':3})
+    g.mark('three pets',roster=pets.roster(a))
+    ui.shot(a,'team')
+    fight(g,149)
+    world.nav(b,'057')
+
+def run(g):
+    for fn in (start,field):
+        if getattr(g,fn.__name__,False):continue
+        fn(g)
+        setattr(g,fn.__name__,True)

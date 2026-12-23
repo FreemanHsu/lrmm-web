@@ -10,7 +10,7 @@ if (not __debug__ or ROOT != Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm
         or Path(__file__).resolve() != ROOT / 'server/acceptance/v010/admin/browser.py'):
     raise SystemExit('Requires the independent v0.10 acceptance tree and enabled assertions')
 sys.path.insert(0, str(ROOT))
-from server.acceptance.s8a import browser as ops
+from tests.e2e.admin import browser as ops
 
 
 def fields(page):

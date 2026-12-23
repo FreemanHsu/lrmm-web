@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[4]
 assert ROOT==Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm-web') and __debug__
 sys.path.insert(0,str(ROOT))
 from server.acceptance.v010.high.early import Early,Journal
-from server.acceptance.s8b.levels import snapshot,travel,move,arrive
+from tests.e2e.progression.levels import snapshot,travel,move,arrive
 from server.acceptance.v010.play.route import ui,world,battle,market,pets,campaign
 
 MAXIMUM = os.environ.pop('S1_MAXIMUM','')=='yes'

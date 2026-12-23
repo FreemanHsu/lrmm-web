@@ -160,22 +160,22 @@ class Local:
 # A blank roster means the suite creates its players via the admin UI.
 # Keep command names, scripts and account counts together.
 BROWSER_SUITES = {
-    's2': ('s2/browser.py', 'AB'),
-    's3': ('s3/browser.py', 'AB'),
-    's4': ('s4/browser.py', 'ABCD'),
-    's5': ('s5/browser.py', 'AB'),
-    's6': ('s6/browser.py', 'AB'),
-    's6-smoke': ('s6/smoke.py', 'AB'),
-    's7a': ('s7a/browser.py', 'ABC'),
-    's7b': ('s7b/browser.py', 'ABCDEFG'),
-    's7c': ('s7c/browser.py', 'ABC'),
-    's7d': ('s7d/browser.py', 'ABC'),
-    's7e': ('s7e/browser.py', 'ABC'),
-    's8a': ('s8a/browser.py', ''),
-    's8b': ('s8b/browser.py', 'AB'),
-    's9a-play': ('v010/admin/increment.py', 'A'),
-    's9a': ('v010/admin/browser.py', ''),
-    's8e-release': ('s8e/release.py', ''),
+    's2': ('tests/e2e/world/browser.py', 'AB'),
+    's3': ('tests/e2e/combat/browser.py', 'AB'),
+    's4': ('tests/e2e/market/browser.py', 'ABCD'),
+    's5': ('tests/e2e/pets/browser.py', 'AB'),
+    's6': ('tests/e2e/campaign/browser.py', 'AB'),
+    's6-smoke': ('tests/e2e/campaign/smoke.py', 'AB'),
+    's7a': ('tests/e2e/social/browser.py', 'ABC'),
+    's7b': ('tests/e2e/party/browser.py', 'ABCDEFG'),
+    's7c': ('tests/e2e/rewards/browser.py', 'ABC'),
+    's7d': ('tests/e2e/trade/browser.py', 'ABC'),
+    's7e': ('tests/e2e/guild/browser.py', 'ABC'),
+    's8a': ('tests/e2e/admin/browser.py', ''),
+    's8b': ('tests/e2e/progression/browser.py', 'AB'),
+    's9a-play': ('server/acceptance/v010/admin/increment.py', 'A'),
+    's9a': ('server/acceptance/v010/admin/browser.py', ''),
+    's8e-release': ('tests/recovery/restore/release.py', ''),
 }
 
 
@@ -267,7 +267,7 @@ def main():
             local.start()
     if cmd == 'browser':
         # Release the lock first. Some browser suites exercise a real restart.
-        run('.venv/bin/python', '-B', ROOT / 'server/acceptance' / script, env=env)
+        run('.venv/bin/python', '-B', ROOT / script, env=env)
 
 
 if __name__ == '__main__':

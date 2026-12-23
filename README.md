@@ -38,7 +38,7 @@ server/s1 demo
 | [web](web/) | 页面、连接、交互与 Canvas 渲染 |
 | [server](server/) | Go 游戏服务、PostgreSQL 存储、管理与发布 |
 | [tools](tools/) · [scripts](scripts/) | 素材构建、校验和测试入口 |
-| [tests](tests/) | 前端回归与素材解析测试 |
+| [tests](tests/README.md) | 离线单测、集成、浏览器、性能和恢复验证 |
 | [docs](docs/README.md) | 试玩、架构和验证说明 |
 
 ## 使用与分发

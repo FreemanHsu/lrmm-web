@@ -7,10 +7,10 @@ import tempfile
 import time
 import traceback
 
-from server.acceptance.s6 import campaign
-from server.acceptance.s8a import browser as ops
-from server.acceptance.s8b import levels
-from server.acceptance.s8c.browser import approach, cast, engage
+from tests.e2e.campaign import campaign
+from tests.e2e.admin import browser as ops
+from tests.e2e.progression import levels
+from tests.integration.coverage.browser import approach, cast, engage
 from server.acceptance.v010.high.routes import ROOT, NEW, routes
 
 ui, world, battle, market, pets = campaign.ui, campaign.world, campaign.battle, campaign.market, campaign.pets

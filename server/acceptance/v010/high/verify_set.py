@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[4]
 sys.path.insert(0,str(ROOT))
 from server.acceptance.v010.high.check import verify, read
-from server.acceptance.s8a.browser import guard
+from tests.e2e.admin.browser import guard
 
 
 def digest(p):

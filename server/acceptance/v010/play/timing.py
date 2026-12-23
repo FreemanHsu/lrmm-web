@@ -3,8 +3,8 @@ from collections import Counter
 import json
 import time
 
-from server.acceptance.s6.activity import OBSERVER
-from server.acceptance.s8e.timing import rows
+from tests.e2e.campaign.activity import OBSERVER
+from tests.recovery.restore.timing import rows
 
 # Retain S6's 900 ms sampling, ready checks and trusted click counter.
 # Also observe HP loss on the player's current attack target, never patrols.

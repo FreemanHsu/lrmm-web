@@ -1,10 +1,10 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-if [ "$#" -gt 1 ]; then echo 'Usage: sh scripts/test.sh [--quick|--client-11]' >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo 'Usage: sh scripts/test.sh [--quick|--acceptance|--client-11]' >&2; exit 2; fi
 case "${1:---quick}" in
-  --quick|--client-11) ;;
-  --help|-h) echo 'Usage: sh scripts/test.sh [--quick|--client-11]'; exit 0 ;;
+  --quick|--acceptance|--client-11) ;;
+  --help|-h) echo 'Usage: sh scripts/test.sh [--quick|--acceptance|--client-11]'; exit 0 ;;
   *) echo 'Unknown test suite' >&2; exit 2 ;;
 esac
 python_bin=${LRMM_PYTHON:-python3}
@@ -16,21 +16,13 @@ fi
 
 "$python_bin" -B server/check.py
 PYTHONPATH=tools "$python_bin" -B -m unittest discover -s tests/unit
-node server/acceptance/client11/entry/gates.cjs
+node tests/e2e/client/entry/gates.cjs
 node --test tests/js/*.js server/internal/admin/ui/admin_test.js \
   server/acceptance/v010/recovery/sealed.test.mjs \
-  server/acceptance/client11/panels/observer.test.cjs \
-  server/acceptance/client11/visualchecks/observer.test.cjs
+  tests/e2e/client/panels/observer.test.cjs \
+  tests/e2e/client/visualchecks/observer.test.cjs
 
-if [ "${1:-}" = "--client-11" ]; then
-  # Only unit tests. The sibling drivers require an isolated installation.
-  "$python_bin" -B - <<'PY'
-from pathlib import Path
-import unittest
-
-tests = sorted(str(p) for p in Path("server/acceptance/client11").rglob("test_*.py"))
-if not tests:
-    raise SystemExit("Missing acceptance unit tests")
-unittest.main(module=None, argv=["unittest", *tests])
-PY
-fi
+case "${1:-}" in
+  --client-11) "$python_bin" -B tests/offline.py --client-only ;;
+  --acceptance) "$python_bin" -B tests/offline.py ;;
+esac

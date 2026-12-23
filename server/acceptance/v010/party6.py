@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[3]
 if not __debug__ or ROOT != Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm-web') or ROOT != Path.cwd():
     raise SystemExit('Requires the designated worktree and assertions')
 sys.path.insert(0, str(ROOT))
-from server.acceptance import audit
-from server.acceptance.s7b import browser as party
-from server.acceptance.s7c.browser import balances, settlements_sql
+from tests.integration import audit
+from tests.e2e.party import browser as party
+from tests.e2e.rewards.browser import balances, settlements_sql
 from server.acceptance.v010.party import digest, launch, levels, query, safe, ui, web_audit, world
 from server.acceptance.v010.party6_check import BOSS, HP, PLAN, verify
 

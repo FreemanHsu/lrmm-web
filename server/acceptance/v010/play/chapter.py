@@ -9,7 +9,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
-from server.acceptance.s8b import levels
+from tests.e2e.progression import levels
 from server.acceptance.v010.play.timing import Clock, replay
 from server.acceptance.v010.play.route import Game, battle, campaign, market, pets, ui, world
 
