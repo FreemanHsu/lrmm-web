@@ -31,6 +31,30 @@ ethernet0.generatedAddress = "00:0c:29:01:02:03"'''
             with self.subTest(key=key), self.assertRaises(AssertionError):
                 scope(**args)
 
+class AttendedWindow(unittest.TestCase):
+    def test_no_service_change_without_desktop(self):
+        from unittest.mock import patch
+        from . import window
+        for state in ('locked', 'unknown'):
+            with self.subTest(state=state), patch.object(window.console, 'sample', return_value=state), \
+                    patch.object(window, 'route') as route, patch.object(window.lab, 'Installation') as site:
+                with self.assertRaisesRegex(RuntimeError, 'desktop'):
+                    window.window('winpc3', 'windows1', '172.16.75.55')
+                route.assert_not_called()
+                site.assert_not_called()
+
+    def test_new_console_check_on_every_route_check(self):
+        from unittest.mock import patch
+        from . import window
+        with patch.object(window.console, 'sample', side_effect=['open', 'locked']), \
+                patch.object(window, 'route') as route:
+            guest = '172.16.75.55'
+            self.assertIs(window.attended_route(guest), route.return_value)
+            with self.assertRaisesRegex(RuntimeError, 'desktop'):
+                window.attended_route(guest)
+            route.assert_called_once_with(guest)
+
+
 class Shutdown(unittest.TestCase):
     def test_cleanup_even_when_stop_refuses(self):
         from pathlib import Path

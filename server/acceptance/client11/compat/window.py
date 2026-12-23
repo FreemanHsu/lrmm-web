@@ -14,6 +14,7 @@ import threading
 import time
 
 from server.acceptance.client11 import lab
+from ..performance import console
 from . import peer
 
 HOST='172.16.75.1'
@@ -57,6 +58,15 @@ def route(guest):
     return scope(guest,lab.owned(VM).read_text(),interface,LEASES.read_text(),time.time())
 
 
+def attended_route(guest):
+    # Routing and installation checks depend on assertions. Never start with -O.
+    if not __debug__:
+        raise RuntimeError('run with assertions enabled')
+    if console.sample() != 'open':
+        raise RuntimeError('test desktop locked or unavailable')
+    return route(guest)
+
+
 def public_key(path):
     pub=subprocess.check_output(['/usr/bin/openssl','x509','-in',path,'-noout','-pubkey'])
     der=subprocess.check_output(['/usr/bin/openssl','pkey','-pubin','-outform','DER'],input=pub)
@@ -77,6 +87,7 @@ def closed():
 
 def window(name,group,guest):
     assert re.fullmatch('winpc[1-9][0-9]*',name) and re.fullmatch('windows[1-9][0-9]*',group)
+    proposal=attended_route(guest)
     site=lab.Installation(name)
     assert not site.check()['active'] and site.check()['accounts']==2
     assert listen(site)==['127.0.0.1:18975','[::1]:18974']
@@ -84,7 +95,6 @@ def window(name,group,guest):
     seed=json.loads(lab.owned(site.credentials(group+'-roles'),private=True).read_bytes())
     assert seed['cluster']==site.system_id and seed['package']==site.proof['package'] and seed['group']==group
     assert set(site.players(group))==set('AB') and peer.ledger(site,seed['ids'])==seed['before']
-    proposal=route(guest)
     net=site.profile/'network.json'
     audit=Path(tempfile.mkdtemp(prefix='tls-',dir=lab.LAB))
     print(audit,flush=True)
@@ -98,7 +108,7 @@ def window(name,group,guest):
     def supervise():
         while not done.wait(10):
             try:
-                assert proposal==route(guest)
+                assert proposal==attended_route(guest)
             except Exception:
                 if not done.is_set():
                     os.kill(os.getpid(),signal.SIGALRM)
@@ -112,7 +122,7 @@ def window(name,group,guest):
     try:
         signal.alarm(2100)
         guard.start()
-        assert not os.path.lexists(net)
+        assert not os.path.lexists(net) and proposal==attended_route(guest)
         staged.rename(net)
         pin=public_key(lab.owned(site.profile/'server.crt',private=True)) if (site.profile/'server.crt').exists() else None
         if not pin:
@@ -120,7 +130,7 @@ def window(name,group,guest):
                                            env=lab.restricted_env(),text=True)
             pin=public_key(lab.owned(site.profile/'server.crt',private=True))
             assert output.startswith('SPKI '+pin+' expires ')
-        assert proposal==route(guest)==json.loads(lab.owned(net,private=True).read_bytes())
+        assert proposal==attended_route(guest)==json.loads(lab.owned(net,private=True).read_bytes())
         print('Verified leaf SPKI',pin,flush=True)
         attempted=True
         site.call('start')
@@ -131,7 +141,7 @@ def window(name,group,guest):
         peer.run(site,group,'receive')
         while site.check()['active']:
             time.sleep(3)
-        assert route(guest)==proposal and listen(site)==expected
+        assert attended_route(guest)==proposal and listen(site)==expected
         print('Client signed out',flush=True)
     finally:
         for sig in signals:
