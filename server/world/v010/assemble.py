@@ -193,8 +193,8 @@ def compile_package(base, web):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--web',type=Path,default=OUT,help='expanded overlay, or a merged candidate web root')
-    parser.add_argument('--base',type=Path,default=ROOT/'web',help='base gameplay/*.png root')
+    parser.add_argument('--web',type=Path,default=OUT,help='expanded overlay, or a merged candidate asset directory')
+    parser.add_argument('--base',type=Path,default=ROOT/'web/assets',help='base gameplay/*.png root')
     parser.add_argument('--write',action='store_true',help='write the staged atlas after checking manifest')
     parser.add_argument('--record',action='store_true',help='reviewed update of committed manifest')
     args = parser.parse_args()

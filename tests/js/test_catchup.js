@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),N=require('../../web/navigation.js');
+const assert=require('node:assert/strict'),N=require('../../web/src/world/navigation.js');
 // Values derived from 0x4262c0's two integer divisions and x87 truncation.
 assert.equal(N.catchupBudget(5,320,0),5);
 assert.equal(N.catchupBudget(5,320,24),5);

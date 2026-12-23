@@ -8,9 +8,15 @@ from playwright.sync_api import sync_playwright
 from .run import HERE, ROOT, CAT
 
 WEB = ROOT/'web'
+
+
+def local(name):
+    return (WEB if name.startswith('src/') else WEB/'assets') / name
+
+
 ORIGIN = 'https://client11.invalid/'
-FILES = ('frontier-index.js remake-frontier.js map-bgm/map-bgm-assets.js map-bgm-ui.js minimap/maps.js '
-         'minimap-ui.js navigation.js world-scene.js effects.js map-object-renderer.js remake-adventure.js remake-world.js').split()
+FILES = ('src/world/frontier.js remake-frontier.js map-bgm/map-bgm-assets.js src/ui/music.js minimap/maps.js '
+         'src/ui/minimap.js src/world/navigation.js src/world/scene.js src/world/effects.js src/world/objects.js src/gameplay/adventure.js src/world/view.js').split()
 DOC = '''<!DOCTYPE html><meta charset="utf-8"><link rel="icon" href="data:,">
 <input id="bgm-enabled" type="checkbox"><input id="bgm-volume"><input id="bgm-loop" type="checkbox">
 <button id="bgm-replay"></button><p id="bgm-status"></p><div id="minimap-panel">
@@ -27,7 +33,7 @@ def check_maps(folder):
     allowed = set(FILES)|{'minimap/atlas.png'}
     for z in zones.values():
         allowed.update(z['assets'])
-    assert all((WEB/k).resolve(strict=True)==WEB/k for k in allowed)
+    assert all(local(k).resolve(strict=True)==local(k) for k in allowed)
     report,errors,seen = [],[],set()
     observed = {}
     def respond(route):
@@ -38,7 +44,7 @@ def check_maps(folder):
                 return route.fulfill(body=DOC,content_type='text/html')
             if name in allowed:
                 seen.add(name)
-                raw = (WEB/name).read_bytes()
+                raw = local(name).read_bytes()
                 digest = sha256(raw).hexdigest()
                 assert observed.setdefault(name,digest)==digest,name
                 mime = 'text/javascript' if name.endswith('.js') else 'image/png'
@@ -49,7 +55,7 @@ def check_maps(folder):
         errors.append('unexpected resource')
         route.abort()
     with (folder/'node.log').open('w') as log:
-        subprocess.run(['node','--test','tests/js/test_remake_world_maps.js'],check=True,cwd=ROOT,stdout=log)
+        subprocess.run(['node','--test','tests/js/test_world_maps.js'],check=True,cwd=ROOT,stdout=log)
     assert 'skipped 0' in (folder/'node.log').read_text()
     js = (HERE/'maps.js').read_text()
     with sync_playwright() as pw:
@@ -74,7 +80,7 @@ def check_maps(folder):
         (folder/'chrome.json').write_text(json.dumps(dict(version=chrome.version,offline=True,
                     synthetic=True,files=dict(sorted(observed.items()))))+'\n')
         chrome.close()
-    assert observed=={k:sha256((WEB/k).read_bytes()).hexdigest() for k in allowed}
+    assert observed=={k:sha256(local(k).read_bytes()).hexdigest() for k in allowed}
     assert seen==allowed|{k[1:] for k in grids} and not errors,(allowed-seen,errors)
     assert sum(r['gates'] for r in report)==106 and sum(len(r['quests']) for r in report)==80
     return report

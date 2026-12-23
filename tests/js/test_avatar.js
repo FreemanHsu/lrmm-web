@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 global.window={};const images=[];
 global.Image=class{constructor(){images.push(this)}set src(value){this.path=value}};
-vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/avatar.js','utf8'));
+vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/src/world/avatar.js','utf8'));
 const pack={render_profile:'hair-layer4-v2',supported:true,atlas:'actual.png',tile_width:164,tile_height:160,atlas_columns:10,anchor:[82,120],clips:[{action:0,direction:0,duration_ms:50,steps:[{tile:11,ms:50}]}]};
 const world={epoch:7,player:{type:0,color:8569},inventory:{equipment:{1:{item:9315},3:{item:9001}}}};
 const key='0:9315:9001:8569',nextKey='0:9315:9002:8569';
@@ -53,7 +53,7 @@ async function test(name,run){await run();passed++;console.log('Avatar: '+name)}
    color_rendering:{layer:4,mode:'hair_tint'},equipment:{weapon:{item:0},armor:{item:0}}};
   const loadCatalog=(body,other={})=>{
    const w={LRMM_AVATARS:{'0:0:0:8569':body,...other}};
-   vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/avatar.js','utf8'),{window:w,Image:global.Image});
+   vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/src/world/avatar.js','utf8'),{window:w,Image:global.Image});
    return w;
   };
   for(const change of [{color:23017},{render_profile:'body-layer1'},{atlas:'unrelated.png'},
@@ -92,7 +92,7 @@ async function test(name,run){await run();passed++;console.log('Avatar: '+name)}
    }
   }
   const w={LRMM_AVATARS:catalog};
-  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/avatar.js','utf8'),{window:w,Image:global.Image});
+  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/src/world/avatar.js','utf8'),{window:w,Image:global.Image});
   assert.equal(Object.keys(w.LRMM_AVATARS).length,expected.size);
   for(const [id,atlas] of expected){
    const actual=w.LRMM_AVATARS[id];
@@ -118,7 +118,7 @@ async function test(name,run){await run();passed++;console.log('Avatar: '+name)}
    if(!change)delete old['3:6111:0:605'];
    else old['3:6111:0:605']={...bank,equipment:{...bank.equipment,weapon:{...bank.equipment.weapon,...change}}};
    const oldWindow={LRMM_AVATARS:old};
-   vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/avatar.js','utf8'),{window:oldWindow,Image:global.Image});
+   vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/src/world/avatar.js','utf8'),{window:oldWindow,Image:global.Image});
    assert.equal(oldWindow.LRMM_AVATARS['3:6111:6102:605'],undefined);
    assert.equal(oldWindow.LRMM_AVATARS['3:5925:6102:605'].atlas,catalog['3:5914:0:605'].atlas);
   }

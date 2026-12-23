@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
-const src=fs.readFileSync('web/world-player.js','utf8');
+const src=fs.readFileSync('web/src/main.js','utf8');
 async function gate(url, expected, installed=true) {
   let result='none';
   const window={location:new URL(url)};

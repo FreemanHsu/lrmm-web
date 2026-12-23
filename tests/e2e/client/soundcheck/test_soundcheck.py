@@ -39,7 +39,7 @@ class TestAudio(unittest.TestCase):
             self.assertIn(dest,[row['to'] for row in zones[key]['portals']])
 
     def test_source_limits(self):
-        source=(lab.ROOT/'web/remake-world.js').read_text()
+        source=(lab.ROOT/'web/src/world/view.js').read_text()
         self.assertIn('if(!retainMusic){this.sounds.clear();this.sounds.enabled.checked=false}',source)
         self.assertIn("if(mini.hidden)this.sounds.play('close')",source)
         self.assertIn('this.output.gain.value=Number(volume.value)',source)

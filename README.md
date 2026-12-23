@@ -33,7 +33,7 @@ make dev
 
 | 路径 | 内容 |
 | --- | --- |
-| [web](web/) | 页面、连接、交互与 Canvas 渲染 |
+| [web](web/) | [浏览器源码](web/src/)、[样式](web/styles/)和页面入口 |
 | [server](server/) | Go 游戏服务、PostgreSQL 存储、管理与发布 |
 | [tools](tools/) · [scripts](scripts/) | 素材构建、校验和测试入口 |
 | [tests](tests/README.md) | 离线单测、集成、浏览器、性能和恢复验证 |

@@ -9,7 +9,7 @@ import (
 	"lrmm/internal/maps"
 )
 
-// A* uses the same octile metric as web/navigation.js. The metric selects
+// A* uses the same octile metric as web/src/world/navigation.js. The metric selects
 // straighter paths. Movement time itself is metered in cells by Motion.Step.
 func distance(a, b maps.Cell) float64 {
 	dx := math.Abs(float64(a[0] - b[0]))
@@ -25,7 +25,7 @@ type candidate struct {
 type frontier []candidate
 
 // A typed binary heap avoids allocating interface values on every
-// expansion. Equal scores follow the same tie order as web/navigation.js.
+// expansion. Equal scores follow the same tie order as web/src/world/navigation.js.
 func (q *frontier) push(v candidate) {
 	h := append(*q, v)
 	i := len(h) - 1

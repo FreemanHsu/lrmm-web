@@ -19,9 +19,15 @@ def run(token,pin):
             os.environ.pop(key)
     from . import play
     from .play import ui, party, snapshot
-    connection = (old.root/'web/remake-connection.js').read_text()
+    web = old.root/'web'
+    # Previously signed packages retain their original file layout.
+    if (web/'src').is_dir():
+        connection_path, entry_path = 'src/core/connection.js', 'src/ui/entry.js'
+    else:
+        connection_path, entry_path = 'remake-connection.js', 'remake.js'
+    connection = (web/connection_path).read_text()
     assert 'X-LRMM-Content' in connection and 'location.reload()' in connection
-    assert "'resume'" in (old.root/'web/remake.js').read_text()
+    assert "'resume'" in (web/entry_path).read_text()
     old.setup()
     old.start()
     old.provision('journey',2)

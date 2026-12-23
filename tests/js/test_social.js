@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const test=require('node:test');
 const fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync(__dirname+'/../../web/remake-social.js','utf8');
+const source=fs.readFileSync(__dirname+'/../../web/src/social/chat.js','utf8');
 class Node {
  constructor(tag,ownerDocument){
   Object.assign(this,{tag,ownerDocument,value:'',children:[],dataset:{},hidden:false,disabled:false,

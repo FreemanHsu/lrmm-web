@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const navigation=require('../../web/navigation.js');
+const navigation=require('../../web/src/world/navigation.js');
 const contexts=[];
 function checkBadges(text,count=26){
  assert.equal(text.length,count);
@@ -26,7 +26,7 @@ const document={getElementById:id=>nodes[id],createElement(tag){assert.equal(tag
 const forbidden=()=>{throw Error('Small map must not issue game/network requests or register keys')};
 document.addEventListener=forbidden;
 const window={document,WorldNavigation:navigation};
-vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/minimap-ui.js','utf8'),{window,fetch:forbidden,XMLHttpRequest:forbidden,EventSource:forbidden,WebSocket:forbidden});
+vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/src/ui/minimap.js','utf8'),{window,fetch:forbidden,XMLHttpRequest:forbidden,EventSource:forbidden,WebSocket:forbidden});
 const ui=new window.MinimapUI();
 const map={map:'057',label:'马吉利塔',width:4,height:2,ground:[0,17]};
 const ground={naturalWidth:2048,naturalHeight:128};

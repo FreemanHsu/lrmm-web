@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 global.window={};
-require('../../web/map-object-renderer.js');
+require('../../web/src/world/objects.js');
 const {drawGround}=window.MapObjectRenderer;
 const atlas={},calls=[];
 const ctx={canvas:null,drawImage(...args){calls.push(args)}};

@@ -1,8 +1,8 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs');
-const {appearance}=require('../../web/remake-world.js');
-const {current,command,bookRows,parts,detail,Workshop}=require('../../web/remake-collection.js');
+const {appearance}=require('../../web/src/world/view.js');
+const {current,command,bookRows,parts,detail,Workshop}=require('../../web/src/gameplay/collection.js');
 const now=()=>Date.now()+35000;
 function trial(){
  const p={kind:230,fee:72,next:8,chance:40,code:''};

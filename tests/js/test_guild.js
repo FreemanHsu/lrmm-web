@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),test=require('node:test');
 const fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync(__dirname+'/../../web/remake-guild.js','utf8');
+const source=fs.readFileSync(__dirname+'/../../web/src/social/guild.js','utf8');
 class Node{
  constructor(ownerDocument,tag){
   Object.assign(this,{ownerDocument,tag,children:[],dataset:{},attrs:{},value:'',textContent:''});

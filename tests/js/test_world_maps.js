@@ -5,10 +5,10 @@ const assert=require('node:assert/strict');
 const {existsSync,readFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 const {createHash}=require('node:crypto');
-const web=file=>resolve(__dirname,'../../web',file);
+const web=file=>resolve(__dirname,'../../web',file.startsWith('src/')?'':'assets',file);
 const {zones}=require('../../server/internal/maps/atlas.json');
-const {exitRoutes,legDestination}=require(web('remake-world.js'));
-const navigation=require(web('navigation.js'));
+const {exitRoutes,legDestination}=require(web('src/world/view.js'));
+const navigation=require(web('src/world/navigation.js'));
 const skip=existsSync(web('maps/001/world-data.js'))?false:'requires isolated v0.10 web cache';
 test('81 released maps, 245 asset pins, 106 exit markers and landings, minimap atlas and BGM', {skip},()=>{
  const ctx={};
@@ -26,8 +26,8 @@ test('81 released maps, 245 asset pins, 106 exit markers and landings, minimap a
   }
  }
  global.window={document,WorldNavigation:navigation,Image};
- for(const file of ['map-object-renderer','minimap/maps','minimap-ui','map-bgm/map-bgm-assets',
-                    'frontier-index','remake-frontier','map-bgm-ui'])require(web(file+'.js'));
+ for(const file of ['src/world/objects','minimap/maps','src/ui/minimap','map-bgm/map-bgm-assets',
+                    'src/world/frontier','remake-frontier','src/ui/music'])require(web(file+'.js'));
  const mini=new window.MinimapUI(),music=new window.MapBGMUI({storage:null,source:'remake'});
  const names=new Map(Object.entries(zones).map(([id,z])=>[id,z.label]));
  const nav=new Map();

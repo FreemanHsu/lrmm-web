@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {Assist,order}=require('../../web/remake-assist.js');
+const {Assist,order}=require('../../web/src/gameplay/assist.js');
 class Node extends EventTarget{
  constructor(){super();this.value='';this.children=[]}
  append(...args){this.children.push(...args)}

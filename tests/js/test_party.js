@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),test=require('node:test');
 const fs=require('node:fs'),vm=require('node:vm');
-const source=['battle-hud','remake-party'].map(file=>fs.readFileSync(__dirname+'/../../web/'+file+'.js','utf8')).join('\n');
+const source=['src/ui/battle-hud','src/social/party'].map(file=>fs.readFileSync(__dirname+'/../../web/'+file+'.js','utf8')).join('\n');
 class Node{
  constructor(doc,tag){
   this.ownerDocument=doc;this.tag=tag;this.textContent=this.value='';

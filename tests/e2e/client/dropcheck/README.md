@@ -16,7 +16,7 @@
 * 最后 A 同格打开自动拾取，核 tick 回执与物品净增，再关闭。若顺带捡到核心或个人物，单列类型与到账版本。核心、个人任务物及保底物全程保护，不进入公开争拾。未出现的核心、满包、数量上限、仓库和保底概率不据此签收。
 * 两端回 057，刷新、正常退出、独立重登核资产、代次和自动开关。结尾只读核对拾取、回执、地面行、资产总账和未释放租约。身份和资产来自已授权页面事件与 lab 只读查询，不直接构造游戏指令。
 
-`events.jsonl` 记录控件请求、可见文本、时限及分段账本。`public-*.png` 留存争拾前截图。`cases.json` 逐段保存，`returned-*.json` 为重登，`result.json` 只在全部核验完成后写入。原始资料仅保留在私有目录。源码依据见 server/internal/session/settlement.go 的 applyShare、session/game.go 的 observe、pickup 和自动回合、world/motion.go 的 Visible、store/game.go 的 pickup，以及 web/remake-game.js 的 dropText 和列表动作。只补地图可见和切图清理，不覆盖 W 的其他行。
+`events.jsonl` 记录控件请求、可见文本、时限及分段账本。`public-*.png` 留存争拾前截图。`cases.json` 逐段保存，`returned-*.json` 为重登，`result.json` 只在全部核验完成后写入。原始资料仅保留在私有目录。源码依据见 server/internal/session/settlement.go 的 applyShare、session/game.go 的 observe、pickup 和自动回合、world/motion.go 的 Visible、store/game.go 的 pickup，以及 web/src/gameplay/panel.js 的 dropText 和列表动作。只补地图可见和切图清理，不覆盖 W 的其他行。
 
 离线合成断言与公开地形检查不启动浏览器或访问安装。
 

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const Community=require('../../web/remake-community.js');
+const Community=require('../../web/src/social/community.js');
 test('an old page, a previous entry and an earlier read cannot repaint a new identity',async()=>{
  const pages=[],pending=[];
  const client={connected:true,generation:1,request:(path,body)=>path==='social'?Promise.resolve(body):

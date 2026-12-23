@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 from tests.e2e.client.lab import BASE, Installation, LAB, PINS, ROOT, save
 from tests.e2e.login import browser as ui
-from .entries import verify
+from server.contract.entry import Sources, verify
 
 API = BASE + '/api/'
 # Delegate to native EventSource unchanged. Count OPEN sockets for this document, never payloads.
@@ -71,9 +71,23 @@ def probe(p, path, body, code, status=409):
     note('protocol-'+code, endpoint=path, status=status, unchanged=True)
 
 
+def installed_scripts(web, html):
+    if (web/'src').is_dir():
+        return verify(html)
+    # Previously signed packages keep the flat entry. Validate their exact
+    # order separately, without permitting flat files in the current site.
+    fixture = Path(__file__).resolve().parents[3]/'fixtures/client/flat-entry.json'
+    page = Sources()
+    page.feed(html)
+    page.close()
+    assert dict(scripts=page.scripts, styles=page.styles) == json.loads(fixture.read_text())
+    return page.scripts
+
+
 def verify_assets(p, web):
     html = (web/'index.html').read_text()
-    scripts = verify(html)
+    assets = web/'assets' if (web/'assets').is_dir() else web
+    scripts = installed_scripts(web, html)
     client = p.context.request
     r = client.get(BASE+'/index.html', max_redirects=0)
     assert r.status == 302 and r.headers['location'] == '/'
@@ -91,7 +105,7 @@ def verify_assets(p, web):
     for suffix in ('/map-bgm/0.mp3', '/map-bgm/6.mp3', '/map-bgm/9.mp3', '/minimap/atlas.png', '/remake-frontier.png', '/world-data.js'):
         r = client.get(BASE+suffix, max_redirects=0)
         paths[suffix] = r.status
-        assert r.status == 200 and r.body() == (web/suffix[1:]).read_bytes()
+        assert r.status == 200 and r.body() == (assets/suffix[1:]).read_bytes()
     grid = client.get(BASE+'/maps/057/movement.bin', max_redirects=0)
     assert grid.status == 200 and len(grid.body()) == 65536 and set(grid.body()) == {0, 7}
     note('assets', scripts=scripts, paths=paths, grid057=len(grid.body()), redirects=1)
@@ -395,7 +409,7 @@ def run(browser, site):
         streams(p, 'ui-relogin-'+key, 0)
     cdp.detach()
     ctx.close()
-    assert scripts == set(verify((web/'index.html').read_text())) | {'world-data.js'}, scripts
+    assert scripts == set(installed_scripts(web, (web/'index.html').read_text())) | {'world-data.js'}, scripts
     assert writes() == [6, 5, 6, 4, 0, 6], writes()
     assert not ui.errors, ui.errors
     note('ui-finished', scriptCount=len(scripts), submissions=writes(),

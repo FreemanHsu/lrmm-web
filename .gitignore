@@ -13,16 +13,9 @@ __pycache__/
 var/
 client-data/
 
-# Only hand-written top-level web sources belong in Git.
+# Publish only hand-written sources. Existing local builds may also have
+# generated files in the web root.
 /web/*
-!/web/*.js
-!/web/*.css
 !/web/index.html
-
-# Generated top-level scripts. Asset subdirectories stay ignored above.
-/web/*-assets.js
-/web/animations.js
-/web/game-catalog.js
-/web/remake-frontier.js
-/web/runtime-calibration.js
-/web/world-data.js
+!/web/src/
+!/web/styles/

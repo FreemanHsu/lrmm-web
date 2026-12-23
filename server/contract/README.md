@@ -1,6 +1,6 @@
 # Web v1 · 登录到退出
 
-[当前扩展](V0.10.md) · [HTTP 路由及字段](../internal/httpapi/api.go) · [浏览器连接](../../web/remake-connection.js) · [18 个合成样例](examples.json)
+[当前扩展](V0.10.md) · [HTTP 路由及字段](../internal/httpapi/api.go) · [浏览器连接](../../web/src/core/connection.js) · [18 个合成样例](examples.json)
 
 ## 请求与响应
 

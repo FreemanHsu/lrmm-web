@@ -222,7 +222,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('client',type=Path)
     p.add_argument('--output',type=Path,default=OUT)
-    p.add_argument('--web',type=Path,default=ROOT/'web')
+    p.add_argument('--web',type=Path,default=ROOT/'web/assets')
     p.add_argument('--only',choices=['maps','actors','minimap'])
     p.add_argument('--zones',nargs='+',help='rebuild specified maps only, with --only maps')
     args = p.parse_args()

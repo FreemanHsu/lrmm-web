@@ -64,21 +64,21 @@ func (s *Site) prepare() error {
 		return err
 	}
 	s.page = raw
-	// Only the entry's direct script and stylesheet tags publish top-level files.
-	// Nested resources come from the catalogs below.
+	// Only direct script and stylesheet tags publish files in src/ and styles/.
+	// Generated resources keep their catalog URLs and live under assets/.
 	page := regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAll(raw, nil)
 	for _, pattern := range []string{
-		`<script\s+src=["']([a-zA-Z0-9_-]+\.js)["']\s+defer\s*>`,
-		`<link\s+rel=["']stylesheet["']\s+href=["']([a-zA-Z0-9_-]+\.css)["']\s*>`,
+		`<script\s+src=["'](src/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.js)["']\s+defer\s*>`,
+		`<link\s+rel=["']stylesheet["']\s+href=["'](styles/[a-zA-Z0-9_-]+\.css)["']\s*>`,
 	} {
 		for _, m := range regexp.MustCompile(pattern).FindAllSubmatch(page, -1) {
 			s.files[string(m[1])] = true
 		}
 	}
-	if !s.files["remake.js"] || !s.files["world-player.js"] {
+	if !s.files["src/ui/entry.js"] || !s.files["src/main.js"] {
 		return fmt.Errorf("incomplete game entry in web/index.html")
 	}
-	for _, file := range []string{"native-entry/sky.png", "native-entry/workshop.png"} {
+	for _, file := range []string{"avatar-assets.js", "native-entry/sky.png", "native-entry/workshop.png"} {
 		s.files[file] = true
 	}
 	s.digests = atlas.MapAssets()
@@ -102,7 +102,7 @@ func (s *Site) prepare() error {
 		s.files[fmt.Sprintf("appearance/type%d-hb%d00-unarmed-a0-w0-c%d-hair-layer4-v2/atlas.png", i, i, head)] = true
 	}
 	for file := range s.files {
-		info, err := s.Stat(file)
+		info, err := s.Stat(webPath(file))
 		if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
 			return fmt.Errorf("missing web asset %s", file)
 		}
@@ -110,11 +110,20 @@ func (s *Site) prepare() error {
 	return nil
 }
 
-// Files is the deployment allowlist.
+// webPath maps an already allowlisted public name to a file relative to web/.
+// Never use an unchecked request path here.
+func webPath(name string) string {
+	if strings.HasPrefix(name, "src/") || strings.HasPrefix(name, "styles/") {
+		return name
+	}
+	return "assets/" + name
+}
+
+// Files lists physical paths for the deployment package.
 func (s *Site) Files() []string {
 	list := []string{"index.html"}
 	for file := range s.files {
-		list = append(list, file)
+		list = append(list, webPath(file))
 	}
 	slices.Sort(list)
 	return list
@@ -122,7 +131,7 @@ func (s *Site) Files() []string {
 
 func (s *Site) verifyMaps() error {
 	for file, digest := range s.digests {
-		data, err := s.ReadFile(file)
+		data, err := s.ReadFile(webPath(file))
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != digest {
 			return fmt.Errorf("missing or stale asset %s", file)
 		}
@@ -157,7 +166,7 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	f, err := s.Open(file)
+	f, err := s.Open(webPath(file))
 	if err != nil {
 		http.NotFound(w, r)
 		return

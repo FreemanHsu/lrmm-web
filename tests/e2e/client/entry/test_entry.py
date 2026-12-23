@@ -1,10 +1,12 @@
 """No browser, service, account, credential or database access."""
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from tests.e2e.client.lab import ROOT
-from .entries import verify
-from .main import audit, delta, hero, ui
+from server.contract.entry import verify
+from .main import audit, delta, hero, installed_scripts, ui
 
 
 class EntryTest(unittest.TestCase):
@@ -17,15 +19,26 @@ class EntryTest(unittest.TestCase):
             self.assertTrue(src in generated or (ROOT/'web'/src).is_file(), src)
 
     def test_rejects_missing_duplicate_and_reordered_scripts(self):
-        for broken in (self.html.replace("<script src='avatar.js' defer></script>", ""),
-                       self.html.replace("src='navigation.js' defer", "src='navigation.js' async"),
-                       self.html.replace("href='remake.css'", "href='missing.css'"),
-                       self.html.replace("src='remake.js'", "src='missing.js'"),
-                       self.html.replace("src='remake-assist.js'", "src='remake-game.js'"),
-                       self.html.replace("src='remake.js'", "src='remake-connection.js'").replace(
-                           "src='remake-connection.js'", "src='remake.js'", 1)):
+        for broken in (self.html.replace("<script src='src/world/avatar.js' defer></script>", ""),
+                       self.html.replace("src='src/world/navigation.js' defer", "src='src/world/navigation.js' async"),
+                       self.html.replace("href='styles/game.css'", "href='missing.css'"),
+                       self.html.replace("src='src/ui/entry.js'", "src='missing.js'"),
+                       self.html.replace("src='src/gameplay/assist.js'", "src='src/gameplay/panel.js'"),
+                       self.html.replace("src='src/ui/entry.js'", "src='src/core/connection.js'").replace(
+                           "src='src/core/connection.js'", "src='src/ui/entry.js'", 1)):
             with self.assertRaises(AssertionError):
                 verify(broken)
+
+    def test_signed_flat_entry_does_not_relax_current_contract(self):
+        old = json.loads((ROOT/'tests/fixtures/client/flat-entry.json').read_text())
+        html = ''.join(f"<link rel='stylesheet' href='{path}'>" for path in old['styles'])
+        html += ''.join(f"<script src='{path}' defer></script>" for path in old['scripts'])
+        with TemporaryDirectory() as tmp:
+            self.assertEqual(installed_scripts(Path(tmp), html), old['scripts'])
+            with self.assertRaises(AssertionError):
+                installed_scripts(Path(tmp), html.replace(" defer", " async", 1))
+        with self.assertRaises(AssertionError):
+            installed_scripts(ROOT/'web', html)
 
     def test_hero_and_funds(self):
         c = dict(id='1', name=ui.NAMES[3], slot=0, template='3', type=3, head=605,

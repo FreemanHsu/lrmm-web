@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/effects.js','utf8'));
+global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/src/world/effects.js','utf8'));
 assert.equal(window.blendEffectRGB565(0x21,28,0xffff),0xe75d,'T008 independent original-code vector');
 assert.equal(window.blendEffectRGB565(0,29,0xffff),0xef5d,'recorded black darkens; it is not color-key transparency');
 const frame={x:0,y:0,width:3,height:1,pixels:[[0,0,28,0x21],[1,0,29,0]]};

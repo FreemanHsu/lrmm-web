@@ -37,7 +37,7 @@ func (m *Motion) Preview(n int) []maps.Cell {
 	return slices.Clone(m.steps[:min(max(n, 0), len(m.steps))])
 }
 
-// Direction numbers match nativeDirections in web/navigation.js.
+// Direction numbers match nativeDirections in web/src/world/navigation.js.
 func facing(from, to maps.Cell) int {
 	return [3][3]int{{6, 5, 4}, {7, 0, 3}, {0, 1, 2}}[to[1]-from[1]+1][to[0]-from[0]+1]
 }

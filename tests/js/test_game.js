@@ -1,8 +1,8 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {advance,checkState,RemakeConnection}=require('../../web/remake-connection.js');
-const {distance,nearest,dropText,hitAt,live,RemakeGame}=require('../../web/remake-game.js');
+const {advance,checkState,RemakeConnection}=require('../../web/src/core/connection.js');
+const {distance,nearest,dropText,hitAt,live,RemakeGame}=require('../../web/src/gameplay/panel.js');
 
 const hero={id:'5001',slot:1,head:8569,type:0,name:'小雪',level:1,map:'003',cell:[100,90],
  stats:{str:6,dex:5,aim:5,luck:5,hp:100,mp:50},gold:'1000',experience:'9007199254740993'};
@@ -166,7 +166,7 @@ test('economy projection rejects duplicated instances, ambiguous shelves and num
 });
 
 test('portrait swaps are instance-bound, including same species, late load and slot removal',t=>{
- const {showFace,clearFace}=require('../../web/remake-game.js');
+ const {showFace,clearFace}=require('../../web/src/gameplay/panel.js');
  const old=global.document;
  t.after(()=>{if(old)global.document=old;else delete global.document});
  const draws=[],cards=[];

@@ -1,5 +1,7 @@
 """Verify the Web contract, starter area and published map catalog offline."""
 import json
+import posixpath
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -7,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
 
-from tests.e2e.client.entry.entries import STYLES, verify
+from server.contract.entry import STYLES, verify
 
 
 def load(name):
@@ -29,7 +31,18 @@ def main():
     web = ROOT.parent/"web"
     scripts = verify((web/"index.html").read_text())
     for asset in (*scripts, *STYLES):
-        assert asset in files or (web/asset).is_file(), asset
+        if asset.startswith(("src/", "styles/")):
+            assert (web/asset).is_file() and asset not in files, asset
+        else:
+            assert asset in files, asset
+    # Relative CSS URLs resolve against the stylesheet's public path.
+    for style in STYLES:
+        for ref in re.findall(r"url\(([^)]+)\)", (web/style).read_text()):
+            ref = ref.strip().strip("'\"")
+            if ref.startswith(("data:", "#")):
+                continue
+            path = posixpath.normpath(posixpath.join(posixpath.dirname(style), ref))
+            assert path.removeprefix("/") in files, (style, ref)
     for zone in zones.values():
         for path, digest in zone["assets"].items():
             assert files[path] == digest, path

@@ -1,9 +1,9 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {RemakePets,destination,preview}=require('../../web/remake-pets.js');
-const {RemakeGame}=require('../../web/remake-game.js');
-const {RemakeConnection}=require('../../web/remake-connection.js');
+const {RemakePets,destination,preview}=require('../../web/src/gameplay/pets.js');
+const {RemakeGame}=require('../../web/src/gameplay/panel.js');
+const {RemakeConnection}=require('../../web/src/core/connection.js');
 
 const first={id:'a',kind:2,place:'team',slot:0,hp:40};
 const other={id:'b',kind:2,place:'team',slot:2,hp:40};
@@ -102,7 +102,7 @@ test('lost synthesis response queries the same request without a second charge a
 });
 
 test('private pet ownership, visible slots and recipe direction reject inconsistent snapshots',()=>{
- const {validPets}=require('../../web/remake-connection.js');
+ const {validPets}=require('../../web/src/core/connection.js');
  const p={...first,level:1,xp:0,mp:10,max_hp:50,max_mp:20,bonus:0};
  const d={list:[p],previews:[],mix_skill:0,revive_cost:30};
  const w={game:{pets:d},pets:[{...p,cell:[90,90]}]};

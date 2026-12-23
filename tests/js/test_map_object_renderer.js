@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-global.window={};for(const name of ['effects','map-object-renderer'])vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/'+name+'.js','utf8'));
+global.window={};for(const name of ['src/world/effects','src/world/objects'])vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/'+name+'.js','utf8'));
 const R=window.MapObjectRenderer;
 const t={render_kind:'marked-rgb565-v1',dx:0,dy:0,w:3,h:1,mirror:false,sparse_frame:{records:2,payload_bytes:20,pixels:[[0,0,28,0x21],[1,0,29,0]]}};
 const obj={x:0,y:0,texture:0,fade_enabled:false};

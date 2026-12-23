@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {advance,checkState,RemakeConnection}=require('../../web/remake-connection.js');
+const {advance,checkState,RemakeConnection}=require('../../web/src/core/connection.js');
 
 const first={epoch:3,version:1,last_event_id:1,selection_id:1,entry_generation:0,
  phase:'selecting',ready:false,characters:[],features:['characters','enter057'],receipts:[]};

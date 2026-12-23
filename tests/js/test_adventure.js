@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {castFields,advice,skillDetails}=require('../../web/remake-adventure.js');
+const {castFields,advice,skillDetails}=require('../../web/src/gameplay/adventure.js');
 test('skill details distinguish hero requirements from the current skill rank',()=>{
  const row={description:'单体伤害',level:0,max_level:3,required_level:1,cost:10,mp:15,range:8,cooldown:5.5};
  const initial=skillDetails(row);
@@ -35,7 +35,7 @@ test('starter guide distinguishes unlocking, wearing, and deployment',()=>{
 });
 test('shared entry opens the remake only on the local game profiles',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
- const script=fs.readFileSync(require.resolve('../../web/world-player.js'),'utf8');
+ const script=fs.readFileSync(require.resolve('../../web/src/main.js'),'utf8');
  for(const [hostname,port,allowed] of [
   ['[::1]','18901',true],['[::1]','18902',true],['[::1]','18904',true],['[::1]','18972',true],
   ['[::1]','18872',false],['[::1]','18874',false],['[::1]','18974',true],['[::1]','18903',false],['[::1]','18800',false],['localhost','18904',false],
@@ -51,7 +51,7 @@ test('shared entry opens the remake only on the local game profiles',async()=>{
  }
 });
 test('quest markers use the current floor and separate overlapping contacts',()=>{
- const {markers}=require('../../web/remake-adventure.js');
+ const {markers}=require('../../web/src/gameplay/adventure.js');
  const board={id:301,map:'085',cell:[31,72],npc:'悬赏官',state:0};
  const local={...board,id:306,map:'094'};
  const guide={...local,id:208,npc:'夜巡队长'};
@@ -62,7 +62,7 @@ test('quest markers use the current floor and separate overlapping contacts',()=
 });
 
 test('skill shortcuts ignore consumed keys, composition, held keys and editable controls',()=>{
- const {skillShortcut}=require('../../web/remake-adventure.js');
+ const {skillShortcut}=require('../../web/src/gameplay/adventure.js');
  const key={key:'9',target:{}};
  assert.equal(skillShortcut(key),8);
  assert.equal(skillShortcut({...key,key:'1'}),0);
@@ -73,7 +73,7 @@ test('skill shortcuts ignore consumed keys, composition, held keys and editable 
 });
 
 test('manual skill selection and quick casts share the same cooldown, busy and channel gates',()=>{
- const {Adventure}=require('../../web/remake-adventure.js');
+ const {Adventure}=require('../../web/src/gameplay/adventure.js');
  const sent=[],row={key:'heal',name:'治疗',level:1,remaining:0,remaining_ms:0},skills={rows:[row]};
  const nodes={},quick={},net={connected:true,gameOp:{},game:(...args)=>sent.push(args)};
  const a=Object.assign(Object.create(Adventure.prototype),{

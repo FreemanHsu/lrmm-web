@@ -3,12 +3,12 @@
 在工作树根目录准备 S8.3 任务配置后执行。优先读取 `var/v010/campaign.json`，缺失时读取已整合的 `server/content/extension.json`。
 
 ```sh
-.venv/bin/python -B server/world/v010/equipment/equipment.py --write --icons
+LRMM_CLIENT_ROOT="/path/to/client" .venv/bin/python -B server/world/v010/equipment/equipment.py --write --icons
 python3 -B server/world/v010/equipment/equipment.py
 python3 -B server/world/v010/equipment/test_equipment.py
 ```
 
-首条生成 `var/v010/equipment/equipment.json` 和本目录 `summary.json`，并通过 Pillow 逐项检查本地 Web 图标和名称。第二条重算并逐字节对比。第三条验证职业、外观、重复键、套装不可达、仅首领或绑定来源、回收套利会被拒绝。所有命令均在离线文件上运行。
+首条生成 `var/v010/equipment/equipment.json` 和本目录 `summary.json`，并从客户端素材读取物品表和图标帧，逐项核对装备名称及缩略图是否非空。只复算装备目录可省略 `--icons` 和素材路径。第二条重算并逐字节对比。第三条验证职业、外观、重复键、套装不可达、仅首领或绑定来源、回收套利会被拒绝。所有命令均在离线文件上运行。
 
 ## 数据口径
 

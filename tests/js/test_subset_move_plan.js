@@ -1,7 +1,7 @@
 'use strict';
 // Pure production planners on synthetic collision grids; no transport/arrival simulation.
 const assert=require('node:assert/strict');
-const N=require('../../web/navigation.js');
+const N=require('../../web/src/world/navigation.js');
 function fixture(){
  const nav=new N.Navigation(24,24,new Uint8Array(24*24));
  const sim=new N.Simulation(nav,{x:3,y:3},{x:3,y:3});

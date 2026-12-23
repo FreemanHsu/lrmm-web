@@ -4,7 +4,7 @@ from PIL import Image
 PROJECT=Path(__file__).resolve().parents[1]
 CLIENT=Path(os.environ.get("LRMM_CLIENT_ROOT", PROJECT/"client-data")).expanduser()
 ROOT=CLIENT/'data'
-OUT=PROJECT/'web'
+OUT=PROJECT/'web/assets'
 def decode(b,w=None,h=None):
  if not b:return Image.new('RGBA',(128,64))
  p=2;x=0;y=0;pts=[];widths=[]

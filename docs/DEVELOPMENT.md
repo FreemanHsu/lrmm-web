@@ -23,7 +23,7 @@
 
 | 改动 | 入口 |
 | --- | --- |
-| 浏览器页面、绘制、会话状态 | [web](../web/) |
+| 浏览器页面、绘制、会话状态 | [web/src](../web/src/) 与 [web/styles](../web/styles/)，生成资源单独存放于 `web/assets/` |
 | 请求、事件与版本规则 | [服务契约](../server/contract/README.md) |
 | 游戏规则、会话协调、事务 | [Go 内部包](../server/internal/) |
 | 内容数据与发布 | [发布流程](../server/content/PUBLISH.md) |

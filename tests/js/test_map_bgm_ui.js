@@ -1,7 +1,7 @@
 'use strict';
 // Synthetic DOM/media only. No browser, audio decoding, storage service or network.
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
-require('../../web/frontier-index.js');
+require('../../web/src/world/frontier.js');
 const pack=()=>structuredClone(require('../../tools/music.json'));
 const extra=Array.from({length:44},(_,i)=>String(300+i));
 globalThis.REMAKE_FRONTIER={
@@ -10,7 +10,7 @@ globalThis.REMAKE_FRONTIER={
 };
 const state=(epoch=8,entry=3,map='057')=>({phase:'online',ready:true,connected:true,epoch,entry_generation:entry,map,source:'remake',
  world:{map,maps:[{map}],player:{map,name:'测试主人',id:'2048',type:0}}});
-const MapBGMUI=require('../../web/map-bgm-ui.js');
+const MapBGMUI=require('../../web/src/ui/music.js');
 class Node{constructor(){this.handlers={};this.checked=false;this.value='';this.disabled=false;this.textContent=''}addEventListener(n,f){(this.handlers[n]??=new Set()).add(f)}removeEventListener(n,f){this.handlers[n]?.delete(f)}fire(n){for(const f of [...(this.handlers[n]||[])])f({})}}
 class Audio{
  constructor(){this.handlers={};this.paused=true;this.ended=false;this.pauseCount=0;this.loadCount=0;this.playCount=0;this.src='';this.promise=new Promise((res,rej)=>{this.resolve=res;this.reject=rej})}

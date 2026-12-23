@@ -73,7 +73,7 @@ Lv21 起可在 052 接取 201，继续九个主线阶段。另有七项首领悬
 |[session](internal/session/service.go)|管理租约，校验[选角与写入](internal/session/actions.go)，发布[地图快照](internal/session/projection.go)|
 |[store](internal/store/README.md)|执行数据库迁移，原子保存新角色、位置、进度和操作回执|
 |[战斗](internal/combat/README.md)、[经济](internal/economy/README.md)、[宠物](internal/pets/README.md)|管理成长、掉落、物品交易、宠物和合成规则|
-|[技能](internal/combat/SKILLS.md)、[任务](internal/quests/README.md)、[网页面板](../web/remake-adventure.js)|处理学习、施法、任务和旅行，面板读取服务端条件与奖励|
-|[连接层](../web/remake-connection.js) 与 [画面](../web/remake.js)|订阅事件、恢复快照，管理建角控件、地图和角色渲染|
-|[社交、组队、交易和公会](contract/README.md)与[共享面板](../web/remake-community.js)|按当前身份、成员期和报价版本操作，服务端复核权限|
+|[技能](internal/combat/SKILLS.md)、[任务](internal/quests/README.md)、[网页面板](../web/src/gameplay/adventure.js)|处理学习、施法、任务和旅行，面板读取服务端条件与奖励|
+|[连接层](../web/src/core/connection.js) 与 [画面](../web/src/ui/entry.js)|订阅事件、恢复快照，管理建角控件、地图和角色渲染|
+|[社交、组队、交易和公会](contract/README.md)与[共享面板](../web/src/social/community.js)|按当前身份、成员期和报价版本操作，服务端复核权限|
 |[发布清单](content/v010.json)、[管理](internal/admin/admin.go)与[归档](internal/archives/README.md)|检查规则版本、预览和确认变更、查询审计、备份及隔离恢复|

@@ -3,7 +3,7 @@
 (function(root){
 'use strict';
 const services={shop:'商店',storage:'仓库'};
-const collection=typeof module==='object'&&module.exports?require('./remake-collection.js'):root.RemakeCollection;
+const collection=typeof module==='object'&&module.exports?require('./collection.js'):root.RemakeCollection;
 const {parts,detail}=collection;
 const bySlot=(a,b)=>a.slot-b.slot;
 const valid=n=>Number.isSafeInteger(n)&&n>0;

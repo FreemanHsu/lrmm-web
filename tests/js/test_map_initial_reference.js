@@ -1,6 +1,6 @@
 /* Fixed source records through the production renderer, including rejection before drawing. */
 const assert307=require('node:assert/strict'),fs307=require('node:fs'),vm307=require('node:vm');
-const code307=fs307.readFileSync(__dirname+'/../../web/map-object-renderer.js','utf8');
+const code307=fs307.readFileSync(__dirname+'/../../web/src/world/objects.js','utf8');
 const sandbox307={window:{}};vm307.runInNewContext(code307,sandbox307);
 const render307=sandbox307.window.MapObjectRenderer;
 const pins307=JSON.parse(code307.match(/const INITIAL_PINS=(.*);\n/)[1]);

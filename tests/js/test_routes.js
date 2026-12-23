@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {Adventure,routeIndex,routeStep}=require('../../web/remake-adventure.js');
+const {Adventure,routeIndex,routeStep}=require('../../web/src/gameplay/adventure.js');
 const {zones}=require('../../server/internal/maps/atlas.json');
 const maps=Object.entries(zones).map(([map,{walk,label}])=>({map,walk,label}));
 

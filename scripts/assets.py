@@ -12,7 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT/'tools'
 WORLD = ROOT/'server/world'
-WEB = ROOT/'web'
+WEB = ROOT/'web/assets'
 FILES = json.loads((ROOT/'assets-manifest.json').read_text())
 
 

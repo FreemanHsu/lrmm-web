@@ -211,17 +211,29 @@ def verify(pack,plans,world,items):
 
 
 def icons(pack):
-    from PIL import Image
-    web = ROOT/'web'
-    data = json.loads((web/'game-catalog.js').read_text().split('=',1)[1].strip().rstrip(';'))['items']
-    with Image.open(web/'gameplay/items.png') as atlas:
-        for r in pack['gear']:
-            item = data[str(r['id'])]
-            i = item['icon']
-            x,y = i%32*40,i//32*40
-            check(item['name']==r['name'] and i>=0 and x+40<=atlas.width and y+40<=atlas.height and
-                  atlas.crop((x,y,x+40,y+40)).getbbox(),(r['id'],'icon'))
-    print('verified 310 icons')
+    """Check the original item frames without requiring a browser-side item sheet."""
+    import sys
+    sys.path.insert(0, str(ROOT/'tools'))
+    from build_gameplay_assets import rows
+    from decode import ROOT as data, an
+    from ina import parse_ina
+
+    items = {int(row[0]): row for row in rows('item')}
+    ina = parse_ina(data/'sprite/it000.ina')
+    actions = {a['id']: a for a in ina['actions']}
+    frames = an('it000.an')
+    for gear in pack['gear']:
+        item = items[gear['id']]
+        check(item[1] == gear['name'], (gear['id'], 'name'))
+        action, step = divmod(int(item[4]), 10000)
+        # The item preview uses direction 1 of layer zero.
+        layer = actions[action]['steps'][step]['layers'][0]
+        index = layer['frame'] + ina['strides'][0]
+        check(0 <= index < len(frames) and frames[index], (gear['id'], 'icon'))
+        image = frames[index][2].copy()
+        image.thumbnail((36, 36))
+        check(image.getbbox(), (gear['id'], 'empty icon'))
+    print('verified', len(pack['gear']), 'icons')
 
 
 def main():

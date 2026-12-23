@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -71,10 +72,10 @@ func TestHTTPBoundary(t *testing.T) {
 
 func TestStaticScope(t *testing.T) {
 	root := t.TempDir()
-	html := `<link rel='stylesheet' href='remake.css'>
-		<!-- <script src="disabled.js" defer></script> -->
-		<script src="remake.js" defer></script><script src="world-player.js" defer></script>
-		<a href="notes.js" data-src="extra.js">notes</a>`
+	html := `<link rel='stylesheet' href='styles/game.css'>
+		<!-- <script src="src/disabled.js" defer></script> -->
+		<script src="src/ui/entry.js" defer></script><script src="src/main.js" defer></script>
+		<a href="src/notes.js" data-src="src/extra.js">notes</a>`
 	if err := os.WriteFile(filepath.Join(root, "index.html"), []byte(html), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -85,11 +86,11 @@ func TestStaticScope(t *testing.T) {
 	if s.prepare() == nil {
 		t.Fatal("accepted missing assets")
 	}
-	if !s.files["remake.css"] || s.files["disabled.js"] || s.files["notes.js"] || s.files["extra.js"] {
+	if !s.files["styles/game.css"] || s.files["src/disabled.js"] || s.files["src/notes.js"] || s.files["src/extra.js"] {
 		t.Fatal("unexpected public files from entry markup")
 	}
 	for path := range s.files {
-		file := filepath.Join(root, path)
+		file := filepath.Join(root, webPath(path))
 		if err := os.MkdirAll(filepath.Dir(file), 0700); err != nil {
 			t.Fatal(err)
 		}
@@ -112,7 +113,12 @@ func TestStaticScope(t *testing.T) {
 		t.Fatal("incomplete movement or asset manifest")
 	}
 	site := s
-	for path, status := range map[string]int{"/remake-frontier.js": 200, "/remake-frontier.png": 200, "/maps/245/world-data.js": 200, "/maps/072/movement.bin": 200, "/maps/095/world-data.js": 200, "/maps/038/movement.bin": 200, "/maps/130/ground-atlas.png": 200, "/maps/111/world-data.js": 200, "/map-bgm/9.mp3": 200, "/map-bgm/0.mp3": 200, "/map-bgm/6.mp3": 200, "/map-bgm/10.mp3": 404, "/maps/039/world-data.js": 404, "/": 200, "/index.html": 302, "/?mode=remake": 200, "/world-player.js": 200, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
+	files := site.Files()
+	if !slices.Contains(files, "src/main.js") || !slices.Contains(files, "styles/game.css") ||
+		!slices.Contains(files, "assets/map-bgm/0.mp3") || slices.Contains(files, "map-bgm/0.mp3") {
+		t.Fatal("deployment must use physical asset paths")
+	}
+	for path, status := range map[string]int{"/remake-frontier.js": 200, "/remake-frontier.png": 200, "/maps/245/world-data.js": 200, "/maps/072/movement.bin": 200, "/maps/095/world-data.js": 200, "/maps/038/movement.bin": 200, "/maps/130/ground-atlas.png": 200, "/maps/111/world-data.js": 200, "/map-bgm/9.mp3": 200, "/map-bgm/0.mp3": 200, "/map-bgm/6.mp3": 200, "/map-bgm/10.mp3": 404, "/maps/039/world-data.js": 404, "/": 200, "/index.html": 302, "/?mode=remake": 200, "/src/main.js": 200, "/styles/game.css": 200, "/src/ui/entry.js": 200, "/assets/map-bgm/0.mp3": 404, "/src/disabled.js": 404, "/src/../config.local.json": 404, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
 		w := httptest.NewRecorder()
 		site.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
 		if w.Code != status || (path == "/" && w.Body.String() != html) {

@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const N=require('../../web/navigation.js');
+const N=require('../../web/src/world/navigation.js');
 const zone=require('../../server/internal/maps/atlas.json').zones['057'];
 const ground=Buffer.from(zone.ground,'base64');
 const flags=Uint8Array.from({length:256*256},(_,i)=>ground[i>>3] & (1<<(i&7)) ? 0 : 7);

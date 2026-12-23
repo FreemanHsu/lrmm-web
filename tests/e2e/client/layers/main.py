@@ -20,7 +20,7 @@ from tests.e2e.client.party import main as flow
 from tests.e2e.login import browser as ui
 
 HERE = Path(__file__).parent
-WEB = lab.ROOT/'web'
+WEB = lab.ROOT/'web/assets'
 TRACE = "window[Symbol.for('client11.layers.trace')]"
 MINI = '#minimap-canvas'
 HOME = (91,110)

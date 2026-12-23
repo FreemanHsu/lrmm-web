@@ -25,10 +25,6 @@
 .party-bar.mp{--bar:#386fba}
 .party-bar.xp{--bar:#93651d;color:#fff4cc;font-size:10px;line-height:11px}
 #target-health:not(:empty){border-left:3px solid #deae71;padding:4px 7px 6px;border-radius:3px}
-#quickbar button.quickbar-slot[data-item-icon]::before{
- content:"";float:left;margin:0 -7px 0 -5px;width:40px;height:40px;
- background:url(gameplay/items.png) var(--item-pos);image-rendering:pixelated;transform:scale(.75);mix-blend-mode:screen
-}
 
 #battle-hud .party-portrait{position:absolute;top:27px;left:7px;width:32px;height:32px;object-fit:contain;image-rendering:pixelated;pointer-events:none;}
 .party-portrait~.party-bar{margin-left:35px}

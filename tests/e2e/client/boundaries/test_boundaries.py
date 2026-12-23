@@ -51,7 +51,7 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(run.VIEWS,{1280:720,1366:768,1440:900,1920:1080})
 
     def test_travel_contract(self):
-        src = (ROOT/'web/remake-adventure.js').read_text()
+        src = (ROOT/'web/src/gameplay/adventure.js').read_text()
         cancel = src.split(' cancelTravel(){',1)[1].split(' depart(){',1)[0]
         self.assertIn("this.to.value=''",cancel)
         self.assertIn('if(this.game.net.gameOp?.id)return',cancel)

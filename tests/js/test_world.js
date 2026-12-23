@@ -1,9 +1,9 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-global.WorldNavigation=require('../../web/navigation.js');
-const {Motion,sample,separate}=require('../../web/remake-world.js');
-const {advance,checkState,RemakeConnection}=require('../../web/remake-connection.js');
+global.WorldNavigation=require('../../web/src/world/navigation.js');
+const {Motion,sample,separate}=require('../../web/src/world/view.js');
+const {advance,checkState,RemakeConnection}=require('../../web/src/core/connection.js');
 const {gridToWorld}=WorldNavigation;
 const player={id:'8',slot:0,head:8569,type:0,level:1,name:'星辰',map:'057',cell:[91,110]};
 const motion={input_seq:7,moving:true,destination:'003',direction:3,preview:[[92,110],[93,110]],target:[101,112]};
@@ -60,7 +60,7 @@ test('8 cells/sec, repeated peer changes do not restart interpolation, bounded d
  assert.deepEqual(sample([[1,1],[1,2],[2,2]],1.5),gridToWorld(1.5,2));
 });
 test('shared scene respects original object layers, camera scaling and drag threshold',()=>{
- require('../../web/world-scene.js');
+ require('../../web/src/world/scene.js');
  const order=[],ctx={canvas:{width:120,height:80},fillRect(){}};
  global.MapObjectRenderer={drawBase:(_ctx,_ground,_data,_camera,buffered)=>order.push(buffered?'cached':'ground'),draw:(_,__,o)=>order.push(o.id)};
  const camera={x:0,y:0},player={pos:{x:40,y:30}};
@@ -91,7 +91,7 @@ test('coincident sprites are distinct without changing the projected point',()=>
 
 // The navigation target is the current gate, not the final map of a long trip.
 test('map highlights the accepted gate en route and preserves an idle manual choice',()=>{
- const {exitRoutes,legDestination}=require('../../web/remake-world.js');
+ const {exitRoutes,legDestination}=require('../../web/src/world/view.js');
  const routes=exitRoutes([{exit:[5,2],to:'003'},{exit:[6,9],to:'003'}],new Map());
  const markers=routes.markers();
  assert.equal(routes.edge('',legDestination({destination:'050',target:[6,9]},markers,'004')),markers[1]);
@@ -100,7 +100,7 @@ test('map highlights the accepted gate en route and preserves an idle manual cho
  assert.equal(legDestination({destination:'',target:[5,2]},markers,'004'),'004');
 });
 test('local sounds follow new own game receipts, not health changes, movement, or prior results',()=>{
- const {receiptSounds}=require('../../web/remake-world.js');
+ const {receiptSounds}=require('../../web/src/world/view.js');
  const before={...initial,world:{...world,game:{version:5}}};
  const receipt={request_id:'tick-12',version:6,character_id:'8',kind:'game',result:'宠1 黑球球 -23 拾取 琥珀球 ×1'};
  const after={...before,world:{...world,game:{version:6}},receipts:[receipt]};
@@ -116,7 +116,7 @@ test('local sounds follow new own game receipts, not health changes, movement, o
 function browserScene(extra={}){
  const {readFileSync}=require('node:fs'),vm=require('node:vm');
  const env={WorldNavigation,performance,...extra};
- for(const file of ['world-scene','remake-world']){
+ for(const file of ['src/world/scene','src/world/view']){
   vm.runInNewContext(readFileSync(__dirname+'/../../web/'+file+'.js','utf8'),env);
  }
  return env;

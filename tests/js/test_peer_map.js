@@ -3,8 +3,8 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const Community=require('../../web/remake-community.js');
-const navigation=require('../../web/navigation.js');
+const Community=require('../../web/src/social/community.js');
+const navigation=require('../../web/src/world/navigation.js');
 const source=name=>fs.readFileSync(__dirname+'/../../web/'+name+'.js','utf8');
 const member=(id,extra={})=>({id,online:true,map:'057',cell:[2,2],...extra});
 const party=(extra={})=>({self:'1',id:'group',version:3,leader:'1',members:[member('1'),member('2')],
@@ -25,8 +25,8 @@ function surface(){
  const env={document,WorldNavigation:navigation,MINIMAPS:{width:280,height:140,maps:{'057':{y:0,hints:[]}}},
   Image:class{complete=true;naturalWidth=280;naturalHeight=140}};
  const context=vm.createContext(env);
- vm.runInContext(source('minimap-ui'),context);
- vm.runInContext(source('remake-world'),context);
+ vm.runInContext(source('src/ui/minimap'),context);
+ vm.runInContext(source('src/world/view'),context);
  const map=new env.MinimapUI(),canvas=nodes['minimap-canvas'];
  const state={epoch:4,entry_generation:2,map:'057',ready:true,source:'remake',routes:{markers:()=>[],edge:()=>null},
    world:{map:'057',player:{id:'1'},entities:{2:peer(),3:peer('3')}}};

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const CharacterSelectionUI=require('../../web/character-selection-ui.js');
+const CharacterSelectionUI=require('../../web/src/ui/character-selection.js');
 class Element {
  constructor(tag,document){this.tag=tag;this.ownerDocument=document;this.children=[];this.attributes={};this.textContent='';this.disabled=false;this.hidden=false;this.checked=false}
  set innerHTML(value){throw Error('HTML parsing forbidden')}
@@ -21,7 +21,7 @@ function fixture(initial=state()){
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
  await check('CommonJS and browser exports need only the supplied ownerDocument',()=>{
-  const window={};vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/character-selection-ui.js','utf8'),{window});assert.equal(typeof window.CharacterSelectionUI,'function');
+  const window={};vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/src/ui/character-selection.js','utf8'),{window});assert.equal(typeof window.CharacterSelectionUI,'function');
   const f=fixture(null);assert.equal(f.container.children[0],f.ui.panel);assert.equal(f.ui.panel.hidden,true);assert.equal(f.container.hidden,true);assert.equal(f.ui.confirmButton.disabled,true);
  });
  await check('three actual slots, safe names, empty slot and no default selection',()=>{

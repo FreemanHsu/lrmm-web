@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {castFields, skillDetails} = require('../../../../web/remake-adventure.js');
+const {castFields, skillDetails} = require('../../../../web/src/gameplay/adventure.js');
 const [headers,...lines] = fs.readFileSync(path.join(__dirname,'skills.tsv'),'utf8').trimEnd().split('\n');
 const columns = headers.split('\t');
 assert.equal(lines.length,18);

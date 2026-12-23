@@ -17,14 +17,28 @@ flowchart LR
 
 ## 页面与会话
 
-1. [首页](../web/index.html) 声明样式和脚本顺序。[启动脚本](../web/world-player.js) 检查主机和端口，[页面控制器](../web/remake.js) 负责登录、选角和建角。
-2. [连接层](../web/remake-connection.js) 获取配置、维护 SSE、同步快照并跟踪请求。不同登录周期和地图代次的响应不能互相覆盖。断线或事件缺失时重新同步。
-3. [世界视图](../web/remake-world.js) 管理地图、镜头和移动，[玩法面板](../web/remake-game.js) 与[社区面板](../web/remake-community.js) 显示服务器确认的状态。浏览器不决定物品归属、交易结果或移动合法性。
+1. [首页](../web/index.html) 声明样式和脚本顺序。[启动脚本](../web/src/main.js) 检查主机和端口，[页面控制器](../web/src/ui/entry.js) 负责登录、选角和建角。
+2. [连接层](../web/src/core/connection.js) 获取配置、维护 SSE、同步快照并跟踪请求。不同登录周期和地图代次的响应不能互相覆盖。断线或事件缺失时重新同步。
+3. [世界视图](../web/src/world/view.js) 管理地图、镜头和移动，[玩法面板](../web/src/gameplay/panel.js) 与[社区面板](../web/src/social/community.js) 显示服务器确认的状态。浏览器不决定物品归属、交易结果或移动合法性。
 4. [HTTP 层](../server/internal/httpapi/api.go) 核对来源、会话、请求字段与 CSRF。[会话层](../server/internal/session/service.go) 协调租约、版本、领域规则与事件发布。[存储层](../server/internal/store/README.md) 在事务内保存资产和回执。响应丢失时先核对原请求号，避免重复提交。
+
+## 浏览器目录
+
+[入口清单检查](../server/contract/entry.py)核对脚本加载顺序和样式。页面仍使用带 `defer` 的普通脚本。添加文件时同步修改首页与检查用例。
+
+| 目录 | 职责 |
+| --- | --- |
+| [core](../web/src/core/) | 连接、重连与状态同步 |
+| [world](../web/src/world/) | 场景、移动、寻路、角色和物件渲染 |
+| [gameplay](../web/src/gameplay/) | 战斗、探索、经济、收集与宠物 |
+| [social](../web/src/social/) | 聊天、好友、队伍、交易与公会 |
+| [ui](../web/src/ui/) · [styles](../web/styles/) | 登录、选角、战斗界面、小地图、音乐与样式 |
 
 ## 资源与发布
 
-[资源工具](../scripts/assets.py) 在临时目录构建，逐项校验文件与服务端地图后，再安装到 `web/`。Go [静态服务](../server/internal/httpapi/assets.go) 根据首页和已发布的资源清单限制可访问的文件。未列入清单的配置、数据库和调试文件均不对浏览器开放。
+[资源工具](../scripts/assets.py) 在临时目录构建，逐项校验文件与服务端地图后，再安装到 `web/assets/`。Go [静态服务](../server/internal/httpapi/assets.go) 根据首页和已发布的资源清单限制可访问的文件。未列入清单的配置、数据库和调试文件均不对浏览器开放。
+
+源码 URL 与磁盘路径对应，例如 `/src/main.js` 对应 `web/src/main.js`。生成文件保留清单指定的 URL，例如 `/world-data.js` 对应 `web/assets/world-data.js`。服务端先检查请求白名单，再定位磁盘文件。发布打包使用磁盘路径，详见[资源管线](../server/world/README.md)。
 
 [发布目录](../server/content/v010.json) 固化内容规则和资源指纹。地图通行数据由 Go 内嵌图集提供。更新图片、规则和数据库结构分别需要校验资源、确认内容版本和运行迁移，具体见[内容发布](../server/content/PUBLISH.md)。
 

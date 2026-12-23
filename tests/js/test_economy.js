@@ -1,8 +1,8 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {RemakeEconomy,order,available,displayedOffer}=require('../../web/remake-economy.js');
-const {appearance}=require('../../web/remake-world.js');
+const {RemakeEconomy,order,available,displayedOffer}=require('../../web/src/gameplay/economy.js');
+const {appearance}=require('../../web/src/world/view.js');
 
 const stock={name:'HP补充药水',price:'20',qty:2,slot:0,max:999};
 const glove={name:'银铃手套',id:'stable-id',price:'1375',slot:6,rare:true,qty:1,max:1};

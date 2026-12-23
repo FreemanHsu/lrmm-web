@@ -76,8 +76,8 @@ def validate(rows,cat):
 
 
 def sources():
-    paths = [CAT,HERE/'grid/main.go',*HERE.glob('*.go.in'),*HERE.glob('*.py'),HERE/'maps.js',
-             ROOT/'tests/js/test_remake_world_maps.js',ROOT/'server/internal/maps/atlas.json']
+    paths = [CAT,ROOT/'server/acceptance/client11/coverage/grid/main.go',*HERE.glob('*.go.in'),*HERE.glob('*.py'),HERE/'maps.js',
+             ROOT/'tests/js/test_world_maps.js',ROOT/'server/internal/maps/atlas.json']
     for package in ('combat','maps','pets','quests','world','httpapi','store'):
         paths.extend((ROOT/'server/internal'/package).glob('*.go'))
     return {str(path.relative_to(ROOT)):sha256(path.read_bytes()).hexdigest() for path in sorted(paths)}

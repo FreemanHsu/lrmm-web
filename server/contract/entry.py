@@ -2,18 +2,18 @@
 from html.parser import HTMLParser
 
 REQUIRED = (
-    'frontier-index.js', 'remake-frontier.js', 'map-bgm/map-bgm-assets.js',
-    'map-bgm-ui.js', 'minimap/maps.js', 'minimap-ui.js', 'world-scene.js',
-    'gameplay-assets.js', 'battle-hud.js', 'remake-collection.js', 'remake-economy.js',
-    'remake-pets.js', 'remake-assist.js', 'remake-adventure.js', 'remake-game.js',
-    'remake-world.js', 'navigation.js', 'avatar-assets.js', 'avatar.js', 'effects.js',
-    'character-selection-ui.js', 'map-object-renderer.js', 'remake-social.js',
-    'remake-party.js', 'remake-trade.js', 'remake-guild.js', 'remake-community.js',
-    'remake-connection.js', 'remake.js', 'world-player.js',
+    'src/world/frontier.js', 'remake-frontier.js', 'map-bgm/map-bgm-assets.js',
+    'src/ui/music.js', 'minimap/maps.js', 'src/ui/minimap.js', 'src/world/scene.js',
+    'gameplay-assets.js', 'src/ui/battle-hud.js', 'src/gameplay/collection.js', 'src/gameplay/economy.js',
+    'src/gameplay/pets.js', 'src/gameplay/assist.js', 'src/gameplay/adventure.js', 'src/gameplay/panel.js',
+    'src/world/view.js', 'src/world/navigation.js', 'avatar-assets.js', 'src/world/avatar.js', 'src/world/effects.js',
+    'src/ui/character-selection.js', 'src/world/objects.js', 'src/social/chat.js',
+    'src/social/party.js', 'src/social/trade.js', 'src/social/guild.js', 'src/social/community.js',
+    'src/core/connection.js', 'src/ui/entry.js', 'src/main.js',
 )
 STYLES = (
-    'battle-hud.css', 'remake.css', 'remake-social.css', 'remake-party.css',
-    'remake-trade.css', 'remake-guild.css',
+    'styles/battle-hud.css', 'styles/game.css', 'styles/social.css', 'styles/party.css',
+    'styles/trade.css', 'styles/guild.css',
 )
 
 

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {Navigation,Simulation}=require('../../web/navigation.js');
+const {Navigation,Simulation}=require('../../web/src/world/navigation.js');
 const base=new Uint8Array(256*256);base[133*256+86]=7;
 const nav=new Navigation(256,256,base),start={x:133,y:87},goal={x:132,y:88};
 assert(nav.walkable(goal));assert.equal(nav.findNative(start,goal).status,'ok');

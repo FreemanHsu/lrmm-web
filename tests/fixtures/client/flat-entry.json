@@ -1,0 +1,42 @@
+{
+  "scripts": [
+    "frontier-index.js",
+    "remake-frontier.js",
+    "map-bgm/map-bgm-assets.js",
+    "map-bgm-ui.js",
+    "minimap/maps.js",
+    "minimap-ui.js",
+    "world-scene.js",
+    "gameplay-assets.js",
+    "battle-hud.js",
+    "remake-collection.js",
+    "remake-economy.js",
+    "remake-pets.js",
+    "remake-assist.js",
+    "remake-adventure.js",
+    "remake-game.js",
+    "remake-world.js",
+    "navigation.js",
+    "avatar-assets.js",
+    "avatar.js",
+    "effects.js",
+    "character-selection-ui.js",
+    "map-object-renderer.js",
+    "remake-social.js",
+    "remake-party.js",
+    "remake-trade.js",
+    "remake-guild.js",
+    "remake-community.js",
+    "remake-connection.js",
+    "remake.js",
+    "world-player.js"
+  ],
+  "styles": [
+    "battle-hud.css",
+    "remake.css",
+    "remake-social.css",
+    "remake-party.css",
+    "remake-trade.css",
+    "remake-guild.css"
+  ]
+}
