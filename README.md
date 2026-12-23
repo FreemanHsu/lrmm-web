@@ -2,7 +2,7 @@
 
 同一套网页支持原 1707 测试服和自研重制版。两个入口的账号、角色和存档相互独立。
 
-**客户端七至十阶段与自研服务端 v0.10 已合入主线。** 客户端十一的 [rc7 联合包](docs/evidence/client-phase-11/README.md)在独立分支验收，未合入或切换服务。原 1707 实测的待验项见下方记录。
+**客户端七至十阶段与自研服务端 v0.10 已合入主线。** 客户端十一的 [rc7 联合包](docs/evidence/client-phase-11/README.md)已在独立分支完成约定范围验收，建议受控试玩并进入发布评审。未合入或切换服务。原 1707 实测的待验项见下方记录。
 
 [联调清单](docs/HANDOFF.md) · [阶段结果与待验项](docs/evidence/client-7-10-checkpoint.md) · [玩家指南](docs/WORLD-LOOP.md) · [历次操作提示](docs/CLIENT-7-10-HISTORY.md#操作提示)
 

@@ -1,10 +1,10 @@
 # 当前事实 · 2026-12-23
 
-## 客户端十一联调中
+## 客户端十一已完成约定范围验收
 
-从 131f3a0b 开始的[第十一阶段](tasks/CLIENT-11.md)在独立工作树进行。[rc7 交付评审](evidence/client-phase-11/README.md)汇总安装、恢复、兼容和逐项证据。试玩前请读[频道、换装、复活及声画说明](evidence/client-phase-11/PLAY.md)。未合入主线，未切换服务。
+从 131f3a0b 开始的[第十一阶段](tasks/CLIENT-11.md)在独立工作树完成。[rc7 交付评审](evidence/client-phase-11/README.md)汇总安装、恢复、兼容和逐项证据。试玩前请读[频道、换装、复活及声画说明](evidence/client-phase-11/PLAY.md)。未合入主线，未切换服务。
 
-[本轮联调](../server/acceptance/CLIENT-11.md)已核双人战斗交易、第三端隐私、双方独立重登、两次升级及写入前后撤回。恢复后一次登录净活跃 7,204.679 秒，另一个普通号自然 Lv50。S9-A 在独立副本通过。352 项中 273 通过、75 不适用、4 待验，场景通过 28/30，流程通过 16/16。已核战斗真实切页。原生输入、受控私网、三组合[兼容性](evidence/client-phase-11/compatibility.md)及[性能](evidence/client-phase-11/performance.md)尚未验完。
+[本轮联调](../server/acceptance/CLIENT-11.md)已核双人战斗交易、第三端隐私、双方独立重登、两次升级及写入前后撤回。恢复后一次登录净活跃 7,204.679 秒，另一个普通号自然 Lv50。S9-A 在独立副本通过。352 项中 277 通过、75 不适用。30 个场景和 16 条流程均通过。三组合[实机兼容性](evidence/client-phase-11/compatibility.md)与同机十二轮[前台性能](evidence/client-phase-11/performance.md)已签收。建议受控试玩并进入发布评审，保留热刷新流量差异和已确认的延期项。
 
 ## 自研服务端 v0.10
 
