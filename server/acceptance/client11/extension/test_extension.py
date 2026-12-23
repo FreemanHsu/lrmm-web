@@ -44,10 +44,19 @@ class EditionTest(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 build.paths(token)
 
+    def test_build_rejects_another_worktree_before_reading_lab(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(build, 'ROOT', Path(tmp)), \
+             patch.object(build, 'owned') as owned:
+            with self.assertRaisesRegex(SystemExit, 'client-11 worktree'):
+                build.build('rc9', 'ef1234')
+            owned.assert_not_called()
+
     def test_new_packages_only(self):
-        build.guard()
-        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
-            lab = Path(tmp)
+        # Keep the fixture as private as guard() would, then restore the caller's mask.
+        previous = os.umask(0o077)
+        self.addCleanup(os.umask, previous)
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = Path(tmp).resolve()
             source = lab/'rc9'
             (source/'web').mkdir(parents=True)
             files = {'lrmm':'test binary','control':'test control','prepare':'test prepare',
@@ -62,8 +71,10 @@ class EditionTest(unittest.TestCase):
                 Path(args[args.index('-o')+1]).write_text(args[args.index('-overlay')+1])
             with patch.object(build,'LAB',lab),patch.object(build,'PINS',{'rc9':build.digest(manifest)}), \
                  patch.object(build,'binary_for',return_value=build.digest(source/'lrmm')),patch.object(build,'go',fake), \
-                 patch.object(build,'catalogs',return_value=editions),patch('builtins.print'):
+                 patch.object(build,'catalogs',return_value=editions),patch('builtins.print'), \
+                 patch.object(build,'guard') as guard:
                 build.build('rc9','ef1234')
+                guard.assert_called_once_with()
                 with self.assertRaises(AssertionError):
                     build.build('rc9','ef1234')
                 for key,dest in build.paths('ef1234').items():
@@ -72,9 +83,9 @@ class EditionTest(unittest.TestCase):
                         self.assertFalse((dest/'var').exists())
 
     def test_compiler_and_drift(self):
-        build.guard()
-        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
-            folder = Path(tmp)
+        # Compile overlays in a private directory without opening a live installation.
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp).resolve()
             old,new,read = build.catalogs(folder).values()
             self.assertEqual(read['id'],deploy.READ)
             self.assertEqual((old['id'],new['id']),(deploy.OLD,deploy.NEW))

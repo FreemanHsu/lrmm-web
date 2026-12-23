@@ -2,6 +2,8 @@
 
 在仓库根目录执行。使用完整 Git 历史、安装了 [requirements-dev.txt](../../../requirements-dev.txt) 的 Python 环境与 Node.js。脚本优先使用 LRMM_PYTHON 指定的解释器，其次为 .venv/bin/python 和 python3。完整资源用例需要按[缓存说明](../v010/MAIN.md)在单独工作树准备自研版 81 图资源。
 
+S9-A 编译测试使用 Apple Silicon Mac 上的 `/opt/homebrew/bin/go` 和本树的 `var/s1/go` 离线模块缓存，依赖按[服务端说明](../../README.md)准备。测试在临时目录生成内容版本与测试二进制，结束后清理。实际发布工具仍仅允许在指定的隔离工作树运行。
+
 ```sh
 sh scripts/test.sh --client-11
 ```
