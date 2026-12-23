@@ -6,19 +6,19 @@
 
 |问题|结论|
 |---|---|
-|客户端可以在哪些环境交付|Apple Silicon Mac 与 PostgreSQL 17 可运行独立候选。macOS Chrome 真实联网的四档窗口 80 项通过。macOS Chrome 和 Safari 通过，Windows 实机待验，Windows 仅作为客户端。见[兼容表](compatibility.md)。|
+|客户端可以在哪些环境交付|Apple Silicon Mac 与 PostgreSQL 17 可运行独立候选。macOS Chrome 真实联网的四档窗口 80 项通过。macOS Chrome、Safari 和 Windows 11 ARM64 Chrome 实机通过，Windows 仅作为客户端。见[兼容表](compatibility.md)。|
 |自研存档能否升级和恢复|本机合成样本通过。重复升级、完整恢复、增量保护和写入前后撤回均有核账。限已测 schema、内容和程序版本，1707 迁移不在范围。见[安装升级和恢复手册](release.md)。|
-|能否进入发布评审|暂缓。需补 Windows 私网实机和同机[性能对照](performance.md)。继续保留原服、原虚拟机与既有候选，不实施切换。|
+|能否进入发布评审|暂缓。需补同机[性能对照](performance.md)。继续保留原服、原虚拟机与既有候选，不实施切换。|
 
-## 从 169 份记录查证
+## 从 170 份记录查证
 
 |范围|通过|不适用|待验|剩余项目|
 |---|---:|---:|---:|---|
-|[原版差异](matrix/items.tsv)|276|75|1|L01|
-|[自研场景](matrix/cases.tsv)|28|0|2|11B01、11B02|
+|[原版差异](matrix/items.tsv)|277|75|0|无|
+|[自研场景](matrix/cases.tsv)|29|0|1|11B02|
 |[玩家流程](matrix/flows.tsv)|16|0|0|无|
 
-三张表独立签收。A–C 按 rc7 清单，D 按独立扩展包。rc6 的实机和长测只作历史对照。离线检索页 `review-169.html` 在分发目录，可按编号、现象、缺口查找，并展开操作、受理、写入、事件、终态和重登。新记录以[矩阵复算](matrix/README.md)为准。
+三张表独立签收。A–C 按 rc7 清单，D 按独立扩展包。rc6 的实机和长测只作历史对照。前 169 份记录的离线检索页 `review-169.html` 在分发目录，可按编号、现象、缺口查找，并展开操作、受理、写入、事件、终态和重登。新记录以[矩阵复算](matrix/README.md)为准。
 
 - [联调台账](../../../server/acceptance/CLIENT-11.md)保留首次失败、修正与复跑。普通网页控件自动实玩、高阶预置、合成、接口和服务回放分别记录，私有存档和会话日志不随包分发。
 - [旧交互逐项决定](review/legacy-decisions.tsv)与[追加七项](review/scope-20261221.tsv)列出原因、玩家影响和复验条件。当前功能通过只覆盖约定的子操作，双槽与替换预告、动态区域、自选复活点以及四项声画效果继续延期。
