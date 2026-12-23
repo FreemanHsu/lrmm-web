@@ -7,7 +7,7 @@
 1. 先核包、端口、集群标识、进程、租约和已有组。新操作仅在指定隔离副本，上一实例连续两窗清空并停库后再换。任何中断先查原回执与存档。
 2. 166 与 167 已签收 11A03 和 F03。真实切页、停止与恢复的原始样本请保留。另有 050 的专用性能短测仍须单独执行。
 3. 按[三组合规程](../server/acceptance/client11/compat/README.md)接续 11B01 和 L01。168 与 169 已核 winpc4 的 chrome1 和 safari2，I19、I32、I47 已签。两组已退出停库。winpc3 仅用 windows1，核账后直接进入受控窗口步骤，不重复 prepare。Windows 实机记录仍是 rc6，新机已返回首次设置并关机，临时入口已撤。仅用专用新机核实后的 vmnet1 来宾地址，管理端保持回环，测后撤入口并关机。
-4. base2 与 rc7perf 的 perf 组已建，按[性能规程](../server/acceptance/client11/performance/README.md)串行。Chrome 159.0.8154.113 固定窗口组只采纳主线单人第一轮，还需主线五轮、候选六轮，另核后台、冷暖与回收。按实际完整版本分组，不与 .112 混合。
+4. base2 与 rc7perf 的 perf 组已建，按[性能规程](../server/acceptance/client11/performance/README.md)串行。Chrome 159.0.8154.113 固定窗口组已采纳主线单人前两轮，还需主线四轮、候选六轮，另核后台、冷暖与回收。按实际完整版本分组，不与 .112 混合。
 5. 重算[三表](evidence/client-phase-11/matrix/README.md)，校验影响索引。全部签收前保留严格检查的失败。
 
 ## 当前主线与第十一阶段
