@@ -16,6 +16,12 @@ ORIGINAL='this._client.send("Emulation.setFocusEmulationEnabled", { enabled: tru
 
 
 def main(token, pin):
+    return native_tabs(__package__+'.run', token, pin)
+
+
+def native_tabs(module, *args):
+    """Only disable the automation focus override in a temporary driver copy."""
+    assert module in (__package__+'.run', 'server.acceptance.client11.visibility.main')
     assert __debug__ and Path.cwd()==ROOT
     source=Path(playwright.__file__).resolve().parent
     assert source.is_relative_to(ROOT/'.venv')
@@ -30,7 +36,7 @@ def main(token, pin):
         bundle.write_text(text.replace(ORIGINAL,ORIGINAL.replace('enabled: true','enabled: false')))
         assert hashlib.sha256((source/BUNDLE).read_bytes()).hexdigest()==SHA
         print('Temporary driver with native visibility',hashlib.sha256(bundle.read_bytes()).hexdigest(),flush=True)
-        return subprocess.run([sys.executable,'-B','-m',__package__+'.run',token,pin],
+        return subprocess.run([sys.executable,'-B','-m',module,*args],
                               env=dict(os.environ,PYTHONPATH=temp)).returncode
 
 

@@ -17,3 +17,7 @@
 另可给 main 加 `--target-only`，在无头 Chrome 专测转火和停战，保留 650 ms 战斗观察，但不创建遮挡页。run.json 明示开关，result.json 的 mode 为 targets 且 uncovered 包含 native-visibility。此路径不得用于签真实后台。独立切页与回前台的证据来自 [feedback](../feedback/README.md) 真实 Chrome 测试。桌面锁定或驱动模拟焦点时不得把失焦当作隐藏。
 
 完整切页在读取账号前检查控制台锁定状态，锁定或无法判断时停止，不计实测。无头 --target-only 仍可独立检查转火。
+
+### 原生标签可见性
+
+visibility2 在切换后未得到真实隐藏。使用 `.venv/bin/python -B -m server.acceptance.client11.visibility.native visibility3` 复验，组名需对应独立新组。沿用扩展实验的驱动副本，只关闭 Playwright 强制焦点，保持已安装的驱动和网页不变。按原断言核验可信 hidden → visible、勾选解除、两人目标、断流与重登。无头 --target-only 不能代签。
