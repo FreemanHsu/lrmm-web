@@ -680,3 +680,13 @@ tls-swdnfmql 记录从监听校验到关闭 513.423 秒。vmnet1 上仅授权的
 .venv/bin/python -B -c 'from server.acceptance.client11.performance import retention as r;r.ROUNDS=16;r.main()' --compare var/client11/retention-base2-cdaz4htm var/client11/retention-rc7perf-vwfhig2a
 .venv/bin/python -B -m server.acceptance.client11.performance.cachecheck --candidate rc7perf --compare var/client11/cachecheck-base2-yj8177_l var/client11/cachecheck-rc7perf-lti0jscf
 ```
+
+## 2026-12-23 · 第十一阶段交付
+
+主会话在 codex/client-11 的 f95896bb018e922efedc6782c6fd6d8b50d51884 导出评审资料。运行代码仍为 f4f0ef4c，11.0、A–C 用 rc7 签收，D 独立样本 d10005。保留 v0.10 内容参数和旧证据。按批准范围，352 项中 277 通过、75 不适用，30 场景与 16 流程均通过。建议已测平台受控试玩和下一步发布评审，不实施切换。没有连接 1707 或迁移其存档。
+
+分发目录 `/Users/jun/Documents/lrmm/client-11-rc7`。浏览器离线检索页 review-171.html 和 reports-171 为本次快照，历史快照保留。外层 tar 校验及内层 563 项逐件通过，报告清单 24 项通过。旧频道命令会按当前频道发送，先读 PLAY.md。重连时延与热重载流量差异、跨日样本限制、宠物装备范围和延期决定均见交付总览。正式程序、静态文件或内容变动后，须重判受影响证据。
+
+- 检索页摘要 `37c81e0cf809f0aaacdf8a78704dc4780115189ae913106a1b6b3e3fc74cbb76`，REPORTS.sha256 文件摘要 `11bf13e3f84405e2d4a74ee20476cbf3f978c73e72688a47f7eac11539f1ec10`。独立断网 Chrome 159.0.8154.113 核对三个分组和待验筛选、11B02、F03、五条差异展开、五档宽度，无外部资源请求和页面错误。
+- 严格矩阵与影响索引均通过。102 个网页条目有 941 条关联。矩阵单测 9、影响工具 2、client11 验收工具 328 均通过，server/check.py 通过。rc7 全量回归及跳过项保留原记录，不将可选跳过项计作通过。
+- 回看 c11lab 无 postmaster.pid 和 network.json，18974–18976 无监听。主目录仍为 131f3a0b 的三处原修改，离线树 f4f0ef4c 干净。对比冻结点，网页、网关、脚本、测试与服务运行文件无变化。只在十一分支本地提交。
