@@ -644,3 +644,9 @@ rc7high 的 visibility2 在 visibility-bhbdkmzb 转火后未见隐藏，保留�
 ### 2026-12-23 · 平台 A 操作预演
 
 base2 的单人第二轮因最后一次检查锁定排除，drain-base2-ennpdmma 核 2 租约全释放、39 代次和两个空窗后关闭。winpc4 单用合成 chrome2，未动 chrome1、safari2、windows1。ae0a2ade 工作树另加本次 actor.py，准备 compat-nyvftt8l，B 旁端 compat-6enow5y7，A 为 actorpilot-rir4fb_u。两端为 Chrome 159.0.8154.113 无头，直接填入合成文字。邀请从未开放到接受、主动取消，零成交。A 实走至 003 (41,187)，一杀一拾，经验从 0 到 2，钱包 1000 到 1012，刷新保持。B 账本一致。双方已退出，peer verify 通过。drain-winpc4-qii_nhie 核 18 租约全释放、32 代次及两个空窗，已停。此次只验证测试步骤，未签收平台或原生输入。
+
+### 2026-12-23 · 168–169 macOS 双引擎实机与输入法核账
+
+6af5f101，winpc4。chrome1 首轮 macactor-ied1quy0 未触发拼音，第二轮 macactor-qihv2g92 回车时为英文。未发送，原租约到期、账本未变后重试。macactor-t1nvuova 有四次原生粘贴、四次真实组合，另有空格前一次普通英文已清空。只读观察事件，校验组合中的可信按键、输入、焦点和按钮。组合结束单一事件 isTrusted 为 false，keytest-4xx93wbu 独立空白页相同。点击前只有 social/view。点击后一次 social、两次 trade、一次 move、一次 game、一次 logout。compat-jnq2rk9n 复核通过。
+
+safari2 新无痕窗口，用 AX 控件操作与系统拼音，确认本轮标题、源和焦点。刷新后窗口截图 SHA-256 35eed864ee8913b205f0cc043a94e5fd1778b37e401d23a4d7cb65a6591d4d54，97 HP、2 XP、1012 GP。compat-j_us20t6 复核通过。两组各自 A 回执 5→17，B 无变化，双方无成交。drain-winpc4-4quiffjb 核 18 租约全释放，38 代次，连续两个空窗口后关闭。保留旧中断记录。
