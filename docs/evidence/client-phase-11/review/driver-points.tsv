@@ -135,23 +135,23 @@ E400	server/acceptance/client11/entry/main.py	400	0d228bb8571d1d79e40973ea66e4c9
 E407	server/acceptance/client11/entry/main.py	407	faef534282c0e424b826f5e0abebbb85877a84e08df39a10485e56f25d8063e0	assert scripts == set(verify(render((web/'index.html').read_text()), True)) | {'world-data.js'}, scripts
 E81	server/acceptance/client11/entry/main.py	81	917f0933fb49b96818198d5923f575d9bebdb9cd2120de8199633b190595ed0c	assert r.status == 302 and r.headers['location'] == '/?mode=remake'
 E83	server/acceptance/client11/entry/main.py	83	88e351152344d09532dc2ec837f98df9f794718b3d2907bb4d1b57c9fde5ae36	assert r.status == 200 and r.body() == html.encode() and r.headers['cache-control'] == 'no-store'
-F144	server/acceptance/client11/feedback/main.py	144	10cd075be861719e7e307cbe4fcf97c3a41443cdb4750691e3247799fa15847e	assert float(slider.input_value())==value
-F151	server/acceptance/client11/feedback/main.py	151	b0114b3dcb69653b6559debde48539879dcc27544aef9989bae254957bb7ccd7	assert not rows and tones==expected and enabled.is_checked()==active
-F175	server/acceptance/client11/feedback/main.py	175	1205a526f0f2226610a399a19b2ebd40e14d42dad95b6ac4b633af43211dcdbe	assert ev.value.status==200 and (req['action'],req['target'],req['x'],req['y'])==('pet_move',pet,96,110)
-F177	server/acceptance/client11/feedback/main.py	177	0d6ed37cdc9557b48d45382ef29fdf6f25d200c7043dacdcc1e378b1fa151ba9	assert p.locator('#world').get_attribute('data-cell')=='91,110'
-F180	server/acceptance/client11/feedback/main.py	180	66613666a40b6ffcb66870068fee6f6048730213ba89ed61afcfffcaf31023d0	assert game['target']==pet and reply['result']=='宠物跟随'
-F190	server/acceptance/client11/feedback/main.py	190	0775dc292633e04d25c973eda6ea3b96afbc400a0beb99153ce83d255ab09952	assert req['action']==('pet_attack' if solo else 'attack')
-F191	server/acceptance/client11/feedback/main.py	191	ef6f3aa0ad836dc59ece0ba60a8d79cf1bdc65e49fb85b7d8a754f264abaada6	assert req['other' if solo else 'target']==enemy
-F210	server/acceptance/client11/feedback/main.py	210	3f98d86bbdc691af52f616c784bfe808263b083ef252bb48353c1dfdce2a5dce	assert req['target']==pet
-F240	server/acceptance/client11/feedback/main.py	240	564bb8cb993eccff62d0fe597ef14aa306629af8f9f58f33230102ee42bfef6b	"b.locator(f'#drop-list option[value=""{key}""][data-mine=false]').wait_for(state='attached')"
-F241	server/acceptance/client11/feedback/main.py	241	57f2b7ec4a7e31dcc5abc9c143079a4df8de3f08ee079bd26595f7e3e0e90c69	assert matched and hits
-F245	server/acceptance/client11/feedback/main.py	245	382d51dcac9d79937bc138ba3cd9baef780ad7a39ff8a52e6ac878eb210c85ef	assert cmd['target']==key
-F247	server/acceptance/client11/feedback/main.py	247	8e67c7a0948c423265581e13086861e758e2eadef660ff5db549a72a5f16a7a4	"page.locator(f'#drop-list option[value=""{key}""]').wait_for(state='detached')"
-F249	server/acceptance/client11/feedback/main.py	249	881f2bb44211ed8cc9639f7bd607d04215624549f84e2aa4f44770b79bb7f2b8	pickup(rows,count,cmd,answer)
-F26	server/acceptance/client11/feedback/main.py	26	bae5eb5f59cdfb7c096d3af2cb30944f45bd85fe253f70086bc48ba9db37674b	assert hits and len(hits)==tones, (len(hits),tones)
-F33	server/acceptance/client11/feedback/main.py	33	eb6fb05cb7738e168c3aa5d20843704c2fd0ef0852a9622c244402b066512e69	assert cmd['request_id']==one['request_id']==answer['request_id']
-F35	server/acceptance/client11/feedback/main.py	35	40b01f3a05d00fbec4af45ab86563bbf9a747621fdf15c65044965558aaa74c4	assert PICK.fullmatch(one['result']) and not DAMAGE.search(one['result'])
-F48	server/acceptance/client11/feedback/main.py	48	3a8e0df022699f128b030f69da15dcd7e849d1dfa4b3835a7e886a4612ebd786	assert data['tones']>=2 and data['muted_events'] and not data['hidden_tones']
+F145	server/acceptance/client11/feedback/main.py	145	10cd075be861719e7e307cbe4fcf97c3a41443cdb4750691e3247799fa15847e	assert float(slider.input_value())==value
+F152	server/acceptance/client11/feedback/main.py	152	b0114b3dcb69653b6559debde48539879dcc27544aef9989bae254957bb7ccd7	assert not rows and tones==expected and enabled.is_checked()==active
+F176	server/acceptance/client11/feedback/main.py	176	1205a526f0f2226610a399a19b2ebd40e14d42dad95b6ac4b633af43211dcdbe	assert ev.value.status==200 and (req['action'],req['target'],req['x'],req['y'])==('pet_move',pet,96,110)
+F178	server/acceptance/client11/feedback/main.py	178	0d6ed37cdc9557b48d45382ef29fdf6f25d200c7043dacdcc1e378b1fa151ba9	assert p.locator('#world').get_attribute('data-cell')=='91,110'
+F181	server/acceptance/client11/feedback/main.py	181	66613666a40b6ffcb66870068fee6f6048730213ba89ed61afcfffcaf31023d0	assert game['target']==pet and reply['result']=='宠物跟随'
+F191	server/acceptance/client11/feedback/main.py	191	0775dc292633e04d25c973eda6ea3b96afbc400a0beb99153ce83d255ab09952	assert req['action']==('pet_attack' if solo else 'attack')
+F192	server/acceptance/client11/feedback/main.py	192	ef6f3aa0ad836dc59ece0ba60a8d79cf1bdc65e49fb85b7d8a754f264abaada6	assert req['other' if solo else 'target']==enemy
+F211	server/acceptance/client11/feedback/main.py	211	3f98d86bbdc691af52f616c784bfe808263b083ef252bb48353c1dfdce2a5dce	assert req['target']==pet
+F241	server/acceptance/client11/feedback/main.py	241	564bb8cb993eccff62d0fe597ef14aa306629af8f9f58f33230102ee42bfef6b	"b.locator(f'#drop-list option[value=""{key}""][data-mine=false]').wait_for(state='attached')"
+F242	server/acceptance/client11/feedback/main.py	242	57f2b7ec4a7e31dcc5abc9c143079a4df8de3f08ee079bd26595f7e3e0e90c69	assert matched and hits
+F246	server/acceptance/client11/feedback/main.py	246	382d51dcac9d79937bc138ba3cd9baef780ad7a39ff8a52e6ac878eb210c85ef	assert cmd['target']==key
+F248	server/acceptance/client11/feedback/main.py	248	8e67c7a0948c423265581e13086861e758e2eadef660ff5db549a72a5f16a7a4	"page.locator(f'#drop-list option[value=""{key}""]').wait_for(state='detached')"
+F250	server/acceptance/client11/feedback/main.py	250	881f2bb44211ed8cc9639f7bd607d04215624549f84e2aa4f44770b79bb7f2b8	pickup(rows,count,cmd,answer)
+F27	server/acceptance/client11/feedback/main.py	27	bae5eb5f59cdfb7c096d3af2cb30944f45bd85fe253f70086bc48ba9db37674b	assert hits and len(hits)==tones, (len(hits),tones)
+F34	server/acceptance/client11/feedback/main.py	34	eb6fb05cb7738e168c3aa5d20843704c2fd0ef0852a9622c244402b066512e69	assert cmd['request_id']==one['request_id']==answer['request_id']
+F36	server/acceptance/client11/feedback/main.py	36	40b01f3a05d00fbec4af45ab86563bbf9a747621fdf15c65044965558aaa74c4	assert PICK.fullmatch(one['result']) and not DAMAGE.search(one['result'])
+F49	server/acceptance/client11/feedback/main.py	49	3a8e0df022699f128b030f69da15dcd7e849d1dfa4b3835a7e886a4612ebd786	assert data['tones']>=2 and data['muted_events'] and not data['hidden_tones']
 G126	server/acceptance/client11/progression/verify.py	126	6e88dbda0f64fd7e33daf6c3651b93a69b8a788d632b5b3df0bf9635aff7cfd8	assert r['level']<=observed<=hero['level'] and thresholds[observed-1]<=r['xp']
 G128	server/acceptance/client11/progression/verify.py	128	462858e24512a34c7d0d1859a6e4df9484758025eef173aabd69fdeb561d1bf0	assert thresholds[hero['level']-1]<=int(hero['experience'])
 G145	server/acceptance/client11/progression/verify.py	145	632854246dc57db3968a743c0f1ff09057be81881bec56664005e4129785892f	assert xp == r['xp']
@@ -341,17 +341,17 @@ T106	server/acceptance/client11/bands/team.py	106	00b9c2b0d2b139cf90293bf6de1d8f
 T107	server/acceptance/client11/bands/team.py	107	18c020d2972f7894b20a87dfe0b13de823d461b00e869dd5ff612e46c37a12a0	assert all(m['online'] and m['level']==180 and 0<m['hp']<=m['max_hp']
 T220	server/acceptance/client11/bands/team.py	220	641a1578751c69874e9291787411550d58edfc59f0d72a3cdda87db0dfaa0a88	assert reports[1]['totals'][key]==reports[-1]['totals'][key]
 T251	server/acceptance/client11/bands/team.py	251	bd06e74275d8153d35a5de72714ec116d865bb49864a440d980bc75e6f9e43f1	assert verified==proof[k]['ledger']
-U214	server/acceptance/client11/workshop/main.py	214	45a083d5805527874bdb033dbf603e70bef5d4edce76ab67b860a8fd6bbb9c61	assert gp==market.gold(p) and ore==market.count(p,5407)
-U218	server/acceptance/client11/workshop/main.py	218	b841db382fc6705ffccd8b5f06d7a787013863213b6053dc5c0a5339ab1c8942	assert gp-market.gold(p)==cost and ore-market.count(p,5407)==offer['needs'][0][1]
-U252	server/acceptance/client11/workshop/main.py	252	ce077aa98614a34f1becd8ffcfdab8aaf8bda5de3a6d8a864830c102d441f562	assert hat['upgrade']==10 and hat['id']==uid and not hat.get('bound')
-U269	server/acceptance/client11/workshop/main.py	269	def845d03a540c5981cc8c592b4ec4885359bcca90f78ebe5f97933399fef5d0	r.pets.pet(p,uid,'revive')
-U274	server/acceptance/client11/workshop/main.py	274	b17b5e4f61af8cd53ab4d95609ba93d6ac13c34132e64e44b9aeda7af6be4fe0	assert '此方向暂无可用配方' in p.locator('#pet-preview').inner_text()
-U275	server/acceptance/client11/workshop/main.py	275	0bc83c87da142d4ae699ce697c54f4773321e408f3e6cd673ff8f518a8ea9641	assert p.locator('#pet-mix').is_disabled()
-U289	server/acceptance/client11/workshop/main.py	289	ce2a3f82c678c43f4e42ef5a1f6a7c975c75a1a4241aee57a2f5a1f3d31ae420	assert r.market.gold(p)==gp
-U292	server/acceptance/client11/workshop/main.py	292	c6de36f77d3b01a854244789688839beb0c5b4480d801d09a983b0b26a53ba1a	result=self.confirm(p,'pet-confirm','pet_mix',not i)
-U372	server/acceptance/client11/workshop/main.py	372	39cacbf50c8cb509c90f818f1baef2bef5d39abe3dc60c59ad34bfd2abc38d19	assert '+10' in line.get_attribute('aria-label')
-U379	server/acceptance/client11/workshop/main.py	379	5f13b8bfa2878a994f802e3c5ef94e34463f27d8862415642cff6528199acb97	assert r.market.count(a,230)==1 and gp==r.market.gold(a)
-U419	server/acceptance/client11/workshop/main.py	419	e90e23879885f2f1e36661793c1eae264c405db76f60293fd543e83eae32cde5	self.note('final', key=key, confirmations=ids, superseded=superseded)
+U221	server/acceptance/client11/workshop/main.py	221	45a083d5805527874bdb033dbf603e70bef5d4edce76ab67b860a8fd6bbb9c61	assert gp==market.gold(p) and ore==market.count(p,5407)
+U225	server/acceptance/client11/workshop/main.py	225	b841db382fc6705ffccd8b5f06d7a787013863213b6053dc5c0a5339ab1c8942	assert gp-market.gold(p)==cost and ore-market.count(p,5407)==offer['needs'][0][1]
+U259	server/acceptance/client11/workshop/main.py	259	ce077aa98614a34f1becd8ffcfdab8aaf8bda5de3a6d8a864830c102d441f562	assert hat['upgrade']==10 and hat['id']==uid and not hat.get('bound')
+U276	server/acceptance/client11/workshop/main.py	276	def845d03a540c5981cc8c592b4ec4885359bcca90f78ebe5f97933399fef5d0	r.pets.pet(p,uid,'revive')
+U281	server/acceptance/client11/workshop/main.py	281	b17b5e4f61af8cd53ab4d95609ba93d6ac13c34132e64e44b9aeda7af6be4fe0	assert '此方向暂无可用配方' in p.locator('#pet-preview').inner_text()
+U282	server/acceptance/client11/workshop/main.py	282	0bc83c87da142d4ae699ce697c54f4773321e408f3e6cd673ff8f518a8ea9641	assert p.locator('#pet-mix').is_disabled()
+U296	server/acceptance/client11/workshop/main.py	296	ce2a3f82c678c43f4e42ef5a1f6a7c975c75a1a4241aee57a2f5a1f3d31ae420	assert r.market.gold(p)==gp
+U299	server/acceptance/client11/workshop/main.py	299	c6de36f77d3b01a854244789688839beb0c5b4480d801d09a983b0b26a53ba1a	result=self.confirm(p,'pet-confirm','pet_mix',not i)
+U379	server/acceptance/client11/workshop/main.py	379	39cacbf50c8cb509c90f818f1baef2bef5d39abe3dc60c59ad34bfd2abc38d19	assert '+10' in line.get_attribute('aria-label')
+U386	server/acceptance/client11/workshop/main.py	386	5f13b8bfa2878a994f802e3c5ef94e34463f27d8862415642cff6528199acb97	assert r.market.count(a,230)==1 and gp==r.market.gold(a)
+U426	server/acceptance/client11/workshop/main.py	426	e90e23879885f2f1e36661793c1eae264c405db76f60293fd543e83eae32cde5	self.note('final', key=key, confirmations=ids, superseded=superseded)
 V135	server/acceptance/client11/calendarcheck/observe.py	135	d6912fa2aed1d5173d58811cb14c9cbf39ce4afe113df455f0c112ad6804d6c5	assert material['request_sha256']==sha256(req['request_id'].encode()).hexdigest()
 V190	server/acceptance/client11/calendarcheck/observe.py	190	4530f49d2cd209afd157fae7370a7f8d9bbec01bc5267a59bebb3a59d1f5be10	assert [(r['quest'],r['state']) for r in rows]==[(n,s) for n in CHAPTER for s in (1,2)]
 V199	server/acceptance/client11/calendarcheck/observe.py	199	87a0dafb5ac13a209dc776d12ae10ed26461fce3231c7bf260dca30c89bb2eff	assert e['previous']==counter[n] and e['total']==counter[n]+1
@@ -375,6 +375,6 @@ X65	server/acceptance/client11/boundaries/contracts.py	65	7b7a7d499d0c0700b26355
 X68	server/acceptance/client11/boundaries/contracts.py	68	b12dbbf3c61ef089f2c5b1570d439818be835ecd8fc56582c3570b501f346c28	assert 'if p.Gear.Kind == 1330 {' in pets and 'return 3' in section(pets, 'func GearBonus(', 'return 0')
 X70	server/acceptance/client11/boundaries/contracts.py	70	8cecea12715e9d54b5617e4936c532d2c34c871ba9ef9838d0ba417557bab7c4	"assert re.search(r'case ""buy"", ""sell"", ""deposit"", ""withdraw"", ""bank_in"", ""bank_out"":\s*return trade\(a, ch, cmd\)\s*default:\s*return ""INVALID_ACTION""', inventory)"
 Y82	server/acceptance/client11/compat/peer.py	82	040ab634aabc157acd9b13ad4a6b00465ba4694d359be49c45af3305339acca4	assert chat.count()==1 and chat.locator('p').inner_text()=='你好'
-Z130	server/acceptance/client11/restart/verify.py	130	6403456811ce25271c885e89bb8cdbf14714fc361e21e609a867841afaf8b7aa	assert before[0]['rules_digest']==meta['rules'] and commit==reboot
+Z142	server/acceptance/client11/restart/verify.py	142	6403456811ce25271c885e89bb8cdbf14714fc361e21e609a867841afaf8b7aa	assert before[0]['rules_digest']==meta['rules'] and commit==reboot
 Z26	server/acceptance/client11/restart/verify.py	26	0b02c094e6e72ae710f8711692f574f03b4a3f66da052b667ed438e3739840db	assert result['old_state']==[200,401,401,401]
 Z62	server/acceptance/client11/restart/verify.py	62	1aa4288582fc7063468e465296a6eb45dbd41ee5082530d692cc35bb262a43f6	assert [first['saved_version'],last['saved_version']]==result['saved_versions']

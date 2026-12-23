@@ -12,6 +12,35 @@ if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" 
   node() { command node --no-sparkplug "$@"; }
 fi
 
+# Offline only. The acceptance drivers beside the unit tests operate on
+# isolated installations and must never be executed by this test entry.
+if [ "${1:-}" = "--client-11" ]; then
+  evidence=docs/evidence/client-phase-11
+  "$python_bin" -B "$evidence/review/test_review.py"
+  "$python_bin" -B "$evidence/review/test_drivers.py"
+  "$python_bin" -B "$evidence/impact/boundaries/test_check_scope.py"
+  "$python_bin" -B "$evidence/matrix/test_matrix.py"
+  "$python_bin" -B "$evidence/matrix/matrix.py" --strict
+  "$python_bin" -B "$evidence/impact/test_impact.py"
+  "$python_bin" -B "$evidence/impact/impact.py" --strict >/dev/null
+  "$python_bin" -B server/check.py
+  # Nested suites include namespace packages that discovery can skip.
+  "$python_bin" -B - <<'PYTEST'
+from pathlib import Path
+import unittest
+
+tests = sorted(str(p) for p in Path("server/acceptance/client11").rglob("test_*.py"))
+if not tests:
+    raise SystemExit("client-11 unit tests missing")
+unittest.main(module=None, argv=["unittest", *tests])
+PYTEST
+  node --test tests/js/test_remake_*.js tests/js/test_minimap_ui.js \
+    tests/js/test_map_bgm_ui.js tests/js/test_field_audio.js server/internal/admin/ui/admin_test.js \
+    server/acceptance/client11/panels/observer.test.cjs \
+    server/acceptance/client11/visualchecks/observer.test.cjs
+  exit 0
+fi
+
 # A small, offline cross-feature run for client integration work. Keep the
 # explicit allowlist: tests/browser also contains real account drivers.
 if [ "${1:-}" = "--client-7-10" ]; then
