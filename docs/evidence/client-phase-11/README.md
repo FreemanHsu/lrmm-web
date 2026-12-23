@@ -24,7 +24,7 @@
 - [旧交互逐项决定](review/legacy-decisions.tsv)与[追加七项](review/scope-20261221.tsv)列出原因、玩家影响和复验条件。当前功能通过只覆盖约定的子操作，双槽与替换预告、动态区域、自选复活点以及四项声画效果继续延期。
 - [两人组队、交易和第三端隐私](matrix/runs/20261222-103-party.json)、[四模板技能复核](skills-rc7.tsv)、[任务 139 赠核](matrix/runs/20261223-162-questcore.json)均使用本版证据。
 
-[同窗切页与后台静音](matrix/runs/20261223-166-focus.json)和[双端转火、断流及重登](matrix/runs/20261223-167-visible.json)已在解锁后的原生 Chrome 窗口通过。050 性能对照已采纳两轮主线单人样本。11B02 的 165 号记录为当时的候选诊断，主线进度见[性能报告](performance.md)。
+[同窗切页与后台静音](matrix/runs/20261223-166-focus.json)和[双端转火、断流及重登](matrix/runs/20261223-167-visible.json)已在解锁后的原生 Chrome 窗口通过。050 性能对照已采纳全部六轮主线样本。11B02 的 165 号记录为当时的候选诊断，主线进度见[性能报告](performance.md)。
 
 ## 玩法、存档与服务
 

@@ -664,3 +664,7 @@ safari2 新无痕窗口，用 AX 控件操作与系统拼音，确认本轮标�
 tls-swdnfmql 记录从监听校验到关闭 513.423 秒。vmnet1 上仅授权的单一来宾，18976 游戏 TLS，管理 18975 回环。compat-p1s_ic8n 核 B 收到一次你好，交易版本 2，双方 0 GP，A 取消，B 离线。A 击杀一次，两个不同的掉落分别为 376、100005，各一件。A 游戏回执 5 到 17，B 仍为 0。已核 disabled.json、closed.json、监听消失及临时配置移走，回环重启后读账。drain-winpc3-p09v5pgk 确认 2 条租约全释放、累计 4 代次，两窗为零并停库。新机选首次设置、未通用化、关机。10:52:18 Fusion 日志确认来宾请求断电，VMX 正常退出。未重启检查首次设置画面。
 
 另验 go test -count=1 -run 'TestOnlyNamedPrivateEndpoints|TestAdmissionOnlyConfiguredPeer' -v ./internal/private，合成来源拒绝及端点限制通过，没有外接第三台设备。14 个验收工具用例已通过。
+
+### 2026-12-23 · 050 主线六轮连续追击与资源复核
+
+主线 .113 固定窗六轮已齐。有效目录前缀 perf-base2-，单人 1–3 后缀依次为 8uy9t23p、5xnl_b_3、csy8_ezb，双人依次为 gjamlynh、uuyjecsd、jea97pvu。两次失焦记录单列。详见性能报告。六次均有控制台连续记录。主线单人三轮和双人三轮用同一安装。drain-base2-cotqhl0f 核两条租约全释放，累计 56 代次，两窗空闲后停库。
