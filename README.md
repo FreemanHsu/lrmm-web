@@ -1,44 +1,99 @@
 # 猎人 MM Web
 
-一款本地运行的多人角色扮演游戏。用浏览器探索 81 张地图，完成任务、收集和合成宠物，也可以和其他玩家组队、交易、创建公会。当前版本 v0.10，适合受控试玩。
+[![离线检查](https://github.com/FreemanHsu/lrmm-web/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/FreemanHsu/lrmm-web/actions/workflows/checks.yml)
 
-[试玩指南](docs/PLAY.md) · [开发](docs/DEVELOPMENT.md) · [架构](docs/ARCHITECTURE.md) · [测试](docs/VALIDATION.md) · [贡献](CONTRIBUTING.md) · [安全](SECURITY.md)
+《猎人 MM》是我小时候玩的第一款网络游戏。它已经停服很多年了。
 
-## 先跑测试
+哪怕还留着客户端，也没法再约朋友一起出城打怪了。我想把这段体验找回来，于是开始在浏览器里复刻《猎人 MM》。
 
-在仓库根目录执行。需要 GNU Make、Python 3.11+、Node.js 24 和 Go 1.26+。首次运行 Go 测试需要下载模块。
+现在，你可以在自己的电脑上启动服务器，用浏览器回到马吉利塔。配置好[跨设备联机](server/deploy/README.md#快速安装与联机)后，朋友也能进城和你会合。
 
-```sh
-make check
-```
+**下次上线，马吉利塔见。**
 
-检查不会启动数据库。没有本地素材时，真实地图渲染测试会跳过。
+![小满带着黑球球，夏树带着蹦蹦兔，沿马吉利塔的石板路向北出发](docs/screenshots/leaving-town.jpg)
+
+[本机试玩](#本机试玩) · [项目架构](#项目架构) · [参与开发](#参与开发) · [文档目录](docs/README.md)
+
+## 第一站，马吉利塔
+
+选好角色，起个名字，进城后打开「宠物」面板。陪你第一次出城的，会是**黑球球**，还是**蹦蹦兔**？
+
+| 创建角色 | 马吉利塔北部 |
+| --- | --- |
+| ![从迪特、简、芬莉和波伊中选择角色并起名](docs/screenshots/character-creation.png) | ![两名玩家在湖边相遇，小满和出战宠物正在攻击野外的黑球球](docs/screenshots/battle.jpg) |
+
+两只都喜欢的话，带上刚领的那只去城北打怪，捡到另一只的核心后回城复活。把两只宠物的装备卸下，收入口袋，回到出生点，就能试试第一次合成。
+
+> **黑球球 Lv.1（主）＋ 蹦蹦兔 Lv.3（副）→ 奶嘴鹰 Lv.5 起**
+>
+> 主副顺序不能反。按默认规则，每次合成花费 100 GP，初始成功率为 80%。如果合成失败，两只宠物都会留下来。[查看合成规则](server/internal/pets/README.md#早期路线)
+
+游戏里共有 **81 张地图**。你可以沿着任务线一路练级，也可以和朋友组队打怪、交易宠物、创建公会。
+
+这是一个非官方的多人 RPG 复刻项目。当前版本 **v0.10** 适合本机或小范围试玩。部分装备外观、战斗动作和技能音效还在完善，详见[试玩指南](docs/PLAY.md)。
 
 ## 本机试玩
 
-当前开发环境为 Apple Silicon Mac 和 PostgreSQL 17。请使用新工作树，并准备有权使用、包含 `data/` 的客户端素材目录。仓库不附带图像、音乐或游戏存档。
+仓库不附带原客户端、运行所需的美术和音乐资源或游戏存档。试玩需要自行准备有权使用的客户端素材。**没有素材也可以[运行代码检查](#参与开发)。**
+
+以下步骤适用于全新工作目录。已有存档请先读[开发服与存档说明](server/README.md)。
+
+- **环境**　当前在 Apple Silicon Mac 和 PostgreSQL 17 上验证。另需 GNU Make、Python 3.11+、Node.js 24 和 Go 1.26+。
+- **素材**　将下方的 `/path/to/client` 换成你的客户端目录，确认其中有 `data/` 子目录。
 
 ```sh
+git clone https://github.com/FreemanHsu/lrmm-web.git
+cd lrmm-web
 make setup
 make assets CLIENT_ROOT="/path/to/client"
 make check-assets
 make dev
 ```
 
-打开 [本机游戏](http://[::1]:18904/)。首次运行会生成两个测试账号，凭据只保存在本机 `var/s1/v03/accounts.txt`。选角或建角后，在出生地领取新手物资。离开时点「退出并下线」，确认保存后执行 `make stop`。
+1. `make dev` 启动的试玩服仅限本机访问。打开[本机游戏](http://[::1]:18904/)，用首次启动时生成的两个测试账号之一登录。账号和密码保存在本机的 `var/s1/v03/accounts.txt`。
+2. 创建角色，进入马吉利塔（057）领取新手物资。想试双人玩法，可以用普通窗口和无痕窗口分别登录两个账号，在城里会合。
+3. 结束时，在每个已登录的窗口点「退出并下线」。确认已回到登录页后，在终端执行 `make stop`。
 
-已有存档请先阅读[开发服与存档](server/README.md)。管理、备份和跨设备访问见[部署说明](server/deploy/README.md)。
+[从出生到首次合成](server/README.md#从出生到首次合成) · [素材构建](server/world/README.md) · [部署与备份](server/deploy/README.md)
 
-## 仓库导航
+## 项目架构
 
-| 路径 | 内容 |
+一个 Go 进程同时提供网页、游戏资源和多人游戏服务。浏览器用 JavaScript 和 Canvas 绘制世界，服务端负责判定游戏规则，PostgreSQL 保存角色和资产。
+
+```mermaid
+flowchart TB
+  Web["浏览器 · JS 与 Canvas"] -->|HTTP 操作请求| Go["Go 游戏服务"]
+  Go -->|页面与资源| Web
+  Go -->|SSE 状态更新| Web
+  Assets["本地素材"] -->|构建与校验| Files["web/assets/"]
+  Files --> Go
+  Go --> Session["会话管理"]
+  Session --> Rules["战斗 · 宠物 · 任务 · 社交"]
+  Session -->|存档与操作回执| DB[("PostgreSQL")]
+```
+
+以合成奶嘴鹰为例，浏览器先显示费用和成功率。玩家确认后，Go 服务重新核对两只宠物的状态与配方，判定结果，再通过同一笔数据库事务保存金币余额、宠物状态和操作回执。如果刚点完确认就断线，重连时可以用原请求号查回结果，避免重复扣费。
+
+| 想了解什么 | 从这里读起 |
 | --- | --- |
-| [web](web/) | [浏览器源码](web/src/)、[样式](web/styles/)和页面入口 |
-| [server](server/) | Go 游戏服务、PostgreSQL 存储、管理与发布 |
-| [tools](tools/) · [scripts](scripts/) | 素材构建、校验和测试入口 |
-| [tests](tests/README.md) | 离线单测、集成、浏览器、性能和恢复验证 |
-| [docs](docs/README.md) | 试玩、架构和验证说明 |
+| 地图怎样绘制，其他玩家怎样出现在画面里 | [世界渲染](web/src/world/) · [连接与同步](web/src/core/connection.js) |
+| 服务端怎样处理一次操作 | [接口契约](server/contract/README.md) · [会话层](server/internal/session/) · [玩法规则](server/internal/) |
+| 角色和物品怎样保存 | [存储与事务](server/internal/store/README.md) · [架构与数据流](docs/ARCHITECTURE.md) |
 
-## 使用与分发
+## 参与开发
 
-仓库尚未指定开源许可证。代码、游戏名称与第三方素材的授权需分别确认。请勿提交或随仓库分发客户端、生成资源、账号和存档。
+只做代码开发，准备好 GNU Make、Python 3.11+、Node.js 24 和 Go 1.26+ 即可。在仓库根目录运行与 [GitHub Actions](.github/workflows/checks.yml) 一致的测试和 Go 静态检查。
+
+```sh
+make check
+```
+
+首次运行需要下载 Go 模块。检查无需启动数据库，缺少本地素材时会跳过真实地图渲染测试。
+
+如果你也玩过《猎人 MM》，欢迎在 [Issues](https://github.com/FreemanHsu/lrmm-web/issues) 里讲讲你记得的玩法。比如一条合成配方，或某张地图上曾经出现的怪物。能写出当时的地点、操作和结果，就很有帮助。
+
+[开发指南](docs/DEVELOPMENT.md) · [测试用例](tests/README.md) · [验证说明](docs/VALIDATION.md) · [贡献指南](CONTRIBUTING.md) · [安全问题反馈](SECURITY.md)
+
+## 许可与素材
+
+本仓库尚未指定开源许可证。代码、游戏名称及第三方素材的授权需分别确认。请勿提交或随仓库分发客户端、生成资源、账号和存档。
