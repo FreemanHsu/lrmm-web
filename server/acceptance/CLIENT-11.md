@@ -632,3 +632,11 @@ reports-165 存放便携评审副本。保留程序外层和内层清单，独�
 |macOS Safari|winpc4 safari2|compat-nvckz_4r|同上，保留 safari1 的中断记录|
 
 两套服务先后启动，各自停前连续两窗无人、无待存或溢出。05:32 核两端均无服务或 PG 进程标记、无临时网络配置。本次未启动虚拟机或对外监听，未取得实机操作证据。八个待验编号保持原状。
+
+### 2026-12-23 · 166–167 原生切页与双端转火
+
+winpc4 的 feedback-3 见 166。同窗失焦和隐藏后解除补药，一条后台战斗事件无发声节点。只查音频节点，未测设备听感。09:11 drain-winpc4-djy6njnj 复核 16 条租约全释放、28 代次，连续两窗空，已停。
+
+rc7high 的 visibility2 在 visibility-bhbdkmzb 转火后未见隐藏，保留失败。九个网页命令均按原请求号对到唯一回执，A、B 的玩法回执分别 17 和 0，无击杀、拾取或成交。closevisibility-1mzao5je 核双端自然过期后只登录并取消选角，资产无变化。visibility3 在 visibility-0qm8qrqa 关闭强制焦点后，遮挡页创建过早，首次重载时未见角色图层。两端均在 057，零玩法命令和回执，等租约到期后在 closevisibility-z5vj0h_e 核账并解除。
+
+9f0d7a87 仅在转火完成后新建遮挡页，同窗检查通过。[原生可见性复验](client11/visibility/README.md)使用已验摘要的临时驱动副本，关闭强制焦点后 SHA-256 为 a452ef18195782eba06faa6b230f54d9f3c8832cd3f23c6031f007bbf2fd3cbf。visibility4 的真实同窗事件、双端目标、断线和重登见 167。未扩及自订药格、指定宠物用药、增援与逐击归属。09:19 drain-rc7high-7bysv_rw 核 64 条租约全释放、149 代次、两个空窗，已停。
