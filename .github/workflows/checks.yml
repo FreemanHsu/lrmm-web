@@ -18,13 +18,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - run: sh scripts/test.sh --quick
+      - run: make test-client
 
   server:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: server
     steps:
       - uses: actions/checkout@v6
         with:
@@ -34,4 +31,4 @@ jobs:
         with:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
-      - run: go test ./...
+      - run: make test-server vet

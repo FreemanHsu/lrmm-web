@@ -1,6 +1,6 @@
 # 测试导航
 
-在仓库根目录执行 `sh scripts/test.sh`。准备好本地依赖后，`sh scripts/test.sh --acceptance` 额外运行验收工具的离线单测。两条命令都不会启动游戏或连接数据库。具体依赖见[验证说明](../docs/VALIDATION.md)。
+在仓库根目录执行 `make test`。准备好本地依赖后，`make test-acceptance` 额外运行验收工具的离线单测。两条命令都不会启动游戏或连接数据库。具体依赖见[验证说明](../docs/VALIDATION.md)。
 
 | 目录 | 用途 | 运行边界 |
 | --- | --- | --- |
