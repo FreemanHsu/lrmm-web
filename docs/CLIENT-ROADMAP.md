@@ -1,6 +1,6 @@
 # 网页客户端开发路线图 · 第七至第十一阶段
 
-**2026-12-17 · main@131f3a0b**　七至十和自研 v0.10 已合入。十一阶段按[执行记录](tasks/CLIENT-11.md)联调，使用独立新世界。原服只作历史及离线对照。下文七至十保留 2026-12-13 的规划，完成范围见[联合检查点](evidence/client-7-10-checkpoint.md)。
+**2026-12-23 · 本地 main**　客户端七至十一和自研 v0.10 已合入。第十一阶段从 `131f3a0b` 开始，在独立新世界完成[联调](tasks/CLIENT-11.md)和[约定范围验收](evidence/client-phase-11/README.md)。原服只作历史及离线对照。下文七至十保留 2026-12-13 的规划，完成范围见[联合检查点](evidence/client-7-10-checkpoint.md)。
 
 [第七至第十阶段联合持续开发提示词](prompts/PHASES-7-10.md) · [自研服务端计划](../server/ROADMAP.md) · [重制设计](../server/design/README.md) · [新服规则 H01–H35](../server/design/rules.tsv)
 

@@ -2,11 +2,11 @@
 
 同一套网页支持原 1707 测试服和自研重制版。两个入口的账号、角色和存档相互独立。
 
-**客户端七至十阶段与自研服务端 v0.10 已合入主线。** 客户端十一的 [rc7 联合包](docs/evidence/client-phase-11/README.md)已在独立分支完成约定范围验收，建议受控试玩并进入发布评审。未合入或切换服务。原 1707 实测的待验项见下方记录。
+**本地主线已合入客户端第十一阶段，沿用自研服务端 v0.10 规则。** [rc7 联合包](docs/evidence/client-phase-11/README.md)已通过约定范围验收，建议受控试玩并进入发布评审。现有服务保持原状。
 
-[联调清单](docs/HANDOFF.md) · [阶段结果与待验项](docs/evidence/client-7-10-checkpoint.md) · [玩家指南](docs/WORLD-LOOP.md) · [历次操作提示](docs/CLIENT-7-10-HISTORY.md#操作提示)
+[试玩前请读](docs/evidence/client-phase-11/PLAY.md) · [安装与恢复](docs/evidence/client-phase-11/release.md) · [玩家指南](docs/WORLD-LOOP.md) · [开发交接](docs/HANDOFF.md) · [原服历史与待验项](docs/evidence/client-7-10-checkpoint.md)
 
-**自研重制版 v0.10** 覆盖 81 张地图、五段 PvE、宠物合成与装备，支持六人组队、交易和公会。独立候选已完成验收，主线合入未切换运行中的服务。详见[试玩与建号](server/README.md)、[主线与候选包的区别](server/acceptance/v010/MAIN.md)、[22 项验收结论](server/acceptance/v010/DECISIONS.md)和[安装与恢复](server/acceptance/v010/RUNBOOK.md)。
+**自研重制版 v0.10** 覆盖 81 张地图、五段 PvE、宠物合成与装备，支持六人组队、交易和公会。独立候选已完成验收，主线合入未切换运行中的服务。详见[试玩与建号](server/README.md)、[主线版本与资源](docs/repository/README.md)和[v0.10 原候选的 22 项验收结论](server/acceptance/v010/DECISIONS.md)。
 
 原服入口以原客户端、配套资源和实际协议为依据，将地图探索、角色战斗、宠物管理与物品操作带到浏览器中。网页通过本地 Python 网关连接游戏服务，使用 Canvas 绘制场景；进入游戏时无需运行原 Windows 客户端。
 
@@ -156,13 +156,19 @@ LRMM_SSH_HOST=game-server LRMM_PYTHON=.venv/bin/python sh scripts/start.sh
 
 ## 开发与测试
 
-准备好依赖后，可先运行七至十阶段离线专项。它覆盖多人、交易、技能、任务和公会等代表性用例，无需登录。
+第十一阶段使用独立的自研版缓存、完整 Git 历史和开发依赖。运行[离线专项](server/acceptance/client11/README.md)可核对矩阵、契约、验收工具及前端。命令不启动服务，也不会重放账号操作。
+
+```sh
+sh scripts/test.sh --client-11
+```
+
+原服环境可运行七至十阶段离线专项。它覆盖多人、交易、技能、任务和公会等代表性用例，无需登录。
 
 ```sh
 sh scripts/test.sh --client-7-10
 ```
 
-生成缓存就绪后，运行默认全量离线检查。
+原服缓存就绪后，运行默认全量离线检查。
 
 ```sh
 sh scripts/test.sh
