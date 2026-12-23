@@ -82,7 +82,17 @@ class Visibility(Combat):
           document.addEventListener('visibilitychange', e=>window.visibilityEvidence.push([
             document.visibilityState,e.isTrusted,document.querySelector('#assist-potion').checked,performance.now()]));
         }""")
+        # Opening the cover earlier backgrounds the actor during the initial
+        # reload, before the renderer has published the first world frame.
+        assert p.evaluate('()=>document.hasFocus() && !document.hidden')
+        self.cover=p.context.new_page()
         self.cover.bring_to_front()
+        cover_session=p.context.new_cdp_session(self.cover)
+        try:
+            assert (cover_session.send('Browser.getWindowForTarget')['windowId'] ==
+                    self.cdp.send('Browser.getWindowForTarget')['windowId'])
+        finally:
+            cover_session.detach()
         p.wait_for_function("()=>document.hidden",polling=50,timeout=3000)
         assert self.cover.evaluate('()=>!document.hidden')
         self.cover.wait_for_timeout(650)
@@ -90,7 +100,8 @@ class Visibility(Combat):
         p.bring_to_front()
         p.wait_for_function("()=>!document.hidden")
         events=p.evaluate('()=>window.visibilityEvidence')
-        self.note('visibility',transitions=events)
+        assert p.evaluate('()=>document.hasFocus() && !document.hidden')
+        self.note('visibility',transitions=events,same_window=True)
         c.transition(events)
         assert not p.locator('#assist-potion').is_checked()
 
@@ -181,8 +192,6 @@ class Visibility(Combat):
         self.snap=snapshot
         p=self.enter('A',0)
         b=self.enter('B',1)
-        if not self.target_only:
-            self.cover=p.context.new_page()
         self.setup(p,b)
         self.cmd('grant-gold')
         self.manual()
