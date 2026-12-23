@@ -1,6 +1,7 @@
 # 猎人 MM Web
 
 [![离线检查](https://github.com/FreemanHsu/lrmm-web/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/FreemanHsu/lrmm-web/actions/workflows/checks.yml)
+[![许可证 MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-blue)](LICENSE)
 
 《猎人 MM》是我小时候玩的第一款网络游戏。它已经停服很多年了。
 
@@ -96,4 +97,6 @@ make check
 
 ## 许可与素材
 
-本仓库尚未指定开源许可证。代码、游戏名称及第三方素材的授权需分别确认。请勿提交或随仓库分发客户端、生成资源、账号和存档。
+本项目的原创代码和文档采用 [MITNC-1.0（MIT + NO CLAUDE）](LICENSE)。除第 2 条所列的 Anthropic 及相关主体外，使用者可按协议修改、分发和商用。分发时请保留版权声明、许可声明和第 2 条的限制。
+
+本许可不涵盖《猎人 MM》的名称、商标、原客户端、美术、音乐及截图中的第三方素材。第三方依赖沿用各自的许可证。请勿提交或随仓库分发客户端、生成资源、账号和存档。

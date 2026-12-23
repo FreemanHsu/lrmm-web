@@ -62,6 +62,10 @@ def restore(install,archive,check_sql,evidence):
         return subprocess.check_output(args,cwd=r,env=ENV,timeout=1500,text=True).strip()
     for f in ['lrmm','server','web','assets.txt','SHA256SUMS','control','prepare']:
         run('/bin/cp','-cR',install/f,r)
+    # Older releases have no license entry in their pinned manifest.
+    if any(line.endswith('  LICENSE') for line in (r/'SHA256SUMS').read_text().splitlines()):
+        check(not (install/'LICENSE').is_symlink() and (install/'LICENSE').is_file(), 'package license')
+        run('/bin/cp','-c',install/'LICENSE',r)
     run('./prepare',PG)
     run('./control','init')
     folder=r/PROFILE/'backups'/archive.name

@@ -3,6 +3,7 @@
 set -euf -o pipefail
 umask 077
 [[ $# == 1 && $1 == /* && ! -e $1 && ! -L $1 && -f server/go.mod && -d web ]] || exit 2
+[[ -f LICENSE && -s LICENSE && ! -L LICENSE ]] || { echo 'Expected a non-empty LICENSE file at the repository root' >&2; exit 2; }
 dest=$1
 mkdir -m 700 "$dest"
 export GOPATH="$PWD/var/s1/go" GOCACHE="$PWD/var/s1/buildcache" GOENV=off GOPROXY=off
@@ -18,11 +19,11 @@ while IFS= read -r file; do
     mkdir -p "$dest/${file%/*}"
     cp "$file" "$dest/$file"
 done < "$dest/assets.txt"
-cp server/deploy/{control,prepare} "$dest/"
+cp LICENSE server/deploy/{control,prepare} "$dest/"
 (
     cd "$dest"
     chmod 700 lrmm control prepare
-    { shasum -a 256 lrmm control prepare assets.txt; xargs shasum -a 256 < assets.txt; } > SHA256SUMS
+    { shasum -a 256 lrmm control prepare assets.txt LICENSE; xargs shasum -a 256 < assets.txt; } > SHA256SUMS
     shasum -a 256 -c SHA256SUMS >/dev/null
     wc -l SHA256SUMS
     du -sh .
