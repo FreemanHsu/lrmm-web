@@ -668,3 +668,15 @@ tls-swdnfmql 记录从监听校验到关闭 513.423 秒。vmnet1 上仅授权的
 ### 2026-12-23 · 050 主线六轮连续追击与资源复核
 
 主线 .113 固定窗六轮已齐。有效目录前缀 perf-base2-，单人 1–3 后缀依次为 8uy9t23p、5xnl_b_3、csy8_ezb，双人依次为 gjamlynh、uuyjecsd、jea97pvu。两次失焦记录单列。详见性能报告。六次均有控制台连续记录。主线单人三轮和双人三轮用同一安装。drain-base2-cotqhl0f 核两条租约全释放，累计 56 代次，两窗空闲后停库。
+
+### 2026-12-23 · 171 前台追击、恢复和热刷新实测
+
+本版复核实际运行代码 f4f0ef4c，候选六轮从 a998517d 开始，专项至 bf612029，期间仅增文档和样本。下列为两套正式组的复算参数，按单人 1–3、双人 1–3 排列。比较、逐帧二次审计和 16 轮回收均通过。四轮回收和热刷新警告保留在[性能报告](../../docs/evidence/client-phase-11/performance.md)。两端分别以 drain-rc7perf-aocus0yw、drain-base2-bjbyye8a 确认两条租约均释放、两窗在线和积压为零后停服停库。
+
+```sh
+.venv/bin/python -B -m server.acceptance.client11.performance.compare rc7perf --baseline var/client11/perf-base2-solo-1-8uy9t23p var/client11/perf-base2-solo-2-5xnl_b_3 var/client11/perf-base2-solo-3-csy8_ezb var/client11/perf-base2-pair-1-gjamlynh var/client11/perf-base2-pair-2-uuyjecsd var/client11/perf-base2-pair-3-jea97pvu --current var/client11/perf-rc7perf-solo-1-72gqdkrr var/client11/perf-rc7perf-solo-2-mkv_bz8l var/client11/perf-rc7perf-solo-3-uuqkfh_k var/client11/perf-rc7perf-pair-1-fe8odtf8 var/client11/perf-rc7perf-pair-2-fvl0vte5 var/client11/perf-rc7perf-pair-3-icemkj7x
+.venv/bin/python -B -m server.acceptance.client11.performance.traceaudit base2 var/client11/perf-base2-solo-1-8uy9t23p var/client11/perf-base2-solo-2-5xnl_b_3 var/client11/perf-base2-solo-3-csy8_ezb var/client11/perf-base2-pair-1-gjamlynh var/client11/perf-base2-pair-2-uuyjecsd var/client11/perf-base2-pair-3-jea97pvu --candidate rc7perf --current var/client11/perf-rc7perf-solo-1-72gqdkrr var/client11/perf-rc7perf-solo-2-mkv_bz8l var/client11/perf-rc7perf-solo-3-uuqkfh_k var/client11/perf-rc7perf-pair-1-fe8odtf8 var/client11/perf-rc7perf-pair-2-fvl0vte5 var/client11/perf-rc7perf-pair-3-icemkj7x
+.venv/bin/python -B -m server.acceptance.client11.performance.retention --compare var/client11/retention-base2-df4y_aw5 var/client11/retention-rc7perf-6uekc0py
+.venv/bin/python -B -c 'from server.acceptance.client11.performance import retention as r;r.ROUNDS=16;r.main()' --compare var/client11/retention-base2-cdaz4htm var/client11/retention-rc7perf-vwfhig2a
+.venv/bin/python -B -m server.acceptance.client11.performance.cachecheck --candidate rc7perf --compare var/client11/cachecheck-base2-yj8177_l var/client11/cachecheck-rc7perf-lti0jscf
+```
