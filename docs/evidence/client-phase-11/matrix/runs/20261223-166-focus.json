@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-23",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.113 原生窗口，场景旁端无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "commit": "198779e6f4a4501d8f8344b0f16454b06c6d26a4",
+  "sample": "winpc4 feedback-3，feedback-i3ek1v3t 及 feedback-_9wboar_，专用本机回环，解锁桌面",
+  "rows": [
+    {
+      "id": "11A03",
+      "action": "建立两名普通玩家，先通行、战斗和手拾，再用无宠的 B 独立登录并在战斗中切同一窗口标签",
+      "page": "先核已开启自动补药，前台可见→隐藏→可见，核失焦与归焦，手动停止",
+      "accepted": "同一次登录，B 只发一条攻击，自动用药零次",
+      "write": "A 一杀一拾，1012 GP、2 经验、17 回执。B 零杀零拾零交易，战斗后有 5 回执",
+      "event": "A 末次战斗六节点，手拾一节点。B 隐藏时有一条被静音的事件，后台音效节点为零",
+      "final": "补药取消，回到原页未自动恢复，停止成功。两窗无待存",
+      "relogin": "两人场景后 B 单独重登再切页，登录一次退出一次，A 账本不变",
+      "actual": "实机同窗切页核补药解除和静音。122 低血先后消耗 4338 和 8344，123 另核拾取归属，152 停战和断流未重发。",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}

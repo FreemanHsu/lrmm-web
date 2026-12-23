@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-22",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.113 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "commit": "e0acdfe8071f5e60e9e0b8961ca06a6405abae4c",
+  "sample": "dropcheck-mka9q2p4，A 和 B 不组队，普通掉落四种路径",
+  "rows": [
+    {
+      "id": "K08",
+      "action": "同格保护期、超距、跨图、公开争拾，再验回包丢失、自然过期与自动拾取",
+      "page": "同一物 16 格可见、17 格不可见，换图消失，返回再定位",
+      "accepted": "保护和过远拒绝，公开争拾原请求间隔约 1 毫秒放行，A 成功，另一端已消失",
+      "write": "三笔各一份 376，版本 13、3、41，过期一份无领取流水",
+      "event": "丢响应的一笔由 B 查询原号，另有 A 自动拾取，未重复发奖",
+      "final": "手工与自动三笔唯一，另核四次拒绝，服务端逐笔处理",
+      "relogin": "按两角色账本和现场归属核对，退出后无活动租约",
+      "actual": "公开争拾只有 A 取得一件，B 另在丢回包时查回原号。自然过期和自动拾取分别核实",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}

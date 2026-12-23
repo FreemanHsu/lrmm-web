@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-23",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.113 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "commit": "918eb4875278c3ed00b77a4a5f2527f457c971f2",
+  "sample": "115 的 entry-rc7-w5jl8p96，原样本 12 月 22 日，回看分流和显示，不重复登录",
+  "rows": [
+    {
+      "id": "L01",
+      "action": "从本机回环进入独立网页，核四模板和离线对照",
+      "page": "057 第 254 层 (91,110)，曲目按登录和选角切换",
+      "accepted": "超时后由玩家重新登录，重名被拒",
+      "write": "四个角色各领 1000 GP，存款不变",
+      "event": "就绪页订阅峰值一，断线后清零。隔离离线预览另验错误来源",
+      "final": "两个账号均已退出，无在线增量",
+      "relogin": "四次刷新保持金额，两个账号分别重登核回执",
+      "actual": "本版回环登录、分流与界面显示已验。旧版本 Windows 接入单列。",
+      "gap": "仍须本版实际来宾受控私网入口和未授权来源限制",
+      "result": "待验"
+    }
+  ]
+}

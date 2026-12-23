@@ -6,6 +6,10 @@ body:has([data-phase="online"]){background:#102230}
 main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 #entry,.play-panel,.hud{padding:20px;max-width:100%;background:#13283cef;border:2px solid #d7af70;border-radius:12px;box-shadow:0 0 0 3px #2b3043,0 10px 24px #05162766}
 #entry{width:340px}
+#entry-music{font-size:14px;color:#c4dfef;margin-top:6px}
+#entry-music summary{cursor:pointer}
+#entry-music #bgm-controls{float:none;margin-top:6px}
+#entry-music label:has(#sound-enabled),#entry-music #sound-volume{display:none}
 .server-name,.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .server-name strong{font-size:24px;color:#ffdc8a;letter-spacing:2px}
 .server-name span,#login-progress{color:#c4dfef;font-size:14px}
@@ -64,7 +68,7 @@ canvas{display:block;max-width:100%;max-height:calc(100dvh - 130px);object-fit:c
 #walk-start{background:linear-gradient(#b45e35,#883617)}
 #nearby-players:not(:empty)::before{content:"附近玩家";color:#a1dcd8}
 #bgm-controls{float:right;font-size:13px;color:#b7d0e4}
-#bgm-volume{padding:0;width:86px}
+#bgm-volume,#sound-volume{padding:0;width:86px}
 #bgm-controls button{padding:3px 8px}
 #status{display:inline-block}
 #player-menu,#minimap-panel{position:absolute;z-index:1;top:64px;right:10px;max-width:calc(100% - 20px)}
@@ -91,6 +95,8 @@ canvas{display:block;max-width:100%;max-height:calc(100dvh - 130px);object-fit:c
 #battle-panel button{font-size:13px;padding:5px 8px}
 #battle-panel .party-bar{font-size:12px;line-height:17px}
 #battle-hud{text-align:left}
+#battle-hud .party-portrait{top:25px;background:#0d2028;border-radius:5px}
+#battle-hud .party-portrait~.party-bar.xp{margin-left:0}
 #battle-attack,#grant-gold:enabled{background:linear-gradient(#bc643b,#893617)}
 #battle-panel #game-auto[aria-pressed=true]{background:#276756;border-color:#78d2aa}
 #battle-panel small,#battle-status{color:#c6ddec}

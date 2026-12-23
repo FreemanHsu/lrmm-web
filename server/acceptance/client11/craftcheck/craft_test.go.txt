@@ -1,0 +1,498 @@
+// Overlay-only addition to internal/session. No substitution of production code.
+package session
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"lrmm/internal/economy"
+	"lrmm/internal/pets"
+	"os"
+	"path/filepath"
+	"reflect"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"lrmm/internal/maps"
+	"lrmm/internal/store"
+)
+
+func c11OK(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func c11Check(t *testing.T, ok bool, label string) {
+	t.Helper()
+	if !ok {
+		t.Fatal(label)
+	}
+}
+
+func c11Pool(t *testing.T) *pgxpool.Pool {
+	root, system := os.Getenv("C11_TEST_ROOT"), os.Getenv("C11_TEST_CLUSTER")
+	c11Check(t, regexp.MustCompile("^/Users/jun/Documents/lrmm/c11lab/abnormal-[a-z0-9_-]{8}$").MatchString(root), "fresh private directory required")
+	c11Check(t, regexp.MustCompile("^[1-9][0-9]{9,20}$").MatchString(system), "invalid cluster")
+	sock := root + "/socket"
+	for _, d := range []string{root, sock, root + "/data"} {
+		resolved, e := filepath.EvalSymlinks(d)
+		c11OK(t, e)
+		info, e := os.Stat(d)
+		c11OK(t, e)
+		c11Check(t, resolved == d && info.IsDir() && info.Mode().Perm() == 0700, "unsafe path")
+	}
+	cfg, e := pgxpool.ParseConfig("host=" + sock + " port=55439 user=lrmm_s1 dbname=lrmm_s1_test sslmode=disable connect_timeout=5")
+	c11OK(t, e)
+	c := cfg.ConnConfig
+	c11Check(t, c.Host == sock && c.Port == 55439 && c.Database == "lrmm_s1_test" && c.User == "lrmm_s1" && len(c.Fallbacks) == 0 && c.TLSConfig == nil, "invalid PG endpoint")
+	cfg.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
+		var ok bool
+		e := conn.QueryRow(ctx, `SELECT inet_client_addr() IS NULL AND current_database()='lrmm_s1_test'
+          AND current_user='lrmm_s1' AND current_setting('data_directory')=$1
+          AND current_setting('unix_socket_directories')=$2 AND current_setting('listen_addresses')=''
+          AND current_setting('port')='55439' AND current_setting('server_version_num')::int/10000=17
+          AND system_identifier::text=$3 FROM pg_control_system()`, root+"/data", sock, system).Scan(&ok)
+		if e != nil {
+			return e
+		}
+		if !ok {
+			return errors.New("wrong cluster")
+		}
+		return nil
+	}
+	pool, e := pgxpool.NewWithConfig(t.Context(), cfg)
+	c11OK(t, e)
+	t.Cleanup(pool.Close)
+	return pool
+}
+
+func TestC11Database(t *testing.T) {
+	ctx := t.Context()
+	pool := c11Pool(t)
+	var empty bool
+	c11OK(t, pool.QueryRow(ctx, "SELECT NOT EXISTS(SELECT FROM pg_class WHERE relnamespace='public'::regnamespace)").Scan(&empty))
+	c11Check(t, empty, "test schema must be empty")
+	c11OK(t, store.Migrate(ctx, pool))
+
+	c11Trials(t, pool)
+}
+func TestC11Memory(t *testing.T) { c11Trials(t, nil) }
+
+type c11Bench struct {
+	t     *testing.T
+	pool  *pgxpool.Pool
+	l     *lease
+	token string
+	rolls int
+	face  int
+}
+
+func c11Trials(t *testing.T, pool *pgxpool.Pool) {
+	cases := []struct {
+		name string
+		test func(*c11Bench)
+	}{
+		{"K20_bound_material", (*c11Bench).boundOnly},
+		{"K20_full", (*c11Bench).full},
+		{"K20_release_slot", (*c11Bench).release},
+		{"K16_all_steps", (*c11Bench).enhance},
+		{"B109_113_inherit", (*c11Bench).fusion},
+		{"B109_113_bound_money", (*c11Bench).boundMoney},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			b := &c11Bench{t: t, pool: pool}
+			if pool == nil {
+				atlas, e := maps.Load()
+				c11OK(t, e)
+				b.l = &lease{service: &Service{atlas: atlas, now: time.Now}, actor: store.Character{ID: "1", Level: 1, Map: "057", Cell: [2]int{91, 110}, EntryLayer: 254, Gold: "0", Stats: store.Templates()[0].Stats}}
+			} else {
+				db := store.New(pool)
+				s := New(db, world, time.Now, time.Hour)
+				defer s.Close()
+				token, _, stop := activePlayer(t, s, db)
+				defer stop()
+				b.l, b.token = s.leases[token], token
+			}
+			b.l.service.roll = func(n int) int {
+				if n != 100 {
+					panic("unexpected roll range")
+				}
+				b.rolls++
+				return b.face
+			}
+			test.test(b)
+		})
+	}
+}
+
+func (b *c11Bench) seed(gold, bound int, setup func(*store.Assets)) {
+	l, t := b.l, b.t
+	ch := l.change(time.Now().UnixMilli(), "controlled_workshop")
+	ch.Hero.Gold = strconv.Itoa(gold)
+	ch.Assets.BoundGold = bound
+	ch.Op.RequestID, ch.Op.Digest = nonce(), nonce()
+	setup(&ch.Assets)
+	if b.pool != nil {
+		c11OK(t, l.service.commit([]store.Change{ch}))
+		l.acceptGame(ch)
+	} else {
+		l.actor, l.assets = ch.Hero, ch.Assets
+		l.assets.Version++
+	}
+}
+func (b *c11Bench) req(action, target string) Request {
+	l := b.l
+	v := l.assets.Version
+	return Request{Epoch: l.state.Epoch, Version: l.state.Version, EntryGeneration: l.state.EntryGeneration, AssetVersion: &v, RequestID: nonce(), Action: action, Target: target, Confirm: true}
+}
+
+func (b *c11Bench) quote(action, target string) (Request, economy.Preview) {
+	l, t := b.l, b.t
+	var q map[string]any
+	if b.pool == nil {
+		q = economy.Workshop(l.service.atlas, l.actor, l.assets, time.Now().UnixMilli())
+	} else {
+		result := l.service.Workshop(t.Context(), b.token)
+		check(t, result, 200, "")
+		q = result.Body.(map[string]any)
+	}
+	c11Check(t, q["near"] == true && q["version"] == l.assets.Version, "workshop position/version")
+	var offer economy.Preview
+	if action == "craft" {
+		k, e := strconv.Atoi(target)
+		c11OK(t, e)
+		offer = q["craft"].(map[int]economy.Preview)[k]
+	} else {
+		offer = q["enhance"].(map[string]economy.Preview)[target]
+	}
+	r := b.req(action, target)
+	r.NPC, r.Quote, r.Price, r.Amount = q["npc"].(string), q["quote"].(string), strconv.Itoa(offer.Fee), offer.Next
+	return r, offer
+}
+
+func (b *c11Bench) persist(r Request, fee int, want string) {
+	t, l := b.t, b.l
+	s, ctx := l.service, t.Context()
+	a, e := s.db.Assets(ctx, l.actor.ID)
+	c11OK(t, e)
+	heroes, e := s.db.List(ctx, l.account)
+	c11OK(t, e)
+	c11Check(t, len(heroes) == 1 && heroes[0].Gold == l.actor.Gold && a.Version == l.assets.Version && a.BoundGold == l.assets.BoundGold && slices.Equal(a.Bag, l.assets.Bag) && slices.Equal(a.Pets, l.assets.Pets) && a.MixSkill == l.assets.MixSkill && reflect.DeepEqual(a.MixMiss, l.assets.MixMiss) && reflect.DeepEqual(a.MixBound, l.assets.MixBound) && reflect.DeepEqual(a.PetDex, l.assets.PetDex) && reflect.DeepEqual(a.RecipeDex, l.assets.RecipeDex), "persisted asset mismatch")
+	op, e := s.db.Lookup(ctx, l.account, r.RequestID)
+	c11OK(t, e)
+	if fee == 0 {
+		c11Check(t, op == nil, "rejection persisted")
+		return
+	}
+	c11Check(t, op != nil && op.Version == a.Version && op.Digest == digest("/api/game", r) && strings.Contains(op.Result, want), "wrong receipt")
+	var payments, petsChanged, itemsChanged int
+	c11OK(t, b.pool.QueryRow(ctx, `SELECT
+ (SELECT count(*) FROM gp_ledger WHERE character_id::text=$1 AND version=$2 AND delta=$3),
+ (SELECT count(*) FROM pet_ledger WHERE character_id::text=$1 AND version=$2),
+ (SELECT count(*) FROM item_ledger WHERE character_id::text=$1 AND version=$2)`, l.actor.ID, a.Version, -fee).Scan(&payments, &petsChanged, &itemsChanged))
+	c11Check(t, payments == 1, "wrong payment count")
+	if r.Action == "pet_mix" {
+		changed := 0
+		if want == "合成成功" {
+			changed = 3
+		}
+		c11Check(t, petsChanged == changed && itemsChanged == 0, "pet deltas")
+	} else {
+		c11Check(t, itemsChanged >= 1 && petsChanged == 0, "workshop deltas")
+	}
+}
+
+// fee=0 denotes a required rejection. On PG, submit the same operation twice
+// concurrently, recover its receipt, then try both a replay and a conflicting payload.
+func (b *c11Bench) act(r Request, fee int, want string, face, rolls int) {
+	t, l := b.t, b.l
+	t.Helper()
+	old, e := strconv.Atoi(l.actor.Gold)
+	c11OK(t, e)
+	version := l.assets.Version
+	prior, _ := json.Marshal(l.assets)
+	b.face, b.rolls = face, 0
+	if b.pool == nil {
+		ch := l.change(time.Now().UnixMilli(), r.Action)
+		var code string
+		if r.Action == "pet_mix" {
+			code = l.petCommand(&ch, r)
+		} else {
+			code = l.economy(&ch, r)
+		}
+		if fee == 0 {
+			if code != want {
+				t.Fatalf("%s got %s want %s", r.Action, code, want)
+			}
+		} else {
+			if code != "" || !strings.Contains(ch.Op.Result, want) {
+				t.Fatalf("%s %s %s", r.Action, code, ch.Op.Result)
+			}
+			l.actor, l.assets = ch.Hero, ch.Assets
+			l.assets.Version++
+		}
+	} else {
+		s, ctx := l.service, t.Context()
+		play := func(req Request) Result { return s.Action(ctx, b.token, "/api/game", req) }
+		if fee == 0 {
+			check(t, play(r), 409, want)
+		} else {
+			done := make(chan Result, 2)
+			start := make(chan struct{})
+			for range 2 {
+				go func() { <-start; done <- play(r) }()
+			}
+			close(start)
+			first, second := <-done, <-done
+			check(t, first, 200, "")
+			check(t, second, 200, "")
+			if !first.Replayed() {
+				first, second = second, first
+			}
+			pair := first.Body.(map[string]any)
+			fresh := second.Body.(map[string]any)
+			c11Check(t, first.Replayed() != second.Replayed() && pair["request_id"] == fresh["request_id"] && pair["version"] == fresh["version"] && pair["result"] == fresh["result"], "same-id responses")
+			for _, replayed := range []Result{s.Operation(ctx, b.token, r.RequestID), play(r)} {
+				check(t, replayed, 200, "")
+				c11Check(t, replayed.Replayed() && reflect.DeepEqual(first.Body, replayed.Body), "receipt recovery")
+			}
+			bad := r
+			bad.Price = "0"
+			check(t, play(bad), 409, "ID_CONFLICT")
+			stale := r
+			stale.RequestID = nonce()
+			check(t, play(stale), 409, "STALE_ASSETS")
+			nope, e := s.db.Lookup(ctx, l.account, stale.RequestID)
+			c11OK(t, e)
+			c11Check(t, nope == nil, "stale receipt")
+		}
+		b.persist(r, fee, want)
+	}
+	now, _ := json.Marshal(l.assets)
+	if fee == 0 {
+		c11Check(t, string(prior) == string(now), "rejection changed inventory")
+	} else {
+		version++
+	}
+	c11Check(t, l.actor.Gold == strconv.Itoa(old-fee) && l.assets.Version == version && b.rolls == rolls, "charge/version/roll count")
+	t.Logf("%s %s version %d GP %d→%s roll calls %d", r.Action, want, version, old, l.actor.Gold, b.rolls)
+}
+
+func (b *c11Bench) bag(ore, shards int, bound bool) {
+	b.seed(900, 900, func(a *store.Assets) {
+		for i := 0; i < 80; i++ {
+			x := store.Item{ID: nonce(), Slot: i, Kind: 8344, Qty: 1}
+			if i == 0 {
+				x.Kind, x.Qty, x.Bound = 5407, ore, bound
+			}
+			if i == 1 {
+				x.Kind, x.Qty = 376, shards
+			}
+			a.Bag = append(a.Bag, x)
+		}
+	})
+}
+func (b *c11Bench) boundOnly() {
+	b.bag(2, 1, true)
+	r, p := b.quote("craft", "201")
+	c11Check(b.t, p.Code == "MATERIAL_REQUIRED", "bound materials counted")
+	b.act(r, 0, p.Code, 0, 0)
+}
+func (b *c11Bench) full() {
+	b.bag(3, 2, false)
+	r, p := b.quote("craft", "201")
+	c11Check(b.t, p.Code == "FULL", "insufficient capacity")
+	b.act(r, 0, p.Code, 0, 0)
+}
+func (b *c11Bench) release() {
+	b.bag(3, 1, false)
+	r, p := b.quote("craft", "201")
+	c11Check(b.t, p.Code == "" && p.Bound && p.Fee == 102 && slices.Equal(p.Needs, [][2]int{{5407, 2}, {376, 1}}), "201 offer")
+	bad := r
+	bad.Confirm = false
+	b.act(bad, 0, "CONFIRM_WORKSHOP", 0, 0)
+	bad.Price = "1"
+	bad.Confirm = true
+	b.act(bad, 0, "PRICE_CHANGED", 0, 0)
+	b.act(r, p.Fee, "制作成功", 0, 0)
+	a := b.l.assets
+	c11Check(b.t, len(a.Bag) == 80 && a.BoundGold == 798 && a.Bag[0].Kind == 5407 && a.Bag[0].Qty == 1, "released slot")
+	k := slices.IndexFunc(a.Bag, func(x store.Item) bool { return x.Kind == 201 })
+	c11Check(b.t, k >= 0 && a.Bag[k].Bound && a.Bag[k].Slot == 1, "bound 201 did not replace consumed material")
+	stale := r
+	stale.RequestID = nonce()
+	stale.AssetVersion = &a.Version
+	b.act(stale, 0, "STALE_QUOTE", 0, 0)
+}
+func (b *c11Bench) enhance() {
+	t, l := b.t, b.l
+	b.seed(50000, 0, func(a *store.Assets) { c11Check(t, economy.Add(a, 5407, 95), "free ore") })
+	r, p := b.quote("craft", "230")
+	c11Check(t, p.Code == "" && !p.Bound && p.Fee == 51 && slices.Equal(p.Needs, [][2]int{{5407, 2}}), "230 offer")
+	b.act(r, 51, "制作成功", 0, 0)
+	id := l.assets.Bag[1].ID
+	for level, base := range []int{100, 100, 100, 85, 75, 65, 55, 40, 30, 20} {
+		attempts := 1
+		if level >= 3 {
+			attempts = 2
+		}
+		if level >= 7 {
+			attempts = 5
+		}
+		for i := range attempts {
+			misses, chance := 0, base
+			if level >= 7 {
+				misses = i
+				chance += 10 * i
+				if i == 4 {
+					chance = 100
+				}
+			}
+			qty := 1 + level/3
+			r, p = b.quote("enhance", id)
+			c11Check(t, p.Code == "" && p.Kind == 230 && !p.Bound && p.Next == level+1 && p.Misses == misses && p.Chance == chance && slices.Equal(p.Needs, [][2]int{{5407, qty}}), "enhancement quote")
+			c11Check(t, (level >= 7 && p.Pity == 5) || (level < 7 && p.Pity == 0), "pity threshold")
+			ore := l.assets.Bag[0].Qty
+			rolls := 1
+			if chance == 100 {
+				rolls = 0
+			}
+			want, face, next, after := "强化失败", 99, level, 0
+			if level >= 7 {
+				after = misses + 1
+			}
+			if i == attempts-1 {
+				want, next, after = "强化成功", level+1, 0
+				if chance < 100 {
+					face = 0
+				}
+			}
+			t.Logf("230 +%d rate=%d%% previous=%d fee=%d ore=%d", level+1, chance, misses, p.Fee, qty)
+			b.act(r, p.Fee, want, face, rolls)
+			bag := l.assets.Bag
+			c11Check(t, len(bag) == 2 && bag[0].Kind == 5407 && bag[0].Qty == ore-qty && bag[1].ID == id && bag[1].Upgrade == next && bag[1].Misses == after && !bag[1].Bound, "enhancement result")
+		}
+	}
+	r, p = b.quote("enhance", id)
+	c11Check(t, p.Code == "UPGRADE_MAX", "cap")
+	b.act(r, 0, p.Code, 0, 0)
+}
+
+type c11Preview struct {
+	Main, Sub                                string
+	Kind, Chance, Cost, Misses, Level, Bonus int
+	Prior                                    bool `json:"prior_bound"`
+	Bound, Allowed, Guaranteed               bool
+}
+
+func (b *c11Bench) mixQuote(x, y store.Pet, misses int, bound bool) (Request, c11Preview) {
+	l, t := b.l, b.t
+	data, e := json.Marshal(pets.View(l.service.atlas, l.actor, l.assets)["previews"])
+	c11OK(t, e)
+	var previews []c11Preview
+	c11OK(t, json.Unmarshal(data, &previews))
+	found := 0
+	var p c11Preview
+	for _, v := range previews {
+		if v.Main == x.ID && v.Sub == y.ID {
+			p = v
+			found++
+		}
+		c11Check(t, v.Main != y.ID || v.Sub != x.ID, "unexpected reverse")
+	}
+	chance := 80 + l.assets.MixSkill
+	if misses == 2 {
+		chance = 100
+	}
+	c11Check(t, found == 1 && p.Allowed && p.Kind == 53 && p.Cost == 100 && p.Bound == bound && p.Prior == (misses > 0) && p.Guaranteed == (misses == 2) && p.Misses == misses && p.Chance == chance, "mix quote")
+	r := b.req("pet_mix", x.ID)
+	r.Other, r.Price, r.Amount = y.ID, "100", chance
+	t.Logf("2+85 skill=%d misses=%d chance=%d%% priorBound=%v bound=%v", l.assets.MixSkill, misses, chance, p.Prior, p.Bound)
+	return r, p
+}
+func (b *c11Bench) family(skill, bound int, restricted bool) {
+	b.seed(2000, bound, func(a *store.Assets) {
+		a.MixSkill = skill
+		for i, k := range []int{2, 85, 2, 85} {
+			c11Check(b.t, pets.Pickup(a, k), "cores")
+			p := &a.Pets[i]
+			p.HP, p.MP = p.MaxHP, p.MaxMP
+			p.Bound = restricted && i == 0
+			if i > 1 {
+				p.Bonus = 12
+			}
+		}
+	})
+}
+func (b *c11Bench) failed(x, y store.Pet, misses int) {
+	before := copyAssets(b.l.assets)
+	r, _ := b.mixQuote(x, y, misses, true)
+	b.act(r, 100, "合成失败", 99, 1)
+	a := b.l.assets
+	c11Check(b.t, slices.Equal(before.Pets, a.Pets) && a.MixMiss["2+85"] == misses+1 && a.MixBound["2+85"] && before.MixSkill == a.MixSkill, "failed mix")
+}
+func (b *c11Bench) success(x, y store.Pet, misses int, bound bool) {
+	before := copyAssets(b.l.assets)
+	r, q := b.mixQuote(x, y, misses, bound)
+	rolls, face := 1, 0
+	if misses == 2 {
+		rolls, face = 0, 99
+	}
+	b.act(r, 100, "合成成功", face, rolls)
+	a := b.l.assets
+	c11Check(b.t, a.MixSkill == min(before.MixSkill+1, 10) && a.PetDex[53] && a.RecipeDex["2+85"] && len(a.MixMiss) == 0 && len(a.MixBound) == 0 && len(a.Pets) == len(before.Pets)-1, "skill/book reset")
+	old := map[string]store.Pet{}
+	for _, p := range before.Pets {
+		old[p.ID] = p
+	}
+	found := 0
+	for _, p := range a.Pets {
+		c11Check(b.t, p.ID != x.ID && p.ID != y.ID, "parent still present")
+		if same, ok := old[p.ID]; ok {
+			c11Check(b.t, p == same, "unselected parent changed")
+			continue
+		}
+		found++
+		c11Check(b.t, p.Bound == bound && p.Kind == 53 && p.Slot == x.Slot && p.Level == q.Level && p.Bonus == q.Bonus && p.Bonus == min(12, 1+(x.Bonus+y.Bonus)/2) && p.HP == p.MaxHP && p.MP == p.MaxMP && p.IV >= -8 && p.IV <= 8, "inheritance")
+	}
+	c11Check(b.t, found == 1, "duplicate child")
+}
+func (b *c11Bench) fusion() {
+	b.family(9, 0, true)
+	v := slices.Clone(b.l.assets.Pets)
+	r, _ := b.mixQuote(v[0], v[1], 0, true)
+	r.Confirm = false
+	b.act(r, 0, "CONFIRM_MIX", 0, 0)
+	r.Confirm = true
+	r.Price = "101"
+	b.act(r, 0, "STALE_QUOTE", 0, 0)
+	r.Price = "100"
+	r.Target, r.Other = r.Other, r.Target
+	b.act(r, 0, "NO_RECIPE", 0, 0)
+	b.failed(v[0], v[1], 0)
+	b.failed(v[2], v[3], 1)
+	r, _ = b.mixQuote(v[2], v[3], 2, true)
+	r.Amount = 89
+	b.act(r, 0, "STALE_QUOTE", 0, 0)
+	b.success(v[2], v[3], 2, true)
+	b.success(v[0], v[1], 0, true)
+	c11Check(b.t, b.l.assets.MixSkill == 10, "cap")
+}
+func (b *c11Bench) boundMoney() {
+	b.family(0, 2000, false)
+	v := slices.Clone(b.l.assets.Pets)
+	b.failed(v[0], v[1], 0)
+	b.success(v[2], v[3], 1, true)
+	c11Check(b.t, b.l.assets.BoundGold == 1800, "bound fees")
+}

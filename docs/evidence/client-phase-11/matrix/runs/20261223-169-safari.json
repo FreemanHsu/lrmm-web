@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-23",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Safari 27.0.1 无痕，B 为 Chrome 159.0.8154.113 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "commit": "6af5f10107144cadd43516a68d6ceaa9bf843e47",
+  "sample": "winpc4 safari2，Safari 无痕窗口，⌘0 默认缩放，微信输入法，陪测 compat-j_us20t6。",
+  "rows": [
+    {
+      "id": "11B01",
+      "action": "登录选角，系统拼音 nihao 数字 1 选词并发送，取消开放交易，步行至隔壁一格后普攻。",
+      "page": "附近显示自己的你好，交易版本 2，双方未锁定，报价各 0 GP。",
+      "accepted": "B 收到一次并接受邀请，A 取消后双方均无成交。",
+      "write": "由 003 (40,187) 到 (41,187)，击杀和拾取各一。",
+      "event": "B 核邀请、开放和取消，同号交易结束后退出。",
+      "final": "A 97 HP、2 XP、1012 GP，回执 5 到 17，B 账本无变化。",
+      "relogin": "⌘R 恢复原角色、位置、生命、经验和金币，显示已保存并下线，复读两侧账本。",
+      "actual": "本版 macOS Chrome 和 Safari 均完成普通玩家路径，四档 80 项已另验。",
+      "gap": "余 Windows 11 Chrome 实机与受控入口。",
+      "result": "待验"
+    }
+  ]
+}

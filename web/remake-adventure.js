@@ -15,10 +15,18 @@ function advice(w){
  if(!g.pets.mix_skill)return '003 出产黑球球和蹦蹦兔核心。复活后按此顺序合成奶嘴鹰。';
  return '接取、交付和旅行均需在服务点附近。选择任务可查看路线。';
 }
+function skillShortcut(e){
+ if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.repeat||e.altKey||e.ctrlKey||e.metaKey||
+    !/^[1-9]$/.test(e.key)||e.target.closest?.('select,input,textarea,[contenteditable]'))return -1;
+ return Number(e.key)-1;
+}
+function canCast(skills,row){
+ return !!row?.level&&!skills.casting&&!row.remaining&&!row.remaining_ms;
+}
 function castFields(row,enemy,pet){
  const f={key:row.key};
  if(row.enemy){if(!enemy)return;f.target=enemy.id}
- if(row.pet){if(!pet||pet.place!=='team'||!pet.hp)return;f.other=pet.id}
+ if(row.pet){if(!pet||pet.place!=='team'||!((pet.effective_hp??pet.hp)>0))return;f.other=pet.id}
  return f;
 }
 function skillDetails(row){
@@ -113,7 +121,8 @@ class Adventure{
    make('small','guide-route'),
    make('strong','','旅行站'),make('small','travel-tip'),line(this.to),
    line(button('travel-go','靠近站点',()=>this.approach({...game.w.travel,map:game.w.map})),
-    button('travel-submit','',()=>this.depart())));
+    button('travel-submit','',()=>this.depart()),
+    button('travel-cancel','取消行程',()=>this.cancelTravel())));
   const axis=key=>{
    const input=make('input','path-'+key);
    Object.assign(input,{type:'number',min:0,max:255,placeholder:key.toUpperCase()});
@@ -129,14 +138,15 @@ class Adventure{
   game.panel.append(skills,journal,this.status);
   this.visit=id=>{this.quest.value=String(id);this.paint();jump('quest-panel')};
   document.addEventListener('keydown',e=>{
-   if(!this.data||e.repeat||e.altKey||e.ctrlKey||e.metaKey||!/^[1-9]$/.test(e.key)||
-    e.target.closest?.('select,input,textarea,[contenteditable]')||!this.game.net.connected)return;
-   this.cast(this.data.skills.rows[Number(e.key)-1]);
+   const index=skillShortcut(e);
+   if(index<0||!this.data||!this.game.net.connected||this.game.net.busy)return;
+   const row=this.data.skills.rows[index];
+   if(row)this.cast(row);
   });
  }
  remember(){this.saved={quest:this.quest.value,skill:this.skill.value,destination:this.destination.value}}
  clear(retain){
-  this.assist.clear();
+  this.assist.clear(true);
   if(!retain)this.saved=null;
   this.data=null;this.zone=null;
   for(const n of [this.skill,this.quest,this.quick,this.to,this.destination])n.replaceChildren();
@@ -160,7 +170,15 @@ class Adventure{
   }
   this.paint();
  }
+ // A ride draft is local. Never abandon a submitted receipt or interrupt
+ // a separate walking route when the player clears the proposed ride.
+ cancelTravel(){
+  if(this.game.net.gameOp?.id)return;
+  this.to.value='';
+  this.paint();
+ }
  depart(){
+  if(this.game.net.gameOp?.id)return;
   const station=this.game.w.travel,target=this.to.value;
   if(!station?.near||!station.destinations?.some(d=>d.map===target))return;
   this.game.net.game('travel',{target,price:String(station.cost)});
@@ -170,8 +188,9 @@ class Adventure{
   if(q&&q.near&&(q.state!==2||q.repeat))this.game.net.game(q.state===1?'quest_finish':'quest_start',{target:String(q.id)});
  }
  cast(row){
+  const net=this.game.net,skills=this.data?.skills;
+  if(!skills||!skills.rows.includes(row)||!canCast(skills,row)||net.gameOp?.id||net.busy||!net.connected)return;
   this.assist.manual();
-  if(!row||!row.level||this.game.net.gameOp?.id)return;
   const fields=castFields(row,this.game.enemy(),this.game.pets.selected());
   if(fields)this.game.net.game('cast',fields);
   else this.game.net.gameNote(row.pet?'请先在宠物面板选择一只存活的出战宠物和目标怪物。':'请选择怪物。');
@@ -184,12 +203,15 @@ class Adventure{
    for(const q of g.quests.rows)this.quest.add(new Option(q.title,String(q.id)));
    for(const [i,s] of g.skills.rows.entries()){
     this.skill.add(new Option(s.name,s.key));
-    this.quick.append(button('quick-'+s.key,'',()=>this.cast(this.data.skills.rows[i])));
+    const key=button('quick-'+s.key,'',()=>{
+     if(this.quick.children[i]===key)this.cast(this.data.skills.rows[i]);
+    });
+    this.quick.append(key);
    }
   }
   if(this.zone!==w.map){
    this.zone=w.map;
-   this.to.replaceChildren(...(w.travel?.destinations||[]).map(r=>new Option(r.map+' '+r.label,r.map)));
+   this.to.replaceChildren(new Option('请选择目的地',''),...(w.travel?.destinations||[]).map(r=>new Option(r.map+' '+r.label,r.map)));
    this.index=routeIndex(w);
    this.destination.replaceChildren(...w.maps.map(z=>new Option(z.map+' '+z.label,z.map)));
    this.destination.value=w.map;
@@ -226,13 +248,14 @@ class Adventure{
    set(option,r.name+' · '+(r.level?'Lv.'+r.level:'未学习'));
    set(quick,(i<9?(i+1)+' ':'')+(r.remaining?r.remaining+'s':r.name));
    quick.title=r.name+' · '+r.mp+' MP';
-   quick.disabled=busy||!r.level||!!s.casting||r.remaining>0;
+   quick.disabled=busy||!canCast(s,r);
   }
   const r=this.row(),{detail,button,max}=skillDetails(r);
   set(el('skill-detail'),detail);
   set(el('skill-learn'),button);
   el('skill-learn').disabled=busy||max;
-  el('skill-cast').disabled=busy||!r.level;
+  el('skill-cast').disabled=busy||!canCast(s,r);
+  set(el('skill-cast'),r.remaining?'冷却 '+r.remaining+' 秒':'施法');
   set(this.castStatus,[s.casting?'施法中 · '+s.rows.find(i=>i.key===s.casting)?.name:'',s.buff_seconds?'战意 '+s.buff_seconds+' 秒':''].filter(Boolean).join('　'));
   put(this.castStatus,'casting',s.casting||'');
  }
@@ -259,7 +282,9 @@ class Adventure{
   set(el('travel-tip'),travel?'站点 ('+travel.cell+') · 由 057 出发收费，返程免费。':'本区旅行站位于 '+this.index.groups.get(this.game.w.map)+'。');
   el('travel-go').disabled=!travel||travel.near;
   el('travel-submit').disabled=busy||!travel?.near||!this.to.value;
-  set(el('travel-submit'),'出发 '+this.to.value+' · '+(travel?.cost||0)+' GP');
+  el('travel-cancel').hidden=!travel;
+  el('travel-cancel').disabled=busy||!this.to.value;
+  set(el('travel-submit'),this.to.value?'出发 '+this.to.value+' · '+(travel?.cost||0)+' GP':'出发');
   this.to.hidden=!travel;
  }
  queue(ctx,camera,project,label,hits){
@@ -278,6 +303,6 @@ class Adventure{
   ctx.beginPath();ctx.arc(0,0,25+5*Math.sin(performance.now()/95),0,2*Math.PI);ctx.stroke();ctx.restore();
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={castFields,advice,skillDetails,Adventure,markers,routeIndex,routeStep};
+if(typeof module==='object'&&module.exports)module.exports={skillShortcut,castFields,advice,skillDetails,Adventure,markers,routeIndex,routeStep};
 root.RemakeAdventure=Adventure;
 })(globalThis);

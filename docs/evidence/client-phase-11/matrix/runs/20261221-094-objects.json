@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-18",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "9d4bd6420927c3af3cd8ae338497648051aa198e",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.112 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "winpc2 组 walkchecks1，初宠实例，057 与 003，五段各 12 秒以上采样，另赴 003 实战。 2026-12-21 按用户确认范围复核 081-walk 原始网页样本。保留采样日期与原提交，未另计一次实测。",
+  "rows": [
+    {
+      "id": "W22",
+      "action": "宠物指挥、取消、商店、跨图和物件跟踪，单宠受伤、耗蓝、观察和重登",
+      "page": "普通网页点地与宠栏、猛咬、休息，记录实际命中、移动和状态",
+      "accepted": "连续点地序号递增，失效指令无写。猛咬受理扣 4 MP，观察窗内无移动和玩法提交",
+      "write": "对照背包、宠物实值、显示投影和保存后 31 项摘要",
+      "event": "地图代次切换，宠物指令清空。生命魔法逐段七次，画布逐帧取物件源框",
+      "final": "回到 057 (91,110) 后保存下线，实战和站立分列",
+      "relogin": "新上下文重登代次增加，位置、角色、资产与下线核账摘要一致",
+      "actual": "首帧、分层和换图停绘通过。两次往返未见旧图集残留。物件动态播放延期，五段观察未见源框变化，088 另记合成镜头。",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}

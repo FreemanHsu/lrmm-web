@@ -1,8 +1,19 @@
-# 联合开发交接 · 2026-12-17
+# 联合开发交接 · 2026-12-23
 
-## 当前主线与第十一阶段
+## 本地主线 · 客户端十一
 
-服务端 `d72fb7ce` 合入含客户端七至十阶段的 `f9ae6651`。先按[主线合入记录](../server/acceptance/v010/MAIN.md)区分两套缓存和两份包，再逐条核对[30 个场景](../server/acceptance/v010/matrix/RUNTIME.md)与[原服检查点](evidence/client-7-10-checkpoint.md)。本次合入未进行线上切换或第十一阶段实服验收。
+基线 `131f3a0b`，阶段验收截止 `5650893f`。主线保留完整提交历史。维护时先读[交付索引](repository/README.md)，按[离线检查说明](../server/acceptance/client11/README.md)运行 `sh scripts/test.sh --client-11`。合入不改变在用服务、数据库或两套资源缓存。
+
+按[候选总览](evidence/client-phase-11/README.md)、[执行记录](tasks/CLIENT-11.md)和[验收台账](../server/acceptance/CLIENT-11.md)接续。A–C 冻结为 rc7，清单起始 06e3cc0a。D 用 d10005，已停。原服仅作历史和离线对照。rc7、restore3、withdraw3 保留停写，勿再建号。保持明确频道和[七项延期决定](evidence/client-phase-11/review/followup.md)，试玩者先读 PLAY.md。
+
+1. 先核包、端口、集群标识、进程、租约和已有组。新操作仅在指定隔离副本，上一实例连续两窗清空并停库后再换。任何中断先查原回执与存档。
+2. 166–170 已签收真实切页、输入和[桌面实机](evidence/client-phase-11/compatibility.md)。winpc4 和 winpc3 均已停库，来宾入口已撤，独立测试机已选首次设置并正常关机。保留现有现场，无需重启。
+3. 171 已完成[性能对照](evidence/client-phase-11/performance.md)。base2、rc7perf 均已清空在线和未释放租约并停服停库。两版各六轮 Chrome 159.0.8154.113 前台达标。保留重连和热重载差异。后续换版按[操作手册](evidence/client-phase-11/release.md)核缓存和回执。
+4. [三表](evidence/client-phase-11/matrix/README.md)与影响索引严格校验通过。171 份记录中原版差异 277 项通过、75 项不适用，30 个场景和 16 条流程均通过。建议进入受控试玩与发布评审。程序或内容变动后须按影响范围重新验收。本次只合入本地 main，未推送、切服或退役。
+
+## 第十一阶段开始时的主线
+
+服务端 `d72fb7ce` 合入含客户端七至十阶段的 `f9ae6651`。先按[主线合入记录](../server/acceptance/v010/MAIN.md)区分两套缓存和两份包，再逐条核对[30 个场景](../server/acceptance/v010/matrix/RUNTIME.md)与[原服检查点](evidence/client-7-10-checkpoint.md)。这次 v0.10 合入是十一阶段联调前的基线。
 
 ## 2026-12-16 七至十阶段交接基线
 

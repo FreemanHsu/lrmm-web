@@ -1,0 +1,248 @@
+// Overlay-only addition to internal/release. No substitution of production code.
+package release
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"lrmm/internal/maps"
+	"lrmm/internal/store"
+)
+
+func c11OK(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func c11Check(t *testing.T, ok bool, label string) {
+	t.Helper()
+	if !ok {
+		t.Fatal(label)
+	}
+}
+
+func c11Build(t *testing.T) *Build {
+	b, err := Compile()
+	c11OK(t, err)
+	c11Check(t, b.ID == "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa", "wrong v0.10 catalog")
+	return b
+}
+
+func TestC11Memory(t *testing.T) {
+	ix, err := c11Build(t).index()
+	c11OK(t, err)
+	p := maps.Position{Map: "057", Layer: 254, Cell: maps.Cell{91, 110}}
+	c11Check(t, ix.atlas.Valid(p), "known spawn")
+	p.Map = "999"
+	c11Check(t, !ix.atlas.Valid(p), "unmapped position")
+	t.Log("memory: 057 allowed, 999 rejected by atlas")
+	pet := store.Pet{ID: "pet1", Kind: 5, Place: "pocket", Level: 1, MaxHP: 50, MaxMP: 20}
+	item := store.Item{ID: "item1", Kind: 376, Qty: 1}
+	c11OK(t, ix.canRead(store.Assets{Bag: []store.Item{item}, Pets: []store.Pet{pet}}))
+	detached, unknown := pet, pet
+	detached.Place = ""
+	unknown.Kind = 99999
+	item.Kind = 99999
+	for _, v := range []struct {
+		a    store.Assets
+		want string
+	}{
+		{store.Assets{Bag: []store.Item{item}}, "incompatible inventory item 99999"},
+		{store.Assets{Vault: []store.Item{item}}, "incompatible inventory item 99999"},
+		{store.Assets{Pets: []store.Pet{detached}}, "incompatible inventory or roster"},
+		{store.Assets{Pets: []store.Pet{unknown}}, "incompatible companion 99999"},
+	} {
+		before, e := json.Marshal(v.a)
+		c11OK(t, e)
+		e = ix.canRead(v.a)
+		c11Check(t, e != nil && e.Error() == v.want, v.want)
+		after, e := json.Marshal(v.a)
+		c11OK(t, e)
+		c11Check(t, string(before) == string(after), "mutation during compatibility check")
+		t.Log("memory:", v.want, "unchanged")
+	}
+}
+
+func c11Pool(t *testing.T) *pgxpool.Pool {
+	root, system := os.Getenv("C11_TEST_ROOT"), os.Getenv("C11_TEST_CLUSTER")
+	c11Check(t, regexp.MustCompile("^/Users/jun/Documents/lrmm/c11lab/abnormal-[a-z0-9_-]{8}$").MatchString(root), "fresh private directory required")
+	c11Check(t, regexp.MustCompile("^[1-9][0-9]{9,20}$").MatchString(system), "invalid cluster")
+	sock := root + "/socket"
+	for _, d := range []string{root, sock, root + "/data"} {
+		resolved, e := filepath.EvalSymlinks(d)
+		c11OK(t, e)
+		info, e := os.Stat(d)
+		c11OK(t, e)
+		c11Check(t, resolved == d && info.IsDir() && info.Mode().Perm() == 0700, "unsafe path")
+	}
+	cfg, e := pgxpool.ParseConfig("host=" + sock + " port=55439 user=lrmm_s1 dbname=lrmm_s1_test sslmode=disable connect_timeout=5")
+	c11OK(t, e)
+	c := cfg.ConnConfig
+	c11Check(t, c.Host == sock && c.Port == 55439 && c.Database == "lrmm_s1_test" && c.User == "lrmm_s1" && len(c.Fallbacks) == 0 && c.TLSConfig == nil, "invalid PG endpoint")
+	cfg.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
+		var ok bool
+		e := conn.QueryRow(ctx, `SELECT inet_client_addr() IS NULL AND current_database()='lrmm_s1_test'
+          AND current_user='lrmm_s1' AND current_setting('data_directory')=$1
+          AND current_setting('unix_socket_directories')=$2 AND current_setting('listen_addresses')=''
+          AND current_setting('port')='55439' AND current_setting('server_version_num')::int/10000=17
+          AND system_identifier::text=$3 FROM pg_control_system()`, root+"/data", sock, system).Scan(&ok)
+		if e != nil {
+			return e
+		}
+		if !ok {
+			return errors.New("wrong cluster")
+		}
+		return nil
+	}
+	pool, e := pgxpool.NewWithConfig(t.Context(), cfg)
+	c11OK(t, e)
+	t.Cleanup(pool.Close)
+	return pool
+}
+
+func TestC11Database(t *testing.T) {
+	ctx := t.Context()
+	pool := c11Pool(t)
+	var empty bool
+	c11OK(t, pool.QueryRow(ctx, "SELECT NOT EXISTS(SELECT FROM pg_class WHERE relnamespace='public'::regnamespace)").Scan(&empty))
+	c11Check(t, empty, "test schema must be empty")
+	c11OK(t, store.Migrate(ctx, pool))
+	db := store.New(pool)
+	const owner = "test_owner"
+	const other = "test_other"
+	for _, account := range []string{owner, other} {
+		c11OK(t, db.AddAccount(ctx, account, []byte("synthetic-no-login")))
+		now := time.Now()
+		epoch, e := db.Acquire(ctx, account, now, now.Add(time.Minute*5))
+		c11OK(t, e)
+		c11Check(t, epoch == 1, "unexpected epoch")
+	}
+	create := func(account, name, id string, slot int) (store.Character, error) {
+		op := store.Operation{Kind: "create", Digest: "digest-" + id, RequestID: id, Slot: slot, Version: 1, SelectionID: 1}
+		return db.Create(ctx, account, 1, op, slot, name, "0")
+	}
+	var initial []store.Character
+	for i, name := range []string{"月影É", "晓岚", "夏树"} {
+		h, e := create(owner, name, fmt.Sprintf("create%d", i), i)
+		c11OK(t, e)
+		initial = append(initial, h)
+	}
+	for _, x := range []struct{ account, name, reason string }{
+		{other, "月影e\u0301", "NAME_TAKEN"},
+		{owner, "晚霞", "FULL"},
+	} {
+		_, err := create(x.account, x.name, x.reason, 0)
+		c11Check(t, store.Code(err) == x.reason, x.reason)
+		receipt, err := db.Lookup(ctx, x.account, x.reason)
+		c11OK(t, err)
+		c11Check(t, receipt == nil, "rejected creation emitted receipt")
+		got, err := db.List(ctx, owner)
+		c11OK(t, err)
+		c11Check(t, slices.Equal(initial, got), "identity or slots changed")
+		others, err := db.List(ctx, other)
+		c11OK(t, err)
+		c11Check(t, len(others) == 0, "duplicate name inserted")
+		t.Log(x.reason, "identity, slots and receipt count unchanged")
+	}
+	h := initial[0]
+	assets, e := db.Assets(ctx, h.ID)
+	c11OK(t, e)
+	op := store.Operation{Kind: "game", RequestID: "pending-grant", Digest: "digest-grant", CharacterID: h.ID, Slot: h.Slot, SelectionID: 1, Version: 1, Result: "1000 GP"}
+	prior, e := db.Lookup(ctx, owner, op.RequestID)
+	c11OK(t, e)
+	c11Check(t, prior == nil, "unsubmitted operation should not exist")
+	h.Gold, assets.BoundGold = "1000", 1000
+	assets.Grants = map[string]bool{"gold": true}
+	change := store.Change{Account: owner, Epoch: 1, Hero: h, Assets: assets, Reason: "starter", Op: op, Now: time.Now().UnixMilli()}
+	// Model a missing response after COMMIT, then read by the original request ID.
+	c11OK(t, db.CommitGame(ctx, []store.Change{change}))
+	for range 2 {
+		observed, e := db.Lookup(ctx, owner, op.RequestID)
+		c11OK(t, e)
+		c11Check(t, observed != nil && *observed == op, "lost response not recoverable")
+	}
+	foreign, e := db.Lookup(ctx, other, op.RequestID)
+	c11OK(t, e)
+	c11Check(t, foreign == nil, "foreign receipt")
+	c11Check(t, store.Code(db.CommitGame(ctx, []store.Change{change})) == "REPLAY", "duplicate grant")
+	change.Op.Digest = "other-digest"
+	c11Check(t, store.Code(db.CommitGame(ctx, []store.Change{change})) == "ID_CONFLICT", "changed request")
+	t.Log("pending receipt: absent before commit, recovered twice, foreign absent, REPLAY and ID_CONFLICT")
+	for _, account := range []string{owner, other} {
+		c11OK(t, db.Release(ctx, account, 1, store.Operation{}))
+	}
+	_, e = pool.Exec(ctx, `INSERT INTO pet_ledger(character_id,version,pet_id,current_state)
+        VALUES (99999,1,'orphan','{"id":"orphan","kind":5}')`)
+	var fk *pgconn.PgError
+	c11Check(t, errors.As(e, &fk) && fk.Code == "23503" && fk.TableName == "pet_ledger", "expected missing pet owner rejection")
+	t.Log("pet_ledger: missing owner rejected 23503")
+	b := c11Build(t)
+	conn, e := pool.Acquire(ctx)
+	c11OK(t, e)
+	defer conn.Release()
+	var locked bool
+	c11OK(t, conn.QueryRow(ctx, "SELECT pg_try_advisory_lock(18801,57)").Scan(&locked))
+	c11Check(t, locked, "isolated instance lock")
+	// Only temporary copies are corrupted. CheckSave reads the same relation
+	// names as the publication CLI in a read-only, repeatable-read transaction.
+	_, e = conn.Exec(ctx, `CREATE TEMP TABLE positions (LIKE public.positions INCLUDING ALL);
+      CREATE TEMP TABLE character_assets (LIKE public.character_assets INCLUDING ALL);
+      INSERT INTO positions SELECT * FROM public.positions;
+      INSERT INTO character_assets SELECT * FROM public.character_assets`)
+	c11OK(t, e)
+	c11OK(t, b.CheckSave(ctx, conn))
+	fingerprint := func() string {
+		var state string
+		c11OK(t, conn.QueryRow(ctx, `SELECT jsonb_build_array(
+          (SELECT jsonb_agg(to_jsonb(p) ORDER BY character_id) FROM positions p),
+          (SELECT jsonb_agg(to_jsonb(a) ORDER BY character_id) FROM character_assets a))::text`).Scan(&state))
+		return state
+	}
+	valid := fingerprint()
+	for _, x := range []struct{ stmt, want string }{
+		{"UPDATE positions SET zone='999' WHERE character_id=1", "missing assets or incompatible saved position"},
+		{`UPDATE character_assets SET state=jsonb_set(state,'{bag}','[{"id":"bad","kind":99999,"qty":1,"slot":0}]') WHERE character_id=1`, "incompatible inventory item 99999"},
+		{`UPDATE character_assets SET state=jsonb_set(state,'{pets}','[{"id":"lost","kind":5,"place":"","level":1,"max_hp":50,"max_mp":20}]') WHERE character_id=1`, "incompatible inventory or roster"},
+	} {
+		tag, err := conn.Exec(ctx, x.stmt)
+		c11OK(t, err)
+		invalid := fingerprint()
+		c11Check(t, tag.RowsAffected() == 1 && invalid != valid, "fixture not applied")
+		for range 2 {
+			err = b.CheckSave(ctx, conn)
+			c11Check(t, err != nil && err.Error() == x.want, x.want)
+			c11Check(t, fingerprint() == invalid, "read-only check changed invalid sample")
+		}
+		t.Log("CheckSave:", x.want, "twice, unchanged")
+		_, err = conn.Exec(ctx, `TRUNCATE pg_temp.positions,pg_temp.character_assets;
+          INSERT INTO pg_temp.positions SELECT * FROM public.positions;
+          INSERT INTO pg_temp.character_assets SELECT * FROM public.character_assets`)
+		c11OK(t, err)
+		c11Check(t, fingerprint() == valid, "public samples changed")
+		c11OK(t, b.CheckSave(ctx, conn))
+	}
+	var final bool
+	c11OK(t, conn.QueryRow(ctx, `SELECT (SELECT count(*) FROM characters)=3
+        AND (SELECT count(*) FROM public.positions)=3
+        AND (SELECT count(*) FROM public.character_assets)=3
+        AND (SELECT count(*) FROM receipts)=4 AND (SELECT count(*) FROM reward_grants)=1
+        AND (SELECT count(*) FROM gp_ledger)=1 AND (SELECT sum(gold) FROM progress)=1000
+        AND (SELECT sum((state->>'bound_gold')::int) FROM public.character_assets)=1000
+        AND NOT EXISTS(SELECT FROM login_leases WHERE expires_at IS NOT NULL)
+        AND NOT EXISTS(SELECT FROM pet_ledger) AND (SELECT max(version) FROM migrations)=15`).Scan(&final))
+	c11Check(t, final, "unexpected final balances, grants, leases or receipts")
+	t.Log("schema 15, characters 3, receipts 4, grants 1, GP 1000 bound, active 0, pet_ledger 0")
+}

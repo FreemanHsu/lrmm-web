@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-23",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "无浏览器，PostgreSQL 17 独立集群",
+  "channel": "存档演练",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "commit": "517a870e5226bfdeb4e93cf17b9a6c280dd2b54a",
+  "sample": "rehearsal-9my96jcx 和 rehearsal-ur2wvka1，098 同源升级样本另列",
+  "rows": [
+    {
+      "id": "11C01",
+      "action": "两次从唯一写入端停写备份，分别恢复到新集群，目标未开放时再只读回看原端",
+      "page": "无网页写入，逐次核元数据、dump、恢复标记、审计纪录和已停进程",
+      "accepted": "每份 42 个检查，20 张业务表及 16 组附加摘要，源端和新集群号不同",
+      "write": "角色 54 至 55，钱包总额 334168 至 459354，存款均 609。两份均含两公会、五名会员和两条好友关系",
+      "event": "新增 2140 杀及宠物经验 87306 与 133 一致。每份各自与对应停写点逐表相等",
+      "final": "全程分别 44.125 和 48.649 秒。两份 dump 的散列均再次复算通过",
+      "relogin": "恢复端游戏读回和重登见 133、134、136，原端只读回看后关闭",
+      "actual": "结合 098 的两次升级、回退和冲突样本，另核含强化、宠物、交易、好友及会籍的两份全量存档",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}

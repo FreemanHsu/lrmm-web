@@ -1,6 +1,8 @@
 # 自研游戏服务端 · v0.10
 
-[主线合入记录](acceptance/v010/MAIN.md)列出主线与独立候选的资源、包摘要和复验边界。下列试玩步骤适用于已按操作手册初始化并启动的独立候选。
+本地主线已合入客户端十一。当前受控试玩请先读 [rc7 提示](../docs/evidence/client-phase-11/PLAY.md)，按[联合包手册](../docs/evidence/client-phase-11/release.md)安装、升级和恢复。开发复核见[离线专项](acceptance/client11/README.md)。
+
+[12 月 17 日合入记录](acceptance/v010/MAIN.md)列出当时主线和 v0.10 独立候选的资源、包摘要与复验边界。下列试玩步骤适用于已按操作手册初始化并启动的独立候选。
 
 [22 项终验结论](acceptance/v010/DECISIONS.md) · [安装与恢复](acceptance/v010/RUNBOOK.md) · [综合验收](acceptance/V0.10.md) · [v0.9 分阶段实测](acceptance/S7-S8E.md) · [v0.9 长测、恢复与切换建议](acceptance/s8e/ACCEPTANCE.md) · [部署与登录](deploy/README.md) · [首发地区和职业](acceptance/s8b/ACCEPTANCE.md) · [备份恢复](internal/archives/README.md) · [本轮约定](prompts/V0.10.md)
 

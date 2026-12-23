@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-18",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "c3cf1f698ccc3fd4dfa6c1cc091b9319aafd6b87",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.112 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "rc6high terrain-nfqxz7bs，新号模板 0，1360×920，原渲染器旁路采样 依据 20261218-040-terrain 复核新服适用范围，沿用原样本和环境，无新增实测。",
+  "rows": [
+    {
+      "id": "W01",
+      "action": "拖动、悬停与点击，移动改道后切图往返",
+      "page": "原网页地面、小地图、出口、服务图标与音乐状态",
+      "accepted": "拖动未提交，商店与仓库分别停 89,110 与 93,110",
+      "write": "步行穿过 057 出口落到 003 的 24,182，返程 057 的 175,85",
+      "event": "按帧核主人标记、跨图层与物件绘制",
+      "final": "回到 057，原层 101 恢复",
+      "relogin": "新上下文代次 2，按 31 项摘要核账",
+      "actual": "进场后、M 键后均无大地图开关、窗口和图像。已开步行和标记见 040 与 81 图记录，旧大地图窗延期。",
+      "gap": "无",
+      "result": "通过"
+    },
+    {
+      "id": "W02",
+      "action": "拖动、悬停与点击，移动改道后切图往返",
+      "page": "原网页地面、小地图、出口、服务图标与音乐状态",
+      "accepted": "拖动未提交，商店与仓库分别停 89,110 与 93,110",
+      "write": "步行穿过 057 出口落到 003 的 24,182，返程 057 的 175,85",
+      "event": "按帧核主人标记、跨图层与物件绘制",
+      "final": "回到 057，原层 101 恢复",
+      "relogin": "新上下文代次 2，按 31 项摘要核账",
+      "actual": "M 键前后均无大地图标志。核已开图标、路线与切图清理，旧大地图区域标注延期。",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}

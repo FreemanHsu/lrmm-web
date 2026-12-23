@@ -81,6 +81,10 @@ func (s *Site) prepare() error {
 		s.files[file] = true
 	}
 	s.digests = atlas.MapAssets()
+	// The login and selection screens precede map admission. Only the two
+	// pinned local tracks are eligible, never the whole media directory.
+	s.digests["map-bgm/6.mp3"] = "85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62"
+	s.digests["map-bgm/0.mp3"] = "94a2a1f7993f1ae6c019ff902bed0873810dfd8ca539bc9b88719024159ee1df"
 	for file := range s.digests {
 		s.files[file] = true
 	}

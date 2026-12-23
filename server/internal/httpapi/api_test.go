@@ -102,11 +102,11 @@ func TestStaticScope(t *testing.T) {
 	if err := s.prepare(); err != nil {
 		t.Fatal(err)
 	}
-	if len(s.grids) != 81 || len(s.digests) != 245+250+1 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
+	if len(s.grids) != 81 || len(s.digests) != 245+250+1+2 || len(s.digests["map-bgm/0.mp3"]) != 64 || len(s.digests["map-bgm/6.mp3"]) != 64 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
 		t.Fatal("incomplete movement or asset manifest")
 	}
 	site := s
-	for path, status := range map[string]int{"/remake-frontier.js": 200, "/remake-frontier.png": 200, "/maps/245/world-data.js": 200, "/maps/072/movement.bin": 200, "/maps/095/world-data.js": 200, "/maps/038/movement.bin": 200, "/maps/130/ground-atlas.png": 200, "/maps/111/world-data.js": 200, "/map-bgm/9.mp3": 200, "/map-bgm/0.mp3": 404, "/maps/039/world-data.js": 404, "/": 302, "/?mode=remake": 200, "/entry.js": 200, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
+	for path, status := range map[string]int{"/remake-frontier.js": 200, "/remake-frontier.png": 200, "/maps/245/world-data.js": 200, "/maps/072/movement.bin": 200, "/maps/095/world-data.js": 200, "/maps/038/movement.bin": 200, "/maps/130/ground-atlas.png": 200, "/maps/111/world-data.js": 200, "/map-bgm/9.mp3": 200, "/map-bgm/0.mp3": 200, "/map-bgm/6.mp3": 200, "/map-bgm/10.mp3": 404, "/maps/039/world-data.js": 404, "/": 302, "/?mode=remake": 200, "/entry.js": 200, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
 		w := httptest.NewRecorder()
 		site.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
 		if w.Code != status || strings.Contains(w.Body.String(), "legacy") {
@@ -309,6 +309,32 @@ func TestOfferJSON(t *testing.T) {
 		var r session.Request
 		if decode([]byte(`{"offer":`+row.offer+`}`), fields["/api/trade"], &r) != row.ok {
 			t.Fatal(row.offer)
+		}
+	}
+}
+
+func TestCatalogHeader(t *testing.T) {
+	const host = "[::1]:18801"
+	api := New(host, &session.Service{}, http.NotFoundHandler(), nil)
+	api.ContentID = strings.Repeat("ab", 32)
+	for _, row := range []struct {
+		path   string
+		status int
+		want   string
+	}{
+		{"/api/config", 200, api.ContentID},
+		{"/api/state", 401, api.ContentID},
+		{"/api/config?unexpected", 400, ""},
+		{"/api/unknown", 501, ""},
+		{"/", 404, ""},
+	} {
+		w := httptest.NewRecorder()
+		api.ServeHTTP(w, httptest.NewRequest("GET", "http://"+host+row.path, nil))
+		if w.Code != row.status || w.Header().Get("X-LRMM-Content") != row.want {
+			t.Errorf("%s: status %d, header %q", row.path, w.Code, w.Header().Get("X-LRMM-Content"))
+		}
+		if row.want != "" && w.Header().Get("Cache-Control") != "no-store" {
+			t.Error("catalog probe is cacheable")
 		}
 	}
 }

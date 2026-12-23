@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-19",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "6ba4f50e8982bedd500f72b2800940b5bbfbf216",
+  "binary": "4070c17f701a92b8e47681fc0f0cc7db790e280a025f91b2d71f575c44f8b52d",
+  "package": "096db8e984ab1d12324fa5b1dc465c20b1f1b3810705b9477d9103800f1b03ad",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.112 有头，双人另加无头陪测",
+  "channel": "自研网页",
+  "evidence": "docs/evidence/client-phase-11/performance.md",
+  "reviewer": "主会话",
+  "sample": "base2 单人 3、双人 1–3，12 月 18 日至 19 日",
+  "rows": [
+    {
+      "id": "11B02",
+      "action": "单人或双人三宠追击 050 两种目标，每轮另做 6 次切图、2 次断流",
+      "page": "主线复现包，未指定位置，1366×768 DPR 1",
+      "accepted": "逐轮记录靠近命令、换格、切图及恢复检查",
+      "write": "移动和下线保存在主线专用合成副本，候选未写入",
+      "event": "每轮断流两次，未观察到真实隐藏，重连计时含固定等待 200 毫秒",
+      "final": "所有样本正常保存退出，整组排除",
+      "relogin": "本项计断流恢复，独立重登不在该样本内",
+      "actual": "四轮中位数 13.9–14.0 毫秒，双人 2 单帧最大 838.4 毫秒。两人 11 登录代次均无遗留租约",
+      "gap": "未满足刷新条件，末段不能排除锁屏影响，另取完整主线与候选样本",
+      "result": "待验"
+    }
+  ]
+}

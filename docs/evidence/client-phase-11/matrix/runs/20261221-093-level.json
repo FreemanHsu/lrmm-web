@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-18",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "0fcb93c111d2668e55e5b981321ba5fa0e87e322",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.112 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "rc6high panels2 普通初号，panels-jt42x0pl，1360×920。 2026-12-21 按用户确认范围复核 059-panels 原始网页样本。保留采样日期与原提交，未另计一次实测。",
+  "rows": [
+    {
+      "id": "V10",
+      "action": "首入战斗卡、聊天、任务与服务检查，穿装派宠后普攻升级回城",
+      "page": "核可见控件、原生确认、焦点、文字布局与数值变化。中文组合仅为 CDP 合成",
+      "accepted": "浏览检查无游戏写，附近发言一次，完整流程游戏请求 15、移动 10",
+      "write": "按普通按钮领补给和穿装，七次击杀到 Lv2",
+      "event": "前后状态与战斗日志分开留存，165、335 未发布不计",
+      "final": "回到 057，单宠第一位，经验 14，可用 3 点",
+      "relogin": "独立重登核等级、属性、位置、经验、钱包、版本和宠物槽，两次退出",
+      "actual": "面板升级反馈通过。第七杀后等级 1→2、可用点 0→3，读回一致。082 另核六次治疗。独立飘字及升级声光延期。",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}

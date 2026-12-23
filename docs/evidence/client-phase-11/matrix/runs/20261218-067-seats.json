@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-18",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "97ca3242cee082ee15f646ccd5a531dade6a995c",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.112 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "petchecks-zzzqqxol，high8 B0，两个同种独立实例 依据 20261218-038-pets 复核新服适用范围，沿用原样本和环境，无新增实测。",
+  "rows": [
+    {
+      "id": "B83",
+      "action": "同种交换、跨页旧写、实际打材、制作 201、强化并存取",
+      "page": "普通控件，校验任务物品说明和人物有效属性",
+      "accepted": "延迟旧请求后另一实例先写，迟到请求拒绝",
+      "write": "201 入仓出仓保持原 ID、强化与绑定，制作和强化按价扣材料",
+      "event": "两次核图鉴、逐实例卡片与出战，旧命令无重复效果",
+      "final": "同种两个实例独立，装备 201 +1，原槽位和物品字段可查",
+      "relogin": "三次登录，存入、取出再穿后分别跨登录核实",
+      "actual": "指定位置出战已验。按指定槽位出战核，010、057 补换位重登。没有双击即召的结论。",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}

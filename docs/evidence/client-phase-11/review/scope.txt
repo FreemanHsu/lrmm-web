@@ -1,0 +1,83 @@
+# 编号段|入口|代码锚点|用例或相邻边界|现行依据与限制|须在普通网页核对|另附证据
+B01,I02,V01|战斗卡片|game@BattleHUD.createCard|pets@battle bars|头像和四值按有效等级投影，经验按实际等级|空槽到三宠，逐卡悬停、召回、切图|卡片和实际状态逐项对照
+B02-03,B83-85|宠物列表和目标格|pets@function destination|pets@first free slot|显式选实例及槽位，双击、全选另核|逐格召回换宠并试占格交换|实例、槽位和空槽按钮
+B04-06,W18|技能快捷区和宠物列表|adventure@paintSkills(s|adventure@skill shortcuts|数字键施法不能证明保存宠物编组|查保存、调用和重登入口，分开核按键焦点|按键和前后选择集
+B07-08,W16-17,W20|场景选取|game@function hitAt|pets@a stale pointer|命中单个对象和单宠命令，未证多人框选|普通点选后试 Shift、右拖与分组，核实际移动对象|拖选范围和主人、宠物逐格轨迹
+B09-11,W15,W19|宠物移动和归队|pets@point(|pets@a stale pointer|点地指令绑定实例，未证任意子集同时下令|指定一宠移动，归队再过门并试失效指令|实例、终点、主人位置
+B12-13,B16-18|附近怪物和战斗栏|game@battle-attack|world@manual movement|选择、接近、攻击和停手分离|选两目标转火，再停手，核助战和残留攻击|目标切换、逐端血量和战斗记录
+B14-15|宠物单攻|pets@action('attack','单宠攻击'|pets@public companions|单宠和普攻全队由不同动作发起|单宠攻击后切普攻再归队|攻击者、目标与伤害
+B19,I63|组队结算|game@const log=el('combat-log')|c:party/main.py@def hunt(|贡献、掉线资格及队伍分账按新服|逐席实战，分列本人、队友、旁观|贡献窗口、实际治疗、经验与掉落
+B20,B22|附近玩家菜单和攻击栏|world@openMenu(actor){|c:boundaries/run.py@def scope(|玩家菜单和怪物目标分列|只查菜单、攻击对象和禁用提示|同屏对象列表、无写版本
+B21|战斗休息|game@game-rest|s:session/game.go@case "rest"|有独立休息动作|受伤后休息，再移动或受击|目标、状态和恢复曲线
+B23-26,W28,W30|死亡回村|connection@function validWorld|c:bands/journeys.py@def respawn(|自动回村样本不能说明能改复活点|隔离角色分余额死亡，旧点重登与宠物另核|440、9、0 GP、生命魔法及落点
+B27-32|人物属性和点数|game@game-stats|c:bands/journeys.py@def sample(|单点动作按属性键，等级按 v0.10 曲线|模板逐一升级，记录加点前后并核重复请求|等级、经验、点数和派生属性
+B33-37|技能详情和学习|adventure@function skillDetails|adventure@skill details|学习和上限有投影，未见重置操作|逐级查资格、花费、满级和分类入口|四模板等级、费用和拒绝码
+B38-40,I19|技能快捷区|adventure@function skillShortcut|adventure@skill shortcuts|前九项按序，未证自定义键位、清格或换页|数字键与输入法交替，查绑定、清除、翻页|按键、焦点与实际技能键
+B41,B43-76,B91|技能和施法目标|adventure@function castFields|c:coverage/combat.go.in@func TestClient11Spells|只认发布键及施法者，旧名近似不补旧效果|核施法者、目标、资源、伤害或增益、打断和冷却边界|双端效果、拒绝、实扣及到期
+B42,B92,K09|战斗辅助和手工用药|assist@function order|assist@effective pet MP|自动药与自动宠技单独启用，不能证明手工绑定|对照手工动作，测 40% 两侧、停手、转火和断流|施法者、库存、阈值和停止后请求数
+B77-78,K08|地面列表和自动拾取|game@drop-pickup|c:party/main.py@def hunt(|手动与自动分测，核心和普通掉落分列|本人和他人争拾，量满、切图、过期各验|归属、物品或宠物实例和库存
+B79|领取和任务奖励|pets@const grant=kind|c:coverage/quests.go.in@func TestClient11Journal|领取与任务奖励须分来源|分别查直领和交付，再试重复|授予标志、核心种类和实例
+B80,B87-88,B90|宠物详情与药品|pets@set(el('pet-vitals')|pets@battle bars|实际与有效值独立，药物恢复不证自然恢复|受伤后先空闲再补药，升级和入仓后比对|实际与有效四值、经验、库存和时间
+B81-82,B96-97,K28|口袋和宠仓|pets@function destination|c:storage/checks.py@def capacity(|口袋与宠仓按独立容量和服务位置判定|同槽、交换、满仓与远离服务点分验|宠物、装备实例与槽位
+B86|出战和入图|connection@function validPets|pets@private pet ownership|私有名册与可见宠物分列|三宠过门再断线、重登|代次、实例、出战槽与对端投影
+B89,B93-95|复活服务和卷轴|pets@pet-revive|c:bands/main.py@def validate_revivals|逐宠扣费或使用卷轴，未见全体复活|死亡后对照单宠两种恢复途径与重复点击|宠物血蓝、GP、434 和服务位置
+B98-102,B105|宠物操作区|pets@set(el('pet-transfer')|c:boundaries/contracts.py@def contracts|实例管理、槽位移动不开放旧编辑或处置|查宠物详情、服务面板与操作列表|实例及可用操作前后
+B103-104|宠物腰带|pets@action('equip','穿腰带'|c:storage/checks.py@def capacity(|单件 1330，满包拒绝须另证|穿戴后满包卸带，再腾位卸下和转手|腰带实例、加成、FULL 和重登
+B106-107|宠物装备|pets@宠物腰带|c:boundaries/contracts.py@def contracts|腰带力量加成不证明时效或共鸣|只核装备属性和限制说明|主人与宠物加成、操作列表
+B108-113|定向合成|pets@function preview|c:storage/checks.py@def fusion(|有向预览随状态变化，真实失败另取样|2 加 85、反向、失效报价、失败、保底和成功|双亲、绑定、概率、技巧、扣款和产物
+B114-116|合成预览与服务点|pets@function signature|pets@mix requires|连败保底和近场报价不开放额外保护或随身机器|查远近两处可用操作及次数说明|服务距离、材料和报价
+I01,I03-05,I07,I20-23|面板、菜单和快捷区|adventure@constructor(|c:desktop/run.py@def panels(|导航、快捷区与提示可查，独立系统窗、截图、帮助和收放逐项找入口|逐面板查开合、键盘和焦点，不用系统截图充当游戏操作|可见控件、按键响应和四档布局
+I06|高风险确认窗|guild@function command|guild@disband requires|会务确认仅说明该类操作|开窗、取消后再查焦点与状态|对话内容、取消和无提交
+I08,K22,W29|背包回城物品|economy@itemAction(key){|c:bands/journeys.py@def home(|431 与死亡回村分开|存活使用回城物，断流后查原请求|扣卷、落点、代次与库存
+I09-10,V12-13|音效开关与音量|world@function receiptSounds|world@scene sound is opt-in|本地战斗和拾取取本人新回执，关窗声限指定控件|开关音效、调零、切图换号，分测菜单和小地图关闭、拾取|各事件播放时刻、音量、未重播及音乐对照
+I11-12,V08|地图背景音乐|!map-bgm-ui@canContinue(state,generation){|!map_bgm_ui@v4 keeps|同图与同曲连续性受角色及代次约束|播放、调音、禁播恢复、同曲和异曲过图|曲目、播放器状态、换号与音效对照
+I13|交易邀请|trade@function open|trade@nearby invitation|单次拒绝不代表常驻拒收|拒绝，再邀请，查默认开关|双方邀请状态和菜单
+I14,I51-58|好友名册|social@function paintRoster|social@friend operations|申请、关系及在线态分列，私人群聊与动态另核|双端申请、拒绝、再加、离线、私聊和删除|名册、在线态和收件范围
+I15,I18,I68-74|公会目录和邀请|guild@function directory|guild@directory actions|单人建会无集签，申请、受邀和职务转让分开|隔离公会查名称、申请、婉拒、重邀和审批权限|双方会籍、角色和目录可见字段
+I16,I39-40|聊天隐私|social@social-privacy|c:social/main.py@def friends(|陌生人拒收与按名拉黑分开，拉黑会删除关系|陌生人、好友、第三端分测拒收、拉黑、解除|前后关系、私聊收件人与历史
+I17,I59-61,I65-67|组队面板|party@function render|party@leader controls|邀请、当前席位与队长权限分列，旧主动申请另查|拒绝、重邀、离线、移交、踢出和退出后查旧菜单|队长、席位、邀请键和旧动作拒绝
+I24-25,I27|新手建议|adventure@function advice|adventure@starter guide|按进度给建议，独立教程窗另查|空号入图、领取后重进并核提示去重|触发步骤、文本及遮挡
+I26,I49-50|聊天和公告|social@options.announcement.disabled=true|c:boundaries/run.py@def scope(|普通公告禁发，历史翻阅不能证明导出或喇叭|查公告条、频道禁用、历史与导出控件|只读提示、频道列表、无写版本
+I28|玩家菜单|world@openMenu(actor){|c:boundaries/run.py@def scope(|定位与关闭可查，其他社交操作查各面板|右键本人和远端，离图后复查旧菜单|可见对象、菜单和清理
+I29-31|附近玩家|world@button.dataset.peer|world@coincident sprites|同点分离不改变世界坐标|双人进退、交叠、走动，重入核旧实例消失|两端坐标、代次和图层
+I32-38,I41-48,I64|聊天输入与历史|social@function controls|social@shared composer|发信频道、阅读权限与历史游标分列，快捷语法另核|中文合成、粘贴、切频道、历史上翻、离队或撤权|发送方、合法收件方、第三端和撤权缓存
+I62|队友生命栏|party@function paintMember|party@shared HUD|有权限才显示队友生命与坐标|伤害、治疗、离线、重进后核席位|双端生命魔法和离线遮蔽
+I75-84|公会会员页|guild@function members(|c:social/main.py@def guilds(|会内公告、简介和身份分权，个人历史另查|逐职务查可见栏，更新后撤权，试旧表单|身份、文本、撤权回执和第三端
+I85|解散复核|guild@function members(|guild@disband requires|解散须二次确认且菜单仍有效|只用可弃测试会，先取消，获授权后才验解散|取消无写及全员会籍
+I86-88|公会创建与会标|guild@function directory|guild@directory actions|文字建会不开放图标管理|查创建、名册和恢复界面|会标相关控件清单
+I89-105|公会与城属|guild@function members(|c:boundaries/contracts.py@def contracts|基本会务白名单不含公会资产、攻城及城属操作|按角色核菜单与说明，公共资产与个人仓库分开|会务动作白名单和个人资产不变
+I106-112,K21|任务与活动|adventure@paintQuest(q|c:boundaries/contracts.py@def contracts|常规任务和悬赏不开放旧节日活动|查任务、商店、服务与活动入口|任务目录、服务清单和奖励不变
+K01-07|背包和槽位|economy@itemAction(key){|c:storage/checks.py@def capacity(|按实例移动、拆合与整理，自动整理偏好另核|整堆、占位、取消拆分、再拆合及整理|数量、绑定、槽位、实例和 GP
+K10-12|装备栏|economy@el('gear-effective').textContent|c:storage/checks.py@def outfit(|套装按三件生效，单槽不能证明双饰品|穿满、脱下、再穿，查饰品槽冲突|物品实例、有效属性和套装
+K13-15,K17-19,K34,K39-40|装备和背包动作|economy@itemAction(key){|c:boundaries/contracts.py@def contracts|整理、强化与套装不授权续时、染色、丢弃或共鸣|查普通和强化装备的菜单、限制说明|槽位、资产不变和动作白名单
+K16,K20|工坊|collection@function command|c:workshop/main.py@def process(|制作及强化按当前报价，保底独立计数|查 201、取消、失效、失败、重查回执和 +10 转手|报价、材料、GP、保底、强化实例
+K23-25|商店货位和背包出售|economy@function order|economy@same kind on different shelves|已有多货位汇总和二次出售确认，不能据此签所有药店|两行改量、取消、单行成交与旧报价拒绝|各货位单价、整单金额、库存和绑定
+K26-27,K29|仓库及银行|economy@bank(key){|c:storage/checks.py@def capacity(|物品和 GP 分开，固定格数不等于购仓|存入、取出、满仓或满包拒绝、腾位后重试|钱包、银行、绑定额、容量和实例
+K30|玩家交易|trade@function signature|c:party/main.py@def journey(|报价版本与成交记录按双边确认|改价取消、再成交、断流原号核账和双端重登|双方资产差、成交记录和第三端隔离
+K31-33,K35-38|商店、交易和仓库|economy@function order|c:boundaries/contracts.py@def contracts|普通买卖及双人交易不扩展市场、包裹或其他货币|查各入口、货位与货币限制|菜单、价格单位与资产不变
+L01-02|重制入口|!remake@show(state,note)|adventure@shared entry opens|单一来源决定世界，旧选服列表取消|从正式入口进入，核失败不回落其他服务|入口来源、资源和无旧服请求
+L03,L05,L09|角色槽位|!remake@CharacterSelectionUI|c:entry/main.py@def check_roster(|选角绑定槽位和实例，建角返回与在线退出分开|空槽、有角、返回、过期选择再入图|槽位、代次、首图和返回去向
+L04|创建角色|!remake@function creationControls|c:entry/main.py@def duplicate(|按模板、中文名校验|中文合成输入、重名拒绝、重复确认后刷新|模板、字符、角色数和回执
+L06,L08|登录和退出|!remake@show(state,note)|c:entry/main.py@def timeout_login(|登录失败与退出保存分开|错误输入、超时、断流、退出后重新认证|提示、订阅数、保存版本和旧页拒绝
+L07,L10|选角和创建|!remake@function creationControls|c:boundaries/run.py@def enter(|创建与返回不开放删除、合服改名|只查选角、创建和菜单提示|角色槽及可用操作前后
+V02,W33-34,W38,W42,W58|任务文字与详情|adventure@paintQuest(q|c:desktop/run.py@def panels(|任务正文、目标和奖励可查，未证插图和多页图像分支|长短文本切换，窄屏滚动和关闭复开|四档截图、遮挡和焦点
+V03,W26|入图加载|world@async load(|world@late map script|资源加载带代次，旧请求不能恢复旧界面|连续进退图并观察失败后的可操作时刻|代次、旧操作清理和恢复时刻
+V04,W14|镜头及步行|world@function sample|world@8 cells/sec|移动插值与服务器坐标分开|连续转向、点击中止、重新跟随|帧间隔、足点、纠偏和终点格
+V05,W21-22|场景遮挡|!world-scene@function drawObject|world@shared scene respects|按主人位置绘制透明度，静图加载不证动态速率|遮挡前后走动，进退图核物件首帧|连续帧、层序和透明度
+V06,V14-16|角色外观|world@function appearance|economy@shared avatar|公开武器和护甲不能证明装扮、变身或染色|四模板换装行走，远端逐方向对照|朝向、装备层与可用外观菜单
+V07,V09-10|战斗反馈|game@drawTags(|world@local sounds follow|飘字、受击、升级和音效分别查，回执声不证明技能专属效果|施法、受击、掉落、拾取、升级分时录样|双端帧、音轨和事件时刻
+V11|登录与选角页|!remake@world.music.entry(|!map_bgm_ui@entry music follows|新版接入登录与选角曲目，通用处理器测试不证实机播放|登录前手动启用，再切选角与入图，核禁播处理|各页面实际播放及静音
+W01-02|出口列表和路线|world@function exitRoutes|world@map highlights|列表和出口不证明大地图与区域图标|查开合入口，切区域后核地标与目标|窗口、图标与路线变化
+W03-06|小地图|!minimap-ui@paint(frame)|c:coverage/maps.js@mini.terrain?.native|原底图、位置与悬停状态分开|N 键开合，移动和悬停出口，切换原图与降级模式|底图、坐标、命中和状态
+W07|小地图出战宠|!minimap-ui@function remakePets|c:coverage/maps.js@pet/owner pixels|只核本人出战宠，不含玩家队友|空槽、一宠、三宠同格，再召回换图|槽位、像素、旧代清理
+W08|小地图队员|!minimap-ui@syncParty(party,until)|w:minimap-ui.js@frame.now<c.until|新版按有效队伍和同图可见实体取交集，过期应清点|同图组队、异图、离队与旁观分测|队员标记、授权与消失时刻
+W09-11,W13|场景移动|world@bind(){|c:coverage/maps.js@gate collision|碰撞格和实际寻路分开，NPC 周边单验|点地、拖动、沿边斜走，比较 NPC 与阻挡格|点击坐标、逐格路径和拒绝
+W12,W23,W25|区域与步行出口|world@function legDestination|world_maps@81 released maps|单服出口不证明跨服或属性区域重叠|分段过门折返，比对地形、落点、连接和属性|入口出口、区域、连接与代次
+W24,W27|旅行站|adventure@cancelTravel(){|c:boundaries/run.py@def cancel_disconnect(|选站与收费分离，取消只清未提交选择|057 选站取消，重选扣 40 GP，再验免费回程|报价、动作数、余额、落点和回执
+W31-32,W37|服务与任务标记|adventure@function markers|adventure@quest markers|按地图和任务状态排布，特殊服务逐一核|靠近、重叠点选、远离再查拒绝|NPC、命中区域、距离和提示
+W35-36,W40-41,W43-44,W57|任务簿|adventure@paintQuest(q|c:coverage/quests.go.in@func TestClient11Journal|接取交付与关闭、筛选、放弃分开|按状态接取、关闭再开、切图刷新并核任务进度|阶段、筛选界面、消耗和提示
+W39|新手奖励|game@grant-gold|adventure@starter guide|授予回执不能证明原版转场|初次领取、重复请求及刷新后复查引导|授予标志、库存和引导变化
+W45-47|057 德比|adventure@paintQuest(q|c:coverage/quests.go.in@func TestClient11Journal|任务 1 查三珠不消耗，不能替换为 201|接取后依次收集 354、355、356 各一并交付|交付前三珠、交付后留存和状态
+W48-50|017 繁殖之树|adventure@paintQuest(q|c:coverage/quests.go.in@func TestClient11Journal|任务 2 接取消耗三珠，交付消耗 357，不能替换为 202|完成任务 1 后接取，再收集恢复之叶并交付|两段材料差额、前置与交付状态
+W51-55|后续剧情边界|adventure@paintQuest(q|c:boundaries/contracts.py@tree-handoff|已退役旧入口，新增原创任务不补旧剧情|查任务 2 后续提示与任务目录，勿调用旧脚本|任务目录、退役路由和无额外扣料
+W56|章节和悬赏|adventure@paintQuest(q|c:coverage/quests.go.in@func TestClient11Journal|五段任务和重复悬赏分列，不推定限时活动|分段查前置、目标及交付，另核 201 和 202 红晶 3 加 5|阶段、消耗、重复计数和重登

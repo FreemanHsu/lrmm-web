@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-22",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "7be3120fe4fd433a8af67a21f36a9ddb59e04abe",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.113，Blink，无头，缩放 100%",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "空库 rc6view，私有 desktop-9ofm_cgf、desktop-wybky922。A 28 杀、56 XP、三宠，B 在 057。11:50–11:54。",
+  "rows": [
+    {
+      "id": "11B01",
+      "action": "从已验归档新装，四档各进入 20 个场景，双方登录，逐档交易取消并下线",
+      "page": "1280×720、1366×768、1440×900、1920×1080，截图、命中、滚动和比例逐项读取",
+      "accepted": "8 次选角 202，24 次移动、12 次交易、8 次玩法和 8 次退出均 200",
+      "write": "A 合计 32 杀、35 拾，64 XP、1314 GP、存款 0，396 回执，B 无收益，0 成交",
+      "event": "每档 B 接受后取消同号 1 GP 草稿。空公会列表使创建按钮较 009 向下 50 px",
+      "final": "两人同在 057 (91,110) 下线，未释放租约 0，连续两窗口清空",
+      "relogin": "逐档重新登录，末次退出独立查账。实机刷新与独立重登另列",
+      "actual": "80 个控件均命中，无整页滚动，缩放 1，80 张私有截图逐张复算见 desktop-113.tsv。",
+      "gap": "Safari 原生组合另验",
+      "result": "待验"
+    }
+  ]
+}

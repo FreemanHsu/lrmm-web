@@ -28,6 +28,11 @@ def settlement(lines, xp, net, balance):
     return {}
 
 
+def cleave_ready(page):
+    button = page.locator('#quick-cleave')
+    return button.count() == 1 and button.is_enabled()
+
+
 class Game:
     def __init__(self, p, clock, folder):
         self.a, self.clock, self.folder = p, clock, folder
@@ -266,7 +271,7 @@ class Game:
         assert not result.get('code')
         start = time.monotonic()
         if (self.level>=21 and self.kills%4==0 and campaign.mana(p)[0]>=18
-                and p.locator('#quick-cleave').is_enabled()
+                and cleave_ready(p)
                 and p.locator('#battle-panel').get_attribute('data-target')==mob['id']
                 and p.locator('#monster-list').input_value()==mob['id']):
             cast = self.cmd('quick-cleave',status=None)

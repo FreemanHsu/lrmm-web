@@ -114,3 +114,91 @@ test('lost logout cannot show a save confirmation',async t=>{
  assert.equal(c.state,null);
  assert.doesNotMatch(views.at(-1).note,/已保存/);
 });
+
+function catalog(t){
+ const id='a'.repeat(64),next='b'.repeat(64),requests=[],locks=[];
+ const view={lock:(...args)=>locks.push(args),show:()=>assert.fail('stale paint')};
+ const c=new RemakeConnection(view),stream={close(){this.closed=true}};
+ let reloads=0;
+ c.stream=stream;c.connected=true;c.state=first;
+ const previous=Object.getOwnPropertyDescriptor(global,'location');
+ Object.defineProperty(global,'location',{value:{reload:()=>reloads++},configurable:true});
+ const response=(content,status=200)=>({ok:status===200,status,
+  headers:{get:name=>name==='X-LRMM-Content'?content:null},json:async()=>({})});
+ const answer=[];
+ t.mock.method(global,'fetch',async(path,options)=>{
+  requests.push(path);
+  assert.equal(options.cache,'no-store');
+  return answer.shift();
+ });
+ t.after(()=>{
+  c.stop();
+  if(previous)Object.defineProperty(global,'location',previous);
+  else delete global.location;
+ });
+ return {c,id,next,stream,answer,response,requests,locks,reloads:()=>reloads};
+}
+test('catalog change on expiry retires the old document once without replay or loss of pending ID',async t=>{
+ const {c,id,next,stream,answer,response,requests,locks,reloads}=catalog(t);
+ answer.push(response(id),response(id),response(next,401),response(next));
+ await c.request('config');
+ await c.request('state');
+ c.pending='unresolved';
+ await Promise.all([assert.rejects(c.request('state'),/content changed/),c.request('config')]);
+ assert.equal(reloads(),1);
+ assert.ok(stream.closed&&!c.connected&&!c.state);
+ assert.equal(c.pending,'unresolved');
+ assert.equal(locks.length,1);
+ assert.equal(locks[0][0],true);
+ await c.sync();
+ await c.send('login');
+ assert.deepEqual(requests,['/api/config','/api/state','/api/state','/api/config']);
+});
+test('late catalog probes, absent or malformed headers and unrelated endpoints do not reload',async t=>{
+ const {c,id,next,answer,response,reloads}=catalog(t);
+ answer.push(response(id),response(next),response(null),response(next.toUpperCase()),response(next));
+ await c.request('config');
+ const old=c.request('state');
+ c.stop();
+ await old;
+ await c.request('config');
+ await c.request('config');
+ await c.request('workshop');
+ assert.equal(c.contentID,id);
+ assert.equal(reloads(),0);
+ answer.push(response(next));
+ await assert.rejects(c.request('config'),/content changed/);
+ assert.equal(reloads(),1);
+});
+
+test('only same-origin POST overrides no-referrer for Safari and carries CSRF, redirects fail closed',async t=>{
+ const c=new RemakeConnection({});
+ c.csrf='synthetic';
+ const requests=[];
+ t.mock.method(global,'fetch',async(path,init)=>{
+  requests.push([path,init]);
+  return {ok:true,json:async()=>({})};
+ });
+ const body={name:'星辰'};
+ await c.request('login',body);
+ await c.request('config');
+ await c.request('state');
+ assert.deepEqual(requests.map(([path])=>path),['/api/login','/api/config','/api/state']);
+ for(const [,init] of requests){
+  assert.equal(init.mode,'same-origin');
+  assert.equal(init.redirect,'error');
+  assert.equal(init.cache,'no-store');
+ }
+ const post=requests[0][1];
+ assert.equal(post.method,'POST');
+ assert.equal(post.referrerPolicy,'strict-origin');
+ assert.equal(post.headers['X-CSRF-Token'],'synthetic');
+ assert.equal(post.headers['Content-Type'],'application/json');
+ assert.deepEqual(JSON.parse(post.body),body);
+ for(const [,get] of requests.slice(1)){
+  assert.equal(get.method??'GET','GET');
+  assert.equal(get.referrerPolicy,undefined);
+  assert.equal(get.headers?.['X-CSRF-Token'],undefined);
+  assert.equal(get.body,undefined);
+ }
+});

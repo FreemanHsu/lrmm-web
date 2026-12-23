@@ -109,3 +109,25 @@ test('zone entry preserves selected destination without initiating another leg',
  enter('057');
  assert.equal(adventure.destination.value,'057');
 });
+test('ride cancellation only clears unsubmitted drafts, pending receipts stay intact',()=>{
+ const game={w:world('057'),net:{game(){assert.fail('no travel write')}}};
+ const adventure=Object.create(Adventure.prototype),nodes=new Map();
+ const el=id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)};
+ Object.assign(adventure,{game,to:{value:'244'},destination:{value:'247'},index:routeIndex(game.w),
+  ui:{el,set:(n,v)=>n.textContent=v},paint(){this.paintTravel(game.w.travel,!!game.net.gameOp?.id)}});
+ adventure.paint();
+ assert.equal(el('travel-submit').disabled,false);
+ assert.match(el('travel-submit').textContent,/244.*40 GP/);
+ const op=game.net.gameOp={id:'receipt'};
+ adventure.cancelTravel();
+ adventure.depart();
+ assert.equal(adventure.to.value,'244');
+ assert.equal(op.id,'receipt');
+ op.id=null;
+ adventure.cancelTravel();
+ assert.equal(adventure.to.value,'');
+ assert.equal(adventure.destination.value,'247');
+ assert.equal(el('travel-submit').disabled,true);
+ assert.equal(el('travel-cancel').disabled,true);
+ adventure.depart();
+});

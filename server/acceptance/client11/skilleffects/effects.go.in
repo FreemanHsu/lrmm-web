@@ -1,0 +1,438 @@
+package combat
+
+import (
+	"fmt"
+	rng "math/rand/v2"
+	"strings"
+	"testing"
+
+	"lrmm/internal/maps"
+	"lrmm/internal/store"
+)
+
+// Each case owns its encounter. Coordinates lie on a clear horizontal ray in 094.
+func effectArena(base *Arena, p Player, key string, rank, race int) (*Arena, Player, cast) {
+	a := base.Clone()
+	var s spell
+	for typ := range 4 {
+		if found, ok := knownSpell(key, typ); ok {
+			s = found
+			p.Hero.Type = typ
+			break
+		}
+	}
+	if s.key == "" {
+		panic(key)
+	}
+	c := &p.Hero
+	c.Map, c.Cell, c.Level = "094", maps.Cell{63, 63}, 101
+	c.Stats.MP = 550
+	c.Stats.Str, c.Stats.Aim, c.Stats.HP = 47, 39, 250
+	p.Team = nil
+	for i, x := range []int{68, 69, 64} {
+		v := Companion{Pet: store.Pet{ID: fmt.Sprint("p", i), Place: "team", Slot: i, Kind: 2, Level: 73, HP: 27, MaxHP: 211, MP: 90, MaxMP: 90}, Race: race, Cell: maps.Cell{x, 63}}
+		if i == 2 {
+			v.HP = 0
+		}
+		p.Team = append(p.Team, v)
+	}
+	x := cast{spell: s, owner: c.ID, origin: c.Cell, zone: c.Map, rank: rank, maxMP: MaxMP(*c)}
+	if s.pet {
+		x.petID = "p0"
+		p.Team[0].Cell = c.Cell
+	}
+	if s.enemy {
+		x.target = "main"
+	}
+	a.mobs = nil
+	center := 65
+	if key == "whirlwind" {
+		center = 63
+	}
+	for i, col := range []int{65, center + 4, center + 5, center + 1, 64} {
+		id := []string{"main", "edge", "far", "one", "foreign"}[i]
+		mob := Monster{ID: id, Name: id, Kind: 2, Level: 45, HP: 5000, MaxHP: 10000, State: "patrol", Cell: maps.Cell{col, 63}, spawn: &spawn{zone: c.Map, layer: 102, home: c.Cell}}
+		if i == 3 {
+			mob.HP = 1
+		}
+		if i == 4 {
+			mob.zone = "003"
+		}
+		a.mobs = append(a.mobs, mob)
+	}
+	return a, p, x
+}
+
+func TestClient11Effects(t *testing.T) {
+	base, seed := fixture(t)
+	_, skills, err := Publication(base.atlas)
+	if err != nil || len(skills) != 30 {
+		t.Fatal(err)
+	}
+	for _, skill := range skills {
+		key := skill.Key
+		for r := 1; r <= 3; r++ {
+			t.Run(fmt.Sprintf("%s/rank%d", key, r), func(t *testing.T) {
+				races := 1
+				if strings.HasPrefix(key, "pet_") {
+					races = 8
+				}
+				for race := range races {
+					a, p, x := effectArena(base, seed, key, r, race)
+					ch := learned(p, key)
+					ch.Assets.Skills[key] = r
+					ch.Hero.Level = 200
+					wrongTarget, wrongPet := "main", "p0"
+					if x.enemy {
+						wrongTarget = ""
+					}
+					if x.pet {
+						wrongPet = ""
+					}
+					if a.Cast(&ch, p, key, wrongTarget, x.petID) != "INVALID_TARGET" || a.Cast(&ch, p, key, x.target, wrongPet) != "INVALID_PET" {
+						t.Fatal("recipient")
+					}
+					if ch.Hero.Stats.MP != 550 || ch.Assets.Pets[0].MP != 90 || len(a.casts) != 0 || len(a.cooldowns) != 0 {
+						t.Fatal("charged rejection")
+					}
+					if x.enemy {
+						checkAttackEffect(t, a, p, x)
+					} else {
+						checkSupportEffect(t, a, p, x)
+					}
+				}
+			})
+		}
+	}
+}
+
+func checkAttackEffect(t *testing.T, a *Arena, p Player, x cast) {
+	t.Helper()
+	key, r := x.key, x.rank
+	m := &a.mobs[0]
+	attr := hero(p.Hero)
+	if x.pet {
+		attr = ally(p.Team[0])
+	}
+	// Common basic strike is the no-spell control. The assertions below are skill deltas.
+	raw, _ := strike(attr, enemy(m), fixedRoll)
+	if raw <= 0 {
+		t.Fatal("missing normal hit")
+	}
+	for _, tc := range []struct {
+		label string
+		roll  func(int) int
+	}{
+		{"落空", func(n int) int { return n - 1 }}, {"抵挡", func(int) int { return 0 }},
+	} {
+		b := a.Clone()
+		original := b.mobs[0]
+		o := Outcome{}
+		if b.impact(x, attr, &b.mobs[0], &o, tc.roll, false) || b.mobs[0] != original || !strings.Contains(o.Message, tc.label) {
+			t.Fatal(tc.label, o)
+		}
+	}
+	for _, offset := range []int{0, 1} {
+		b := a.Clone()
+		b.mobs[0].Cell = maps.Cell{63 + x.reach + offset, 63}
+		out := Outcome{HP: p.Hero.Stats.HP}
+		got := b.resolve(p, x, &out, fixedRoll)
+		if (got != nil) != (offset == 0) || (offset == 1 && !strings.Contains(out.Message, "超距")) {
+			t.Fatal("range", x.reach, offset, out)
+		}
+	}
+	extra := 0
+	switch key {
+	case "bite":
+		extra = 7 * r
+	case "fireball":
+		extra = 10 * r
+	case "nova":
+		extra = 5 * r
+	case "cleave":
+		extra = 15 + attr.power*[]int{0, 60, 90, 120}[r]/100
+	case "pierce":
+		extra = enemy(m).armor + attr.aim*[]int{0, 50, 75, 100}[r]/100
+	case "whirlwind":
+		extra = attr.power * (r + 1) / 4
+	case "pet_flame":
+		pct := []int{0, 40, 60, 80}[r]
+		switch attr.race {
+		case 0, 2, 5, 7:
+			pct = []int{0, 60, 90, 120}[r]
+		}
+		extra = p.Team[0].Level * pct / 100
+	case "countershot", "purge", "twin_slash", "comet", "rupture":
+		b := a.Clone()
+		n := &b.mobs[0]
+		n.victim = "another-owner"
+		if key == "rupture" {
+			n.HP = n.MaxHP - 39
+		}
+		start := n.HP
+		b.resolve(p, x, &Outcome{}, fixedRoll)
+		bonus := 0
+		switch key {
+		case "countershot":
+			m.victim, m.victimPet = x.owner, "p0"
+			extra = attr.aim * (r + 1) / 2
+			other := a.Clone()
+			other.mobs[0].victimPet = ""
+			other.resolve(p, x, &Outcome{}, fixedRoll)
+			if 5000-other.mobs[0].HP != raw+extra {
+				t.Fatal("owner pursuit")
+			}
+		case "purge":
+			m.Weakened, m.weakUntil, m.penalty = true, 99, 6
+			extra = m.Level * (r + 1) / 2
+		case "twin_slash":
+			m.Weakened = true
+			bonus = raw * []int{0, 30, 45, 60}[r] / 100
+			extra = 2 * bonus
+		case "comet":
+			m.HP = m.MaxHP
+			bonus = MaxMP(p.Hero) * (r + 1) / 20
+			extra = 2 * bonus
+		case "rupture":
+			extra = attr.power * r
+			bonus = 39 * r / 20
+		}
+		if start-n.HP != raw+bonus {
+			t.Fatal("conditional control", start-n.HP, raw+bonus)
+		}
+	case "stun", "weaken", "snare", "silence":
+		extra = -raw
+	case "frost_arrow", "palm_strike", "tide", "siphon":
+	default:
+		t.Fatal("unchecked", key)
+	}
+	if key == "nova" || key == "whirlwind" || key == "snare" {
+		b := a.Clone()
+		calls := 0
+		o := Outcome{}
+		b.resolve(p, x, &o, func(n int) int {
+			if n == 100 {
+				calls++
+				if calls == 3 {
+					return 11
+				}
+			}
+			return fixedRoll(n)
+		})
+		if !strings.Contains(o.Message, "抵挡") || b.fights["main"] != nil || b.fights["edge"] == nil {
+			t.Fatal("independent splash", o)
+		}
+	}
+	old := m.HP
+	o := Outcome{HP: p.Hero.Stats.HP}
+	if a.resolve(p, x, &o, fixedRoll) != m || old-m.HP != raw+extra || a.fights[m.ID] == nil {
+		t.Fatal("primary", old-m.HP, raw+extra, o)
+	}
+	side := a.mobs[1]
+	if a.mobs[2].HP != 5000 || a.mobs[2].rootUntil != 0 || a.mobs[4].HP != 5000 || a.mobs[4].rootUntil != 0 {
+		t.Fatal("radius/map")
+	}
+	switch key {
+	case "whirlwind", "nova":
+		if 5000-side.HP != (raw+extra)/2 || a.mobs[3].HP != 1 || a.fights["one"] != nil || a.fights["edge"] == nil {
+			t.Fatal("splash", side)
+		}
+	case "snare":
+		if side.rootUntil != (r+1)*second || side.HP != 5000 {
+			t.Fatal("area root")
+		}
+	default:
+		if side.HP != 5000 || side.rootUntil != 0 || a.fights["edge"] != nil || side.victim != "" {
+			t.Fatal("single target")
+		}
+	}
+	switch key {
+	case "siphon", "tide":
+		gain := raw * (1 + r) / 5
+		if key == "tide" {
+			gain = raw * (1 + r) / 10
+			if len(o.PetHP) != 1 || o.PetHP["p0"] != 27+gain {
+				t.Fatal("tide pet", o)
+			}
+		}
+		if o.HP != p.Hero.Stats.HP+gain {
+			t.Fatal("drain", o)
+		}
+		b := a.Clone()
+		b.mobs[0].HP = 11
+		capped := Outcome{HP: 200}
+		b.resolve(p, x, &capped, fixedRoll)
+		divisor := 5
+		if key == "tide" {
+			divisor = 10
+		}
+		if capped.HP != 200+11*(r+1)/divisor {
+			t.Fatal("overkill", capped)
+		}
+	case "purge":
+		if m.Weakened || m.weakUntil != 0 || m.penalty != 0 {
+			t.Fatal("purge")
+		}
+	case "palm_strike":
+		if m.nextHit != (r+1)*second {
+			t.Fatal("delay")
+		}
+	case "weaken", "silence":
+		penalty, end := 2*r, 8*second
+		if key == "silence" {
+			penalty, end = m.Level*(1+r)/20, 6*second
+			if m.nextHit != 2*second {
+				t.Fatal("delay")
+			}
+		}
+		base := 2 + m.Level/2 + m.Level/5
+		a.tick = end - 1
+		a.expire(nil)
+		if !m.Weakened || enemy(m).base != base-penalty {
+			t.Fatal("penalty")
+		}
+		a.tick++
+		a.expire(nil)
+		if m.Weakened || enemy(m).base != base {
+			t.Fatal("expire")
+		}
+	case "stun", "frost_arrow", "snare":
+		end := (r + 1) * second
+		a.tick = end - 1
+		a.expire(nil)
+		if m.Stunned != (key == "stun") {
+			t.Fatal("control")
+		}
+		m.victim, m.pursuit = p.Hero.ID, 8
+		rolls := rng.New(rng.NewPCG(1, 2))
+		advance := func(v *Monster) { a.advance(v, []Player{p}, []Outcome{{HP: 250}}, rolls) }
+		far := &a.mobs[2]
+		*far = *m
+		far.Cell = maps.Cell{67, 63}
+		advance(far)
+		advance(m)
+		if far.Cell[0] != 67 || (m.nextHit == 0) != (key == "stun") {
+			t.Fatal("before expiry", m, far)
+		}
+		a.tick++
+		a.expire(nil)
+		advance(far)
+		advance(m)
+		if far.Cell[0] >= 67 || m.Stunned || m.nextHit == 0 {
+			t.Fatal("after expiry", m, far)
+		}
+	}
+}
+
+func checkSupportEffect(t *testing.T, a *Arena, p Player, x cast) {
+	t.Helper()
+	key, r, id := x.key, x.rank, p.Hero.ID
+	out := Outcome{HP: p.Hero.Stats.HP}
+	a.resolve(p, x, &out, fixedRoll)
+	if out.Message == "" || a.mobs[0].HP != 5000 || len(a.fights) != 0 {
+		t.Fatal(out)
+	}
+	switch key {
+	case "focus":
+		for _, base := range []attributes{hero(p.Hero), ally(p.Team[0])} {
+			want := base
+			want.base += 3 * r
+			if a.empowered(id, base) != want || a.empowered("other", base) != base {
+				t.Fatal("bonus or speed")
+			}
+		}
+		a.tick = 10*second - 1
+		a.expire(nil)
+		if a.boosts[id].rank != r {
+			t.Fatal("early expiry")
+		}
+		a.tick++
+		a.expire(nil)
+		if len(a.boosts) != 0 {
+			t.Fatal("expiry")
+		}
+	case "heal", "chorus", "renewal", "rally", "pet_mend":
+		gain, pet := 0, 0
+		switch key {
+		case "heal":
+			gain = 15 * (1 + r)
+		case "chorus":
+			gain = 10 * (1 + r)
+			pet = gain
+		case "rally":
+			gain = (1300 - 250) * (1 + r) / 10
+			pet = (211 - 27) * (1 + r) / 10
+		case "renewal":
+			gain = 1300 * 6 * (r + 1) / 100
+			pet = 211 * 6 * (r + 1) / 100
+		case "pet_mend":
+			pct := 10 + 5*r
+			if p.Team[0].Race == 1 || p.Team[0].Race == 4 {
+				pct += 5
+			}
+			pet = 211 * pct / 100
+		}
+		if out.HP != 250+gain {
+			t.Fatal("owner", out)
+		}
+		if pet == 0 && len(out.PetHP) > 0 || pet > 0 && (len(out.PetHP) != 1 || out.PetHP["p0"] != 27+pet) {
+			t.Fatal("alive, range or recipient", out)
+		}
+		p.Hero.Stats.HP = 1299
+		p.Team[0].HP = 210
+		cap := Outcome{HP: 1299}
+		a.resolve(p, x, &cap, fixedRoll)
+		if cap.HP > 1300 || cap.PetHP["p0"] > 211 {
+			t.Fatal("cap", cap)
+		}
+		if key != "rally" && ((gain > 0 && cap.HP != 1300) || (pet > 0 && cap.PetHP["p0"] != 211)) {
+			t.Fatal("positive cap", cap)
+		}
+	case "guard", "barrier", "sanctuary", "pet_shell":
+		seconds, pct, flat, pet := 8, 0, 0, ""
+		switch key {
+		case "guard":
+			seconds, pct = 5, 20+15*r
+		case "barrier":
+			flat = 13 * r
+		case "sanctuary":
+			seconds, pct = 6, 15+10*r
+		case "pet_shell":
+			pet, pct = "p0", 10+10*r
+			if p.Team[0].Race == 3 || p.Team[0].Race == 6 {
+				pct += 10
+			}
+		}
+		want := 103 - 103*pct/100 - flat
+		if a.reduce("other", pet, 103) != 103 || a.reduce(id, "p1", 103) != 103 || a.reduce(id, "p2", 103) != 103 {
+			t.Fatal("unrelated")
+		}
+		if key == "sanctuary" && a.reduce(id, "p0", 103) != want {
+			t.Fatal("edge")
+		}
+		if key == "pet_shell" && a.reduce(id, "", 103) != 103 {
+			t.Fatal("pet shield on owner")
+		}
+		if key == "barrier" && a.reduce(id, "", 5) != 0 {
+			t.Fatal("floor")
+		}
+		a.tick = seconds*second - 1
+		a.expire(nil)
+		if a.reduce(id, pet, 0) != 0 || a.reduce(id, pet, 103) != want {
+			t.Fatal("first impact")
+		}
+		if key == "guard" {
+			want = 103
+		}
+		if a.reduce(id, pet, 103) != want {
+			t.Fatal("second impact")
+		}
+		a.tick++
+		a.expire(nil)
+		if len(a.wards) != 0 || a.reduce(id, pet, 103) != 103 {
+			t.Fatal("expired ward")
+		}
+	default:
+		t.Fatal("unchecked", key)
+	}
+}

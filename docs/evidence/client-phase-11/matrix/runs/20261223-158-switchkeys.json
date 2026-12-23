@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-23",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.113 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "commit": "08d64edff502570587ac9fa7912265944d02e41e",
+  "sample": "winpc4 本机回环，switchkeys-gryk0x27，两账号同页切回",
+  "rows": [
+    {
+      "id": "I19",
+      "action": "同页 A→B→A，核聊天焦点、Esc、旧技能和已学技能键",
+      "page": "第九格破阵斩→星泉→破阵斩，焦点退至社交开关",
+      "accepted": "共七条，领取与学习各两次，技能三次",
+      "write": "先后按 2、5、2，分别治疗、战意、治疗",
+      "event": "三段残留指令均为零，无整页导航",
+      "final": "三次施放后法力依次 44、43、38",
+      "relogin": "登录代次 1、1、2，回 A 后核原栏位和本次扣蓝",
+      "actual": "切换账号后按当前角色固定键位施放，输入框内数字与无效键未触发旧命令。旧有按角色切换两套键位按决定延期。",
+      "gap": "还需本版实机输入法选词期间数字键隔离",
+      "result": "待验"
+    }
+  ]
+}

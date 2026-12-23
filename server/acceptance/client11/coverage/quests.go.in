@@ -1,0 +1,121 @@
+package quests
+
+import (
+	"encoding/json"
+	"fmt"
+	"slices"
+	"strconv"
+	"testing"
+
+	"lrmm/internal/economy"
+	"lrmm/internal/maps"
+)
+
+func TestClient11Journal(t *testing.T) {
+	f := setup(t)
+	h, a := &f.ch.Hero, &f.ch.Assets
+	if len(catalog) != 80 {
+		t.Fatal("journal size")
+	}
+	for _, q := range catalog {
+		h.Map, h.Cell, h.Level = q.zone, q.cell, 200
+		// Use an actual published entry layer. The position is a synthetic fixture.
+		h.EntryLayer = 0
+		for ; h.EntryLayer < 256; h.EntryLayer++ {
+			if f.atlas.Valid(maps.Position{Map: h.Map, Cell: h.Cell, Layer: h.EntryLayer}) {
+				break
+			}
+		}
+		if h.EntryLayer == 256 {
+			t.Fatal(q.id, "npc")
+		}
+		if q.previous > 0 && a.Quests[q.previous] != 2 {
+			t.Fatal("dependency", q.id)
+		}
+		if q.level > 1 {
+			h.Level = q.level - 1
+			f.act(q.id, "start", "LEVEL_LOW")
+			h.Level = 200
+		}
+		rounds := 1
+		if q.repeat {
+			rounds = 3
+		}
+		for iteration := 1; iteration <= rounds; iteration++ {
+			prior, _ := strconv.Atoi(h.Experience)
+			gp := h.Gold
+			for i, s := range []stage{q.start, q.finish} {
+				action := []string{"start", "finish"}[i]
+				if i == 1 {
+					if q.kill > 0 {
+						Credit(a, "000", q.kill)
+						Credit(a, q.zone, q.kill+9999)
+						for j := 0; j < q.kills; j++ {
+							if q.progress(*a) != j {
+								t.Fatal(q.id, j)
+							}
+							f.act(q.id, action, "QUEST_KILL")
+							Credit(a, q.zone, q.kill)
+						}
+						Credit(a, q.zone, q.kill)
+						if q.progress(*a) != q.kills {
+							t.Fatal(q.id, "overcount")
+						}
+					}
+					if q.boss > 0 {
+						Credit(a, "000", q.boss)
+						f.act(q.id, action, "QUEST_BOSS")
+						Credit(a, q.zone, q.boss)
+					}
+				}
+				before := map[int]int{}
+				for _, m := range s.needs {
+					if short := m.count - count(*a, m.kind); short > 0 {
+						f.act(q.id, action, "QUEST_MATERIAL")
+						if !economy.AddBound(a, m.kind, short) {
+							t.Fatal(q.id, m)
+						}
+					}
+					before[m.kind] = count(*a, m.kind)
+				}
+				f.act(q.id, action, "")
+				if a.Quests[q.id] != i+1 {
+					t.Fatal(q.id, "state")
+				}
+				if i == 0 {
+					f.act(q.id, "start", "QUEST_STATE")
+				}
+				for _, m := range s.needs {
+					want := before[m.kind]
+					if s.consume {
+						want -= m.count
+					}
+					if count(*a, m.kind) != want {
+						t.Fatal(q.id, action, m)
+					}
+				}
+			}
+			if h.Gold != gp || h.Experience != strconv.Itoa(prior+q.xp) {
+				t.Fatal(q.id, h.Experience, prior, q.xp)
+			}
+			if q.id >= 201 && a.Flags[3000+q.id] != iteration {
+				t.Fatal("round", q.id)
+			}
+			if q.titleReward != "" && !slices.Contains(View(f.atlas, *h, *a)["titles"].([]string), q.titleReward) {
+				t.Fatal("title", q.id)
+			}
+			if q.item != 0 && count(*a, q.item) != 1 {
+				t.Fatal("reward item", q.id)
+			}
+			if q.core != 0 && (len(a.Pets) == 0 || a.Pets[len(a.Pets)-1].Kind != q.core || !a.Pets[len(a.Pets)-1].Bound) {
+				t.Fatal("reward core", q.id)
+			}
+			f.act(q.id, "finish", "ALREADY_CLAIMED")
+			if !q.repeat {
+				f.act(q.id, "start", "ALREADY_CLAIMED")
+			}
+		}
+		data, _ := json.Marshal(map[string]any{"id": q.id, "map": q.zone, "npc": q.npc, "rounds": rounds, "xp": q.xp, "boss": q.boss, "kill": q.kill, "kills": q.kills, "item": q.item, "core": q.core, "consume": [2]bool{q.start.consume, q.finish.consume}})
+		fmt.Printf("C11 quests %s\n", data)
+	}
+}

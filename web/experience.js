@@ -71,7 +71,8 @@
  function cancelAim(){
   clearTimeout(aimTimer);aim=spell=medicineDown=null;medicine.hidden=true;
   recipients.hidden=true;
-  $('world').classList.remove('aim-fireball');
+  // The wrong-origin notice replaces the stage before blur and pagehide fire.
+  $('world')?.classList.remove('aim-fireball');
   hud.classList.remove('aiming');
  }
  function aimFireball(ui){

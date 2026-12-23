@@ -1,0 +1,380 @@
+ref	path	line	sha256	source_excerpt
+A104	server/acceptance/client11/bands/extra.py	104	f21d2fce6adc61c309232c9a25ec91a671ad5ee29c8a3c221db968b874c5d264	battle.rest(p)
+A24	server/acceptance/client11/bands/extra.py	24	15195ec42e7163d9ea286454ba16f6804dcfc9c3bc6e8167564af9c9fe20c003	p.locator('#skill-list').select_option('pet_shell')
+A25	server/acceptance/client11/bands/extra.py	25	dee49e034b9510e793706d543f85b40f75043896ac67e3354dab941e99f58b82	levels.cmd(p,'skill-learn')
+A74	server/acceptance/client11/bands/extra.py	74	753476c8380738062c733a4d8fb4fc7261e3b0769921fd502e7b16fc316fcb8a	r['key']=='pet_shell' and r['own'] if r['action']=='cast' else r['large']) for r in events)
+A78	server/acceptance/client11/bands/extra.py	78	f003fc371165975f7c23db9ff8a51604c652a1fb1e64d6564521531000867aad	assert len(events)==n and not after['target']
+A79	server/acceptance/client11/bands/extra.py	79	44b0076d373a77b061f91595740d78889adce01280677f28f2d8678797bc89ba	assert market.count(p,4338)==20-sum(r['action']=='use' for r in events)
+B101	server/acceptance/client11/boundaries/run.py	101	9f50d1d1004f1d68c9138486dbcd3f873c352382f688ed9d27a1541b53e527e4	assert set(p.locator('#player-menu button').all_inner_texts()) == {'关闭', '查看位置'}
+B102	server/acceptance/client11/boundaries/run.py	102	3405901f83c8b706aec2a129a4a200f57f5ca811aecd93c7774ccd5df045fecf	assert p.locator('#battle-attack').is_disabled()
+B103	server/acceptance/client11/boundaries/run.py	103	77bf5b392985e7b234c8d1a918bc2fedc77680dee51ef83e26b5016231c22ca9	assert peer not in p.locator('#monster-list option').evaluate_all('rows=>rows.map(o=>o.value)')
+B109	server/acceptance/client11/boundaries/run.py	109	14f0b3b30ae73dc98ee57f5b34d492eff40b831715646352c724e89ff1661df7	assert p.locator('#social-channel option[value=announcement]').is_disabled()
+B112	server/acceptance/client11/boundaries/run.py	112	142e9eccfd49937d2c478ae55a82686d34c300a315cfce5be5238a924be09f0e	inspect_panel(p, panel, '#chat-panel' if panel=='social' else '#'+panel+'-panel')
+B129	server/acceptance/client11/boundaries/run.py	129	1eb2766b788844bd96cfae01d64dba5229efb53dca477bba80ed157b7a4b8ab7	assert o.get_attribute('data-gear') == ('1330' if belt else '0')
+B192	server/acceptance/client11/boundaries/run.py	192	0eb7ac3cfba31ed7e769b7d492abd616fb720f606e33289c3b621ff80cf02752	trace('paid-route-cancel', version=before[0], gp=before[1])
+B204	server/acceptance/client11/boundaries/run.py	204	27fa6caae9ff66a81dd6e9fcf73086324988c9911ecb2c5997ba83950e7b4543	trace('draft-lost-on-disconnect', version=before[0], gp=before[1])
+B230	server/acceptance/client11/boundaries/run.py	230	2a8b62d815a9f0bc1de898e3498811c4bf5f98c226f92acb96b9a514689c486e	assert version(p) == before[0]+1 and balance(p) == before[1]-40 == 860
+B237	server/acceptance/client11/boundaries/run.py	237	afea8ef866ff0713fcafa81d0a0af96c9e863ec31441d014cd86e7cdfd64eb55	assert identity(p, cid) == before[2]+2 and balance(p) == 860
+B290	server/acceptance/client11/boundaries/run.py	290	4f1da7f4fcab30a8fec3e96a43ea668d0e33fa10a85ad0f90f956c8af9e60d55	assert [action for action, _ in actions] == ['grant','quest_start','pet_grant','buy','pet_equip',
+B79	server/acceptance/client11/boundaries/run.py	79	ab157ba6a2b2534f4c6a4fcaf09fcca6ca142d2550a113abf0d93d4f18393477	inspect_panel(p, 'creation', '#character-creation')
+B81	server/acceptance/client11/boundaries/run.py	81	e5fe298c2d7cb55ff2545d325158276570d3adcdb2b6c41c02f6dfec29022fa9	ui.click(p, '返回选角')
+B84	server/acceptance/client11/boundaries/run.py	84	e8354160bc0b1691407efffbc7d8929dd9edfd4ca1439e8b7564e7256facdbcd	inspect_panel(p, 'selection', '#character-selection')
+C129	server/acceptance/client11/controls/main.py	129	65d7efbde0d2e2dbd622236aed597ba48259d1b4e0fb6840f2059c9099b6621d	assert req['target']==pet and req['action']=='pet_'+location
+C144	server/acceptance/client11/controls/main.py	144	2877602526ce9f64bd45afbeaa0883823fa3cc06b4a8109ace196dd73b739634	assert p.locator('#pet-list').input_value()==order[i]
+C145	server/acceptance/client11/controls/main.py	145	d561f46ad026015f589e1895a298075cef5dd4c94276f4be02af8c0f291f95bd	assert p.locator(CARD+'.selected').get_attribute('data-id')==order[i]
+C147	server/acceptance/client11/controls/main.py	147	9cc3e27c3232f2a21e876e2322690a0b64bf05cc9e3666a9ded6f3dde420a21a	assert p.locator(CARD+'.selected').count()==1
+C148	server/acceptance/client11/controls/main.py	148	f2ee44d6178fe6516e7fbf1b8546a91866328d264ef6a58f512edf9a7f308cb0	assert p.locator('#pet-list').input_value()==order[0]
+C154	server/acceptance/client11/controls/main.py	154	89fa10d0f9021b4e45c478c0729cfb78c6930812b529c8c3c8382ab713df9917	assert not p.locator('#world[data-pet-move]').count()
+C160	server/acceptance/client11/controls/main.py	160	fb0b0e5b32d74007f7f780d23e8f4ab8453238c3fb224d5f91a3100823ba1b0b	assert cards(p,empty,'empty',pixels)==[None]*3
+C162	server/acceptance/client11/controls/main.py	162	51736c0622b7df121e95f394bfa6efbca241e625151a5f2292ef800cf129bf20	assert seat(p,key,'team',None)==i
+C169	server/acceptance/client11/controls/main.py	169	a384d516bc36c015e123cde6a47a82f35e3762053f63f85ce4954f162a39dc67	assert cards(p,prediction,'live-swap',pixels)==order[::-1]
+C201	server/acceptance/client11/controls/main.py	201	8688cc7bb6fbbb4e997881b49e22f75ae76041e4d0a62713344f86b94e4035f7	assert pixels>0
+C221	server/acceptance/client11/controls/main.py	221	777e5ae83f3d66d6a07d5d598ac7701a818857d47790bf181a42498996fbe384	assert len(fail)==1 and b.locator('#minimap-legend').inner_text().startswith('● 自己')
+C223	server/acceptance/client11/controls/main.py	223	c212c56aa8952c6df73a04ccab14034ca8c2a6d90f12426dcc8deae1cf6d63ff	assert b.locator('#minimap-tip').is_hidden()
+C231	server/acceptance/client11/controls/main.py	231	d897c6cf61763b425315f79ba9918246a7e1a7bfb48985dc879f30e1149eaac0	a.locator('#minimap-legend span').filter(has_text='马吉利塔北部（本段目标）').first.wait_for()
+C244	server/acceptance/client11/controls/main.py	244	afbf92bee8046300bbcc79bbc276dc4b5be2842163c7a7aa314f4839b58f7279	assert commands==(ui.paths['/api/game'],ui.paths['/api/move'])
+C246	server/acceptance/client11/controls/main.py	246	348cfe7ec2519a69c2ecd95e4d76ebd8f2758dd7f6e803bf93a253701e801617	hint(a,150,36,'原版提示 · 马吉利塔北部方向')
+C248	server/acceptance/client11/controls/main.py	248	a07c670838630cd885eaeb086532df98313e2d2d4ba9ff1ecbdcbb91ea442e02	hint(a,168,68,'原版提示 · 道具制造者')
+C254	server/acceptance/client11/controls/main.py	254	b8d503e857ff359810bf685a6dfd9efeeddf883bc9a0fd1ae7f30284e71484dd	assert moving.value.status==200
+C256	server/acceptance/client11/controls/main.py	256	5dfde9c4df41d4b508ad6817d31cc02bdf523450ea77b34b0d5df117ac3a6c38	projection(a,96,110)
+C258	server/acceptance/client11/controls/main.py	258	40a995750b02776219625e1714212848da50a4fcc45b27f959c3041ec75ed06c	projection(a,91,110)
+C267	server/acceptance/client11/controls/main.py	267	fe29b7ad41e20cc6a18e5e69580261126fe61440ef16c61f806cb0010b095f89	"a.locator(f'#nearby-players [data-peer=""{other}""]').wait_for()"
+C282	server/acceptance/client11/controls/main.py	282	668213b186a240fbdb928cff80584948661fbf9869aaa0f03d8a419475ee7ffc	assert [n.strip() for n in menu.locator('button').all_inner_texts()]==['查看位置','关闭']
+C287	server/acceptance/client11/controls/main.py	287	c05a3c6e1625e3eabdf282831509c7f9a2b471a5b3366a7eb39f8c3ced638961	assert not menu.locator('button').count()
+C288	server/acceptance/client11/controls/main.py	288	c52027e186ddab38551da7ad83b5bb12d8c26b7c6ff04b61cdfe8c8e2eb3b8ef	assert not a.locator('#nearby-players [data-peer]').count()
+C289	server/acceptance/client11/controls/main.py	289	a7c1ca8784182eca5258ee8e40f232a8fef4058820ddcad39f1e992fe32b7a12	assert before==(ui.paths['/api/game'],ui.paths['/api/move'])
+C300	server/acceptance/client11/controls/main.py	300	6e3610db3deb3034073049fc0345dda994d66f3ba3ad957d5fb72784576dd89c	assert key=='quick-'+skill and title==f'{name} · {mp} MP'
+C301	server/acceptance/client11/controls/main.py	301	7dac403f186b348f1b55341ab0156867fca68721889fa6fb0212dc7fbb1606ab	assert caption.startswith(str(i+1)+' ') if i<9 else not re.match(r'^[1-9] ',caption)
+C310	server/acceptance/client11/controls/main.py	310	ca66fb8d99422cb2d6146f71772a86917a20a050ae8d78057922b4461698631d	assert (ui.paths['/api/game'],ui.paths['/api/move'])==before
+C329	server/acceptance/client11/controls/main.py	329	06dbfec6867b96c94a725a471f43b5d8c5c323e38c999393f9ac6879bac414f1	assert req['action']=='use' and req['target']==target and not req.get('mode')
+C332	server/acceptance/client11/controls/main.py	332	8d379bee628e2b1fa46b7a447d41a19a3cd8ceb5fae3fc334a8c168a1c31a667	assert after==(before[0]-1,before[1]+amount)
+C356	server/acceptance/client11/controls/main.py	356	4e5e9a7a127b5db0d261e01d8422c8d012189f3e184265e5a647290c043a4fb4	assert req['target']==enemy and req['action']=='attack'
+C357	server/acceptance/client11/controls/main.py	357	be5471893447452cfdaff68f106cf7e2e98f8df5133d0a9c968df2b65c77af46	assert p.locator('#battle-panel').get_attribute('data-target')==enemy
+C367	server/acceptance/client11/controls/main.py	367	5762e5608c5a467826057d4ac860c0833317263b7bc39f1cc3df8985d10404b6	assert not p.locator('#battle-panel').get_attribute('data-target')
+C368	server/acceptance/client11/controls/main.py	368	d0cf6670a3044236ebb74d80dcbb73864a47c02649a1b4afff369bc2a2492f33	"assert not p.locator('#pet-list option[data-target]:not([data-target=""""])').count()"
+C369	server/acceptance/client11/controls/main.py	369	6a17eeffcc7ba0f641eeb75fe3fc951825cfb273e459caccbfb929e0ec4998be	assert actions[start:]==['attack','attack','stop']
+C389	server/acceptance/client11/controls/main.py	389	fee38f5bee91c5d3cf1568a49c9bc7c764b2038f1b984df6402d3f75a1e61c3a	assert (req['action'],req['key'],req['target'])==('cast','fireball',victim)
+C394	server/acceptance/client11/controls/main.py	394	bd3bab3aa16e334ed7f93be282fd704bd1ee35bf280132f68bf45fc76efc3526	assert desktop.meter(p,CARD+':first-child .mp')==mp-15
+C426	server/acceptance/client11/controls/main.py	426	36c8d19c3b0dd810dc4c4d6d1dc4ae4b8d49c93f2f3e15d1fd63e3b69c7d38de	assert int(a.locator('#skill-list option[value=fireball]').get_attribute('data-level'))>0
+C440	server/acceptance/client11/controls/main.py	440	52d200fe94f16c07c6bb3c60090236d775941b3a39bb35914fd688845aa94e6f	assert not a.locator('#world[data-pet-move]').count()
+C441	server/acceptance/client11/controls/main.py	441	3ccd2637879062778a2511a829e3b162cfcdc0ca5311027b7da01d14b20f84cc	"assert not a.locator('#walk-destination option[value=""003""]').count()"
+C443	server/acceptance/client11/controls/main.py	443	52fce21b1c156a30f900b84ccabc649aeee4b62983677e9f2ec2ab7c8e8093f6	assert a.locator('#world').get_attribute('data-pets')=='3'
+C445	server/acceptance/client11/controls/main.py	445	9ee3de3ae7e11e474f7f6d9cae7207e082d164b7b42962c9984b5c8f0bf46b8f	assert cards(a,field,'north',pixels)==order
+C462	server/acceptance/client11/controls/main.py	462	1ab11537c79568daf110637e8a15d8d6548b5ccb1f7616a1bdd4e8a6e46cfab1	assert cards(a,state,'relogin',pixels)==order
+C50	server/acceptance/client11/controls/main.py	50	91dbad5822436ef54f81e1a8337e97d3ab8160fb2a9ae3f46c60bdca02afa260	assert got[name]==want[name], (i,name,got[name],want[name])
+C68	server/acceptance/client11/controls/main.py	68	b1a9b343fa3500382d09c32d43461411d16919917a09a39076968269d8f8c4ff	assert image['size']==[32,32] and image['opaque']>0 and image['colors']>1 and image['hit']
+D139	server/acceptance/client11/desktop/run.py	139	a727c06764838d47eba75e4c0e0d5895f2c0e78ee21f0c107d06d9c287f1f03f	game(p, 'pet-grant-2')
+D141	server/acceptance/client11/desktop/run.py	141	f78f00661de62eff21a53b5f4ad9f1a681c5eab8324a1c671b7e5172027976a6	p.locator('#skill-list').select_option('fireball')
+D142	server/acceptance/client11/desktop/run.py	142	e5c1ed201f01e8a96aad235f7d679f33e5743ca548c2b57ebe261ca7ada127cd	game(p, 'skill-learn')
+D255	server/acceptance/client11/desktop/run.py	255	8d6244feb4133ae8b507b3aa379e1ca107bcdf6f88e601ea6c981bec9cbdffc5	"assert p.locator('#world').evaluate(""""""c=>new Set(new Uint32Array("
+D258	server/acceptance/client11/desktop/run.py	258	d79365cccd69157b6975e1601266a33fcae905dbf5ce41c43d301fe7bf55c357	assert w.get_attribute('data-weapon') == '5911' and w.get_attribute('data-armor') == '5905'
+D264	server/acceptance/client11/desktop/run.py	264	8385364511deb86de42e508e17b94265dc67eafb698f682e018c36ea7277080f	p.keyboard.press('n')
+D266	server/acceptance/client11/desktop/run.py	266	5e26a1014c26439625c5ece5f9e72b53b24888b2bcafa95e34c65e33a4a64ec8	"p.locator('#minimap-canvas[aria-label*=""出战宠物 1、2、3""]').wait_for()"
+D267	server/acceptance/client11/desktop/run.py	267	57ef918134e9eda8d03b1527b81af36c8024e8169926813f72902025709880a3	assert p.locator('#battle-hud .party-card:visible').count() == 4
+D268	server/acceptance/client11/desktop/run.py	268	f0074166a9e047a13f6af416e485ae8ede1c858afcae179eaad6b3e93d97c13c	self.mark(p, 'party', '#minimap-canvas', marker_slots=[1, 2, 3], cards=4)
+D270	server/acceptance/client11/desktop/run.py	270	7c3f72138dfcbb2430bc528d8c207a0d3ce32e5d265dfcfd93ae80c440ec8235	mini.wait_for(state='hidden')
+D281	server/acceptance/client11/desktop/run.py	281	f300b6121119592d1b3a7d0b079f26383735a27ec19d489fc4f512434ebf97cf	assert ui.paths['/api/move'] == before
+D286	server/acceptance/client11/desktop/run.py	286	c3c6074616050b94999ab194c7756a70b51fda2cde6701bec8eb9c085db921ec	assert event.value.status == 200 and [req['x'], req['y']] == [94, 110]
+D288	server/acceptance/client11/desktop/run.py	288	7f764b6a0b2071d8c1e7b342df96e1204174321f44e2f4bac60aa82d347b5db4	self.mark(p, 'moving', '#center', canvas_click=[94, 110], drag_writes=0)
+D298	server/acceptance/client11/desktop/run.py	298	c0a3754093be35d1320b03e858934d131403eed62a48b868dc01cc758d537bce	assert p.locator('#quest-list').input_value() == '401'
+D299	server/acceptance/client11/desktop/run.py	299	86ee46aeefb8d82c412ba337d3772ad7712626b1b71397aa78c98f583a47ee0b	assert '057' in p.locator('#quest-npc').inner_text() and p.locator('#quest-dialog').inner_text()
+D300	server/acceptance/client11/desktop/run.py	300	7ec914d365f293b3516e745ee17e4929739201d354ba66674a50c5c6e2cfcf30	self.mark(p, 'npc', '#quest-dialog', source='canvas', quest=401)
+D301	server/acceptance/client11/desktop/run.py	301	fada1dfa8f2be664d750b2c6b1a149f99b1f38c431e652d776d8aad2ce597d2c	assert p.locator('#quest-list option').count() == 80
+D303	server/acceptance/client11/desktop/run.py	303	4319fe862b6cea3c844f0ccbdec0ad96534d8b45f35f7b182fc9c94ac61f5319	assert p.locator('#quest-objective').inner_text() and p.locator('#quest-reward').inner_text()
+D305	server/acceptance/client11/desktop/run.py	305	7cbdd1dbfb2439b75cd9c5f6feddb64bde9a732313ff492cc47a6654a2d9014c	p.locator('#jump-skill-panel').click()
+D307	server/acceptance/client11/desktop/run.py	307	0ffcc4b4da98c1553b98e29d797bb47cc6813d1325e755ed3c3636f0ab4ef473	assert '15 MP' in p.locator('#skill-detail').inner_text()
+D314	server/acceptance/client11/desktop/run.py	314	5a8494e49d3d001affcfe910fe32679518f2f0c21241179eed239c1b6633161e	assert '实际 Lv.' in p.locator('#pet-vitals').inner_text()
+D316	server/acceptance/client11/desktop/run.py	316	0a2e722f2294c1863fb1a6675cb6f863c131f6338284f6ccab0e371cf492f87c	p.locator('#jump-game-gold').click()
+D317	server/acceptance/client11/desktop/run.py	317	5b54fb2211595cd74cb116d52b6e2b27e4f9beefac815dab719b9913fec44757	assert p.locator('#game-stats button').count() == 4
+D319	server/acceptance/client11/desktop/run.py	319	e72920aed06222d867e1b093b712d5a83132e9ecfcd3bab96fdda4343b9c4f02	self.mark(p, 'role', '#game-stats', unspent=points, xp=meter(p, '#game-xp'))
+D325	server/acceptance/client11/desktop/run.py	325	cfb7e594188dbc06e124c5cdc1cd6370e9529c02da47305d8d1847b8dbbb912d	self.mark(p, 'bag', '#item-name', selected=8345, equipped=2)
+D328	server/acceptance/client11/desktop/run.py	328	5268174006d3b482a3640fef97cd47a113304eb5b7c8ea179b72b6bd391969a8	p.locator('#shop-quote').filter(has_text='报价有效').wait_for()
+D329	server/acceptance/client11/desktop/run.py	329	4841cf112033465279a0cd4b8f787904dfc8e2f0e0ce91a33ec12145bda1d480	p.locator('#shop-tier').select_option('1')
+D333	server/acceptance/client11/desktop/run.py	333	094cf80f53ae6aa73507a3b746779777aade0924182bc0294f38d34780864efc	assert total > 0 and p.locator('#buy-submit').is_enabled()
+D336	server/acceptance/client11/desktop/run.py	336	dbd095161e692531042870e03eb2476d38182f90c6221bb577e4affffffe4690	assert p.locator('#buy-submit').is_disabled()
+D337	server/acceptance/client11/desktop/run.py	337	022de298421d2413ee34ec52eeca604eea906eb564b0f5442c5e97c9a5fbba38	p.locator('#storage-open').click()
+D352	server/acceptance/client11/desktop/run.py	352	0d5d0f7e9766db8f9bf0195fd3e48f907fa1514195ac3f3136142786c59e7f9f	assert name.evaluate('e=>document.activeElement===e') and a.locator('#social-request').is_enabled()
+D359	server/acceptance/client11/desktop/run.py	359	cdbce13ca82aaf5b0324e1b3d9db8013b035f96e9a7dd11739756b8db81ba2d1	assert box.input_value() == '中文草稿n17' and a.locator('#minimap-panel').is_hidden()
+D361	server/acceptance/client11/desktop/run.py	361	ae8e441353c9152fe15dbb080ff6f93bfaa2a9e0ef8020b0b292243a0ff6d95d	assert not box.input_value()
+D375	server/acceptance/client11/desktop/run.py	375	5bebddef10ae54b6d8a414c0a05a84b354d8f82d41bde3d1d206dc256450a644	self.mark(a, 'guild', '#guild-create', short_rejected=True, draft_only=True)
+D387	server/acceptance/client11/desktop/run.py	387	15504a931ad4d2fe0d7aa1626f19577dbdad9ccf5d3f8c639d23c0dbe4ceb0cc	assert cancel['key'] == accepted['key']
+D401	server/acceptance/client11/desktop/run.py	401	6b9b412e5c65eae8cd4e4aea5240d3463aa82de3e5dec210a7aefb8a14a005d2	self.mark(p, 'transition', '#walk-destination', zone='003', reached=[40, 187])
+D412	server/acceptance/client11/desktop/run.py	412	6b547e5e04c9178de5d8d8db7773745894feec43130eec1127623f4b88e5ab81	assert self.oscillators > count, 'no WebAudio oscillator after attack'
+D419	server/acceptance/client11/desktop/run.py	419	608fdfc964ecc70c569b167a6a5406f044927f99acb8864fa05100ce9d4c3a72	assert '15 MP' in result['result']
+D443	server/acceptance/client11/desktop/run.py	443	1e678bfc9a7c18116b91f344fd91d100955216bce8b818830ecb04059cf21657	self.mark(a, 'system', '#character-login', refreshed=True, logged_out=True)
+D82	server/acceptance/client11/desktop/run.py	82	8478981c052855cb9fde2ddc213a1ac3387472be8d9a74ce1a09d79a8b4f6227	assert cmd['action'] == 'navigate' and cmd['destination'] == zone
+D84	server/acceptance/client11/desktop/run.py	84	53d453e0fad9d8e0d909dcb75e8361e5b40d1a3f4c887f70d863e8147c7d80b3	assert int(p.locator('#world').get_attribute('data-entry')) > before
+E114	server/acceptance/client11/entry/main.py	114	5ea97a46ecd693da01eec058afb0ac3454cff182139e7ee7530edfb6a02bd6b4	assert elapsed >= 11.9 and len(held) == 1 and before == ui.paths['/api/login']
+E115	server/acceptance/client11/entry/main.py	115	5bd27db0119eff422677f06e60109fd497a5bb550ae0c1e96e287b8545fbd940	assert '上次请求结果未确认' in p.locator('#login-notice').inner_text()
+E116	server/acceptance/client11/entry/main.py	116	4d4122f860db755acf24f7411f9e5e4c1c93c29d28ea7e01f1f22e367587ad4d	assert not p.get_by_placeholder('密码').input_value()
+E118	server/acceptance/client11/entry/main.py	118	e4380e6cd6cb9e9070266ec85417eb60d6bf14b50d53d8d22b5b9abac76cc25e	note('fault-login-timeout', elapsed=elapsed, delivered=0)
+E132	server/acceptance/client11/entry/main.py	132	c183411fc600489cb3e6ead1353d037a436a7e6fde8959cfab49eed89037d60f	assert r.status == 409 and r.json() == {'code': 'NAME_TAKEN', 'committed': False}
+E143	server/acceptance/client11/entry/main.py	143	c3f0ead8d08f72ac632b6ad16de63d3233269d22f87f8070b9d3363432755a7e	assert c['id'] == cid and c['slot'] == index % 3 and c['name'] == ui.NAMES[index]
+E144	server/acceptance/client11/entry/main.py	144	2e2ddc852db04adc5e73c47c432185b45be2453928acb848056443cb162c44d0	assert (c['template'], c['type'], c['head']) == (str(index), index, ui.HEADS[index])
+E145	server/acceptance/client11/entry/main.py	145	666d32e5d4b099f61cdb504bb0e81b11269a0647ae0799d5fca04464320628c4	assert (c['map'], c['cell'], c['entry_layer'], c['content_version']) == ('057', [91, 110], 254, 2)
+E165	server/acceptance/client11/entry/main.py	165	66433762242d44ab6ffb971828afdce2b6a4910326bd73c4a1baa321e2c88f52	assert s['entry_generation'] == int(p.locator('#world').get_attribute('data-entry')) > 0
+E201	server/acceptance/client11/entry/main.py	201	968fedd873b5d7ca778e7128c092208a1e67677b418b52a594801dbb50ba103f	note('fault-recovered', sameIdentity=True, repeatedWrites=0)
+E219	server/acceptance/client11/entry/main.py	219	570c6d3333de60fdf2cddb6eb7219fa023ac660a55e62e14bf63be7cd3e02f95	assert (body['action'], body['target']) == ('grant', 'gold')
+E223	server/acceptance/client11/entry/main.py	223	4ff1c65bebf4a4a2d52a9063cf63a0cd97fb643968b5a46deaa375f8829df7af	assert sum(r['request_id'] == body['request_id'] for r in s['receipts']) == 1
+E236	server/acceptance/client11/entry/main.py	236	5c9ce1c3c86631387f7f610d40c7659e75d8f92cda551c32f06e6b6789df9c41	probe(p, 'game', dict(fresh, request_id=secrets.token_hex(16)), 'ALREADY_CLAIMED')
+E273	server/acceptance/client11/entry/main.py	273	6e10d1e87336b271b796ddeafdce162585973bb0b1363aee66374afbfdc83564	assert p.locator('#bgm-enabled').is_checked() == (label!='muted')
+E283	server/acceptance/client11/entry/main.py	283	06953d13b078121b727da521e6d04747297bca32aa451d78b88b8e7bc03a715d	assert audio['src']==BASE+f'/map-bgm/{track}.mp3' and not audio['paused']
+E284	server/acceptance/client11/entry/main.py	284	05da8856dea1ec96e4253593a20abd6ba6da106d7e74d3bb85f07379d1f0e89c	assert not audio['muted'] and audio['volume']>0
+E285	server/acceptance/client11/entry/main.py	285	2b8e0676312f04d48e08a15655b14ac285b9c2b31c492999db54948b23d28797	assert last['time']>first['time']
+E331	server/acceptance/client11/entry/main.py	331	18413429e4007dad13d8b7aa770ce79bf822646767da2294516e5d1af4147cca	assert '1707' not in p.locator('body').inner_text() and '重制版' in p.title()
+E332	server/acceptance/client11/entry/main.py	332	01e3e883a04aa146d388060d9ac3c9a8b40572ffbc6345fac1bb6244ad9e2991	assert p.evaluate('()=>!window.LiveConnection && !window.worldPreview && !!window.RemakeConnection')
+E348	server/acceptance/client11/entry/main.py	348	39c308bf6df88fe709aebd1f49850d9ac813976ad71f6bc18feabb20255405a1	note('music',login=6,selection=0,disabled=True)
+E357	server/acceptance/client11/entry/main.py	357	853118a706a531dd0580397405b0d02eedecfefda428d4bd7c5802cefc500c86	assert p.get_by_role('button', name='创建新角色').count() == 0
+E359	server/acceptance/client11/entry/main.py	359	a99990103ef3cf24124656b9981b149b66c23f99f60557ff8f4780c90281026a	check_roster(s['characters'], ids, [0, 1, 2], set())
+E388	server/acceptance/client11/entry/main.py	388	41576f3a668b7ba5b3bbc0d985075847683cce7e127b3cafafd38967257d10e0	music(p,cdp,'selecting',0)
+E394	server/acceptance/client11/entry/main.py	394	12239e49ffb6e7a6054c4235ca0d0066d067ba6bf017ced875af4b9145f2da44	assert selected.value.status == 202
+E395	server/acceptance/client11/entry/main.py	395	113ff3032e504e2d1353a7b7c7e7cbc31fcc09513b8404aba61bdfbc7fc92c85	world(p, i, ids[i], 1000)
+E397	server/acceptance/client11/entry/main.py	397	b9e62d4317831f42d6022cd93231ed4541324f5f501dfe7e068f85b5d2d9b1cb	music(p,cdp,'entered',101)
+E398	server/acceptance/client11/entry/main.py	398	e908bdd8f4609f390c2312515370817f1e01ef5fdd5d5d3cbf5ef5c80d29c451	ui.logout(p)
+E400	server/acceptance/client11/entry/main.py	400	0d228bb8571d1d79e40973ea66e4c967b3355e9da48d33720c6d5c645f448cfc	music(p,cdp,'logout',6)
+E407	server/acceptance/client11/entry/main.py	407	faef534282c0e424b826f5e0abebbb85877a84e08df39a10485e56f25d8063e0	assert scripts == set(verify(render((web/'index.html').read_text()), True)) | {'world-data.js'}, scripts
+E81	server/acceptance/client11/entry/main.py	81	917f0933fb49b96818198d5923f575d9bebdb9cd2120de8199633b190595ed0c	assert r.status == 302 and r.headers['location'] == '/?mode=remake'
+E83	server/acceptance/client11/entry/main.py	83	88e351152344d09532dc2ec837f98df9f794718b3d2907bb4d1b57c9fde5ae36	assert r.status == 200 and r.body() == html.encode() and r.headers['cache-control'] == 'no-store'
+F145	server/acceptance/client11/feedback/main.py	145	10cd075be861719e7e307cbe4fcf97c3a41443cdb4750691e3247799fa15847e	assert float(slider.input_value())==value
+F152	server/acceptance/client11/feedback/main.py	152	b0114b3dcb69653b6559debde48539879dcc27544aef9989bae254957bb7ccd7	assert not rows and tones==expected and enabled.is_checked()==active
+F176	server/acceptance/client11/feedback/main.py	176	1205a526f0f2226610a399a19b2ebd40e14d42dad95b6ac4b633af43211dcdbe	assert ev.value.status==200 and (req['action'],req['target'],req['x'],req['y'])==('pet_move',pet,96,110)
+F178	server/acceptance/client11/feedback/main.py	178	0d6ed37cdc9557b48d45382ef29fdf6f25d200c7043dacdcc1e378b1fa151ba9	assert p.locator('#world').get_attribute('data-cell')=='91,110'
+F181	server/acceptance/client11/feedback/main.py	181	66613666a40b6ffcb66870068fee6f6048730213ba89ed61afcfffcaf31023d0	assert game['target']==pet and reply['result']=='宠物跟随'
+F191	server/acceptance/client11/feedback/main.py	191	0775dc292633e04d25c973eda6ea3b96afbc400a0beb99153ce83d255ab09952	assert req['action']==('pet_attack' if solo else 'attack')
+F192	server/acceptance/client11/feedback/main.py	192	ef6f3aa0ad836dc59ece0ba60a8d79cf1bdc65e49fb85b7d8a754f264abaada6	assert req['other' if solo else 'target']==enemy
+F211	server/acceptance/client11/feedback/main.py	211	3f98d86bbdc691af52f616c784bfe808263b083ef252bb48353c1dfdce2a5dce	assert req['target']==pet
+F241	server/acceptance/client11/feedback/main.py	241	564bb8cb993eccff62d0fe597ef14aa306629af8f9f58f33230102ee42bfef6b	"b.locator(f'#drop-list option[value=""{key}""][data-mine=false]').wait_for(state='attached')"
+F242	server/acceptance/client11/feedback/main.py	242	57f2b7ec4a7e31dcc5abc9c143079a4df8de3f08ee079bd26595f7e3e0e90c69	assert matched and hits
+F246	server/acceptance/client11/feedback/main.py	246	382d51dcac9d79937bc138ba3cd9baef780ad7a39ff8a52e6ac878eb210c85ef	assert cmd['target']==key
+F248	server/acceptance/client11/feedback/main.py	248	8e67c7a0948c423265581e13086861e758e2eadef660ff5db549a72a5f16a7a4	"page.locator(f'#drop-list option[value=""{key}""]').wait_for(state='detached')"
+F250	server/acceptance/client11/feedback/main.py	250	881f2bb44211ed8cc9639f7bd607d04215624549f84e2aa4f44770b79bb7f2b8	pickup(rows,count,cmd,answer)
+F27	server/acceptance/client11/feedback/main.py	27	bae5eb5f59cdfb7c096d3af2cb30944f45bd85fe253f70086bc48ba9db37674b	assert hits and len(hits)==tones, (len(hits),tones)
+F34	server/acceptance/client11/feedback/main.py	34	eb6fb05cb7738e168c3aa5d20843704c2fd0ef0852a9622c244402b066512e69	assert cmd['request_id']==one['request_id']==answer['request_id']
+F36	server/acceptance/client11/feedback/main.py	36	40b01f3a05d00fbec4af45ab86563bbf9a747621fdf15c65044965558aaa74c4	assert PICK.fullmatch(one['result']) and not DAMAGE.search(one['result'])
+F49	server/acceptance/client11/feedback/main.py	49	3a8e0df022699f128b030f69da15dcd7e849d1dfa4b3835a7e886a4612ebd786	assert data['tones']>=2 and data['muted_events'] and not data['hidden_tones']
+G126	server/acceptance/client11/progression/verify.py	126	6e88dbda0f64fd7e33daf6c3651b93a69b8a788d632b5b3df0bf9635aff7cfd8	assert r['level']<=observed<=hero['level'] and thresholds[observed-1]<=r['xp']
+G128	server/acceptance/client11/progression/verify.py	128	462858e24512a34c7d0d1859a6e4df9484758025eef173aabd69fdeb561d1bf0	assert thresholds[hero['level']-1]<=int(hero['experience'])
+G145	server/acceptance/client11/progression/verify.py	145	632854246dc57db3968a743c0f1ff09057be81881bec56664005e4129785892f	assert xp == r['xp']
+G154	server/acceptance/client11/progression/verify.py	154	c90d2bc090e3d8c216649f817cef38eac748d4a7f4bad9c365169b90bf72bac0	assert r['state']==quests.get(q,0)+1
+G157	server/acceptance/client11/progression/verify.py	157	ac553941576e8a156960b89face18a2c6d94ad0e985ed208a41dc7a7717b9aac	assert r['crystals_before']-r['crystals_after']=={201:3,202:5}[q]
+G163	server/acceptance/client11/progression/verify.py	163	0eaad5d0a52835e3a573328003d2518f0b703df86d49f7fb759581682185f75f	assert xp == int(hero['experience']) and pickups > 0 and maps['003']
+G165	server/acceptance/client11/progression/verify.py	165	d7904034a39b9bb19ed8c03e4629efc383b5f27309f70c28466f6c1310dfdcf8	assert actions['pet-team'] and actions['buy-submit']
+G169	server/acceptance/client11/progression/verify.py	169	4d0e5046397b8f24203f0bdff1cfe32be6bfff4dbb8e2bb10a4a936a8a6ba3ee	assert pet_growth > 0 or any(p['xp']>0 for p in end['pets'])
+H128	server/acceptance/client11/petchecks/main.py	128	e5103d40c4ab8610d0891836dc741bb8698e74950fa08cea8c2fb57733d381cd	assert len(readings)==2
+H168	server/acceptance/client11/petchecks/main.py	168	c4a3f441c8705e4411845244365a2ed2e4d92f5ada40e1daa982adc1f333823e	assert p.locator('#item-split').is_disabled()
+H169	server/acceptance/client11/petchecks/main.py	169	6ed5fee5689b0cbe35706b7f780034e893b371cd5cf0d19193886b8ff65d5f18	assert game(p)['version']==before['version']
+H175	server/acceptance/client11/petchecks/main.py	175	9c1d8d64f85e150ebc8837b850258c727f67f6bd39d1d340199778e97fa25f38	assert len(rows)==len(data)==len({v['slot'] for v in rows})
+H181	server/acceptance/client11/petchecks/main.py	181	89094034178590f8797178b72d0817d7d68072bbf857b50b45fa4e415e53981d	assert new==dict(keep,id=new['id'],qty=3,slot=79)
+H188	server/acceptance/client11/petchecks/main.py	188	bd001e4986e9badf2bb0bcc0fd5eaecdb561ad1f8bae1ad44d2da4d060e06037	command(w,p,'item-move','move',target=new['id'],slot=dst)
+H191	server/acceptance/client11/petchecks/main.py	191	fd2159474dab5ca8274c14c3b7e94ce8fe6e34164a0e3861354a622eab1d3909	assert bag()==split
+H195	server/acceptance/client11/petchecks/main.py	195	9e4eac3e8683f94387be0c778bacfeb1ae60a4092c8f666cc398d63df62c0b41	command(w,p,'item-merge','merge',target=new['id'],slot=keep['slot'],amount=3)
+H198	server/acceptance/client11/petchecks/main.py	198	fd2159474dab5ca8274c14c3b7e94ce8fe6e34164a0e3861354a622eab1d3909	assert bag()==split
+H199	server/acceptance/client11/petchecks/main.py	199	a9044a74bf3225e153983560864c2f642975b6ce200686b17a45d4dd3d0b65ee	command(w,p,'item-sort','sort')
+H202	server/acceptance/client11/petchecks/main.py	202	6e1c9ecac94b70a4c0c66071dce5ee26cf60d01006dc9ccfb3684af854ebc5a4	assert {k:dict(v,slot=split[k]['slot']) for k,v in after.items()}==split
+H271	server/acceptance/client11/petchecks/main.py	271	08b9de07032623743b4e5c496b6cc17192062d03db6354cae744c49e21724476	assert gp-m.gold(p)==offer['fee'] and all(m.count(p,k)==n for k,n in costs.items())
+H276	server/acceptance/client11/petchecks/main.py	276	02925cadcb7e4821af4b467be5555a2f1db8253ced3c1c6a8ab6ad73b38c21dd	assert '狩猎拳套' in p.locator('#item-name').text_content()
+H277	server/acceptance/client11/petchecks/main.py	277	de1e8b5e88701b60109801f4371bc224ab207287ef74772cc59d5f56b4a17227	assert 'Lv.12' in p.locator('#item-description').text_content()
+H332	server/acceptance/client11/petchecks/main.py	332	a369980d4419c7a4e2b1471371a2cc4928e02f6602fd9ff0f5a37b804e674599	assert inspect(self,p,'after-'+tag)==values
+H344	server/acceptance/client11/petchecks/main.py	344	9f81bfbf9303caed111ca752ffdbd2e243bca75b80a7bf4991bab407ccb0483b	pet_move(self,p,a,'pocket',0,b)
+H347	server/acceptance/client11/petchecks/main.py	347	4c56ffe9060a23ae316414ab187d293a3011f4daf75bd1763925518076d03596	assert inspect(self,p,'reunited')==twins
+H354	server/acceptance/client11/petchecks/main.py	354	82afc028de26854cb27eb57daa62a67788cf898174de9ac3bce1d549b7497ce0	item=change(self,p,item,'item-equip','equip','bag','gear')
+H355	server/acceptance/client11/petchecks/main.py	355	3cd43df1d6f911559b098420e5f8d6b4141c4fae04b3803c680c592bff8776c7	item=change(self,p,item,'unequip-weapon','unequip','gear','bag')
+H359	server/acceptance/client11/petchecks/main.py	359	883a234aba51147772ccfa37db71a7b1ef3083ddc529ebf9dea8e5e128de3c7d	item=change(self,p,item,'item-deposit','deposit','bag','vault')
+H366	server/acceptance/client11/petchecks/main.py	366	cd3400de2e90ecc03ef421f52583a42ea66af458f2530b2ad3f3e1ef574404a6	assert m.choose(p,201,0,'vault-list')==item['id']
+H367	server/acceptance/client11/petchecks/main.py	367	3e97a39784bd39555e65c94370a8dfce9ae6d297c120311fb67fabb706fc0c35	item=change(self,p,item,'item-withdraw','withdraw','vault','bag')
+H374	server/acceptance/client11/petchecks/main.py	374	30253ef29f8b697cc2dcfec970a32e942efcf3bd8dddc0358566bc1716e29cd5	assert game(p)['economy']['gear']['weapon']==item
+H56	server/acceptance/client11/petchecks/main.py	56	8a81d99077fd2f4fc273e7ba15d98ac86d6e50077838eda5e765fd1fbe1c9baa	assert transfer(old['pets']['list'],new['pets']['list'],uid,place,slot)==swap
+I131	server/acceptance/client11/performance/run.py	131	4aa3f93a3f4b9b7f5ec398cdf7fadc090ecc981f04fece54fc180207fc8d7b85	"p.locator(MAP+f'[data-pets=""3""][data-peers=""{n}""][data-peer-pets=""{3*n}""]').wait_for()"
+I142	server/acceptance/client11/performance/run.py	142	13a65203d97624cce935d1d358485a71ee90092f38509e8a45b44df18839f245	assert body['action']=='move'
+I186	server/acceptance/client11/performance/run.py	186	cb92d1d5260908624bf3fab637035e7d66eec63334786335fbf59aebd33d4ddb	monitor.mark('travel', destination=dest, click_window_ms=finish-start)
+I208	server/acceptance/client11/performance/run.py	208	2505dee5c099a0def8d0a1aebfc9b6825148c1b7634688b5c2b895de3a38a231	assert monitor.paths['/api/login']==logins and monitor.paths['/api/events']>streams
+J104	server/acceptance/client11/bands/journeys.py	104	79f65b4923d033fa5f8d42cee732fb3c55d628b9ec97e0cef04663993a0bd940	assert snap['grants']['quest:'+str(n)] and snap['quests']['states'][str(n)]==2
+J109	server/acceptance/client11/bands/journeys.py	109	6698892c9af69c9d0a2ad380e7c2a15d67e630361ed838b0925eb8f659066cf7	assert int(fresh['kind'])==q['core'] and fresh['hp']=='0'
+J123	server/acceptance/client11/bands/journeys.py	123	f21d2fce6adc61c309232c9a25ec91a671ad5ee29c8a3c221db968b874c5d264	battle.rest(p)
+J383	server/acceptance/client11/bands/journeys.py	383	1d03578323070a955784e79d1379bee499196630ab1400857359b2c1ddb04003	assert new['bank']['bound_bank']==old['bank']['bound_bank']+min(amount,old['bound'])
+J388	server/acceptance/client11/bands/journeys.py	388	d23b5f75447938ccbf8fdd980081b8347bf47e4666ff5026ca71e849a4ce5823	assert before['zone']=='057' and before['xp']>0 and before['assets']['bag']
+J395	server/acceptance/client11/bands/journeys.py	395	1bd3a009532df54fc5082102e55e9835d3b0e562b464d8abf0e25c1e7ab66c63	assert battle.xp(p)==before['xp'], 'enemy defeated instead of respawn'
+J398	server/acceptance/client11/bands/journeys.py	398	44dea9f353f0713da3aff7e9b20d5ce56c70927e9b404daa16e11b2ef18ff722	assert hp==limit and hp>0
+J400	server/acceptance/client11/bands/journeys.py	400	1b9256f480d5370ba79696449179ebc32f53ef99ce6122491691e7a5c7a3dd6a	assert mp==maximum
+J403	server/acceptance/client11/bands/journeys.py	403	7c00fb6e5ff7d787078f59c315eab5c59e940a9a29c29ccce92a8690962b52aa	assert after['gp']==before['gp']-expected
+J404	server/acceptance/client11/bands/journeys.py	404	438a33792263d1a9ef1d65b58cff62267eacc64687ef15b99e671d4535a3a4b9	assert after['bound']==max(0,before['bound']-expected)
+J437	server/acceptance/client11/bands/journeys.py	437	6f10ab04c85385bc8f803a84d2ab1dee55c2c78c5a193961256fe4f710acade4	assert world.state(p)['map']=='006'
+J440	server/acceptance/client11/bands/journeys.py	440	e6815b5d300b948d58e5e6d0d4bee467dea53d15689e878fdac267a445bfcd35	assert int(pets.byid(p,uid)['hp'])>0 and market.count(p,434)==scroll-1
+J463	server/acceptance/client11/bands/journeys.py	463	09728e4b68a6ae1405bc817a8534edd7596ddecab2b7787771f93fadf9eb02d0	assert balances(p)==before and pets.byid(p,uid)['place']=='team'
+J64	server/acceptance/client11/bands/journeys.py	64	97f4c140ee082fb08c1cdce4dd87fc8ece6383d38d7881cf068450740fe4922d	assert market.count(p,431)>0
+J66	server/acceptance/client11/bands/journeys.py	66	7e16191f47ec4bfc3b2c017f1bd1721f9fca31fa1b46136d825ce754be476bf2	self.mark('scroll')
+J90	server/acceptance/client11/bands/journeys.py	90	c7072631d4d9b0000996d36268c1cdd9664bfc9522489ff0cc69f9943860dc68	assert int(state['state'])==step and state['near']=='true' and state['allowed']=='true'
+J93	server/acceptance/client11/bands/journeys.py	93	2428374e70943a814e509a41131417ea1fdef39dad2cd033015786d8965d70f1	assert zone(p) in label and q.get('npc','') in label
+K55	server/acceptance/client11/ledger.py	55	9647ab41f6532e3c5a4f0e6627c5c47dd1039075fa96d32e57857a003eb77ab3	assert r['grants'].count('quest:401') == 1 and len(r['trades']) == 1
+K57	server/acceptance/client11/ledger.py	57	e93c3e76f94e5535b6a22e03bed0a53a0d50dc226391ff6887f7281ffeb090f8	assert dict(id=cid, request=result['confirmations'][k], trade=trade, gp=gp,
+K62	server/acceptance/client11/ledger.py	62	5154ac2d34a73f1dc87ef943e5cafc28dde0abac917d89bf567a240aec12bea9	assert not c['trades'] and not c['receipts'] and not c['picks']
+K74	server/acceptance/client11/ledger.py	74	883a7dd3e7a467232f8a15a8e58c68b43f64884254e81081270bae7e3a7d484f	assert sum(r['xp'] for r in own)+12 == out[k]['xp']
+K75	server/acceptance/client11/ledger.py	75	e8d4957625d63f9c08eeddb8454f7c0a7f783732e17f9e5ec2a6dd4c646bf6ca	assert sum(r['gp'] for r in own)+1000+(-2 if k=='A' else 2) == out[k]['gp']
+L17	server/acceptance/client11/coverage/maps.js	17	483f3b02861aafb36c62d484ea64f6634c92c1d6e1fb37efdb0d9348cc8e0eff	check(music.context?.track===zone.bgm,'track');
+L26	server/acceptance/client11/coverage/maps.js	26	ccdb86d7f78c4e74a6256b11b1fa5957e19d5f5025b01c39c1195faf46a68b9d	check(data.map===map && objects.naturalWidth>0 && ground.naturalWidth>0,'atlas');
+L31	server/acceptance/client11/coverage/maps.js	31	ae0ad90c7e5971d9775eafb286a2620316ad22c026bb39d78b19e347e31b9d50	check(blocked>=0 && !nav.walkable({x:blocked>>8,y:blocked%256}),'collision');
+L42	server/acceptance/client11/coverage/maps.js	42	cb6f1d9677cd26778ed5861b27a054b8933113cdb2d3305ccb2bd63b3bc529d0	check([0xffdb65,0x63e1ff,0xff96c8,0x00ff00].every(c=>palette.has(c)),'pet/owner pixels');
+L57	server/acceptance/client11/coverage/maps.js	57	4876fca0ad112745fe550c8e9a78d90913ae12e996bbf138b2fc73f08a65c4e4	check(hit&&hit.action==='quest'&&hit.x>=0&&hit.y>=0&&hit.y+hit.h<=400&&labels.includes('◆ '+q.npc),'NPC '+q.id);
+L61	server/acceptance/client11/coverage/maps.js	61	9bfe47fef3eee2e3a7d417aa74a8bcd19cc26aa5c836eaa281fd2a7b6c0dc571	check(mini.canvas.hidden && mini.legend.hidden,'stale entry');
+M38	server/acceptance/client11/bands/main.py	38	0ba796b5bb4d93bea5af8a4c555916a65df6b2073ae6f73d276f0257b7507749	assert (record['wallet'],record['fee'],record['left'])==(wallet,fee,wallet-fee)
+N103	server/acceptance/client11/social/main.py	103	e2021c279c7de5852a5837b145649ebe8b5834bebf614115c2ab6f14bdba3d08	assert not social(a)['friends']
+N128	server/acceptance/client11/social/main.py	128	675193319d522241a02203fe06c50e1f2f1c664f1cf2e7fe46814a28a5d4a9f0	assert {m['id']: m['role'] for m in g['members']} == expected
+N138	server/acceptance/client11/social/main.py	138	1a41ce28f261417ccb3c15e4c69e95c84c6182b926c07e1e1d1ba14a047f85c7	assert bool(p.locator('#guild-disband').count()) == (own == 'leader')
+N139	server/acceptance/client11/social/main.py	139	eb136a569c8258e6e62b9a4dbb07cb8a95d97c68a652a145cee4fa00b76689b5	assert bool(p.locator('#guild-notice-save').count()) == (own != 'member')
+N161	server/acceptance/client11/social/main.py	161	601f9f15e6b7953033deb6eb0ef9c4dc2d075c4923540491bf8460e45d7ac735	request(a, button, 'kick', 'guild')
+N165	server/acceptance/client11/social/main.py	165	759b56e11e0843013826516f481ccd1602a1147879e8e28b17e9d8857917c2a2	assert result.status == 403 and result.json() == dict(code='SOCIAL_DENIED', committed=False)
+N168	server/acceptance/client11/social/main.py	168	d128c355d3498fc3875cccd332269b1cfa5c76a72fbd67ed5a6f0a12a0913137	assert c.locator('#chat-text').input_value() == ''
+N169	server/acceptance/client11/social/main.py	169	cf294243474b58104f2369019aca697486541cf006f4a754ce6ef5777543bc92	assert c.locator('#social-channel').input_value() == 'nearby'
+N238	server/acceptance/client11/social/main.py	238	202e25cb8ca43d61f1cf39e92e559e4a629ff8d1fdffb422bb04d77ae251bd11	request(b, '#social-privacy', 'deny')
+N239	server/acceptance/client11/social/main.py	239	ce411a741c162448f224f97defc1668c84b93993f14076fc4d56383558414ead	send(a, 'private', denied, bn, True)
+N240	server/acceptance/client11/social/main.py	240	71d7416e989f5fb9b0111ad136ab754ce8663be2aace06bebe2f2d8e3656822e	friendship(a, b, 'reject')
+N241	server/acceptance/client11/social/main.py	241	cd8916f1630902c9ad5c1d6ebae98c5062109aebaaf0fe1f8037947f72aeaeb2	friendship(a, b, 'accept')
+N242	server/acceptance/client11/social/main.py	242	5bfc548d4dbc7e48f762d40cdc058c4561f39dff9e4caf1015a0055e70140f11	send(a, 'private', first, bn)
+N244	server/acceptance/client11/social/main.py	244	e69df4fd22bbb314074608d012f986d7873e2dd8d9c169c25e91303e1beb4ab2	send(b, 'private', reply, an)
+N247	server/acceptance/client11/social/main.py	247	25e0760b79922a18e7db56614de7df5133419250a2fd82d05965af26993b5eb9	request(b, contact('friends', an)+' [data-action=block]', 'block')
+N248	server/acceptance/client11/social/main.py	248	901314b26b81548b64240b3184fbedd271a22dbb412e15e6508c3a5fb27c6db8	assert not hidden(b, [first])['friends']
+N249	server/acceptance/client11/social/main.py	249	caf9daaa75a9820bb78982a56b8896adf8a3d6d7a1e24abb307222a8ff80586e	request(b, '#social-privacy', 'allow')
+N250	server/acceptance/client11/social/main.py	250	e16c851f2fd251c00847c250204397b0ca7609dce53412931cccca059a5f404f	send(a, 'private', blocked, bn, True)
+N251	server/acceptance/client11/social/main.py	251	2e1b36fddcd221ced042601e85563c5663b801132f0a2b8a37e0cd6d6f3e55b2	request(b, contact('blocked', an)+' [data-action=unblock]', 'unblock')
+N255	server/acceptance/client11/social/main.py	255	97ed150d7ad7f2ee6800e0138e1f73280a2a341f4b2542724426691e7e5b96c1	a.locator(contact('friends', bn)).filter(has_text='离线').wait_for()
+N256	server/acceptance/client11/social/main.py	256	58624f95bcf6eda2aa1e3f90bf265605db19cd07246b4dab407f3a6fad5446fc	send(a, 'private', offline, bn)
+N257	server/acceptance/client11/social/main.py	257	d79b1a95646b07f150564c4e6b6d4cc7a23b36d7ad9c842e4d63661984ad9a33	b = self.enter('B')
+N258	server/acceptance/client11/social/main.py	258	628628c26412872e03f8f9cb73351176afe96edc13be96cdf7855f2334e2dc7c	seen(b, offline)
+N260	server/acceptance/client11/social/main.py	260	70b3bf2222c1b0fbb30f7d3148ad12d14e942f738318260059b4ce18b715d18c	a.locator(contact('friends', bn)).filter(has_text='在线').wait_for()
+N261	server/acceptance/client11/social/main.py	261	9842e3c7372a2e0e64987b659469e60b1eb8488c1711ae92558867c8ed5c2d15	send(a, 'nearby', local)
+N262	server/acceptance/client11/social/main.py	262	7d158810bd706a6c9808aa16a4737b63311fefd5650e5b86d18332be47b93547	seen(c, local)
+N272	server/acceptance/client11/social/main.py	272	6d7b8fa3a97beffec2f07d01c7e079ea9edde9ebae2f6ec53a4e470f4b935b33	assert not guild(a)
+N274	server/acceptance/client11/social/main.py	274	cd2aa416972ba3aac53e145a3045246fd1acd78c740f0539e02bdb69e9d4799d	a.locator('#guild-intro').fill('一起远行')
+N275	server/acceptance/client11/social/main.py	275	cbce8f3842af92dd8f4a00eb41106988766cbd3acd36b64450683f583d095ae6	act(a, 'create')
+N277	server/acceptance/client11/social/main.py	277	311e731802b682a809c13be7bc7d82f258698bc54389911f76bfd7cd72b89f9a	assert g['name'] == self.name
+N281	server/acceptance/client11/social/main.py	281	3eeb5d5971344c4e799c026a4a7d6eb5b3441445a27c8ef0ca0fcfa4b2e42fc2	act(b, 'create', error=(409, 'GUILD_NAME_TAKEN'))
+N282	server/acceptance/client11/social/main.py	282	709e8e17df9243e3c0273c3b7eceed96efe35208aacb56008b9395139d74b2d1	act(b, 'apply', key)
+N283	server/acceptance/client11/social/main.py	283	222d6df04560cfaa2cadd5bf910808ac7d6e9a7518f0df2fa9abf0e5f91a6b73	act(a, 'reject', key, bid)
+N285	server/acceptance/client11/social/main.py	285	8f049590ac138f5fd6af3169811ee1f3b8d6a4bd40bc135527f2501ea9129390	act(a, 'approve', key, bid)
+N286	server/acceptance/client11/social/main.py	286	94efb2d7ce94a2db302998ebc26c96174afa50f38abff8ddce0e167de5942306	roles(b, key, {aid:'leader', bid:'member'})
+N287	server/acceptance/client11/social/main.py	287	b0d6aa0c1e1522fbd7c20958d908622f504c5da45cc624eb59141f66d6540a77	act(a, 'promote', key, bid)
+N288	server/acceptance/client11/social/main.py	288	6b6e691bdf7e5063db655e0cd843a8acfed691fb95fb8137c0c0c7ff21663d51	roles(b, key, {aid:'leader', bid:'deputy'})
+N290	server/acceptance/client11/social/main.py	290	06212e15816d03aa1e54a96ad0ed6b4f9038a1bbdcb4eb8fb4368ca4621befde	act(b, 'notice', key)
+N291	server/acceptance/client11/social/main.py	291	a037f3ee726ed11cc19bb31a6b2087f47b5a72f0b969a347f9f5c0857effb135	assert guild(a)['notice'] == notice
+N292	server/acceptance/client11/social/main.py	292	0506fb17feead271e236b29c98734388c3235a0b1d3338dfd651e8a44495ad71	assert not hidden(c, [notice])['guild']
+N293	server/acceptance/client11/social/main.py	293	8e61c10f11f8fb71025715abe022b6a4e3c194c0281c6c4c48608b47eca3c4c0	for answer in ('decline', 'accept'):
+N294	server/acceptance/client11/social/main.py	294	34a001fecc217ba0e6370e34ee248c7b3665891080080931c534c020e17143c3	act(b, 'invite', key, cid)
+N295	server/acceptance/client11/social/main.py	295	9737f237ee57f63ef697d5b8113e87125d33b4587734a9ee20922f5fdbfcf96c	act(c, answer, key)
+N296	server/acceptance/client11/social/main.py	296	c3b53bf2daa0f0608bb95a360175b0d857d5a693b5ba1262f6a5e3b09d68c8ee	roles(c, key, {aid:'leader', bid:'deputy', cid:'member'})
+N298	server/acceptance/client11/social/main.py	298	16748f623834ab27d5d1d6fdb356e68b7649dd9172a42134fe278cd40d240c06	old_scope = send(c, 'guild', old)['scope']
+N300	server/acceptance/client11/social/main.py	300	215b04c680b4e66b6b55cfa2750eb32b400d1219265fd218614e3d026d2ee984	act(c, 'leave', key)
+N302	server/acceptance/client11/social/main.py	302	1756765bad4410461486e0e3ede2345c52c7a142547bec59a2ad7e93af7888a9	assert not hidden(c, [notice, old, gap])['guild']
+N306	server/acceptance/client11/social/main.py	306	89f63a98078b39c2ba9e79f974bf43eb5a47a43e6dbb42a06bb8ec07925b3c83	assert v['guild_scope'] and v['guild_scope'] != old_scope
+N313	server/acceptance/client11/social/main.py	313	c1e9e34a116dce74dd57d82ec946c6ea509f94ac048355fdcf369c5513a914ac	assert fresh['scope'] not in (v['guild_scope'], old_scope)
+N315	server/acceptance/client11/social/main.py	315	1e0ad1f6a158407ebe59e07420da331ae138cf6fa013f6555a59db15ff9c72a3	act(a, 'demote', key, bid)
+N316	server/acceptance/client11/social/main.py	316	89015d320b4fa0573310879881045d797102629858572817831c92eb2252b337	roles(b, key, {aid:'leader', bid:'member', cid:'member'})
+N317	server/acceptance/client11/social/main.py	317	cb6a4abac7aeee04b01da8774d1dd76433cadc2e135b6b53742bad4ace95b0e1	act(a, 'transfer', key, bid)
+N318	server/acceptance/client11/social/main.py	318	53df1a4d7e0be50f2e332193a9cc581ff9203757047eac2e82df1d9f2f9373a4	expected = {aid:'member', bid:'leader', cid:'member'}
+N330	server/acceptance/client11/social/main.py	330	15021e6ce8d956d76b617cd9cbddfce81f5845ac990805d2176c6f07b7f750ad	assert roles(p, key, expected)['notice'] == notice
+N334	server/acceptance/client11/social/main.py	334	f6c32b8d629c525d6a59d3570d1bd6ded1e3495b205c40a8236a15c809d47764	assert [f['id'] for f in page['friends']] == {'A':[bid], 'B':[aid], 'C':[]}[k]
+N70	server/acceptance/client11/social/main.py	70	53fcbb6c87462fa25a4ee8277673cf516ed19f813b53421d3f2699df30f4abad	assert (body['text'], body['channel']) == (text, channel)
+N95	server/acceptance/client11/social/main.py	95	ba525ae1e09884fced58b98ada0ec5948fbe7e2ba89e1f17c258f3661d92741d	request(a, '#social-request', 'request')
+N97	server/acceptance/client11/social/main.py	97	9d48699f0508f319a8305c6d1e92d5724c2c47070289c4f737dadda1ca9efd11	request(b, contact('incoming', ui.NAMES[0])+f' [data-action={answer}]', answer)
+O69	server/acceptance/client11/coverage/maps.py	69	9900c301aac433d2499298fde968eed8d467d158f7c9f9fcce47f816fa3c3c41	assert row['map']==name and row['gates']==len(z['portals']) and not errors,errors
+P211	server/acceptance/client11/party/main.py	211	0583e2d0b86fb7422dca4e1e5578264d0d1918e7788d3bdd75e78e28efef7c2c	if leave or d.message.startswith('最终确认本次交易？'):
+P245	server/acceptance/client11/party/main.py	245	906978b00d1f915e18f12d1e434c3d1a8b04ff0342319bcb8c3a43ae863fb082	assert not c.locator('#trade-panel [data-side],#trade-history details,#party-body [data-member]').count()
+P252	server/acceptance/client11/party/main.py	252	43489609f2a1c4c76de444cecf65e8b0fc7368b29dc4bfefcdf4f1f02a6a799b	log('observer-'+label, frames=self.frames-start, checked=len(self.private))
+P265	server/acceptance/client11/party/main.py	265	738f9c759c1cf70dc387b7183b6d2c7a55718e943f811e44c3290264e25abd53	assert visible & allowed == set(expected), (key,label,visible,allowed,expected)
+P279	server/acceptance/client11/party/main.py	279	b7f8753e8318a79bb8867afde08dd03c52ff112698df601f34c834e58d5af62f	assert all((target in text if expected else '同屏队友' not in text) for text in (legend,aria))
+P295	server/acceptance/client11/party/main.py	295	4543cb7e0a5611c332c78f18b09cfca85790ce330cfe6bb395e3ce469b427c80	assert blue > self.blue[key], (label,key,blue)
+P297	server/acceptance/client11/party/main.py	297	b0de39c13cce443a8fa9829459582237eecb9b6167350b4941c184f49fdcf21b	assert blue <= self.blue[key], (label,key,blue)
+P359	server/acceptance/client11/party/main.py	359	8d51070b686b966f7c2382669df366fce4081f459c1731d569aa6fafeea5d3dd	assert body['action']=='leave'
+P366	server/acceptance/client11/party/main.py	366	06d1827049288bff92595d8b80cdc012d94fb667faf1ca5239bed24af4d95127	a.locator('#party-title').filter(has_text='1 / 6').wait_for()
+P372	server/acceptance/client11/party/main.py	372	fd40a8bc1ae9cff226be2d5884dbada2ca8530c9703a6605ff8a023a210b5ff8	log('peer-map-left', unchanged=True)
+P390	server/acceptance/client11/party/main.py	390	52a54d9497e88650bfaa851e40da587909a7f39c27e07b514c82f5bc93e7199d	"click(a, f'#party-body [data-action=invite][data-target=""{ids[""B""]}""]', 'party')"
+P391	server/acceptance/client11/party/main.py	391	7eef5c6219278f92f5ac65d29323273f42feded6c6a9de5dde072ee050290c7c	click(b, '#party-body [data-action=accept]', 'party')
+P396	server/acceptance/client11/party/main.py	396	0678718af5d0dfe18ab1d77773a87a195056199405067bb17de3e3c26cfd889d	assert {m['id'] for m in v['party']['members']} == {ids['A'], ids['B']}
+P398	server/acceptance/client11/party/main.py	398	c17ef26b87ac1ce7f4683960c129a1c8097c8554a25eefd793b252dd90b7a973	for channel in ('team', 'private'):
+P404	server/acceptance/client11/party/main.py	404	8365287d9d41d3294965954e1f78905791a82fe58e1461ded9c53d50161676e3	a.locator('#social-channel').select_option(channel)
+P406	server/acceptance/client11/party/main.py	406	5c7f227987e37d45b6b82262d2d0e1fa0263d3cbb9fc519ce11ab11b2adc378d	a.locator('#chat-recipient').fill(ui.NAMES[1])
+P409	server/acceptance/client11/party/main.py	409	c45785ff6c8383593803c7731cf1646bf68b5afcbc5ecc26730f1a4367619c85	b.locator('#chat-messages p').filter(has_text=msg).wait_for()
+P468	server/acceptance/client11/party/main.py	468	9665e2f427252e24b1e4bc3d55391911cd53da0f6c2bbd788547780f5abbb6fc	log('kill', enemy=enemy, gp=gp, xp=xp, shards={k: shards(after[k]) for k in 'AB'},
+P562	server/acceptance/client11/party/main.py	562	e4cc16d5c6daeec1cba5e54cb36f1890f293c95ff9d1fe87fb9a0d374553d0c9	log('expired-invite', request_id=answer.request.post_data_json['request_id'])
+P615	server/acceptance/client11/party/main.py	615	a79e24ba4679e904d05bf2cff92249f772312b3c3b2f9fb1d3a047107aa82b91	log('cancelled', key=cancel)
+P66	server/acceptance/client11/party/main.py	66	5c56f7e13225f5d65f062f97d93526990fa2ef0fef7c51303107293aab4e85ff	assert set(peer) == set('weapon armor hp max_hp target_id id name type head level cell moving direction pets preview'.split())
+Q102	server/acceptance/client11/coverage/combat.go.in	102	4414dbf46b1aad8a4294f36f1595f43097cf3f0f86b53b48eb2e3ad5c9940c0d	"reject(""INSUFFICIENT_MP"", p, target, pet)"
+Q110	server/acceptance/client11/coverage/combat.go.in	110	80f2a33e70792d28fb25247be07c79d552b2374dce787796453677a13af1d4f8	"if code := a.Cast(&ch, p, s.Key, target, pet); code != """" || ch.Hero.Stats.MP != h || ch.Assets.Pets[0].MP != m || row(a)[""remaining_ms""] != s.Cooldown {"
+Q139	server/acceptance/client11/coverage/combat.go.in	139	287e69ce3ef57ec9eae1ba75a45707fac1c88e1d815cb7febfd28f67c4781636	"if !strings.Contains(out.Message, ""中断"") || b.Interrupt(actor.Hero.ID) || row(b)[""remaining_ms""].(int) <= 0 {"
+Q150	server/acceptance/client11/coverage/combat.go.in	150	a58a944ff7a6bace372d929b7faa60d01d469a6dd37b045c563435578959168f	"if row(a)[""remaining_ms""] != 0 || a.Cast(&ch, p, s.Key, target, pet) != """" {"
+Q160	server/acceptance/client11/coverage/combat.go.in	160	27581bfc739b4a043f788820cd58588a713bde39a1ebac1c5050e94feb33622f	"if out.Message == """" || strings.Contains(out.Message, ""中断"") || a.Interrupt(p.Hero.ID) {"
+Q166	server/acceptance/client11/coverage/combat.go.in	166	7b246a4347c7b6cb58a3d4d57b81161293004ed8a942568de9b7af287e1a3061	"if Learn(&ch, s.Key) != ""SKILL_MAX"" {"
+R113	server/acceptance/client11/competition/main.py	113	40ca725afdc20adfa46bca3517aa1a9c5eb354b985094a28d70253d619fbe858	assert released >= deadline
+R158	server/acceptance/client11/competition/main.py	158	c7e51800ac5ebbb03bb7e4e03889805e5404893185b8b4fdae931e0bb679f953	assert current['revision'] == initial['revision']+1
+R222	server/acceptance/client11/competition/main.py	222	515e6523eb0a7dc2d94a37877f4742e4adf21036096237aabe5587135bb8ab73	flow.log('both-streams-and-dom-before-B-http-response', key=key, seen=seen, release_ns=release)
+R242	server/acceptance/client11/competition/main.py	242	3f0ee8607cda4d2f59f9b57c41a4b32036f97ff53b42ae94b6bd9f4052e7b78d	reject(a, route, cmd, 'PARTY_STALE')
+R247	server/acceptance/client11/competition/main.py	247	d370a5e25bd2c38e2089b6ffd727e8af14e7b584ea1ab7757b0bc51f22cd4cbf	assert [m['id'] for m in now['members']] == [ids['A']]
+R248	server/acceptance/client11/competition/main.py	248	a72e52822415fca410e69760cb506c3fd219038ef2fad191608a486396dea117	assert not flow.social(b)['team'] and not b.locator('#party-body [data-action=mode]').count()
+R311	server/acceptance/client11/competition/main.py	311	187b60f360b3ee3d39f7a75873d6b629e7142fd781e5a42637c74d3ca2024006	assert record == reference
+S112	server/acceptance/client11/storage/checks.py	112	291102193814ac36461c4d744d8761e6f8d867a2b5b69a4bc2aafa99916f2dc6	reject(w,p,'pet-unequip','FULL','背包已满')
+S113	server/acceptance/client11/storage/checks.py	113	4be0e5d49c858888be70da9ea2f6c38c17d9287231824aa7db5fdb65141dd014	assert pets.byid(p,a)['gearId']==worn
+S128	server/acceptance/client11/storage/checks.py	128	e79168ddc5b4966af2c16c97aa5983102d63f183c106ee634793b31e674a3929	assert len(recovered)==1 and recovered[0]['bound'] and recovered[0]['kind']==1330
+S135	server/acceptance/client11/storage/checks.py	135	4e72c2ec1b729059a7286b2939b20b24543422ec356bdefa2d3ef5e32be52a74	w.note('pet-unequip-retry',returned=worn,equipped=equipped)
+S157	server/acceptance/client11/storage/checks.py	157	5ab002f3812dbe8d138aed1146726b0acbd4c014cd2b8050029582fbcc057d4d	assert bool(current['sets'])==(k==5982)
+S160	server/acceptance/client11/storage/checks.py	160	5848d081bb8fe3b37a9e002465ba560102cf90e5753fbd26a564798bdc0f4e70	assert bonus['id']=='garnet' and bonus['stats']==[0,5,0,2,0,0]
+S172	server/acceptance/client11/storage/checks.py	172	7ff92f4fa3dce7ae8f8746bc5b08894711b534b43949627b900aa4b2a755fee8	assert all(restored[k]==full[k] for k in ('gear','effective','sets'))
+S20	server/acceptance/client11/storage/checks.py	20	1cdadf9baf32319d840e26731b579812b4e5ed5eb9b9bc8f1099f9cf05260b02	assert projected(before)==projected(after)
+S200	server/acceptance/client11/storage/checks.py	200	f18f9be5c5bb43dc33ae3e928b35f7cd8c3db695b558be89ebadc3ec5171fa49	assert not market.count(p,230) and market.gold(p)==gp+5
+S203	server/acceptance/client11/storage/checks.py	203	b5dcdf59a9d8c1179a0d3746f1de15eaf8d2de442653469fb846d168437c07a7	assert not any(v['id']==uid for v in after['economy']['vault']+after['bag'])
+S225	server/acceptance/client11/storage/checks.py	225	aa3d04bfdd299392c8ab2dfadd4e76b13b1ada25e3b5a4f6018ac40d36155ff1	assert row['guaranteed']==(misses==2) and row['cost']==100
+S230	server/acceptance/client11/storage/checks.py	230	387e923d4cdc577ff8ccaae095437a517a148021cbda1fc1618f3f450f6a81a7	"assert f'连续失败 {misses} 次' in preview and f""成功率 {row['chance']}%"" in preview"
+S244	server/acceptance/client11/storage/checks.py	244	53ece7fe2a518d11bb4aa006f3d808e7acc700e250faf07f61006293cd5b3067	assert misses<2 and after['list']==before['list']
+S245	server/acceptance/client11/storage/checks.py	245	e5f2379b1c811c00d448dc9e691a63ddf69e0bbfd279b95957943998d44ee271	assert after['mix_skill']==before['mix_skill']
+S250	server/acceptance/client11/storage/checks.py	250	6279fe4a81ed5311baa4e53a0dd553f7f89b095ff9e49ba1599060faa6bd94e1	assert previous-{v['id'] for v in after['list']}=={main,sub}
+S252	server/acceptance/client11/storage/checks.py	252	1e8167415af458c292234969053669947e17727ee1de1621a64b1f4c2a63553b	assert child['kind']==53 and child['bound'] and child['level']==row['level']
+S254	server/acceptance/client11/storage/checks.py	254	7fad03d7c5e79a63dad378fcf2426e53fe87cde650b21040f6d831c434f8f00d	assert after['mix_skill']==min(10,before['mix_skill']+1)
+S27	server/acceptance/client11/storage/checks.py	27	c26a86d5b49328ae423c3450895406a9f68625315f608ca8b45c9495c67a1542	assert '整单绑定' in p.locator('#buy-total').inner_text()
+S30	server/acceptance/client11/storage/checks.py	30	9179e15e6e60d86f78ed8c3b137e864daea834b6fcb699b7b65c546a75903475	assert market.gold(p)==prior-100*qty
+S52	server/acceptance/client11/storage/checks.py	52	efca93642b9a8cdbff026d9607cc3a40f26d60bbb2450b76d6d515ca07460d28	assert market.items(p,8345).first.get_attribute('data-slot')=='29'
+S55	server/acceptance/client11/storage/checks.py	55	9ed7e2da8ab0a3e05d9cfa3fb59520fa06f507f4a173ec6a936abb061cbda5db	for control,amount,expected in [('bank-in',1000,1000),('bank-out',400,600)]:
+S59	server/acceptance/client11/storage/checks.py	59	d5cf577f23220db096d993b91f492518a82db07b3fe9fa446fd17bd98f8de608	assert int(economy['bank'])==economy['bound_bank']==expected
+S60	server/acceptance/client11/storage/checks.py	60	14e5182b7e9d5175572f14ffbdaefdb500764335ba214e469f19e461503cb7b9	assert market.gold(p)==economy['bound_gold']==25000-expected
+S69	server/acceptance/client11/storage/checks.py	69	59fd633cc5e154a94f756c1caf2ff9164a9c2e49723f42413391a1b54cf8f535	assert len([v for v in pets.roster(p) if v['place']=='vault'])==80
+S75	server/acceptance/client11/storage/checks.py	75	7ff5364edb3eefd99dbb7c911e29452a5f9faa567b7dd0830133417e7ee66520	assert pets.byid(p,a)['place']=='team' and pets.byid(p,a)['gearId']==belt['id']
+S79	server/acceptance/client11/storage/checks.py	79	551c242189b3f2750b379caf9f1f119c674f0caa57bb078c78b4ec8c61c65809	assert [v['id'] for v in game(p)['bag'] if v['kind']==1330 and v['bound']]==[belt['id']]
+S99	server/acceptance/client11/storage/checks.py	99	93f8ac7bb946b5da3369c2ed1bdc07f6e77c40d125251cb5798f19dad56d0eed	assert '80 / 80' in p.locator('#vault-capacity').inner_text()
+T106	server/acceptance/client11/bands/team.py	106	00b9c2b0d2b139cf90293bf6de1d8fc77292fa54131a4d969e6f76efca710245	assert [m['id'] for m in row['members']]==ids
+T107	server/acceptance/client11/bands/team.py	107	18c020d2972f7894b20a87dfe0b13de823d461b00e869dd5ff612e46c37a12a0	assert all(m['online'] and m['level']==180 and 0<m['hp']<=m['max_hp']
+T220	server/acceptance/client11/bands/team.py	220	641a1578751c69874e9291787411550d58edfc59f0d72a3cdda87db0dfaa0a88	assert reports[1]['totals'][key]==reports[-1]['totals'][key]
+T251	server/acceptance/client11/bands/team.py	251	bd06e74275d8153d35a5de72714ec116d865bb49864a440d980bc75e6f9e43f1	assert verified==proof[k]['ledger']
+U221	server/acceptance/client11/workshop/main.py	221	45a083d5805527874bdb033dbf603e70bef5d4edce76ab67b860a8fd6bbb9c61	assert gp==market.gold(p) and ore==market.count(p,5407)
+U225	server/acceptance/client11/workshop/main.py	225	b841db382fc6705ffccd8b5f06d7a787013863213b6053dc5c0a5339ab1c8942	assert gp-market.gold(p)==cost and ore-market.count(p,5407)==offer['needs'][0][1]
+U259	server/acceptance/client11/workshop/main.py	259	ce077aa98614a34f1becd8ffcfdab8aaf8bda5de3a6d8a864830c102d441f562	assert hat['upgrade']==10 and hat['id']==uid and not hat.get('bound')
+U276	server/acceptance/client11/workshop/main.py	276	def845d03a540c5981cc8c592b4ec4885359bcca90f78ebe5f97933399fef5d0	r.pets.pet(p,uid,'revive')
+U281	server/acceptance/client11/workshop/main.py	281	b17b5e4f61af8cd53ab4d95609ba93d6ac13c34132e64e44b9aeda7af6be4fe0	assert '此方向暂无可用配方' in p.locator('#pet-preview').inner_text()
+U282	server/acceptance/client11/workshop/main.py	282	0bc83c87da142d4ae699ce697c54f4773321e408f3e6cd673ff8f518a8ea9641	assert p.locator('#pet-mix').is_disabled()
+U296	server/acceptance/client11/workshop/main.py	296	ce2a3f82c678c43f4e42ef5a1f6a7c975c75a1a4241aee57a2f5a1f3d31ae420	assert r.market.gold(p)==gp
+U299	server/acceptance/client11/workshop/main.py	299	c6de36f77d3b01a854244789688839beb0c5b4480d801d09a983b0b26a53ba1a	result=self.confirm(p,'pet-confirm','pet_mix',not i)
+U379	server/acceptance/client11/workshop/main.py	379	39cacbf50c8cb509c90f818f1baef2bef5d39abe3dc60c59ad34bfd2abc38d19	assert '+10' in line.get_attribute('aria-label')
+U386	server/acceptance/client11/workshop/main.py	386	5f13b8bfa2878a994f802e3c5ef94e34463f27d8862415642cff6528199acb97	assert r.market.count(a,230)==1 and gp==r.market.gold(a)
+U426	server/acceptance/client11/workshop/main.py	426	e90e23879885f2f1e36661793c1eae264c405db76f60293fd543e83eae32cde5	self.note('final', key=key, confirmations=ids, superseded=superseded)
+V135	server/acceptance/client11/calendarcheck/observe.py	135	d6912fa2aed1d5173d58811cb14c9cbf39ce4afe113df455f0c112ad6804d6c5	assert material['request_sha256']==sha256(req['request_id'].encode()).hexdigest()
+V190	server/acceptance/client11/calendarcheck/observe.py	190	4530f49d2cd209afd157fae7370a7f8d9bbec01bc5267a59bebb3a59d1f5be10	assert [(r['quest'],r['state']) for r in rows]==[(n,s) for n in CHAPTER for s in (1,2)]
+V199	server/acceptance/client11/calendarcheck/observe.py	199	87a0dafb5ac13a209dc776d12ae10ed26461fce3231c7bf260dca30c89bb2eff	assert e['previous']==counter[n] and e['total']==counter[n]+1
+V210	server/acceptance/client11/calendarcheck/observe.py	210	2a26ba9d6c137cc85da02a6715d92ad4ec3786769cb44ac78c932e3ac2236599	assert counter[n]==paid[n]*(quests[n]['kills'] or int(bool(quests[n]['boss'])))
+V71	server/acceptance/client11/calendarcheck/observe.py	71	faad3847806dfcfdcd80f71979f917aea70cd06e13ee31fadb863b158c2fe528	assert before>=need and before-after==(need if q['consume'][state-1] else 0)-reward
+W154	server/acceptance/client11/extension/play.py	154	2fdf36b48ade860e16f735984bbd97dc1d9d3e0b86ea8e53d34166fa1611c4a5	assert stage=='pocket' and option.get_attribute('value')==egg['id']
+W198	server/acceptance/client11/extension/play.py	198	6928e0392eba5be185ce937fcad5407d800ff1841f3420b7caf0ce2b82d0537f	assert draws>0 and 1<=kills<=25
+W204	server/acceptance/client11/extension/play.py	204	2b63b28ffbbe66e7b0ef64f5152df7499b02e05ad63c0ed1490b669dce9ad3e6	g.cmd('pet-revive' if p.locator('#pet-revive').is_enabled() else 'pet-scroll')
+W216	server/acceptance/client11/extension/play.py	216	9b2e71aff26fcf9ea90c0e9e43c4d540d4b765c098b21353c5be60ef80fe02da	if (trained['level'],trained['xp'])>(egg['level'],egg['xp']):
+W220	server/acceptance/client11/extension/play.py	220	648fa44e83025b9e539082f28eed64ea9ff625e06e0f049b6d5b71dba4a797ca	assert trained['id']==egg['id'] and trained.get('iv',0)==egg.get('iv',0)
+W382	server/acceptance/client11/extension/play.py	382	6778960a3fef081e68c1551e36655cdea439039fccbf8a685126a1e6752d9876	"assert p.locator('#shop-buy input[data-slot=""0""]').input_value() in ('','0')"
+X26	server/acceptance/client11/boundaries/contracts.py	26	2a709fea44a7dca7870900ffb778d5a01b81272fabe30ac86aeb63f96b3d61e9	assert not CLOSED.search(row), row
+X42	server/acceptance/client11/boundaries/contracts.py	42	d7ccd2ce92d3f62d49dca17bc3fbe5bd8d51fba2d36feb46f9b406bc1ca0fec7	"assert set(re.findall(r'""/api/([^""]+)""\s*:', routes)) == ROUTES"
+X45	server/acceptance/client11/boundaries/contracts.py	45	3150a59d17a2055f52bc6e47e7c466e114f35105534a7ff324cc45b4a7bd5963	"assert '""/api/quests/'+key+'"": true' in retired"
+X46	server/acceptance/client11/boundaries/contracts.py	46	7d42ab1ad74aa2064e461aed40266acfc492b28022941cbf772b5518b564b4e3	"assert 'reject(w, 501, ""UNAVAILABLE"")' in api and 'if retired[path]' in api"
+X50	server/acceptance/client11/boundaries/contracts.py	50	7f2036e43d9ea47da6de27925533bd683979406c2300656bbdbc001f8d60a39c	"assert set(re.findall(r'""([a-z]+)""', ' '.join(cases))) == GUILD"
+X53	server/acceptance/client11/boundaries/contracts.py	53	7346e001534e44a917571380bba7baef277e372cce43eeea937519bdb0e85e32	"assert re.search(r'case ""announcement"":\s*return rejection\(""SOCIAL_DENIED""\)', social)"
+X59	server/acceptance/client11/boundaries/contracts.py	59	40a113ffdce7b7403a9d1495f1cf50f6cd3d0dcd25cb645dc95e9589cbeb41e3	assert all(k in target for k in ('return a.inRange(c, id, Reach)', 'for i := range a.mobs',
+X62	server/acceptance/client11/boundaries/contracts.py	62	3c5763887546911b99606fbf58b74a358d162d852ba98d9247d359c78e3ca2cd	"assert re.search(r'action != ""quest_start"" && action != ""quest_finish""\) {\s*return ""INVALID_TARGET""', quest)"
+X65	server/acceptance/client11/boundaries/contracts.py	65	7b7a7d499d0c0700b26355106c8601c5ffd2fa52c5b3d3e59d1255c1cc9b2a48	"assert all(k in equip for k in ('return ""PET_EQUIPPED""', 'TakeOne(a, 1330)', 'case ""pet_unequip"":',"
+X68	server/acceptance/client11/boundaries/contracts.py	68	b12dbbf3c61ef089f2c5b1570d439818be835ecd8fc56582c3570b501f346c28	assert 'if p.Gear.Kind == 1330 {' in pets and 'return 3' in section(pets, 'func GearBonus(', 'return 0')
+X70	server/acceptance/client11/boundaries/contracts.py	70	8cecea12715e9d54b5617e4936c532d2c34c871ba9ef9838d0ba417557bab7c4	"assert re.search(r'case ""buy"", ""sell"", ""deposit"", ""withdraw"", ""bank_in"", ""bank_out"":\s*return trade\(a, ch, cmd\)\s*default:\s*return ""INVALID_ACTION""', inventory)"
+Y82	server/acceptance/client11/compat/peer.py	82	040ab634aabc157acd9b13ad4a6b00465ba4694d359be49c45af3305339acca4	assert chat.count()==1 and chat.locator('p').inner_text()=='你好'
+Z142	server/acceptance/client11/restart/verify.py	142	6403456811ce25271c885e89bb8cdbf14714fc361e21e609a867841afaf8b7aa	assert before[0]['rules_digest']==meta['rules'] and commit==reboot
+Z26	server/acceptance/client11/restart/verify.py	26	0b02c094e6e72ae710f8711692f574f03b4a3f66da052b667ed438e3739840db	assert result['old_state']==[200,401,401,401]
+Z62	server/acceptance/client11/restart/verify.py	62	1aa4288582fc7063468e465296a6eb45dbd41ee5082530d692cc35bb262a43f6	assert [first['saved_version'],last['saved_version']]==result['saved_versions']

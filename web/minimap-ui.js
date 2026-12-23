@@ -48,6 +48,34 @@
     Number.isSafeInteger(row.generation)&&row.generation===a.generation&&finitePoint(a.pos);
   });
  }
+ // Same actors as the scene, restricted to the current local projection.
+ // Different arc segments keep each slot visible even on the owner's tile.
+ const petColors=['#ffdb65','#63e1ff','#ff96c8'];
+ function remakePets(world,actors,project){
+  const pets=[];
+  for(const pet of world.pets||[]){
+   const actor=actors?.get(pet.id),row=actor?.row;
+   if(!row?.mine||!integer(pet.slot,0,2)||row.slot!==pet.slot||row.id!==pet.id||row.kind!==pet.kind||
+      !(pet.hp>0&&row.hp>0)||!finitePoint(actor.pos))continue;
+   pets.push({...project(actor.pos),slot:pet.slot});
+  }
+  return pets.sort((a,b)=>a.slot-b.slot);
+ }
+ const allyColor='#63aeff';
+ function markAlly(ctx,q,p){
+  // Leave the owner's green square and the three outer pet arcs readable on shared cells.
+  const together=Math.hypot(q.x-p.x,q.y-p.y)<10;
+  ctx.beginPath();ctx.arc(q.x,q.y,together?9:5,0,Math.PI*2);
+  ctx.strokeStyle='#07234b';ctx.lineWidth=together?4:3;ctx.stroke();
+  if(together){ctx.strokeStyle=allyColor;ctx.lineWidth=2;ctx.stroke()}
+  else{ctx.fillStyle=allyColor;ctx.fill()}
+ }
+ function markPet(ctx,{slot,x,y}){
+  const angle=2*Math.PI/3,start=slot*angle-Math.PI/2;
+  ctx.beginPath();ctx.arc(x,y,13,start+.08,start+angle-.08);
+  ctx.lineWidth=7;ctx.strokeStyle='#102816';ctx.stroke();
+  ctx.lineWidth=4;ctx.strokeStyle=petColors[slot];ctx.stroke();
+ }
  class MinimapUI {
   constructor({document:doc=root.document,navigation=root.WorldNavigation}={}){
    this.doc=doc;this.navigation=navigation;
@@ -90,7 +118,7 @@
    this.name.textContent='当前地图';this.position.textContent='坐标：待同步';
    this.status.textContent=message;this.legend.hidden=true;this.legend.textContent='● 自己';this.lastPaint=null;
   }
-  paintMarkers(data,destination,hasPets,alternate){
+  paintMarkers(data,destination,hasPets,alternate,slots=[],allies=0){
    const routes=this.context?.routes||root.DailyRoute,ctx=this.ctx;
    if(!routes||data.width!==256||data.height!==256)return;
    const edge=routes.edge(data.map,destination,alternate),labels=[this.terrain.native?(hasPets?'■ 自己 ▪ 出战宠物':'■ 自己'):'● 自己'];
@@ -112,7 +140,7 @@
     ctx.strokeStyle='#d6f5e8';ctx.lineWidth=1.5;ctx.stroke();
    });
    markers.forEach((m,i)=>{
-    const active=m.to?m.to===edge?.to&&!!m.alternate===!!edge.alternate:m.destination===edge?.destination;
+    const active=this.context?.remake?m===edge:m.to?m.to===edge?.to&&!!m.alternate===!!edge.alternate:m.destination===edge?.destination;
     if(active)highlighted=i+1;
     const p=badges[i];
     const label=m.to?'往'+(m.label||root.MAP_WORLDS?.[m.to]?.label||root.FRONTIER_MAPS?.[m.to]?.label||m.to):m.label;
@@ -122,12 +150,18 @@
     ctx.strokeStyle=active?'#173636':'#d6f5e8';ctx.lineWidth=1.5;ctx.stroke();
     ctx.fillStyle=active?'#173636':'#fff';ctx.fillText(String(i+1),p.x,p.y+.5);
    });
+   const allyIndex=allies?labels.length:-1;
+   if(allies)labels.push('● 同屏队友 '+allies+' 人');
+   const petStart=labels.length+1;
+   if(slots.length)labels.push('出战宠物',...slots.map(slot=>'◜ '+(slot+1)));
    if(this.legend.textContent!==labels.join('　')){
     this.legend.replaceChildren(...labels.map((text,i)=>{
      const label=this.doc.createElement('span');
      label.style.display='inline-block';label.textContent=text+(i<labels.length-1?'　':'');
      if(!i&&this.terrain.native)label.style.color='#76ff86';
      else if(i===highlighted)label.style.color='#94ffed';
+     else if(i===allyIndex)label.style.color=allyColor;
+     else if(i>=petStart)label.style.color=petColors[slots[i-petStart]];
      return label;
     }));
    }
@@ -136,11 +170,48 @@
    this.context=null;this.terrain=null;
    this.blank('进入游戏并同步后显示当前地图与位置。');
   }
+  syncParty(party,until){
+   const c=this.context;
+   if(!c?.remake)return;
+   // The personal page grants membership only. Never plot its distant or stale coordinates.
+   const id=c.world.player.id,members=party?.members;
+   const online=m=>m.online===true&&m.map===c.map;
+   const allowed=typeof party?.id==='string'&&party.id&&party.self===id&&Number.isFinite(until)&&
+    Array.isArray(party.incoming)&&Array.isArray(party.outgoing)&&
+    integer(party.version,1,Number.MAX_SAFE_INTEGER)&&Array.isArray(members)&&members.length<=6&&
+    members.every(m=>typeof m?.id==='string'&&m.id)&&new Set(members.map(m=>m.id)).size===members.length&&
+    members.some(m=>m.id===id&&online(m))&&members.some(m=>m.id===party.leader)&&
+    (party.id!==c.partyId||party.version>=c.partyVersion);
+   const ids=[];
+   if(allowed){
+    c.partyId=party.id;c.partyVersion=party.version;
+    for(const m of members){
+     if(m.id!==id&&online(m)&&c.world.entities?.[m.id]?.id===m.id)ids.push(m.id);
+    }
+   }
+   if(c.allies?.some(i=>!ids.includes(i)))this.blank('正在更新队伍位置。');
+   c.allies=ids.length?ids:null;c.until=until;
+  }
   sync(state,generation){
    if(this.destroyed)return;
+   const c=this.context,remake=state?.source==='remake';
+   if(remake&&(!state.world?.player?.id||state.world.map!==state.map||!integer(state.entry_generation,1,Number.MAX_SAFE_INTEGER))){
+    this.clear();return;
+   }
+   // Same-entry SSE updates replace the snapshot, not the terrain.
+   if(remake&&c?.remake&&state.ready&&state.world&&c.world.player.id===state.world.player.id&&
+      c.epoch===state.epoch&&c.entry===state.entry_generation&&c.generation===generation&&
+      c.map===state.map&&c.routes===state.routes){
+    c.world=state.world;
+    if(c.allies?.some(id=>c.world.entities?.[id]?.id!==id)){
+     c.allies=c.allies.filter(id=>c.world.entities?.[id]?.id===id);
+     this.blank('正在更新队伍位置。');
+    }
+    return;
+   }
    this.clear();
    if(!state?.ready||!state.world||typeof state.map!=='string'||!integer(state.epoch,0,Number.MAX_SAFE_INTEGER)||!integer(generation,0,Number.MAX_SAFE_INTEGER))return;
-   this.context={world:state.world,map:state.map,epoch:state.epoch,entry:state.entry_generation,generation,routes:state.routes};
+   this.context={remake,world:state.world,map:state.map,epoch:state.epoch,entry:state.entry_generation,generation,routes:state.routes};
   }
   nativeMap(data){
    const extra=root.REMAKE_FRONTIER?.maps?.[data.map];
@@ -190,7 +261,8 @@
   paint(frame){
    if(this.destroyed)return;
    const c=this.context,{data,ground,world,player}=frame||{};
-   if(!c||!frame?.liveMode||!frame.ready||frame.epoch!==c.epoch||frame.generation!==c.generation||world!==c.world||data?.map!==c.map){
+   if(!c||!frame?.liveMode||!frame.ready||frame.epoch!==c.epoch||frame.generation!==c.generation||world!==c.world||data?.map!==c.map||
+      c.remake&&frame.entry_generation!==c.entry){
     this.blank('地图或连接正在同步，等待当前位置。');return;
    }
    // Simulation follows accepted server motion; never use a click target/spawn.
@@ -211,10 +283,21 @@
    }
    if(!this.terrain){this.blank('当前地图缩略图暂不可用。');return;}
    const destination=frame.destination??this.destination?.value,{native,project,mark}=this.terrain;
-   const p=project(player.pos),pets=native?activePets(world,frame.pets).map(a=>project(a.pos)):[];
-   const alternate=!!root.dailyRouteAlternate?.(data.map,destination);
+   const p=project(player.pos),pets=c.remake?remakePets(world,frame.pets,project):native?activePets(world,frame.pets).map(a=>project(a.pos)):[];
+   const slots=c.remake?pets.map(p=>p.slot):[];
+   const allies=[];
+   if(c.remake&&c.allies){
+    if(!(frame.now<c.until))c.allies=null;
+    else for(const id of c.allies){
+     const row=world.entities?.[id],cell=row?.cell;
+     if(row?.id!==id||!Array.isArray(cell)||cell.length!==2||
+        !integer(cell[0],0,data.width-1)||!integer(cell[1],0,data.height-1))continue;
+     allies.push(project(this.navigation.gridToWorld(...cell)));
+    }
+   }
+   const alternate=!c.remake&&!!root.dailyRouteAlternate?.(data.map,destination);
    const notice=blockedHere(frame,c.entry)?'此格受阻':'';
-   const key=[p.x,p.y,player.cell.x,player.cell.y,destination,alternate,notice,...pets.flatMap(q=>[q.x,q.y])].join(',');
+   const key=[p.x,p.y,player.cell.x,player.cell.y,destination,alternate,notice,...pets.flatMap(q=>[q.slot,q.x,q.y]),'team',...allies.flatMap(q=>[q.x,q.y])].join(',');
    if(this.lastPaint===key)return;
    const title=`${data.label} · 地图 ${data.map}`,position=`坐标：(${player.cell.x}, ${player.cell.y})`;
    if(this.name.textContent!==title)this.name.textContent=title;
@@ -228,14 +311,18 @@
     ctx.imageSmoothingEnabled=false;
     ctx.drawImage(this.atlas,0,native.y,280,140,0,0,width,height);
    }else ctx.drawImage(this.terrain.image,0,0);
-   this.paintMarkers(data,destination,pets.length>0,alternate);
+   this.paintMarkers(data,destination,!c.remake&&pets.length>0,alternate,slots,allies.length);
    if(native){
-    for(const pet of pets)mark(ctx,pet,2);
+    if(!c.remake)for(const pet of pets)mark(ctx,pet,2);
     mark(ctx,p,3);
    }else{
     ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle='#fff2a5';ctx.fill();ctx.strokeStyle='#172724';ctx.lineWidth=2;ctx.stroke();
    }
-   const aria=`${data.label}，当前位置 ${player.cell.x}，${player.cell.y}`+(notice?'，'+notice:'');
+   for(const ally of allies)markAlly(ctx,ally,p);
+   if(c.remake)for(const pet of pets)markPet(ctx,pet);
+   const team=slots.length?'，出战宠物 '+slots.map(s=>s+1).join('、'):'';
+   const aria=`${data.label}，当前位置 ${player.cell.x}，${player.cell.y}`+(notice?'，'+notice:'')+team+
+    (allies.length?'，同屏队友 '+allies.length+' 人':'');
    if(this.canvas.getAttribute?.('aria-label')!==aria)this.canvas.setAttribute('aria-label',aria);
    this.lastPaint=key;
   }

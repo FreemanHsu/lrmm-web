@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-22",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "5352566ea4576a0be1ee7814a4d30dd55f5c4a60",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Safari 27.0.1 原生无痕、默认缩放，陪测 Chrome 159.0.8154.113",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "winpc4 空库，普通账号 safari1。003 (40,187)，准备 compat-9t8w6caz，陪测 compat-6z87cdj3。",
+  "rows": [
+    {
+      "id": "11B01",
+      "action": "经同一 IPv6 回环入口提交登录，点击唯一角色，尝试进入游戏",
+      "page": "原生无痕窗口复位缩放。选角项从 0 变为 1，进入按钮解除禁用，随后窗口因锁屏不可用",
+      "accepted": "A 登录代次 1→2，已展示角色列表，点击进入时无法确认页面是否收到受理结果",
+      "write": "A、B 账目与准备结果一致。没有成交，未执行后续战斗",
+      "event": "登录未再出现 097 的失败提示。B 等待附近消息 900 秒后超时",
+      "final": "通过回环管理页结束残留会话，两名合成号均已恢复启用，账目不变，两窗口清空后停服",
+      "relogin": "本轮仅确认登录和角色勾选，实机刷新、正常退出与重登仍需复测",
+      "actual": "rc7 新增同源请求策略后原生 Safari 可到选角页。无聊天、交易或战斗通过结论",
+      "gap": "须在桌面可用时重新完成全链路，另核 rc7 真实 macOS Chrome、Windows 和四档窗口",
+      "result": "待验"
+    }
+  ]
+}

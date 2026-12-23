@@ -93,12 +93,20 @@ root.startRemake=function(){
  }
  submit.textContent='登录';
  login.append(account,password,submit);
- let picker;
+ const musicBar=el('bgm-controls'),lobby=make('details');
+ lobby.id='entry-music';
+ lobby.append(make('summary','音乐设置'));
+ let picker,leaving=false;
  const transport=new root.RemakeConnection({
   lock(busy,note){
    main.inert=busy;
    if(busy){world.closeMenu();world.press=null}
-   if(!transport.connected)social.sync(null);
+   if(!transport.connected){
+    social.sync(null);
+    // Invalidate asynchronous map loads and old skill targets before reconnect.
+    if(world.state)world.clear();
+    else if(busy&&transport.state)world.music.clear();
+   }
    progress.hidden=!busy||!note;
    progress.textContent=note||'';
    main.dataset.sync=busy?'waiting':'ready';
@@ -113,10 +121,20 @@ root.startRemake=function(){
    login.hidden=!!state;
    place.hidden=!online;
    if(online){
+    if(musicBar.parentNode!==scene){
+     world.music.clear();
+     scene.append(musicBar);
+    }
+    lobby.hidden=true;
     logout.disabled=!state.features.includes('logout');
     world.sync(state);
     if(selection.hidden)return;
-   }else world.clear();
+   }else{
+    if(world.state)world.clear();
+    if(musicBar.parentNode!==lobby)lobby.append(musicBar);
+    lobby.hidden=false;
+    world.music.entry(leaving?null:state?.phase||'offline');
+   }
    create.onclick=null;
    el('remake-create').onclick=null;
    creation.hidden=true;
@@ -143,9 +161,11 @@ root.startRemake=function(){
   }
  });
  const world=new root.RemakeWorld(place,transport);
+ const scene=musicBar.parentNode;
  const party=make('div'),trade=make('div'),guild=make('div');
- const social=new root.RemakeCommunity(community,transport,root.RemakeSocial,party,trade,guild);
- entry.replaceChildren(brand,party,trade,guild,login,notice,progress);
+ const social=new root.RemakeCommunity(community,transport,root.RemakeSocial,party,trade,guild,
+  (party,until)=>world.syncParty(party,until));
+ entry.replaceChildren(brand,party,trade,guild,login,notice,progress,lobby);
  place.className='place';
  main.replaceChildren(entry,selection,creation,place,community);
  main.className='remake';
@@ -161,7 +181,12 @@ root.startRemake=function(){
  transport.sync();
  root.addEventListener('offline',()=>{if(transport.connected)transport.retry()});
  root.addEventListener('online',()=>{if(!transport.connected&&!transport.busy)transport.sync()});
- root.addEventListener('pagehide',()=>{transport.stop();transport.state=null;transport.view.show(null);main.inert=true});
- root.addEventListener('pageshow',e=>{if(e.persisted)transport.sync()});
+ // A frozen tab may miss the stream close while another tab signs out.
+ // Probe only the catalog. A state refresh still goes through sync().
+ document.addEventListener('resume',()=>{
+  if(!leaving&&transport.contentID)transport.request('config').catch(()=>{});
+ });
+ root.addEventListener('pagehide',()=>{leaving=true;transport.stop();transport.state=null;transport.view.show(null);main.inert=true});
+ root.addEventListener('pageshow',e=>{leaving=false;if(e.persisted)transport.sync()});
 };
 })(window);

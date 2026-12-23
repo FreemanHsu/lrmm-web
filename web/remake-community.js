@@ -2,8 +2,10 @@
    movement caches, Web Storage, credentials, or command diagnostics. */
 (function(root){
 'use strict';
+const pollMs=1500;
 class RemakeCommunity {
- constructor(node,connection,create=root.RemakeSocial,partyNode,tradeNode,guildNode){
+ constructor(node,connection,create=root.RemakeSocial,partyNode,tradeNode,guildNode,onParty){
+  this.onParty=onParty;
   if(guildNode)this.guild=root.RemakeGuild(guildNode,body=>this.command(body,'guild'));
   if(tradeNode)this.trade=root.RemakeTrade(tradeNode,body=>this.command(body,'trade'));
   this.connection=connection;
@@ -17,7 +19,7 @@ class RemakeCommunity {
   const key=live?[c.generation,state.epoch,state.world.player.id,state.entry_generation].join('/'):null;
   if((this.session?.key??null)===key)return;
   clearTimeout(this.timer);
-  this.session=null;
+  this.session=null;this.onParty?.(null);
   this.panel.show(null);this.party?.show(null);this.trade?.show(null);this.guild?.show(null);
   if(!live)return;
   const {epoch,entry_generation}=state;
@@ -32,21 +34,29 @@ class RemakeCommunity {
   return page;
  }
  async refresh(session){
-  const version=session.revision;
+  if(!session||session!==this.session)return;
+  clearTimeout(this.timer);
+  const version=session.revision,read=session.read=Symbol();
+  const current=()=>session===this.session&&version===session.revision&&read===session.read;
+  // Expire the projection if a poll hangs. No extra timer or subscription.
+  const until=performance.now()+2*pollMs;
   try{
    const page=await this.page(session);
+   if(!current())return;
    session.scope=page.team_scope;session.guildScope=page.guild_scope;
    this.panel.show(page);
    this.guild?.show({...page,world:this.connection.state.world});
    this.trade?.show({...page,world:this.connection.state.world});
    this.party?.show({...page,maps:this.connection.state.world.maps});
+   this.onParty?.(page.team===true&&page.team_scope?page.party:null,until);
   }catch(error){
-   if(session!==this.session||version!==session.revision)return;
+   if(!current())return;
+   this.onParty?.(null);
    if(error.status===401)return this.connection.offline('会话已失效，请重新登录。');
    this.panel.show(null);this.party?.show(null);this.trade?.show(null);this.guild?.show(null);
   }finally{
-   if(session===this.session&&version===session.revision){
-    this.timer=setTimeout(()=>this.refresh(session),1500);
+   if(current()){
+    this.timer=setTimeout(()=>this.refresh(session),pollMs);
    }
   }
  }
@@ -57,6 +67,7 @@ class RemakeCommunity {
   if(session.busy)throw Error('请等待当前操作完成。');
   session.busy=true;
   session.revision++;
+  if(path==='party')this.onParty?.(null);
   const request_id=crypto.randomUUID();
   try{
    const result=await this.connection.request(path,{...body,...session.fields,request_id,...(body.channel==='team'?{scope:session.scope}:body.channel==='guild'?{scope:session.guildScope}:{})});

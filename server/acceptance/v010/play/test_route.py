@@ -24,6 +24,18 @@ class Decisions(unittest.TestCase):
              patch.object(route.battle,'meter', return_value=[6,80]):
             return route.Game.step(self.g)
 
+    def test_optional_career_button(self):
+        page = Mock()
+        key = page.locator.return_value
+        key.count.return_value = 0
+        self.assertFalse(route.cleave_ready(page))
+        key.is_enabled.assert_not_called()
+        key.count.return_value = 1
+        for enabled in (True, False):
+            key.is_enabled.return_value = enabled
+            self.assertEqual(route.cleave_ready(page), enabled)
+        page.locator.assert_called_with('#quick-cleave')
+
     def test_account_for_revival(self):
         lines=['获得 15 经验，宠物合计 6，10 GP · 已在马吉利塔复活，支付 30 GP']
         self.assertEqual(route.settlement(lines,15,-20,50),dict(gross_gp=10,pet_xp=6,revive_fee=30))

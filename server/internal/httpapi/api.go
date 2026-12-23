@@ -22,6 +22,7 @@ import (
 )
 
 type API struct {
+	ContentID       string // fingerprint of the catalog verified at server startup
 	addr, sid, csrf string
 	service         *session.Service
 	site            http.Handler
@@ -295,6 +296,11 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) read(ctx context.Context, w http.ResponseWriter, r *http.Request, token string) {
+	if a.ContentID != "" && (r.URL.Path == "/api/config" || r.URL.Path == "/api/state") {
+		// EventSource hides HTTP status. The state probe must identify the
+		// current catalog even when a restart invalidated the previous lease.
+		w.Header().Set("X-LRMM-Content", a.ContentID)
+	}
 	switch r.URL.Path {
 	case "/healthz":
 		if a.ping(ctx) != nil {

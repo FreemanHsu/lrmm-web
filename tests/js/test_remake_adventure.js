@@ -60,3 +60,37 @@ test('quest markers use the current floor and separate overlapping contacts',()=
  assert.ok(rows[1].offset-rows[0].offset>=26);
  assert.equal(markers([{...local,state:2},{...local,id:309}],'094')[0].q.id,309);
 });
+
+test('skill shortcuts ignore consumed keys, composition, held keys and editable controls',()=>{
+ const {skillShortcut}=require('../../web/remake-adventure.js');
+ const key={key:'9',target:{}};
+ assert.equal(skillShortcut(key),8);
+ assert.equal(skillShortcut({...key,key:'1'}),0);
+ for(const extra of [{key:'0'},{key:'a'},{keyCode:229},{isComposing:true},{repeat:true},
+   {metaKey:true},{altKey:true},{ctrlKey:true},{defaultPrevented:true},{target:{closest:()=>true}}]){
+  assert.equal(skillShortcut({...key,...extra}),-1);
+ }
+});
+
+test('manual skill selection and quick casts share the same cooldown, busy and channel gates',()=>{
+ const {Adventure}=require('../../web/remake-adventure.js');
+ const sent=[],row={key:'heal',name:'治疗',level:1,remaining:0,remaining_ms:0},skills={rows:[row]};
+ const nodes={},quick={},net={connected:true,gameOp:{},game:(...args)=>sent.push(args)};
+ const a=Object.assign(Object.create(Adventure.prototype),{
+  data:{skills},assist:{manual(){}},game:{net,enemy:()=>null,pets:{selected:()=>null}},
+  skill:{value:'heal',options:[{dataset:{}}]},quick:{children:[quick]},castStatus:{},
+  ui:{el:id=>nodes[id]??={},put(){},set(node,text){node.textContent=text}}
+ });
+ for(const [subject,key,value] of [[skills,'casting','heal'],[row,'remaining',2],[row,'remaining_ms',50],
+  [row,'level',0],[net.gameOp,'id','pending'],[net,'busy',true],[net,'connected',false]]){
+  const previous=subject[key];subject[key]=value;
+  a.paintSkills(skills,!!net.gameOp.id||net.busy||!net.connected);
+  assert.equal(quick.disabled,true,key);assert.equal(nodes['skill-cast'].disabled,true,key);
+  a.cast(row);subject[key]=previous;
+ }
+ a.cast({...row});assert.deepEqual(sent,[]);
+ a.paintSkills(skills,false);
+ assert.equal(quick.disabled,false);assert.equal(nodes['skill-cast'].disabled,false);
+ a.cast(row);assert.deepEqual(sent,[['cast',{key:'heal'}]]);
+ assert.equal(castFields({pet:true,key:'bite'},null,{id:'x',place:'team',hp:1,effective_hp:0}),undefined);
+});

@@ -1,0 +1,171 @@
+package combat
+
+import (
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"strconv"
+	"strings"
+	"testing"
+
+	"lrmm/internal/store"
+)
+
+// Exercise each legal combination independently so an earlier cooldown cannot mask a rejection.
+func TestClient11Spells(t *testing.T) {
+	base, seed := fixture(t)
+	_, spells, err := Publication(base.atlas)
+	if err != nil || len(spells) != 30 {
+		t.Fatal(err, len(spells))
+	}
+	for _, s := range spells {
+		for typ := range 4 {
+			p := seed
+			p.Hero.Type = typ
+			p.Hero.Level = 200
+			p.Hero.Gold = "1000000"
+			p.Hero.Stats.MP = 1000
+			p.Team = []Companion{{Pet: store.Pet{ID: "pet", Kind: 2, Place: "team", Level: 90, HP: 30, MaxHP: 100, MP: 90, MaxMP: 90}, Race: 4, Cell: p.Hero.Cell}}
+			ch := learned(p)
+			row := func(a *Arena) map[string]any {
+				for _, r := range a.Skills(ch.Hero, ch.Assets)["rows"].([]map[string]any) {
+					if r["key"] == s.Key {
+						return r
+					}
+				}
+				return nil
+			}
+			if row(base) == nil {
+				if Learn(&ch, s.Key) != "INVALID_SKILL" || base.Cast(&ch, p, s.Key, "", "") != "INVALID_SKILL" {
+					t.Fatal(s.Key, typ, "foreign")
+				}
+				continue
+			}
+			for rank := 1; rank <= 3; rank++ {
+				a := base.Clone()
+				r := row(a)
+				target, pet := "", ""
+				if r["enemy"].(bool) {
+					target = a.mobs[0].ID
+				}
+				if r["pet"].(bool) {
+					pet = "pet"
+				}
+				if r["mp"] != s.MP || r["cooldown_ms"] != s.Cooldown || r["range"] != s.Range {
+					t.Fatal(s.Key, r)
+				}
+				reject := func(want string, player Player, tgt, id string) {
+					t.Helper()
+					prev, _ := json.Marshal(ch)
+					busy := a.casts[p.Hero.ID]
+					cd := a.cooldowns[cooldownKey{p.Hero.ID, s.Key}]
+					code := a.Cast(&ch, player, s.Key, tgt, id)
+					next, _ := json.Marshal(ch)
+					if code != want || string(prev) != string(next) || busy != a.casts[p.Hero.ID] || cd != a.cooldowns[cooldownKey{p.Hero.ID, s.Key}] {
+						t.Fatal(s.Key, rank, want, code)
+					}
+				}
+				if rank == 1 {
+					reject("SKILL_UNLEARNED", p, target, pet)
+				}
+				level, fee := r["required_level"].(int), r["cost"].(int)
+				ch.Hero.Level = level - 1
+				if Learn(&ch, s.Key) != "LEVEL_LOW" {
+					t.Fatal(s.Key, "low")
+				}
+				ch.Hero.Level = level
+				ch.Hero.Gold = strconv.Itoa(fee - 1)
+				if Learn(&ch, s.Key) != "INSUFFICIENT_GOLD" {
+					t.Fatal(s.Key, "fee")
+				}
+				ch.Hero.Gold = strconv.Itoa(fee)
+				if code := Learn(&ch, s.Key); code != "" || ch.Hero.Gold != "0" || ch.Assets.Skills[s.Key] != rank {
+					t.Fatal(s.Key, rank, code)
+				}
+				ch.Hero.Level--
+				reject("SKILL_UNLEARNED", p, target, pet)
+				ch.Hero.Level = 200
+				other := p
+				other.Hero.ID = "other"
+				reject("INVALID_STATE", other, target, pet)
+				if pet != "" {
+					reject("INVALID_PET", p, target, "replacement")
+				}
+				if target != "" {
+					reject("INVALID_TARGET", p, "replacement", pet)
+				}
+				payer := &ch.Hero.Stats.MP
+				if pet != "" {
+					payer = &ch.Assets.Pets[0].MP
+				}
+				*payer = s.MP - 1
+				reject("INSUFFICIENT_MP", p, target, pet)
+				ch.Hero.Stats.MP, ch.Assets.Pets[0].MP = 1000, 90
+				h, m := 1000, 90
+				if pet != "" {
+					m -= s.MP
+				} else {
+					h -= s.MP
+				}
+				if code := a.Cast(&ch, p, s.Key, target, pet); code != "" || ch.Hero.Stats.MP != h || ch.Assets.Pets[0].MP != m || row(a)["remaining_ms"] != s.Cooldown {
+					t.Fatal(s.Key, code, "charge")
+				}
+				reject("CAST_BUSY", p, target, pet)
+				x := a.casts[p.Hero.ID]
+				if x.due-a.tick != castTicks || x.rank != rank {
+					t.Fatal(s.Key, "rank/latency")
+				}
+				for _, mode := range []string{"move", "map", "dead", "pet", "target"} {
+					if mode == "pet" && pet == "" || mode == "target" && target == "" {
+						continue
+					}
+					b := a.Clone()
+					actor := p
+					switch mode {
+					case "move":
+						actor.Hero.Cell[0]++
+					case "map":
+						actor.Hero.Map = "057"
+					case "dead":
+						actor.Hero.Stats.HP = 0
+					case "pet":
+						actor.Team = nil
+					case "target":
+						b.mobs[0].ID = "replacement"
+						b.tick = x.due
+					}
+					out := Outcome{}
+					b.resolve(actor, x, &out, fixedRoll)
+					if !strings.Contains(out.Message, "中断") || b.Interrupt(actor.Hero.ID) || row(b)["remaining_ms"].(int) <= 0 {
+						t.Fatal(s.Key, mode, out.Message)
+					}
+				}
+				// Keep the old cast interrupted. Retry one tick before and exactly at the published boundary.
+				if !a.Interrupt(p.Hero.ID) || a.Interrupt(p.Hero.ID) {
+					t.Fatal("double interrupt")
+				}
+				a.tick += s.Cooldown*second/1000 - 1
+				reject("SKILL_COOLDOWN", p, target, pet)
+				a.tick++
+				if row(a)["remaining_ms"] != 0 || a.Cast(&ch, p, s.Key, target, pet) != "" {
+					t.Fatal(s.Key, "cooldown")
+				}
+				if !reflect.DeepEqual([2]int{ch.Hero.Stats.MP, ch.Assets.Pets[0].MP}, [2]int{h*2 - 1000, m*2 - 90}) {
+					t.Fatal(s.Key, "refund")
+				}
+				x = a.casts[p.Hero.ID]
+				a.tick = x.due
+				out := Outcome{HP: p.Hero.Stats.HP}
+				a.resolve(p, x, &out, fixedRoll)
+				if out.Message == "" || strings.Contains(out.Message, "中断") || a.Interrupt(p.Hero.ID) {
+					t.Fatal(s.Key, "settlement", out)
+				}
+				proof, _ := json.Marshal(map[string]any{"key": s.Key, "type": typ, "rank": rank, "required": level, "fee": fee, "mp": s.MP, "pet": pet != "", "enemy": target != "", "cooldown_ms": s.Cooldown, "hero_delta": 1000 - h, "pet_delta": 90 - m, "resolved": out.Message})
+				fmt.Printf("C11 skills %s\n", proof)
+			}
+			if Learn(&ch, s.Key) != "SKILL_MAX" {
+				t.Fatal(s.Key, "cap")
+			}
+		}
+	}
+}

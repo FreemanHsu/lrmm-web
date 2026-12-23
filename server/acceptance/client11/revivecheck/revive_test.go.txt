@@ -1,0 +1,210 @@
+// Overlay-only addition to internal/session. No substitution of production code.
+package session
+
+import (
+	"context"
+	"errors"
+	"lrmm/internal/combat"
+	"lrmm/internal/economy"
+	"lrmm/internal/pets"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
+
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"lrmm/internal/maps"
+	"lrmm/internal/store"
+)
+
+func c11OK(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func c11Check(t *testing.T, ok bool, label string) {
+	t.Helper()
+	if !ok {
+		t.Fatal(label)
+	}
+}
+
+func verifyHero(t *testing.T, h store.Character, revision int64, gold string) {
+	t.Helper()
+	c11Check(t, h.Map == "057" && h.Cell == [2]int{91, 110} && h.EntryLayer == 254 && h.PositionRevision == revision && h.Gold == gold && h.Stats.HP == combat.MaxHP(h) && h.Stats.MP == combat.MaxMP(h), "wrong landing, wallet or health")
+}
+func TestC11Memory(t *testing.T) {
+	for _, v := range [][2]int{{440, 30}, {9, 4}, {0, 0}} {
+		ch := store.Change{Hero: store.Character{Level: 1, Gold: strconv.Itoa(v[0]), Map: "003", Cell: [2]int{24, 182}, EntryLayer: 103, Stats: store.Templates()[0].Stats}}
+		ch.Hero.Stats.HP, ch.Hero.Stats.MP = 0, 0
+		recoverHero(&ch)
+		verifyHero(t, ch.Hero, 1, strconv.Itoa(v[0]-v[1]))
+		c11Check(t, ch.Reason == "revival" && ch.ReviveFee == v[1], "fee")
+		t.Logf("GP %d fee %d landed 057 91 110 layer254", v[0], v[1])
+	}
+}
+
+func c11Pool(t *testing.T) *pgxpool.Pool {
+	root, system := os.Getenv("C11_TEST_ROOT"), os.Getenv("C11_TEST_CLUSTER")
+	c11Check(t, regexp.MustCompile("^/Users/jun/Documents/lrmm/c11lab/abnormal-[a-z0-9_-]{8}$").MatchString(root), "fresh private directory required")
+	c11Check(t, regexp.MustCompile("^[1-9][0-9]{9,20}$").MatchString(system), "invalid cluster")
+	sock := root + "/socket"
+	for _, d := range []string{root, sock, root + "/data"} {
+		resolved, e := filepath.EvalSymlinks(d)
+		c11OK(t, e)
+		info, e := os.Stat(d)
+		c11OK(t, e)
+		c11Check(t, resolved == d && info.IsDir() && info.Mode().Perm() == 0700, "unsafe path")
+	}
+	cfg, e := pgxpool.ParseConfig("host=" + sock + " port=55439 user=lrmm_s1 dbname=lrmm_s1_test sslmode=disable connect_timeout=5")
+	c11OK(t, e)
+	c := cfg.ConnConfig
+	c11Check(t, c.Host == sock && c.Port == 55439 && c.Database == "lrmm_s1_test" && c.User == "lrmm_s1" && len(c.Fallbacks) == 0 && c.TLSConfig == nil, "invalid PG endpoint")
+	cfg.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
+		var ok bool
+		e := conn.QueryRow(ctx, `SELECT inet_client_addr() IS NULL AND current_database()='lrmm_s1_test'
+          AND current_user='lrmm_s1' AND current_setting('data_directory')=$1
+          AND current_setting('unix_socket_directories')=$2 AND current_setting('listen_addresses')=''
+          AND current_setting('port')='55439' AND current_setting('server_version_num')::int/10000=17
+          AND system_identifier::text=$3 FROM pg_control_system()`, root+"/data", sock, system).Scan(&ok)
+		if e != nil {
+			return e
+		}
+		if !ok {
+			return errors.New("wrong cluster")
+		}
+		return nil
+	}
+	pool, e := pgxpool.NewWithConfig(t.Context(), cfg)
+	c11OK(t, e)
+	t.Cleanup(pool.Close)
+	return pool
+}
+
+func TestC11Database(t *testing.T) {
+	ctx := t.Context()
+	pool := c11Pool(t)
+	var empty bool
+	c11OK(t, pool.QueryRow(ctx, "SELECT NOT EXISTS(SELECT FROM pg_class WHERE relnamespace='public'::regnamespace)").Scan(&empty))
+	c11Check(t, empty, "test schema must be empty")
+	c11OK(t, store.Migrate(ctx, pool))
+	db := store.New(pool)
+
+	s := New(db, world, time.Now, time.Hour)
+	defer s.Close()
+	token, _, stop := activePlayer(t, s, db)
+	defer stop()
+	l := s.leases[token]
+	req := func(action, target string) Request {
+		v := l.assets.Version
+		return Request{Epoch: l.state.Epoch, Version: l.state.Version, EntryGeneration: l.state.EntryGeneration, AssetVersion: &v, RequestID: nonce(), Action: action, Target: target}
+	}
+	play := func(r Request) Result { return s.Action(ctx, token, "/api/game", r) }
+	check(t, play(req("grant", "gold")), 200, "")
+	change := func() store.Change {
+		c := l.change(time.Now().UnixMilli(), "combat")
+		c.Op.RequestID, c.Op.Digest = nonce(), nonce()
+		return c
+	}
+	seed := change()
+	seed.Hero = at(seed.Hero, maps.Position{Map: "003", Cell: maps.Cell{24, 182}, Layer: 103})
+	for _, kind := range []int{2, 85} {
+		c11Check(t, pets.Pickup(&seed.Assets, kind), "pickup")
+	}
+	for _, kind := range []int{434, 8344, 8345} {
+		c11Check(t, economy.AddBound(&seed.Assets, kind, 1), "bag")
+	}
+	c11OK(t, s.commit([]store.Change{seed}))
+	l.acceptGame(seed)
+	id := seed.Hero.ID
+	tag, e := pool.Exec(ctx, "UPDATE positions SET revive_zone='130' WHERE character_id::text=$1 AND revive_zone='057'", id)
+	c11OK(t, e)
+	c11Check(t, tag.RowsAffected() == 1, "synthetic legacy zone")
+	read := func() (store.Character, store.Assets) {
+		hs, e := db.List(ctx, l.account)
+		c11OK(t, e)
+		a, e := db.Assets(ctx, id)
+		c11OK(t, e)
+		c11Check(t, len(hs) == 1 && hs[0].ID == id && len(a.Pets) == 2, "read back")
+		return hs[0], a
+	}
+	rev := change()
+	rev.Hero, rev.Assets = read()
+	c11Check(t, rev.Hero.Map == "003" && rev.Hero.Gold == "1000", "seed")
+	rev.Hero.Stats.HP, rev.Hero.Stats.MP = 0, 0
+	recoverHero(&rev)
+	revision := seed.Hero.PositionRevision + 1
+	verifyHero(t, rev.Hero, revision, "970")
+	bad := rev
+	bad.Op.RequestID = nonce()
+	bad.Hero.Map = "130"
+	bad.Hero.Cell = [2]int{133, 158}
+	err := db.CommitGame(ctx, []store.Change{bad})
+	if store.Code(err) != "INVALID_SETTLEMENT" {
+		t.Fatalf("wrong destination: %v", err)
+	}
+	receipt, e := db.Lookup(ctx, l.account, bad.Op.RequestID)
+	c11OK(t, e)
+	c11Check(t, receipt == nil, "rejected landing receipt")
+	done := make(chan error, 2)
+	start := make(chan struct{})
+	for range 2 {
+		go func() { <-start; done <- db.CommitGame(ctx, []store.Change{rev}) }()
+	}
+	close(start)
+	first, second := <-done, <-done
+	if first != nil {
+		first, second = second, first
+	}
+	c11OK(t, first)
+	if store.Code(second) != "REPLAY" {
+		t.Fatalf("repeat: %v", second)
+	}
+	l.acceptGame(rev)
+	h, a := read()
+	verifyHero(t, h, revision, "970")
+	receipt, e = db.Lookup(ctx, l.account, rev.Op.RequestID)
+	c11OK(t, e)
+	c11Check(t, receipt != nil && receipt.Version == a.Version && a.Version == rev.Op.Version, "receipt")
+	var ok bool
+	c11OK(t, pool.QueryRow(ctx, `SELECT count(*)=1 AND bool_and(fee=30 AND delta=-30 AND wallet_before=1000 AND wallet_after=970 AND revive_zone='130' AND zone='057') FROM revival_ledger JOIN gp_ledger USING(character_id,version) JOIN positions USING(character_id) WHERE character_id::text=$1`, id).Scan(&ok))
+	c11Check(t, ok, "ledger and legacy zone")
+	t.Log("003 with legacy 130; forced 130 rejected; 057(91,110) layer254; one commit + REPLAY; one ledger 1000→970; legacy 130 retained")
+	x, y := a.Pets[0].ID, a.Pets[1].ID
+	once := func(action, target, code string) {
+		t.Helper()
+		r := req(action, target)
+		check(t, play(r), 200, "")
+		replay := play(r)
+		check(t, replay, 200, "")
+		c11Check(t, replay.Replayed(), "missing replay")
+		r.Target = "other"
+		check(t, play(r), 409, "ID_CONFLICT")
+		check(t, play(req(action, target)), 409, code)
+		t.Log(action, "one commit; REPLAY, ID_CONFLICT, fresh", code)
+	}
+	check(t, play(req("pet_hp", x)), 409, "PET_DEAD")
+	once("pet_revive", x, "PET_ALIVE")
+	once("pet_scroll", y, "PET_ALIVE")
+	hurt := change()
+	hurt.Assets.Pets[0].HP = 1
+	hurt.Assets.Pets[0].MP = 0
+	c11OK(t, s.commit([]store.Change{hurt}))
+	l.acceptGame(hurt)
+	once("pet_hp", x, "ALREADY_FULL")
+	once("pet_mp", x, "ALREADY_FULL")
+	h, a = read()
+	verifyHero(t, h, revision, "940")
+	c11Check(t, len(a.Bag) == 0 && a.Version == rev.Op.Version+5, "inventory or version")
+	for _, p := range a.Pets {
+		c11Check(t, (p.ID == x || p.ID == y) && p.HP == p.MaxHP && p.MP == p.MaxMP && (p.ID != y || p.Bound), "pet readback")
+	}
+	t.Log("970→940; one bound 434, 8344 and 8345 each consumed once; both pets full")
+}

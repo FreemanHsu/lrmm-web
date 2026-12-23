@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-18",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "e3279f697fdbdf5f0cc4cfc6a137eb1e07fdd840",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Chrome 159.0.8154.112 无头",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "winpc2 switchkeys1，057 新号模板 0 和 3，同一 Chrome 页不刷新切换 A→B→A。",
+  "rows": [
+    {
+      "id": "I19",
+      "action": "逐个建角、学习不同技能、切号、聊天草稿、归焦、按键和下线清理",
+      "page": "单页三次选角，零导航，三个旧状态均清除",
+      "accepted": "7 条网页游戏请求逐笔按原号、代次和版本核实，另 3 条为施法后续效果",
+      "write": "各领 1000 GP、花 10 GP 学习，两人各余 990 GP，MP 38 和 43",
+      "event": "两次满血治疗各 +0 HP，一次战意生效 10 秒，无旧键提交",
+      "final": "两人共 10 条游戏回执，租约已释放，无社交或移动",
+      "relogin": "A 代次 1→2，余额、所学、MP 44 和技能栏保留，复施后 MP 38",
+      "actual": "第九格破阵斩→星泉→破阵斩。聊天输入数字、Esc 归焦、对方技能键和未解锁 9 均无命令。本人数字 2 治疗、5 战意、2 治疗各一次。结合 079 原生选词、057 固定顺序，保留当前映射。仅延期按角色切换旧两套键位。",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}

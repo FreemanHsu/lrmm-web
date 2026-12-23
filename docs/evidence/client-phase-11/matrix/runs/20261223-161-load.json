@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-23",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "06e3cc0a9e160bbb7bb17701ee87aa045ebb68711f556fea06ea37e71320773d",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "无浏览器，S7F 回放",
+  "channel": "服务负载",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "commit": "08d64edff502570587ac9fa7912265944d02e41e",
+  "sample": "rc7load/var/s7，10 个合成角色各三宠同图 003，七阶段各 20 秒",
+  "rows": [
+    {
+      "id": "11B04",
+      "action": "基线、移动、聊天、交易、慢读、重连、战斗，最后退出",
+      "page": "独立 S7F 客户端记录请求与 SSE，不测网页帧时",
+      "accepted": "45 条聊天，5 笔交易，65 次开始攻击，另列 69 次无目标和 1 次已在战斗",
+      "write": "200 项操作，19 杀，38 经验，战斗 250 GP，净增 1250 GP，42 项审计",
+      "event": "慢读阶段 4 次脱离，5 次断流均重订。单独重连阶段恢复 10/10",
+      "final": "十人退出，零未释放租约，两窗无在线、待存、截断与溢出，正常停服停库",
+      "relogin": "本组只测重订，完整退出后再登见 133–136",
+      "actual": "2919 步中位 0.794 ms，p95 7.506 ms，最大 18.132 ms。慢读阶段 4/274 次只读拒绝全部保留，其余阶段零失败。限十人短压，未扩大容量结论。",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}

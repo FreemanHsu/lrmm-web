@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-22",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "7be3120fe4fd433a8af67a21f36a9ddb59e04abe",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "Safari 27.0.1，WebKit，原生无痕和普通窗口，默认缩放",
+  "channel": "自研网页",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "winpc2 safari1，私有 compat-y4yibig0，003 (40,187)。A 为原生 Safari，B 为独立网页等待附近消息。",
+  "rows": [
+    {
+      "id": "11B01",
+      "action": "无痕窗口按回车、刷新后点登录，再换普通窗口重新登录",
+      "page": "回环 18974 普通登录页，三次显示“请求未完成，请核对状态。”",
+      "accepted": "未进入选角，未取得登录成功证据。未记录实际登录请求的头部",
+      "write": "A 租约代次保持 1，已释放，双人角色账目不变",
+      "event": "无角色进入或消息，B 处等待状态",
+      "final": "停止重试，关闭测试窗口。单独使用无账号回环页对照三种策略",
+      "relogin": "无法建立会话，未执行后续重登",
+      "actual": "rc6 在原生 Safari 无法登录。隔离页同条件默认 Origin 为 null，strict-origin 恢复匹配且 Referer 仅含源。",
+      "gap": "阻塞 Safari。新包需在真实 Safari 重走全流程，再核账与重登",
+      "result": "失败"
+    }
+  ]
+}

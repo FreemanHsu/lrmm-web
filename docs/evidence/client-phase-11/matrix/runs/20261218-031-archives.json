@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-18",
+  "worktree": "/Users/jun/.codex/worktrees/client-11/lrmm-web",
+  "commit": "213235acaa63ab549fed30b7966dc4a1f412a1ba",
+  "binary": "ffc5d6abff7d4b3b3f08439cfdc920435c58096c3625a377889f0750adfff07a",
+  "package": "890f5f0398bdbfc2f92f50f3943cb0a0aea3af143aa2ad8c38a8345d115145d9",
+  "content": "dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa",
+  "schema": "15",
+  "system": "macOS 27.0.1 arm64",
+  "browser": "PG17 及 Chrome 159.0.8154.112 无头",
+  "channel": "存档演练",
+  "evidence": "server/acceptance/CLIENT-11.md",
+  "reviewer": "主会话",
+  "sample": "020 自研升级加两次全库核验及备份恢复，独立 PG17",
+  "rows": [
+    {
+      "id": "11C01",
+      "action": "空库、v0.9 合成升级、回退与异常样本另见 020，本次联合归档跨新集群回读",
+      "page": "存档演练，真实网页生成数据，管理和只读核验互相独立",
+      "accepted": "两笔归档和恢复操作审计按事务阶段对齐",
+      "write": "20 核心表和 16 补充摘要，含关系、会籍、角色和历史回执",
+      "event": "源端备份和恢复各一条成功，目标仅保留截点的一条备份进行中记录",
+      "final": "58 号、2 公会、5 会员，schema 15，规则 1，资源与内容摘要相符",
+      "relogin": "恢复号新登录实玩，通过重启后再读，受让人另核回售",
+      "actual": "020 两次升级和回退、六类异常通过。新增样本覆盖强化装备、宠物、4 条关系、2 公会和 5 个会员，两次恢复档 42 检查及全量摘要相符。",
+      "gap": "无",
+      "result": "通过"
+    }
+  ]
+}
