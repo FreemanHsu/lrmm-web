@@ -2,7 +2,7 @@
 
 第十一阶段的[逐项差异](../evidence/client-phase-11/matrix/items.tsv)与[流程](../evidence/client-phase-11/matrix/flows.tsv)单列自研入口。[旧交互决定](../evidence/client-phase-11/review/legacy-decisions.tsv)与[七项已决定延期的差异](../evidence/client-phase-11/review/followup.md)分开记录。原服未证的技能打断、材料脚本冲突、收费落点和活动资格，仍按历史证据保留。
 
-rc7 的[逐项签收](../evidence/client-phase-11/README.md)仍待 I19、I32、I47 和 L01。原生选词、剪贴板和受控私网按实际系统核对，历史通过记录保留各自版本。
+rc7 的[逐项签收](../evidence/client-phase-11/README.md)中 277 项通过、75 项不适用。[桌面实测](../evidence/client-phase-11/compatibility.md)记录 168–170 覆盖键位隔离、原生选词与剪贴板、受控私网和两系统两引擎。延期的两套旧键位映射仍按原决定处理。
 
 [F09](../evidence/client-phase-9/quest-review.md#L471) 保留 146 的叶子标题和原版果实说明图。只有 4426 是鲁啵检查的果实。按两项脚本的结束编号和相同经验请求加网页提醒，未实交。
 
