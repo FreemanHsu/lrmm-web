@@ -71,7 +71,10 @@ func TestHTTPBoundary(t *testing.T) {
 
 func TestStaticScope(t *testing.T) {
 	root := t.TempDir()
-	html := `<!-- legacy-begin -->legacy<!-- legacy-end --><!-- legacy-begin -->old<!-- legacy-end --><!-- remake-assets <script src='entry.js'></script> -->`
+	html := `<link rel='stylesheet' href='remake.css'>
+		<!-- <script src="disabled.js" defer></script> -->
+		<script src="remake.js" defer></script><script src="world-player.js" defer></script>
+		<a href="notes.js" data-src="extra.js">notes</a>`
 	if err := os.WriteFile(filepath.Join(root, "index.html"), []byte(html), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -81,6 +84,9 @@ func TestStaticScope(t *testing.T) {
 	s.files = make(map[string]bool)
 	if s.prepare() == nil {
 		t.Fatal("accepted missing assets")
+	}
+	if !s.files["remake.css"] || s.files["disabled.js"] || s.files["notes.js"] || s.files["extra.js"] {
+		t.Fatal("unexpected public files from entry markup")
 	}
 	for path := range s.files {
 		file := filepath.Join(root, path)
@@ -106,10 +112,10 @@ func TestStaticScope(t *testing.T) {
 		t.Fatal("incomplete movement or asset manifest")
 	}
 	site := s
-	for path, status := range map[string]int{"/remake-frontier.js": 200, "/remake-frontier.png": 200, "/maps/245/world-data.js": 200, "/maps/072/movement.bin": 200, "/maps/095/world-data.js": 200, "/maps/038/movement.bin": 200, "/maps/130/ground-atlas.png": 200, "/maps/111/world-data.js": 200, "/map-bgm/9.mp3": 200, "/map-bgm/0.mp3": 200, "/map-bgm/6.mp3": 200, "/map-bgm/10.mp3": 404, "/maps/039/world-data.js": 404, "/": 302, "/?mode=remake": 200, "/entry.js": 200, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
+	for path, status := range map[string]int{"/remake-frontier.js": 200, "/remake-frontier.png": 200, "/maps/245/world-data.js": 200, "/maps/072/movement.bin": 200, "/maps/095/world-data.js": 200, "/maps/038/movement.bin": 200, "/maps/130/ground-atlas.png": 200, "/maps/111/world-data.js": 200, "/map-bgm/9.mp3": 200, "/map-bgm/0.mp3": 200, "/map-bgm/6.mp3": 200, "/map-bgm/10.mp3": 404, "/maps/039/world-data.js": 404, "/": 200, "/index.html": 302, "/?mode=remake": 200, "/world-player.js": 200, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
 		w := httptest.NewRecorder()
 		site.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
-		if w.Code != status || strings.Contains(w.Body.String(), "legacy") {
+		if w.Code != status || (path == "/" && w.Body.String() != html) {
 			t.Errorf("asset %q %d", path, w.Code)
 		}
 	}

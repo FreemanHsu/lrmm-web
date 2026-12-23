@@ -1,5 +1,0 @@
-Initial default-sandbox write attempt, before any product mutation:
-zsh:1: operation not permitted: gateway/pet_revive.py
-PermissionError: [Errno 1] Operation not permitted: 'gateway/pet_revive.py'
-zsh:19: operation not permitted: gateway/pet_revive_all_intent.py
-Exit 1. Retried only authorized T1111 file writes with require_escalated; tool review allowed and write completed. No test had run at this point.

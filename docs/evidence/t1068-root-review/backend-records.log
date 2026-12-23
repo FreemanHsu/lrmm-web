@@ -1,6 +1,0 @@
-Original startup/process records share exact09b33b46 gateway inventory:205 files; each current disk and original Git blob SHA matches.
-No process/HTTP/service inspection performed; livePID ownership remains root responsibility.
-var/t1060-startup.json 2700e38ff9a1638ffb83f2b5863bd4c6e09daf98400e75c1513519b3c5b595e5
-var/t1060-runtime01.json 8e98191b1a8b747a6c2cc737af11626d74ce29e6dff2e44fcd1a39cc0866717e
-var/t1060_root_runner.py 7f86fc17db1587582a1aaefc09f401e9e219eae6d34652799d2f5075130e6bca
-docs/evidence/t1060-actual01/t1060_root_runner.py 185eb1d1ad275badf48b4c3fd3c5490ed9168ac75d4b656a53dae95bcd7d589b

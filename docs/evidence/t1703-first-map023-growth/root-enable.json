@@ -1,6 +1,0 @@
-{
-  "disabled_sha256": "609555b0b40b836baa7604a976a061cb668d4ace929e6154deb5e5fa94db4c0e",
-  "enabled_sha256": "1c0c570568050580f16bb1874f59dcfaeec1e335d1de2607d79eebe0cd618b83",
-  "root_check": "var/t1703/root-check.json",
-  "game_POSTs": 0
-}

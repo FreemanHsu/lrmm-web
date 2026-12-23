@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1673/audit.py", line 65, in <module>
-    assert r['requests'][1]['body']['slot']==2 and r['requests'][1]['body']['expected_name']=='1707120702'
-                                                   ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-KeyError: 'expected_name'

@@ -1,9 +1,0 @@
-{
-  "var/t1684/README.md": "91459201f49008828e50497312c72522c921afd403606329daf9f6738d4791b8",
-  "var/t1684/candidate/tests/browser/test_fireball_live.py": "99ba301c33bab1c955aa893b06864c79f91b61d681ea0790762fe838c8091056",
-  "var/t1684/candidate/tests/unit/test_fireball_approach_resources.py": "8bcc9dd3114ca1dc53f246e2339d0b3cffdd7dcfde6c1ddca1b557290c3d3fa1",
-  "var/t1684/candidate.patch": "d1d41cc72a8ca5af199134d8beebe129b6e0ffb44c91e645acddfdd25ead3fb3",
-  "var/t1684/check.py": "3ba72a5f6447533ac3e7dca4daceb4fc6aa0d3137f4c1c94abefe8ef1b4df257",
-  "var/t1684/check01.log": "666f0b7e8715998d6da4cafcb020fa2fa2cb441ccc4034ab9ce579d67d4133c5",
-  "var/t1684/checks.json": "2c344d4e25ffec3d256b85b3dcf9b5fca41ce2d3be5d7b7c911bc75b2222e0f6"
-}

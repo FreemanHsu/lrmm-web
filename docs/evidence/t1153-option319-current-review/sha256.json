@@ -1,7 +1,0 @@
-{
-  "REVIEW.md": "e2ce622f084b4e01f8fc9a2fbe019399af0d4bfff04b6a3ed9b94a2ebdc2011e",
-  "input-sha256.json": "3966afa97f9ab840c09101366dfb267960b272eaaa65629130bc5dd6d1c08d17",
-  "source-check01.log": "e9707b3320965177a8f7ccc9cccd106ebe575f53686e570d6fe59ba06927f260",
-  "source-evidence.json": "21eef10e4b6147c35c078b20813e00ed06ef5e9b59f0f8810a6458e3beb16614",
-  "verify_sources.py": "d76916c9857b3daed4747e9b6ef3c16926c4b898d726cf8b5f6d78b57efe9615"
-}

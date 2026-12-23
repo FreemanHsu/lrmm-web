@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1739/check.py", line 46, in <module>
-    assert ast.dump(newbuild,include_attributes=False)==ast.dump(oldbuild,include_attributes=False),'build_session differs beyond150s prewrite'
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: build_session differs beyond150s prewrite

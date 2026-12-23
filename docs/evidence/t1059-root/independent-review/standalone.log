@@ -1,7 +1,0 @@
-test_npc_replacement_revokes_menu_before_same_resource_returns (test_npc300_guidance_standalone.NPC300StandaloneTests.test_npc_replacement_revokes_menu_before_same_resource_returns) ... ok
-test_real_menu_chain_projection_receipts_close_and_exact_replay (test_npc300_guidance_standalone.NPC300StandaloneTests.test_real_menu_chain_projection_receipts_close_and_exact_replay) ... ok
-
-----------------------------------------------------------------------
-Ran 2 tests in 0.061s
-
-OK

@@ -1,1 +1,0 @@
-Original root audit stopped before any network call at Independent complete endpoint audit agrees. Actual full asset comparison had passed; independent proof differs only in descriptive interval source labels. Original script retained; corrected audit explicitly checks exact start/end pairs, then reuses independent labels for equality. Original actual report remains failed.

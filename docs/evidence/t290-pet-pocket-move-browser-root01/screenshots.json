@@ -1,8 +1,0 @@
-{
-  "01-move-dead-zero-equipment-pet.png": "01d851ec9f1a065a2c3e95532da461adf015eeffaeb43789cfefd8c64e8b6c1d",
-  "02-swap-both-names-and-slots.png": "c6e4db60084efda65ba3e1d4e007937541972ec24541b1256fc9c188ddc99c08",
-  "03-pending-shared-lock.png": "82407b10fa0ce6c595072034228a56dc826560baf15f72043f32be5fc739a3c5",
-  "04-confirmed-before-http.png": "26bf11c8ce833868a2870a4e85504b0052300b03980c9e9ffa305697b9782d68",
-  "05-conflict.png": "dc8d656792a3c6ddfdcb87bcac05c60d61686c07382ec1e1f36892df67cdf1eb",
-  "06-unconfirmed-read-refresh.png": "6aa545c3021499d6d3196bda036ef5f01605b450cb127902cf3c28fe74c38ef1"
-}

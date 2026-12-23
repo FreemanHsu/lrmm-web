@@ -7,14 +7,17 @@ from pathlib import Path
 import sys
 import time
 
-ROOT = Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm-web')
-if not __debug__ or ROOT not in Path(__file__).resolve().parents:
-    raise SystemExit('isolated acceptance tree and assertions required')
+ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
-from server.acceptance.v010.high.common import (
-    battle, campaign, launch, levels, market, pets, safe, ui, world)
-from server.acceptance.v010.play.route import Game
+from server.acceptance.s8b import levels
 from server.acceptance.v010.play.timing import Clock, replay
+from server.acceptance.v010.play.route import Game, battle, campaign, market, pets, ui, world
+
+
+def require_installation():
+    if not __debug__ or ROOT != Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm-web'):
+        raise SystemExit('isolated acceptance tree and assertions required')
+
 
 CAT = json.loads((ROOT/'server/content/v010.json').read_text())['catalog']
 FIRST = (1,401,402,2,403,138,404,405,405,139,406,407)
@@ -168,6 +171,7 @@ def verify_flow(rows, cap, final_xp, kills, nearest_mode=False):
 
 class Chapter(Game):
     def __init__(self,p,clock,folder):
+        require_installation()
         super().__init__(p,clock,folder)
         self.paid=Counter()
         self.books=set()
@@ -483,6 +487,7 @@ def summary(folder,cap,xp,kills,nearest_mode=False):
 
 
 def run(browser,cap,nearest_mode=False):
+    require_installation()
     folder=ui.ART
     clock=Clock(folder)
     p=ui.open_page(browser)
@@ -532,6 +537,8 @@ def run(browser,cap,nearest_mode=False):
 
 
 def main():
+    require_installation()
+    from server.acceptance.v010.high.common import launch
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--until',type=int,choices=(20,50),default=20)
     parser.add_argument('--nearest',action='store_true',
@@ -543,4 +550,6 @@ def main():
 
 
 if __name__=='__main__':
+    require_installation()
+    from server.acceptance.v010.high.common import safe
     safe(main)

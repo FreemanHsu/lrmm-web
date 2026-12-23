@@ -1,1 +1,0 @@
-Root首次归档断言误把pet_raw_diff的对象当offset列表，在HTTP/文件写之前AssertionError停止。改为读取明确offsets后八宠逐项空差异通过；未改原报告/审计输入，无额外游戏操作。

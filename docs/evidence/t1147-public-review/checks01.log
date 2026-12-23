@@ -1,9 +1,0 @@
-test_public_api_state_and_four_actual_dispatch_stages (test_pet_unequip_dispatch.PetUnequipDispatchTests.test_public_api_state_and_four_actual_dispatch_stages) ... ok
-test_public_partial_disconnect_seals_uncertainty_without_inventing_removal (test_pet_unequip_dispatch.PetUnequipDispatchTests.test_public_partial_disconnect_seals_uncertainty_without_inventing_removal) ... ok
-test_public_rejection_and_stale_or_wrong_first_bag_never_send (test_pet_unequip_dispatch.PetUnequipDispatchTests.test_public_rejection_and_stale_or_wrong_first_bag_never_send) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.070s
-
-OK
-{"fixture": "actual_lifecycle_and_intent_generated_synthetic_four_stages", "browser_executed": false, "api_tests": 3, "sources_stable": true}

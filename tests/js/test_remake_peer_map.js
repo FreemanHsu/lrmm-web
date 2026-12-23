@@ -95,7 +95,7 @@ test('clear, reconnect, cross-map entry and legacy snapshots never carry over a 
  state.entry_generation++;map.sync(state,7);draw();count(0);
  show(party());draw();count(1);
  map.clear();count(0);map.sync(state,7);draw();count(0);
- state.source='gateway';map.sync(state,7);show(party());draw();count(0);
+ state.source='unknown';map.sync(state,7);show(party());draw();count(0);
 });
 
 test('existing personal poll is the sole source, older reads cannot reinstate removed members',async()=>{

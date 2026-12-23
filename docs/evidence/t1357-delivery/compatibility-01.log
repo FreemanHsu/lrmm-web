@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/.codex/worktrees/t1357/lrmm-web/var/t1357/compatibility-draft01.py", line 11, in <module>
-    assert ast.dump(n)==ast.dump(m),n.name
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: run

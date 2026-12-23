@@ -1,1 +1,0 @@
-PASS quest action/handoff candidates and receipts require current stream/epoch/ready and increasing event ID; synthetic transport only.

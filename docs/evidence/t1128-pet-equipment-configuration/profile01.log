@@ -1,7 +1,0 @@
-test_current_readonly_evidence_and_all_fields (test_pet_equipment_profiles.PetEquipmentProfileTests.test_current_readonly_evidence_and_all_fields) ... ok
-test_only_exact_supported_item_and_independent_output (test_pet_equipment_profiles.PetEquipmentProfileTests.test_only_exact_supported_item_and_independent_output) ... ok
-
-----------------------------------------------------------------------
-Ran 2 tests in 0.000s
-
-OK

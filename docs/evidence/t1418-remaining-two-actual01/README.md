@@ -1,7 +1,0 @@
-# T1418 剩余两召唤实际根验收
-
-执行HEAD d7afe983；实际866→正常close866/offline867。仅2035袋6→active1与2034袋7→active2，已确认543不重放。原report状态observed_requires_root_review，root-audit状态root_remaining_two_summons_verified。5POST/51raw，582执行源按原SHA写入并逐项解包核同；不修改原报告。
-
-根已目视three_pet_final.png：地图057、三活动宠控制入口及形象、五口袋、服务器确认召唤提示。它是最后完整快照附近的页面，不是持久化或原Windows证据。完整快照后两条原BD分别使543 HP13136→13146及MP261→271；root-audit保留raw_tail_derived_pets并明确complete_public_snapshot_after_tail=false。最初根审要求空尾的失败脚本和说明保留，修正只重放真实原包，不重做业务。
-
-native未开始。全局HP/MP回退、保存、三宠移动与原版表现仍欠。正常退出并不构成保存ACK。租约已释放，后续需fresh前像与新时窗。

@@ -1,85 +1,43 @@
-"""Shared HTML split and fail-closed in-memory gateway preview. Never contacts a gateway."""
+"""Check the served entry and its loading order without a running game service."""
 from html.parser import HTMLParser
-import re
-from urllib.parse import urlsplit
 
-LEGACY = ('frontier-index.js', 'frontier.js', 'live-connection.js', 'battle-hud.js',
-          'daily-route.js', 'minimap/maps.js', 'minimap-ui.js', 'map-bgm/map-bgm-assets.js',
-          'map-bgm-ui.js', 'world-scene.js', 'world-player.js')
-REMAKE = ('frontier-index.js', 'remake-frontier.js', 'map-bgm/map-bgm-assets.js',
-          'map-bgm-ui.js', 'minimap/maps.js', 'minimap-ui.js', 'world-scene.js',
-          'gameplay-assets.js', 'battle-hud.js', 'remake-collection.js', 'remake-assist.js',
-          'remake-adventure.js', 'remake-game.js', 'remake-world.js', 'remake-community.js',
-          'remake-connection.js', 'remake.js', 'world-player.js')
+REQUIRED = (
+    'frontier-index.js', 'remake-frontier.js', 'map-bgm/map-bgm-assets.js',
+    'map-bgm-ui.js', 'minimap/maps.js', 'minimap-ui.js', 'world-scene.js',
+    'gameplay-assets.js', 'battle-hud.js', 'remake-collection.js', 'remake-economy.js',
+    'remake-pets.js', 'remake-assist.js', 'remake-adventure.js', 'remake-game.js',
+    'remake-world.js', 'navigation.js', 'avatar-assets.js', 'avatar.js', 'effects.js',
+    'character-selection-ui.js', 'map-object-renderer.js', 'remake-social.js',
+    'remake-party.js', 'remake-trade.js', 'remake-guild.js', 'remake-community.js',
+    'remake-connection.js', 'remake.js', 'world-player.js',
+)
+STYLES = (
+    'battle-hud.css', 'remake.css', 'remake-social.css', 'remake-party.css',
+    'remake-trade.css', 'remake-guild.css',
+)
 
 
 class Sources(HTMLParser):
-    def __init__(self, html):
+    def __init__(self):
         super().__init__()
-        self.items = []
-        self.feed(html)
-        self.close()
-        assert self.items and len(self.items) == len(set(self.items))
-        assert self.items[-1] == 'world-player.js'
+        self.scripts = []
+        self.styles = []
 
     def handle_starttag(self, tag, attrs):
         if tag == 'script':
-            src = dict(attrs)['src']
-            assert re.fullmatch(r'[\w/-]+\.js', src) and not src.startswith('/')
-            self.items.append(src)
+            src = dict(attrs).get('src')
+            assert attrs == [('src', src), ('defer', None)], attrs
+            self.scripts.append(src)
+        elif tag == 'link' and dict(attrs).get('rel') == 'stylesheet':
+            href = dict(attrs).get('href')
+            assert attrs == [('rel', 'stylesheet'), ('href', href)], attrs
+            self.styles.append(href)
 
 
-def verify(html, remake):
-    scripts = Sources(html).items
-    expected = REMAKE if remake else LEGACY
-    assert tuple(x for x in scripts if x in expected) == expected
-    if remake:
-        assert not set(scripts).intersection(set(LEGACY)-set(REMAKE))
-    else:
-        assert not any(x.startswith('remake') for x in scripts)
-    return scripts
-
-
-def render(html):
-    # Match server/internal/httpapi/assets.go, and compare the result byte for byte over HTTP.
-    body, old = re.subn(r'<!-- legacy-begin -->.*?<!-- legacy-end -->', '', html, flags=re.S)
-    body, new = re.subn(r'<!-- remake-assets(.*?)-->', r'\1', body, flags=re.S)
-    assert (old, new) == (2, 1)
-    verify(body, True)
-    return body
-
-
-def preview(browser, web):
-    # Both origins are synthetic. Every request must terminate here, even on a miss.
-    old = verify((web/'index.html').read_text(), False)
-    ctx = browser.new_context(service_workers='block')
-    errors, seen = [], set()
-    origin = 'http://offline.invalid:18801'
-    def serve(route):
-        req = route.request
-        path = urlsplit(req.url).path.lstrip('/') or 'index.html'
-        f = (web/path).resolve()
-        if (req.method != 'GET' or not req.url.startswith(origin+'/') or
-                not f.is_relative_to(web) or path.startswith('api/') or not f.is_file()):
-            errors.append('unexpected preview request: '+path)
-            return route.abort()
-        seen.add(path)
-        route.fulfill(path=f)
-
-    ctx.route('**/*', serve)
-    p = ctx.new_page()
-    p.on('pageerror', lambda e: errors.append(type(e).__name__))
-    p.on('websocket', lambda _: errors.append('socket'))
-    p.goto(origin+'/')
-    p.wait_for_function('()=>window.worldPreview && window.minimapUI && window.mapBGMUI')
-    assert p.evaluate('''()=>!worldPreview.liveMode && !worldPreview.live.ready &&
-        !worldPreview.live.source && !window.startRemake && !window.RemakeConnection &&
-        !document.cookie && !Object.keys(sessionStorage).some(k=>k.startsWith('lrmm.remake.'))''')
-    assert set(old) <= seen
-    p.goto(origin+'/?mode=remake')
-    assert p.locator('main').inner_text() == '重制版请通过独立本机入口打开。'
-    assert p.evaluate('()=>!window.worldPreview && !window.startRemake')
-    p.goto('about:blank')  # pagehide and visibilitychange after wrong-origin teardown
-    ctx.close()
-    assert not errors, errors
-    return dict(legacyScripts=old, previewFiles=len(seen), rejectedWrongOrigin=True)
+def verify(html):
+    page = Sources()
+    page.feed(html)
+    page.close()
+    assert tuple(page.scripts) == REQUIRED, page.scripts
+    assert tuple(page.styles) == STYLES, page.styles
+    return page.scripts

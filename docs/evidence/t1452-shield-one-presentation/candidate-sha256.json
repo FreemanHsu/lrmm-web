@@ -1,9 +1,0 @@
-{
-  "var/t1452/candidate/tests/assets/test_owner_shield_assets.py": "156f2193f9e8c65dc0ba6b0679b6beb81c730e794483853418e5bc8b7ef0b048",
-  "var/t1452/candidate/tests/fixtures/owner-shield-actual874-receipt.json": "8c5be56add7f0f52b3441e8fed4224a45e3b98d86af90bcbf725dd06f2e59f14",
-  "var/t1452/candidate/tests/js/test_owner_shield_presentation.js": "a819330cfb6481c95ce6b3fee50aa0f135b0222914319009c83039cca9fbaf27",
-  "var/t1452/candidate/tools/build_owner_shield_assets.py": "de1de2a127f9fe46a6304b1e4ee76a6faff51de6f5db95fbabed30f81708dd58",
-  "var/t1452/candidate/web/owner-shield-presentation.js": "94b3fe8448ff30d674ca4d2d8103275d9b26494cfa44adebf6ab1796979fc7e7",
-  "var/t1452/pack/0096.wav": "14a9338fde3a586fc30687ccbb6e6063ef1899c56d3d253139ee8475d5bdb10a",
-  "var/t1452/pack/owner-shield-assets.js": "2f437fc4e8e9b0fc620b3afc88ea8a6d12f83a511891b306691fd08ca0b88cb2"
-}

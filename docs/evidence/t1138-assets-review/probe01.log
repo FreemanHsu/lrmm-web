@@ -1,6 +1,0 @@
-{"cases": 24, "failed": ["diagnostic_matching_receipt_hp_loss"], "diagnostic_hp_loss": {"name": "diagnostic_matching_receipt_hp_loss", "expected_accept": true, "accepted": false, "passed": false, "evidence": "AssertionError: Current target differs from exact 4E/BC-derived source"}}
-Traceback (most recent call last):
-  File "/private/tmp/t1138-assets-review/probe.py", line 65, in <module>
-    assert all(x['passed'] for x in results)
-           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

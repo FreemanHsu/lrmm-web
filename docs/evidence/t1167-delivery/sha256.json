@@ -1,9 +1,0 @@
-{
-  "tests/browser/refined_attack_assets.py": "d7140c19ad7b3048dc4c1483770572fbd0c0d2b4f6efd35b4db9a6453620e7f2",
-  "tests/unit/test_refined_attack_assets.py": "cf92631da91622b67d76d65d6e184cd2425a6202cee7a85cdb9a72461f62aa70",
-  "docs/tasks/T1167-refined-attack-assets.md": "41bdb706ae019571b1c3286556d5e14897d7aead1712e2346dfd9266c3afd2da",
-  "var/t1167/unit-01.log": "9c59cb6e96f2cbd8d251f39ec4b84e89d6d1d98238540f4d1d40875da2e908f8",
-  "var/t1167/unit-02.log": "fbd6b1f740eb076c5f04d204a9fdd461b52cde4cf9db3d41c40ed7a45753524d",
-  "var/t1167/protected-assets-01.log": "a8c6081d700c4aea1d36bb13c2e5a67e870e56034cff830defcdbc752be13d9d",
-  "docs/evidence/t1149-unequip-actual01/actual/report.json.gz": "98a7764f162b935324f296a6ee4a1b84ef978f20e9d4206cbbe7338f148ae901"
-}

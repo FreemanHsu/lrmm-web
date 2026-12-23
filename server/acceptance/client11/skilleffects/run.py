@@ -79,7 +79,7 @@ def main():
     def table(p):
         with p.open() as f:
             return list(csv.DictReader(f,delimiter='\t'))
-    items={r['id']:r for r in table(ROOT/'docs/evidence/client-phase-11/matrix/items.tsv')}
+    items={r['id']:r for r in table(ROOT/'server/acceptance/client11/fixtures/matrix/items.tsv')}
     rows=table(HERE/'mapping.tsv')
     assert [r['id'] for r in rows]==['B'+str(i) for i in range(44,77)]
     for row in rows:

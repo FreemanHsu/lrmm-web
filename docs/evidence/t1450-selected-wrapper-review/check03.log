@@ -1,9 +1,0 @@
-test_close_and_release_same (__main__.Checks.test_close_and_release_same) ... ok
-test_pure_actual_projection_and_wrong_rows (__main__.Checks.test_pure_actual_projection_and_wrong_rows) ... ok
-test_query_and_transport_unchanged (__main__.Checks.test_query_and_transport_unchanged) ... ok
-test_source_precedes_dynamic_import (__main__.Checks.test_source_precedes_dynamic_import) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 0.087s
-
-OK

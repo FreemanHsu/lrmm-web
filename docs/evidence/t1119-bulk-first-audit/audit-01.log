@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/private/tmp/t1119-bulk-first-audit/audit.py", line 66, in <module>
-    assert collections.Counter(q['opcode']for q in zone_protocol if q['direction']=='send')=={100:1,105:1,114:3,155:1}
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

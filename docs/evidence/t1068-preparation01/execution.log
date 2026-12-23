@@ -1,1 +1,0 @@
-{"status": "failed", "failure": {"type": "AssertionError", "message": "Pet vitality decreased; unresolved HPMP debt is not normal recall"}, "ended_offline": true, "cleanup_error": null}

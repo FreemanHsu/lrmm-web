@@ -1,8 +1,0 @@
-{
-  "status": "tree_and_branch_removed",
-  "bundle_sha256": "06cff91dee1fdbc1b2651afec584f9c19735248e47287ab988b3cde833c5d0df",
-  "worktree_absent": true,
-  "integrated_commit": "759389737421ea9160381d1f084553b957d71e73",
-  "unique_files_archived": 19,
-  "attachment_unlinked": false
-}

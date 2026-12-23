@@ -1,7 +1,0 @@
-.
-----------------------------------------------------------------------
-Ran 1 test in 0.153s
-
-OK
-{"map":"113","exit_rejected":true,"interior_allowed":true,"pet_and_reported_guard":true}
-{"map":"114","exit_rejected":true,"interior_allowed":true,"pet_and_reported_guard":true}

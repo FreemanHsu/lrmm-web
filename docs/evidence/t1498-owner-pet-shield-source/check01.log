@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1498/check.py", line 43, in <module>
-    only45=next(w for w in windows if w['va']=='0x807c88a');assert any('0x116d], 0x3' in x for x in only45['disassembly'])
-                                                                   ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

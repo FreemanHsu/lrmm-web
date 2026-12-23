@@ -1,8 +1,0 @@
-{
-  "status": "failed_before_tests",
-  "offline": true,
-  "actual_game_server": false,
-  "source_commit": "2ab6ffc",
-  "log_sha256": "984284fa1903f5f38d461e3230ca951afccc3a38c92b91ca556f43bd0a3f6f4a",
-  "note": "Unit/browser module name collision; renamed unit driver, no game operation"
-}

@@ -1,8 +1,0 @@
-{
-  "identical_to_isolated": true,
-  "sha256": {
-    "forest-attached-assets.js": "9b7b9eb099f8007ccc263a4fa612a00f02d1122be4c0d746658a09e88a0025ac",
-    "ef810-pack.json": "73a5da809336ea35cd81e2e1808581c4a8314e5aaecc8c49b44a1cc6b4b2a126",
-    "manifest.json": "6dbc57710df5f40306dbcb9b29609aac22f78ff6954f410234d6ce0169c3506e"
-  }
-}

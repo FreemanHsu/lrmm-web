@@ -19,26 +19,15 @@ MANIFEST_SHA256 = '4d6caa3277c7d28a2351ddd9f21185701a71dc1b4b77b96e8b1887bf7eda7
 # The original fifteen maps keep their historical manifest and cache identities.
 FRONTIER = MANIFEST.with_name('map-frontier.json')
 FRONTIER_SHA256 = '7ceb64343acec9e8afaf3aa0e9f233a263c29c3b848841be83cb125112d90138'
-WALK_IDS = ('015', '021', '031', '033', '035', '036', '038', '050', '052', '060', '066', '067', '081', '082', '083', '084', '085', '086', '087', '131', '160', '161')
-
-
-TRAVEL = MANIFEST.with_name('map-travel.json')
-TRAVEL_SHA256 = '69fff18c853bf61cc1ef772d93d6256eaec8e43534e55679b1a374d52841f066'
-TRAVEL_IDS = ('115', '183', '184')
-FRONTIER_IDS = WALK_IDS + TRAVEL_IDS
+FRONTIER_IDS = ('015', '021', '031', '033', '035', '036', '038', '050', '052', '060', '066', '067', '081', '082', '083', '084', '085', '086', '087', '131', '160', '161')
 
 
 def frontier():
     raw = FRONTIER.read_bytes()
     require(sha(raw) == FRONTIER_SHA256, 'frontier registry identity mismatch')
     specs = json.loads(raw)['maps']
-    require(tuple(specs) == WALK_IDS and not set(specs).intersection(MAP_IDS), 'overlapping registries')
-    raw = TRAVEL.read_bytes()
-    require(sha(raw) == TRAVEL_SHA256, 'travel registry identity mismatch')
-    travel = json.loads(raw)['maps']
-    require(tuple(travel) == TRAVEL_IDS and not set(travel).intersection(MAP_IDS + WALK_IDS),
-            'overlapping travel registry')
-    return {**specs, **travel}
+    require(tuple(specs) == FRONTIER_IDS and not set(specs).intersection(MAP_IDS), 'overlapping registries')
+    return specs
 
 
 def validate_profile(profile, *, map_id=None, ina_profile=None, reference_profile=None):
@@ -50,7 +39,7 @@ def validate_profile(profile, *, map_id=None, ina_profile=None, reference_profil
 def prepare(map_id, data, parsed, read, *, profile):
     validate_profile(profile, map_id=map_id)
     if map_id in FRONTIER_IDS:
-        manifest, digest = (TRAVEL, TRAVEL_SHA256) if map_id in TRAVEL_IDS else (FRONTIER, FRONTIER_SHA256)
+        manifest, digest = FRONTIER, FRONTIER_SHA256
         spec = frontier()[map_id]
     else:
         manifest, digest = MANIFEST, MANIFEST_SHA256
@@ -105,6 +94,7 @@ def prepare(map_id, data, parsed, read, *, profile):
             background_byte=tail[end], background_offset=at + end,
             suffix_bytes=len(suffix), suffix_sha256=sha(suffix), suffix_hex=suffix.hex(),
             scope='region_prefix_with_opaque_suffix' if suffix else 'region_background_layout'),
+        # Serialized v1 provenance is part of the published map digest, never a file lookup.
         decoder_provenance=dict(cipher_table='gateway/cipher-table.json',
             cipher_table_sha256=CIPHER_SHA256, nonce=123, mix_index=500,
             plain_sha256=SCT_PLAIN_SHA256, profile_manifest='tools/'+manifest.name,

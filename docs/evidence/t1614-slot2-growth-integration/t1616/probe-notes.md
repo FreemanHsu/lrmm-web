@@ -1,1 +1,0 @@
-只读过程记录：一次检索猜测gateway/attributes.py、world.py、owner_pet.py、state.py不存在，后按实际entry.py/standalone.py继续。一次ad-hoc原T1582安全原包摘要在entity_motion结果读取kind触发KeyError；没有改源或原证。生产motion返回key而不带kind，修正摘要后打印实际78，并用独立probe完整复核远端子投影。正式probe01七项首次通过。终端错误没有被作为游戏/产品失败或隐藏。

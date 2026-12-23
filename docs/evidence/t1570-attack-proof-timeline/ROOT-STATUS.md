@@ -1,5 +1,0 @@
-# T1570 原时序漏洞的有限修正
-
-root已逐差异核实际reserve/send_motion_action/authoritative_update同步顺序，并在当前主库运行14项纯检查通过。原T1565、T1568失败原件保留。只在var候选，尚未用于新实服：每个actor真实reservation、非75衍生的发送完成publication、attack_requested依次存在；任意边界目标已死拒绝，第二预约前第一通知闭合。75紧邻衍生publication单列，不混为发送完成。
-
-合法写后drain死亡缺通知属该证明范围外，必须保留实际partial而非改产品或补发。HTTP成功、实际send122、原7B/7C/6E、BC/BD/B6、全资产分别核；不声称逐击HP因果、原始出站捕获或关闭后战斗尾已核。T1572已独立核6个纯场景均符合预期：两正常控制通过，死亡在第二预约前、缺两通知、缺发送完成publication、缺75派生publication均拒绝，T1568九件原件SHA保持。此为有限纯证明验收，不是实服组合攻击。

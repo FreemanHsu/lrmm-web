@@ -1,5 +1,0 @@
-PASS complete raw66/6x67/68/43/44/4A/46 plus85/BE/BD replay 17
-Traceback (most recent call last):
-  File "/private/tmp/t1107-delayed-f-actual-review/verify.py", line 78, in <module>
-    use=f.receipt_proof(steps['quick_item_before_use'],steps['quick_item_result'],r['requests'][5]['body'],rows,item,mode=f.DELAYED_MODE);assert use==r['quick_item_proof']
-TypeError: receipt_proof() takes 4 positional arguments but 5 positional arguments (and 1 keyword-only argument) were given

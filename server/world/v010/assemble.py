@@ -4,7 +4,6 @@ from pathlib import Path
 import base64
 import json
 import struct
-import subprocess
 
 from export import ORIGINAL_MUSIC, HERE, ROOT, INV, OUT, check, sha, read, table, parsed, music
 from server.world.publish import neighbors
@@ -15,7 +14,7 @@ MANIFEST = HERE/'manifest.json'
 
 
 def original():
-    body = subprocess.check_output(['git','show',BASE+':server/internal/maps/atlas.json'],cwd=ROOT)
+    body = (HERE/'base.json').read_bytes()
     check(sha(body)==read(ROOT/'server/content/v07.json')['catalog']['atlas'],'v0.9 atlas')
     return json.loads(body)
 
@@ -96,7 +95,7 @@ def texture_check(textures, path):
 
 def actors(base, web, files, plans):
     pins = table(INV/'actors.tsv','kind')
-    extra = set(map(str,read(INV/'summary.json')['new_atlases']))
+    extra = set(map(str,read(INV/'atlases.json')['new_atlases']))
     js = 'gameplay-assets.js'
     files[js] = sha((web/js).read_bytes())
     packs = parsed(web/js)
@@ -128,7 +127,7 @@ def actors(base, web, files, plans):
 
 def compile_package(base, web):
     plans = read(INV/'batches.json')
-    pins = table(ROOT/'research/s0/c/maps.csv','id',',')
+    pins = table(HERE/'data/maps.csv','id',',')
     route = table(INV/'routes.tsv','zone')
     atlas = original()
     zones = atlas['zones']

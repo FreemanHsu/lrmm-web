@@ -1,4 +1,4 @@
-"""XMP map export, matched to 1707 loader and ground drawing code.
+"""XMP map export, matched to loader and ground drawing code.
 Never infer collision from the appearance of an image. Original files stay intact.
 """
 import base64, hashlib, json, re, struct
@@ -14,7 +14,7 @@ import map_registered_regions as registered_regions
 def xsr_resource(name):
     """Map the reviewed, NUL-fitting XMP name subset to native type-8 assets.
 
-    1707 0x431210 extracts decimal digits before the last dot; 0x431920
+    0x431210 extracts decimal digits before the last dot; 0x431920
     passes that integer to type 8, whose 0x45aed1 path uses ob%03d.ina.
     Keep other native spellings/paths and unterminated 16-byte names unsupported.
     See T283 for pinned code, constants, and server's table-skip behavior.

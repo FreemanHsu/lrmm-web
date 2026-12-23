@@ -1,1 +1,0 @@
-{"status": "readonly_verified_not_stopped", "backend_changes": ["M\tgateway/pet_equipment.py", "M\tgateway/pet_equipment_session.py", "A\tgateway/pet_unequip_intent.py", "M\tgateway/standalone.py"], "backend_old_files": 211, "assets": 274, "game_POSTs": 0}

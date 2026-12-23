@@ -1,8 +1,0 @@
-test_only_reviewed_reads_are_public_capabilities (test_npc300_public_entry.NPC300PublicEntryTests.test_only_reviewed_reads_are_public_capabilities) ... ok
-test_original_read_open_and_no_generic_writes (test_npc300_public_entry.NPC300PublicEntryTests.test_original_read_open_and_no_generic_writes) ... ok
-test_wrong_map_rejects_before_send (test_npc300_public_entry.NPC300PublicEntryTests.test_wrong_map_rejects_before_send) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.029s
-
-OK

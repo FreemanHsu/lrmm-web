@@ -16,7 +16,7 @@ import (
 	"lrmm/internal/store"
 )
 
-// Only assets referenced by the remake section and its four sprites are public.
+// Only assets referenced by the game page and the published catalogs are public.
 // os.Root also prevents accidentally following a symlink outside web/.
 type Site struct {
 	*os.Root
@@ -63,19 +63,20 @@ func (s *Site) prepare() error {
 	if err != nil {
 		return err
 	}
-	legacy := regexp.MustCompile(`(?s)<!-- legacy-begin -->.*?<!-- legacy-end -->`)
-	remake := regexp.MustCompile(`(?s)<!-- remake-assets(.*?)-->`)
-	if len(legacy.FindAll(raw, -1)) != 2 || len(remake.FindAll(raw, -1)) != 1 {
-		return fmt.Errorf("missing S1 entry points in web/index.html")
+	s.page = raw
+	// Only the entry's direct script and stylesheet tags publish top-level files.
+	// Nested resources come from the catalogs below.
+	page := regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAll(raw, nil)
+	for _, pattern := range []string{
+		`<script\s+src=["']([a-zA-Z0-9_-]+\.js)["']\s+defer\s*>`,
+		`<link\s+rel=["']stylesheet["']\s+href=["']([a-zA-Z0-9_-]+\.css)["']\s*>`,
+	} {
+		for _, m := range regexp.MustCompile(pattern).FindAllSubmatch(page, -1) {
+			s.files[string(m[1])] = true
+		}
 	}
-	raw = legacy.ReplaceAll(raw, nil)
-	part := remake.FindSubmatch(raw)
-	if part == nil {
-		return fmt.Errorf("remake entry hidden by legacy section")
-	}
-	s.page = remake.ReplaceAll(raw, []byte("$1"))
-	for _, m := range regexp.MustCompile(`(?:src|href)=["']([a-zA-Z0-9_-]+\.(?:css|js))["']`).FindAllSubmatch(part[1], -1) {
-		s.files[string(m[1])] = true
+	if !s.files["remake.js"] || !s.files["world-player.js"] {
+		return fmt.Errorf("incomplete game entry in web/index.html")
 	}
 	for _, file := range []string{"native-entry/sky.png", "native-entry/workshop.png"} {
 		s.files[file] = true
@@ -109,7 +110,7 @@ func (s *Site) prepare() error {
 	return nil
 }
 
-// Files is the deployment allowlist. The game root still strips legacy blocks from index.html.
+// Files is the deployment allowlist.
 func (s *Site) Files() []string {
 	list := []string{"index.html"}
 	for file := range s.files {
@@ -135,8 +136,8 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.URL.Path == "/" || r.URL.Path == "/index.html" {
-		if r.URL.RawQuery != "mode=remake" || r.URL.Path != "/" {
-			http.Redirect(w, r, "/?mode=remake", http.StatusFound)
+		if r.URL.Path != "/" {
+			http.Redirect(w, r, "/", http.StatusFound)
 			return
 		}
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")

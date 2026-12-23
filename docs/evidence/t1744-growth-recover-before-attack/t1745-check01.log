@@ -1,8 +1,0 @@
-{
-  "status": "finite_ast_checks_passed",
-  "synthetic_only": true,
-  "source_sha256": "47c6f8437ad3fa6c3dcfd2cc3e8a9a1ef7410ada05d1aa75eb7319905b5054de",
-  "default_and_recall_only_branch_static_verified": true,
-  "exception_has_no_business_cleanup": true,
-  "late_cycle_budget_risk_reproduced": true
-}

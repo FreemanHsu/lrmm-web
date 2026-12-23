@@ -1,8 +1,0 @@
-ok - fixed 56 profiles (35 HP/21 MP), exact stat/amount/delay; malformed capabilities stay closed
-ok - new HP/MP target slots send one exact POST and accept only corresponding profile receipts
-ok - missing/invalid/throwing shared remaining callback closes new confirmation; old10 needs none
-ok - shared owner/pet callback across source and target; one expiry repaint, zero POST/assets
-ok - cancel/clear/pagehide clear only local timer; stale callbacks cannot disarm fresh selection
-ok - expiry rechecks callback rather than opening early; pending/unknown remain owned
-ok - epoch/stream changes block stale timer/HTTP; delayed history is read-only with no new capability
-7 delayed pet stat UI tests passed

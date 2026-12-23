@@ -1,5 +1,4 @@
 """Hand-authored format/rounding fixtures, independent of the decoder."""
-import _paths
 import hashlib
 from pathlib import Path
 import struct
@@ -8,9 +7,6 @@ import unittest
 
 from effect import blend_rgb565, decode_effect_an, parse_effect_ina
 from ina import FormatError, parse_ina, parse_ina_bytes
-
-PROJECT = Path(__file__).resolve().parents[2]
-OUTPUT = PROJECT / 'var/effect-build/tests'
 
 
 def marked_frame(payload, width=3, height=1, marker=0x7531):
@@ -114,7 +110,7 @@ class BlendTests(unittest.TestCase):
         self.assertEqual(blend_rgb565(0x21, 28, 0), 0x0041)
 
     def test_all_destination_keep_pairs_against_executable_integer_division(self):
-        # T008 x86 arithmetic: extract d*8, signed magic divide, then shr3.
+        # x86 arithmetic: extract d*8, signed magic divide, then shr3.
         # Independent expression covers all 960 pairs, without reusing formula.
         for d in range(32):
             for k in range(30):
@@ -133,8 +129,7 @@ class BlendTests(unittest.TestCase):
 
 class InaCompatibilityTests(unittest.TestCase):
     def setUp(self):
-        OUTPUT.mkdir(parents=True, exist_ok=True)
-        self.temp = tempfile.TemporaryDirectory(dir=OUTPUT)
+        self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / 'es017.ina'
 

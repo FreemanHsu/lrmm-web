@@ -1,9 +1,0 @@
-{
-  "gateway/owner_haste_profiles.py": "059093adcc39184f965987f3a028c8efb2ca85884e848ab9ab2c8ca7e103ace3",
-  "gateway/owner_haste_verified.py": "e37b8d8a8627aad4c25c405686b081f7976d2dd6ec3f18e5130024f085d87ad9",
-  "gateway/self_effect_candidates.py": "6c912d80798af5f9407fecc81be2184969249ee00c7b3e332d12ecde86617ed4",
-  "gateway/self_evasion_session.py": "4a1fcd1444326dbdd62b08a18ed577b755cda2620d79ce2329e04c56aa7c5e7e",
-  "gateway/skill_cast.py": "3b9a531258770d16fd9ef0c49cc003035693c5c9494d8621a51479988bfaba03",
-  "gateway/standalone.py": "83343deef1c4c8027c0b9fee6110f52861e3b3b10ada90cf3962f67577af5a15",
-  "docs/evidence/t978-haste-configuration/profiles.json": "293757b68377410597a20c1404a91efa74fec09942cf2e3ca30e9008256f27d1"
-}

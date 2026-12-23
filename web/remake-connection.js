@@ -1,4 +1,3 @@
-/* Same-origin remake transport. No gateway token, auto-login or command replay. */
 (function(root){
 'use strict';
 const pendingKey='lrmm.remake.pending.v1';

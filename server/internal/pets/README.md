@@ -2,19 +2,16 @@
 
 ## 复建与复核
 
-在仓库根目录执行。第二条命令额外要求已按[仓库说明](../../../README.md)构建或导入同版 Web 资源。重建 Go 发布表用 `cd server && go generate ./internal/pets ./internal/economy`。游戏进程只使用编译后的表。
+在仓库根目录执行。游戏进程只使用编译后的表。
 
 ```sh
-python3 -B server/internal/pets/publish.py
-python3 -B server/internal/pets/publish.py --check-atlases
-python3 -B server/internal/economy/publish.py
 export GOENV=off GOPATH="$PWD/var/s1/go" GOCACHE="$PWD/var/s1/buildcache"
 cd server
 go test -race -cover ./internal/pets ./internal/economy
 go vet ./internal/pets ./internal/economy
 ```
 
-[发布器](publish.py)核对 [S0-C 配方](../../../research/s0/c/mix.csv)的行号、模式、主副 grade、产物、验证状态及每个引用的[物种](../../../research/s0/c/monster.csv)。保留 714 个无歧义有向键的产物和两侧 grade。720 行共 717 个有向键，以下三组共六行全部隔离。
+物种与有向合成配方见 [catalog.go](catalog.go)。
 
 |主 + 副|s_mix 源偏移|所列产物|原因|
 |---|---|---|---|
@@ -22,7 +19,7 @@ go vet ./internal/pets ./internal/economy
 |287 + 299|8904、11592|335、826|产物冲突|
 |833 + 303|11808、12624|831、853|产物冲突|
 
-发布表使用 S0 的名称、种族与基础等级。九种野怪、101 拳击兔、53 奶嘴鹰、137 博士鹰可入袋。235 波理莫斯仅用于说明反向配方。十三种均须有[资源清单](../../../assets-manifest.json)记录。`--check-atlases` 校验本机动画 JS、验证表及全部十三张图集的 SHA-256 和八方向覆盖。资源按原项目约定在本机生成，不纳入 Git。
+基础物种与核心规则见 [catalog.go](catalog.go)。本地素材生成后，运行 `.venv/bin/python scripts/assets.py --check` 核对图集摘要。
 
 ## 核心与成长
 
@@ -38,7 +35,7 @@ go vet ./internal/pets ./internal/economy
 
 ### 实际成长与出战能力
 
-S7-B 使用 [growth-v1](../growth/growth.go)。[校准样本与参数依据](../../acceptance/s7b/growth.md)记录了旧版对照。旧版每级所需经验为当前等级乘十，新版取旧值和主人同级升级费用的八分之一向上取整中的较大值。例为宠物 Lv10 原需 100 点，现需 172 点。已有等级和合法经验余量原样保留。存活出战宠按分得的经验增长，跨级结转，Lv200 封顶。实际升级只补上限增量，使已损失的 HP、MP 不变。
+S7-B 使用 [growth-v1](../growth/growth.go)。校准样本与参数依据记录了旧版对照。旧版每级所需经验为当前等级乘十，新版取旧值和主人同级升级费用的八分之一向上取整中的较大值。例为宠物 Lv10 原需 100 点，现需 172 点。已有等级和合法经验余量原样保留。存活出战宠按分得的经验增长，跨级结转，Lv200 封顶。实际升级只补上限增量，使已损失的 HP、MP 不变。
 
 - 有效等级取实际等级、主人等级加二、200 三者最低值。主人升级或更换主人时重新计算。HP 上限为 44 + 6 × 等级，MP 上限为 18 + 2 × 等级。现值按上限比例向上取整，实际 Lv115、367/734 HP 的宠物跟随 Lv20 主人时按 Lv22、88/176 HP 出战。
 - 本人列表的 `level`、`hp`、`mp`、`max_hp`、`max_mp`、`xp` 始终为实际值。`effective_` 前缀给出当前主人下的出战等级和体力、魔力，`next_xp` 为按实际等级计算的本级升级费用，满级为零。合成资格、继承与预览使用双亲实际等级，预览另列产物有效等级。
@@ -56,4 +53,4 @@ S7-B 使用 [growth-v1](../growth/growth.go)。[校准样本与参数依据](../
 
 一次性新手金币 1000 GP 可覆盖上述首次尝试。重复尝试可从[击杀奖励](../combat/README.md)补充。技巧初始 0，成功率为 80% 加每级一个百分点，最高 90%。提交需明示确认；资格不符不掷骰、不扣费。随机失败只扣预览费用，两只素材与技巧原样保留。成功扣费、消耗两只、技巧加一至上限 10，主槽获得满血满魔、零经验的新实例。等级取双亲实际平均等级向下取整和产物基础等级中的较高值，额外力量为双亲额外力量平均值向下取整再加一。
 
-领域操作在副本上执行。成功与随机失败都由会话层在同一资产事务写入回执，结果不明时用原请求号查询。单测覆盖千分位逐档判定、计数 JSON 往返、两向交换、复活与装备、两条合成路线和失败拒绝。真实进程重启、持久化和网页结果见[阶段验收](../../acceptance/s5/ACCEPTANCE.md)。
+领域操作在副本上执行。成功与随机失败都由会话层在同一资产事务写入回执，结果不明时用原请求号查询。单测覆盖千分位逐档判定、计数 JSON 往返、两向交换、复活与装备、两条合成路线和失败拒绝。真实进程重启、持久化和网页结果见阶段验收。

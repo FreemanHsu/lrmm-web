@@ -1,7 +1,16 @@
-# S1 最小地图
+# 地图与素材
 
-[057.json](057.json) 仅供合成新角色入图、刷新与重启恢复。坐标为整数数组 `[x,y]`，区域 ID 为数值 57，资源名使用三位十进制。世界边长 256 格，`bounds` 依次是 x 最小值、x 最大值、y 最小值、y 最大值，均含端点。静态可用位置只接受 `cells` 明列的 49 格。S1 不开放移动和传送，不据此清单改写未覆盖的旧角色位置。
+在项目根目录执行。需要 Python 3.11+ 和 [Pillow](../../requirements.txt)。输入目录需包含匹配的地图、角色、界面和音乐等客户端文件，构建期间保持只读。
 
-出生点取 254 层中心 `[91,110]`，来自服务器 057.xmp 第 366053 字节开始的区域表（0 起算），与 s_zone.idx=57 的 revive_zone_layernum 对应。原镜像四条 s_hero 的 birth_zone_idx 均为 130，改在 057 测试是重制版选择。源文件哈希见 JSON，不包含原图。
+```sh
+sh scripts/bootstrap.sh
+.venv/bin/python scripts/assets.py --client-root "/path/to/client"
+.venv/bin/python scripts/assets.py --check
+node server/world/v010/verify.cjs
+```
 
-仓库根运行 `python3 -B server/world/check.py`。仅需 Python 标准库，校验区域、出生点、格集合和三个反例。S2 扩图需另导入完整碰撞、动态阻挡与出口，见 [S0-C](../../research/s0/c/README.md)。
+构建前停止本工作树的游戏进程。脚本在 `var/` 内创建临时目录，生成 37 张基础地图、10 张扩展地图和最后 34 张地图，同时导出四种角色模板、怪物和宠物图集、小地图与配乐。建角和外观只使用模板里的固定头像和起步武器。
+
+[合并程序](v010/assemble.py) 从 [47 图基线](v010/base.json) 计算移动图集，逐字节比对 [Go 内嵌版本](../internal/maps/atlas.json)。所有生成文件通过[摘要清单](../../assets-manifest.json)后才逐项安装到 `web/`。若文件已有不同内容，旧文件先复制到 `var/previous-assets-*/`。安装中断时请重新构建并执行校验。
+
+[057 出生区](057.json) 固定为 254 层 (91,110)。前端渲染使用图像与物件数据，移动判定以服务端图集为准。变更地图需同时验证路径、出生点、出口和返回路径，并遵循[发布流程](../content/PUBLISH.md)。

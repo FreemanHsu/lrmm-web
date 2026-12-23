@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1256/probe.py", line 33, in <module>
-    else:raise AssertionError('Original expected blocker missing')
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: Original expected blocker missing

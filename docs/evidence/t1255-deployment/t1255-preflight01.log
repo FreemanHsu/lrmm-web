@@ -1,1 +1,0 @@
-{"status": "readonly_verified_not_stopped", "backend_changes": ["M\tgateway/equipment_profiles.py", "M\tgateway/equipment_session.py", "M\tgateway/standalone.py", "M\tgateway/synergy_upgrade.py", "M\tgateway/synergy_upgrade_session.py"], "backend_old_files": 214, "assets": 274, "game_POSTs": 0}

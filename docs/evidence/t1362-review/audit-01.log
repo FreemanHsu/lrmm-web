@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1362/audit.py", line 30, in <module>
-    assert r['counter_learning_receipt']==rec
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

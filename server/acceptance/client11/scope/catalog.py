@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-DATA = ROOT/'docs/evidence/client-phase-11'
+DATA = ROOT/'server/acceptance/client11/fixtures'
 COUNTS = Counter(延期=72, 取消=3, 局部=74, 待适配=46)
 # Snapshot root, required control, observed role (role does not imply eligibility).
 SCREENS = {
@@ -100,7 +100,7 @@ PATTERNS = dict(
     K39='首次共鸣|分系共鸣|赋予共鸣|添加共鸣', K40='去除共鸣|取消共鸣|移除共鸣|清除共鸣',
     L02='选服|选择服务器|服务器列表|换服|切服|server.select', L07='删除|删角|等待删除|恢复角色|delete',
     L10='合服|重名|改名|更名|rename', V14='专属装扮|专属时装|专属外观', V15='变身|变身铠甲',
-    V16='染色|衣服颜色|裤子颜色|上下装', W25='跨服|跨区|回原服|返回本服|换服',
+    V16='染色|衣服颜色|裤子颜色|上下装', W25='跨服|跨区|返回本服|换服',
     W51='神树|神木', W52='树之诅咒|树的诅咒', W53='废墟通行|通行咨询|通行证',
     W54='约定的证据|约定证据|约定之证', W55='废墟出发|前往废墟|出发.*废墟',
 )

@@ -1,6 +1,6 @@
 # v0.10 网页投影与持久化快照核对
 
-将 web_audit.py、web_audit.sql、test_web_audit.py 放在同一目录，建议 server/acceptance/v010/web_audit/。本工具只构造单条 SELECT 并解析聚合结果，不启动浏览器、连接数据库、写文件或改变角色。仅限隔离的自研 015 候选，不向原服、试玩库、其他候选或客户环境执行。
+将 web_audit.py、web_audit.sql、test_web_audit.py 放在同一目录，建议 server/acceptance/v010/web_audit/。本工具只构造单条 SELECT 并解析聚合结果，不启动浏览器、连接数据库、写文件或改变角色。仅限隔离的自研 015 候选，不向试玩库、其他候选或客户环境执行。
 
 ## 接入点
 

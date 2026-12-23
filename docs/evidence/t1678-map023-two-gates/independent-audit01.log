@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1681/audit.py", line 34, in <module>
-    move=r['moves'][i];assert eq(move['plan']['body'],dispatch['body'])
-                              ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

@@ -1,17 +1,10 @@
-/* Pinned 1707 route music. Native media looping is a local preference,
-   independent of the original Miles loop-count convention. */
 (function(root){
  'use strict';
  const integer=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
- const legacy=Object.freeze({'057':101});
  const route=Object.freeze({'002':4,'003':4,'006':4,'014':4,'017':4,'023':2,'025':4,'057':101,'059':3,'063':5});
  const expanded=Object.freeze({...route,'111':8,'112':8,'113':8,'114':8,'130':1});
  const frontier=Object.freeze({...expanded,...Object.fromEntries(
    Object.entries(root.FRONTIER_MAPS||{}).map(([id,m])=>[id,m.music]))});
- // The remake ships the 37-map v4 base. Three later legacy maps are not
- // in that pack. 115 and 183 have their own remake entries; 184 is absent.
- const remakeBase=Object.freeze(Object.fromEntries(
-   Object.entries(frontier).filter(([id])=>!['115','183','184'].includes(id))));
  const entryTracks=Object.freeze({server:6,characters:0});
  const pins={
   7:[576784,'baeba68ce0b0aafb7a4506b17e3dd72099d791b69f9518bde761958b6159830c'],
@@ -26,51 +19,44 @@
   5:[3843133,'7853d33e8bcf0b2aab67207d01a2d19faf200c12779903a6b59e7ae5f8190a7b'],
   101:[1281779,'85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62']
  };
- function verifiedMaps(a,remake){
-  if(remake&&a?.profile_id!=='original1707-route-bgm-v4')return null;
-  const maps=a?.profile_id==='original1707-route-bgm-v4'&&root.FRONTIER_MAPS?(remake?remakeBase:frontier):a?.profile_id==='original1707-route-bgm-v3'?expanded:a?.profile_id==='original1707-route-bgm-v2'?route:a?.profile_id==='original1707-map057-bgm-v1'?legacy:null;
-  if(!maps||!a.maps||!a.tracks||a.original?.volume_max!==130||a.original.loop_count!==999)return null;
+ function verifiedMaps(a){
+  if(a?.profile_id!=='lrmm-route-bgm-v1')return null;
+  const maps=frontier;
+  if(!a.maps||!a.tracks||a.original?.volume_max!==130||a.original.loop_count!==999)return null;
   const tracks=new Set(Object.values(maps));
-  if(maps===expanded||maps===frontier||maps===remakeBase){
-   if(!a.entry||Object.keys(a.entry).length!==2)return null;
-   for(const [screen,id] of Object.entries(entryTracks)){
-    if(!Object.hasOwn(a.entry,screen)||a.entry[screen]!==id)return null;
-    tracks.add(id);
-   }
+  if(!a.entry||Object.keys(a.entry).length!==2)return null;
+  for(const [screen,id] of Object.entries(entryTracks)){
+   if(!Object.hasOwn(a.entry,screen)||a.entry[screen]!==id)return null;
+   tracks.add(id);
   }
   if(Object.keys(a.maps).length!==Object.keys(maps).length||Object.keys(a.tracks).length!==tracks.size)return null;
   for(const [map,id] of Object.entries(maps))if(!Object.hasOwn(a.maps,map)||a.maps[map]!==id)return null;
   for(const id of tracks){
+   if(!Object.hasOwn(pins,id))return null;
    const t=a.tracks[id],[bytes,sha]=pins[id];
    if(!Object.hasOwn(a.tracks,id)||t?.src!=='map-bgm/'+id+'.mp3'||t.bytes!==bytes||t.sha256!==sha)return null;
   }
-  if(remake){
-   const extra=root.REMAKE_FRONTIER,rows=Object.entries(extra?.music||{});
-   if(maps!==remakeBase||Object.keys(maps).length!==37||rows.length!==44||
-      Object.keys(extra?.maps||{}).length!==rows.length)return null;
-   for(const [id,track] of rows){
-    if(!/^\d{3}$/.test(id)||Object.hasOwn(maps,id)||!extra.maps[id]||!(track===4||track===7))return null;
-   }
-   return Object.freeze({...maps,...extra.music});
+  const extra=root.REMAKE_FRONTIER,rows=Object.entries(extra?.music||{});
+  if(Object.keys(maps).length!==37||rows.length!==44||
+     Object.keys(extra?.maps||{}).length!==rows.length)return null;
+  for(const [id,track] of rows){
+   if(!/^\d{3}$/.test(id)||Object.hasOwn(maps,id)||!extra.maps[id]||!(track===4||track===7))return null;
   }
-  return maps;
+  return Object.freeze({...maps,...extra.music});
  }
  function live(state,generation){
-  const w=state?.world,p=w?.player,m=w?.owner_motion_eligibility;
-  if(state?.source==='remake')return state.phase==='online'&&state.ready===true&&state.connected===true&&
+  const w=state?.world,p=w?.player;
+  return state?.source==='remake'&&state.phase==='online'&&state.ready===true&&state.connected===true&&
    integer(generation)&&integer(state.epoch)&&integer(state.entry_generation,1)&&
    w?.map===state.map&&p?.map===state.map&&typeof p.id==='string'&&p.id.length>0&&
    w.maps?.some(row=>row.map===state.map)&&integer(p.type,0,3);
-  return state?.phase==='online'&&state.ready===true&&state.connected===true&&integer(generation)&&integer(state.epoch)&&integer(state.entry_generation,1)&&
-   typeof state.map==='string'&&/^\d{3}$/.test(state.map)&&w?.map===state.map&&typeof p?.name==='string'&&p.name.length>0&&p.name.length<=100&&integer(p.entity_id,0,8191)&&integer(p.type,0,255)&&
-   m?.epoch===state.epoch&&m.entry_generation===state.entry_generation&&(w.entry_generation===undefined||w.entry_generation===state.entry_generation);
  }
- function key(s,g){const p=s.world.player;return JSON.stringify([g,s.epoch,s.entry_generation,s.map,p.id??p.entity_id,p.name,p.type])}
+ function key(s,g){const p=s.world.player;return JSON.stringify([g,s.epoch,s.entry_generation,s.map,p.id,p.name,p.type])}
  class MapBGMUI {
-  constructor({document:doc=root.document,assets=root.MAP_BGM_ASSETS,audioFactory=()=>new root.Audio(),storage,source}={}){
+  constructor({document:doc=root.document,assets=root.MAP_BGM_ASSETS,audioFactory=()=>new root.Audio(),storage}={}){
    this.doc=doc;this.enabledNode=doc.getElementById('bgm-enabled');this.volumeNode=doc.getElementById('bgm-volume');this.replayNode=doc.getElementById('bgm-replay');this.statusNode=doc.getElementById('bgm-status');
    this.loopNode=doc.getElementById('bgm-loop');
-   this.remake=source==='remake';this.maps=verifiedMaps(assets,this.remake);this.packValid=!!this.maps;this.audioFactory=audioFactory;this.storage=storage;
+   this.maps=verifiedMaps(assets);this.packValid=!!this.maps;this.audioFactory=audioFactory;this.storage=storage;
    if(storage===undefined){try{this.storage=root.localStorage}catch(_){this.storage=null}}
    this.enabled=this._read('enabled')==='true';const saved=this._read('volume');
    this.volume=typeof saved==='string'&&/^\d{1,3}$/.test(saved)&&integer(Number(saved),0,130)?Number(saved):65;
@@ -110,7 +96,7 @@
   _read(k){try{return this.storage?.getItem('lrmm.bgm.'+k)}catch(_){return null}}
   _save(k,v){try{this.storage?.setItem('lrmm.bgm.'+k,v)}catch(_){/* Playback does not depend on persistent storage. */}}
   _hasEntryTracks(){
-   return this.maps===expanded||this.maps===frontier||this.remake&&this.packValid;
+   return this.packValid;
   }
   entry(phase){
    if(this.destroyed)return;
@@ -165,14 +151,14 @@
   // 454290: already selected track. Only carry actual playback over a
   // verified forward handoff in the same unbroken character session.
   routeTrack(state){
-   if(this.remake!==(state.source==='remake'))return null;
+   if(state.source!=='remake')return null;
    return this.maps?.[state.map];
   }
   canContinue(state,generation){
    if(this.context?.screen||!this.enabled||!this.record||this.mode!=='playing'||!this._valid()||!live(state,generation))return false;
    const old=this.context.state,p=old.world.player,q=state.world.player;
    return this.context.generation===generation&&old.epoch===state.epoch&&old.entry_generation<state.entry_generation&&
-    old.map!==state.map&&this.routeTrack(state)===this.context.track&&(p.id??p.entity_id)===(q.id??q.entity_id)&&p.name===q.name&&p.type===q.type;
+    old.map!==state.map&&this.routeTrack(state)===this.context.track&&(p.id)===(q.id)&&p.name===q.name&&p.type===q.type;
   }
   sync(state,generation){
    if(this.destroyed)return;

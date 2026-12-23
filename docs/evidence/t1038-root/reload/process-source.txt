@@ -1,3 +1,0 @@
-  PID  PPID  PGID STARTED                      COMMAND
-94249     1 94249 Thu Dec 10 01:02:03 2026     ssh -fNT -M -S /tmp/lrmm-web-ssh.h17tll/control -o BatchMode=yes -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:34005:127.0.0.1:22005 -L 127.0.0.1:33286:127.0.0.1:21286 -L 127.0.0.1:33167:127.0.0.1:20167 -L 127.0.0.1:33168:127.0.0.1:20168 mini
-94250 94244 94244 Thu Dec 10 01:02:03 2026     /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python gateway/standalone.py

@@ -102,7 +102,7 @@ func TestRetargetAndStop(t *testing.T) {
 func TestRoundTrip(t *testing.T) {
 	a := atlas(t)
 	m := Motion{Pos: spawn}
-	// Gate pins match web/daily-route.js. Check both automatic three-leg
+	// Check both automatic three-leg
 	// routes and every individual manual crossing, in both directions.
 	pins := []maps.Cell{{179, 84}, {73, 30}, {230, 187}, {26, 173}, {55, 220}, {21, 183}}
 	want := []maps.Position{

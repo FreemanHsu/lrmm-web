@@ -1,1 +1,0 @@
-{"task": "T976", "original_levels": 2, "finite_windows": 37, "synthetic99_codes": 256, "synthetic45_and66": true, "current_configuration_verified": false, "live_verified": false, "working_reference_drift": ["gateway/self_evasion_session.py", "gateway/standalone.py"], "original_sources_match": true}

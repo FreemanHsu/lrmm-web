@@ -1,7 +1,0 @@
-{
-  "status": "final_declared_delta_verified",
-  "wrapper_sha256": "70602fcb22b12a052f5ab73a70fb59a66025ec6bfb5bff7b8dd82823e0ee0a8b",
-  "required_pins": 15,
-  "previous_artifacts_unchanged": true,
-  "remaining_logic_byte_identical": true
-}

@@ -1,1 +1,0 @@
-T1532原键/添加规则来源与T1535候选、原依赖缺失失败、root集成29/17/14纯检查、新选择30/旧框选28正常隔离Chrome均归档。浏览器权威为synthetic、真实键鼠click经正常组件，零实际游戏请求；不是新实服移动、原Windows或保存证据。T1539只读服务51HTTP、219原后端/282缓存/offline894核同，无重启。静态delivery中的actual_marquee_movement_verified=false仅表示该只读交付检查不执行实际移动，不撤销已独审T1530原893样本。文件按manifest回解等原字节，原来源大型EXE仅SHA引用，不含原资源发布。

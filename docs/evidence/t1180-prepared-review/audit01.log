@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/private/tmp/t1180-review/audit.py", line 64, in <module>
-    check('originalBC33 owner stats freepoints budget unchanged',len(bc)==33 and bc[1]==3 and stats==player['stats']==last['world']['player']['stats'] and points==player['free_points']==last['world']['player']['free_points'] and budget==player['budget']==last['world']['player']['budget'])
-    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/private/tmp/t1180-review/audit.py", line 17, in check
-    def check(n,c):assert c,n;checks.append(n)
-                          ^
-AssertionError: originalBC33 owner stats freepoints budget unchanged

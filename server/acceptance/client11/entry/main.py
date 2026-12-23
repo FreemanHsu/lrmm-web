@@ -3,7 +3,6 @@ import argparse
 import json
 from pathlib import Path
 import secrets
-import subprocess
 import tempfile
 import time
 from urllib.parse import urlsplit
@@ -12,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 from server.acceptance.client11.lab import BASE, Installation, LAB, PINS, ROOT, save
 from server.acceptance.s1 import browser as ui
-from .entries import preview, render, verify
+from .entries import verify
 
 API = BASE + '/api/'
 # Delegate to native EventSource unchanged. Count OPEN sockets for this document, never payloads.
@@ -73,12 +72,12 @@ def probe(p, path, body, code, status=409):
 
 
 def verify_assets(p, web):
-    html = render((web/'index.html').read_text())
-    scripts = verify(html, True)
+    html = (web/'index.html').read_text()
+    scripts = verify(html)
     client = p.context.request
-    for suffix in ('/', '/index.html', '/?mode=legacy'):
-        r = client.get(BASE+suffix, max_redirects=0)
-        assert r.status == 302 and r.headers['location'] == '/?mode=remake'
+    r = client.get(BASE+'/index.html', max_redirects=0)
+    assert r.status == 302 and r.headers['location'] == '/'
+    assert client.get(BASE+'/', max_redirects=0).body() == html.encode()
     r = client.get(ui.URL, max_redirects=0)
     assert r.status == 200 and r.body() == html.encode() and r.headers['cache-control'] == 'no-store'
     assert "default-src 'self'" in r.headers['content-security-policy']
@@ -95,7 +94,7 @@ def verify_assets(p, web):
         assert r.status == 200 and r.body() == (web/suffix[1:]).read_bytes()
     grid = client.get(BASE+'/maps/057/movement.bin', max_redirects=0)
     assert grid.status == 200 and len(grid.body()) == 65536 and set(grid.body()) == {0, 7}
-    note('assets', scripts=scripts, paths=paths, grid057=len(grid.body()), redirects=3)
+    note('assets', scripts=scripts, paths=paths, grid057=len(grid.body()), redirects=1)
 
 
 def timeout_login(p):
@@ -304,14 +303,6 @@ def music_disconnect(p, cdp):
 
 
 def run(browser, site):
-    legacy = ROOT.parents[1]/'client-11-offline'/ROOT.name
-    assert legacy.resolve() == legacy and legacy != ROOT
-    assert (legacy/'web/chat-emotes/icons.css').is_file()
-    sha = subprocess.check_output(['git','rev-parse','HEAD'], cwd=legacy, text=True).strip()
-    assert not subprocess.check_output(['git','status','--porcelain'], cwd=legacy)
-    subprocess.run(['git','diff','--exit-code','--quiet',sha,'--','web'], cwd=ROOT, check=True)
-    old = preview(browser, legacy/'web')
-    note('synthetic-offline-preview', offlineCommit=sha, **old)
     ctx = browser.new_context(viewport={'width': 1360, 'height': 920}, service_workers='block')
     ctx.route('**/*', ui.only_local)
     p = ctx.new_page()
@@ -328,7 +319,7 @@ def run(browser, site):
     p.on('response', response)
     p.goto(ui.URL)
     ui.phase(p, 'offline')
-    assert '1707' not in p.locator('body').inner_text() and '重制版' in p.title()
+    assert '重制版' in p.title()
     assert p.evaluate('()=>!window.LiveConnection && !window.worldPreview && !!window.RemakeConnection')
     streams(p, 'ui-offline', 0)
     web = site.root/'web'
@@ -404,7 +395,7 @@ def run(browser, site):
         streams(p, 'ui-relogin-'+key, 0)
     cdp.detach()
     ctx.close()
-    assert scripts == set(verify(render((web/'index.html').read_text()), True)) | {'world-data.js'}, scripts
+    assert scripts == set(verify((web/'index.html').read_text())) | {'world-data.js'}, scripts
     assert writes() == [6, 5, 6, 4, 0, 6], writes()
     assert not ui.errors, ui.errors
     note('ui-finished', scriptCount=len(scripts), submissions=writes(),

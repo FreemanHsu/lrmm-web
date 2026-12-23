@@ -1,9 +1,0 @@
-{"recorded_proofs": 10, "prewrite_count": 4, "original_status": "failed", "sources": 616, "raw": 96, "recorded_prefix_only": true}
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1772/root-replay/audit.py", line 92, in <module>
-    exec(compile((R/'var/t1772/postfailure.py').read_bytes(),str(R/'var/t1772/postfailure.py'),'exec'))
-    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/jun/Repos/lrmm-web/var/t1772/postfailure.py", line 36, in <module>
-    updates.append(dict(raw=row,parsed=ga.g.parse_pet_growth(b)if b[0]==0xb8 else None))
-                                       ^^^^^^^^^^^^^^^^^^^^^
-AttributeError: module '_t1619_private_growth' has no attribute 'parse_pet_growth'

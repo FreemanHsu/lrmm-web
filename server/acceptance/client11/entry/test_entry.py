@@ -1,8 +1,9 @@
 """No browser, service, account, credential or database access."""
+import json
 import unittest
 
 from server.acceptance.client11.lab import ROOT
-from .entries import render, verify
+from .entries import verify
 from .main import audit, delta, hero, ui
 
 
@@ -10,19 +11,21 @@ class EntryTest(unittest.TestCase):
     def setUp(self):
         self.html = (ROOT/'web/index.html').read_text()
 
-    def test_actual_entries(self):
-        for remake in (False, True):
-            for src in verify(render(self.html) if remake else self.html, remake):
-                self.assertTrue((ROOT/'web'/src).is_file(), src)
+    def test_actual_entry(self):
+        generated = json.loads((ROOT/'assets-manifest.json').read_text())
+        for src in verify(self.html):
+            self.assertTrue(src in generated or (ROOT/'web'/src).is_file(), src)
 
-    def test_rejects_leaks_reordering_and_broken_markers(self):
-        for broken in (self.html.replace('legacy-begin', 'missing', 1),
-                       self.html.replace("src='remake.js'", "src='live-connection.js'"),
+    def test_rejects_missing_duplicate_and_reordered_scripts(self):
+        for broken in (self.html.replace("<script src='avatar.js' defer></script>", ""),
+                       self.html.replace("src='navigation.js' defer", "src='navigation.js' async"),
+                       self.html.replace("href='remake.css'", "href='missing.css'"),
+                       self.html.replace("src='remake.js'", "src='missing.js'"),
                        self.html.replace("src='remake-assist.js'", "src='remake-game.js'"),
                        self.html.replace("src='remake.js'", "src='remake-connection.js'").replace(
                            "src='remake-connection.js'", "src='remake.js'", 1)):
             with self.assertRaises(AssertionError):
-                render(broken)
+                verify(broken)
 
     def test_hero_and_funds(self):
         c = dict(id='1', name=ui.NAMES[3], slot=0, template='3', type=3, head=605,

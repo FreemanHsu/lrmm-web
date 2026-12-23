@@ -1,7 +1,0 @@
-..............................................................................................................................................................................................Executing <Task finished name='Task-494' coro=<SelfHealSessionTests.test_exact_256_id_limit_preserves_existing_idempotence() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_selfheal_session.py:190> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.118 seconds
-..Executing <Task finished name='Task-504' coro=<SelfHealSessionTests.test_invalid_vitals_death_and_mp_gate() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_selfheal_session.py:241> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.185 seconds
-.................................................................................
-----------------------------------------------------------------------
-Ran 273 tests in 19.833s
-
-OK

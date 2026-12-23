@@ -1,6 +1,0 @@
-{
-  "enabled": true,
-  "root_check_sha256": "e4c64e81277bc794d48750e0833dd41813d37a362fb2ddb6ca4128b5470428d5",
-  "wrapper_sha256": "3ab9b1eddbb1184928a05ff55f69728286817fac7ffb51b8fa32a8a57b3d48d2",
-  "scope": "strict989 save then one normal recall; at most three proved unsent preparations; no attack/summon/move;180s"
-}

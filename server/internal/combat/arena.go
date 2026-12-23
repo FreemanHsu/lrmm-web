@@ -16,8 +16,6 @@ import (
 	"lrmm/internal/world"
 )
 
-//go:generate python3 -B publish.py --write
-
 const (
 	Reach  = 5
 	second = world.TickRate

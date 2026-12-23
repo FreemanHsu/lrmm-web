@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1518/audit.py", line 97, in <module>
-    initial_result=initial_auth(runtime['offline_state'],states['login_roster'],r['requests'][:1],ar['events']);assert equal(initial_result,ar)
-  File "<archived pure auth_boundary>", line 229, in auth_boundary
-  File "/Users/jun/Repos/lrmm-web/var/t1518/audit.py", line 13, in require
-    if not v:raise AssertionError(m)
-             ^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: Old or unrelated epoch in current journal tail

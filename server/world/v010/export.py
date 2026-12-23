@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-INV = ROOT/'server/acceptance/v010/inventory'
+INV = HERE/'data'
 OUT = ROOT/'var/v010/expanded-web'
 sys.path[:0] = [str(ROOT), str(ROOT/'tools')]
 
@@ -120,7 +120,7 @@ def maps(data, selected):
     sct = (data/'script/map.sct').read_bytes()
     check(sha(sct)==SCT_SHA256,'map.sct')
     config = {r[0].zfill(3):r for r in (l.split('\t') for l in decode_static_sct(sct).decode('gb18030').splitlines())}
-    probes = table(INV/'maps.tsv','zone')
+    probes = table(INV/'map-assets.tsv','zone')
     source = table(ROOT/'server/content/inventory/maps.tsv','key')
     decode.tiles = functools.lru_cache(3)(decode.tiles)
     world.decode_map_an = functools.lru_cache(24)(world.decode_map_an)
@@ -154,13 +154,13 @@ def actors(data, web):
     import build_gameplay_assets as art
     catalog = table(INV/'actors.tsv','kind')
     js = web/'gameplay-assets.js'
-    check(sha(js.read_bytes())==read(INV/'cache.json')['files']['gameplay-assets.js'],'expected v0.9 cache')
+    check(sha(js.read_bytes())==read(INV/'atlases.json')['base'],'expected v0.9 cache')
     packs = parsed(js)
     check(sha((data/'script/monster.sct').read_bytes())==art.QUEST_MONSTER_SCT_SHA256,'monster.sct')
     mapping = {r[0]:int(r[2]) for r in art.rows('monster')}
     folder = OUT/'gameplay'
     folder.mkdir(exist_ok=True)
-    for kind in read(INV/'summary.json')['new_atlases']:
+    for kind in read(INV/'atlases.json')['new_atlases']:
         key = str(kind)
         row = catalog[key]
         name = row['source']
@@ -182,7 +182,7 @@ def minimap(data, web):
     for name in ('remake-frontier.png','remake-frontier.js'):
         check(sha((web/name).read_bytes())==checks[name],name+' needs v0.9')
     pack = parsed(web/'remake-frontier.js')
-    pins = table(INV/'maps.tsv','zone')
+    pins = table(INV/'map-assets.tsv','zone')
     batches = read(INV/'batches.json')
     height = pack['height'] + HEIGHT * sum(len(b['zones']) for b in batches)
     atlas = Image.new('RGBA',(WIDTH,height))
@@ -216,14 +216,17 @@ def minimap(data, web):
 
 
 def main():
+    global OUT
     if not __debug__:
         raise SystemExit('Do not use -O')
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('client',type=Path)
+    p.add_argument('--output',type=Path,default=OUT)
     p.add_argument('--web',type=Path,default=ROOT/'web')
     p.add_argument('--only',choices=['maps','actors','minimap'])
     p.add_argument('--zones',nargs='+',help='rebuild specified maps only, with --only maps')
     args = p.parse_args()
+    OUT = args.output.absolute()
     client = args.client.resolve()
     data = client/'data'
     check(OUT.resolve()==OUT and not OUT.is_relative_to(client) and OUT!=args.web.resolve(),'unsafe output')
@@ -231,7 +234,7 @@ def main():
     check(not args.zones or (args.only=='maps' and set(args.zones)<=keys),'unknown map subset')
     OUT.mkdir(parents=True,exist_ok=True)
     check(not any(p.is_symlink() for p in OUT.rglob('*')),'unexpected symlink')
-    os.environ.update(LRMM_CLIENT_ROOT=str(client),LRMM_CONFIG=os.devnull)
+    os.environ.update(LRMM_CLIENT_ROOT=str(client))
     if args.only in (None,'maps'):
         maps(data,args.zones)
     if args.only in (None,'actors'):

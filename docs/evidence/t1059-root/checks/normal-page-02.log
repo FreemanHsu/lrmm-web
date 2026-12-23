@@ -1,1 +1,0 @@
-{"status": "failed", "errors": ["AssertionError: current normal-page source and shared gate enable the exact menu"], "cleanup": {"browser": "closed", "playwright": "closed", "server": "closed"}, "elapsed_seconds": 2.98}

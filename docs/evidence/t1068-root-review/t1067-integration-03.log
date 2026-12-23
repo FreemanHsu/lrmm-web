@@ -1,8 +1,0 @@
-test_confirmed_boundary_rejects_old_epoch_and_next_write (__main__.Tests.test_confirmed_boundary_rejects_old_epoch_and_next_write) ... ok
-test_receipt_and_raw_failures_stop_next_recall_but_close (__main__.Tests.test_receipt_and_raw_failures_stop_next_recall_but_close) ... ok
-test_zero_one_three_actual_root_callbacks_and_dispatch (__main__.Tests.test_zero_one_three_actual_root_callbacks_and_dispatch) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.510s
-
-OK

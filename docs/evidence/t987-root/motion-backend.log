@@ -1,7 +1,0 @@
-....Executing <Task finished name='Task-2' coro=<OwnerMotionIntegrationTests.test_far_current_moving_monster_and_exit_metadata_reject() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_owner_motion_commands_integration.py:152> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.137 seconds
-....Executing <Task finished name='Task-35' coro=<OwnerMotionIntegrationTests.test_remaining_envelope_each_profile_writes_once_and_confirms() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_owner_motion_commands_integration.py:133> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.144 seconds
-..............................
-----------------------------------------------------------------------
-Ran 38 tests in 1.686s
-
-OK

@@ -1,9 +1,0 @@
-id,source,status,level_diff,penalty_rate,issues
-PartyPenaltyRate:0,s_PartyPenaltyRate@0,verified,10,95,
-PartyPenaltyRate:9,s_PartyPenaltyRate@9,verified,15,90,
-PartyPenaltyRate:18,s_PartyPenaltyRate@18,verified,20,80,
-PartyPenaltyRate:27,s_PartyPenaltyRate@27,verified,25,50,
-PartyPenaltyRate:36,s_PartyPenaltyRate@36,verified,30,30,
-PartyPenaltyRate:45,s_PartyPenaltyRate@45,verified,40,10,
-PartyPenaltyRate:54,s_PartyPenaltyRate@54,verified,50,5,
-PartyPenaltyRate:63,s_PartyPenaltyRate@63,verified,55,0,

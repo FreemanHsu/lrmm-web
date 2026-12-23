@@ -1,9 +1,0 @@
-{
-  "status": "passed_static_only",
-  "windows": 13,
-  "archive_sha256": "55ca315d5ae436969d2a7964c284999a4bcebd11212cdb77d4334c26a7eecc44",
-  "sources": {
-    "/Users/jun/Documents/lrmm/client-test/\u730e\u4ebamm\u5ba2\u6237\u7aef/MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
-    "/Users/jun/Repos/lrmm-web/var/research-sources/ZoneServer": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb"
-  }
-}

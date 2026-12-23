@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1235/audit.py", line 25, in <module>
-    check('all578_execution_sources_match',len(source)==578 and source==r['source_sha256'])
-    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/jun/Repos/lrmm-web/var/t1235/audit.py", line 20, in check
-    assert value,name
-           ^^^^^
-AssertionError: all578_execution_sources_match

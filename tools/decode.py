@@ -1,12 +1,10 @@
 from pathlib import Path
-import struct,os,json
-from PIL import Image,ImageDraw
+import struct,os
+from PIL import Image
 PROJECT=Path(__file__).resolve().parents[1]
-config_path=Path(os.environ.get('LRMM_CONFIG',str(PROJECT/'config.local.json'))).expanduser()
-_config=json.loads(config_path.read_text())if config_path.is_file()else{}
-CLIENT=Path(os.environ.get('LRMM_CLIENT_ROOT',_config.get('client_root',str(PROJECT/'client-data')))).expanduser()
+CLIENT=Path(os.environ.get("LRMM_CLIENT_ROOT", PROJECT/"client-data")).expanduser()
 ROOT=CLIENT/'data'
-OUT=PROJECT/'web';OUT.mkdir(exist_ok=True)
+OUT=PROJECT/'web'
 def decode(b,w=None,h=None):
  if not b:return Image.new('RGBA',(128,64))
  p=2;x=0;y=0;pts=[];widths=[]

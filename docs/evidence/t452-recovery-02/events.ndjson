@@ -1,9 +1,0 @@
-{"id": 3, "type": "phase", "epoch": 94, "bridge_ms": 2079772199.375333, "phase": "login", "retry": 0}
-{"id": 12, "type": "phase", "epoch": 94, "bridge_ms": 2079772255.651041, "phase": "characters", "retry": 0}
-{"id": 18, "type": "phase", "epoch": 94, "bridge_ms": 2079772275.507083, "phase": "reconnecting", "retry": 1, "attempt": 1}
-{"id": 21, "type": "phase", "epoch": 95, "bridge_ms": 2079773326.036875, "phase": "login", "retry": 1}
-{"id": 30, "type": "phase", "epoch": 95, "bridge_ms": 2079773373.806, "phase": "characters", "retry": 1}
-{"id": 39, "type": "phase", "epoch": 95, "bridge_ms": 2079773508.166541, "phase": "selecting", "retry": 1}
-{"id": 48, "type": "phase", "epoch": 95, "bridge_ms": 2079773563.380791, "phase": "entering", "retry": 1}
-{"id": 74, "type": "phase", "epoch": 95, "bridge_ms": 2079774152.676291, "phase": "online", "retry": 1}
-{"id": 79, "type": "phase", "epoch": 96, "bridge_ms": 2079774233.038083, "phase": "offline", "retry": 1}

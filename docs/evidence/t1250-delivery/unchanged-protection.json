@@ -1,9 +1,0 @@
-{
-  "same_as_base": true,
-  "function_sha256": {
-    "_owner_segment": "5b4989fbab18715d95629130f32df37a1e4c59779925b4e349b94ac9dfae07a9",
-    "_bd": "7ebbec1f6f6d2883f85c793c85e9ccf339cbf95382c677f6af67dbf94504cfba",
-    "_normalize": "4672bcf76c9e84c36d0b3a224f5dcaf473302f341082153e6084edd3cd89fcbf",
-    "_player_equal": "fa645a621e3b8268d31924d901f9bc7f5cbf662e393c8f5e223ef81d76f4b411"
-  }
-}

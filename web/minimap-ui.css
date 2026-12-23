@@ -1,9 +1,0 @@
-#minimap-panel { max-width: 32rem; }
-#minimap-panel[hidden], #minimap-canvas[hidden], #minimap-legend[hidden] { display: none; }
-#minimap-canvas { display: block; width: 100%; height: auto; border: 0; box-shadow: 0 0 0 1px #55756a; border-radius: .4rem; background: #172724; }
-#minimap-tip:not([hidden]) { min-height: 1.6em; color: #e7fff1; font-size: 13px; text-align: center; }
-#minimap-map-name { font-weight: 600; }
-#minimap-position { font-variant-numeric: tabular-nums; }
-#minimap-legend { color: #fff2a5; }
-
-#minimap-toggle { position: absolute; right: 10px; bottom: 10px; z-index: 1; }

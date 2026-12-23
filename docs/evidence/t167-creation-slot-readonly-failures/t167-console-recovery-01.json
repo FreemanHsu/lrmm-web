@@ -1,7 +1,0 @@
-{
-  "tool": "T167-console-recovery",
-  "console_logged_out": false,
-  "own_query_cancel_requested": true,
-  "prompt_after_cancel": "root_shell",
-  "prompt_after_exit": "root_shell"
-}

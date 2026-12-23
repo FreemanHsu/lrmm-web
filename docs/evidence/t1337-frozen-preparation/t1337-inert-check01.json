@@ -1,8 +1,0 @@
-{
-  "status": "inert_full_dependency_and_budget_verified",
-  "sources": 621,
-  "pins": 12,
-  "wrapper_sha256": "b249315bd634a40dc54cfa091aa006aeea1c1fa1dd4d2bb6f07197ae60f8a6b1",
-  "actual_game_server": false,
-  "SQLs": 0
-}

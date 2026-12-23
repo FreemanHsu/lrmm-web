@@ -1,6 +1,0 @@
-{
-  "scope": "offline setup generation, no browser/network",
-  "failure": "StopIteration",
-  "cause": "Assumed final_assets step; actual T1103 report uses quick_item_before_close",
-  "report_unchanged": true
-}

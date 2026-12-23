@@ -1,1 +1,0 @@
-PASS current ACK notifies after pending removal; old epoch/generation/revision and closed connection do not notify. Synthetic only.

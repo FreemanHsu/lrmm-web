@@ -1,1 +1,0 @@
-Second report lookup tried terminal_state.world.skills; terminal_state is correctly offline886/world=None, so AttributeError stopped lookup. Switch to actual views/steps snapshots, not terminal offline. No report/source altered.

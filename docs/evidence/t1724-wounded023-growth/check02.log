@@ -1,9 +1,0 @@
-test_actual944_default_complete_proofs_unchanged (__main__.Tests.test_actual944_default_complete_proofs_unchanged) ... ok
-test_actual_checkpoint177_then_synthetic_round_and_second_checkpoint (__main__.Tests.test_actual_checkpoint177_then_synthetic_round_and_second_checkpoint) ... ok
-test_flag_and_scope_rejections (__main__.Tests.test_flag_and_scope_rejections) ... ok
-test_owner_damage_history_not_hidden_by_later_full_hp (__main__.Tests.test_owner_damage_history_not_hidden_by_later_full_hp) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 5.787s
-
-OK

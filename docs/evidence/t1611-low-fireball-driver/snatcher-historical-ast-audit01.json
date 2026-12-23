@@ -1,7 +1,0 @@
-{
-  "historical_frozen_test_already_fails": [
-    "walk"
-  ],
-  "this_patch_walk_unchanged": true,
-  "this_patch_all_snatcher_functions_unchanged": true
-}

@@ -1,1 +1,0 @@
-First audit failed at entry02 complete entities comparison: raw-derived entities lacked production empty skill_observations and area_skill_observations initialized for each monster generation. Entity keys/generation and raw fields agreed. Retain failure; correct by invoking the production pure observation constructors, not by deleting fields or weakening equality.

@@ -1,7 +1,0 @@
-PASS normal constructors reference real HTML; I panel and F1 select/cancel send zero POST
-PASS list/map use the same target; changing target cancels preview
-PASS preview and flight lock old skills, NPC, items, pets, economic and movement paths without recursion
-PASS all sibling local locks block new stun selection; target owners exempt only their own endpoint
-PASS complete entity is projected before component event; observation-only updates preserve actor movement
-PASS new entry, phase, pagehide and late HTTP cannot restore old preview or apply receipts
-6 production monster-stun integration groups passed (synthetic DOM/transport only).

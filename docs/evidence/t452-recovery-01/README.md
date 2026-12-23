@@ -1,5 +1,0 @@
-# T452 首次恢复实验未通过
-
-实际source3f6b5bf，epoch92唯一98/request c63a1dd9-7564-4946-8ad5-478ad532c28f。入图MP9，后观察MP10；三证尚未到齐即production终态conflict，驱动按边界失败中止自有连接，cut=null。未观察准确扣7或自动重入，不能称恢复通过；MP增加与自然回复相容，但本记录未保存触发包的类别，不能确定其具体来源。不得重发该请求。
-
-正常close92完整login/manager/zone、offline93；final_budget_verified=false因为验收同时要求实际cut及两次入图，不表示出现额外98。实际最终zone_sends为105×1/152×1。仅MP所选字段变化，经济资产核对见独立审核。report SHA cdb4507dd479ba0a6cd3ef3ce27c90d1b8caabcf0bc3c700591fd725a4d2725c；events SHA 0b05b8282c5ceb2c3d6223b106c7995429b9084620ad722e85491aa9bf3b27d7。没有SQL、保存或扣费结果声明。

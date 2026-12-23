@@ -1,7 +1,0 @@
-{
-  "status": "released_record_bound",
-  "lease_sha256": "97764f15aebcf8bb91c3fda3317dc39b6ae1e9777f7a0cb1227d0d02a9ea4d42",
-  "root_audit_sha256": "fc88e2a669ec52d9865b5a5ab43ec78118db6f83f951eec0d3eda663b529e08f",
-  "offline_epoch": 932,
-  "fresh_attestation_performed_here": false
-}

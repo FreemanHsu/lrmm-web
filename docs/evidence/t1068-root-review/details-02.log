@@ -1,9 +1,0 @@
-test_real_reducer_confirmation_allows_next_slot (__main__.Recheck.test_real_reducer_confirmation_allows_next_slot) ... ok
-test_real_tree_mapping_accepts_exact_rejects_asset_change (__main__.Recheck.test_real_tree_mapping_accepts_exact_rejects_asset_change) ... ok
-test_reference_sha_status_offline_and_all_pocket_gates (__main__.Recheck.test_reference_sha_status_offline_and_all_pocket_gates) ... ok
-test_wrong_callbacks_do_not_release_next_slot (__main__.Recheck.test_wrong_callbacks_do_not_release_next_slot) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 0.010s
-
-OK

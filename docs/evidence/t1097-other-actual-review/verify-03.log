@@ -1,8 +1,0 @@
-PASS 553 current source pins, loaded backend/driver attestation, lease/runtime/script and raw capture SHA256
-PASS all 12 online snapshots reconstructed from one66 and complete ordered lifecycle prefix
-PASS two summons and target recall: full proofs identical, first-empty pocket1, protected assets unchanged
-Traceback (most recent call last):
-  File "/private/tmp/t1097-other-actual-review/verify.py", line 46, in <module>
-    assert proof==r['raw_proofs']
-           ^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

@@ -1,9 +1,0 @@
-{
-  "base": "ac14c6990a064bdd7c369e98ca006f3211939881",
-  "old66_test_bodies_unchanged": true,
-  "shared_fixture_change": "synthetic name881 only",
-  "new_contract_tests": 7,
-  "total_passed": 73,
-  "backend_public_crosscheck": "pending root",
-  "browser_or_live_actions": 0
-}

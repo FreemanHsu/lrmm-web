@@ -1,5 +1,3 @@
-/* Reuse the gateway's chat panel and composer. The remake supplies authorized
-   pages instead of a gateway whisper log. The transport owns session ordering. */
 (function(global){
 'use strict';
 const channels={nearby:'附近',world:'世界',private:'私聊',team:'队伍',guild:'公会',announcement:'公告'};

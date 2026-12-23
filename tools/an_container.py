@@ -1,4 +1,4 @@
-"""Pure AN container boundaries, following 1707 loader 0x45ab5d..0x45ac19.
+"""Pure AN container boundaries, following loader 0x45ab5d..0x45ac19.
 
 No I/O or pixel decoding. A marked frame's payload is NOT ordinary RGB555 RLE.
 The native marker is sticky for the whole AN; mixed kinds are reported, not

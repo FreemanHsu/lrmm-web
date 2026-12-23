@@ -3,20 +3,17 @@
 The pixel codec is shared with decode.py; the bounded AN container reader here
 uses the explicit client_root, never decode.ROOT/OUT. No network or cache writes.
 """
-import argparse
 import hashlib
 import json
 from pathlib import Path
 import struct
-import sys
 
-try:  # Also allow `from tools.build_avatar import build_avatar`.
+if __package__:
     from .ina import FormatError, duration_ms, parse_ina, resolve
-except ImportError:
+    from .sct import TABLE, crypt
+else:
     from ina import FormatError, duration_ms, parse_ina, resolve
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'gateway'))
-from protocol import TABLE, crypt
+    from sct import TABLE, crypt
 
 
 RENDER_PROFILE = 'hair-layer4-v2'
@@ -170,16 +167,8 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
     for kind, item in (('weapon', weapon_item), ('armor', armor_item)):
         if type(item) is not int or item < 0:
             raise UnsupportedAppearance(f'{kind}: expected an explicit nonnegative integer item (not bool/None)')
-    # Imported historical appearance records are type 0. For the additional
-    # types accept only ordinary slots and independently verified hero masks.
-    from equipment_profiles import hero_mask, profile
-    for slot, item in ((1, weapon_item), (3, armor_item)):
-        if not item or (character_type == 0 and (slot, item) in ((1, 9315), (3, 9001))):
-            continue
-        rule = profile(item)
-        if (not rule or rule['equip_part0'] != slot
-                or not hero_mask(character_type) & (1 << rule['equip_type'])):
-            raise UnsupportedAppearance(f'Unverified hero, slot and item: {character_type}/{slot}/{item}')
+    if armor_item or weapon_item not in (0, 5911 + character_type):
+        raise UnsupportedAppearance('Only the starter weapon or an empty slot is published')
     catalog = _catalog(catalog_path) if weapon_item or armor_item else {}
     weapon = _equipment(catalog, weapon_item, 'weapon')
     armor = _equipment(catalog, armor_item, 'armor')
@@ -297,7 +286,7 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
                               'Mount mapping and transformations are not supported.',
                               'Default INA timing (speed=2) is not calibrated to live attack speed.',
                               'Equipment resource mapping only; no claim of complete live appearance fidelity.'],
-              'logic_tick_ms': 25, 'timing_basis': '1707 default player speed=2; not runtime calibrated',
+              'logic_tick_ms': 25, 'timing_basis': 'default player speed=2; not runtime calibrated',
               'layer_mapping': {str(k): {**v, 'stride': ina['strides'][v['timeline_layer']],
                                         'banks': ina['banks'][v['timeline_layer']]} for k, v in mapping.items()},
               'source_sha256': {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(sources)},
@@ -323,23 +312,3 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
     sheet.save(output / 'contact-sheet.png')
     (output / 'avatar.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return result
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--client-root', type=Path, required=True)
-    parser.add_argument('--output-dir', type=Path, required=True)
-    parser.add_argument('--character-type', type=int, required=True)
-    parser.add_argument('--weapon-item', type=int, required=True)
-    parser.add_argument('--armor-item', type=int, required=True)
-    parser.add_argument('--color', type=int, default=65535)
-    args = parser.parse_args()
-    try:
-        result = build_avatar(**vars(args))
-    except (OSError, ValueError) as exc:
-        parser.exit(2, f'avatar build failed: {exc}\n')
-    print(json.dumps({k: result[k] for k in ('key', 'supported', 'unique_images', 'tile_width', 'tile_height', 'anchor', 'limitations')}, ensure_ascii=False))
-
-
-if __name__ == '__main__':
-    main()

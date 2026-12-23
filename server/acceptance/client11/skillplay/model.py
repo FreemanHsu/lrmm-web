@@ -44,7 +44,7 @@ def catalog():
 
 
 def references():
-    with (ROOT/'docs/evidence/client-phase-11/review/review.tsv').open() as f:
+    with (ROOT/'server/acceptance/client11/fixtures/review/review.tsv').open() as f:
         return {r['id']:dict(name=r['name'],expected=r['expected'],check=r['check'],
                             publication=r['publication'],scope=r['static_scope'])
                 for r in csv.DictReader(f,delimiter='\t')

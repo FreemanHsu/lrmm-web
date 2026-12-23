@@ -1,8 +1,0 @@
-00436150 add byte ptr [edi + 0x43], bl
-00436153 add byte ptr [ecx + 0x5200435f], ch
-00436159 pushal 
-0043615a inc ebx
-0043615b add bl, bh
-0043615d pushal 
-0043615e inc ebx
-0043615f add byte ptr [esi - 0x7d], ah

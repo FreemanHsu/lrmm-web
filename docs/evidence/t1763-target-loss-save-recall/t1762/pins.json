@@ -1,8 +1,0 @@
-{
-  "var/t1760-growth01/report.json": "eb52bf452aafe1071a2b7aee2844ede9acd275f260cbeeaf9c5ddd6b84ca2ac3",
-  "var/t1760-growth01/packets.ndjson": "d15969513bd638c85eb203480ac85bd66ebb79d17260ac570d0445cfc059cc11",
-  "var/t1760-growth01/execution-sources.tar.gz": "266a337816fa76484d067dd2c631997d143dc19e2b5b5d4c9975858797887b86",
-  "var/t1760/root-audit.json": "4ad28f2be4c6ca60268b3bebd37d854f1c67fda887c9b9700299f33db0e35043",
-  "var/t1760/root-replay/postfailure-replayed.json": "ab6f6fe7331b4de37d3ed65b95aa1da0c0f9139f74cf4b8f1b1a6d5c170197e9",
-  "var/t1760-lease01.json": "111be1e7ea4b743f884759115381b894e5b045d3a59dc1f2f511661f43b541e4"
-}

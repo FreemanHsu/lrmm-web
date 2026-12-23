@@ -1,3 +1,0 @@
-Original command: python3 var/t1433_single7.py --execute
-Exited1 at from playwright.sync_api import sync_playwright: ModuleNotFoundError: No module named playwright.
-This occurs before browser launch/session construction/login. Empty exclusive output directory retained; no game flow attempted.

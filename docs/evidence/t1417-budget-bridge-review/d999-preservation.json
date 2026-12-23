@@ -1,8 +1,0 @@
-{
-  "path": "var/t1417/partial_assets_budget_bridge.d999.py",
-  "sha256": "d99998f715f6db69caf3c71b88791f04cc5084f80d42376fff8155f97ae81155",
-  "restoration": "Exact inverse of sole later generic interval change; byte SHA matches original root audit source",
-  "original_log": "var/t1417/actual864-budget-bridge01.log",
-  "candidate_path": "var/t1417/partial_assets_budget_bridge.py",
-  "candidate_sha256": "852b21a814868c4d070970719b0bf2e2c0963ac547b749079d8e9312977a3102"
-}

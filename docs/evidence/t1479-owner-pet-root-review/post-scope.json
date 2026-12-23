@@ -1,6 +1,0 @@
-{
-  "wrapper_sha256": "ba41f3023389f08c81f59c41c162c98d6816335c609892550c5681e944049e44",
-  "scope_ast_matches_tested_candidate": true,
-  "only_ast_change": "CastOwned.scope method addition",
-  "live_execution": false
-}

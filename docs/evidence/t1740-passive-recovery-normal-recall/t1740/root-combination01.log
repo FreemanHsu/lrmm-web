@@ -1,8 +1,0 @@
-test_reject_unproved_initial182_and_bad_HTTP_binding (__main__.Tests.test_reject_unproved_initial182_and_bad_HTTP_binding) ... ok
-test_strict77_19_unique_recall (__main__.Tests.test_strict77_19_unique_recall) ... ok
-test_synthetic_BD77_19_to125_60_before_growth_init (__main__.Tests.test_synthetic_BD77_19_to125_60_before_growth_init) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 2.491s
-
-OK

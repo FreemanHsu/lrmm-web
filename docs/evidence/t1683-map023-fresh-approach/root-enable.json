@@ -1,8 +1,0 @@
-{
-  "disabled_sha256": "84ce79dd4a3ef257407165bb20f325eea4527890466a38002cb8f206cb93e505",
-  "enabled_sha256": "b80b4296065155424a36b90fb916af05bb6301517bd43ba6206823ab99ae97b1",
-  "root_check": "var/t1683/root-check.json",
-  "independent_review": "var/t1690",
-  "scope": "fresh023 strict931 assets; max4 owner approach moves and max3 growth cycles;600s total",
-  "game_POSTs": 0
-}

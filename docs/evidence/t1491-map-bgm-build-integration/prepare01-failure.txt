@@ -1,1 +1,0 @@
-Initial candidate preparation stopped at exact-text assertion: expected build_world_map(CLIENT,OUT/...) but actual source has a space after comma. No public files changed. Corrected only candidate generator needle; not a product failure.

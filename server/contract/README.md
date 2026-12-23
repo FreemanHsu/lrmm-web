@@ -1,14 +1,12 @@
 # Web v1 · 登录到退出
 
-[v0.10 联调](V0.10.md)　[路由](routes.tsv)　[快照字段](state.tsv)　[SSE 事件](events.tsv)　[18 个合成样例](examples.json)
-
-索引给出旧侧位置和新侧取舍。保留沿用动作与路径，统一套用新会话规则。调整需要客户端与服务端同步改造。淘汰只适用于新入口。S1 只开放 9 条列为 S1 的路径。根目录运行 `python3 -B server/contract/check.py` 校验样例与事件反例。该命令只做静态检查。真实接口由 `server/s1 test` 与 `server/s1 browser` 验证。样例中的失败、创建、取消是从同一个前态分出的独立用例。
+[当前扩展](V0.10.md) · [HTTP 路由及字段](../internal/httpapi/api.go) · [浏览器连接](../../web/remake-connection.js) · [18 个合成样例](examples.json)
 
 ## 请求与响应
 
-S1 在 `http://[::1]:18801` 运行，验收端口 18802。只接同源 JSON 与 text/event-stream。账号由本地 CLI 创建。登录以 account、password 和 request_id 替代 S0 的 proof。仅在请求体传密码，服务端用 bcrypt。样例中的尖括号字段均为打码占位。禁止复用旧网关令牌、跨入口回落、提供 URL 凭据和持久化登录材料到 Web Storage。
+开发地址为 `http://[::1]:18904/`，浏览器验收使用 18972。服务接受同源 JSON 和 text/event-stream。登录请求在正文中传递 account、password 和 request_id。样例中的尖括号字段均为打码占位。凭据不得写入 URL 或 Web Storage。
 
-每次同步先读 config。所有 POST 均需精确 Origin、application/json、X-CSRF-Token 等于 config.csrf 和独立防伪 Cookie。登录成功随机轮换防伪值，须重新读 config。会话及防伪 Cookie 均为 HttpOnly、SameSite=Strict、host-only、Path=/api/，名字含端口。旧入口主机 127.0.0.1 不会收到它们。同一 IPv6 主机的两个测试端口须使用隔离的浏览器上下文。S1 本机 HTTP 未启用 TLS。请求体最多 8192 字节，重复键、未知字段、null 与尾随数据均拒绝。请求号只允许 1–80 位 ASCII 字母、数字、下划线和连字符。
+每次同步先读 config。所有 POST 均需精确 Origin、application/json、X-CSRF-Token 等于 config.csrf 和独立防伪 Cookie。登录成功随机轮换防伪值，须重新读 config。会话及防伪 Cookie 均为 HttpOnly、SameSite=Strict、host-only、Path=/api/，名字含端口。同一 IPv6 主机的两个测试端口须使用隔离的浏览器上下文。S1 本机 HTTP 未启用 TLS。请求体最多 8192 字节，重复键、未知字段、null 与尾随数据均拒绝。请求号只允许 1–80 位 ASCII 字母、数字、下划线和连字符。
 
 操作 ID 为客户端生成的唯一字符串，持久实体 ID、经验和金额为十进制字符串或不透明字符串，坐标为 [x,y] 整数，地图为三位字符串。epoch、version、entry_generation、事件 id 均为非负安全整数，耗尽前换会话。
 
@@ -28,16 +26,16 @@ S1 在 `http://[::1]:18801` 运行，验收端口 18802。只接同源 JSON 与 
 
 登录后所有写携带 epoch、version、request_id，世界操作加 entry_generation 和对象修订。校验身份在先。同账号、同一操作号按方法、路径、规范正文摘要比对，跨代也不得再次结算。相同请求返回已存回执并带 replayed=true，不同正文 409 ID_CONFLICT。重放旧退出回执不撤销当前租约。S1 同一租约串行处理，无独立 pending 队列，202 仅用于选角。重复检查早于旧版本拒绝，过期身份不得读取回执。已拒绝 4xx 带 committed=false，未知传输或 5xx 只允许查询。数据库写入结果未知时，下一次读取先锁定租约并核对回执，网页仅查 state，另预留 GET /api/operations/{request_id} 给 S3 起的持久资产流水，结果过期转人工对账，禁止换号盲重试。不可用能力 501，禁用路由 404。旧 arm/delay/fault 仅用于历史实验，resync 合入快照恢复，teleporter 和两条任务特例改走普通 NPC 与任务，buy-one 合并到 buy。
 
-|后续动作（完整路径见索引）|前像与权威判断|成功与拒绝的最小检查|
+|后续动作|前像与权威判断|成功与拒绝的最小检查|
 |---|---|---|
 |移动、停攻、切图|成员世代、路径终点、碰撞及入口，整组先验后提交|按成员确认落点，任一失效整组拒绝，换图后一律废弃旧段|
 |攻击、技能、拾取|实体实例、距离、冷却、掉落归属和槽版本|战斗结果与费用同版本，目标已换、掉落已取均无新增收益|
 |背包、装备、商店、仓库|实例、槽、数量、报价版本、NPC 会话|旧新版差额与余额同时提交，满仓拒绝不扣款|
 |宠物、合成、复活|持久宠 ID、阵位、材料、配方与费用|随机失败也留收据，查询不重复抽取。冲突配方禁用|
 |NPC、任务、教学|菜单修订、任务实例、开关与物品前像|持有/消耗分开，完成与奖励唯一。对话过期不发奖|
-|私聊及未来交易|收件人权限、双方报价和确认版本|仅当事人收取私有事件，改价清空确认，退出有明确取消或已提交结果|
+|私聊与交易|收件人权限、双方报价和确认版本|仅当事人收取私有事件，改价清空确认，退出有明确取消或已提交结果|
 
-路由表以阶段为最早可接入时间。好友、组队、交易、公会使用下文 S7 新接口，不复用旧网关写操作。
+
 
 ## S2 扩展 · Schema 2
 
@@ -89,17 +87,17 @@ POST /api/party 使用 epoch、entry_generation、request_id、action。create �
 
 社交个人页增加 party。最多六席，断开最后一个订阅立即撤销在线资格，保留席位 120 秒。仅队员可见当前成员的地图、坐标和状态，离线时只保留名称、身份和期限。保留期届满或队长退出后按入队顺序优先交给在线成员，最后一人退出时解散。队长、模式、成员与在线变更推进队伍版本。每次加入生成新的内部成员期，队伍消息须带当前 team_scope 摘要，浏览器仅凭摘要不能加入或读取频道。本人离队后立即失去整个旧成员期的查询权限。
 
-宠物私有列表保留原等级、经验和生命法力，另有 effective_level、effective_hp、effective_mp、effective_max_hp、effective_max_mp 和 next_xp。战斗和旁观用有效属性，战斗修改按比例换回存档。合成继承取实际等级，见[校准](../acceptance/s7b/growth.md)。
+宠物私有列表保留原等级、经验和生命法力，另有 effective_level、effective_hp、effective_mp、effective_max_hp、effective_max_mp 和 next_xp。战斗和旁观用有效属性，战斗修改按比例换回存档。合成继承取实际等级，见校准。
 
 ## S7-C 至 S8-E · schema 008–013
 
-浏览器命令和同源检查以 [HTTP 入口](../internal/httpapi/api.go) 为准。下表补充旧网关对齐表之后独立新增的动作。共同写入字段为 epoch、entry_generation、request_id 和 action。角色授权每次在服务端核对。消息轮询、战斗反馈与管理数据分别返回，前端不能自行合并权限。
+浏览器命令和同源检查以 [HTTP 入口](../internal/httpapi/api.go) 为准。下表列出多人操作。共同写入字段为 epoch、entry_generation、request_id 和 action。角色授权每次在服务端核对。消息轮询、战斗反馈与管理数据分别返回，前端不能自行合并权限。
 
 |入口|请求及结果|持久性和撤权|
 |---|---|---|
-|战斗与拾取|既有 /api/game 和世界时钟触发 [贡献及收益](../acceptance/s7c/ACCEPTANCE.md)。按同一怪物实例冻结成员、队伍版本、分配模式及主宠份额。当前默认近 10 秒、同图 16 格内有有效贡献|008 保留死亡、成员分账与掉落归属，角色加物种维度记录核心进度。012 用 forfeit_xp 单列经验容量不足部分。个人材料和核心全程保护，自动拾取只处理本人份额|
-|POST /api/trade|invite 用 target 角色 ID。accept、offer、lock、confirm、cancel 使用本单 key 与 trade_version。offer 提交 gp、items 中的 id 和 qty、pets 中的实例号。改价清空双方锁定与确认|009 保留来源不明的旧资产并建立绑定期初。双方受约束的可交易资产和余额同事务交割，只有本人能查最近 50 笔。参见[绑定和撤单](../acceptance/s7d/ACCEPTANCE.md)|
-|POST /api/guild|create 用 title、text。按公会 key 申请、撤回或响应邀请。管理动作校验 guild_version，按 target 或邀请时的 target_name 确认对象|010 保留成员职务和每次入会的独立权限期。成员退出、移除或解散立即撤销频道，重进只看新成员期。详见[权限表](../acceptance/s7e/ACCEPTANCE.md)|
+|战斗与拾取|既有 /api/game 和世界时钟触发 贡献及收益。按同一怪物实例冻结成员、队伍版本、分配模式及主宠份额。当前默认近 10 秒、同图 16 格内有有效贡献|008 保留死亡、成员分账与掉落归属，角色加物种维度记录核心进度。012 用 forfeit_xp 单列经验容量不足部分。个人材料和核心全程保护，自动拾取只处理本人份额|
+|POST /api/trade|invite 用 target 角色 ID。accept、offer、lock、confirm、cancel 使用本单 key 与 trade_version。offer 提交 gp、items 中的 id 和 qty、pets 中的实例号。改价清空双方锁定与确认|009 保留来源不明的旧资产并建立绑定期初。双方受约束的可交易资产和余额同事务交割，只有本人能查最近 50 笔。参见绑定和撤单|
+|POST /api/guild|create 用 title、text。按公会 key 申请、撤回或响应邀请。管理动作校验 guild_version，按 target 或邀请时的 target_name 确认对象|010 保留成员职务和每次入会的独立权限期。成员退出、移除或解散立即撤销频道，重进只看新成员期。详见权限表|
 |本机 /ops/|login、logout、read、preview、confirm 为同源 JSON POST，要求 X-LRMM-Admin 为 1。30 分钟登录期限，确认仅接受同一操作会话的一分钟预览。支持 create、enable、disable、announce、publish、rollback、backup、restore|011 发布与回退均追加版本，预览不写玩家资产。013 先登记归档意图再独立完成审计。快照内本次备份可处于 pending，应回源核对完成记录和文件摘要。恢复仅创建隔离新目录|
 
 首发版采用 [v07 内容清单](../content/v07.json)。大整数余额与经验按协议字符串读取，宠物有效值与真实存档分别核对。游戏只通过 [受控入口](../deploy/README.md) 接入，TLS 签发给指定私网地址，游戏 Cookie 在 HTTPS 上启用 Secure，按端口命名且限 /api/，管理端只允许本机 127.0.0.1 的 /ops/。桌面旧版独立入口不使用上述权限。

@@ -125,7 +125,7 @@ class Local:
             else:
                 proc.terminate()
                 raise SystemExit('S1 health check timed out')
-        print(f'http://[::1]:{self.port}/?mode=remake')
+        print(f'http://[::1]:{self.port}/')
 
     def stop(self):
         pid = self.running()

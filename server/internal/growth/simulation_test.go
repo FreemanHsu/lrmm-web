@@ -14,7 +14,7 @@ import (
 	"lrmm/internal/world"
 )
 
-// Observed totals are from acceptance/s6/ACCEPTANCE.md. The individual
+// Observed totals are from the original S6 calibration run. The individual
 // windows below are inferred from balances, not a per-kill ledger replay.
 func TestS6Calibration(t *testing.T) {
 	for _, tc := range [][4]int{{1, 66583, 115, 1033}, {60, 48406, 115, 556}, {18, 48406, 100, 436}} {

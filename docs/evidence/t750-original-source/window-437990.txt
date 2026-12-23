@@ -1,7 +1,0 @@
-00437990 mov eax, dword ptr [edi - 0x14]
-00437993 xor esi, esi
-00437995 cmp eax, esi
-00437997 je 0x437af4
-0043799d movzx eax, byte ptr [esp + 0x38]
-004379a2 cmp dword ptr [edi - 0x10], eax
-004379a5 jne 0x437af4

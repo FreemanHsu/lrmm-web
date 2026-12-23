@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1789/preflight.py", line 17, in <module>
-    assert ast.dump(a[name])==ast.dump(b[name]),name
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: run_growth

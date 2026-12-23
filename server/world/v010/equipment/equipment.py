@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 STAGE = ROOT/'var/v010'
 OUT = STAGE/'equipment/equipment.json'
-AUDIT = ROOT/'server/acceptance/v010/inventory'
+AUDIT = HERE.parent/'data'
 PART = {1:'weapon',2:'helmet',3:'armor',4:'boots',5:'gloves',6:'necklace',7:'bracelet',9:'ring'}
 TEMPLATE = {1:0,4:1,2:2,3:3}
 TYPES = {14:2,15:3,20:4,21:5,23:6,24:7,25:9}
@@ -64,7 +64,7 @@ def inputs():
     campaign = STAGE/'campaign.json'
     world = read(campaign if campaign.exists() else ROOT/'server/content/extension.json')
     ids = {k for b in plans for k,*_ in b['gear']}
-    with (ROOT/'research/s0/c/item.csv').open(newline='',encoding='utf8') as f:
+    with (HERE.parent/'data/item.csv').open(newline='',encoding='utf8') as f:
         items = unique((int(r['idx']),r) for r in csv.DictReader(f) if int(r['idx']) in ids)
     return plans,world,items
 

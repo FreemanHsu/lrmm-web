@@ -1,9 +1,0 @@
-{
-  "commit": "7bec23d477fa46bf83b7c6018e00fc27db80ad61",
-  "branch": "codex/t1259-synergy-entry-timer-origin",
-  "tracked_worktree_clean": true,
-  "tests": 44,
-  "actual_actions": false,
-  "original_actual_report_status": "failed",
-  "helper_sha256": "0bfb8dc994bfebea5641c9b990e1c3edb3fe13e04f85a96d234ce4e7eb8e2b82"
-}

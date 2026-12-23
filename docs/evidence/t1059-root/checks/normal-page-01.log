@@ -1,1 +1,0 @@
-{"status": "failed", "errors": ["PermissionError: [Errno 1] Operation not permitted"], "cleanup": {"browser": "not_started", "playwright": "not_started", "server": "not_started"}, "elapsed_seconds": 0.501}

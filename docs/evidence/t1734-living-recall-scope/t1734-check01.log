@@ -1,4 +1,0 @@
-  File "/Users/jun/Repos/lrmm-web/var/t1734/check.py", line 103
-    p=fixture.s['world']['pets']['1:1'];self.assertEqual((p['level'],p['hp'],p['stats'][11],p['experience']),(21,77 if bd else75,19 if bd else17,'82869'))
-                                                                                                                 ^^^^^^^^
-SyntaxError: expected 'else' after 'if' expression

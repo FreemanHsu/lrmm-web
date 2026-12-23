@@ -8,7 +8,7 @@ import sys
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[3]
-PIN = json.loads((ROOT/'docs/evidence/client-phase-11/matrix/target.json').read_bytes())['AC']
+PIN = json.loads((ROOT/'server/acceptance/client11/fixtures/matrix/target.json').read_bytes())['AC']
 
 
 def manifest(src):

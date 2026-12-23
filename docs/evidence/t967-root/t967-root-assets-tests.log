@@ -1,9 +1,0 @@
-test_alias_complete_ina_and_original_slots_not_old_mp (test_owner_speed_assets.OwnerSpeedAssetsTests.test_alias_complete_ina_and_original_slots_not_old_mp) ... ok
-test_all_original_sparse_pixels_reconstruct_exactly (test_owner_speed_assets.OwnerSpeedAssetsTests.test_all_original_sparse_pixels_reconstruct_exactly) ... ok
-test_evidence_and_ten_original_pins (test_owner_speed_assets.OwnerSpeedAssetsTests.test_evidence_and_ten_original_pins) ... ok
-test_fresh_local_output_manifest_and_source_overlap_guards (test_owner_speed_assets.OwnerSpeedAssetsTests.test_fresh_local_output_manifest_and_source_overlap_guards) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 0.601s
-
-OK

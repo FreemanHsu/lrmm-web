@@ -1,4 +1,0 @@
-id	source	status	sha256
-lgs	SNAP:/root/mm2/server/lgs/LoginServer	verified	63f2af2bc55b668408007d712dae226a2c05fdfec704984a1db0cc2190bc2149
-gms	SNAP:/root/mm2/server/gms/GameManagerServer	verified	74c0984ce25221bf8840d5dfc6aaebfdb68e635e3fec714ad9ad5fecfd3babc8
-zs1	SNAP:/root/mm2/server/zs1/ZoneServer	verified	5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb

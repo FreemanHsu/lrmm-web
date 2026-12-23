@@ -1,5 +1,0 @@
-{
-  "exit_code": 1,
-  "stdout": "{\"status\": \"failed\", \"queries_dispatched\": 0, \"console_logged_out\": true, \"root_action_required\": true}\n",
-  "stderr": ""
-}

@@ -11,7 +11,6 @@ import (
 	"slices"
 )
 
-//go:generate python3 -B ../../world/publish.py --write
 //go:embed atlas.json
 var publication []byte
 

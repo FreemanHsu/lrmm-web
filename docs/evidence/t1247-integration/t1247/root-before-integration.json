@@ -1,8 +1,0 @@
-{
-  "gateway/synergy_upgrade_session.py": "e41647b99b2e5dc6de2a7ffd7366117e10e76b34649794d4f4f14ab98d02fc1e",
-  "gateway/standalone.py": "57b2cf7bba1e42e8bd0e247f05bb468e71034300843a41e8caef28ea8d91db2d",
-  "tests/unit/test_blessed_synergy_session.py": "f5baa111cdc83268987b424aa206c59951c6808d5d076d0b691ec64328cd2d34",
-  "tests/browser/test_synergy_upgrade_offline.py": "bbd7d44efd16e0f2dc1824977f82c14de6a8e1c8c52a7cf7fd7c544cc622f9c8",
-  "docs/tasks/T1247-blessed-synergy-integration.md": "2304846715d8c542487ef8d629aff5b345859c50ce5f7a4d5fdd4c9334d3606a",
-  "docs/tasks/T1249-blessed-synergy-live-contract.md": "154a06ea42ab9d02d1a12f5d3ba76295bc7d9cbe672785a3761785f9eab1b162"
-}

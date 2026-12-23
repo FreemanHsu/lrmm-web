@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = 'http://[::1]:18972'
-URL = BASE + '/?mode=remake'
+URL = BASE + '/'
 ART = ROOT / 'var/s1/browser'
 HEADS = [8569, 10719, 5624, 605]
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'

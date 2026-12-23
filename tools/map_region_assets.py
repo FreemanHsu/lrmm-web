@@ -57,7 +57,7 @@ def parse_tail(data, width, height, *, offset):
 def decode_static_sct(data):
     require(type(data) is bytes and len(data) == 6238 and sha(data) == SCT_SHA256,
             'SCT source identity mismatch')
-    table_raw = (Path(__file__).resolve().parents[1]/'gateway/cipher-table.json').read_bytes()
+    table_raw = (Path(__file__).with_name('cipher-table.json')).read_bytes()
     require(sha(table_raw) == CIPHER_SHA256, 'cipher table identity mismatch')
     table = bytes(json.loads(table_raw))
     require(len(table) == 512, 'cipher table size mismatch')
@@ -106,6 +106,7 @@ def prepare(map_id, data, parsed, read, *, profile=None):
     return dict(schema=1, profile=PROFILE, map='176',
         source_sha256={'map/176.xmp': sha(data), 'script/map.sct': SCT_SHA256},
         static_label=label, ordered_regions=regions, tail=tail,
+        # Serialized v1 provenance is part of the published map digest, never a file lookup.
         decoder_provenance=dict(cipher_table='gateway/cipher-table.json',
             cipher_table_sha256=CIPHER_SHA256, nonce=123, mix_index=500,
             plain_sha256=SCT_PLAIN_SHA256),

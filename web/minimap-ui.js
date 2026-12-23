@@ -3,7 +3,7 @@
  'use strict';
  const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
  const finitePoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
- // 1707 43176f uses fixed scales even on maps with a 277 or 279 px AN.
+ // The minimap uses fixed scales even on maps with a 277 or 279 px AN.
  const nativePoint=p=>({x:Math.trunc(p.x*278/16384),y:Math.trunc(p.y*139/8192)+68});
  const hintPrompt='悬停查看原版地点提示';
  // An arrival remains valid even when the next NPC placement blocks that
@@ -83,7 +83,6 @@
    this.canvas=doc.getElementById('minimap-canvas');this.ctx=this.canvas.getContext('2d');
    this.name=doc.getElementById('minimap-map-name');this.position=doc.getElementById('minimap-position');
    this.status=doc.getElementById('minimap-status');this.legend=doc.getElementById('minimap-legend');
-   this.destination=doc.getElementById('daily-destination');
    this.tip=doc.getElementById('minimap-tip');
    this.hover=e=>this.showHint(e);
    this.leave=()=>this.showHint(null);
@@ -119,7 +118,7 @@
    this.status.textContent=message;this.legend.hidden=true;this.legend.textContent='● 自己';this.lastPaint=null;
   }
   paintMarkers(data,destination,hasPets,alternate,slots=[],allies=0){
-   const routes=this.context?.routes||root.DailyRoute,ctx=this.ctx;
+   const routes=this.context?.routes,ctx=this.ctx;
    if(!routes||data.width!==256||data.height!==256)return;
    const edge=routes.edge(data.map,destination,alternate),labels=[this.terrain.native?(hasPets?'■ 自己 ▪ 出战宠物':'■ 自己'):'● 自己'];
    let highlighted=-1;
@@ -236,7 +235,7 @@
    };
    return {data,ground,native,project,mark};
   }
-  // Ground placement is the existing world renderer's 1707 0x44f205 projection.
+  // Ground placement is the existing world renderer's ground projection.
   buildTerrain(data,ground){
    const w=data.width,h=data.height;
    if(!integer(w,2,256)||!integer(h,2,256)||w%2||h%2||!Array.isArray(data.ground)||data.ground.length!==w*h/4)return null;
@@ -282,7 +281,7 @@
     this.lastPaint=null;
    }
    if(!this.terrain){this.blank('当前地图缩略图暂不可用。');return;}
-   const destination=frame.destination??this.destination?.value,{native,project,mark}=this.terrain;
+   const destination=frame.destination,{native,project,mark}=this.terrain;
    const p=project(player.pos),pets=c.remake?remakePets(world,frame.pets,project):native?activePets(world,frame.pets).map(a=>project(a.pos)):[];
    const slots=c.remake?pets.map(p=>p.slot):[];
    const allies=[];
@@ -295,7 +294,7 @@
      allies.push(project(this.navigation.gridToWorld(...cell)));
     }
    }
-   const alternate=!c.remake&&!!root.dailyRouteAlternate?.(data.map,destination);
+   const alternate=false;
    const notice=blockedHere(frame,c.entry)?'此格受阻':'';
    const key=[p.x,p.y,player.cell.x,player.cell.y,destination,alternate,notice,...pets.flatMap(q=>[q.slot,q.x,q.y]),'team',...allies.flatMap(q=>[q.x,q.y])].join(',');
    if(this.lastPaint===key)return;

@@ -1,2 +1,0 @@
-Owner pet transport: sparse snapshot, stats, removal/reuse, atomic malformed rejection, epoch/generation/revision isolation, legacy and close passed
-Browser session: unchanged-pet ACK exclusion, disconnect freeze, epoch isolation, entry clock, SSE hydration races and snapshot retry passed

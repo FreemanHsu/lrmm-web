@@ -17,8 +17,6 @@ import (
 	"lrmm/internal/store"
 )
 
-//go:generate python3 -B publish.py --write
-
 const (
 	RulesVersion = "pets-v3"
 

@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1339/evidence_check.py", line 23, in <module>
-    assert independent['status']=='passed'
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

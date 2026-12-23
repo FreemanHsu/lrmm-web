@@ -1,4 +1,3 @@
-/* The same entry, character panels, stage, map HUD and controls as the gateway. */
 (function(root){
 'use strict';
 const el=id=>document.getElementById(id);
@@ -11,18 +10,32 @@ function portrait(row){
  return image;
 }
 
-// Retain the creation form's name, slot and action controls. The remake uses
-// server-defined templates in place of client-side head and point allocation.
 function creationControls(container,transport){
- const ui=new root.CharacterCreationUI({container});
- const {panel,slotFieldset,slots,form,nameInput,nameHint,submitButton,backButton}=ui;
+ const panel=make('section'),slotFieldset=make('fieldset'),form=make('fieldset');
+ panel.className='character-creation-panel';
+ panel.setAttribute('aria-label','创建角色');
+ slotFieldset.append(make('legend','选择一个空槽'));
+ const slots=Array.from({length:3},(_,i)=>{
+  const label=make('label'),input=make('input'),text=make('span');
+  input.type='radio';
+  input.name='character-slot';
+  input.value=String(i);
+  label.append(input,text);
+  slotFieldset.append(label);
+  return {label,input,text};
+ });
+ const nameInput=make('input'),nameHint=make('p');
+ nameInput.type='text';
+ nameInput.autocomplete='off';
+ nameInput.spellcheck=false;
+ nameHint.id='character-name-hint';
+ nameInput.setAttribute('aria-describedby',nameHint.id);
+ const submitButton=make('button'),backButton=make('button');
+ container.replaceChildren(panel);
  const choices=make('div'),stats=make('p');
  choices.className='templates';
  nameHint.textContent='2–12 个汉字、字母或数字';
  nameInput.placeholder='输入角色名称';
- nameInput.oninput=null;
- nameInput.removeAttribute('aria-invalid');
- nameInput.disabled=false;
  nameInput.setAttribute('aria-label','角色名称');
  submitButton.id='remake-create';
  submitButton.textContent='创建角色';
@@ -32,12 +45,9 @@ function creationControls(container,transport){
  form.replaceChildren(make('legend','选择角色类型'),choices,stats,nameInput,nameHint);
  form.hidden=false;
  panel.replaceChildren(slotFieldset,form,submitButton,backButton);
- panel.hidden=false;
- slotFieldset.disabled=false;
- form.disabled=false;
  return async function open(state){
   const rows=await transport.send('characters/templates');
-  if(!rows||state!==transport.state)return;
+  if(!rows?.length||state!==transport.state)return;
   let template,slot;
   for(const [i,control] of slots.entries()){
    const used=state.characters.some(c=>c.slot===i);

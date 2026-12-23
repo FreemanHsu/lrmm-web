@@ -1,7 +1,0 @@
-PASS complete raw66/6x67/68/43/44/4A/46 plus85/BE/BD replay 17
-PASS unique purchase50GP/new1/use delete/MP15, no other assets or within-run timers, six exact pocket raw
-Traceback (most recent call last):
-  File "/private/tmp/t1107-delayed-f-actual-review/verify.py", line 112, in <module>
-    assert dict(zone_sends)=={(774,100):1,(774,105):1,(774,155):1,(774,157):1,(774,132):1,(775,100):1,(775,105):1}
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

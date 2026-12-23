@@ -1,8 +1,0 @@
-test_all_six_shared_original_frames_pixels_transparency_and_anchors (test_map003_npc_assets.Map003NpcAssetsTests.test_all_six_shared_original_frames_pixels_transparency_and_anchors) ... ok
-test_changed_source_rejected_before_any_partial_catalog (test_map003_npc_assets.Map003NpcAssetsTests.test_changed_source_rejected_before_any_partial_catalog) ... ok
-test_exact_source_identity_and_all_waiting_references (test_map003_npc_assets.Map003NpcAssetsTests.test_exact_source_identity_and_all_waiting_references) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.121s
-
-OK

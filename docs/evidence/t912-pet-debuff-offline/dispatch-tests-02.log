@@ -1,8 +1,0 @@
-test_21_receipt_and_authoritative_monster_hp_do_not_create_stun (test_pet_debuff_integration.PetDebuffIntegrationTests.test_21_receipt_and_authoritative_monster_hp_do_not_create_stun) ... ok
-test_dispatch_45_end_before_mp_and_wrong_skill_isolation (test_pet_debuff_integration.PetDebuffIntegrationTests.test_dispatch_45_end_before_mp_and_wrong_skill_isolation) ... ok
-test_phase_clears_observation_without_late_result_ack (test_pet_debuff_integration.PetDebuffIntegrationTests.test_phase_clears_observation_without_late_result_ack) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.064s
-
-OK

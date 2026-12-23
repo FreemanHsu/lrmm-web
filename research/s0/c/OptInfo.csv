@@ -1,9 +1,0 @@
-id,source,status,type,loot_rate,issues
-OptInfo:0,s_OptInfo@0,verified,0,10,
-OptInfo:7,s_OptInfo@7,verified,1,10,
-OptInfo:14,s_OptInfo@14,verified,2,10,
-OptInfo:21,s_OptInfo@21,verified,3,14,
-OptInfo:28,s_OptInfo@28,verified,4,14,
-OptInfo:35,s_OptInfo@35,verified,5,14,
-OptInfo:42,s_OptInfo@42,verified,6,14,
-OptInfo:49,s_OptInfo@49,verified,7,14,

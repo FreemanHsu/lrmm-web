@@ -1,1 +1,0 @@
-{"status": "stopped_requires_root_review", "failure": {"type": "AssertionError", "message": "No current bounded stationary resource1 candidate; zero further command"}, "ended_offline": true, "cleanup_error": null, "source_hashes_stable": true}

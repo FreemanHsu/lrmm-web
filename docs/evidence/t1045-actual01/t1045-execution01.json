@@ -1,5 +1,0 @@
-{
-  "exit_code": 0,
-  "stdout": "{\"status\": \"observed_handoff_public_recovery\", \"failure\": null, \"ended_offline\": true, \"cleanup_error\": null}\n",
-  "stderr": ""
-}

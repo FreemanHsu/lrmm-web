@@ -1,9 +1,0 @@
-{"recorded_proofs": 50, "prewrite_count": 18, "original_status": "observed_requires_root_review", "sources": 630, "raw": 884, "recorded_prefix_only": true}
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1770/root-replay/audit.py", line 92, in <module>
-    exec(compile((R/'var/t1770/completion.py').read_bytes(),'actual982_completion','exec'))
-    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "actual982_completion", line 12, in <module>
-    assert r['status']!='running'and 'terminal_state'in r,'Final original report required'
-    
-AssertionError

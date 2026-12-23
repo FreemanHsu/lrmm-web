@@ -1,7 +1,0 @@
-{
-  "status": "released_unexecuted",
-  "reason": "120-second execution freshness window elapsed",
-  "offline_epoch": 777,
-  "game_POSTs": 0,
-  "output_absent": true
-}

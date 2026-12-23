@@ -9,8 +9,6 @@ import (
 	"lrmm/internal/store"
 )
 
-//go:generate python3 -B publish.py --write
-
 const RulesVersion = "economy-v5"
 
 type definition struct {

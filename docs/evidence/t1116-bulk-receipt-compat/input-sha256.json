@@ -1,8 +1,0 @@
-{
-  "gateway/pet_revive_all_intent.py": "04c1cd90677fa8b2ebe34692b8fd997624f16fd9094ce6da69e24016b323c62d",
-  "gateway/pet_lifecycle.py": "044fcef98dc5d2a5c13a4fd7b0f11ddc1a0857798f613a0595ee89d41ec563a9",
-  "gateway/pet_revive_price.py": "9bb0d6c2730ce593ff7a03cbf4b8d84489ad5255da6595b4ad5144f388c59cf9",
-  "tests/unit/test_pet_revive_all_intent.py": "93c4235d6e002de2e635015eac2029f89b4b7574ffd583150a08a005fe574c8c",
-  "tests/unit/test_pet_revive_intent.py": "d366c3b89865af89b2ec491f02fbeb2e69c44e68732013b069a3b1b0a50baeaf",
-  "web/pet-revive-all-ui.js": "83267589312a7cd4b549daf3f0fe6e0f993adb9d88d1a914caf9cf3e850b2e93"
-}

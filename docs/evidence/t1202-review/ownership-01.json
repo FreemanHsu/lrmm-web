@@ -1,9 +1,0 @@
-{
-  "checks": [
-    "shared fresh UUID namespace rejects reuse",
-    "reserve before possibly sent transport failure",
-    "unarmed retry rejects without second record"
-  ],
-  "passed": 3,
-  "scope": "existing real OwnedSession.guard, pure fake routes; no server/network/browser"
-}

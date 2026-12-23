@@ -1,9 +1,0 @@
-PASS normal constructors reference real HTML; I panel and F1 select/cancel send zero POST
-PASS list/map use the same target; changing target cancels preview
-ReferenceError: currentAreaHealBindings is not defined
-    at Object.liveEvent (evalmachine.<anonymous>:102:2)
-    at LiveConnection.onEvent (/Users/jun/Repos/lrmm-web/tests/js/test_monster_stun_integration.js:23:66)
-    at LiveConnection.event (evalmachine.<anonymous>:201:1017)
-    at Object.emit (/Users/jun/Repos/lrmm-web/tests/js/test_monster_stun_integration.js:33:130)
-    at /Users/jun/Repos/lrmm-web/tests/js/test_monster_stun_integration.js:71:29
-    at async /Users/jun/Repos/lrmm-web/tests/js/test_monster_stun_integration.js:103:42

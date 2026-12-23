@@ -1,8 +1,0 @@
-{
-  "changed": [
-    "web/world-player.js"
-  ],
-  "change": "Shared lock label now says pet skill for both fixed skills; no branch or behavior change.",
-  "default_result": "exit0 with 8843 Python tests including7 skips; JS optional1 skip",
-  "default_log_sha256": "0f2bc4178ee8139dcb11facff5faf1b185e93c958b5672e5235567a75fbb7185"
-}

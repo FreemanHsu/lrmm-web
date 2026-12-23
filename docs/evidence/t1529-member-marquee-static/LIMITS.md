@@ -1,1 +1,0 @@
-首个受限沙箱调用在首次loopback HTTP请求处报Operation not permitted，未登录、未重启。随后同脚本经已授权的沙箱提升只读核验通过。219后端/282缓存/51 HTTP与自有进程来源核同，offline892、完整close891。此处static_source_changes只记录页面文件增量，source_commit仍为真实后端加载7b81d87c；没有新游戏验收。

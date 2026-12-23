@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/private/tmp/t1125-bulk-actual-audit/audit.py", line 87, in <module>
-    assert strict_equal(replayed_proof,r['bulk_proof'])
-           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

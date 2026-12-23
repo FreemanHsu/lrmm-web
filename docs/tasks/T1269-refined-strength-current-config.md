@@ -1,7 +1,0 @@
-# T1269 · 878当前配置已核
-
-T1267工具顺序集成f9df6864后，主库23新旧配置测试通过，旧875/876/877查询及结果保持。root沿现私有transport执行唯一固定3×54 SELECT，201/878/5910各完整49数字及唯一项计数、878唯一effect3/1/3全部匹配原证。只读配置，无游戏请求、采购或施用，不等于内存配置或当前货架已核。
-
-报告evidence/t1269-current-configuration01/t1269-current-configuration01.json，SHA74000ac8d81e07d753acc5ad8b0d9628362da5103a44b530b4dd177e02a79318；query SHA0a92d3674675bde35f76d0d340132b69d1a9822d72a97beb1502390bc5da947e。与T1264独立建议query/fields/expected逐字核同，实际返回按唯一idx身份比较，非SQL文本排序推断。
-
-complete/configuration_matched/console_logged_out/source_hashes_stable/evidence_stable/offline_unchanged全true。608源码与11原证完整冻结且前后核同，源归档逐成员SHA回读通过；console正常退出，lease released，游戏始终offline820/完整last_close819。凭据不进入报告。下一步实施第六profile和正常UI，fresh9C与85/BE仍决定实际取得；不复用历史价格或伪称新玩法已验。

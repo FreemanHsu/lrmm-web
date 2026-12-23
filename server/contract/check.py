@@ -1,15 +1,9 @@
 """离线检查契约示例与顺序反例，没有网络或数据库。"""
-import csv, json
+import json
+import re
 from pathlib import Path
-from collections import Counter
-ROOT=Path(__file__).resolve().parent
-def index(name):
-    with (ROOT/(name+'.tsv')).open() as f:
-        rows=list(csv.DictReader(f,delimiter='\t'))
-    assert len(rows)==len(set(r['id'] for r in rows))
-    assert all(r['decision'] in {'保留','调整','淘汰'} for r in rows)
-    return {r['id']:r for r in rows}
 
+ROOT=Path(__file__).resolve().parent
 def transition(s,e):
     if e['epoch']!=s['epoch'] or e['id']<=s['last_event_id']:return 'ignore'
     if e['id']!=s['last_event_id']+1 or e['version']!=s['version']+1:return 'refresh'
@@ -17,17 +11,19 @@ def transition(s,e):
     return 'apply'
 
 def check():
-    routes=index('routes')
+    handler = (ROOT.parent/'internal/httpapi/api.go').read_text()
+    routes = {path:'POST' for path in re.findall(r'^\s*"(/api/[^"]+)":\s*\{', handler, re.M)}
+    routes.update({path:'GET' for path in ('/api/config', '/api/state', '/api/events')})
     cases=json.loads((ROOT/'examples.json').read_text())
     d={x['case']:x for x in cases}
     assert len(d)==len(cases)==18
-    assert len(routes)==90 and len(index('events'))==110
-    assert Counter(row['decision'] for row in routes.values())=={'保留':6,'调整':76,'淘汰':8}
-    assert {r['id'] for r in routes.values() if r['stage']=='S1'}=={x['path'] for x in cases if x.get('http',500)<300}
     ids=set()
     for x in cases:
         if 'event' in x:continue
-        assert x['method']==routes[x['path']]['method']
+        if x['case'] == 'disabled':
+            assert x['path'] not in routes and x['http'] == 501
+        else:
+            assert x['method'] == routes[x['path']]
         if x['http']>=400:
             assert x['response']['committed'] is False and x['response']['code']
             assert not {'characters','world','latest'} & x['response'].keys()
@@ -65,5 +61,5 @@ def check():
     for delta,want in [({},'apply'),({'epoch':6},'ignore'),({'id':3},'ignore'),
                        ({'id':5},'refresh'),({'version':5},'refresh'),({'entry_generation':0},'refresh')]:
         assert transition(s,{**e,**delta})==want
-    print('contract OK',len(cases),'examples, 6 stream checks,',len(index('state')),'state paths')
+    print('contract OK',len(cases),'examples, 6 stream checks')
 if __name__=='__main__':check()

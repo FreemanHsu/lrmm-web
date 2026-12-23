@@ -12,18 +12,16 @@ async function gate(url, expected, installed=true) {
     querySelector(sel){
       assert.equal(sel,'main');
       return {set textContent(msg) {
-        assert.equal(msg,'重制版请通过独立本机入口打开。');
+        assert.equal(msg,'请通过游戏服务地址打开。');
         result='blocked';
       }};
-    },
-    getElementById(id){assert.equal(id,'world'); throw Error('preview bootstrap')}
+    }
   };
-  try {await vm.runInNewContext(src,{window,document,URLSearchParams})}
-  catch(e){if(e.message!=='preview bootstrap')throw e;result='legacy'}
+  await vm.runInNewContext(src,{window,document});
   assert.equal(result,expected,url);
 }
 (async()=>{
-  await gate('http://localhost:18800/','legacy',false);
+  await gate('http://localhost:18800/','blocked',false);
   await gate('http://localhost:18800/?mode=remake','blocked');
   await gate('http://[::1]:18975/?mode=remake','blocked');
   await gate('http://127.0.0.1:18974/?mode=remake','blocked');

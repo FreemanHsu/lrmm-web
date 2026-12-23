@@ -1,4 +1,4 @@
-"""INA 0x10000001 reader; field layout checked against the 1707 PE loader."""
+"""INA 0x10000001 reader; field layout checked against the PE loader."""
 import struct
 from pathlib import Path
 
@@ -40,7 +40,7 @@ def parse_ina_bytes(data, source="<bytes>"):
                 strides=strides,banks=banks,directions=directions,actions=actions)
 
 def resolve(ina,action,step,layer,direction):
-    """1707 draw path 0x45b972..0x45ba3a; direction offsets are NOT loop flags."""
+    """draw path 0x45b972..0x45ba3a; direction offsets are NOT loop flags."""
     rec=step['layers'][layer]
     d=(direction+action['direction_offsets'][direction]+rec['rotation'])%ina['directions']
     bank=d;mirror=False;banks=ina['banks'][layer]

@@ -1,7 +1,0 @@
-{
-  "identical_to_isolated_t885": true,
-  "output_sha256": {
-    "area-damage-assets.js": "03dc606878db0952a20d9eb15841f46de7e25210418d32daf92710f69ce7d1e0",
-    "manifest.json": "9e146f2202d44fd1364193fab02344e52adc7c3f03b75cfa8f43718adef7a370"
-  }
-}

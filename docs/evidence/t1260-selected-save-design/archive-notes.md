@@ -1,1 +1,0 @@
-仅准备所选保存，无SQL执行。execution-source为原执行归档Python提取副本，不重复复制；由docs/evidence/t1255-blessed-synergy-actual01/execution-sources.tar.gz及archive-python-sha.json重建，缺失静态表的实际commit来源另见protocol-table-provenance.json。原两轮导入失败及修正说明完整保留。

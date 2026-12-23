@@ -1,2 +1,0 @@
-Delayed final callback: 2 owner and 5 pet cases passed with production classes; no expiry dispatch
-Quickbar dispatch: production owner/pet final guard, context/source drift, zero-write rejection, shared locks, one flight and SSE-before-HTTP verified offline

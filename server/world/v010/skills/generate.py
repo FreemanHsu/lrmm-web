@@ -19,7 +19,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--write', action='store_true')
     args = p.parse_args()
-    batches = json.loads((ROOT/'server/acceptance/v010/inventory/batches.json').read_bytes())
+    batches = json.loads((HERE.parent/'data/batches.json').read_bytes())
     with (HERE/'skills.tsv').open() as f:
         rows = list(csv.DictReader(f,delimiter='\t'))
     stages = {key:b['levels'] for b in batches for key in b['skills']}

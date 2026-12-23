@@ -1,9 +1,0 @@
-{
-  "asset-reviews.json.gz": "82a42c84cf57202df0aecf61757dc9164073b3d80772d597273bac91557bfaf6",
-  "lease.json": "f7b6e94ca4a0528d600784acaa2cf53c915575d1bff59704636e61b85d56a6ea",
-  "packets.ndjson": "d873b001efcbeda68ea51d1d8f87d51b8f3c9e49bd8373be954d9cf38717207a",
-  "report.json.gz": "47db58c7772ef3059535e1c788d10e1ad85062f928bfc0703c12ae2351cea427",
-  "root-review-script.py": "f554d807b6eca1981d28fe2f0225d6a26440a03f92e689a6f39080ec0a8ebbd7",
-  "root-review.json": "af303834a580a1586fcbb3ed4597d05a199cfe5fcf0bc1f97bb2c59204d67aa7",
-  "weaken-preview.png": "b08e72b892f8e7f2815d465473d5d982b5e6a0e4876555cfd1f325239d7ea5e2"
-}

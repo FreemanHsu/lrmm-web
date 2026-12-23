@@ -1,9 +1,0 @@
-{
-  "gateway/native_capture.py": "ab7f4860023c55d8058a7778503219d52e9950b30a16f09b656ae2c29a437c24",
-  "gateway/native_passive_relay.py": "85b312719411a11e2e4186d6712ff21dd8409cd3af7d7441afb1b954f5adf87a",
-  "gateway/native_vitals_observer.py": "703d15214adebd62c73360c8f984935430b20f5e86e491dafb343d0646d19209",
-  "gateway/bridge.py": "58d8e5079c37415cd34e5d57caea86201f2a06cfa4d307519a9c1daeb4f0244b",
-  "tests/unit/test_native_capture.py": "5e4cca58f23466e1ff13eaef2cf074c7b75bd570c1e1a56694f49be387f3f876",
-  "tests/unit/test_native_passive_relay.py": "ad18ce55b69ca631b741db7a1b365e478e466c78975117ef551de25a4e0bc672",
-  "tests/unit/test_native_vitals_observer.py": "7448a547bbc067964e4bb42922fc22c7bcef847c1abb715cc2dc7bcc2df5a87c"
-}

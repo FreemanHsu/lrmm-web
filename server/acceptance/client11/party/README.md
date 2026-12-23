@@ -1,6 +1,6 @@
 # 11.0 三端普通玩家回归
 
-从 `/Users/jun/.codex/worktrees/client-11/lrmm-web` 运行。主会话负责独立安装、服务、PG、合成账号和写入核账。只允许 `/Users/jun/Documents/lrmm/c11lab/base` 或同层 `rc1`、`rc2` 等本机候选。执行前确认安装根与当前服务一致、没有其他在线玩家，普通模板和 v0.10 参数未改。通过私有环境传入三对全新账号 `S1_USER_A`、`S1_PASS_A` 至 C。禁止将凭据写在命令行或提交到仓库。
+从 [lab.py](../lab.py) 校验的工作树根目录运行。验收人员负责独立安装、服务、PG、合成账号和写入核账。只允许使用 `LAB` 目录下的 `base`、`rc1`、`rc2` 等已登记本机候选。执行前确认安装根与当前服务一致、没有其他在线玩家，普通模板和 v0.10 参数未改。通过私有环境传入三对全新账号 `S1_USER_A`、`S1_PASS_A` 至 C。禁止将凭据写在命令行或提交到仓库。
 
 ```sh
 .venv/bin/python -B -m unittest server.acceptance.client11.party.test_party

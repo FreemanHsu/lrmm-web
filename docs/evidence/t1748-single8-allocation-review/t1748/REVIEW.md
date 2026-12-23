@@ -1,7 +1,0 @@
-# T1748 root修正：正常分配请求与回执时序
-
-T1742保持冻结、未集成或执行。T1747在额度限制前留下两项具体复现：正常OwnedSession arm没有UUID却被旧候选拒绝；confirmed操作事件早于原47/46也可能通过。T1747没有最终完整审查报告，不冒称全审通过。T1748由root接手，只改纯候选，默认disabled/current20/SP3拒保持，无现场操作。
-
-正常arm严格无UUID，完整intent/原profile的1级5SP预览先冻结；dispatch必须正常页面生成的canonical UUID，去UUID后必须等arm，随后才实例化正式SkillAllocationIntent并核预览。禁止给页面预造或注入编号。每个operation SSE必须不早于使其状态成立的原46/47时间，原顺序/prefix/完整fields均保持；不会把字段相等当作因果顺序一致。
-
-继承8组有限正反例通过；追加3项回归覆盖真实无UUID arm→canonical dispatch、提前UUID/noncanonical拒、原提前confirmed反例拒。均为明确synthetic，尚无真实22级/分配/保存/施放证据。正常I取消仍要求root实际页面与零请求证据，纯类不证明DOM动作。文件只在var/t1748；下一真实等级/SP达到后再做公共接线与独立fresh来源绑定。

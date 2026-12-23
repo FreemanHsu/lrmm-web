@@ -1,9 +1,0 @@
-test_actual_entry_selection_and_original_mapping (test_map023_actor_assets.Map023ActorAssetsTests.test_actual_entry_selection_and_original_mapping) ... ok
-test_all_original_frames_mirroring_anchors_and_clip_references (test_map023_actor_assets.Map023ActorAssetsTests.test_all_original_frames_mirroring_anchors_and_clip_references) ... ok
-test_changed_missing_sources_and_mapping_publish_nothing (test_map023_actor_assets.Map023ActorAssetsTests.test_changed_missing_sources_and_mapping_publish_nothing) ... ok
-test_old_nineteen_actors_shared_outputs_and_output_hashes (test_map023_actor_assets.Map023ActorAssetsTests.test_old_nineteen_actors_shared_outputs_and_output_hashes) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 4.271s
-
-OK

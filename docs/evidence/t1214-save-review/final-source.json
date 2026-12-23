@@ -1,8 +1,0 @@
-{
-  "candidate_tool_sha256": "b4715cc0a24383cda04216ba1e4ec59fd89899568f37e4148ceea4f66068fe4b",
-  "unchanged_since_final_probe": true,
-  "scope": "read-only candidate review; no main, expectation, credentials or network executed",
-  "commit": "86f845766a5306bd3b7942f9c8e30549f4a5f874",
-  "post_commit_tool_sha256": "b4715cc0a24383cda04216ba1e4ec59fd89899568f37e4148ceea4f66068fe4b",
-  "test_sha256": "c5c7b6f679bde83d8905d770c640c971065502837f4af2d687f3ee4a75b2dbf3"
-}

@@ -1,7 +1,0 @@
-# T1313 · 880当前配置唯一只读核对
-
-T1309配置6237ddb5→605960dd集成，root38项新旧配置首轮通过；五旧query/完整输出保持，新query/fields/expected与root独立原49提案精确相同。新880 T1307源SHA61ae180adbb1ca3a8ba3f3d6dbc0336debc237992cdd659a4d0fd9539b1f83b5，两个目标从原T1182独立绑定，不借879当前结果。
-
-actual唯一固定3×54/LIMIT4 SELECT，201/880/5910完整49及末五1,1,3,1,5均同，console正常退出。627执行源/13pins稳定，当前自有网关59358/SSH59357/七能力36c99be8/37HTTP与offline834前后不变，租约released。没有游戏登录或资产变化。报告SHA bdf8d622758ede71d7a106518c2e9b211671beda3499c6ed3c8d477a88792ff2，完整执行源tar逐成员核同，evidence/t1313-current-configuration01。
-
-查询完成后才集成T1310第八静态面板d2f36fbe→7f63ae78，root66纯JS通过。旧部署HTTP SHA此后不可直接作为新核验依据；后端仍七能力，880当前配置不代表加载或真实可购/施用。子产物已归档t1309-delivery与t1310-delivery，树停止待清理。

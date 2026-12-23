@@ -1,7 +1,0 @@
-{
-  "status": "passed",
-  "tests": 9,
-  "synthetic_new_entries": true,
-  "actual_original_status": "failed",
-  "adapter_sha256": "63ec8e5d861d30cd58e5f1b341741a3ed87731964fe8c7be031154dd48c9dcb2"
-}

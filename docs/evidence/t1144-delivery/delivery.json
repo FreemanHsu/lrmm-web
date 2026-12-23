@@ -1,6 +1,0 @@
-{
-  "commit": "3b7be1020aa71dfda9d78c3f81fc0edc59d11525",
-  "tracked_status": "",
-  "manifest_sha256": "a67629fa77da3e9d04a429731ec363479eb244b7528c03e6cc8f5ca525bf1b2f",
-  "scope": "only T1144 session/new test/task; no service or live actions"
-}

@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/docs/evidence/t1795-session08-growth/audit.py", line 72, in <module>
-    pre=dict(status=p['status'],hp=p['stats'][10],mp=p['stats'][11],max_hp=p['stats'][12],max_mp=p['stats'][13])
-                    ~^^^^^^^^^^
-KeyError: 'status'

@@ -1,9 +1,0 @@
-# T458 真实恢复03独立只读验收
-
-通过。核原report/cut/events、生产调用顺序及230起终源SHA；170 Git blobs匹配cdb3f5dd7fd563490415ac41692d799bc3a7b551，60生成资源仅hash绑定。聚合b1f591bb9a69cb295680b3a3c674291afa889b0e5598e98a8395dd4993a1643a。归档与var原字节相等，offline96/null close SHA0bb406e1b9d3f0ac326f6da4197babc9091ec5466c3af17d7122597a84e530c9匹配。审核只读文件/纯离线，没有网络或操作账号/进程/SQL。
-
-epoch98唯一98，MP7→0/seq31生产应用后cut，只有MP证据；epoch99自动恢复，新66当前效果1，旧收据只变unconfirmed并带prior_session，未倒填99/45。新66后约2953.650ms收到45结束；驱动等待3.2秒，online到offline观察3282.145ms，旧收据始终未确认，最后close99完整三连接/offline100。最终105×2/152×1，completed trace一次98；两个id115是同一重连事件及reason补充记录，不能计两次恢复。
-
-五个完整selected投影除MP外逐字段等T451（GP9000/SP1/14stats其他字段/skills/quests/12背包/0装备/6宠），旧两角色完整02等protected。连接代/provenance/raw记录等按selected契约排除，不能扩大为所有原始字段一致。最终MP2。真实增长仅准备4→7和恢复0→2，发送后到cut没有插入增长，所以特定增长竞争只有离线覆盖；没有SQL、崩溃、Windows或浏览器恢复声明。
-
-03 report SHA e305ce8502375f46b47751d7b2c05a942bb75c01d9321fa77a1e80d00e50e81e；cut a53defc267bf855b45eecbfdba0d717aa144621897faef8447b479a2b591b4d3；events 6d934c7428efaf622da097cd14cd1ad3a354c4e511a52499a5511c9e5ffe6eae。01/02原失败与var逐字一致，03成功不覆盖旧失败，不允许重发任何旧请求。

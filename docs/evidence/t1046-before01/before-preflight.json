@@ -1,5 +1,0 @@
-{
-  "exit_code": 0,
-  "stdout": "{\"status\": \"preflight_passed\", \"network_access\": false, \"credentials_loaded\": false, \"registry_access\": false, \"output_created\": false}\n",
-  "stderr": ""
-}

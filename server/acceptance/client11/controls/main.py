@@ -14,7 +14,7 @@ from server.acceptance.client11.desktop import run as desktop
 from server.acceptance.client11.party import main as flow
 
 ui = flow.ui
-REVIEW = lab.ROOT/'docs/evidence/client-phase-11/review/review.tsv'
+REVIEW = lab.ROOT/'server/acceptance/client11/fixtures/review/review.tsv'
 CARD = '#battle-hud .party-card'
 MINI = '#minimap-canvas'
 

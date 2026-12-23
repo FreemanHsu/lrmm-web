@@ -1,1 +1,0 @@
-{"status": "root_limited_actual_unequip_verified", "execution_source_files": 344, "epochs": [792, 793, 794], "source_before": {"item": 3709, "duration": 36000}, "source_after": {"item": 0, "duration": 0}, "gold_before": 4169084835, "gold_after": 4169084835, "normal_close_verified": true}

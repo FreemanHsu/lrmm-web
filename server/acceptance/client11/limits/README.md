@@ -1,6 +1,6 @@
 # 成长、加工和购销边界
 
-在独立 client-11 工作树根目录执行。对照 [复核清单](../../../../docs/evidence/client-phase-11/review/economy-audit.md)。以下是检查方法，跑完前不签验收。
+在独立 client-11 工作树根目录执行。对照 [复核清单](../fixtures/review/review.tsv)。以下是检查方法，跑完前不签验收。
 
 ## 离线及隔离测试
 

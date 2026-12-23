@@ -1,11 +1,11 @@
 # 11C01 自研合成旧档双升级与回退
 
-工具只在 `/Users/jun/.codex/worktrees/client-11/lrmm-web` 根运行。使用 [lab.py](../lab.py) 登记的安装名、SHA256SUMS、二进制和内容 ID。候选目录限 `/Users/jun/Documents/lrmm/c11lab/<安装名>`。不读取安装目录的 var，不调用 control，不连接现有数据库，不启动游戏或管理服务。v0.10 参数不变。
+工具只在 [lab.py](../lab.py) 校验的工作树根目录运行。使用已登记的安装名、SHA256SUMS、二进制和内容 ID。候选目录限该模块定义的 `LAB` 下对应的安装目录。不读取安装目录的 var，不调用 control，不连接现有数据库，不启动游戏或管理服务。v0.10 参数不变。
 
 ## 输入
 
 - c11lab 与安装根均由当前用户所有、权限 0700。使用独立复制的安装文件，单链接，拒绝软链接。逐件核清单，server 和 web 下不得混有清单外文件。
-- c11lab/v09.dump 是私有 0600 单链接副本。只接受[历史合成 e2e 样本](../../v010/recovery/README.md) SHA-256 `38f972e900f4fa1e46fed304438d19de5acb4e223d3594688e9997af52dcfe95`。禁止传原服、试玩服或其他库输入。
+- c11lab/v09.dump 是私有 0600 单链接副本。只接受[历史合成 e2e 样本](../../v010/recovery/README.md) SHA-256 `38f972e900f4fa1e46fed304438d19de5acb4e223d3594688e9997af52dcfe95`。禁止传入试玩服或其他库的数据。
 - 需要本树已准备的 var/s1/go 和 var/s1/buildcache、本机 Homebrew PostgreSQL 17、Go 和 Python 3.11+。禁止 Python 优化模式。Go 离线构建，审计 SQL 只从核过摘要的模板和内容表生成。
 
 ## 操作

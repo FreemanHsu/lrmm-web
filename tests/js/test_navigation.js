@@ -1,7 +1,10 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs');
-const N=require('../../web/navigation.js'),data=JSON.parse(fs.readFileSync(__dirname+'/../../web/world.json'));
-const nav=new N.Navigation(data.width,data.height,Buffer.from(data.flags_b64,'base64'));
+const assert=require('node:assert/strict');
+const N=require('../../web/navigation.js');
+const zone=require('../../server/internal/maps/atlas.json').zones['057'];
+const ground=Buffer.from(zone.ground,'base64');
+const flags=Uint8Array.from({length:256*256},(_,i)=>ground[i>>3] & (1<<(i&7)) ? 0 : 7);
+const nav=new N.Navigation(256,256,flags);
 for(let x=0;x<256;x++)for(let y=0;y<256;y++){const p=N.gridToWorld(x,y);assert.deepEqual(N.worldToGrid(p.x,p.y),{x,y})}
 const tiny=new N.Navigation(3,3,new Uint8Array([0,1,0,1,0,0,0,0,0]));
 assert.equal(tiny.find({x:0,y:0},{x:1,y:1}).status,'unreachable');
@@ -30,4 +33,4 @@ for(let i=0;i<4000&&(sim.player.route.length||sim.pet.route.length||N.distance(s
 assert.deepEqual(sim.player.cell,goal);assert.equal(sim.player.route.length,0);assert.equal(sim.pet.route.length,0);assert(N.distance(sim.player.cell,sim.pet.cell)<=2);assert.equal(sim.player.action,0);assert.equal(sim.pet.action,0);
 const settled=JSON.stringify(sim.pet.pos),replans=sim.replans;for(let i=0;i<200;i++)tick();assert.equal(JSON.stringify(sim.pet.pos),settled);assert.equal(sim.replans,replans);
 const report={projection_roundtrips:65536,synthetic_corner_cut_rejected:true,unreachable_rejected:true,map_paths:successful,checked_edges:checkedEdges,movement_samples:samples,max_player_step_px:maxPlayerStep,max_pet_step_px:maxPetStep,mid_edge_retarget_no_snap:true,blocked_command_retains_route:true,pet_settles_without_jitter:true,goal};
-fs.writeFileSync(__dirname+'/../../web/navigation-validation.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
+console.log(JSON.stringify(report,null,2));

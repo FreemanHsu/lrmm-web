@@ -215,7 +215,7 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 	}
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
-	log.Printf("S1 %s http://%s/?mode=remake", cfg.Profile, cfg.Addr)
+	log.Printf("S1 %s http://%s/", cfg.Profile, cfg.Addr)
 	tick := time.NewTicker(2 * time.Second)
 	defer tick.Stop()
 loop:

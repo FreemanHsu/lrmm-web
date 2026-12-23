@@ -1,1 +1,0 @@
-After all 51 tests completed successfully in driver-02.log, the outer zsh command used its read-only variable status and exited 1 before printing the tail: zsh:7: read-only variable: status. This is an outer shell bookkeeping error, not a test failure. The completed log was read separately and retained without alteration.

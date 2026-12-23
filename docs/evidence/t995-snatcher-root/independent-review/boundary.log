@@ -1,8 +1,0 @@
-test_actual_bc_cannot_substitute_hp_bd (__main__.Boundaries.test_actual_bc_cannot_substitute_hp_bd) ... ok
-test_real_write_drain_receives_three_proofs_before_send_returns (__main__.Boundaries.test_real_write_drain_receives_three_proofs_before_send_returns) ... ok
-test_watermark_rejects_same_sequence_and_then_accepts_fresh_proofs (__main__.Boundaries.test_watermark_rejects_same_sequence_and_then_accepts_fresh_proofs) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.054s
-
-OK

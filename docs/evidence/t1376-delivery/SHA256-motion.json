@@ -1,9 +1,0 @@
-{
-  "commit": "5b0bb0b41654b9f4c705a01aaedf133230413ecd",
-  "files": {
-    "tests/browser/test_dye_item_live.py": "456b415fcaad5682879e039fb46ff2f885147962e26c1f5b9652269b3d8357f5",
-    "tests/unit/test_dye807_live_driver.py": "892fab24ce1dfeb0e4eae974c37c6680d4ee87f245f9e15e58b6f76b89fc61ed",
-    "docs/tasks/T1376-dye807-flow.md": "505106e3bf071b854deadc606d1d11a63e63b1e024fd330f6b56d211528f8d38",
-    "var/t1376/unit-04.log": "820be68b1d702adbac5a4a3b2ca9b0838ab6ffc362055c4c4bdfd7776083d383"
-  }
-}

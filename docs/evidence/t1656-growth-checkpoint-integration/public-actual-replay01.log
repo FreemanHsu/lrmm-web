@@ -1,7 +1,0 @@
-test_prepared_recall_without_fabricated_summon (test_fireball_growth_actual_replay.ActualGrowthReplayTests.test_prepared_recall_without_fabricated_summon) ... ok
-test_real_damage_growth_and_normal_recall (test_fireball_growth_actual_replay.ActualGrowthReplayTests.test_real_damage_growth_and_normal_recall) ... ok
-
-----------------------------------------------------------------------
-Ran 2 tests in 0.704s
-
-OK

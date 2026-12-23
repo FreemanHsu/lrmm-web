@@ -36,7 +36,7 @@ def metadata(key, data, parsed, read, *, profile):
 
 
 def export(client, out):
-    os.environ.update(LRMM_CONFIG=os.devnull, LRMM_CLIENT_ROOT=str(client))
+    os.environ.update(LRMM_CLIENT_ROOT=str(client))
     source = client/'data'
     plain = decode_static_sct((source/'script/map.sct').read_bytes()).decode('gb18030')
     rows = [r.split('\t') for r in plain.splitlines()]

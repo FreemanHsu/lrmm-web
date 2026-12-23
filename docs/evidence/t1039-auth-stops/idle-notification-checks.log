@@ -1,3 +1,0 @@
-actual metadata {'initial_epoch': 718, 'selection_epoch': 719, 'event_count': 30, 'hero_count': 1, 'selection_proved': True}
-{'operation_rejected': True, 'eligible_true_rejected': True, 'death_revision_one_rejected': True, 'wrong_id_rejected': True, 'later_epoch_rejected': True, 'extra_state_rejected': True, 'eligible_int_zero_rejected': True, 'death_revision_false_rejected': True, 'death_revision_float_rejected': True, 'duplicate_rejected': True, 'after_protocol_rejected': True, 'token_filtered': True, 'before_login_rejected': True, 'beyond_snapshot_rejected': True, 'only_one_removed': True, 'archive_hash_unchanged': True}
-runner_sha256 8b32b0472500e34656b634d3dac5ac9f238f5c25e5eab87f3dcef9ec29949f18

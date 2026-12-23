@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/private/tmp/t1097-other-actual-review/verify.py", line 24, in <module>
-    assert r['root_script_sha256']==lease['script_sha256']==sha(ROOT/'var/t1094_other_cast_root.py')
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

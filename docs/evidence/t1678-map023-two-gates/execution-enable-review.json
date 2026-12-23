@@ -1,7 +1,0 @@
-{
-  "prior_executed_envelope": "var/t1670/route_root.py",
-  "disabled_sha256": "f7c73737153c622394986f3b1e10528491db89a54cad593f114742ec93bd4c79",
-  "enabled_sha256": "72272ef3877784837ff6f2b51055741160f68b9bc7803a1c557ed9e6ee570436",
-  "change": "enable flag/comment after root AST identity and T1677/T1679 review",
-  "game_POSTs": 0
-}

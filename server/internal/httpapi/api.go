@@ -1,4 +1,4 @@
-// Package httpapi is the browser boundary. It never proxies legacy requests.
+// Package httpapi is the browser boundary.
 package httpapi
 
 import (

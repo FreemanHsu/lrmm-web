@@ -254,7 +254,7 @@ def advance(p):
 
 def exercise(browser,site):
     page=ui.open_page(browser)
-    assert page.url==ui.URL and '重制版' in page.title() and '1707' not in page.locator('body').inner_text()
+    assert page.url==ui.URL and '重制版' in page.title()
     capture(page,'login')
     log('entry',title=page.title(),viewport=page.viewport_size)
     page.context.close()

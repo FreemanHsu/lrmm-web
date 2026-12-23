@@ -1,5 +1,5 @@
 // Print only validated remake assets. Development sources, raw artwork,
-// operator state and the legacy gateway never enter the candidate archive.
+// operator state never enters the candidate archive.
 package main
 
 import (

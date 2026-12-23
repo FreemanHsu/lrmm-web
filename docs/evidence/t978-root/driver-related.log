@@ -1,8 +1,0 @@
-......usage: - [-h] [--owner-speed-prepared | --prepared-haste] [--self-check]
-         [--execute] [--output OUTPUT] [--gateway-pid GATEWAY_PID]
--: error: argument --owner-speed-prepared: not allowed with argument --prepared-haste
-..................................
-----------------------------------------------------------------------
-Ran 40 tests in 2.332s
-
-OK

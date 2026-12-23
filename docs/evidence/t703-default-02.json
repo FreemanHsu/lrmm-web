@@ -1,8 +1,0 @@
-{
-  "status": "failed",
-  "offline": true,
-  "actual_game_server": false,
-  "source_commit": "0eb0d22",
-  "log_sha256": "688d16ea49020f60e3e6cb78ddb18d514bf5b58fc8eaaba72cbfbaa5635643b4",
-  "note": "5696 Python, one stale no-capture assumption; exact49 redaction and no-tail-leak assertion now replaces it; JS not run"
-}

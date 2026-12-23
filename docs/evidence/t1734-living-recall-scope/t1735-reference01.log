@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
-  File "/Users/jun/Repos/lrmm-web/var/t1735/reentry_assets.py", line 126, in load_reference
-    for path,h in audit['source_sha256'].items():require(PINS.get(path)==h,'Reviewed actual source binding: '+path)
-                                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
-    raise AssertionError(message)
-AssertionError: Reviewed actual source binding: var/t1729/reentry_assets.py

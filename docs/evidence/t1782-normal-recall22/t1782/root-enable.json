@@ -1,6 +1,0 @@
-{
-  "enabled": true,
-  "root_check_sha256": "b9eb3e705224131f50091ec5e2d2e84b14b29bac5041d299a9cb8aca5c46e5d3",
-  "wrapper_sha256": "afa8f381c933e0bb8b8c1c2af81fe1332f236d6d608e4f7a8cc23e3193f4d1d5",
-  "scope": "strict991 save then one normal recall; existing8s idle/newBD window; no retry afterHTTP;180s"
-}

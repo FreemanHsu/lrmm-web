@@ -1,5 +1,0 @@
-# T268 — 既有资源缓存清单校正
-
-root在T265更新7个NPC产物后检查全部79项manifest，发现另外三项历史摘要漂移：map-overview.jpg、scene.png、runtime-calibration.js。逐项确认当前字节与T248原首次实服报告起止source映射完全一致，不是本次NPC构建引入。runtime-calibration.js另与当前build_preview.py拼接fixture的精确输出一致。
-
-仅更新三项清单的bytes/SHA，未改任何生成文件或历史报告；全79项当前缓存核对无差异。结果evidence/t268-cache-manifest-reconciliation.json保留旧/新值和原证据SHA。未执行完整资源重建，不将历史图片字节匹配称新原源渲染或Windows视觉验收。该修复使setup_local.py按清单导入这份已存在缓存时不再因三项陈旧摘要拒绝。

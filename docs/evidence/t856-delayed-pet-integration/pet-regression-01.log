@@ -1,6 +1,0 @@
-..........................................Executing <Task finished name='Task-132' coro=<PetStatSessionTests.test_ten_capabilities_and_all_slots_hp_mp_both_orders() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_pet_stat_session.py:73> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.189 seconds
-.........................
-----------------------------------------------------------------------
-Ran 67 tests in 1.200s
-
-OK

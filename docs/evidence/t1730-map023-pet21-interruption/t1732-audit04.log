@@ -1,6 +1,0 @@
-ACCEPTED_PREFIX_OK 31 10 FINAL_PET_LIFECYCLE_OK
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1732/audit.py", line 179, in <module>
-    assert collection['source_reader_sha256']==sha('var/t1730/collect_failed_events.py')
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

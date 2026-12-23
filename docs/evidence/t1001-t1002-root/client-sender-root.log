@@ -1,9 +1,0 @@
-test_all_four_owned_kinds_take_identity_only_from_current_socket (test_owner_cleanse_client.OwnerCleanseClientTests.test_all_four_owned_kinds_take_identity_only_from_current_socket) ... ok
-test_invalid_kind_entity_or_private_identity_never_reaches_transport (test_owner_cleanse_client.OwnerCleanseClientTests.test_invalid_kind_entity_or_private_identity_never_reaches_transport) ... ok
-test_queued_write_rechecks_current_identity_zone_and_owned_guard (test_owner_cleanse_client.OwnerCleanseClientTests.test_queued_write_rechecks_current_identity_zone_and_owned_guard) ... ok
-test_transport_error_does_not_expose_payload_or_private_identity (test_owner_cleanse_client.OwnerCleanseClientTests.test_transport_error_does_not_expose_payload_or_private_identity) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 0.008s
-
-OK

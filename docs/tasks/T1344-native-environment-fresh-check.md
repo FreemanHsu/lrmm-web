@@ -1,5 +1,0 @@
-# T1344 · 原Windows环境fresh只读条件
-
-vmrun list实际返回1台既有Windows11Arm；旧本机22005/21286/20167/20168无监听。checkToolsState/getGuestIPAddress均明确要求加密VM密码，未读取/提供密码。Cua现有Fusion窗口先黑屏，经Ctrl+Escape可见Windows桌面与LRMM1707快捷方式；原游戏没有启动或登录。后续普通Run/Terminal入口诊断输入未按预期响应，期间误开Solitaire；多种普通关闭尝试未目视确认成功，已停止继续点击，未执行任何PowerShell命令。保留原黑屏记录与后续记录，不把VM运行或快捷方式当当前EXE/服务可用证明。
-
-未启动停止VM/共享服务/转发，没有新游戏/SQL或包注入；原客户端实际镜像SHA、来宾进程/转发及首BC/退出采集仍待。T1345已给出可离线落实的更早协议锚与被动生命周期缺口，继续该不依赖GUI的有限实现。原活动宠生命回退仍未修复。

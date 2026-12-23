@@ -1,2 +1,0 @@
-{"type":"capture_listening","at_ms":2333235736.137166,"ports":[22005,21286,20167,20168]}
-{"type":"capture_stopped","prior_status":"listening","connections":0,"connections_completed":0,"observation_failures":0,"connection_errors":0,"connections_cancelled":0,"listener_close_failures":0,"listener_wait_failures":0,"persistence":"not_observed","journal_failure":null}

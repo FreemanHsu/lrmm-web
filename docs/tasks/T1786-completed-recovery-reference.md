@@ -1,5 +1,0 @@
-# T1786 · 复用已完成无战斗回复的六口袋末态
-
-CompletedGrowthReference新增显式flow=recovery_only，复用原完整report/raw/archive/audit/replay/lease六项固定证据。只接受一个已根审完整summon→recovery→recall、零攻击/移动且每个prefix保留完整recovery历史的成功批次；不把它归类为成长或仅召回。其它三种flow仍拒绝该记录。
-
-实际995末态211HP/62MP通过模块核对；合成下一fresh严格66/六67保存核对通过，旧91HP篡改拒绝。模块5项相关检查通过，仍不称新实服保存。T1787沿已验三轮成长包装复用该参考，12函数AST与T1771逐项一致，当前加载绑定改为T1774；还需fresh核offline996与独占租约才能执行。

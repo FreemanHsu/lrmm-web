@@ -1,7 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1337_root_runner.py", line 375, in <module>
-    if __name__=='__main__':raise SystemExit(main())
-                                             ~~~~^^
-  File "/Users/jun/Repos/lrmm-web/var/t1337_root_runner.py", line 349, in main
-    from playwright.sync_api import sync_playwright
-ModuleNotFoundError: No module named 'playwright'

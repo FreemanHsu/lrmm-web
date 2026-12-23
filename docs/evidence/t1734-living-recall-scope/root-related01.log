@@ -1,7 +1,0 @@
-.........................................................................Executing <Task finished name='Task-7' coro=<PetRecallSessionTests.test_all_counts_alive_dead_and_zero_hp_allowed() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_pet_recall_session.py:81> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.248 seconds
-.........Executing <Task finished name='Task-71' coro=<PetRecallSessionTests.test_first_empty_all_slots_and_active_boundaries() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_pet_recall_session.py:97> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 1.373 seconds
-..............................................
-----------------------------------------------------------------------
-Ran 128 tests in 22.901s
-
-OK

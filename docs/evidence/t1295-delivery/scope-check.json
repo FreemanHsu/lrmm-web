@@ -1,9 +1,0 @@
-{
-  "base": "41ac191c05a819f96d1373f55523f3ba5330c593",
-  "old_52_test_bodies_unchanged": true,
-  "only_shared_fixture_change": "synthetic catalog name 879",
-  "new_contract_fixture_tests": 7,
-  "total_passed": 59,
-  "model_public_crosscheck": "pending root-provided frozen model; optional ENCHANT_MODEL_FIXTURE hook unchanged",
-  "network_or_browser_executed": false
-}

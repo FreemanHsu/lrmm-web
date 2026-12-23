@@ -1,7 +1,0 @@
-# T1778 · 未发送召回的有界前像刷新
-
-修复T1776的正常UI准备/完整证明与ARM之间自然BD更新源的竞态。既有fireball_growth_once增加可选root ARM接口recheck_unsent_recall：仅recall_only、尚未armed、无召回HTTP/dispatch/errors，完整body等于上一已证快照，只有同一宠HP/MP单调增加及生产生命周期revision/provenance变化才进入完整原包/资产/运动回调。全部通过才记录前像与新证明并抛专用未发送信号。
-
-原pet_action最多三次重新走正常panel/select/preview与完整before证明；每次仅接受对应新增root证明，第三次仍变则停止。dispatch不调用刷新；任何未知、损伤、身份/其它字段变化、已有HTTP或发送阶段都不重试。root原lease/source/30秒ARM与180秒总界仍先执行，正常UUID和唯一HTTP/响应链保持。此为驱动修复，不更改游戏规则。
-
-14项相关公开检查、7组真实模块组合离线通过，包括两次BD竞态后唯一HTTP、三次变化有限停止、损伤/身份/armed/HTTP/dispatch拒绝及旧942原证。组合01原3失败保留：首次BD生产provenance从packet到stat_delta是合法变化，窄补该路径后02通过；全raw证明仍必须验证实际BD。未产生新实服召回；后续root接线/实服另验。

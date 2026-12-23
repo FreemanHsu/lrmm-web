@@ -1,4 +1,0 @@
-  File "/Users/jun/Repos/lrmm-web/var/t1242/probe.py", line 36
-    pad=0 if marker==12410 else32 if marker==12411 else48
-        ^^^^^^^^^^^^^^^^^^
-SyntaxError: expected 'else' after 'if' expression

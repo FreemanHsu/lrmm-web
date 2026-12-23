@@ -1,7 +1,0 @@
-{
-  "original_status": "failed",
-  "error": "Recall-only active208 changes require natural BD",
-  "actual_recall_http": 200,
-  "recall_replayed": false,
-  "report_sha256": "57c1ffa116c75085e5b13260363ac37831593bc9e529c5fc43f49a28cf1d8a50"
-}

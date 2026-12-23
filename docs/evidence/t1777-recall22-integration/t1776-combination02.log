@@ -1,8 +1,0 @@
-test_natural_BD_then_unique_recall (__main__.Tests.test_natural_BD_then_unique_recall) ... ok
-test_reject_unproved_initial182_and_bad_HTTP_binding (__main__.Tests.test_reject_unproved_initial182_and_bad_HTTP_binding) ... ok
-test_strict79_17_unique_recall (__main__.Tests.test_strict79_17_unique_recall) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 1.251s
-
-OK

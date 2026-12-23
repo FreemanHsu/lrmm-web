@@ -89,43 +89,11 @@ for(const data of [{...map2,width:3},{...map2,ground:[0]},{...map2,ground:[0,100
 ui.paint({...next,ground:{naturalWidth:0,naturalHeight:0}});blank();
 ui.sync({...state,ready:false},3);ui.paint(frame);blank();
 ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(frame);blank();
-// Route changes repaint markers even when the player stands still.
-{
- window.DailyRoute=require('../../web/daily-route.js');
- window.MAP_WORLDS={'003':{label:'马吉利塔北部'},'160':{label:'马吉利塔东部'}};
- const selector=nodes['daily-destination']={value:'tree'},legend=nodes['minimap-legend'];
- legend.replaceChildren=function(...rows){this.textContent=rows.map(row=>row.textContent).join('')};
- document.createElement=tag=>tag==='canvas'?canvas():{style:{}};
- const text=[];contexts[0].ctx.fillText=(...args)=>text.push(args);
- const active=new window.MinimapUI(),data={...map,width:256,height:256,ground:Array(16384).fill(0)};
- const current={...frame,data,player:actor(101,85)};
- active.sync(state,3);active.paint(current);
- assert.match(legend.textContent,/往马吉利塔北部（本段目标）/);
- assert.match(legend.textContent,/2 往马吉利塔东部/);
- assert.match(legend.textContent,/5 仓库管理员　6 瞬移能手　7 贝乐/);
- assert.match(legend.textContent,/8 合成工会罗伊　9 武器装备商人　10 光荣石碑　11 狄默亚　12 巴勒特/);
- assert.match(legend.textContent,/13 阿弗莱德　14 赫斯　15 合成能手　16 兵斌　17 凯利克　18 体验道具/);
- assert.match(legend.textContent,/18 体验道具　19 莫纳斯　20 流氓兔 探险队（只看目的地）　21 坎布 探险队（只查入场券）　22 交易会合点　23 德比/);
- assert.match(legend.textContent,/23 德比　24 宠物兑换C（原级资格）　25 宠物兑换B（升降资格）/);
- assert.match(legend.textContent,/26 蓝祭祀（只看等级）/);
- assert.deepEqual(text.map(row=>row[0]),Array.from({length:26},(_,i)=>String(i+1)));
- assert.deepEqual(text[6].slice(1),[209.71875,176.5703125]);
- const initial=text.splice(0);
- checkBadges(initial);
- for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手'],['barret-057','巴勒特'],['hess-057','赫斯'],['ditt-057','合成能手'],['guild-057','兵斌'],['meet-057','交易会合点'],['debi-057','德比'],['kelly-057','凯利克'],['trial-057','体验道具'],['kambu-057','坎布 探险队（只查入场券）'],['expedition-057','流氓兔 探险队（只看目的地）'],['161','往马吉利塔东部']]){
-  selector.value=value;active.paint(current);
-  assert.ok(legend.textContent.includes(label+'（本段目标）'));
-  assert.deepEqual(text.splice(0),initial);
- }
- selector.value='guild';active.paint(current);
- assert.match(legend.textContent,/贝乐（本段目标）/);assert.deepEqual(text,initial);
- for(const key of ['111','barret-183','barret-184','saruni']){
-  selector.value=key;active.paint(current);assert.doesNotMatch(legend.textContent,/本段目标/);
- }
- active.clear();assert.equal(legend.textContent,'● 自己');blank();
-}
-console.log('Minimap: native terrain/boundary projection, authoritative motion, folded cache, epoch/world/map isolation, cleared accessibility text, invalid resources and destroy passed; no commands or keys.');
-// 1707 minimap projection is independent of frame width and map-tile scaling.
+const legend=nodes['minimap-legend'];
+legend.replaceChildren=function(...rows){this.textContent=rows.map(row=>row.textContent).join('')};
+document.createElement=tag=>tag==='canvas'?canvas():{style:{}};
+contexts[0].ctx.fillText=()=>{};
+// Minimap projection is independent of frame width and map-tile scaling.
 {
  const listeners={},surface=nodes['minimap-canvas'],tip=nodes['minimap-tip']={};
  surface.width=560;
@@ -150,13 +118,10 @@ console.log('Minimap: native terrain/boundary projection, authoritative motion, 
  hover(181,43);assert.match(tip.textContent,/纯白海岸方向/);
  const nativeLabels=[];
  contexts[0].ctx.fillText=(...args)=>nativeLabels.push(args);
- ui.sync(state,3);assert.equal(tip.textContent,'');ui.paint(active);
- checkBadges(nativeLabels);
- assert.deepEqual(nativeLabels[6],['7',240,180.5]);
- for(const [x,y] of [[234,124],[244,118]]){
-  assert.ok(calls.some(c=>c[0]==='moveTo'&&c[1]===x&&c[2]===y));
-  assert.ok(nativeLabels.every(([,a,b])=>Math.hypot(x-a,y+.5-b)>11));
- }
+ const markers=[{x:105,y:85,to:'003'},{x:106,y:86,to:'160'}];
+ ui.sync({...state,routes:{markers:()=>markers,edge:()=>null}},3);
+ assert.equal(tip.textContent,'');ui.paint(active);
+ checkBadges(nativeLabels,2);
  // Grid (101,85) => world (5984,-240) => native (101,64), with negative Y truncated toward zero.
  assert.deepEqual(marks().at(-1).slice(1),[196,122,14,14]);
  hover(165,73);assert.match(tip.textContent,/道具制造者/);
@@ -186,7 +151,7 @@ console.log('Minimap: native terrain/boundary projection, authoritative motion, 
 console.log('Minimap: original atlas, scaled strict ordered hints, authoritative pet generations and session cleanup passed.');
 
 // The remake provides exits per entry. Its atlas, labels and selected route
-// must not be taken from the legacy daily itinerary or survive a new sync.
+// must follow the most recent sync.
 {
  const ui=new window.MinimapUI(),legend=nodes['minimap-legend'];
  const exit={x:110,y:118,to:'003',label:'重制版出口'};
@@ -201,34 +166,14 @@ console.log('Minimap: original atlas, scaled strict ordered hints, authoritative
  assert.match(legend.textContent,/往重制版出口（本段目标）/);
  ui.paint({...other,destination:'160'});
  assert.doesNotMatch(legend.textContent,/本段目标/);
- ui.sync(state,3);ui.paint(active);
+ const next={x:100,y:100,to:'003',label:'马吉利塔北部'};
+ ui.sync({...state,routes:{markers:()=>[next],edge:(_,to)=>to===next.to?next:null}},3);ui.paint(active);
  assert.equal(ui.atlas.src,'minimap/atlas.png');
  ui.atlas.complete=true;ui.paint({...active,destination:'003'});
  assert.match(legend.textContent,/往马吉利塔北部（本段目标）/);
  assert.doesNotMatch(legend.textContent,/重制版出口/);
  ui.destroy();
  delete window.REMAKE_FRONTIER;
-}
-
-// Exercise every registered route without requiring the optional image pack.
-// On 067 a displaced service previously lost its upper rim to the HUD clip.
-{
- const ui=new window.MinimapUI(),labels=[];
- ui.ctx.fillText=(...args)=>labels.push(args);
- for(let id=0;id<256;id++){
-  const map=String(id).padStart(3,'0'),count=window.DailyRoute.markers(map).length;
-  if(!count)continue;
-  const data={map,width:256,height:256};
-  ui.terrain=ui.nativeTerrain(data,ground,{});
-  ui.paintMarkers(data,'',false);
-  checkBadges(labels,count);
-  for(const [number,x,y] of labels){
-   const distance=(280-Math.abs(x-280)-2*Math.abs(y-.5-140))/Math.sqrt(5);
-   assert.ok(distance>=11,`map ${map} marker ${number} crosses the diamond clip`);
-  }
-  labels.length=0;
- }
- ui.destroy();
 }
 
 // On 057 a valid spawn can acquire the NPC collision bit after the first frame.

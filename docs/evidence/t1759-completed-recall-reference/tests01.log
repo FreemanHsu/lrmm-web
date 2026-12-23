@@ -1,8 +1,0 @@
-test_explicit_pin_and_acceptance_required (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_explicit_pin_and_acceptance_required) ... ok
-test_strict_new_entry_cannot_hide_save_changes (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_strict_new_entry_cannot_hide_save_changes) ... ok
-test_two_distinct_actual_saved_endpoints (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_two_distinct_actual_saved_endpoints) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 6.712s
-
-OK

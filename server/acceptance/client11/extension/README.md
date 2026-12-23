@@ -5,11 +5,12 @@
 ```sh
 .venv/bin/python -B -m unittest server.acceptance.client11.extension.test_extension
 .venv/bin/python -B -m server.acceptance.client11.extension.build rcN d10001
-cat /Users/jun/Documents/lrmm/c11lab/dd10001p/{diff,disabled,plan}.json
+LAB=$(.venv/bin/python -B -c 'from server.acceptance.client11.lab import LAB; print(LAB)')
+cat "$LAB"/dd10001p/{diff,disabled,plan}.json
 .venv/bin/python -B -m server.acceptance.client11.extension.lifecycle d10001 REVIEWED_SHA256
 ```
 
-运行前由负责人确认其他服务已按自身规程停写，两个既有环回端口 18974 和 18975 空闲。不配网络文件，不注册后台启动，不对原服发请求。运行入口只接受本次全新安装，串行使用一个服务。脚本只在专用临时副本做故障注入，不读取其他安装的数据库和账号。构建只读候选 SHA256SUMS 列出的文件，按清单单独克隆程序配套的网页、地图和图集，不复制候选 var。Go overlay 只替换构建时的 extension.json。额外查看 old/new/read.catalog 以及对应 simulation，核对变化及不变部分。
+运行前由负责人确认其他服务已按自身规程停写，两个既有环回端口 18974 和 18975 空闲。不配网络文件，不注册后台启动，不连接其他服务。运行入口只接受本次全新安装，串行使用一个服务。脚本只在专用临时副本做故障注入，不读取其他安装的数据库和账号。构建只读候选 SHA256SUMS 列出的文件，按清单单独克隆程序配套的网页、地图和图集，不复制候选 var。Go overlay 只替换构建时的 extension.json。额外查看 old/new/read.catalog 以及对应 simulation，核对变化及不变部分。
 
 |目录后缀|用途|内容 ID 前缀|
 |---|---|---|

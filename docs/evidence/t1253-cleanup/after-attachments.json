@@ -1,9 +1,0 @@
-{
-  "bundles_verified": true,
-  "bundle_sha256_unchanged": true,
-  "removed_paths_absent": true,
-  "tasks": [
-    "t1245",
-    "t1246"
-  ]
-}

@@ -1,9 +1,0 @@
-test_missing_trusted_hook_rejected_before_resync (__main__.RecoveryTests.test_missing_trusted_hook_rejected_before_resync) ... ok
-test_supplied_new_after_cannot_replace_accepted_latest_state (__main__.RecoveryTests.test_supplied_new_after_cannot_replace_accepted_latest_state) ... ok
-test_valid_public4_attempt1_recovery_passes_real_auth_boundary (__main__.RecoveryTests.test_valid_public4_attempt1_recovery_passes_real_auth_boundary) ... ok
-test_wrong_attempt_close_rejected_by_actual_auth_progress (__main__.RecoveryTests.test_wrong_attempt_close_rejected_by_actual_auth_progress) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 0.007s
-
-OK

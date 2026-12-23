@@ -1,9 +1,0 @@
-{
-  "kind": "offline synthetic UI",
-  "cancel_sends_nothing": true,
-  "send_does_not_move_inventory": true,
-  "pending_blocks_repeat": true,
-  "server_deltas_replace_slots": true,
-  "disconnect_clears_selection": true,
-  "js_errors": []
-}

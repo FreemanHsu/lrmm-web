@@ -1,6 +1,0 @@
-...................................................Executing <Task finished name='Task-169' coro=<SelfHealSessionTests.test_invalid_vitals_death_and_mp_gate() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_selfheal_session.py:241> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.150 seconds
-........................................................................
-----------------------------------------------------------------------
-Ran 123 tests in 2.459s
-
-OK

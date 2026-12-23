@@ -1,7 +1,0 @@
-# T654：合成执行有限独立复核
-
-只读冻结711e5e5；独立agent未改文件、无实服/网络/SQL、未跑整套测试。审查原T646合同、纯模型、adapter、UI和公共接线。
-
-发现一项P2：等待发送锁时仅比较candidate/profile_id，prepare捕获的完整旧profile可能已改变。同ID下result_resource300→301的内存模拟可让guard通过并发一条模拟A0，纯模型仍绑定300。不是实际游戏操作。
-
-root已冻结operation.profile并在guard重取候选时exact比较完整profile，新增同ID内容漂移测试要求零A0及unconfirmed恢复；12生产dispatch专项0.288s全部通过。修复不属于原冻结审查结论。独立审查未发现其他可具体复现的单发、部分结果误确认、非目标资产、关闭锁或旧HTTP缺陷。技巧成长和保存是明确未完成范围，不能把owner/gold/A3可见结果确认升级为技巧前后存档一致。

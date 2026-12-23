@@ -1,6 +1,0 @@
-PASS 553 current source pins, loaded backend/driver attestation, lease/runtime/script and raw capture SHA256
-PASS all 12 online snapshots reconstructed from one66 and complete ordered lifecycle prefix
-PASS two summons and target recall: full proofs identical, first-empty pocket1, protected assets unchanged
-PASS one matching99(1), unique adjacent61->45 debit; later45->48 regen; hard refresh preserves receipt and write counts
-PASS baseline plus all adjacent asset states; failed second recall never POSTed/8C; active0 remains610/51, target pocket1 182/58
-PASS exactly one successful logout, complete769 login/manager/zone close, terminaloffline770, no ambiguous cleanup retry

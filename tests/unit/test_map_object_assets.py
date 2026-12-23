@@ -1,5 +1,4 @@
-"""Strict production routing; real complete source checks live in assets tests."""
-import _paths
+"""Verify map object rendering with synthetic frames."""
 import copy
 import hashlib
 import struct

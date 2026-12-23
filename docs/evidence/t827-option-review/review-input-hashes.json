@@ -1,8 +1,0 @@
-{
-  "gateway/enchant_profiles.py": "f392feff7e49c54d46156cdcff06618116985e59dab841e9585fcf4fe81b9b7b",
-  "gateway/equipment_enchant.py": "3362c0b8100dceda5f45577bd2db83437c9c340d5ddc25b082c58d441f3027f1",
-  "web/equipment-enchant-ui.js": "9d6e7577fdf2d5213be8967171d22915995c124e78f60f8446776fc1c1da79d3",
-  "tests/unit/test_option_upgrade.py": "84ca314cfec1eb45a3d295ac2b5b8cdbc7386e250df720eca454cce62199d8f3",
-  "tests/js/test_equipment_enchant_ui.js": "c9d48a5455359c275a7e19153f1415551ae30175ad4a4343daf367eb291ceb03",
-  "docs/evidence/t822-option-upgrade-source.json": "99c0ed06265fb4aeb44b5bf3937429691bc5d83de8ce96aae271eda218df656f"
-}

@@ -11,13 +11,13 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0,str(ROOT))
-from server.acceptance.s8c.coverage import check, unique, BLOCKED
+from server.world.catalog import check, unique, BLOCKED
 from server.world.publish import neighbors
 
 CONTENT = ROOT/'server/content'
-BATCHES = ROOT/'server/acceptance/v010/inventory/batches.json'
+BATCHES = HERE.parent/'data/batches.json'
 TARGET = ROOT/'var/v010/campaign.json'
-S0 = ROOT/'research/s0/c'
+DATA = HERE.parent/'data'
 MATERIALS = {
     5405:'皮革能包住锋利的灯耳。取自牧场和农场的普通怪物，也能交给工匠。',
     5407:'制造滑钩的铁矿石，在河谷与内地农场都能采到。',
@@ -62,7 +62,7 @@ def xp(level,category,threshold):
 
 
 def make_quests(pack, plans):
-    thresholds = {int(r['Lv']):int(r['LvUpExp']) for r in csv_rows(S0/'LvUserInfo.csv')}
+    thresholds = {int(r['Lv']):int(r['LvUpExp']) for r in csv_rows(DATA/'LvUserInfo.csv')}
     pets = {p['id']:p for p in pack['pets']}
     names = {i['id']:i['name'] for i in pack['items']}
     locations = {z['map']:(b['hub'],z['station']) for b in plans for z in b['zones']}
@@ -110,8 +110,8 @@ def make_quests(pack, plans):
 
 def make(plans):
     pack = seed()
-    items = unique((int(r['idx']),r) for r in csv_rows(S0/'item.csv'))
-    mobs = unique((int(r['type']),r) for r in csv_rows(S0/'monster.csv'))
+    items = unique((int(r['idx']),r) for r in csv_rows(DATA/'item.csv'))
+    mobs = unique((int(r['type']),r) for r in csv_rows(DATA/'monster.csv'))
     for idx,b in enumerate(plans):
         mats = [k for k in b['materials'] if k!=376]
         for k in mats:
@@ -158,7 +158,7 @@ def reachable(zone):
 def check_recipes(pack, c, pets, plans):
     raw = unique(((int(r['mainnum']),int(r['subnum'])),
                   [int(r[k]) for k in ('result','maingrade','subgrade')])
-                 for r in csv_rows(S0/'mix.csv') if r['status']=='verified')
+                 for r in csv_rows(DATA/'mix.csv') if r['status']=='verified')
     known = {int(k):v[1] for k,v in c['companions']['pets'].items()}
     known.update({k:p['level'] for k,p in pets.items()})
     old = c['companions']['recipes']

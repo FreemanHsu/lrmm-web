@@ -1,5 +1,0 @@
-{
-  "status": "verified",
-  "files": 43,
-  "initial_check_error": "Root initially compared SHA string against the manifest row object; corrected to row.sha256 and row.bytes. Files unchanged; no product or game failure."
-}

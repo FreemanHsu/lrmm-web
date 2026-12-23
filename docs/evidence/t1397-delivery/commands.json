@@ -1,6 +1,0 @@
-{
-  "new-01.log": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/unit -p test_dye808_purchase.py -v",
-  "old-enumeration-01.log": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/unit -p test_dye807_purchase.py -v",
-  "old-profile-enumeration-01.log": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/unit -p test_shop_purchase_profile.py -v",
-  "related-02.log": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/unit:gateway python3 -m unittest test_dye808_purchase test_dye807_purchase test_shop_purchase_profile test_shop_purchase test_shop_purchase_session test_shop_integration test_enchant_purchase test_ordinary_purchase_family -v"
-}

@@ -29,7 +29,7 @@ def table(path):
 
 
 def routes():
-    batches = json.loads((ROOT/'server/acceptance/v010/inventory/batches.json').read_text())
+    batches = json.loads((ROOT/'server/world/v010/data/batches.json').read_text())
     quests = {int(q['id']):q for q in table('server/world/v010/campaign/quests.tsv')}
     encounters = {r['map']:r for r in table('server/internal/combat/hunts.tsv') if r['boss']=='true'}
     result = {}

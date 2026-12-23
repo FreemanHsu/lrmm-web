@@ -1,3 +1,0 @@
-id,source,status,zone_idx,open_wday,open_hour,open_min,close_hour,close_min,npc_idx,attacker_arrival_layer,defenser_arrival_layer,symbol_hench_idx,symbol_item_idx,issues
-CastleWarInfo:0,s_CastleWarInfo@0,verified,101,6,20,30,21,30,38,253,254,321,111,
-CastleWarInfo:18,s_CastleWarInfo@18,verified,102,6,20,33,21,30,39,253,254,290,111,

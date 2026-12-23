@@ -1,7 +1,0 @@
-# T461实际配置01与只读console确认
-
-source29b6a7f，仅固定type3/四图五数字列SELECT一次。结果本地invalid_reply，原report SHA850fd841397f91db119385a265459e544e52bc6334f20db3438394e783fad01b，未接受配置，原stdout未保存，因此不能推测具体数据/错误来源。
-
-root后用严格绑定该失败SHA的tools/inspect_storage_console.py，复用已审独立prompt读取，只有一次换行，无凭据/SQL/login/exit。返回login/received92/无known notices，确认本次检查时console已退出；不能反向把原失败改通过。原report与检查归档docs/evidence，lease released。
-
-只读离线审查复现：任意含tab回显可变成伪数据行；NULL、边界或排序失败又被统一转transport/invalid_reply，丢失经过验证的logout信息。T461在隔离树修复唯一结果起始标记和known-envelope后受限配置错误诊断；不能静默过滤NULL造成零行。当前未重试查询，未写DB/改规则/操作角色。

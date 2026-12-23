@@ -1,1 +1,0 @@
-Pin preparation failed before any query: ast.literal_eval(required) encountered Name SELF. Corrected builder resolves only that fixed identifier to the known wrapper path. No runtime, lease, credentials or SQL opened.

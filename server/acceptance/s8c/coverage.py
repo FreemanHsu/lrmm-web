@@ -7,29 +7,19 @@ import io
 import json
 from pathlib import Path
 import re
+import sys
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2]))
+from server.world.catalog import BLOCKED, check, unique
+
 CONTENT = HERE.parents[1] / 'content'
 TOTALS = {'maps': 201, 'monsters': 1418, 'items': 4608, 'mix': 720}
 TITLES = {'maps': '地图', 'monsters': '怪宠', 'items': '物品', 'mix': '有向配方行'}
 STATES = ['开放', '受限', '待修', '延期']
-BLOCKED = {'310+558': ['365','365'], '287+299': ['335','826'], '833+303': ['831','853']}
 # S4 grants are server commands and have no shop price. Verify every required
 # key against the catalog rather than assuming all defined items can drop.
 GRANTS = {'5905','5911','5912','5913','5914','8344','8345','431'}
-
-
-def check(ok, context):
-    if not ok:
-        raise ValueError(context)
-
-
-def unique(pairs):
-    result = {}
-    for k,v in pairs:
-        check(k not in result, f'duplicate key {k}')
-        result[k] = v
-    return result
 
 
 def canonical(data):
@@ -267,7 +257,7 @@ def report(build,inventory,evidence=None):
     trips = sum(len(v or []) for v in c['travel'].values())
     outputs['COVERAGE.md'] = f'''# S8-C 内容对账
 
-发布指纹 `{build["id"]}`。以 [发布清单](../../content/v07.json) 对齐 [S0 逐项底表](../../content/inventory/README.md)，保留原始行号。离线图验证、等级模拟、历史实走与本轮浏览器实测分别计数。
+发布指纹 `{build["id"]}`。以 [发布清单](../../content/v07.json) 对齐 [内容索引](../../content/inventory/README.md)，保留原始行号。离线图验证、等级模拟、历史实走与本轮浏览器实测分别计数。
 
 |类别|定义|开放|受限|待修|延期|可达|可玩|v0.3 实走|本轮实测|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -277,7 +267,7 @@ def report(build,inventory,evidence=None):
 - [怪宠](monsters.tsv) 共 {counts['encounters']} 个刷新点、{counts['monsters']} 种野怪、{counts['pets']} 种可获宠物。合并计数按物种号去重。野怪来源列地图，宠物用途列核心、任务或有向合成来源。{sum(map(len,b.values()))} 处首领按地图 / 种类列出为 {boss_text}。
 - [物品](items.tsv) 核对礼包、商店、任务奖励和怪物掉落的取得路径，以及穿戴、使用、交付或回收等用途。装备职业与等级仍由运行服检查。原始定义不保证专属外观。
 - [合成](mix.tsv) 的 name 列为产物编号。保留 720 行、717 个有向键，310+558、287+299、833+303 的六行持续隔离。714 个单解键中只计有价格、符合原始方向和阶数、材料可得且等级可达到的 {counts['recipes']} 个开放方向。只可预览不计入可合成。
-- walks_v03 只引 [S6 逐图实走](../s6/WALKS.md)，不能代表新增任务、首领或跨层实测。tested 只计本轮明确登记且有来源文件的 ID；同一 ID 重测只算一次。未登记项保持 0，即使通过离线模拟或已列入目录。图表中的受限、待修与延期均未计入可玩。
+- walks_v03 只引 基础地图实走记录，不能代表新增任务、首领或跨层实测。tested 只计本轮明确登记且有来源文件的 ID；同一 ID 重测只算一次。未登记项保持 0，即使通过离线模拟或已列入目录。图表中的受限、待修与延期均未计入可玩。
 
 ## 复算
 

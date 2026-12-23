@@ -1,9 +1,0 @@
-{
-  "status": "root_finite_recall_only_enabled",
-  "wrapper_sha256": "b84360ae4343ee23bdb7b92ab6abcca080300adecf1a9b222f48334fb832f351",
-  "source_commit": "d6b15327",
-  "combination_log_sha256": "5ff30d867aaf87e61aceb15fb7dc8248e9e7c834057d1fcfe001d9168054043f",
-  "actual_future": false,
-  "authority": "root only; one strict fresh and one recall; no attack/summon/move/resync; preserve normal owned close",
-  "prior_release": "var/t1703-lease01.json"
-}

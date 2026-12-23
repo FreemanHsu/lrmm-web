@@ -1,9 +1,0 @@
-test_all_13_frames_pixels_keep_bounds_and_decoded_hashes (test_area_damage_assets.AreaDamageOriginalAssetsTests.test_all_13_frames_pixels_keep_bounds_and_decoded_hashes) ... ok
-test_all_22_source_pins_and_frozen_schema (test_area_damage_assets.AreaDamageOriginalAssetsTests.test_all_22_source_pins_and_frozen_schema) ... ok
-test_full_ina_56_steps_original_event_and_no_audio (test_area_damage_assets.AreaDamageOriginalAssetsTests.test_full_ina_56_steps_original_event_and_no_audio) ... ok
-test_manifest_and_javascript_commonjs_browser_exports (test_area_damage_assets.AreaDamageOriginalAssetsTests.test_manifest_and_javascript_commonjs_browser_exports) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 2.148s
-
-OK

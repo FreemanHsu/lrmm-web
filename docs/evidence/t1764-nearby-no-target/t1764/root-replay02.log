@@ -1,2 +1,0 @@
-{"recorded_proofs": 17, "prewrite_count": 4, "original_status": "observed_requires_root_review", "sources": 615, "raw": 143, "recorded_prefix_only": true}
-{"status": "root_actual970_bounded_approach_no_target_normal_recall_verified", "raw_count": 143, "moves": 2, "attacks": 0, "offline_epoch": 971}

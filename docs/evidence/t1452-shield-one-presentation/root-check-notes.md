@@ -1,1 +1,0 @@
-Root assets01两项通过。js01仅新pending声探针失败：模块运行于vm realm，Promise.resolve跨realm采纳需完整事件轮，探针在一次microtask后过早观察。产品tick59窄修已在当时源码；仅探针改await new Promise(setImmediate)，保留js01。该同步等待与T1454原反例一致，修后结果另存。

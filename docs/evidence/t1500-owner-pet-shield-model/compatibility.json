@@ -1,9 +1,0 @@
-{
-  "synthetic": true,
-  "actual_game_server": false,
-  "baseline": "33f4502492714e10361dbc672b87161539d7d038",
-  "model_sha256": "61d6427a5320e54e5c4ae2f82ed50c442f52783f8053c8928278a6f2ab391ca9",
-  "old_default_cases": 11,
-  "exact_public_comparisons": 34,
-  "baseline_profile_unchanged": true
-}

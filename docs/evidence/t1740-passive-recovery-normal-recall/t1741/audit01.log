@@ -1,4 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1741/audit.py", line 99, in <module>
-    from completed_owner_pet_assets import _remote_monster_tail
-ImportError: cannot import name '_remote_monster_tail' from 'completed_owner_pet_assets' (/Users/jun/Repos/lrmm-web/tests/browser/completed_owner_pet_assets.py)

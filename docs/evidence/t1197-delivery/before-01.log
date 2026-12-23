@@ -1,3 +1,0 @@
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-TypeError: asset_observation() got an unexpected keyword argument 'mode'

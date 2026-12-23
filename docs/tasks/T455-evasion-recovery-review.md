@@ -1,7 +1,0 @@
-# T455 真实恢复01独立只读复核
-
-结论未通过恢复验收；唯一发送和完整关闭有证据。审查者只读文件/纯离线复算，未接实服。230源start=end，其中170跟踪源匹配3f6b5bf、60生成资源hash绑定，prior/offline SHA匹配。report cdb4507dd479ba0a6cd3ef3ce27c90d1b8caabcf0bc3c700591fd725a4d2725c；events 0b05b8282c5ceb2c3d6223b106c7995429b9084620ad722e85491aa9bf3b27d7。
-
-唯一98、MP9→10、三证false/conflict、cutnull、没有新66/自动重选；close92三连接完整/offline93。before_cast与最后残留投影除MP一致，GP9000/SP1、技能与12背包6宠无变化；但残留complete=false，不代表恢复完整状态/保存。final_budget_verified=false由要求cut/两次69造成，不是多98。
-
-审核建议增加失败白名单opcode/前后MP并分离安全预算，root已采纳。原严格MP冲突符合旧合同，但T456原服增长代码说明该旧合同漏正常增长；root采用相邻精确扣费修复，而非仅满MP测试避开问题。没有将本失败重标为成功。

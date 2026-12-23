@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/jun/Repos/lrmm-web/var/t1480/check.py", line 34, in <module>
-    assert excerpt.startswith(f'{lo:08x} '),name
-           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
-AssertionError: map_sct_open_decode

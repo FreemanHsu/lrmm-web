@@ -1,9 +1,0 @@
-{
-  "content": [
-    {
-      "type": "text",
-      "text": "{\"attachments\":[{\"id\":\"01a25e01-e975-7752-871d-7c7bbf2725d3\",\"attachmentType\":\"worktree\",\"identityKey\":\"/Users/jun/.codex/worktrees/t1181/lrmm-web\",\"payload\":{\"hostId\":\"local\",\"managed\":false,\"root\":\"/Users/jun/.codex/worktrees/t1181/lrmm-web\",\"workspaceRoot\":\"/Users/jun/.codex/worktrees/t1181/lrmm-web\",\"recovery\":{\"repository\":\"/Users/jun/Repos/lrmm-web\",\"ref\":\"refs/codex/archives/76e80747c31bc86e4c8d34a4e807354ff3a8ee61/2df0eb53-08e0-4a7a-aad8-22d3f2a68d19\"}},\"createdAt\":1796873513}]}"
-    }
-  ],
-  "isError": false
-}

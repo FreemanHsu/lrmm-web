@@ -1,19 +1,14 @@
-"""Build the 1707 N-panel backgrounds and ordered, map-local help rectangles."""
+"""Build the N-panel backgrounds and ordered, map-local help rectangles."""
 import hashlib
 import json
 from pathlib import Path
-import sys
-import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT/'tools'), str(ROOT/'gateway')]
-from build_panel_icons import png, require, rgba
+from sprites import an_frames, png, require, rgba
 from build_world import ALL_MAP_IDS
-from protocol import crypt, TABLE
-from research_core_icons import an_frames
+from sct import crypt, TABLE
 
 # SHA256 of sorted (ASCII map ID, SHA256 of mmNNN.an, SHA256 of NNN.sct).
-SOURCE = '2ed928e041460c0b768a7507d33fe3c4528fc0ca44c9e702446e5b410a4416ba'
+SOURCE = '302e1e5b1ac7f739786ce24bb737f13694ce64524669e9a15227a748f652fdd6'
 WIDTH, HEIGHT = 280, 140
 
 
@@ -34,13 +29,8 @@ def assets(client):
     fingerprint, inputs = hashlib.sha256(), {}
     for key in sorted(ALL_MAP_IDS):
         paths = (source/f'map/mm{key}.an', source/f'script/{key}.sct')
-        # These two original maps ship a background without a hint table.
-        background, labels = paths
-        require(background.is_file() and not background.is_symlink() and not labels.is_symlink(),
-                'Missing or unsafe minimap source for '+key)
-        no_hints = key in ('183', '184')
-        require(not labels.exists() if no_hints else labels.is_file(), 'Unexpected hint source for '+key)
-        frame, script = inputs[key] = (background.read_bytes(), b'' if no_hints else labels.read_bytes())
+        require(all(p.is_file() and not p.is_symlink() for p in paths), 'Missing source for '+key)
+        frame, script = inputs[key] = [p.read_bytes() for p in paths]
         fingerprint.update(key.encode('ascii') + hashlib.sha256(frame).digest() + hashlib.sha256(script).digest())
     require(fingerprint.hexdigest() == SOURCE, 'Minimap source set changed')
 
@@ -55,27 +45,7 @@ def assets(client):
                 ((-138, -69, 277, 139), (-139, -69, 279, 139))), 'Unexpected minimap extent')
         y = i * HEIGHT
         atlas.paste(rgba(frame, (frame['w'], frame['h'])), (2, y+1) if dungeon else (139 + frame['x'], y + 69 + frame['y']))
-        maps[key] = dict(y=y, hints=hints(script) if script else [])
+        maps[key] = dict(y=y, hints=hints(script))
     data = json.dumps(dict(width=atlas.width, height=atlas.height, maps=maps),
                       ensure_ascii=False, separators=(',', ':'))
     return {'atlas.png': png(atlas), 'maps.js': ('window.MINIMAPS='+data+';\n').encode()}
-
-
-def build(client):
-    files = assets(client)
-    output = ROOT/'web/minimap'
-    require(output.resolve() == output and not output.is_relative_to(Path(client).resolve()),
-            'Unsafe minimap cache directory')
-    output.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=output) as tmp:
-        for name, data in files.items():
-            path = Path(tmp)/name
-            path.write_bytes(data)
-            path.replace(output/name)
-
-
-if __name__ == '__main__':
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--client-root', type=Path, required=True)
-    build(parser.parse_args().client_root)
