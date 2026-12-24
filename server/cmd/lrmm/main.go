@@ -4,6 +4,7 @@ package main
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -151,9 +152,17 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 		return err
 	}
 	service.Configure()
+	// Layout preferences must not follow character IDs into another cluster
+	// served on the same loopback port. Never expose the raw cluster ID.
+	var cluster string
+	if err = lock.QueryRow(ctx, "SELECT system_identifier::text FROM pg_control_system()").Scan(&cluster); err != nil {
+		return fmt.Errorf("resolve installation: %w", err)
+	}
+	scope := sha256.Sum256([]byte("lrmm:layout:v1:" + cluster + ":" + cfg.Database))
 	gameAPI := func(host string) http.Handler {
 		api := httpapi.New(host, service, assets, pool.Ping)
 		api.ContentID = fingerprint.ID
+		api.InstallationID = fmt.Sprintf("%x", scope[:16])
 		return api
 	}
 	var stopAdmin, stopPrivate func()

@@ -110,22 +110,34 @@ func (l *lease) pet(id string) *petMotion {
 	return nil
 }
 
-func (l *lease) directPet(r Request) error {
-	m := l.pet(r.Target)
-	if m == nil {
+// Plan the whole selection against one locked roster. A failed path cannot
+// mutate a previous route or stop the active solo attacker. Motion copies
+// own their cursors and share only immutable steps.
+func (l *lease) directPets(ids []string, dst maps.Cell) error {
+	if len(ids) < 1 || len(ids) > 3 {
 		return sim.ErrBlocked
 	}
-	dst := maps.Cell{*r.X, *r.Y}
 	a := l.service.atlas
 	if !a.Valid(maps.Position{Map: l.actor.Map, Cell: dst, Layer: l.actor.EntryLayer}) || !nearby(a, l.actor, dst, 12) {
 		return sim.ErrBlocked
 	}
-	if err := m.Move(a, dst); err != nil {
-		return err
+	var plans [3]petMotion
+	for i, id := range ids {
+		m := l.pet(id)
+		if id == "" || m == nil || m.Pos.Map != l.actor.Map || m.Pos.Layer != l.actor.EntryLayer || slices.Contains(ids[:i], id) {
+			return sim.ErrBlocked
+		}
+		plans[i] = *m
+		if err := plans[i].Move(a, dst); err != nil {
+			return err
+		}
+		plans[i].alone = true
 	}
-	m.alone = true
-	if l.solo == r.Target {
-		l.solo, l.target = "", ""
+	for i, id := range ids {
+		*l.trails[id] = plans[i]
+		if l.solo == id {
+			l.solo, l.target = "", ""
+		}
 	}
 	return nil
 }

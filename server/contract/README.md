@@ -1,6 +1,6 @@
 # Web v1 · 登录到退出
 
-[当前扩展](V0.10.md) · [HTTP 路由及字段](../internal/httpapi/api.go) · [浏览器连接](../../web/src/core/connection.js) · [18 个合成样例](examples.json)
+[内容与装备](V0.10.md) · [区域与宠物指令](REGIONS_AND_PETS.md) · [HTTP 路由及字段](../internal/httpapi/api.go) · [浏览器连接](../../web/src/core/connection.js) · [18 个合成样例](examples.json)
 
 ## 请求与响应
 
@@ -101,3 +101,26 @@ POST /api/party 使用 epoch、entry_generation、request_id、action。create �
 |本机 /ops/|login、logout、read、preview、confirm 为同源 JSON POST，要求 X-LRMM-Admin 为 1。30 分钟登录期限，确认仅接受同一操作会话的一分钟预览。支持 create、enable、disable、announce、publish、rollback、backup、restore|011 发布与回退均追加版本，预览不写玩家资产。013 先登记归档意图再独立完成审计。快照内本次备份可处于 pending，应回源核对完成记录和文件摘要。恢复仅创建隔离新目录|
 
 首发版采用 [v07 内容清单](../content/v07.json)。大整数余额与经验按协议字符串读取，宠物有效值与真实存档分别核对。游戏只通过 [受控入口](../deploy/README.md) 接入，TLS 签发给指定私网地址，游戏 Cookie 在 HTTPS 上启用 Secure，按端口命名且限 /api/，管理端只允许本机 127.0.0.1 的 /ops/。桌面旧版独立入口不使用上述权限。
+
+## 设备端窗口偏好
+
+`GET /api/config` 增加只读 `installation_id`，32 位小写十六进制。它区分同一源地址先后运行的数据库实例，不能用于认证、授权或判断存档兼容性。浏览器只将其与当前角色 ID 组合保存布局和按键。无有效标识时只保留内存状态。恢复到独立数据库后重新使用默认布局。会话标记、凭据和聊天内容不进入偏好。
+
+## 私有战斗事件
+
+已有内容和存档版本保持不变。仅在玩家本人的实时 SSE 中，`state.world.game.combat_events` 可含本次发布的表现记录。GET state、周边角色、回执查询和同一操作重放都不带此字段。旧版客户端可忽略它。旧版服务没有此字段时仍显示状态和操作日志。
+
+每条记录带 `id`、`version`、`kind`、`source_kind`、`source`、`target_kind`、`target`、`amount`。id 为此次 SSE 事件号加冒号和从 0 开始的数组序号，version 为同一投影的资产版本。移动打断可不增加资产版本。实体种类为 hero、pet、monster，ID 分别对应玩家、出战宠物和怪物实例。pickup 的来源为 drop。技能带 key 字符串字段 skill。
+
+| kind | 含义 |
+| --- | --- |
+| attack、cast | 服务器已受理攻击或施法。没有命中或奖励承诺 |
+| hit | amount 为实际扣除的 HP。仅实际暴击或致死时才带 critical 或 dead |
+| guard、miss、effect | 抵挡、闪避、控制或增益生效，无伤害数字 |
+| heal | 技能实际恢复的有效 HP，满血时可以为 0 |
+| interrupt、stop | 施法中断、停止攻击。目标失效时只提示施法者 |
+| level | amount 为本次提交后的角色等级。points 为增加的属性点，省略时为零 |
+| pickup | amount 为实际拾取数量，resource 为掉落模板号 |
+| revive | 换图后只报告固定点复活与实际扣除的 GP，清空旧图表现 |
+
+只消费当前租约、角色和入图代次下的连续实时事件。跨代唯一允许的提示为新图的 revive。初次同步、重连追平、后台和旧订阅的表现全部跳过。离开可见范围的实例不作数值推断。宠物战斗读数取有效属性，持久化仍按原比例转换。单次普攻的日志按剩余 HP 截断，完全吸收的反击记抵挡。此扩展没有新增玩家写入接口。

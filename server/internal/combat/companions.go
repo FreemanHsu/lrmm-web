@@ -36,13 +36,19 @@ func (p Player) origin() store.Character {
 
 func (a *Arena) swings(p Player, m *Monster, o *Outcome, roll func(int) int) bool {
 	swung := false
-	hit := func(id, label string, attr attributes) {
+	hit := func(actor, kind, label string, attr attributes) {
+		id := actor
+		if kind == "pet" {
+			id = "pet:" + actor
+		}
 		if a.ready[id] > a.tick || m.HP == 0 {
 			return
 		}
 		a.ready[id] = a.tick + cooldown(attr.dex)
 		damage, crit := strike(a.empowered(p.Hero.ID, attr), enemy(m), roll)
+		o.strike(Effect{SourceKind: kind, Source: actor, TargetKind: "monster", Target: m.ID}, damage, damage, m.HP, crit)
 		if damage > 0 {
+			damage = min(m.HP, damage)
 			a.credit(m, p)
 			m.HP = max(0, m.HP-damage)
 		}
@@ -50,13 +56,13 @@ func (a *Arena) swings(p Player, m *Monster, o *Outcome, roll func(int) int) boo
 		swung = true
 	}
 	if p.Solo == "" {
-		hit(p.Hero.ID, "", hero(p.Hero))
+		hit(p.Hero.ID, "hero", "", hero(p.Hero))
 	}
 	for _, pet := range p.Team {
 		if pet.HP <= 0 || (p.Solo != "" && p.Solo != pet.ID) || distance(pet.Cell, m.Cell) > Reach || !a.line(m.zone, pet.Cell, m.Cell) {
 			continue
 		}
-		hit("pet:"+pet.ID, fmt.Sprintf("宠%d · ", pet.Slot+1), ally(pet))
+		hit(pet.ID, "pet", fmt.Sprintf("宠%d · ", pet.Slot+1), ally(pet))
 	}
 	return swung
 }
@@ -75,9 +81,11 @@ func (a *Arena) retaliate(m *Monster, p Player, o *Outcome, roll func(int) int) 
 		}
 		if hp > 0 {
 			damage, crit := strike(enemy(m), ally(pet), roll)
-			damage = a.reduce(p.Hero.ID, pet.ID, damage)
+			rolled := damage
+			damage = min(hp, a.reduce(p.Hero.ID, pet.ID, damage))
+			o.strike(Effect{SourceKind: "monster", Source: m.ID, TargetKind: "pet", Target: pet.ID}, rolled, damage, hp, crit)
 			hp = max(0, hp-damage)
-			o.say(m.Name + "攻击，" + describe(fmt.Sprintf("宠%d", pet.Slot+1), damage, crit))
+			o.say(m.Name + "攻击，" + describeDefense(fmt.Sprintf("宠%d", pet.Slot+1), rolled, damage, crit))
 			if o.PetHP == nil {
 				o.PetHP = map[string]int{}
 			}

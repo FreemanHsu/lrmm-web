@@ -65,6 +65,7 @@ func (l *lease) drop(stream chan Event) {
 	if _, ok := l.streams[stream]; ok {
 		delete(l.streams, stream)
 		if len(l.streams) == 0 {
+			l.effects = nil
 			l.endTrade()
 			l.detachedAt = l.service.now()
 			l.listPresence()
@@ -86,7 +87,7 @@ func (l *lease) disconnect() {
 func (l *lease) publish(kind, requestID string) {
 	l.state.Version++
 	l.state.LastEventID++
-	st := l.state
+	st := l.withEffects(l.state)
 	e := Event{ID: st.LastEventID, Type: kind, Epoch: st.Epoch, Version: st.Version, SelectionID: st.SelectionID, EntryGeneration: st.EntryGeneration, RequestID: requestID, Phase: st.Phase, Ready: st.Ready, Code: st.Code, State: st}
 	for stream := range l.streams {
 		select {
@@ -152,7 +153,7 @@ func (l *lease) enter(c store.Character, requestID string) {
 	l.state.Phase = "online"
 	l.state.Ready = true
 	l.state.EntryGeneration++
-	l.state.Features = []string{"logout", "move", "navigate", "game", "economy", "pets", "skills", "quests", "travel", "social", "party"}
+	l.state.Features = []string{"logout", "move", "navigate", "game", "economy", "pets", "skills", "quests", "travel", "social", "party", "pet_group_move"}
 	l.actor = c
 	l.resetTeam()
 	l.motion = sim.Motion{Pos: position(c)}

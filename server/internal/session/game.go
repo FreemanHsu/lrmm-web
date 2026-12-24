@@ -73,6 +73,16 @@ type visibleDrop struct {
 	Expires   int64     `json:"expires"`
 	Name      string    `json:"name"`
 	Locked    bool      `json:"locked"`
+	Rare      bool      `json:"rare,omitempty"`
+}
+
+// This marker affects presentation only. Personal cores never enter a party roll.
+func rareDrop(kind int) bool {
+	if kind > coreBase {
+		return kind == coreBase+195
+	}
+	_, rare := economy.DropPolicy(kind)
+	return rare
 }
 
 func (l *lease) gameView() map[string]any {
@@ -121,7 +131,7 @@ func (l *lease) observe(now int64) {
 		if d.Expires <= now || !sim.Visible(position(c), maps.Position{Map: d.Map, Cell: d.Cell}) {
 			continue
 		}
-		ground = append(ground, visibleDrop{d.ID, d.Kind, d.Qty, d.Cell, d.Owner == c.ID, d.Protected, d.Expires, dropName(d.Kind), d.Owner != c.ID && d.Protected > now})
+		ground = append(ground, visibleDrop{d.ID, d.Kind, d.Qty, d.Cell, d.Owner == c.ID, d.Protected, d.Expires, dropName(d.Kind), d.Owner != c.ID && d.Protected > now, rareDrop(d.Kind)})
 	}
 	slices.SortFunc(ground, func(a, b visibleDrop) int { return strings.Compare(a.ID, b.ID) })
 	if l.dirty || !reflect.DeepEqual(l.monsters, monsters) || !reflect.DeepEqual(l.ground, ground) {
@@ -392,9 +402,12 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		}
 	}
 	interrupt := r.Action == "stop" || r.Action == "rest" || r.Action == "pet_attack" || position(ch.Hero) != position(l.actor)
+	var interrupted bool
+	var casting combat.Effect
 	if interrupt {
+		casting, _ = s.arena.Casting(l.actor.ID)
 		cast = s.arena.Clone()
-		if cast.Interrupt(l.actor.ID) {
+		if interrupted = cast.Interrupt(l.actor.ID); interrupted {
 			ch.Op.Result += " · 施法中断，消耗与冷却保留"
 		}
 	}
@@ -422,6 +435,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 	if rest || target != "" {
 		l.motion.Stop()
 	}
+	l.actionEffects(r, casting, interrupted)
 	l.acceptGame(ch)
 	l.observe(ch.Now)
 	kind := "world"
@@ -464,6 +478,7 @@ func (s *Service) commit(batch []store.Change) error {
 }
 
 func (l *lease) acceptGame(ch store.Change) {
+	l.settlementEffects(ch)
 	l.endTrade()
 	s := l.service
 	for _, r := range ch.Settlements {
@@ -605,7 +620,10 @@ func (s *Service) battle(active []*lease, now int64) {
 		}
 		for i, ch := range batch {
 			l := owners[i]
-			if hits[l.actor.ID].Stop {
+			o := hits[l.actor.ID]
+			l.effects = append(l.effects, o.Effects...)
+			if o.Stop {
+				l.effects = append(l.effects, personal("stop", l.actor.ID, 0))
 				l.solo = ""
 				l.target = ""
 			}

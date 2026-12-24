@@ -59,7 +59,7 @@ func (a *Arena) eachPet(p Player, reach int, fn func(Companion)) {
 		}
 	}
 }
-func (a *Arena) mend(p Player, v Companion, n int, o *Outcome) {
+func (a *Arena) mend(p Player, x cast, v Companion, n int, o *Outcome) {
 	if o.PetHP == nil {
 		o.PetHP = map[string]int{}
 	}
@@ -68,6 +68,7 @@ func (a *Arena) mend(p Player, v Companion, n int, o *Outcome) {
 	if hp > v.HP {
 		a.creditHeal(p, v.ID)
 	}
+	o.healing(x, "pet", v.ID, hp-v.HP)
 	o.say(fmt.Sprintf("宠%d +%d HP", v.Slot+1, hp-v.HP))
 }
 
@@ -83,7 +84,7 @@ func (a *Arena) support(p Player, x cast, o *Outcome) bool {
 		a.eachPet(p, x.reach, func(v Companion) { a.protect(id, v.ID, x.key, 6, 15+10*r, 0) })
 	case "rally":
 		a.healOwner(p, x, o, (MaxHP(p.Hero)-o.HP)*(r+1)/10)
-		a.eachPet(p, x.reach, func(v Companion) { a.mend(p, v, (v.MaxHP-v.HP)*(r+1)/10, o) })
+		a.eachPet(p, x.reach, func(v Companion) { a.mend(p, x, v, (v.MaxHP-v.HP)*(r+1)/10, o) })
 		return true
 	case "pet_mend", "pet_shell":
 		for _, v := range p.Team {
@@ -96,7 +97,7 @@ func (a *Arena) support(p Player, x cast, o *Outcome) bool {
 					pct += 5
 				}
 				o.say(x.name)
-				a.mend(p, v, v.MaxHP*pct/100, o)
+				a.mend(p, x, v, v.MaxHP*pct/100, o)
 				return true
 			}
 			pct := 10 + 10*r
@@ -108,6 +109,7 @@ func (a *Arena) support(p Player, x cast, o *Outcome) bool {
 	default:
 		return false
 	}
+	o.emit(x.effect("effect"))
 	o.say(x.name + "生效")
 	return true
 }

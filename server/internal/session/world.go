@@ -136,9 +136,14 @@ func (s *Service) move(token string, r Request) Result {
 		return failure(409, "STALE_INPUT")
 	}
 	var err error
+	petsOnly := r.Action == "pet_move" || r.Action == "pet_group_move"
 	switch {
+	case len(r.Members) > 0 && r.Action != "pet_group_move":
+		return failure(422, "INVALID_INPUT")
+	case r.Action == "pet_group_move" && r.X != nil && r.Y != nil && r.Destination == "" && r.Target == "":
+		err = l.directPets(r.Members, maps.Cell{*r.X, *r.Y})
 	case r.Action == "pet_move" && r.X != nil && r.Y != nil && r.Destination == "":
-		err = l.directPet(r)
+		err = l.directPets([]string{r.Target}, maps.Cell{*r.X, *r.Y})
 	case r.Action == "move" && r.X != nil && r.Y != nil && r.Destination == "":
 		err = l.motion.Move(s.atlas, maps.Cell{*r.X, *r.Y})
 	case r.Action == "navigate" && r.X == nil && r.Y == nil && len(r.Destination) == 3:
@@ -158,10 +163,10 @@ func (s *Service) move(token string, r Request) Result {
 	if err != nil {
 		return failure(422, "NO_ROUTE")
 	}
-	if r.Action != "pet_move" && (l.motion.Moving || r.Action == "stop") {
+	if !petsOnly && (l.motion.Moving || r.Action == "stop") {
 		l.interrupt()
 	}
-	if r.Action != "pet_move" && l.motion.Moving {
+	if !petsOnly && l.motion.Moving {
 		l.solo = ""
 		l.resting = false
 		l.target = ""

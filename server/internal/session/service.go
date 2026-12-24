@@ -22,6 +22,7 @@ import (
 )
 
 type Request struct {
+	Members      []string          `json:"members,omitempty"`
 	GuildVersion int64             `json:"guild_version,omitempty"`
 	Title        string            `json:"title,omitempty"`
 	TradeVersion int64             `json:"trade_version,omitempty"`
@@ -130,6 +131,7 @@ type Service struct {
 }
 
 type lease struct {
+	effects         []combat.Effect
 	autoPotionAt    int64
 	edition         int64
 	trade           *bargain

@@ -22,7 +22,9 @@ func (l *lease) interrupt() {
 	s := l.service
 	s.gameMu.Lock()
 	defer s.gameMu.Unlock()
-	if s.arena.Interrupt(l.actor.ID) {
+	if e, ok := s.arena.Casting(l.actor.ID); ok && s.arena.Interrupt(l.actor.ID) {
+		e.Kind = "interrupt"
+		l.effects = append(l.effects, e)
 		l.message = "施法中断，保留消耗与冷却"
 		l.dirty = true
 	}

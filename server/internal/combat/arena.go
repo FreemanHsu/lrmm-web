@@ -33,7 +33,8 @@ type Player struct {
 }
 
 type Outcome struct {
-	MaterialRolls []int `json:"-"` // personal candidates, including misses
+	Effects       []Effect `json:"-"`
+	MaterialRolls []int    `json:"-"` // personal candidates, including misses
 	// Server-only settlement fields. XP and Gold below are pre-split totals.
 	Eligible         []string         `json:"-"`
 	Party, Mode      string           `json:"-"`
@@ -377,9 +378,11 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 		return
 	}
 	damage, crit := strike(enemy(m), hero(c), random.IntN)
-	damage = a.reduce(c.ID, "", damage)
+	rolled := damage
+	damage = min(o.HP, a.reduce(c.ID, "", damage))
+	o.strike(Effect{SourceKind: "monster", Source: m.ID, TargetKind: "hero", Target: c.ID}, rolled, damage, o.HP, crit)
 	o.HP = max(0, o.HP-damage)
-	o.say(m.Name + "攻击，" + describe("你", damage, crit))
+	o.say(m.Name + "攻击，" + describeDefense("你", rolled, damage, crit))
 	if o.HP == 0 {
 		a.Interrupt(c.ID)
 		delete(a.boosts, c.ID)

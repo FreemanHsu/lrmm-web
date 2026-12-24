@@ -137,6 +137,9 @@ func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[strin
 	current, active := outfit(c, b)
 	out := map[string]any{"version": RulesVersion, "shop": s, "storage": storage.view(a, c, b.Version, now),
 		"bound_gold": b.BoundGold, "bound_bank": b.BoundBank, "items": visibleItems(b), "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": current.Stats, "sets": active}
+	if choices := replacements(c, b); len(choices) > 0 {
+		out["replacements"] = choices
+	}
 	if s["near"] == true {
 		out["workshop"] = map[string]any{"version": b.Version, "expires": s["expires"], "npc": s["npc"], "quote": s["quote"]}
 	}

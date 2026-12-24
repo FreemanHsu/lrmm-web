@@ -20,10 +20,11 @@ import (
 // os.Root also prevents accidentally following a symlink outside web/.
 type Site struct {
 	*os.Root
-	page    []byte
-	files   map[string]bool
-	grids   map[string][]byte
-	digests map[string]string
+	page       []byte
+	files      map[string]bool
+	grids      map[string][]byte
+	digests    map[string]string
+	validators map[string]assetValidator
 }
 
 func Assets(dir string) (*Site, error) {
@@ -78,7 +79,7 @@ func (s *Site) prepare() error {
 	if !s.files["src/ui/entry.js"] || !s.files["src/main.js"] {
 		return fmt.Errorf("incomplete game entry in web/index.html")
 	}
-	for _, file := range []string{"avatar-assets.js", "native-entry/sky.png", "native-entry/workshop.png"} {
+	for _, file := range []string{"gear-motion.js", "map-motion.js", "map-motion.png", "avatar-assets.js", "native-entry/sky.png", "native-entry/workshop.png"} {
 		s.files[file] = true
 	}
 	s.digests = atlas.MapAssets()
@@ -97,6 +98,9 @@ func (s *Site) prepare() error {
 	}
 	for _, preset := range store.Templates() {
 		i, head := preset.Type, preset.Head
+		for _, bank := range []int{2, 3, 4, 9} {
+			s.files[fmt.Sprintf("appearance/gear-%d-%d.png", i, bank)] = true
+		}
 		s.files[fmt.Sprintf("appearance/type%d-hb%d00-hw%d00-a0-w%d-c%d-hair-layer4-v2/atlas.png", i, i, i, 5911+i, head)] = true
 		s.files[fmt.Sprintf("character-creation/type%d-head%d-rgb565.png", i, head)] = true
 		s.files[fmt.Sprintf("appearance/type%d-hb%d00-unarmed-a0-w0-c%d-hair-layer4-v2/atlas.png", i, i, head)] = true
@@ -129,12 +133,27 @@ func (s *Site) Files() []string {
 	return list
 }
 
+type assetValidator struct {
+	tag  string
+	info os.FileInfo
+}
+
 func (s *Site) verifyMaps() error {
-	for file, digest := range s.digests {
+	s.validators = make(map[string]assetValidator, len(s.files))
+	for file := range s.files {
+		info, err := s.Stat(webPath(file))
+		if err != nil {
+			return err
+		}
 		data, err := s.ReadFile(webPath(file))
-		if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != digest {
+		if err != nil {
+			return err
+		}
+		sum := fmt.Sprintf("%x", sha256.Sum256(data))
+		if digest, pinned := s.digests[file]; pinned && sum != digest {
 			return fmt.Errorf("missing or stale asset %s", file)
 		}
+		s.validators[file] = assetValidator{tag: `"` + sum + `"`, info: info}
 	}
 	return nil
 }
@@ -177,5 +196,15 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	http.ServeContent(w, r, file, stat.ModTime(), f)
+	// Always revalidate. A newly installed file can have the same mtime as
+	// the previous one, so never answer a date-only request with a 304.
+	v, ok := s.validators[file]
+	if ok && os.SameFile(v.info, stat) && stat.Size() == v.info.Size() && stat.ModTime().Equal(v.info.ModTime()) {
+		w.Header().Set("ETag", v.tag)
+		w.Header().Set("Cache-Control", "private, no-cache")
+	} else {
+		// Development edits after startup must never reuse the startup tag.
+		w.Header().Set("Cache-Control", "no-store")
+	}
+	http.ServeContent(w, r, file, time.Time{}, f)
 }

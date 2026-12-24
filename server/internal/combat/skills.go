@@ -276,6 +276,7 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 	p.Solo = x.petID
 	if c.Map != x.zone || c.Cell != x.origin || c.Stats.HP <= 0 || p.Rest || p.origin().Stats.HP <= 0 {
 		a.Interrupt(c.ID)
+		o.emit(x.effect("interrupt"))
 		o.say(x.name + "施法中断")
 		return nil
 	}
@@ -289,6 +290,7 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 	switch x.key {
 	case "focus":
 		a.boosts[c.ID] = boost{x.rank, a.tick + 10*second}
+		o.emit(x.effect("effect"))
 		o.say("战意生效 10 秒")
 		return nil
 	case "heal", "chorus", "renewal":
@@ -297,6 +299,7 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 	}
 	m := a.inRange(p.origin(), x.target, x.reach)
 	if m == nil || !p.present(m) {
+		o.emit(x.effect("interrupt"))
 		o.say(x.name + "施法中断，目标失效或超距")
 		return nil
 	}
@@ -316,7 +319,7 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 		if x.key == "tide" {
 			n := (before - m.HP) * (1 + x.rank) / 10
 			a.healOwner(p, x, o, n)
-			a.eachPet(p, 5, func(v Companion) { a.mend(p, v, n, o) })
+			a.eachPet(p, 5, func(v Companion) { a.mend(p, x, v, n, o) })
 		}
 		if x.key == "siphon" {
 			a.healOwner(p, x, o, (before-m.HP)*(1+x.rank)/5)
@@ -345,6 +348,7 @@ func (a *Arena) healOwner(p Player, x cast, o *Outcome, n int) {
 	if o.HP > before {
 		a.creditHeal(p, "")
 	}
+	o.healing(x, "hero", p.Hero.ID, o.HP-before)
 	o.say(fmt.Sprintf("%s · 自身 +%d HP", x.name, o.HP-before))
 }
 
@@ -373,27 +377,36 @@ func (a *Arena) heal(p Player, x cast, o *Outcome) {
 		if hp > v.HP {
 			a.creditHeal(p, v.ID)
 		}
+		o.healing(x, "pet", v.ID, hp-v.HP)
 		o.say(fmt.Sprintf("宠%d +%d HP", v.Slot+1, hp-v.HP))
 	}
 }
 
 func (a *Arena) impact(x cast, attr attributes, m *Monster, o *Outcome, roll func(int) int, splash bool) bool {
+	e := x.effect("effect")
+	e.Target = m.ID
 	damage, crit := strike(attr, enemy(m), roll)
 	if damage == 0 {
+		e.Kind = "miss"
+		o.emit(e)
 		o.say(x.name + "落空，" + m.Name + "闪避")
 		return false
 	}
 	if roll(100) < 12 {
+		e.Kind = "guard"
+		o.emit(e)
 		o.say(m.Name + "抵挡了" + x.name)
 		return false
 	}
 	switch x.key {
 	case "stun":
+		o.emit(e)
 		m.Stunned = true
 		m.stunUntil = a.tick + (1+x.rank)*second
 		o.say(fmt.Sprintf("%s被震慑 %d 秒", m.Name, 1+x.rank))
 		return true
 	case "weaken":
+		o.emit(e)
 		m.Weakened = true
 		m.weakUntil = a.tick + 8*second
 		m.penalty = 2 * x.rank
@@ -412,6 +425,7 @@ func (a *Arena) impact(x cast, attr attributes, m *Monster, o *Outcome, roll fun
 	}
 	damage, control := a.advancedImpact(x, attr, m, damage, o)
 	if control {
+		o.emit(e)
 		return true
 	}
 	if splash {
@@ -422,6 +436,7 @@ func (a *Arena) impact(x cast, attr attributes, m *Monster, o *Outcome, roll fun
 		}
 	}
 	damage = min(damage, m.HP)
+	o.strike(e, damage, damage, m.HP, crit)
 	m.HP -= damage
 	o.say(fmt.Sprintf("%s · %s", x.name, describe(m.Name, damage, crit)))
 	return true

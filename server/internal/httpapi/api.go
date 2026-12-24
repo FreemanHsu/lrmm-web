@@ -22,6 +22,7 @@ import (
 )
 
 type API struct {
+	InstallationID  string // public scope for device-local preferences only
 	ContentID       string // fingerprint of the catalog verified at server startup
 	addr, sid, csrf string
 	service         *session.Service
@@ -78,7 +79,7 @@ var fields = map[string][]string{
 	"/api/social/view":          {"epoch", "entry_generation", "before"},
 	"/api/social":               {"epoch", "entry_generation", "request_id", "action", "target", "channel", "text", "scope"},
 	"/api/game":                 {"epoch", "version", "entry_generation", "asset_version", "request_id", "action", "target", "amount", "npc", "quote", "price", "confirm", "slot", "lines", "other", "key", "mode"},
-	"/api/move":                 {"epoch", "version", "entry_generation", "input_seq", "action", "x", "y", "destination", "target"},
+	"/api/move":                 {"epoch", "version", "entry_generation", "input_seq", "action", "x", "y", "destination", "target", "members"},
 	"/api/login":                {"account", "password", "request_id"},
 	"/api/characters/templates": {"epoch", "selection_id"},
 	"/api/characters/create":    {"epoch", "version", "selection_id", "request_id", "slot", "template", "name"},
@@ -129,7 +130,22 @@ func decode(raw []byte, allowed []string, req *session.Request) bool {
 			}
 		}
 	}
-	return json.Unmarshal(raw, req) == nil
+	if json.Unmarshal(raw, req) != nil {
+		return false
+	}
+	if keys["members"] {
+		if req.Action != "pet_group_move" || keys["target"] || keys["destination"] || len(req.Members) < 1 || len(req.Members) > 3 {
+			return false
+		}
+		for i, member := range req.Members {
+			if member == "" || slices.Contains(req.Members[:i], member) {
+				return false
+			}
+		}
+	} else if req.Action == "pet_group_move" {
+		return false
+	}
+	return true
 }
 
 // Only exact, unique field names enter a trade digest, including each item.
@@ -315,7 +331,8 @@ func (a *API) read(ctx context.Context, w http.ResponseWriter, r *http.Request, 
 		}
 		send(w, 200, map[string]any{
 			"csrf": csrf, "schema": store.Schema, "mode": "remake", "phase": "offline",
-			"environment": "local-test", "features": []string{"characters", "enter057"},
+			"installation_id": a.InstallationID,
+			"environment":     "local-test", "features": []string{"characters", "enter057"},
 		})
 	case "/api/workshop":
 		result := a.service.Workshop(ctx, token)

@@ -176,3 +176,36 @@ func outfit(c store.Character, b store.Assets) (store.Character, []content.SetSp
 }
 
 func TradeDescription(kind int) any { return items[kind] }
+
+// replacement shows only attributes affected by gear. HP and MP are live values.
+type replacement struct {
+	Str  int `json:"str"`
+	Dex  int `json:"dex"`
+	Aim  int `json:"aim"`
+	Luck int `json:"luck"`
+}
+
+func replacements(c store.Character, b store.Assets) map[string]replacement {
+	if len(b.Gear) == 0 {
+		return nil
+	}
+	var result map[string]replacement
+	for _, x := range b.Bag {
+		part := items[x.Kind].Part
+		old, worn := b.Gear[part]
+		if !worn || x.Qty != 1 || !canWear(c, x.Kind) || !store.ValidEnhancement(x) {
+			continue
+		}
+		if result == nil {
+			result = make(map[string]replacement)
+			b.Gear = maps.Clone(b.Gear)
+		}
+		x.Slot = -1
+		b.Gear[part] = x
+		next, _ := outfit(c, b)
+		b.Gear[part] = old
+		s := next.Stats
+		result[x.ID] = replacement{s.Str, s.Dex, s.Aim, s.Luck}
+	}
+	return result
+}
