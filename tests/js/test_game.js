@@ -7,6 +7,16 @@ const {distance,nearest,dropText,hitAt,live,RemakeGame}=require('../../web/src/g
 const hero={id:'5001',slot:1,head:8569,type:0,name:'小雪',level:1,map:'003',cell:[100,90],
  stats:{str:6,dex:5,aim:5,luck:5,hp:100,mp:50},gold:'1000',experience:'9007199254740993'};
 const mob={id:'m1',kind:2,name:'黑球球',state:'patrol',cell:[105,85],hp:18,max_hp:25,level:1};
+test('selected enemy and current attack use instance identity, including solo orders',()=>{
+ const {targetLabel}=require('../../web/src/gameplay/panel.js');
+ const other={...mob,id:'m2',hp:7};
+ assert.equal(targetLabel(null,null),'附近没有可攻击的目标。');
+ assert.equal(targetLabel(mob,null),'选中 黑球球 · 巡逻 · HP 18 / 25');
+ assert.equal(targetLabel(mob,other),'预选 黑球球 · 巡逻 · HP 18 / 25\n普攻目标仍是另一只黑球球，点普通攻击切换');
+ assert.match(targetLabel(mob,{...other,name:'天使蜜蜂'},'pet1'),/单宠目标仍是天使蜜蜂，选宠后点单宠攻击$/);
+ assert.equal(targetLabel(other,{...other}),'普攻目标 黑球球 · 巡逻 · HP 7 / 25');
+ assert.equal(targetLabel(other,other,'pet1'),'单宠目标 黑球球 · 巡逻 · HP 7 / 25');
+});
 const drop={id:'d1',kind:357,name:'恢复之叶',mine:false,cell:[101,90],qty:1,protected:15000,expires:120000};
 const game={version:4,points:3,max_hp:100,max_mp:50,bag:[{id:'i1',slot:0,qty:2,kind:357}],grants:{gold:true}};
 const world={game,monsters:[mob],drops:[drop],player:hero,map:'003',entities:{},maps:[{map:'003'}],

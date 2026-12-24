@@ -5,6 +5,7 @@
 const places={team:'出战',pocket:'口袋',vault:'仓库'};
 const capacity={team:3,pocket:20,vault:80};
 const life=p=>p.hp>0;
+const petName=(data,kind)=>data.names?.[kind]||'宠物 #'+kind;
 function battle(p){
  return {level:p.effective_level??p.level,hp:p.effective_hp??p.hp,maxHP:p.effective_max_hp??p.max_hp,
   mp:p.effective_mp??p.mp,maxMP:p.effective_max_mp??p.max_mp};
@@ -30,8 +31,156 @@ function preview(data,main,sub){
  if(!main||!sub||main===sub)return;
  return data.previews?.find(r=>r.main===main&&r.sub===sub);
 }
-function signature(data,recipe,version){
- return recipe?.allowed&&data.near?JSON.stringify([version,data.mix_skill,recipe]):null;
+function signature(data,recipe,version,net){
+ const s=net?.state;
+ if(s&&(!net.connected||!s.ready||net.busy||s.world.game.version!==version))return null;
+ return recipe?.allowed&&data.near?JSON.stringify([version,data.mix_skill,recipe,net?.generation,
+  s?.epoch,s?.entry_generation,s?.world?.player?.id]):null;
+}
+// Slot buttons are persistent. A drag carries no pet IDs outside the page.
+// Only an active local gesture matching the current owner's snapshot can write.
+class PetSlots {
+ constructor(pets){
+  this.pets=pets;
+  const {make}=pets.ui;
+  const node=this.node=make('div','pet-slots');
+  this.note=make('small','pet-drop-note');
+  this.note.setAttribute('role','status');
+  node.append(make('small','','点宠物再点空格可移动。拖到已占格会交换。'),this.note);
+  this.sections={};
+  for(const [place,count] of Object.entries(capacity)){
+   const section=make('details','pet-slots-'+place),title=make('summary');
+   const grid=make('div');grid.className='pet-slot-grid';
+   section.open=place==='team';
+   const cells=Array.from({length:count},(_,slot)=>{
+    const card=make('button'),hp=make('small');
+    card.type='button';card.className='pet-slot-cell';
+    Object.assign(card.dataset,{place,slot});
+    card.append(hp);grid.append(card);
+    card.onpointerdown=()=>{this.press=this.capture(place,slot)};
+    card.onclick=e=>{
+     const start=e.detail?this.press:this.capture(place,slot);
+     this.press=null;
+     if(!this.current(start)||start.place!==place||start.slot!==slot)return this.expired();
+     if(start.id){
+      pets.list.value=start.id;pets.list.onchange();
+      this.setNote('已选择 '+petName(pets.data,pets.selected().kind),{selectionId:start.id});
+     }else if(start.selected)this.transfer(start,place,slot);
+     else this.setNote('请先选择宠物。');
+    };
+    card.ondragstart=e=>{
+     const start=this.press;this.press=null;
+     if(!this.current(start)||!start.id||start.place!==place||start.slot!==slot){
+      this.expired();return e.preventDefault();
+     }
+     this.drag=start;e.dataTransfer.effectAllowed='move';
+     e.dataTransfer.setData('application/x-lrmm-pet','move');
+     this.setNote('拖动中 · 已占格将与原格交换。');
+    };
+    card.ondragover=e=>{
+     if(!this.drag)return;
+     e.preventDefault();e.dataTransfer.dropEffect='move';
+    };
+    card.ondrop=e=>{
+     if(!this.drag)return;
+     e.preventDefault();
+     const start=this.drag;this.drag=null;
+     this.transfer(start,place,slot);
+    };
+    card.ondragend=()=>{if(this.drag)this.setNote('已取消移动。');this.drag=null};
+    return {card,hp};
+   });
+   section.append(title,grid);node.append(section);
+   this.sections[place]={section,title,cells};
+   section.ontoggle=()=>{if(section.open&&pets.data)this.draw(place)};
+  }
+ }
+ // Selection follows the picker. Transfer requests survive selection changes
+ // but stop describing a relevant action once either instance leaves the roster.
+ setNote(text,{selectionId,transferIds}={}){
+  this.selectionId=selectionId;
+  this.transferIds=transferIds;
+  this.note.textContent=text;
+ }
+ clear(){
+  this.press=this.drag=null;this.setNote('');
+  for(const [place,{section,title,cells}] of Object.entries(this.sections)){
+   section.open=place==='team';title.textContent=places[place];
+   for(const cell of cells){
+    this.pets.ui.clearFace(cell);cell.hp.textContent='';
+    delete cell.card.dataset.id;cell.card.removeAttribute('aria-label');
+    cell.card.title='';cell.card.draggable=false;cell.card.setAttribute('aria-pressed','false');
+   }
+  }
+ }
+ at(place,slot){return this.pets.data?.list?.find(p=>p.place===place&&p.slot===slot)}
+ capture(place,slot){
+  const {game,version,list}=this.pets,{net}=game,s=net.state;
+  if(!net.connected||net.busy||net.gameOp?.id||!s?.ready||s.world.game.version!==version)return;
+  return {place,slot,id:this.at(place,slot)?.id,selected:list.value,version,actor:s.world.player.id,
+   epoch:s.epoch,entry:s.entry_generation};
+ }
+ current(start){
+  if(!start)return false;
+  const now=this.capture(start.place,start.slot);
+  return !!now&&Object.keys(start).every(k=>start[k]===now[k]);
+ }
+ expired(){this.setNote('操作中或状态已改变，请重新选择。')}
+ transfer(start,place,slot){
+  if(!this.current(start))return this.expired();
+  const pets=this.pets,p=pets.data.list.find(p=>p.id===(start.id||start.selected));
+  if(!p||!Object.hasOwn(capacity,place)||!Number.isInteger(slot))return this.expired();
+  const dest=destination(pets.data.list,p,place,{validity:{},value:String(slot+1),valueAsNumber:slot+1},pets.data.near);
+  if(!dest){
+   this.setNote(!pets.data.near&&(place==='vault'||p.place==='vault')?'使用仓库请先靠近 057 服务点。':
+    place==='team'&&!life(p)||p.place==='team'&&this.at(place,slot)?.hp===0?'死亡宠物无法出战，请先复活。':'目标格不可用，请重选。');
+   return;
+  }
+  pets.list.value=p.id;pets.list.onchange();
+  const target=(dest.other?'交换至':'移至')+places[place]+(slot+1);
+  this.setNote('上次请求将'+petName(pets.data,p.kind)+target+' · 请核对操作回执。',
+   {transferIds:dest.other?[p.id,dest.other.id]:[p.id]});
+  pets.game.net.game('pet_'+place,{target:p.id,slot});
+ }
+ refresh(){
+  if(this.selectionId&&this.pets.selected()?.id!==this.selectionId)this.setNote('');
+  if(this.transferIds?.some(id=>!this.pets.data.list.some(p=>p.id===id)))this.setNote('');
+  for(const [place,{section,title}] of Object.entries(this.sections)){
+   const size=this.pets.data.list.filter(p=>p.place===place).length;
+   title.textContent=places[place]+' '+size+'/'+capacity[place]+(size===capacity[place]?' · 已满，可指定交换':'');
+   if(section.open)this.draw(place);
+  }
+ }
+ draw(place){
+  const {game,ui}=this.pets;
+  for(const [slot,cell] of this.sections[place].cells.entries()){
+   const {card,hp}=cell,p=this.at(place,slot);
+   const label=p?this.pets.label(p):places[place]+(slot+1)+' · 空格';
+   if(p){
+    const pack=root.GAMEPLAY_ASSETS?.[p.kind],step=pack?.clips['0:0']?.steps[0];
+    const frame=step&&pack.textures[step.texture];
+    ui.showFace(cell,p.id,p.kind,frame&&game.sprite(p.kind),frame,label);
+    card.dataset.id=p.id;
+   }else{
+    ui.clearFace(cell);delete card.dataset.id;
+   }
+   ui.set(hp,p?(life(p)?'Lv.'+p.level:'待复活'):String(slot+1));
+   card.setAttribute('aria-label',label);card.title=label;
+   card.draggable=!!p;
+  }
+  this.highlight();
+ }
+ highlight(){
+  const id=this.pets.list.value;
+  if(this.selectionId&&this.selectionId!==id)this.setNote('');
+  for(const {section,cells} of Object.values(this.sections)){
+   if(!section.open)continue;
+   for(const {card} of cells){
+    const next=String(!!id&&card.dataset.id===id);
+    if(card.getAttribute('aria-pressed')!==next)card.setAttribute('aria-pressed',next);
+   }
+  }
+ }
 }
 class RemakePets {
  constructor(game,ui){
@@ -44,6 +193,12 @@ class RemakePets {
    return n;
   };
   this.list=select('list','选择宠物');
+  this.members=new Set();
+  this.list.onchange=()=>{
+   const p=this.selected();
+   this.members=new Set(p?.place==='team'&&life(p)?[p.id]:[]);
+   this.cancel();this.paint();
+  };
   this.main=select('main','合成主宠');this.sub=select('sub','合成副宠');
   this.slot=make('input','pet-slot');
   Object.assign(this.slot,{type:'number',min:1,max:80,placeholder:'首空'});
@@ -56,28 +211,52 @@ class RemakePets {
    else game.world.move('navigate',{destination:'057'});
   });
   this.panel=make('div','pet-panel');
+  this.slots=new PetSlots(this);
   this.open=button('pet-open','宠物',()=>{game.panel.scrollTop=this.panel.offsetTop-54});
   el('battle-approach').parentElement.append(this.open);
   const dialog=make('div','pet-review');
-  dialog.append(make('b','','确认消耗所选素材尝试合成？'),line(
+  this.review=make('div','pet-review-detail');
+  dialog.append(make('b','','确认使用以下双亲尝试合成？'),this.review,line(
    button('pet-cancel','取消',()=>{this.cancel();this.paint()}),button('pet-confirm','确认合成',()=>this.mix(true))));
   const status=make('div','pet-status');status.setAttribute('role','status');
   this.panel.append(line(make('strong','','宠物管理'),service),
    make('small','pet-location'),make('b','pet-starter'),line(grant(2),grant(85)),
-   make('small','pet-pity'),make('strong','pet-count'),line(this.list),make('div','pet-vitals'),
-   line(action('attack','单宠攻击'),action('move','单宠移动'),action('follow','归队')),
-   make('small','pet-orders'),line('目标格',this.slot,action('team','出战'),action('pocket','口袋'),action('vault','仓库')),
+   make('small','pet-pity'),make('strong','pet-count'),this.slots.node,line(this.list),
+   // Keep the main actions above the variable-height selection details.
+   line('目标格',this.slot,action('team','出战'),action('pocket','口袋'),action('vault','仓库')),
    make('small','pet-transfer'),line(action('revive',''),action('scroll','复活卷')),
+   line(action('attack','单宠攻击'),action('move','单宠移动'),action('follow','归队')),
+   make('small','pet-orders'),make('div','pet-vitals'),
    line(action('hp','补 HP'),action('mp','补 MP'),action('equip','穿腰带'),action('unequip','卸腰带')),
    make('small','pet-stock'),make('strong','pet-skill'),make('small','pet-route'),
+   line(button('pet-as-main','选中宠作主',()=>this.asParent(this.main)),
+    button('pet-as-sub','选中宠作副',()=>this.asParent(this.sub)),button('pet-reverse','对调主副',()=>this.reverse())),
    line('主',this.main),line('副',this.sub),make('div','pet-preview'),
    button('pet-mix','核对合成',()=>this.mix(false)),dialog,status);
+  const group=make('details','pet-groups');
+  this.groupMove=button('pet-group-move','编组移动',()=>this.groupWalk());
+  this.groupNote=make('small','pet-group-note');
+  this.groupNote.setAttribute('role','status');
+  this.groupCount=make('summary','','出战编组');
+  group.append(this.groupCount,make('small','','Shift 点宠物或头像追加。右键拖框选择，配合 Shift 追加。也可 Shift 左拖选择，配合 ⌘ 追加。'),
+   line(button('pet-group-all','全选出战宠',()=>this.selectMembers(this.team().map(p=>p.id))),
+    button('pet-group-clear','清空选择',()=>this.selectMembers([])),this.groupMove));
+  for(const n of [1,2,3])group.append(line(
+   button('pet-group-save-'+n,'保存 '+n+' · Ctrl+Alt+'+n,()=>this.selectGroup(n,true)),
+   button('pet-group-use-'+n,'调用 '+n+' · Alt+'+n,()=>this.selectGroup(n))));
+  group.append(this.groupNote);
+  this.panel.insertBefore(group,this.panel.querySelector('#pet-orders').nextSibling);
+  root.addEventListener('blur',()=>{
+   this.slots.press=this.slots.drag=null;
+   if(this.walk){this.cancel();this.paint()}
+  });
   this.dex=new root.RemakeCollection.Collection(game,ui,this.panel);
   game.panel.append(this.panel);
   this.cards=Array.from({length:3},()=>{
    const card=root.BattleHUD.createCard(el('battle-hud'));
    card.card.setAttribute('role','button');card.card.tabIndex=0;
-   card.card.onclick=()=>{
+   card.card.onclick=e=>{
+    if(e.shiftKey){this.selectMembers([card.card.dataset.id],true);return}
     this.list.value=card.card.dataset.id;this.list.onchange();this.open.click();
    };
    card.card.onkeydown=e=>{
@@ -89,7 +268,8 @@ class RemakePets {
  }
  clear(){
   const {el}=this.ui;
-  this.data=this.version=null;this.cancel();this.dex.clear();
+  this.data=this.version=null;this.cancel();this.dex.clear();this.slots.clear();
+  this.members.clear();this.groups={};this.groupNote.textContent='';this.groupCount.textContent='出战编组';
   this.open.hidden=this.panel.hidden=true;
   for(const select of [this.list,this.main,this.sub])select.replaceChildren();
   this.slot.value='';
@@ -102,15 +282,23 @@ class RemakePets {
  }
  cancel(){
   this.pending=null;this.walk=null;this.ui.el('pet-review').hidden=true;
+  if(this.review)this.review.textContent='';
   delete this.game.world.canvas.dataset.petMove;
  }
- name(kind){return this.data.names?.[kind]||'宠物 #'+kind}
+ name(kind){return petName(this.data,kind)}
  label(p){return places[p.place]+(p.slot+1)+' · '+this.name(p.kind)+' '+levels(p)+(p.bound?' · 绑定':'')+(life(p)?'':' · 待复活')}
  selected(){return this.data?.list?.find(p=>p.id===this.list.value)}
  sync(w){
   const data=w.game.pets;
   if(!data){if(this.data)this.clear();return}
   const {put,make,set,el}=this.ui;
+  if(this.members.size&&[...this.members].some(id=>{
+   const before=this.data?.list.find(p=>p.id===id);
+   return !data.list.some(p=>p.id===id&&p.place==='team'&&p.slot===before?.slot&&life(p));
+  })){
+   this.members.clear();this.cancel();this.groupNote.textContent='出战成员变动，请重新选择。';
+  }
+  const starter=this.data?.granted===false&&data.granted&&data.list.length===1&&data.list[0].place==='pocket';
   this.data=data;this.dex.data=data;this.dex.allow();this.open.hidden=this.panel.hidden=false;
   if(this.version!==w.game.version){
    this.version=w.game.version;
@@ -129,9 +317,11 @@ class RemakePets {
     select.replaceChildren(new Option(select===this.list?'请选择宠物':'选择素材',''),...options);
     select.value=choices.some(p=>p.id===old)?old:'';
    }
+   if(starter){this.list.value=data.list[0].id;this.slots.sections.pocket.section.open=true}
+   this.slots.refresh();
    set(el('pet-count'),Object.keys(places).map(k=>places[k]+' '+rows.filter(p=>p.place===k).length+'/'+capacity[k]).join('　'));
    const streak=Object.entries(data.pity||{}).filter(([,n])=>n>0).map(([k,n])=>this.name(k)+' '+n);
-   set(el('pet-pity'),'核心连续未掉次数 · '+(streak.join('、')||'暂无')+'。初宠第 15 次、一般物种第 25–50 次、首领第 45 次、稀有 195 第 100 次保底。');
+   set(el('pet-pity'),'核心连续未掉次数 · '+(streak.join('、')||'暂无')+'。初宠第 15 次、一般物种第 25–50 次、首领第 45 次、稀有核心第 100 次保底。');
   }
   for(const o of this.list.options){
    if(!o.value)continue;
@@ -139,6 +329,53 @@ class RemakePets {
    const actor=w.pets?.find(p=>p.id===o.value);
    put(o,'cell',actor?.cell||'');put(o,'target',actor?.target||'');
   }
+ }
+ team(){
+  return (this.data?.list||[]).filter(p=>p.place==='team'&&life(p)).sort(compare);
+ }
+ selectMembers(ids,append=false){
+  if(!this.data||!this.game.net.connected||this.game.net.gameOp?.id)return;
+  this.cancel();
+  const team=this.team();
+  this.members=new Set(team.filter(p=>ids.includes(p.id)||(append&&this.members.has(p.id))).map(p=>p.id));
+  this.list.value=this.members.size===1?[...this.members][0]:'';
+  this.paint();
+ }
+ groupKey(index){
+  const {installationId}=this.game.net,id=this.game.w.player.id;
+  if(/^[0-9a-f]{32}$/.test(installationId)&&/^[0-9]+$/.test(id))return 'lrmm.groups.v1.'+installationId+'.'+id+'.'+index;
+ }
+ selectGroup(index,save=false){
+  if(![1,2,3].includes(index)||!this.data||!this.game.net.connected||this.game.net.gameOp?.id)return;
+  const key=this.groupKey(index);
+  let group=this.groups[index];
+  const team=this.team();
+  if(save){
+   this.cancel();
+   group=this.groups[index]=team.filter(p=>this.members.has(p.id)).map(p=>[p.id,p.slot]);
+   let stored=false;
+   if(key)try{root.localStorage.setItem(key,JSON.stringify(group));stored=true}catch{}
+   this.groupNote.textContent='第 '+index+' 组'+(group.length?'已保存 '+group.length+' 只':'已清空')+(stored?'':'（仅本次）');
+   this.paint();return;
+  }
+  if(!group&&key)try{group=JSON.parse(root.localStorage.getItem(key))}catch{}
+  const valid=Array.isArray(group)&&group.length>0&&group.length<=3&&
+   group.every(r=>Array.isArray(r)&&r.length===2&&team.some(p=>p.id===r[0]&&p.slot===r[1]))&&
+   new Set(group.map(r=>r[0])).size===group.length;
+  this.selectMembers(valid?group.map(r=>r[0]):[]);
+  this.groupNote.textContent=valid?'已选择第 '+index+' 组。':'编组为空或成员已变动，请重新保存。';
+ }
+ groupWalk(){
+  const members=this.team().filter(p=>this.members.has(p.id)).map(p=>p.id);
+  if(!members.length||!this.game.net.connected||this.game.net.gameOp?.id)return;
+  if(members.length>1&&!this.game.net.state?.features?.includes('pet_group_move'))return;
+  const toggle=!this.walk;
+  this.cancel();
+  if(toggle){
+   this.walk={members};
+   this.game.world.canvas.dataset.petMove='group';
+  }
+  this.paint();
  }
  act(key){
   const p=this.selected(),{game}=this;
@@ -168,14 +405,38 @@ class RemakePets {
   game.net.game('pet_'+key,fields);
  }
  point(walk,{x,y}){
+  if(walk?.members){
+   if(walk!==this.walk)return;
+   this.cancel();this.paint();
+   const members=this.team().filter(p=>this.members.has(p.id)).map(p=>p.id);
+   if(!this.game.net.connected||this.game.net.gameOp?.id||members.length!==walk.members.length||
+      members.some((id,i)=>id!==walk.members[i]))return;
+   if(members.length===1)this.game.world.move('pet_move',{target:members[0],x,y});
+   else if(this.game.net.state?.features?.includes('pet_group_move'))this.game.world.move('pet_group_move',{members,x,y});
+   return;
+  }
   const p=this.selected();
   if(!walk||walk!==this.walk||walk.target!==p?.id||p.place!=='team'||!life(p))return;
   this.cancel();this.paint();
   this.game.world.move('pet_move',{target:p.id,x,y});
  }
+ asParent(select){
+  const p=this.selected();
+  if(!p||p.place!=='pocket'||this.game.net.gameOp?.id)return;
+  this.cancel();select.value=p.id;
+  const other=select===this.main?this.sub:this.main;
+  if(other.value===p.id)other.value='';
+  this.paint();
+ }
+ reverse(){
+  if(this.game.net.gameOp?.id)return;
+  this.cancel();
+  [this.main.value,this.sub.value]=[this.sub.value,this.main.value];
+  this.paint();
+ }
  mix(confirmed){
   const {el}=this.ui,recipe=preview(this.data,this.main.value,this.sub.value);
-  const token=signature(this.data,recipe,this.version);
+  const token=signature(this.data,recipe,this.version,this.game.net);
   if(!token||this.game.net.gameOp?.id)return this.cancel();
   if(confirmed){
    const current=token===this.pending;
@@ -184,6 +445,16 @@ class RemakePets {
    return;
   }
   this.cancel();this.pending=token;this.paint();
+  if(this.review){
+   const parent=(role,id)=>{
+    const p=this.data.list.find(x=>x.id===id);
+    return role+' · '+this.label(p)+' · 成长 '+(p.iv||0)+'%';
+   };
+   this.review.textContent=[parent('主',recipe.main),parent('副',recipe.sub),
+    '→ '+this.name(recipe.kind)+' · '+levels(recipe)+(recipe.bound?' · 产物绑定':''),
+    '本次扣除 '+recipe.cost+' GP · 成功率 '+recipe.chance+'%',
+    '成功消耗双亲，产物进入主格。随机失败保留双亲，费用照扣。'].join('\n');
+  }
   el('pet-review').hidden=false;el('pet-confirm').focus();
  }
  paint(){
@@ -192,7 +463,14 @@ class RemakePets {
   const p=this.selected(),onField=p?.place==='team'&&life(p),active=p&&p.place!=='vault';
   const allow=(key,ok)=>{el('pet-'+key).disabled=!!op?.id||!ok};
   const qty=kind=>(w.game.bag||[]).reduce((n,i)=>n+(i.kind===kind?i.qty:0),0);
-  if(this.walk&&(!onField||p.id!==this.walk.target||op?.id))this.cancel();
+  if(this.walk&&(op?.id||(!this.walk.members&&(!onField||p.id!==this.walk.target))))this.cancel();
+  this.slots?.highlight();
+  if(this.groupCount){
+   set(this.groupCount,'出战编组 · 已选 '+this.members.size+' 只');
+   this.groupMove.hidden=this.members.size>1&&!game.net.state?.features?.includes('pet_group_move');
+   this.groupMove.disabled=!this.members.size||!!op?.id;
+   set(this.groupMove,this.walk?.members?'取消移动':'编组移动');
+  }
   for(const [slot,c] of this.cards.entries()){
    const r=data.list?.find(r=>r.place==='team'&&r.slot===slot);
    c.card.hidden=!r;
@@ -200,7 +478,7 @@ class RemakePets {
    const actor=w.pets?.find(a=>a.id===r.id);
    put(c.card,'id',r.id);
    root.BattleHUD.paintCard(c,{name:this.name(r.kind),slot:slot+1,...battle(r),
-    chosen:r.id===p?.id,state:!life(r)?'待复活':actor?.target?'攻击中':actor?.moving?'移动中':'待命'});
+    chosen:this.members?.has(r.id)||p?.id===r.id,state:!life(r)?'待复活':actor?.target?'攻击中':actor?.moving?'移动中':'待命'});
    c.xp.hidden=!r.next_xp;
    if(r.next_xp)root.BattleHUD.meter(c.xp,'实际 Lv.'+r.level,r.xp,r.next_xp);
   }
@@ -216,11 +494,11 @@ class RemakePets {
    '\n有效 Lv.'+e.level+' · HP '+e.hp+'/'+e.maxHP+'　MP '+e.mp+'/'+e.maxMP+
    (p.level!==e.level?'\n受主人等级限制 · 实际 HP '+p.hp+'/'+p.max_hp+'　MP '+p.mp+'/'+p.max_mp:'')+
    '\n'+p.role+' · '+p.affinity+' · 成长 '+(p.iv>0?'+':'')+(p.iv||0)+'% · 有效力量修正 '+(p.power_bonus||0)+
-   (p.core_pity?'\n核心 '+p.core_rate+'‰ · 第 '+p.core_pity+' 次必出':'\n合成取得')+'\n额外力量 +'+p.bonus+' · '+(p.gear?.kind?'宠物腰带 +3 力量':'未穿腰带')+(active?'':' · 请先取出'):'请选择要操作的宠物。');
+   (p.core_pity?'\n核心 '+p.core_rate+'‰ · 第 '+p.core_pity+' 次必出':'\n合成取得')+'\n额外力量 +'+p.bonus+' · '+(p.gear?.kind?'宠物腰带 +3 力量':'未穿腰带')+(p.bound?' · 绑定':' · 未绑定')+(active?'':' · 请先取出'):'请选择要操作的宠物。');
   allow('attack',onField&&game.enemy());allow('follow',onField);allow('move',onField);
   set(el('pet-move'),this.walk?'取消移动':'单宠移动');
   el('pet-move').setAttribute('aria-pressed',String(!!this.walk));
-  set(el('pet-orders'),this.walk?'点地面指挥'+this.name(p.kind)+'，距主人最多 12 格。Esc 取消。':'单宠攻击使用上方选中的怪物，普通攻击会带全队出手。');
+  set(el('pet-orders'),this.walk?.members?'点击距主人 12 格内的地面，整组同时移动。Esc 取消。':this.walk?'点地面指挥'+this.name(p.kind)+'，距主人最多 12 格。Esc 取消。':'单宠攻击使用上方选中的怪物，普通攻击会带全队出手。');
   const swaps=[];
   for(const key in places){
    const dest=destination(data.list,p,key,this.slot,data.near);
@@ -236,19 +514,27 @@ class RemakePets {
   allow('equip',active&&!p.gear?.kind&&qty(1330));allow('unequip',active&&p.gear?.kind);
   set(el('pet-stock'),'背包 · 复活卷 ×'+qty(434)+'　HP 药 ×'+qty(8344)+'　MP 药 ×'+qty(8345)+'　腰带 ×'+qty(1330));
   set(el('pet-skill'),'定向合成 · 技巧 '+data.mix_skill+'/10');
-  set(el('pet-route'),'先将两只存活且已卸装的宠物收入口袋。推荐主'+this.name(2)+' + 副'+this.name(85)+' → '+this.name(53)+'。');
+  const starter=data.dex?.recipes.find(r=>r.main===2&&r.sub===85);
+  set(el('pet-route'),'先将两只存活且已卸装的宠物收入口袋。'+(starter?
+   '推荐主'+this.name(starter.main)+' + 副'+this.name(starter.sub)+' → '+this.name(starter.kind)+'。':
+   '在北郊收集两种初宠，解锁后可查看配方。'));
+  allow('as-main',p?.place==='pocket');allow('as-sub',p?.place==='pocket');
+  allow('reverse',this.main.value&&this.sub.value);
   const r=preview(data,this.main.value,this.sub.value);
-  const token=signature(data,r,this.version);
+  const token=signature(data,r,this.version,game.net);
   if(this.pending&&(this.pending!==token||op?.id))this.cancel();
-  set(el('pet-preview'),r?'→ '+this.name(r.kind)+' '+levels(r)+' · 额外力量 +'+r.bonus+
+  const required=r?.main_required_level&&r?.sub_required_level?
+   '主宠需 Lv.'+r.main_required_level+' · 副宠需 Lv.'+r.sub_required_level+'（按实际等级）\n':'';
+  set(el('pet-preview'),r?required+'→ '+this.name(r.kind)+' '+levels(r)+' · 额外力量 +'+r.bonus+
    '\n连续失败 '+(r.misses||0)+' 次 · '+(r.guaranteed?'本次必成': '第三次保底')+(r.prior_bound?' · 继承此前绑定':'')+'\n成功率 '+r.chance+'% · '+r.cost+' GP · '+(r.bound?'产物绑定 · ':'')+(r.reason||'符合条件')+
    '\n继承双亲实际等级的平均值（不低于物种初始等级），额外力量取双亲平均再加 1（最高 12），均向下取整。个体成长在诞生时确定。'+
    '\n成功消耗双宠，产物满血进入主格，技巧 +1（上限 10）。随机失败仅扣费用，双宠保留。拒绝不扣费。':
    !this.main.value||!this.sub.value?'先选主宠，再选副宠。':this.main.value===this.sub.value?'请选择两只不同的宠物。':'此方向暂无可用配方。');
   allow('mix',token&&!this.pending);
-  set(el('pet-status'),w.player.gold+' GP · '+(op?.note||'等待操作'));
+  const state=op?.id&&op.body?.action==='pet_mix'?'合成待核对，请勿重复提交。':'';
+  set(el('pet-status'),w.player.gold+' GP · '+state+(op?.note||'等待操作'));
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={RemakePets,destination,preview,signature};
+if(typeof module==='object'&&module.exports)module.exports={RemakePets,PetSlots,destination,preview,signature};
 else root.RemakePets=RemakePets;
 })(globalThis);

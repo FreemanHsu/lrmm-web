@@ -143,3 +143,28 @@ test('extension music requires all 44 distinct maps and verified tracks',()=>{
  assert.equal(setup().ui.packValid,false);
  music['300']=4;
 });
+
+test('background mute never restarts or retains a previous map ramp',t=>{
+ const frames=new Map();let id=0;
+ global.requestAnimationFrame=fn=>{frames.set(++id,fn);return id};
+ global.cancelAnimationFrame=id=>frames.delete(id);
+ t.after(()=>{delete global.requestAnimationFrame;delete global.cancelAnimationFrame});
+ const f=setup();
+ f.ui.sync(state(),4);f.enable();
+ const first=f.audios[0];
+ first.emit('playing');assert.equal(first.volume,0);
+ const advance=ms=>{
+  const [key,fn]=frames.entries().next().value;
+  frames.delete(key);fn(performance.now()+ms);
+ };
+ advance(120);assert.ok(first.volume>0&&first.volume<.5);
+ f.ui.doc.hidden=true;f.ui._visibility();
+ assert.equal(frames.size,0);assert.ok(first.muted);
+ f.ui.doc.hidden=false;f.ui._visibility();advance(250);
+ assert.equal(first.volume,.5);assert.equal(first.playCount,1);
+ f.ui.sync(state(8,4,'003'),4);assert.equal(first.src,'');
+ const second=f.audios[1];second.emit('playing');assert.equal(frames.size,1);
+ f.ui.sync(state(8,5,'057'),4);
+ assert.equal(frames.size,0);assert.equal(second.src,'');
+ f.ui.destroy();
+});

@@ -3,17 +3,17 @@ from html.parser import HTMLParser
 
 REQUIRED = (
     'src/world/frontier.js', 'remake-frontier.js', 'map-bgm/map-bgm-assets.js',
-    'src/ui/music.js', 'minimap/maps.js', 'src/ui/minimap.js', 'src/world/scene.js',
+    'src/ui/music.js', 'minimap/maps.js', 'src/ui/minimap.js', 'map-motion.js', 'src/world/scene.js',
     'gameplay-assets.js', 'src/ui/battle-hud.js', 'src/gameplay/collection.js', 'src/gameplay/economy.js',
     'src/gameplay/pets.js', 'src/gameplay/assist.js', 'src/gameplay/adventure.js', 'src/gameplay/panel.js',
-    'src/world/view.js', 'src/world/navigation.js', 'avatar-assets.js', 'src/world/avatar.js', 'src/world/effects.js',
+    'src/world/view.js', 'src/world/navigation.js', 'avatar-assets.js', 'gear-motion.js', 'src/world/avatar.js', 'src/world/effects.js',
     'src/ui/character-selection.js', 'src/world/objects.js', 'src/social/chat.js',
     'src/social/party.js', 'src/social/trade.js', 'src/social/guild.js', 'src/social/community.js',
-    'src/core/connection.js', 'src/ui/entry.js', 'src/main.js',
+    'src/core/connection.js', 'src/ui/windows.js', 'src/ui/shortcuts.js', 'src/ui/guide.js', 'src/ui/dock.js', 'src/ui/entry.js', 'src/main.js',
 )
 STYLES = (
     'styles/battle-hud.css', 'styles/game.css', 'styles/social.css', 'styles/party.css',
-    'styles/trade.css', 'styles/guild.css',
+    'styles/trade.css', 'styles/guild.css', 'styles/windows.css',
 )
 
 

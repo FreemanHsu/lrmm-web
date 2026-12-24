@@ -24,6 +24,15 @@ const side=(id,extra={})=>({character_id:id,name:'玩家'+id,gp:0,items:[],pets:
 const expires=Date.now()+60000;
 const trade=(extra={})=>({id:'deal-1',phase:'open',self:'1',from:'1',revision:3,expires,sides:[side('1'),side('2')],history:[],note:'',...extra});
 const idle=(extra={})=>trade({id:'',phase:'idle',sides:[],revision:0,expires:0,...extra});
+test('an open trade has one cancellation beside its deadline, apart from confirmation',async()=>{
+ const f=fixture(),body=f.get('body'),cancel=f.get('cancel');
+ assert.equal(body.all().filter(n=>n.dataset.action==='cancel').length,1);
+ assert.ok(body.children[0].contains(cancel));
+ assert.ok(!body.children[0].contains(f.get('confirm')));
+ const pending=cancel.click();
+ assert.deepEqual(f.calls[0].body,{action:'cancel',key:'deal-1',trade_version:3});
+ f.calls[0].resolve();await pending;
+});
 function world(id='1'){
  return {player:{id,gold:'100',cell:[20,21]},entities:{2:{cell:[23,21]},3:{cell:[24,21]}},game:{
   economy:{bound_gold:40,items:{8344:{name:'药水',description:'恢复 HP'},5917:{name:'银铃手套',rare:true}}},

@@ -187,7 +187,7 @@ test('manual movement stops assist before the request, without relying on an acc
   const order=[];
   const transport={connected:true,move:cmd=>order.push(cmd)};
   const game={pets:{},adventure:{assist:{disarm:()=>order.push('disarm')}}};
-  const view={transport,state:initial,game,closeMenu(){}};
+  const view={transport,state:initial,game,canvas:{hidden:false},closeMenu(){}};
   RemakeWorld.prototype.move.call(view,action,{x:90,y:100});
   assert.deepEqual(order,['disarm',action]);
   transport.connected=false;

@@ -205,5 +205,235 @@ function mount(game){
  }
  return {paint,motionChanged};
 }
-root.BattleHUD={mount,project,positionGate,createCard,paintCard,meter};
+const skillThemes=new Map();
+for(const [family,keys] of Object.entries({
+ strike:'bite cleave siphon twin_slash palm_strike rupture',
+ ranged:'fireball pierce frost_arrow tide pet_flame purge countershot comet',
+ area:'nova snare whirlwind',
+ heal:'heal chorus renewal pet_mend rally',
+ status:'focus weaken stun guard pet_shell silence barrier sanctuary'
+}))for(const key of keys.split(' '))skillThemes.set(key,family);
+function skillTheme(key){return skillThemes.get(key)}
+function combatActor(world,kind,id){
+ if(kind==='hero')return world.player?.id===id?world.player:undefined;
+ if(kind==='pet')return world.pets?.find(p=>p.id===id);
+ if(kind==='monster')return world.monsters?.find(m=>m.id===id);
+}
+// All flashes begin after the corresponding server result. The absence of a
+// sprite, a shortened health bar, or a selected target cannot create one.
+function flight(ctx,camera,row,x,y,t){
+ if(!ctx.beginPath)return;
+ const origin=root.WorldNavigation.gridToWorld(...row.origin);
+ const dx=origin.x-camera.x-x,dy=origin.y-camera.y-y-36;
+ const tail=Math.max(0,t-.18);
+ const px=u=>x+dx*(1-u),py=u=>y+dy*(1-u)-54*u*(1-u);
+ ctx.save();ctx.globalAlpha=.88;ctx.lineCap='round';
+ ctx.strokeStyle=row.tint;ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(px(tail),py(tail));ctx.lineTo(px(t),py(t));ctx.stroke();
+ ctx.fillStyle='#fff9d8';ctx.beginPath();ctx.arc(px(t),py(t),4,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+function impact(ctx,row,x,y,elapsed){
+ const span=row.dead||row.event==='level'?560:300;
+ if(elapsed>=span||!ctx.beginPath)return;
+ const t=elapsed/span;
+ ctx.save();ctx.globalAlpha=(1-t)*.94;ctx.strokeStyle=row.color;ctx.lineWidth=2;
+ if(row.event==='cast'){
+  ctx.strokeStyle=row.tint;
+  ctx.beginPath();ctx.ellipse(x,y+22,30-10*t,11-6*t,0,0,Math.PI*2);ctx.stroke();
+  for(let i=0;i<5;i++){
+   const a=i*Math.PI*.4+t*2;
+   ctx.fillStyle=row.tint;ctx.fillRect(x+Math.cos(a)*25,y+15+Math.sin(a)*9-t*32,3,5);
+  }
+ }else if(row.event==='interrupt'){
+  const d=9+8*t;
+  ctx.beginPath();ctx.moveTo(x-d,y-d);ctx.lineTo(x+d,y+d);
+  ctx.moveTo(x+d,y-d);ctx.lineTo(x-d,y+d);ctx.stroke();
+ }else if(row.event==='hit'){
+  if(row.family==='area'){
+   ctx.strokeStyle=row.tint;
+   ctx.beginPath();ctx.ellipse(x,y+26,22+t*38,11+t*19,0,0,Math.PI*2);ctx.stroke();
+  }
+  const radius=(row.critical||row.dead?34:21)*(1-(1-t)**3);
+  ctx.beginPath();
+  for(let i=0;i<8;i++){
+   const angle=i*Math.PI/4+.24,dx=Math.cos(angle)*radius,dy=Math.sin(angle)*radius;
+   ctx.moveTo(x+dx*.38,y+dy*.38);ctx.lineTo(x+dx,y+dy);
+  }
+  ctx.stroke();
+ }else if(row.event==='heal'&&row.amount>0){
+  const r=6+t*5;ctx.lineWidth=4;y-=t*16;
+  ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);
+  ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke();
+ }
+ if(row.dead||row.event==='level'||row.event==='guard'||row.event==='effect'){
+  const r=15+t*24;
+  ctx.beginPath();ctx.ellipse(x,y+26-t*8,r,r*.45,0,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.restore();
+}
+// One sink per world. Connection has already validated each live publication.
+// Do not retain snapshots, infer results from bars, or re-emit sounds on repaint.
+function createFeedback(view,clock=()=>performance.now()){
+ const data=view.canvas.dataset,active=[];
+ const reduced=root.matchMedia?.('(prefers-reduced-motion: reduce)');
+ const animated=()=>!reduced?.matches&&view.effects?.checked!==false;
+ let last=-1,count=0;
+ function clear(){
+  active.length=0;
+  if(view.self)delete view.self.recoilUntil;
+  data.feedbackActive='0';
+ }
+ function reset(){
+  clear();last=-1;count=0;
+  data.feedbackCount='0';delete data.feedbackKind;
+ }
+ function describe(e,world){
+  const target=['attack','cast','interrupt'].includes(e.kind)?'source':'target';
+  const kind=e[target+'_kind'],id=e[target];
+  const actor=combatActor(world,kind,id);
+  if(!actor?.cell||actor.id!==id)return;
+  const n=e.amount,source=e.source_kind==='pet'?world.pets?.find(p=>p.id===e.source):null;
+  const by=source?'宠'+(source.slot+1)+' ':'';
+  const name=e.skill&&world.game.skills?.rows?.find(s=>s.key===e.skill)?.name;
+  let text,color='#ffeaab';
+  switch(e.kind){
+   case 'attack':text=by+'已下令';break;
+   case 'cast':text=by+'施放'+(name||'技能');color='#b4edff';break;
+   case 'interrupt':text=by+'施法中断';color='#ffbe94';break;
+   case 'stop':text='已停攻';break;
+   case 'miss':text=by+'落空';color='#d3dce9';break;
+   case 'guard':text='抵挡';color='#a4d6ff';break;
+   case 'effect':text=(name||'状态')+'生效';color='#bfdeff';break;
+   case 'heal':text=n?'+'+n:'未恢复';color=n?'#83ffbf':'#d3dce9';break;
+   case 'hit':
+    text=by+(e.critical?'暴击 ':'')+'−'+n+(e.dead?(kind==='monster'?' 击败':' 倒地'):'');
+    color=kind!=='monster'?'#ff938d':e.critical?'#ffc44a':source?'#abf4e1':'#fff6db';break;
+   case 'level':text='升至 Lv.'+n+(e.points>0?'  属性点 +'+e.points:'');break;
+   case 'pickup':{
+    const item=world.game.economy?.items?.[e.resource];
+    const pet=e.resource>100000&&world.game.pets?.names?.[e.resource-100000];
+    const name=item?.name||(pet?pet+'核心':'');
+    const rare=item?.rare||e.resource===100195;
+    text=(rare?'★ 稀有 · ':'')+'拾取'+(name?' '+name:'')+' ×'+n;
+    if(pet&&!item&&n===1)text+=' · 已入宠物口袋';
+    if(rare)color='#ffe375';
+    break;
+   }
+   case 'revive':text='回城复活 · 扣除 '+n+' GP';break;
+   default:return;
+  }
+  const family=skillTheme(e.skill),caster=combatActor(world,e.source_kind,e.source);
+  const origin=family==='ranged'&&e.kind==='hit'&&caster?.cell?.slice();
+  const tint=e.skill==='fireball'||e.skill==='pet_flame'?'#ff9754':
+   family==='heal'?'#8dffbe':family==='area'?'#dfacff':family==='strike'?'#ffe096':'#9ae4ff';
+  const sound=e.kind==='hit'?(e.critical?'critical':'battle'):
+   ['cast','effect','interrupt','guard','level','pickup'].includes(e.kind)?e.kind:
+   e.kind==='heal'&&n?'heal':null;
+  const important=['level','revive','pickup','interrupt'].includes(e.kind)||e.dead;
+  const focused=kind==='monster'&&(id===world.game.target||id===view.game?.monsters?.value);
+  return {kind,id,text,color,family,origin,tint,sound,source:e.source,skill:e.skill,
+   cell:actor.cell.slice(),important,priority:important?3:focused?2:1,
+   event:e.kind,amount:e.amount,critical:e.critical,dead:e.dead};
+ }
+ function receive(events,state){
+  if(state!==view.state||!state?.ready||!view.transport.connected||root.document?.hidden||
+     !Number.isSafeInteger(state.last_event_id)||last>=state.last_event_id)return;
+  last=state.last_event_id;
+  const now=clock(),seen=new Set(),cues=new Set();
+  for(const e of events){
+   if(!e||seen.has(e.id)||e.version!==state.world.game.version||
+      !e.id?.startsWith(last+':')||!Number.isSafeInteger(e.amount)||e.amount<0)continue;
+   seen.add(e.id);
+   const row=describe(e,state.world);
+   if(!row)continue;
+   if(e.skill&&e.kind!=='cast'){
+    const i=active.findIndex(a=>a.event==='cast'&&a.source===e.source&&a.skill===e.skill);
+    if(i>=0)active.splice(i,1);
+   }
+   if(e.kind==='hit'&&row.kind==='hero'&&e.amount>0&&view.self&&animated())
+    view.self.recoilUntil=now+180;
+   const limit=animated()?14:5;
+   if(active.length>=limit){
+    const low=Math.min(...active.map(r=>r.priority));
+    if(row.priority<low)continue;
+    active.splice(active.findIndex(r=>r.priority===low),1);
+   }
+   // Never launch from intent alone. A server-confirmed ranged hit travels
+   // for 135 ms before its spark. Authoritative state has already advanced.
+   const delay=animated()&&row.origin?135:0;
+   if(row.sound)cues.add(delay?'flight':row.sound);
+   active.push({...row,at:now,delay,duration:row.important?1800:940});
+   data.feedbackKind=e.kind;
+   data.feedbackCount=String(++count);
+  }
+  data.feedbackActive=String(active.length);
+  for(const cue of [...cues].slice(0,3))view.sounds?.play(cue);
+ }
+ function draw(now,occupied=[]){
+  if(!active.length)return;
+  if(root.document?.hidden||!view.transport.connected)return clear();
+  const {ctx,camera,canvas}=view,boxes=[],labels=[];
+  const hero=view.self?.pos||root.WorldNavigation.gridToWorld(...view.state.world.player.cell);
+  const hx=hero.x-camera.x,hy=hero.y-camera.y;
+  const classic=root.document?.getElementById?.('target-strip');
+  ctx.save();
+  ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.lineJoin='round';
+  for(let i=active.length-1;i>=0;i--){
+   const row=active[i],elapsed=Math.max(0,now-row.at);
+   const age=Math.max(0,(elapsed-row.delay)/row.duration);
+   if(age>=1||!combatActor(view.state.world,row.kind,row.id)){active.splice(i,1);continue}
+   const point=root.WorldNavigation.gridToWorld(...row.cell);
+   const x=Math.round(point.x-camera.x),base=point.y-camera.y;
+   if(x<0||x>canvas.width||base<0||base>canvas.height+80)continue;
+   if(row.delay&&elapsed<row.delay&&animated()){
+    flight(ctx,camera,row,x,base-28,elapsed/row.delay);continue;
+   }
+   if(row.delay&&!row.landed){
+    row.landed=true;
+    if(elapsed-row.delay<120)view.sounds?.play(row.sound);
+   }
+   if(animated())impact(ctx,row,x,base-28,Math.max(0,elapsed-row.delay));
+   labels.push({row,x,base,age});
+  }
+  // Give confirmed outcomes the closest clear space. Keep the hero visible
+  // when many pet strikes land on an enemy immediately below the player.
+  if(labels.length>5)labels.sort((a,b)=>b.row.priority-a.row.priority);
+  for(const {row,x:anchor,base,age} of labels){
+   if(!row.important&&boxes.filter(b=>b.id===row.id).length>=3)continue;
+   const limit=canvas.width-8;
+   const w=Math.min(limit,ctx.measureText(row.text).width)/2+4;
+   const x=Math.max(w,Math.min(canvas.width-w,anchor));
+   const above=Math.round(base-97-(animated()?age*33:0));
+   const protect=Math.abs(hx-x)<w+28;
+   const direction=above<48||protect&&base>hy&&above<hy+42?1:-1;
+   // Reuse this frame's actual HP/name rectangles. Keep the opposite side
+   // available when a pet stack leaves no room above a close-range target.
+   const center=classic&&Math.abs(canvas.width/2-x)<w+canvas.width*.24;
+   const top=center?Math.ceil(canvas.height*.17):18;
+   const end=center?Math.floor(canvas.height*.83):canvas.height-5;
+   function slot(step){
+    for(let y=step<0?above:Math.round(base+46);y>=top&&y<=end;y+=step*24){
+     if(protect&&y>=hy-81&&y<=hy+37)continue;
+     if(boxes.some(b=>Math.abs(b.x-x)<b.w+w&&Math.abs(b.y-y)<24))continue;
+     if(occupied.some(b=>Math.abs(b.x-x)<b.r+w&&y+6>b.y&&y-21<b.bottom))continue;
+     return y;
+    }
+   }
+   const y=slot(direction)??slot(-direction);
+   if(y===undefined)continue;
+   boxes.push({x,y,w,id:row.id});
+   ctx.globalAlpha=animated()?Math.min(1,4*(1-age)):1;
+   ctx.strokeStyle='#172138';ctx.strokeText(row.text,x,y,limit);
+   ctx.fillStyle=row.color;ctx.fillText(row.text,x,y,limit);
+  }
+  ctx.restore();
+  if(data.feedbackActive!==String(active.length))data.feedbackActive=String(active.length);
+ }
+ reset();
+ view.effects?.addEventListener('change',clear);
+ root.document?.addEventListener?.('visibilitychange',()=>{if(root.document.hidden)clear()});
+ return {receive,reset,draw};
+}
+root.BattleHUD={skillTheme,createFeedback,mount,project,positionGate,createCard,paintCard,meter};
 })(typeof window==='object'?window:globalThis);

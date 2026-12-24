@@ -137,11 +137,48 @@ function advance(s,message){
      e.state.world.motion?.input_seq<s.world.motion?.input_seq))throw Error('entry');
  return checkState(e.state);
 }
+// Acknowledgement, applied effects and durable assets advance independently.
+// Only forward typed results from a fresh, contiguous live publication.
+const combatKinds=new Set(['attack','cast','hit','guard','miss','heal','effect','interrupt','stop','level','pickup','revive']);
+function combatFeedback(previous,next){
+ const sink=root.CombatFeedback;
+ if(!sink)return;
+ const same=previous?.ready&&next?.ready&&previous.epoch===next.epoch&&
+  previous.world.player.id===next.world.player.id;
+ const stay=same&&previous.entry_generation===next.entry_generation&&previous.world.map===next.world.map;
+ try{
+  if(!stay)sink.reset?.();
+  if(!same||next.last_event_id!==previous.last_event_id+1||root.document?.hidden)return;
+  const w=next.world,g=w.game,events=g?.combat_events;
+  if(!Array.isArray(events)||!events.length)return;
+  function actor(kind,id){
+   if(typeof id!=='string'||!id)return false;
+   if(kind==='hero')return id===w.player.id;
+   if(kind==='pet')return w.pets?.some(p=>p.id===id);
+   if(kind==='monster')return w.monsters?.some(m=>m.id===id);
+   return false;
+  }
+  const current=events.filter((e,i)=>{
+   if(!e||e.id!==next.last_event_id+':'+i||e.version!==g.version||!combatKinds.has(e.kind)||!natural(e.amount))return false;
+   if(!stay&&e.kind!=='revive'||stay&&e.kind==='revive')return false;
+   if(e.kind==='interrupt')return actor(e.source_kind,e.source)&&typeof e.skill==='string';
+   if(!actor(e.target_kind,e.target))return false;
+   if(e.kind==='pickup')return e.source_kind==='drop'&&typeof e.source==='string'&&e.source&&
+     e.target_kind==='hero'&&natural(e.resource)&&e.resource>0&&e.amount>0;
+   if(!actor(e.source_kind,e.source))return false;
+   if(e.kind==='hit')return e.amount>0&&(e.critical===undefined||e.critical===true)&&(e.dead===undefined||e.dead===true);
+   return !e.critical&&!e.dead;
+  });
+  if(current.length)sink.receive?.(current,next);
+ }catch{/* A renderer failure cannot interrupt the authoritative stream. */}
+}
 class RemakeConnection {
  constructor(view){
   this.view=view;
   this.generation=0;
   this.contentID=null;
+  this.installationId='';
+  this.schema=null;
   this.reloading=false;
   this.state=null;
   this.busy=false;
@@ -184,6 +221,7 @@ class RemakeConnection {
  }
  stop(){
   this.generation++;
+  try{root.CombatFeedback?.reset?.()}catch{}
   this.gameOp=null;
   this.stream?.close();
   this.stream=null;
@@ -211,6 +249,8 @@ class RemakeConnection {
    const config=await this.request('config');
    if(g!==this.generation)return;
    if(config.mode!=='remake'||!config.csrf)throw Error('config');
+   this.installationId=typeof config.installation_id==='string'&&/^[0-9a-f]{32}$/.test(config.installation_id)?config.installation_id:'';
+   this.schema=Number.isSafeInteger(config.schema)?config.schema:null;
    this.csrf=config.csrf;
    const stream=this.stream=new EventSource('/api/events');
    const valid=()=>g===this.generation&&stream===this.stream;
@@ -237,7 +277,11 @@ class RemakeConnection {
     }
     try{
      const next=advance(this.state,event);
-     if(next!==this.state)this.publish(next);
+     if(next!==this.state){
+      const previous=this.state;
+      this.publish(next);
+      if(valid())combatFeedback(previous,next);
+     }
     }catch{this.retry()}
    };
    stream.onerror=async()=>{
@@ -265,15 +309,24 @@ class RemakeConnection {
   }
   const entered=next.ready&&next.features.includes('game')&&!this.gameOp;
   if(entered){
-   const key='lrmm.remake.game.v1.'+next.world.player.id;
-   this.gameOp={key,id:null,waiting:false,note:''};
-   try{
-    const body=JSON.parse(sessionStorage.getItem(key));
-    if(body&&typeof body.request_id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(body.request_id)){
-     this.gameOp.id=body.request_id;
-     this.gameOp.body=body;
-    }
-   }catch{}
+   const actor=next.world.player.id,installation=this.installationId;
+   const legacy='lrmm.remake.game.v1.'+actor;
+   const key=installation?'lrmm.remake.game.v2.'+installation+'.'+actor:legacy;
+   const op=this.gameOp={key,id:null,waiting:false,note:'',installation};
+   // A v1 request has no installation identity. A migrated world can still
+   // answer a receipt lookup, but cannot establish authority to resubmit it.
+   for(const source of installation?[key,legacy]:[legacy]){
+    try{
+     const record=JSON.parse(sessionStorage.getItem(source));
+     const body=source===legacy?record:record?.body;
+     if(!body||typeof body.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(body.request_id))continue;
+     op.id=body.request_id;
+     op.source=source;
+     op.readOnly=!!installation&&(source===legacy||!this.contentID||record.content!==this.contentID||record.schema!==this.schema);
+     op.body=op.readOnly?null:body;
+     break;
+    }catch{}
+   }
   }
   this.view.show(next,errors[next.code]||note);
   if(entered&&this.gameOp.id)this.checkGame();
@@ -285,31 +338,33 @@ class RemakeConnection {
  // action for this character. On reload always query before offering a retry.
  async game(action,fields={}){
   const op=this.gameOp,s=this.state;
-  if(!op||op.id||this.busy||!this.connected||!s?.ready)return;
+  if(!op||op.id||this.busy||!this.connected||!s?.ready||(op.installation||'')!==this.installationId)return;
   const {epoch,version,entry_generation}=s,request_id=crypto.randomUUID();
   const body={...fields,epoch,version,entry_generation,asset_version:s.world.game.version,request_id,action};
-  try{sessionStorage.setItem(op.key,JSON.stringify(body))}
+  const record=op.installation?{content:this.contentID,schema:this.schema,body}:body;
+  try{sessionStorage.setItem(op.key,JSON.stringify(record))}
   catch{this.gameNote('无法保存操作号，请允许本标签页使用会话存储。');return}
   op.id=request_id;op.body=body;
   return this.checkGame(true);
  }
  retryGame(){
   const op=this.gameOp;
-  if(op?.absent&&op.body?.epoch===this.state?.epoch)return this.checkGame(true);
+  if(op?.absent&&!op.readOnly&&op.body?.epoch===this.state?.epoch)return this.checkGame(true);
  }
  gameNote(note){
   this.gameOp.note=note;
   this.view.gameChanged?.();
  }
- finishGame(note){
+ finishGame(note,keep=false){
   const op=this.gameOp;
-  try{sessionStorage.removeItem(op.key)}catch{}
-  op.waiting=false;op.id=null;op.absent=false;op.body=null;
+  if(!keep)try{sessionStorage.removeItem(op.source||op.key)}catch{}
+  op.waiting=false;op.id=null;op.absent=false;op.body=null;op.readOnly=false;op.source=null;
   this.gameNote(note);
  }
  async checkGame(submit=false){
   const op=this.gameOp;
   if(!op?.id||op.waiting||!this.connected)return;
+  if(submit&&(op.readOnly||!op.body||(op.installation||'')!==this.installationId))return;
   const body=submit?op.body:null;
   op.waiting=true;op.absent=false;
   this.gameNote(body?'正在等待确认…':'正在核对操作回执…');
@@ -324,13 +379,19 @@ class RemakeConnection {
    if(error.status===401)return this.offline(error.message);
    if(body){
     if(error.status>=400&&error.status<500){
-     const message=error.code==='TOO_FAR'&&(body.npc||body.action.startsWith('pet_')||body.action.startsWith('quest_')||body.action==='travel')?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
+     const message=error.code==='TOO_FAR'&&(body.npc||body.action.startsWith('pet_')||body.action.startsWith('quest_')||body.action==='travel')?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':
+      error.code==='INVALID_TARGET'&&body.action==='attack'?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
+      error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
      this.finishGame(message);
      return;
     }
     return this.checkGame();
    }
    op.absent=error.status===404;
+   if(op.absent&&op.readOnly){
+    this.finishGame('未找到旧版操作回执，请核对原存档。旧请求不会重提。',true);
+    return;
+   }
    if(op.absent&&op.body.epoch!==this.state.epoch){
     this.finishGame('原会话已失效，未找到回执，请核对资产。');
     return;
@@ -401,6 +462,6 @@ class RemakeConnection {
   }
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={advance,checkState,RemakeConnection,validPets};
+if(typeof module==='object'&&module.exports)module.exports={advance,checkState,RemakeConnection,validPets,combatFeedback};
 else root.RemakeConnection=RemakeConnection;
 })(globalThis);

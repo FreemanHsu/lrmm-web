@@ -1,0 +1,64 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {choices,classic,restore,assign,activate,numberKey}=require('../../web/src/ui/shortcuts.js');
+function fixture(){
+ const calls=[];
+ const rows=Array.from({length:30},(_,i)=>({key:'spell'+i,name:'技能 '+i,level:i%2,mp:i}));
+ const w={player:{stats:{hp:20,mp:50}},game:{max_hp:50,max_mp:50,skills:{rows},
+  economy:{items:{}},bag:[{id:'late',kind:8344,slot:4,qty:2},{id:'first',kind:8344,slot:2,qty:1}]}};
+ const game={w,net:{connected:true,state:{ready:true,world:w},game:(...args)=>calls.push(args)},
+  adventure:{assist:{manual(){}},cast:s=>calls.push(s.key)},pets:{selected:()=>null}};
+ return {game,calls,options:choices(w)};
+}
+test('restore a validated character layout; swap an occupied slot without duplicating commands',()=>{
+ const {options}=fixture(),base=classic(options);
+ assert.equal(base.length,18);
+ assert.equal(base[8],'skill/spell8');
+ assert.equal(base[17],'skill/spell17');
+ const swapped=assign(base,0,base[12]);
+ assert.equal(swapped[12],base[0]);
+ const changed=assign(assign(swapped,1,'use/8344'),5,'');
+ assert.equal(changed[5],'');
+ assert.equal(changed[1],'use/8344');
+ assert.deepEqual(restore(changed,options),changed);
+ for(const broken of [null,{},[],[...changed,''],[...base.slice(1),base[1]],[...base.slice(1),'unknown']])
+  assert.deepEqual(restore(broken,options),base);
+});
+test('resolve potion stacks in slot order and reject missing, full or pending uses',()=>{
+ const {game,calls,options}=fixture();
+ const hp=options.get('use/8344');
+ assert.equal(hp.qty,3);
+ assert.equal(activate(game,hp),'');
+ assert.deepEqual(calls,[['use',{target:'first'}]]);
+ game.net.gameOp={id:'waiting'};
+ assert.match(activate(game,hp),/等待确认/);
+ game.net.gameOp={};
+ game.w.player.stats.hp=50;
+ assert.match(activate(game,hp),/已满/);
+ assert.match(activate(game,options.get('use/4339')),/补给/);
+ assert.match(activate(game,options.get('pet/mp')),/存活/);
+ assert.equal(calls.length,1);
+});
+test('check learned state, cooldown, connection and target before using the original cast method',()=>{
+ const {game,calls,options}=fixture(),choice=options.get('skill/spell1');
+ assert.match(activate(game,options.get('skill/spell0')),/未学习/);
+ choice.skill.remaining_ms=100;
+ assert.match(activate(game,choice),/冷却/);
+ choice.skill.remaining_ms=0;choice.skill.enemy=true;
+ game.enemy=()=>null;
+ assert.match(activate(game,choice),/怪物/);
+ game.enemy=()=>({id:'m'});
+ activate(game,choice);
+ game.net.connected=false;
+ assert.match(activate(game,choice),/同步/);
+ assert.deepEqual(calls,['spell1']);
+});
+test('reject keyboard repeats and composition without swallowing normal text editing',()=>{
+ const event={target:{},key:'3'};
+ assert.equal(numberKey(event),2);
+ for(const patch of [{isComposing:true},{repeat:true},{altKey:true},{metaKey:true},{ctrlKey:true},
+                      {keyCode:229},{key:'0'},{target:{closest:()=>true}},{defaultPrevented:true}]){
+  assert.equal(numberKey({...event,...patch}),-1);
+ }
+});

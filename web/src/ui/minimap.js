@@ -197,11 +197,14 @@
    if(remake&&(!state.world?.player?.id||state.world.map!==state.map||!integer(state.entry_generation,1,Number.MAX_SAFE_INTEGER))){
     this.clear();return;
    }
+   // The public map catalog may have a more specific name than the exported atlas.
+   const name=remake&&Array.isArray(state.world.maps)?state.world.maps.find(row=>row?.map===state.map)?.label:null;
+   const label=typeof name==='string'?name.trim():'';
    // Same-entry SSE updates replace the snapshot, not the terrain.
    if(remake&&c?.remake&&state.ready&&state.world&&c.world.player.id===state.world.player.id&&
       c.epoch===state.epoch&&c.entry===state.entry_generation&&c.generation===generation&&
       c.map===state.map&&c.routes===state.routes){
-    c.world=state.world;
+    c.world=state.world;c.label=label;
     if(c.allies?.some(id=>c.world.entities?.[id]?.id!==id)){
      c.allies=c.allies.filter(id=>c.world.entities?.[id]?.id===id);
      this.blank('正在更新队伍位置。');
@@ -210,7 +213,7 @@
    }
    this.clear();
    if(!state?.ready||!state.world||typeof state.map!=='string'||!integer(state.epoch,0,Number.MAX_SAFE_INTEGER)||!integer(generation,0,Number.MAX_SAFE_INTEGER))return;
-   this.context={remake,world:state.world,map:state.map,epoch:state.epoch,entry:state.entry_generation,generation,routes:state.routes};
+   this.context={remake,label,world:state.world,map:state.map,epoch:state.epoch,entry:state.entry_generation,generation,routes:state.routes};
   }
   nativeMap(data){
    const extra=root.REMAKE_FRONTIER?.maps?.[data.map];
@@ -296,9 +299,10 @@
    }
    const alternate=false;
    const notice=blockedHere(frame,c.entry)?'此格受阻':'';
-   const key=[p.x,p.y,player.cell.x,player.cell.y,destination,alternate,notice,...pets.flatMap(q=>[q.slot,q.x,q.y]),'team',...allies.flatMap(q=>[q.x,q.y])].join(',');
+   const label=c.label||data.label;
+   const key=[label,p.x,p.y,player.cell.x,player.cell.y,destination,alternate,notice,...pets.flatMap(q=>[q.slot,q.x,q.y]),'team',...allies.flatMap(q=>[q.x,q.y])].join(',');
    if(this.lastPaint===key)return;
-   const title=`${data.label} · 地图 ${data.map}`,position=`坐标：(${player.cell.x}, ${player.cell.y})`;
+   const title=`${label} · 地图 ${data.map}`,position=`坐标：(${player.cell.x}, ${player.cell.y})`;
    if(this.name.textContent!==title)this.name.textContent=title;
    if(this.position.textContent!==position)this.position.textContent=position;
    if(this.status.textContent!==notice)this.status.textContent=notice;
@@ -320,7 +324,7 @@
    for(const ally of allies)markAlly(ctx,ally,p);
    if(c.remake)for(const pet of pets)markPet(ctx,pet);
    const team=slots.length?'，出战宠物 '+slots.map(s=>s+1).join('、'):'';
-   const aria=`${data.label}，当前位置 ${player.cell.x}，${player.cell.y}`+(notice?'，'+notice:'')+team+
+   const aria=`${label}，当前位置 ${player.cell.x}，${player.cell.y}`+(notice?'，'+notice:'')+team+
     (allies.length?'，同屏队友 '+allies.length+' 人':'');
    if(this.canvas.getAttribute?.('aria-label')!==aria)this.canvas.setAttribute('aria-label',aria);
    this.lastPaint=key;

@@ -14,6 +14,8 @@ class Node {
  append(...nodes){this.children.push(...nodes)}
  replaceChildren(...nodes){this.children=nodes}
  focus(){this.ownerDocument.active=this}
+ showModal(){this.open=true}
+ close(){this.open=false}
  all(){return [this,...this.children.flatMap(n=>n.all())]}
  contains(node){return this.all().includes(node)}
  querySelectorAll(tag){return this.all().filter(n=>n.tag===tag)}
@@ -53,7 +55,12 @@ test('shared composer, Unicode length, explicit send, IME and command isolation'
  const text='🌳'.repeat(200);draft.input(text);
  let stopped=0;
  get('chat-panel').onkeydown({key:'Enter',isComposing:true,stopPropagation(){stopped++}});
- assert.equal(stopped,1);assert.equal(calls.length,0);
+ for(const fields of [{isComposing:true},{isComposing:false,keyCode:229}]){
+  get('chat-panel').onkeydown({type:'keydown',key:'Escape',...fields,stopPropagation(){stopped++}});
+  assert.equal(get('chat-panel').hidden,false);
+  assert.equal(draft.value,text);
+ }
+ assert.equal(stopped,3);assert.equal(calls.length,0);
  const send1=click('chat-send');click('chat-send');assert.equal(calls.length,1);
  assert.deepEqual({...calls[0].body},{action:'send',target:'小雨',channel:'private',text});
  ui.show(view());calls[0].reject(Error('发送过于频繁'));await send1;
@@ -138,4 +145,41 @@ test('guild readmission between polls cancels earlier history and drafts',async(
  ui.show(view({guild:true,guild_scope:'second',messages:[msg('9','guild')]}));
  pages[0].resolve({...initial,messages:[msg('7','guild')]});await read;
  assert.equal(get('chat-text').value,'');assert.deepEqual(ids(),['9']);
+});
+
+test('legacy slash drafts name their actual audience and require an explicit channel decision',async()=>{
+ const {ui,get,click,draft,calls}=fixture();
+ const raw='  /w 小雨 原样发送';
+ draft.input(raw);
+ click('chat-send');
+ const dialog=get('chat-review');
+ assert.ok(dialog.open);assert.match(get('chat-audience').textContent,/附近/);
+ assert.equal(calls.length,0);
+ click('chat-cancel');
+ assert.equal(draft.value,raw);assert.ok(!dialog.open);
+ click('chat-send');click('chat-select-private');
+ assert.equal(calls.length,0);
+ assert.equal(get('social-channel').value,'private');assert.equal(get('chat-recipient').value,'');
+ assert.equal(draft.value,raw);assert.ok(get('chat-send').disabled);
+ get('chat-recipient').input('云朵');
+ const privateSend=click('chat-send');
+ assert.deepEqual({...calls[0].body},{action:'send',channel:'private',target:'云朵',text:raw});
+ calls[0].resolve();await privateSend;
+ get('social-channel').input('world');draft.input('/help');
+ click('chat-send');assert.match(get('chat-audience').textContent,/世界/);
+ const send=click('chat-confirm');click('chat-confirm');
+ assert.equal(calls.length,2);
+ assert.deepEqual({...calls[1].body},{action:'send',channel:'world',target:'',text:'/help'});
+ calls[1].resolve();await send;
+ ui.destroy();
+});
+test('stale confirmation cannot publish a changed draft, team scope or old character',()=>{
+ const {ui,get,click,draft,calls}=fixture(view({team:true,team_scope:'old'}));
+ get('social-channel').input('team');draft.input('/help');click('chat-send');
+ ui.show(view({team:true,team_scope:'new'}));
+ assert.equal(draft.value,'');assert.ok(!get('chat-review').open);click('chat-confirm');
+ draft.input('/w 云朵');click('chat-send');draft.input('/w 大雨');click('chat-confirm');
+ click('chat-send');ui.show(view({self:'新角色'}));click('chat-confirm');
+ assert.equal(draft.value,'');assert.ok(!get('chat-review').open);
+ assert.equal(calls.length,0);
 });

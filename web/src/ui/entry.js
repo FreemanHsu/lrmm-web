@@ -91,7 +91,7 @@ root.startRemake=function(){
  const create=make('button','创建新角色');
  const place=make('div'),community=make('div');
  document.title='猎人 MM · 本机重制版';
- brand.querySelector('span').textContent=['18974','18976'].includes(location.port)?'重制版 · v0.10 候选服':location.port==='18972'?'重制版 · 本机验收服':'重制版 · 本机试玩服';
+ brand.querySelector('span').textContent=['18974','18976'].includes(location.port)?'重制版 · v0.11 候选服':location.port==='18972'?'重制版 · 本机验收服':'重制版 · 本机试玩服';
  account.placeholder='账号';
  account.autocomplete='username';
  password.placeholder='密码';
@@ -110,9 +110,9 @@ root.startRemake=function(){
  const transport=new root.RemakeConnection({
   lock(busy,note){
    main.inert=busy;
-   if(busy){world.closeMenu();world.press=null}
+   if(busy){world.closeMenu();world.press=null;windows.end()}
    if(!transport.connected){
-    social.sync(null);
+    windows.sync(null);dock.sync();social.sync(null);
     // Invalidate asynchronous map loads and old skill targets before reconnect.
     if(world.state)world.clear();
     else if(busy&&transport.state)world.music.clear();
@@ -125,19 +125,20 @@ root.startRemake=function(){
   movementError(message){world.error(message)},
   show(state,note){
    const selecting=state?.phase==='selecting',online=!!state?.ready;
+   if(!online){windows.sync(null);dock.sync()}
    social.sync(state);
    main.dataset.phase=state?.phase||'offline';
    notice.textContent=note||'';
    login.hidden=!!state;
    place.hidden=!online;
    if(online){
-    if(musicBar.parentNode!==scene){
+    if(musicBar.parentNode!==dock.system.body){
      world.music.clear();
-     scene.append(musicBar);
+     dock.system.body.append(musicBar);
     }
     lobby.hidden=true;
     logout.disabled=!state.features.includes('logout');
-    world.sync(state);
+    world.sync(state);windows.sync(state);dock.sync();
     if(selection.hidden)return;
    }else{
     if(world.state)world.clear();
@@ -171,7 +172,6 @@ root.startRemake=function(){
   }
  });
  const world=new root.RemakeWorld(place,transport);
- const scene=musicBar.parentNode;
  const party=make('div'),trade=make('div'),guild=make('div');
  const social=new root.RemakeCommunity(community,transport,root.RemakeSocial,party,trade,guild,
   (party,until)=>world.syncParty(party,until));
@@ -179,6 +179,8 @@ root.startRemake=function(){
  place.className='place';
  main.replaceChildren(entry,selection,creation,place,community);
  main.className='remake';
+ const windows=new root.RemakeWindows(world);
+ const dock=new root.RemakeDock(windows);
  const openCreator=creationControls(creation,transport),creatorName=creation.querySelector('input[type=text]');
  login.onsubmit=event=>{
   event.preventDefault();

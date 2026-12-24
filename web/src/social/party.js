@@ -33,7 +33,7 @@ global.RemakeParty=function(node,send){
  node.replaceChildren(toggle,panel);
  node.onkeydown=e=>{
   e.stopPropagation();
-  if(!e.isComposing&&e.key==='Escape'&&!panel.hidden)expand(false);
+  if(!e.isComposing&&e.keyCode!==229&&e.key==='Escape'&&!panel.hidden)expand(false);
  };
  let party=null,flight=null,signature='',cards=new Map();
  function expand(open){

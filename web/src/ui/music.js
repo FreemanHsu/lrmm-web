@@ -76,6 +76,14 @@
     this.loopNode.addEventListener('change',this._loopChange);
    }
    this.volumeNode.min='0';this.volumeNode.max='130';this.volumeNode.step='1';this.volumeNode.value=String(this.volume);
+   this._visibility=()=>{
+    const r=this.record;
+    if(!r)return;
+    r.audio.muted=!!doc.hidden;
+    if(doc.hidden)this._cancelFade(r);
+    else this._fadeIn(r);
+   };
+   doc.addEventListener?.('visibilitychange',this._visibility);
    this._enabledChange=()=>{
     if(this.destroyed)return;
     const next=this.enabledNode.checked===true;if(next===this.enabled){this._paint();return}
@@ -87,7 +95,7 @@
     const v=this.volumeNode.value;
     if(typeof v!=='string'||!/^\d{1,3}$/.test(v)||!integer(Number(v),0,130)){this.volumeNode.value=String(this.volume);return}
     this.volume=Number(v);this._save('volume',String(this.volume));
-    if(this.record){try{this.record.audio.volume=this.volume/130}catch(_){this._fail(this.record,'error')}}
+    if(this.record){this._cancelFade(this.record);try{this.record.audio.volume=this.volume/130}catch(_){this._fail(this.record,'error')}}
    };
    this._replay=()=>{if(!this.destroyed&&this.enabled&&['ended','blocked','error','paused'].includes(this.mode))this._start()};
    this.enabledNode.addEventListener('change',this._enabledChange);this.volumeNode.addEventListener('input',this._volumeChange);this.volumeNode.addEventListener('change',this._volumeChange);this.replayNode.addEventListener('click',this._replay);
@@ -116,8 +124,26 @@
    if(this.record===r&&!this._valid()){this.clear();return false}
    return !this.destroyed&&this.enabled&&this.record===r&&this._valid();
   }
+  _cancelFade(r){
+   if(r.frame!=null)root.cancelAnimationFrame(r.frame);
+   r.frame=null;
+  }
+  _fadeIn(r){
+   if(!this._active(r)||this.doc.hidden||!root.requestAnimationFrame)return;
+   this._cancelFade(r);
+   const start=performance.now();
+   r.audio.volume=0;
+   const ramp=now=>{
+    if(!this._active(r)||this.doc.hidden)return;
+    const progress=Math.min(1,Math.max(0,(now-start)/240));
+    r.audio.volume=this.volume/130*progress;
+    r.frame=progress<1?root.requestAnimationFrame(ramp):null;
+   };
+   r.frame=root.requestAnimationFrame(ramp);
+  }
   _dispose(r){
    if(!r)return;
+   this._cancelFade(r);
    for(const [name,fn] of Object.entries(r.handlers))try{r.audio.removeEventListener(name,fn)}catch(_){}
    try{r.audio.pause()}catch(_){}
    try{r.audio.removeAttribute('src')}catch(_){}
@@ -131,18 +157,23 @@
    this._release();this.mode='loading';let r=null;
    try{
     const audio=this.audioFactory();r={audio,handlers:{}};this.record=r;
-    r.handlers.playing=()=>{if(this._active(r)&&audio.paused===false&&!audio.ended){this.mode='playing';this._paint()}};
+    r.handlers.playing=()=>{
+     if(this._active(r)&&audio.paused===false&&!audio.ended){
+      if(!r.started)this._fadeIn(r);
+      r.started=true;this.mode='playing';this._paint();
+     }
+    };
     r.handlers.ended=()=>{if(this._active(r)){this._release();this.mode='ended';this._paint()}};
     r.handlers.error=()=>this._fail(r,'error');
     r.handlers.pause=()=>{if(this._active(r)&&this.mode==='playing'&&!audio.ended){this.mode='paused';this._paint()}};
     for(const [n,f] of Object.entries(r.handlers))audio.addEventListener(n,f);
-    audio.loop=this.loop;audio.preload='none';audio.volume=this.volume/130;audio.src='map-bgm/'+this.context.track+'.mp3';
+    audio.loop=this.loop;audio.preload='none';audio.muted=!!this.doc.hidden;audio.volume=root.requestAnimationFrame?0:this.volume/130;audio.src='map-bgm/'+this.context.track+'.mp3';
     this._paint();
     const promise=audio.play();
     if(promise&&typeof promise.then==='function')Promise.resolve(promise).then(()=>{
      if(!this._active(r)){this._dispose(r);return}
      // Promise completion alone is not a fabricated playing event.
-     if(audio.paused===false&&!audio.ended){this.mode='playing';this._paint()}
+     r.handlers.playing();
     },err=>{if(this._active(r))this._fail(r,err?.name==='NotAllowedError'?'blocked':'error')});
    }catch(err){
     if(r)this._release();this.mode=err?.name==='NotAllowedError'?'blocked':'error';this._paint();
@@ -192,6 +223,7 @@
   destroy(){
    if(this.destroyed)return;
    this.destroyed=true;this.clear();
+   this.doc.removeEventListener?.('visibilitychange',this._visibility);
    this.loopNode?.removeEventListener('change',this._loopChange);
    this.enabledNode.removeEventListener('change',this._enabledChange);this.volumeNode.removeEventListener('input',this._volumeChange);this.volumeNode.removeEventListener('change',this._volumeChange);this.replayNode.removeEventListener('click',this._replay);
   }

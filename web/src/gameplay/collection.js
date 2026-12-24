@@ -138,6 +138,23 @@ function bookRows(data,mode,term){
    ' + 副 '+name(r.sub)+' Lv.'+r.sub_level+' → '+name(r.kind)+' · '+r.cost+' GP']);
  return lines.filter(([k,v])=>k.includes(term)||v.includes(term));
 }
+// Only the owner's disclosed recipes may identify parents or outcomes.
+function lineage(data,kind){
+ const entry=data?.dex?.pets.find(p=>p.kind===kind);
+ if(!entry)return '点已收录宠物，查看已知谱系与持有个体。';
+ const name=k=>data.names[k]||'#'+k;
+ const lines=[name(kind)+' · '+(entry.core_pity?(kind===195?'稀有核心':'核心掉落'):'合成取得')];
+ const known=data.dex.recipes.filter(r=>[r.kind,r.main,r.sub].includes(kind));
+ for(const r of known)lines.push('主 '+name(r.main)+' + 副 '+name(r.sub)+' → '+name(r.kind));
+ if(!known.length)lines.push('尚未收录关联配方。');
+ const pets=(data.list||[]).filter(p=>p.kind===kind);
+ lines.push('当前持有 '+pets.length+' 只');
+ for(const p of pets){
+  lines.push(({team:'出战',pocket:'口袋',vault:'仓库'})[p.place]+(p.slot+1)+' · Lv.'+p.level+
+   ' · 成长 '+(p.iv>0?'+':'')+(p.iv||0)+'% · 额外力量 +'+p.bonus+(p.bound?' · 绑定':''));
+ }
+ return lines.join('\n');
+}
 class Collection {
  constructor(game,ui,parent){
   const {make,button,line}=ui;
@@ -147,6 +164,7 @@ class Collection {
   filter.type='search';filter.placeholder='名称或编号';filter.setAttribute('aria-label','查找已发现的图鉴');
   const kind=this.kind=make('select','dex-view');kind.setAttribute('aria-label','图鉴类别');
   options(kind,[['pets','宠物'],['recipes','有向配方']]);
+  this.lineage=make('div','pet-lineage');
   this.list=make('ol','dex-records');this.hint=make('small','dex-clues');
   const volumes=this.volumes=make('select','dex-volumes');
   volumes.setAttribute('aria-label','选择配方书');
@@ -157,11 +175,12 @@ class Collection {
   filter.oninput=kind.onchange=()=>this.draw();
   volumes.onchange=()=>this.allow();
   panel.ontoggle=()=>this.draw();
-  panel.append(this.title,line(kind,filter),this.list,this.hint,make('strong','','配方书架 · 057 培育师'),
+  panel.append(this.title,line(kind,filter),this.lineage,this.list,this.hint,make('strong','','配方书架 · 057 培育师'),
    make('small','','收集双亲、完成任务或首次合成都能解锁配方。回培育师处阅读已开放的书页，永久记入角色图鉴。'),line(volumes,this.read));
   parent.append(panel);
  }
  clear(){
+  this.focusKind=null;this.lineage.textContent='';
   this.panel.open=false;this.filter.value='';this.data=null;this.list.replaceChildren();
   this.volumes.replaceChildren();this.hint.textContent='';this.title.textContent='宠物与合成图鉴';
   this.read.disabled=true;this.key=null;
@@ -174,6 +193,7 @@ class Collection {
   this.data=data;
   if(!data?.dex||!data.books)return this.clear();
   const d=data.dex;
+  if(this.panel.open)this.lineage.textContent=lineage(data,this.focusKind);
   const key=JSON.stringify([d,data.books]);
   if(this.key!==key){
    this.key=key;
@@ -187,13 +207,21 @@ class Collection {
  draw(){
   if(!this.panel.open||!this.data)return;
   const lines=bookRows(this.data,this.kind.value,this.filter.value.trim());
+  this.lineage.hidden=this.kind.value!=='pets';
+  this.lineage.textContent=lineage(this.data,this.focusKind);
   this.list.replaceChildren(...lines.map(([k,v])=>{
-   const li=this.ui.make('li','',v);li.dataset.key=k;return li;
+   const li=this.ui.make('li');li.dataset.key=k;
+   if(this.kind.value==='pets'){
+    const b=this.ui.make('button','',v);b.type='button';
+    b.onclick=()=>{this.focusKind=Number(k);this.lineage.textContent=lineage(this.data,this.focusKind)};
+    li.append(b);
+   }else li.textContent=v;
+   return li;
   }));
   if(!lines.length)this.list.append(this.ui.make('li','','暂无符合条件的记录。'));
  }
 }
-const api={Workshop,Collection,detail,parts,command,current,bookRows};
+const api={Workshop,Collection,detail,parts,command,current,bookRows,lineage};
 if(typeof module==='object'&&module.exports)module.exports=api;
 else root.RemakeCollection=api;
 })(globalThis);

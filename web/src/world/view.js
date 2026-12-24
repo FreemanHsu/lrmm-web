@@ -54,9 +54,8 @@ function separate(actors){
  }
  for(const a of actors)a.shift=Math.max(-24,Math.min(24,a.shift));
 }
-// Cosmetic projection only. Advanced items retain their real IDs in the
-// world, gear and receipts. The local renderer has one verified starter set
-// per profession but no verified sprite bank for these advanced tiers.
+// Baseline cosmetic projection, also used if a separate gear bank fails.
+// Actor rows and receipts retain their actual IDs.
 function appearance({type,head,weapon,armor}){
  // The published catalog requires exactly these visual mappings for every
  // wearable armor and weapon, including all crafted items. Keep actual IDs
@@ -95,7 +94,8 @@ function receiptSounds(previous,state){
 // Short local cues. No media fetch or playback until a user gesture.
 class SceneSounds {
  constructor(enabled,volume){
-  this.enabled=enabled;enabled.checked=false;
+  this.enabled=enabled;enabled.checked=false;this.voices=new Set();
+  document.addEventListener?.('visibilitychange',()=>{if(document.hidden)this.silence()});
   volume.oninput=volume.onchange=()=>{if(this.output)this.output.gain.value=Number(volume.value)};
   enabled.onchange=()=>{
    if(!enabled.checked)return this.clear();
@@ -112,14 +112,22 @@ class SceneSounds {
   this.clear();this.enabled.checked=false;
   this.enabled.title='浏览器未允许播放音效，请重新开启。';
  }
+ silence(){
+  for(const tone of this.voices)tone.disconnect?.();
+  this.voices.clear();
+ }
  clear(){
+  this.silence();
   const context=this.context;this.output=this.context=null;
   if(context)context.close().catch(()=>{});
  }
  play(kind){
   const c=this.context;
   if(c?.state!=='running'||document.hidden||!this.enabled.checked||!this.output.gain.value)return;
-  const [from,to,seconds]={battle:[190,65,.085],pickup:[660,1320,.16],close:[460,320,.075]}[kind];
+  if(this.voices.size>=6)return;
+  const [from,to,seconds]={battle:[190,65,.085],pickup:[660,1320,.16],close:[460,320,.075],
+   cast:[320,580,.16],flight:[710,370,.1],interrupt:[310,110,.13],guard:[720,530,.075],
+   heal:[523,784,.17],level:[523,1046,.25],critical:[245,72,.15],effect:[410,620,.11]}[kind];
   try{
    const tone=c.createOscillator(),envelope=c.createGain(),t=c.currentTime;
    tone.type='triangle';tone.frequency.setValueAtTime(from,t);
@@ -127,11 +135,22 @@ class SceneSounds {
    envelope.gain.setValueAtTime(0,t);envelope.gain.linearRampToValueAtTime(.2,t+.006);
    envelope.gain.exponentialRampToValueAtTime(.0001,t+seconds);
    tone.connect(envelope);envelope.connect(this.output);
+   this.voices.add(tone);
+   tone.onended=()=>this.voices.delete(tone);
    tone.start(t);tone.stop(t+seconds);
   }catch{this.fail()}
  }
 }
-if(typeof module==='object'&&module.exports){module.exports={Motion,sample,separate,appearance,exitRoutes,legDestination,receiptSounds,SceneSounds};return}
+function heroPose(actor,game,now,enemies){
+ const row=actor.row,target=game?(game.solo?null:game.target):row.target_id;
+ const casting=game?.skills?.casting;
+ const pose=(row.hp??row.stats?.hp)===0?5:row.moving?1:
+  now<actor.recoilUntil?4:casting&&!game.skills.rows?.find(r=>r.key===casting)?.pet?3:game?.rest?8:
+  target&&(!enemies||enemies.has(target))?(row.weapon?7:2):0;
+ if(actor.pose!==pose){actor.pose=pose;actor.poseStart=now}
+ actor.poseElapsed=now-actor.poseStart;
+}
+if(typeof module==='object'&&module.exports){module.exports={heroPose,Motion,sample,separate,appearance,exitRoutes,legDestination,receiptSounds,SceneSounds};return}
 const loading=new Map();
 function mapData(id){
  if(loading.has(id))return loading.get(id);
@@ -166,16 +185,77 @@ function label(ctx,text,x,y,color){
  ctx.strokeStyle='#172138';ctx.strokeText(text,x,y);
  ctx.fillStyle=color;ctx.fillText(text,x,y);
 }
+// Selection is a local preview. Capture actor identities, never command by a
+// stale slot or select whichever pet happens to have replaced the original.
+function selectable(game){
+ return [...game.companions.values()].filter(a=>a.row.mine&&a.row.hp>0).sort((a,b)=>a.row.slot-b.row.slot);
+}
+function sameTeam(game,box){
+ const team=selectable(game);
+ return box.team.length===team.length&&box.team.every(({actor,slot},i)=>actor===team[i]&&slot===actor.row.slot);
+}
+function candidates(view,start,end,click=false){
+ const {game,camera,canvas}=view;
+ return selectable(game).filter(a=>{
+  const x=a.pos.x-camera.x,y=a.pos.y-camera.y;
+  if(x<0||x>=canvas.width||y<0||y>=canvas.height)return false;
+  if(click)return Math.abs(x-end.x)<=22&&y-end.y>=-6&&y-end.y<=44;
+  // The foot ring is the selection anchor, independent of animated height.
+  return x>=Math.min(start.x,end.x)&&x<=Math.max(start.x,end.x)&&
+         y>=Math.min(start.y,end.y)&&y<=Math.max(start.y,end.y);
+ });
+}
+function drawSelection(view){
+ const {game,ctx,camera,press}=view,members=game.pets.members;
+ const box=press?.box;
+ if(!members?.size&&!box?.moved)return;
+ const pending=box?.moved?candidates(view,press.start,box.end):[];
+ ctx.save();
+ if(box?.moved){
+  const {x,y}=press.start,w=box.end.x-x,h=box.end.y-y;
+  ctx.fillStyle='#54ebd52b';ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle='#d1ffe8';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+ }
+ for(const a of selectable(game)){
+  const selecting=pending.includes(a);
+  if(!selecting&&!members.has(a.row.id))continue;
+  const x=a.pos.x-camera.x,y=a.pos.y-camera.y;
+  ctx.strokeStyle=selecting?'#abfff0':'#ffe386';ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(x,y,18,8,0,0,2*Math.PI);ctx.stroke();
+ }
+ ctx.restore();
+}
+function drawHints(view){
+ const {state,game,ctx,camera,hover}=view,{world:w}=state;
+ const selected=game.monsters.value;
+ for(const tag of game.tags||[]){
+  if(tag.m.id===selected&&tag.m.mine===undefined)
+   tag.name+=' · '+distance(w.player.cell,tag.m.cell)+' 格';
+ }
+ for(const d of w.drops||[]){
+  if(!d.rare&&!w.game.economy?.items?.[d.kind]?.rare)continue;
+  const p=project(d.cell);
+  label(ctx,'★ 稀有掉落',p.x-camera.x,p.y-camera.y-26,'#ffe274');
+ }
+ if(hover&&!hover.valid){
+  const p=project([hover.x,hover.y]);
+  label(ctx,'此格受阻',p.x-camera.x,p.y-camera.y-19,'#ffa78c');
+ }
+}
 class RemakeWorld {
  constructor(place,transport){
   this.transport=transport;this.canvas=el('world');this.ctx=this.canvas.getContext('2d');
+  this.reducedMotion=root.matchMedia?.('(prefers-reduced-motion: reduce)');
   this.place=place;this.camera={x:0,y:0};this.actors=new Map();
   const bar=make('div','','travel'),dest=this.dest=make('select','','walk-destination');
   dest.setAttribute('aria-label','目的地');
   const start=this.start=make('button','自动寻路','walk-start'),stop=el('walk-stop'),center=el('center');
   const bgm=el('bgm-controls'),mini=el('minimap-panel'),toggle=el('minimap-toggle');
   this.sounds=new SceneSounds(el('sound-enabled'),el('sound-volume'));
-  bgm.append(el('bgm-status'));
+  const effects=this.effects=make('input','','combat-effects'),label=make('label');
+  effects.type='checkbox';effects.checked=!this.reducedMotion?.matches;
+  label.hidden=true;label.append(effects,'战斗特效');
+  bgm.append(label,el('bgm-status'));
   this.music=new root.MapBGMUI({storage:null,source:'remake'});this.minimap=new root.MinimapUI();
   this.menu=make('div','','player-menu');this.menu.hidden=true;
   this.peers=make('div','','nearby-players');
@@ -186,6 +266,7 @@ class RemakeWorld {
   scene.append(this.canvas,hud,bar,el('status'),bgm,mini,this.menu);
   place.append(scene);
   this.game=new root.RemakeGame(this);
+  this.feedback=root.CombatFeedback=root.BattleHUD?.createFeedback?.(this);
   this.canvas.hidden=true;
   start.onclick=()=>this.move('navigate',{destination:dest.value});
   stop.onclick=()=>this.move('stop');stop.textContent='停止移动';
@@ -226,7 +307,11 @@ class RemakeWorld {
  center(pos){
   this.camera.x=Math.round(pos.x-this.canvas.width/2);this.camera.y=Math.round(pos.y-this.canvas.height/2);
  }
+ movementHint(){
+  el('status').textContent=this.state.world.motion.moving?'点击地面改道 · 按 Esc 停止':'点击地面移动 · 拖动查看周边 · 右键查看角色';
+ }
  error(message){
+  if(this.canvas.hidden)return;
   this.errorUntil=performance.now()+3000;
   el('status').textContent=message;
  }
@@ -238,14 +323,24 @@ class RemakeWorld {
   if(this.game.pets.walk){this.game.pets.cancel();this.game.pets.paint()}
   this.closeMenu();this.follow=true;this.errorUntil=0;
   this.marker=action==='move'||action==='pet_move'?{...fields,time:performance.now()}:null;
-  el('status').textContent=action==='stop'?'正在停止…':action==='navigate'?'正在规划路线…':'目标格 ('+fields.x+', '+fields.y+')';
+  if(!this.canvas.hidden)el('status').textContent=action==='stop'?'正在停止…':action==='navigate'?'正在规划路线…':'目标格 ('+fields.x+', '+fields.y+')';
   this.transport.move(action,fields);
  }
  bind(){
   const c=this.canvas,scene=root.WorldScene;
-  c.oncontextmenu=e=>{
-   e.preventDefault();this.press=null;
-   const p=scene.pointer(c,e);
+  let ignoreMenuUntil=0;
+  const locked=()=>document.hidden||!this.transport.connected||this.transport.busy;
+  const cancel=()=>{
+   if(this.press?.box?.right)ignoreMenuUntil=performance.now()+450;
+   this.press=null;
+  };
+  root.addEventListener?.('blur',cancel);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
+  root.addEventListener?.('keydown',e=>{
+   if(!this.press?.box||e.key!=='Escape'||e.isComposing||e.keyCode===229)return;
+   e.preventDefault();e.stopImmediatePropagation();cancel();
+  },true);
+  const menu=p=>{
    const hits=[...this.actors.values()].filter(a=>{
     const dy=a.pos.y-this.camera.y-p.y;
     return Math.abs(a.pos.x+(a.shift||0)-this.camera.x-p.x)<30&&dy>-12&&dy<80;
@@ -253,27 +348,71 @@ class RemakeWorld {
    this.closeMenu();
    this.openMenu(hits.find(a=>a!==this.self)||hits[0]);
   };
+  c.oncontextmenu=e=>{
+   e.preventDefault();
+   // Chrome can deliver contextmenu on either side of pointerup.
+   if(locked()||this.press?.box?.right||performance.now()<ignoreMenuUntil)return;
+   cancel();menu(scene.pointer(c,e));
+  };
   c.onpointerdown=e=>{
+   if(locked())return;
    this.closeMenu();
-   if(e.button!==0||e.buttons!==1||!this.assets||this.press)return;
+   const right=e.button===2&&e.buttons===2;
+   if(!right&&(e.button!==0||e.buttons!==1)||!this.assets||this.press)return;
    this.press={pointerId:e.pointerId,start:scene.pointer(c,e),camera:{...this.camera},time:performance.now()};
    this.press.hit=this.game.hit(this.press.start);this.press.walk=this.game.pets.walk;
+   if(right||e.shiftKey&&!this.press.walk&&this.game.pets.selectMembers){
+    const team=selectable(this.game).map(actor=>({actor,slot:actor.row.slot}));
+    const over=candidates(this,this.press.start,this.press.start,true);
+    const append=right?e.shiftKey:e.metaKey||e.ctrlKey;
+    this.press.box={right,team,over,append};
+   }
    c.setPointerCapture(e.pointerId);
   };
   c.onpointermove=e=>{
    const p=scene.pointer(c,e);
-   if(this.press?.pointerId===e.pointerId&&scene.drag(this.camera,this.press,p))this.follow=false;
+   if(this.press?.pointerId===e.pointerId){
+    const {box,start}=this.press;
+    if(box){
+     box.end=p;
+     if(Math.hypot(start.x-p.x,start.y-p.y)>6)box.moved=true;
+     this.hover=null;return;
+    }
+    if(scene.drag(this.camera,this.press,p))this.follow=false;
+   }
    const cell=root.WorldNavigation.worldToGrid(p.x+this.camera.x,p.y+this.camera.y);
    if(this.assets)this.hover={...cell,valid:this.assets.nav.walkable(cell)};
   };
   c.onpointerleave=()=>{this.hover=null};
-  c.onpointercancel=c.onlostpointercapture=e=>{if(this.press?.pointerId===e.pointerId)this.press=null};
+  c.onpointercancel=c.onlostpointercapture=e=>{if(this.press?.pointerId===e.pointerId)cancel()};
   c.onpointerup=e=>{
    const press=this.press;
    if(!press||press.pointerId!==e.pointerId)return;
-   this.press=null;
+   cancel();
+   // Pointer capture still delivers the release to the canvas when a new
+   // panel or dialog has covered it. Never act through that overlay.
+   if(locked()||document.elementFromPoint&&document.elementFromPoint(e.clientX,e.clientY)!==c)return;
+   const p=scene.pointer(c,e),{box,start}=press;
+   if(box){
+    if(e.button!==(box.right?2:0)||p.x<0||p.y<0||p.x>=c.width||p.y>=c.height)return;
+    const moved=box.moved||Math.hypot(start.x-p.x,start.y-p.y)>6;
+    if(!moved&&box.right)return menu(p);
+    if(press.walk||this.game.pets.walk||!sameTeam(this.game,box))return;
+    const picks=candidates(this,start,p,!moved),pets=this.game.pets;
+    if(moved)return pets.selectMembers(picks.map(a=>a.row.id),!!box.append);
+    if(performance.now()-press.time>650)return;
+    // When several pets overlap, repeated Shift clicks add them in slot order.
+    if(box.over.length||picks.length){
+     const chosen=picks.find(a=>box.over.includes(a)&&!pets.members.has(a.row.id));
+     if(chosen)pets.selectMembers([chosen.row.id],true);
+     return;
+    }
+    const hit=this.game.hit(p);
+    if(hit&&hit.id===press.hit?.id&&hit.action===press.hit.action)this.game.click(hit,true);
+    return;
+   }
    if(e.button!==0||press.moved||performance.now()-press.time>650)return;
-   const p=scene.pointer(c,e),goal=root.WorldNavigation.worldToGrid(p.x+this.camera.x,p.y+this.camera.y);
+   const goal=root.WorldNavigation.worldToGrid(p.x+this.camera.x,p.y+this.camera.y);
    if(Math.hypot(press.start.x-p.x,press.start.y-p.y)>6||p.x<0||p.y<0||p.x>=c.width||p.y>=c.height)return;
    if(press.walk||this.game.pets.walk)return this.game.pets.point(press.walk,goal);
    if(press.hit){
@@ -284,7 +423,7 @@ class RemakeWorld {
    this.move('move',goal);
   };
   document.addEventListener('keydown',e=>{
-   if(!this.state||!this.transport.connected||this.transport.busy||e.defaultPrevented||e.repeat||e.isComposing||
+   if(!this.state||locked()||e.defaultPrevented||e.repeat||e.isComposing||
       e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('select,input,textarea,[contenteditable]'))return;
    if(e.key==='n'||e.key==='N')return el('minimap-toggle').click();
    if(e.key!=='Escape')return;
@@ -296,8 +435,9 @@ class RemakeWorld {
   });
  }
  clear(retainMusic=false){
+  this.feedback?.reset();this.sounds.silence();
   cancelAnimationFrame(this.raf);this.token={};this.errorUntil=0;
-  if(!retainMusic){this.sounds.clear();this.sounds.enabled.checked=false}
+  if(!retainMusic){this.effects.parentElement.hidden=true;this.motionImage=null;this.sounds.clear();this.sounds.enabled.checked=false}
   this.minimap.clear();if(!retainMusic){this.music.clear();this.music.watermark=null}
   this.assets=this.state=this.press=this.marker=this.hover=this.self=this.routes=null;this.follow=true;
   this.game.clear(retainMusic);this.closeMenu();this.actors.clear();this.peers.replaceChildren();this.dest.replaceChildren();
@@ -322,9 +462,18 @@ class RemakeWorld {
   if(!this.self.avatar.current)throw Error('avatar');
   const nav=new root.WorldNavigation.Navigation(data.width,data.height,flags);
   this.assets={data,ground,objects,nav};
+  // Off the critical path. Keep one shared image, never a previous map's placements.
+  if(root.MAP_MOTION&&!this.reducedMotion?.matches&&data.objects.some(o=>o.visible&&o.speed>0)){
+   this.motionImage??=image('map-motion.png').catch(()=>null);
+   this.motionImage.then(atlas=>{
+    if(atlas&&token===this.token&&this.assets?.data===data)
+     this.assets.motion=root.WorldScene.objectMotion(data,root.MAP_MOTION,atlas,performance.now());
+   });
+  }
   this.draw(performance.now());
-  this.canvas.hidden=false;
   this.hud();
+  this.canvas.hidden=false;
+  this.movementHint();
  }
  syncParty(party,until){
   const live=this.state?.ready&&this.transport.connected&&this.generation===this.transport.generation;
@@ -336,7 +485,7 @@ class RemakeWorld {
   if(entering){
    if(this.state?.epoch===state.epoch&&this.state.world.player.id===w.player.id&&this.generation===gen)
     this.game.adventure.remember();
-   this.clear(true);this.generation=gen;
+   this.clear(true);this.generation=gen;this.effects.parentElement.hidden=false;
    el('status').textContent='正在载入地图…';
    const names=new Map(w.maps.map(m=>[m.map,m.label]));
    const group=w.maps.find(m=>m.map===w.map)?.walk;
@@ -352,7 +501,7 @@ class RemakeWorld {
   }
   this.minimap.sync({source:'remake',ready:state.ready,epoch:state.epoch,entry_generation:state.entry_generation,
    world:w,map:w.map,routes:this.routes},gen);
-  for(const cue of receiptSounds(this.state,state))this.sounds.play(cue);
+  if(!this.feedback)for(const cue of receiptSounds(this.state,state))this.sounds.play(cue);
   const previous=this.state?.world.motion;
   this.state=state;
   const rows=[{...w.player,...w.motion,weapon:w.game?.weapon,armor:w.game?.armor},...Object.values(w.entities||{})];
@@ -364,15 +513,15 @@ class RemakeWorld {
   for(const row of rows){
    let actor=this.actors.get(row.id);
    if(actor){
-    const changed=actor.row.weapon!==row.weapon||actor.row.armor!==row.armor;
+    const changed=actor.row.weapon!==row.weapon||actor.row.armor!==row.armor||actor.row.type!==row.type||actor.row.head!==row.head;
     actor.update(row,now);
-    if(changed)actor.ready=actor.avatar.select(appearance(row),()=>this.actors.get(row.id)===actor);
+    if(changed)actor.ready=actor.avatar.selectActor(row,appearance(row),row.id!==w.player.id,()=>this.actors.get(row.id)===actor);
     continue;
    }
    actor=new Motion(row,now);
    this.actors.set(row.id,actor);
    actor.avatar=new root.AvatarRenderer(root.LRMM_AVATARS);
-   actor.ready=actor.avatar.select(appearance(row),
+   actor.ready=actor.avatar.selectActor(row,appearance(row),row.id!==w.player.id,
     ()=>this.actors.get(row.id)===actor);
    if(row.id===w.player.id)this.self=actor;
    else{
@@ -381,6 +530,7 @@ class RemakeWorld {
    }
   }
   this.game.sync(w,now);
+  if(this.press?.box&&!sameTeam(this.game,this.press.box))this.press=null;
   for(const a of this.actors.values())if(a.button){
    const target=this.game.enemies.get(a.row.target_id)?.row;
    const text=a.row.name+(target?' · 攻击 '+target.name:'');
@@ -391,10 +541,17 @@ class RemakeWorld {
   this.menuPosition();
   if(entering){
    const token=this.token;
-   this.load(token).catch(()=>{if(token===this.token)el('status').textContent='地图或角色资源加载失败，请刷新重试。'});
-  }else if(this.assets)this.hud();
-  if(entering||now>=this.errorUntil&&(previous?.input_seq!==w.motion.input_seq||previous?.moving!==w.motion.moving)){
-   el('status').textContent=w.motion.moving?'点击地面改道 · 按 Esc 停止':'点击地面移动 · 拖动查看周边 · 右键查看角色';
+   this.load(token).catch(()=>{
+    if(token!==this.token)return;
+    // A failed first draw must not make a later movement update look playable.
+    cancelAnimationFrame(this.raf);
+    this.assets=null;this.canvas.hidden=true;
+    el('status').textContent='地图或角色资源加载失败，请刷新重试。';
+   });
+  }else if(this.assets){
+   this.hud();
+   if(now>=this.errorUntil&&(previous.input_seq!==w.motion.input_seq||previous.moving!==w.motion.moving))
+    this.movementHint();
   }
  }
  hud(){
@@ -414,7 +571,8 @@ class RemakeWorld {
   for(const actor of actors)actor.frame(now);
   separate(actors);
   if(this.follow)this.center(self.pos);
-  const frame=scene.begin({ctx,...assets,camera,player:self});
+  const frame=scene.begin({ctx,...assets,camera,player:self,now,
+   motion:this.reducedMotion?.matches?null:assets.motion});
   for(const m of this.routes.markers()){
    scene.diamond(ctx,camera,m,'#ffe38c55','#ffe38c');
    const pos=root.WorldNavigation.gridToWorld(m.x,m.y);
@@ -429,17 +587,22 @@ class RemakeWorld {
    frame.queue.push({y:actor.pos.y,draw:()=>{
     ctx.fillStyle='#17102655';ctx.beginPath();
     ctx.ellipse(actor.pos.x-view.x,actor.pos.y-camera.y,16,6,0,0,2*Math.PI);ctx.fill();
+    heroPose(actor,actor===self?state.world.game:null,now,this.game.enemies);
     this.game.drawHero(actor,view);
    }});
   }
   frame.finish();
-  this.game.drawTags(actors,label);
+  drawSelection(this);
+  drawHints(this);
+  const occupied=this.game.drawTags(actors,label)||[];
   const labels=[];
   for(const a of this.actors.values()){
    const x=a.pos.x+a.shift-camera.x;let y=a.pos.y-camera.y+27;
    while(labels.some(p=>Math.abs(p.x-x)<120&&Math.abs(p.y-y)<21))y+=22;
    labels.push({x,y});label(ctx,a.row.name,x,y,a===self?'#fff7bd':'#99f6ff');
+   if(+canvas.dataset.feedbackActive)occupied.push({x,y:y-20,bottom:y+5,r:ctx.measureText(a.row.name).width/2+3});
   }
+  this.feedback?.draw(now,occupied);
   this.minimap.paint({...assets,now,liveMode:true,ready:true,generation:this.generation,epoch:state.epoch,
    world:state.world,entry_generation:state.entry_generation,pets:this.game.companions,
    player:{pos:self.pos,cell:point(self.row.cell)},destination:legDestination(self.row,this.routes.markers(),this.dest.value)});

@@ -35,7 +35,7 @@ global.RemakeGuild=function(node,send){
  panel.append(row(heading,close),body,status);node.replaceChildren(toggle,panel);
  node.onkeydown=e=>{
   e.stopPropagation();
-  if(e.key==='Escape'&&!e.isComposing&&!panel.hidden)open(false);
+  if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229&&!panel.hidden)open(false);
  };
  let current,role,flight,review,fields,stamp;
  const retired=new Map();

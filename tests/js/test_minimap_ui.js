@@ -242,3 +242,25 @@ console.log('Minimap: original atlas, scaled strict ordered hints, authoritative
  assert.doesNotMatch(legend.textContent,/出战宠物/);
  ui.destroy();
 }
+
+// 130 has a generic atlas label. At rest, a replacement snapshot must also
+// update the accessible map name without changing the physical terrain.
+{
+ const ui=new window.MinimapUI(),data={...map,map:'130',label:'地图130'};
+ const check=(maps,expected)=>{
+  const world={map:'130',player:{id:'7'},maps};
+  ui.sync({...state,world,source:'remake',map:'130',entry_generation:9},3);
+  ui.paint({...frame,data,world,entry_generation:9});
+  assert.equal(nodes['minimap-map-name'].textContent,expected+' · 地图 130');
+  assert.equal(nodes['minimap-canvas'].attrs['aria-label'],expected+'，当前位置 0，0');
+ };
+ const other={map:'013',label:'其他地区'};
+ check([other,{map:'130',label:'新手区'}],'新手区');
+ const terrain=ui.terrain;
+ check([other],'地图130');
+ check([{map:'130',label:'   '}],'地图130');
+ check(undefined,'地图130');
+ check([{map:'130',label:'新手区'}],'新手区');
+ assert.equal(ui.terrain,terrain);
+ ui.destroy();
+}

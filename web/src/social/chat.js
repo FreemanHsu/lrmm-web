@@ -1,6 +1,7 @@
 (function(global){
 'use strict';
 const channels={nearby:'附近',world:'世界',private:'私聊',team:'队伍',guild:'公会',announcement:'公告'};
+const audience={nearby:'同图附近的玩家',world:'世界频道的所有玩家',team:'当前队伍成员',guild:'当前公会成员'};
 const groups={incoming:'收到的申请',outgoing:'已发出的申请',friends:'我的好友',blocked:'黑名单',nearby:'附近玩家'};
 const labels={request:'加好友',accept:'同意',reject:'拒绝',cancel:'撤回',remove:'删除好友',block:'拉黑',unblock:'解除拉黑'};
 const compare=(a,b)=>a.length-b.length||(a<b?-1:a>b?1:0);
@@ -53,9 +54,40 @@ global.RemakeSocial=function(root,send,older){
   option.value=key;channel.append(option);
  }
  channel.setAttribute('aria-label','发送频道');
- channel.onchange=()=>{text.value='';recipient.value='';controls()};
+ channel.onchange=()=>{dismiss();text.value='';recipient.value='';controls()};
  text.setAttribute('aria-label','聊天正文');text.placeholder='输入消息';text.autocomplete='off';
  text.removeAttribute('maxlength');text.oninput=controls;
+ const review=make('dialog','chat-review'),warning=make('p','chat-audience');
+ const cancel=button('chat-cancel','取消',()=>{dismiss();text.focus()});
+ const change=button('chat-select-private','改选私聊',()=>{
+  if(!reviewCurrent())return dismiss();
+  dismiss();channel.value='private';recipient.value='';controls();recipient.focus();
+ });
+ const accept=button('chat-confirm','',()=>{
+  if(!reviewCurrent())return dismiss();
+  dismiss();return act('send','',true);
+ });
+ review.setAttribute('aria-label','核对发送范围');review.className='window-review';
+ review.append(make('strong','','核对发送范围'),warning,line(cancel,change,accept));
+ review.oncancel=event=>{event.preventDefault();cancel.click()};
+ review.onkeydown=e=>e.stopPropagation();
+ let pending=null;
+ function dismiss(){
+  pending=null;
+  if(review.open)review.close();
+ }
+ function reviewCurrent(){
+  return !!pending&&!!view&&!panel.hidden&&pending.channel===channel.value&&pending.draft===text.value&&
+   pending.self===view.self&&pending.scope===view[channel.value+'_scope']&&canSend();
+ }
+ function reviewAudience(){
+  const key=channel.value;
+  if(review.open||!Object.hasOwn(audience,key))return;
+  pending={channel:key,draft:text.value,self:view.self,scope:view[key+'_scope']};
+  warning.textContent='斜线开头的内容会原样发送给'+audience[key]+'。如需私聊，请手动指定收件人。';
+  accept.textContent='仍发到'+channels[key];
+  review.showModal();cancel.focus();
+ }
  const hint='每条最多 200 字，10 秒最多 5 条。离线好友可在登录后查看私聊。';
  notice.setAttribute('role','status');
  log.setAttribute('aria-label','聊天记录');log.tabIndex=0;
@@ -63,15 +95,16 @@ global.RemakeSocial=function(root,send,older){
  panel.className='play-panel';panel.setAttribute('aria-label','聊天与好友');
  panel.onkeydown=panel.onkeyup=panel.onkeypress=e=>{
   e.stopPropagation();
-  if(e.type==='keydown'&&!e.isComposing&&e.key==='Escape')open(false);
+  if(e.type==='keydown'&&!e.isComposing&&e.keyCode!==229&&e.key==='Escape')open(false);
  };
  feed.append(line(back,clear),log,line(channel,recipient,discard),line(text,submit),policy);
  contacts.append(line(name,request,block),privacy,list);
- panel.replaceChildren(line(chat,friends,close),feed,contacts,notice);
+ panel.replaceChildren(line(chat,friends,close),feed,contacts,notice,review);
  root.classList.add('remake-social');root.replaceChildren(toggle,panel);
 
  let view=null,dead=false,flight=null,paging=null,head='',roster='',rows=[],more=false;
  function open(value){
+  if(!value)dismiss();
   panel.hidden=!value;toggle.hidden=value;toggle.setAttribute('aria-expanded',String(value));
   if(value){chat.focus();log.scrollTop=log.scrollHeight}
   else if(view){
@@ -167,11 +200,12 @@ global.RemakeSocial=function(root,send,older){
   }
   list.replaceChildren(...nodes);
  }
- async function act(action,target=''){
+ async function act(action,target='',confirmed=false){
   if(!view||flight||dead)return;
   const body={action,target,channel:'',text:''};
   if(action==='send'){
    if(!canSend())return;
+   if(!confirmed&&channel.value!=='private'&&text.value.trimStart().startsWith('/'))return reviewAudience();
    body.channel=channel.value;body.text=text.value;
    if(body.channel==='private')body.target=recipient.value.trim();
   }else if(labels[action]&&!validName(target))return;
@@ -217,6 +251,7 @@ global.RemakeSocial=function(root,send,older){
   }
   if(!next?.self)return;
   view=next;root.hidden=false;
+  if(pending&&!reviewCurrent())dismiss();
   // Never carry a restricted draft into a public channel on permission loss.
   if(!readable(view,channel.value)){channel.value='nearby';text.value='';recipient.value=''}
   const key=JSON.stringify([view.messages,view.more,view.team,view.guild,view.blocked,view.deny_strangers]);

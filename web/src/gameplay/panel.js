@@ -12,6 +12,17 @@ const direction=(a,b)=>(Math.round(Math.atan2(b.x-a.x,b.y-a.y)/(Math.PI/4))+8)%8
 const attributes={str:'力量',dex:'敏捷',aim:'准确',luck:'幸运'};
 const activity={patrol:'巡逻',alert:'警戒',chase:'追击',attack:'攻击',return:'返回',dead:'倒地'};
 const live=m=>m.hp>0&&m.state!=='dead';
+function targetLabel(m,target,solo){
+ if(!m)return '附近没有可攻击的目标。';
+ const order=solo?'单宠目标':'普攻目标';
+ const same=target?.id===m.id;
+ const hp=m.name+' · '+activity[m.state]+' · HP '+m.hp+' / '+m.max_hp;
+ if(!target||same)return (same?order:'选中')+' '+hp;
+ // Compare instances even if two monsters share the same name.
+ const previous=target.name===m.name?'另一只'+target.name:target.name;
+ const hint=solo?'选宠后点单宠攻击':'点普通攻击切换';
+ return '预选 '+hp+'\n'+order+'仍是'+previous+'，'+hint;
+}
 function nearest(player,rows){
  return rows.reduce((a,b)=>!a||distance(player.cell,b.cell)<distance(player.cell,a.cell)?b:a,null);
 }
@@ -98,7 +109,7 @@ class RemakeGame {
   this.monsters.onchange=this.drops.onchange=()=>this.paint();
   const action=(a,fields)=>this.net.game(a,fields);
   const choose=button('battle-nearest','选最近',()=>{
-   const row=nearest(this.w.player,(this.w.monsters||[]).filter(live));
+   const row=this.closestEnemy();
    if(row){this.monsters.value=row.id;this.paint()}
   });
   choose.removeAttribute('title');
@@ -126,7 +137,7 @@ class RemakeGame {
    line(this.drops),line(reach,pick,auto),line(make('b','game-gold'),gold),
    make('strong','game-points'),stats,make('strong','game-capacity'),bag);
   this.economy=new root.RemakeEconomy(this,{el,make,set,button,line});
-  this.pets=new root.RemakePets(this,{make,el,put,set,button,line});
+  this.pets=new root.RemakePets(this,{make,el,put,set,button,line,showFace,clearFace});
   this.adventure=new root.RemakeAdventure(this,{make,el,put,set,button,line});
   this.controls={attack,stop,rest,approach,choose,pick,reach,auto,gold,check,retry};
   panel.hidden=true;world.place.append(panel);
@@ -146,6 +157,9 @@ class RemakeGame {
   for(const n of ['auto','rest','gold'])set(this.controls[n],'');
   this.controls.auto.removeAttribute('aria-pressed');
   delete this.panel.dataset.target;delete this.panel.dataset.version;
+ }
+ closestEnemy(kind){
+  return nearest(this.w.player,(this.w.monsters||[]).filter(m=>live(m)&&(kind===undefined||m.kind===kind)));
  }
  enemy(){return this.w.monsters?.find(m=>m.id===this.monsters.value&&live(m))}
  drop(){return this.w.drops?.find(d=>d.id===this.drops.value)}
@@ -264,10 +278,9 @@ class RemakeGame {
   root.BattleHUD.paintCard(this.card,{name:p.name,level:p.level,hp:p.stats.hp,maxHP:g.max_hp,mp:p.stats.mp,maxMP:g.max_mp,
    state:g.rest?'休息中':g.solo?'单宠作战':target?'攻击 '+target.name:motion.moving?'移动中':'待命',slot:0,chosen:false});
   root.BattleHUD.meter(this.card.xp,'累计经验',p.experience,g.next_xp);
-  set(el('actor-health'),p.stats.hp*3<=g.max_hp?'生命偏低，建议脱战后休息。':'');
+  set(el('actor-health'),p.stats.hp*3<=g.max_hp?'生命偏低，建议脱战休息。倒下后自动回 057 复活，扣除部分随身 GP。':'');
   const focus=el('target-health');
-  set(focus,m?m.name+' · '+activity[m.state]+' · HP '+m.hp+' / '+m.max_hp:
-   p.map==='057'?'前往 003，寻找黑球球。':'附近没有可攻击的目标。');
+  set(focus,targetLabel(m,target,g.solo));
   const width=(m?100*m.hp/m.max_hp:0)+'%';
   if(focus.style.getPropertyValue('--target-hp')!==width)focus.style.setProperty('--target-hp',width);
   set(el('battle-status'),op?.note||g.message||'点击怪物或掉落，超出范围时先靠近。');
@@ -361,6 +374,7 @@ class RemakeGame {
    health(ctx,x,y-9,m.hp,m.max_hp,bar);
    label(ctx,name,x,y-16,color);
   }
+  return occupied;
  }
  drawHero(actor,view){
   const owner=actor===this.world.self,row=actor.row;
@@ -370,6 +384,6 @@ class RemakeGame {
   if(!owner&&row.max_hp)health(this.world.ctx,actor.pos.x-view.x,actor.pos.y-view.y-88,row.hp,row.max_hp,'#69efbf');
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={RemakeGame,distance,nearest,dropText,hitAt,live,showFace,clearFace};
+if(typeof module==='object'&&module.exports)module.exports={RemakeGame,distance,nearest,dropText,hitAt,live,showFace,clearFace,targetLabel};
 else root.RemakeGame=RemakeGame;
 })(globalThis);

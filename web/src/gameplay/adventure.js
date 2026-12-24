@@ -3,6 +3,11 @@
 (function(root){
 'use strict';
 const phase=['可接取','进行中','已完成'];
+function handInStatus(task){
+ if(task.state!==1)return '';
+ if(!task.near)return '交付需靠近任务人物';
+ return task.allowed?'可交付':'暂不可交付';
+}
 function advice(w){
  const g=w.game;
  if(!g.grants?.gold)return '从「物品」领取 1000 GP、装备和药水。';
@@ -12,11 +17,12 @@ function advice(w){
  if(!w.pets?.length)return '选中一只活宠，点出战。单宠攻击由它独自承伤。';
  if(w.player.level===1)return '前往 003 练级。点怪或选中后靠近，自动拾取只取自己的掉落。';
  if(g.skills.points&&!Object.keys(g.skills.levels).length)return '打开技能页学习火球术，数字键可施法。';
- if(!g.pets.mix_skill)return '003 出产黑球球和蹦蹦兔核心。复活后按此顺序合成奶嘴鹰。';
+ if(!g.pets.mix_skill)return '在 003 收集初宠核心。复活后查看图鉴里已解锁的配方。';
  return '接取、交付和旅行均需在服务点附近。选择任务可查看路线。';
 }
-function skillShortcut(e){
- if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.repeat||e.altKey||e.ctrlKey||e.metaKey||
+function skillShortcut(e,hasBar=false){
+ // A customized bar owns every number, including empty slots and ignored keys.
+ if(hasBar||e.shiftKey||e.defaultPrevented||e.isComposing||e.keyCode===229||e.repeat||e.altKey||e.ctrlKey||e.metaKey||
     !/^[1-9]$/.test(e.key)||e.target.closest?.('select,input,textarea,[contenteditable]'))return -1;
  return Number(e.key)-1;
 }
@@ -112,11 +118,13 @@ class Adventure{
     make('small','','选择上方的怪物或出战宠物。数字键 1–9 使用对应快捷技能，移动可中断读条。'));
   this.assist=new root.RemakeAssist(game,ui,skills);
   const journal=make('section','quest-panel');
+  const submit=button('quest-submit','',()=>this.submit());
+  submit.setAttribute('aria-describedby','quest-eligibility quest-reason');
   journal.append(make('strong','quest-title'),line(this.quest),make('b','quest-npc'),
-   make('div','quest-dialog'),make('div','quest-objective'),make('div','quest-reward'),make('small','quest-reason'),
+   make('div','quest-dialog'),make('div','quest-objective'),make('div','quest-reward'),make('b','quest-eligibility'),make('small','quest-reason'),
    make('small','quest-route'),
    line(button('quest-go','前往',()=>this.guideTo(this.task()?.map,this.task())),
-    button('quest-submit','',()=>this.submit())),
+    submit),
    make('strong','','全图路线'),line(this.destination,button('guide-go','',()=>this.guideTo(this.destination.value))),
    make('small','guide-route'),
    make('strong','','旅行站'),make('small','travel-tip'),line(this.to),
@@ -138,7 +146,7 @@ class Adventure{
   game.panel.append(skills,journal,this.status);
   this.visit=id=>{this.quest.value=String(id);this.paint();jump('quest-panel')};
   document.addEventListener('keydown',e=>{
-   const index=skillShortcut(e);
+   const index=skillShortcut(e,!!document.getElementById('hotbar'));
    if(index<0||!this.data||!this.game.net.connected||this.game.net.busy)return;
    const row=this.data.skills.rows[index];
    if(row)this.cast(row);
@@ -150,7 +158,7 @@ class Adventure{
   if(!retain)this.saved=null;
   this.data=null;this.zone=null;
   for(const n of [this.skill,this.quest,this.quick,this.to,this.destination])n.replaceChildren();
-  for(const id of ['quest-route','guide-route','quest-title','quest-npc','quest-dialog','quest-objective','quest-reward','quest-reason','skill-status','skill-detail','skill-points','guide-tip','journey-status','travel-tip'])this.ui.el(id).textContent='';
+  for(const id of ['quest-route','guide-route','quest-title','quest-npc','quest-dialog','quest-objective','quest-reward','quest-eligibility','quest-reason','skill-status','skill-detail','skill-points','guide-tip','journey-status','travel-tip'])this.ui.el(id).textContent='';
  }
  task(){return this.data.quests.rows.find(q=>String(q.id)===this.quest.value)}
  row(){return this.data.skills.rows.find(r=>r.key===this.skill.value)}
@@ -228,7 +236,7 @@ class Adventure{
    Object.assign(option.dataset,{map:q.map,state:q.state,near:q.near,cell:q.cell,allowed:q.allowed});
    set(option,(q.state===0&&!q.allowed?'未接取':phase[q.state])+' · '+({main:'主线',side:'支线',bounty:'悬赏',challenge:'挑战'}[q.category]||'任务')+' '+q.id+' '+q.title);
   }
-  set(this.guide,advice(w));
+  set(this.guide,this.guidance?.(w)??advice(w));
  }
  paint(){
   if(!this.data)return;
@@ -266,6 +274,9 @@ class Adventure{
   set(el('quest-npc'),t.npc+' · '+t.map+' ('+t.cell+')');
   set(el('quest-dialog'),t.dialog);set(el('quest-objective'),t.objective);
   set(el('quest-reward'),t.reward);set(el('quest-reason'),t.reason||'');
+  const eligibility=el('quest-eligibility');
+  set(eligibility,handInStatus(t));
+  eligibility.hidden=t.state!==1;
   const step=routeStep(this.game.w,this.index,t.map);
   set(el('quest-route'),step.type==='here'?'':step.note);
   set(el('quest-go'),step.type==='here'?'靠近':step.label);
@@ -303,6 +314,6 @@ class Adventure{
   ctx.beginPath();ctx.arc(0,0,25+5*Math.sin(performance.now()/95),0,2*Math.PI);ctx.stroke();ctx.restore();
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={skillShortcut,castFields,advice,skillDetails,Adventure,markers,routeIndex,routeStep};
+if(typeof module==='object'&&module.exports)module.exports={handInStatus,skillShortcut,castFields,advice,skillDetails,Adventure,markers,routeIndex,routeStep};
 root.RemakeAdventure=Adventure;
 })(globalThis);

@@ -80,10 +80,47 @@ function validateWorld(world){
   if(t.render_kind===KIND&&o.fade_enabled)fail('marked fade');
  }
 }
+// Readback changes Canvas rounding on ob063's translucent pixels. Only
+// this static asset uses explicit source-over on the opaque world. Keep
+// the ordinary sprite path for all other textures and animated frames.
+const fadeSources=new WeakMap();
+function fadeSource(ctx,atlas,t){
+ const cached=fadeSources.get(atlas);
+ if(cached?.texture===t)return cached.source;
+ const canvas=ctx.canvas.ownerDocument.createElement('canvas');
+ canvas.width=t.w;canvas.height=t.h;
+ const paint=canvas.getContext('2d',{willReadFrequently:true});
+ if(!paint)return null;
+ paint.drawImage(atlas,t.sx,t.sy,t.w,t.h,0,0,t.w,t.h);
+ const source=paint.getImageData(0,0,t.w,t.h).data;
+ canvas.width=canvas.height=0;
+ fadeSources.set(atlas,{texture:t,source});
+ return source;
+}
+function fade(ctx,atlas,t,x,y){
+ const left=Math.max(x,0),top=Math.max(y,0),right=Math.min(ctx.canvas.width,x+t.w),bottom=Math.min(ctx.canvas.height,y+t.h);
+ if(right<=left||bottom<=top)return true;
+ const source=fadeSource(ctx,atlas,t);
+ if(!source)return false;
+ const region=ctx.getImageData(left,top,right-left,bottom-top),data=region.data;
+ let dest=0;
+ for(let row=top;row<bottom;row++){
+  let src=((row-y)*t.w+left-x)*4;
+  for(let col=left;col<right;col++,src+=4,dest+=4){
+   const a=source[src+3]*128;
+   if(!a)continue;
+   const keep=65025-a;
+   for(let i=0;i<3;i++)data[dest+i]=Math.round((source[src+i]*a+data[dest+i]*keep)/65025);
+  }
+ }
+ ctx.putImageData(region,left,top);
+ return true;
+}
 function draw(ctx,atlas,o,t,camera,opacity){
  if(t.render_kind===NO_WRITE)return; // No canvas access, even bounds/alpha.
  const x=Math.round(o.x+t.dx-camera.x),y=Math.round(o.y+t.dy-camera.y);
  if(t.render_kind===undefined){
+  if(opacity===128/255&&t.source==='ob063.an'&&o.speed===0&&ctx.canvas?.ownerDocument&&fade(ctx,atlas,t,x,y))return;
   ctx.globalAlpha=opacity;ctx.drawImage(atlas,t.sx,t.sy,t.w,t.h,x,y,t.w,t.h);ctx.globalAlpha=1;return;
  }
  // Selection has validated kind, bounds, no mirror/fade, and sparse pixels.

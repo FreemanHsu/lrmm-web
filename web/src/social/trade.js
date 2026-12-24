@@ -35,7 +35,7 @@ global.RemakeTrade=function(node,send){
  const history=make('details','','trade-history');
  panel.className='play-panel';panel.setAttribute('aria-labelledby',title.id);
  toggle.setAttribute('aria-controls',panel.id);status.setAttribute('role','status');
- node.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'&&!e.isComposing&&!panel.hidden)open(false)};
+ node.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229&&!panel.hidden)open(false)};
  panel.append(row(title,close),body,status);node.replaceChildren(toggle,panel);
  let trade,game,inventory,flight,editor,stamp,historyStamp;
  const retired=new Set();
@@ -234,18 +234,20 @@ global.RemakeTrade=function(node,send){
   }else{
    const mine=nameOf(t.sides,t.self),other=t.sides.find(s=>s!==mine);
    const until=new Date(t.expires).toLocaleTimeString('zh-CN');
-   content.push(row(make('strong',other.name+' · 版本 '+t.revision),make('small','有效至 '+until)));
+   const summary=row(make('strong',other.name+' · 版本 '+t.revision),make('small','有效至 '+until));
+   content.push(summary);
    if(invited){
     editor=null;
     const incoming=t.from!==t.self;
     content.push(make('span',incoming?'对方邀请你交易。':'已邀请，等待对方回应。'),
      row(...(incoming?[command('accept','接受交易')]:[]),command('cancel',incoming?'拒绝交易':'撤回邀请')));
    }else{
+    summary.append(command('cancel','取消交易'));
     content.push(quote(t.sides));
     const key=JSON.stringify([t.id,inventory,terms(mine)]);
     if(editor?.key!==key)editor={...makeEditor(mine,other),key};
     else Object.assign(editor,{mine,other});
-    content.push(...editor.lines,row(command('offer','提交报价'),command('lock','锁定报价'),command('confirm','最终确认'),command('cancel','取消交易')));
+    content.push(...editor.lines,row(command('offer','提交报价'),command('lock','锁定报价'),command('confirm','最终确认')));
    }
   }
   body.replaceChildren(...content,history);controls();

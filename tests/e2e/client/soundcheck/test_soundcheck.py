@@ -40,7 +40,10 @@ class TestAudio(unittest.TestCase):
 
     def test_source_limits(self):
         source=(lab.ROOT/'web/src/world/view.js').read_text()
-        self.assertIn('if(!retainMusic){this.sounds.clear();this.sounds.enabled.checked=false}',source)
+        # Other scene resources share this branch. Assert both audio actions
+        # within that branch without pinning unrelated resource cleanup.
+        self.assertRegex(source, r'if\s*\(\s*!retainMusic\s*\)\s*\{[^{}]*'
+                                 r'this\.sounds\.clear\(\);\s*this\.sounds\.enabled\.checked\s*=\s*false\b')
         self.assertIn("if(mini.hidden)this.sounds.play('close')",source)
         self.assertIn('this.output.gain.value=Number(volume.value)',source)
         self.assertIn('document.hidden||!this.enabled.checked||!this.output.gain.value',source)

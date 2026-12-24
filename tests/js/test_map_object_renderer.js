@@ -1,6 +1,44 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 global.window={};for(const name of ['src/world/effects','src/world/objects'])vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/'+name+'.js','utf8'));
 const R=window.MapObjectRenderer;
+{
+ // Opaque world, nonzero atlas origin and a crop on the top and left.
+ const data=new Uint8ClampedArray([1,2,3,255,255,0,9,255,17,8,2,255]);
+ const src=new Uint8ClampedArray(32);
+ src.set([255,127,0,255,0,255,128,128,19,30,41,0],20);
+ const frame={source:'ob063.an',dx:0,dy:0,sx:8,sy:10,w:4,h:2};
+ const sprite={x:0,y:0,fade_enabled:true,speed:0};
+ let copies=0,reads=0;
+ const cache={
+  drawImage(atlas,...coords){assert.deepEqual(coords,[8,10,4,2,0,0,4,2]);copies++},
+  getImageData(){return {data:src}}
+ };
+ const ctx={
+  canvas:{width:3,height:1,ownerDocument:{createElement(){return {getContext:()=>cache}}}},
+  getImageData(...args){assert.deepEqual(args,[0,0,3,1]);reads++;return {data}},
+  putImageData(region,x,y){assert.equal(region.data,data);assert.equal(x+y,0)}
+ };
+ const atlas={};
+ const paint=(source,offset)=>R.draw(ctx,source,sprite,frame,offset,128/255);
+ paint(atlas,{x:1,y:1});
+ assert.deepEqual([...data],[128,65,1,255,191,64,39,255,17,8,2,255]);
+ paint(atlas,{x:1,y:1});
+ assert.equal(data[0],192);
+ assert.equal(copies,1);
+ paint({}, {x:1,y:1});
+ assert.equal(copies,2);
+ paint({}, {x:4,y:1});
+ assert.equal(copies,2);
+ assert.equal(reads,3);
+ let motion;
+ ctx.drawImage=(image,...coords)=>{motion=[ctx.globalAlpha,image,...coords]};
+ R.draw(ctx,atlas,{...sprite,speed:1},frame,{x:0,y:0},128/255);
+ assert.deepEqual(motion,[128/255,atlas,8,10,4,2,0,0,4,2]);
+ R.draw(ctx,atlas,sprite,{...frame,source:'ob010.an'}, {x:1,y:1},128/255);
+ assert.deepEqual(motion,[128/255,atlas,8,10,4,2,-1,-1,4,2]);
+ assert.equal(ctx.globalAlpha,1);
+ assert.equal(reads,3);
+}
 const t={render_kind:'marked-rgb565-v1',dx:0,dy:0,w:3,h:1,mirror:false,sparse_frame:{records:2,payload_bytes:20,pixels:[[0,0,28,0x21],[1,0,29,0]]}};
 const obj={x:0,y:0,texture:0,fade_enabled:false};
 R.validateWorld({textures:[t],objects:[obj]});

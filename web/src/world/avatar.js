@@ -67,6 +67,20 @@ function compactClip(image,pack,clip){
   return strip;
  }catch{return null}
 }
+// Each atlas includes the original body, hair tint and weapon layers together.
+// A shared bank changes only the pixels. Equipment IDs stay on the actor row.
+function extraBank({type,head,weapon,armor}){
+ const map=root.GEAR_MOTION,entry=map?.weapons?.[weapon];
+ if(!Number.isInteger(weapon)||entry?.[0]!==type||![2,3,4,9].includes(entry[1])||
+    armor&&!map.armor?.includes(armor))return;
+ const stem=type+'-'+entry[1],pack=map.packs?.[stem];
+ if(pack?.character_type!==type||pack.color!==head||pack.atlas!=='appearance/gear-'+stem+'.png'||
+    pack.equipment?.weapon?.image_number!==entry[1]||pack.equipment?.armor?.item!==0||
+    pack.color_rendering?.layer!==4||pack.color_rendering?.mode!=='hair_tint'||
+    !Array.isArray(pack.clips)||!Array.isArray(pack.anchor)||!pack.atlas_columns||
+    !pack.tile_width||!pack.tile_height)return;
+ return pack;
+}
 class AvatarRenderer {
  constructor(catalog){this.catalog=catalog||{};this.current=null;this.image=null;this.reason='外观尚未同步';this.cache=new Map();this.selectionRevision=0;this.selectionKey=null}
  clear(){this.selectionRevision++;this.selectionKey=null;this.current=null;this.image=null;this.reason='外观尚未同步';this.remote=false;this.clipCache=null}
@@ -104,11 +118,24 @@ class AvatarRenderer {
   if(weapon===null||armor===null)return;
   return this.loadAppearance(type,weapon,armor,color,valid);
  }
- async loadAppearance(type,weapon,armor,color,valid){
-  const key=`${type}:${weapon}:${armor}:${color}`;
+ async selectActor(row,base,remote,valid=()=>true){
+  const bank=extraBank(row);
+  if(bank){
+   this.clear();this.remote=remote;
+   const revision=this.selectionRevision;
+   await this.loadAppearance(row.type,row.weapon,row.armor,row.head,valid,bank);
+   if(this.current||revision!==this.selectionRevision||!valid())return;
+  }
+  // Retain the published v0.10 fallback for missing or undecodable assets.
+  const fallback=this.select(base,valid);
+  this.remote=remote;
+  await fallback;
+ }
+ async loadAppearance(type,weapon,armor,color,valid,bank){
+  const key=bank?bank.atlas:`${type}:${weapon}:${armor}:${color}`;
   const revision=this.selectionRevision;this.selectionKey=key;
   const selected=()=>this.selectionRevision===revision&&this.selectionKey===key&&valid();
-  const pack=this.catalog[key];
+  const pack=bank||this.catalog[key];
   if(!pack?.supported||pack.render_profile!=='hair-layer4-v2'){if(selected())this.reason='此角色装备与颜色组合尚未导出';return}
   try{
    let image=this.cache.get(key);
@@ -122,9 +149,12 @@ class AvatarRenderer {
   const x=actor.pos.x-camera.x,y=actor.pos.y-camera.y,pack=this.current;
   if(!pack||!this.image){ctx.fillStyle='#d7e9e3';ctx.beginPath();ctx.arc(x,y-14,10,0,Math.PI*2);ctx.fill();ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('角色外观待加载',x,y+16);ctx.textAlign='start';return}
   const direction=pose?.direction??actor.direction;
-  const clip=pack.clips.find(c=>c.action===action&&c.direction===direction)||pack.clips.find(c=>c.action===0&&c.direction===direction);
+  // Remake poses only. Legacy explicit frame selection has its own clock.
+  if(actor.pose!=null&&!pose)action=actor.pose;
+  const usable=c=>c.direction===direction&&c.duration_ms>0&&c.steps?.length;
+  const clip=pack.clips.find(c=>c.action===action&&usable(c))||pack.clips.find(c=>c.action===0&&usable(c));
   if(!clip)return;
-  let time=actor.elapsed%clip.duration_ms,frame=clip.steps.at(-1);
+  let time=(actor.poseElapsed??actor.elapsed)%clip.duration_ms,frame=clip.steps.at(-1);
   if(pose&&clip.action===pose.action&&Number.isInteger(pose.step)&&pose.step>=0&&pose.step<clip.steps.length)frame=clip.steps[pose.step];
   else for(const step of clip.steps){if(time<step.ms){frame=step;break}time-=step.ms}
   const w=pack.tile_width,h=pack.tile_height,columns=pack.atlas_columns;

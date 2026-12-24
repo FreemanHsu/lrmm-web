@@ -32,6 +32,10 @@ test('starter guide distinguishes unlocking, wearing, and deployment',()=>{
  assert.match(advice(w),/初宠/);
  w.game.grants.pet=true;
  assert.match(advice(w),/出战/);
+ w.pets=[{}];w.player={level:2};
+ Object.assign(w.game,{skills:{points:0},pets:{mix_skill:0,dex:{recipes:[]}}});
+ assert.match(advice(w),/已解锁/);
+ assert.doesNotMatch(advice(w),/奶嘴鹰|主副顺序/);
 });
 test('shared entry opens the remake only on the local game profiles',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
@@ -65,6 +69,8 @@ test('skill shortcuts ignore consumed keys, composition, held keys and editable 
  const {skillShortcut}=require('../../web/src/gameplay/adventure.js');
  const key={key:'9',target:{}};
  assert.equal(skillShortcut(key),8);
+ assert.equal(skillShortcut(key,true),-1);
+ assert.equal(skillShortcut({...key,shiftKey:true}),-1);
  assert.equal(skillShortcut({...key,key:'1'}),0);
  for(const extra of [{key:'0'},{key:'a'},{keyCode:229},{isComposing:true},{repeat:true},
    {metaKey:true},{altKey:true},{ctrlKey:true},{defaultPrevented:true},{target:{closest:()=>true}}]){
@@ -93,4 +99,12 @@ test('manual skill selection and quick casts share the same cooldown, busy and c
  assert.equal(quick.disabled,false);assert.equal(nodes['skill-cast'].disabled,false);
  a.cast(row);assert.deepEqual(sent,[['cast',{key:'heal'}]]);
  assert.equal(castFields({pet:true,key:'bite'},null,{id:'x',place:'team',hp:1,effective_hp:0}),undefined);
+});
+test('quest hand-in status follows the current server task and NPC range',()=>{
+ const {handInStatus}=require('../../web/src/gameplay/adventure.js');
+ const active={state:1,near:true,allowed:true};
+ assert.equal(handInStatus(active),'可交付');
+ assert.equal(handInStatus({...active,allowed:false}),'暂不可交付');
+ assert.equal(handInStatus({...active,near:false}),'交付需靠近任务人物');
+ for(const state of [0,2])assert.equal(handInStatus({...active,state}),'');
 });

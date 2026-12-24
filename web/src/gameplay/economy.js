@@ -7,6 +7,10 @@ const collection=typeof module==='object'&&module.exports?require('./collection.
 const {parts,detail}=collection;
 const bySlot=(a,b)=>a.slot-b.slot;
 const valid=n=>Number.isSafeInteger(n)&&n>0;
+function appearanceText(def,kind){
+ if(def.part==='weapon'&&root.GEAR_MOTION?.weapons?.[kind]?.[1]>1)return '按职业武器图组显示';
+ return def.level>=20&&['armor','weapon'].includes(def.part)?'沿用职业基础造型':'';
+}
 function refinement(i){
  return (Number(i.upgrade)>0?' +'+i.upgrade:'')+(Number(i.misses)>0?' · 连败 '+i.misses:'');
 }
@@ -311,7 +315,7 @@ class RemakeEconomy {
   const selected=g.bag?.find(i=>i.id===this.selection);
   const def=selected&&e.items[selected.kind];
   set(el('item-name'),selected?'格 '+(selected.slot+1)+' · '+def.name+detail(selected):'先选择背包物品');
-  set(el('item-description'),def?[def.description,def.level>=20&&['armor','weapon'].includes(def.part)?'沿用职业基础造型':'',def.level?'Lv.'+def.level:'',def.limit>1?'堆叠上限 '+def.limit:''].filter(Boolean).join(' · '):'移动整格物品，拆分或合堆时填写数量。');
+  set(el('item-description'),def?[def.description,appearanceText(def,selected.kind),def.level?'Lv.'+def.level:'',def.limit>1?'堆叠上限 '+def.limit:''].filter(Boolean).join(' · '):'移动整格物品，拆分或合堆时填写数量。');
   const amount=el('item-amount').valueAsNumber,slot=el('item-slot').valueAsNumber;
   const destination=!selected||!valid(slot)||slot>80||slot===selected.slot+1;
   disable('item-sort');disable('item-move',destination);
@@ -349,6 +353,6 @@ class RemakeEconomy {
   }
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={RemakeEconomy,order,available,displayedOffer};
+if(typeof module==='object'&&module.exports)module.exports={RemakeEconomy,order,available,displayedOffer,appearanceText};
 else root.RemakeEconomy=RemakeEconomy;
 })(globalThis);
