@@ -34,11 +34,17 @@ flowchart LR
 | [social](../web/src/social/) | 聊天、好友、队伍、交易与公会 |
 | [ui](../web/src/ui/) · [styles](../web/styles/) | 登录、选角、战斗界面、小地图、音乐与样式 |
 
+[窗口管理](../web/src/ui/windows.js) 处理独立面板、焦点和边界。[常驻区](../web/src/ui/dock.js) 连接面板与快捷入口，[快捷栏](../web/src/ui/shortcuts.js) 处理绑定和目标。[新手引导](../web/src/ui/guide.js) 从当前进度生成下一步建议。检查变更时需同时覆盖面板开关、输入法组合、窗口切换、断线重登与角色切换，核实旧面板不会发出新命令。
+
 ## 资源与发布
 
 [资源工具](../scripts/assets.py) 在临时目录构建，逐项校验文件与服务端地图后，再安装到 `web/assets/`。Go [静态服务](../server/internal/httpapi/assets.go) 根据首页和已发布的资源清单限制可访问的文件。未列入清单的配置、数据库和调试文件均不对浏览器开放。
 
 源码 URL 与磁盘路径对应，例如 `/src/main.js` 对应 `web/src/main.js`。生成文件保留清单指定的 URL，例如 `/world-data.js` 对应 `web/assets/world-data.js`。服务端先检查请求白名单，再定位磁盘文件。发布打包使用磁盘路径，详见[资源管线](../server/world/README.md)。
+
+[地图物件动画](../tools/build_map_motion.py)和[装备动作](../tools/build_gear_motion.py)与角色素材一起生成。更换客户端素材后，重新运行 `make assets` 和 `make check-assets`。
+
+有摘要的静态资源使用强 ETag 和 `private, no-cache`。每次复用都要重新验证。开发时文件身份、大小或修改时间变化会改用 `no-store`。换包测试须区分首次下载和条件请求，核对响应标签与当前安装文件的 SHA-256，不能只看文件名和时间。
 
 [发布目录](../server/content/v010.json) 固化内容规则和资源指纹。地图通行数据由 Go 内嵌图集提供。更新图片、规则和数据库结构分别需要校验资源、确认内容版本和运行迁移，具体见[内容发布](../server/content/PUBLISH.md)。
 

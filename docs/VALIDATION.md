@@ -10,7 +10,7 @@
 | `make test-acceptance` | `scripts/test.sh --acceptance`，含客户端、验收工具及地图发布单测 | Apple Silicon Mac，先运行 `make setup` |
 | `make check-assets` | 资源摘要、重建发布目录、静态白名单、扩展地图与寻路 | 已执行 `make setup` 和 `make assets` |
 | `make test-integration` | `server/s1 test`，含 PostgreSQL 写入与 Go 竞态检查 | PostgreSQL 17、专用 test 库 |
-| `make test-e2e` | `server/s1 browser`，双人建角、跨图、重启与下线 | 独立 e2e 库、Google Chrome、Playwright 和完整素材 |
+| `make test-e2e` | `server/s1 browser`，双人建角、独立窗口、跨图、重启与下线 | 独立 e2e 库、Google Chrome、Playwright 和完整素材 |
 
 `make test` 合并客户端和服务端单测。未生成素材时，真实地图渲染用例会跳过。构建后重新执行，检查跳过数为零。原来的 `sh scripts/test.sh --client-11` 仍可单独运行客户端验收工具单测。内容编译用例固定调用 `/opt/homebrew/bin/go` 并使用 `server/s1 build` 准备的工作树模块缓存。
 
