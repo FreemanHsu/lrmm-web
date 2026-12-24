@@ -62,6 +62,15 @@ def walk(pages, zone):
         p.locator(f'#world[data-map="{zone}"][data-moving="false"]').wait_for(timeout=120000)
 
 
+def owl_base(before, eligible):
+    # Standard rules, 023 tutorial owl. Below level 4 the authored 24 XP
+    # doubles. At level 4 the standard tutorial cap is 4 * 2 before sharing.
+    # Eight fresh encounters never approach the level 5 threshold.
+    lowest = min(before[i][0] for i in eligible)
+    assert 0 <= lowest < 290
+    return 48 if lowest < 139 else 8
+
+
 def fight(pages, ids, group):
     a, b, c = pages
     for p in (a, b):
@@ -85,9 +94,10 @@ def fight(pages, ids, group):
     assert delta[2] == (0, 0) and sum(g for _, g in delta) == 40, delta
     eligible = [i for i, (x, g) in enumerate(delta) if x or g]
     assert len(eligible) in (1, 2)
-    assert sum(x for x, _ in delta) == (72 if len(eligible) == 2 else 48), delta
+    base = owl_base(before, eligible)
+    assert sum(x for x, _ in delta) == base * (150 if len(eligible) == 2 else 100) // 100, delta
     world.record('owl death', mode=current['mode'], eligible=len(eligible), delta=delta)
-    return enemy, dict(delta=delta, mode=current['mode'], version=current['version'])
+    return enemy, dict(before=before, delta=delta, mode=current['mode'], version=current['version'])
 
 
 def verify(ids, group, observed, ledger, deaths):
@@ -105,7 +115,8 @@ def verify(ids, group, observed, ledger, deaths):
         assert {str(s['character_id']) for s in shares} == set(members)
         assert len({s['settled_at'] for s in shares}) == 1
         shared += len(shares) == 2
-        assert sum(s['hero_xp'] for s in shares) == 48 * (150 if len(shares) == 2 else 100) // 100
+        base = owl_base(event['before'], [ids.index(i) for i in members])
+        assert sum(s['hero_xp'] for s in shares) == base * (150 if len(shares) == 2 else 100) // 100
         assert sum(s['gp'] for s in shares) == 40
         for s in shares:
             owner = str(s['character_id'])
@@ -114,10 +125,10 @@ def verify(ids, group, observed, ledger, deaths):
             assert s['mode'] == event['mode'] and s['members'] == shares[0]['members']
             assert sorted(s['members']) == sorted(members)
             assert s['share_cursor'] == shares[0]['share_cursor']
-            assert (s['base_xp'], s['base_gp']) == (48, 40)
+            assert (s['base_xp'], s['base_gp']) == (base, 40)
             assert not s['pet_xp'] and s['forfeit_gp'] == 0
             assert (s['hero_xp'], s['gp']) == tuple(event['delta'][ids.index(owner)])
-            assert (s['hero_xp'], s['gp']) == ((36, 20) if len(shares) == 2 else (48, 40))
+            assert (s['hero_xp'], s['gp']) == ((base * 3 // 4, 20) if len(shares) == 2 else (base, 40))
             if owner == d['killer']:
                 assert s['version'] == d['version']
             assert [g['delta'] for g in ledger[owner]['gp'] if g['version'] == s['version']] == [s['gp']]

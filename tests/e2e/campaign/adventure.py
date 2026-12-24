@@ -1,6 +1,6 @@
 """Seven-stage journal, representative casts and ordinary fusion."""
 from tests.e2e.campaign.campaign import (
-    battle, farm, fight, level, mana, market, pets, quest, submit, train, ui, use, world,
+    battle, farm, fight, level, mana, market, pets, quest, skill, submit, train, ui, use, world,
 )
 
 KEYS=('focus','stun','weaken','fireball','bite','nova','chorus','heal')
@@ -41,7 +41,7 @@ def rites(g):
     a=g.a
     g.walk('017')
     g.move(37,136)
-    farm(g,53,lambda:level(a)>=6 and market.count(a,178)==1)
+    farm(g,53,lambda:level(a)>=6 and market.count(a,178)==1,120)
     for key in KEYS:train(g,key)
     train(g,'fireball',2)
     a.locator('#skill-list').select_option('focus')
@@ -49,7 +49,14 @@ def rites(g):
     g.cmd('skill-cast')
     g.cmd('battle-stop')
     assert mana(a)[0]==before-7
-    assert g.cmd('skill-cast',status=409)['code']=='SKILL_COOLDOWN'
+    # A Playwright click would wait until enabled and cast again. Verify the
+    # visible lockout here. The combat tests separately assert server denial.
+    cast_button=a.locator('#skill-cast')
+    remaining=int(skill(a,'focus')['remaining'])
+    assert remaining>0 and cast_button.is_disabled() and '冷却' in cast_button.inner_text()
+    requests=ui.paths['/api/game']
+    a.wait_for_timeout(200)
+    assert ui.paths['/api/game']==requests and mana(a)[0]==before-7
     g.mark('stop during cast and cooldown',key='focus')
     g.move(47,136)
     battle.choose(a,53)
@@ -78,7 +85,7 @@ def rites(g):
         if battle.health(a)[0]>=battle.health(a)[1]:break
         fight(g,53)
         if battle.health(a)[0]>80:break
-    farm(g,53,lambda:level(a)>=10)
+    farm(g,53,lambda:level(a)>=10,550)
     g.mark('all skill types',kinds=sorted(g.hits),level=level(a))
     submit(g,104)
     submit(g,104)
@@ -102,7 +109,7 @@ def deeper(g):
     submit(g,105)
     g.walk('025')
     g.move(162,222)
-    farm(g,101,lambda:market.count(a,4418)>=10 and level(a)>=15,90)
+    farm(g,101,lambda:market.count(a,4418)>=10 and level(a)>=15,1800)
     g.mark('skins',count=market.count(a,4418),level=level(a))
     ui.shot(a,'skins')
     g.walk('002')

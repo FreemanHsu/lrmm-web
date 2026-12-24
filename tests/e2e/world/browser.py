@@ -4,11 +4,15 @@ import importlib.util
 import json
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from tests.e2e.windows import expose, panels
+
 spec=importlib.util.spec_from_file_location('s1',ROOT/'tests/e2e/login/browser.py')
 ui=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ui)
@@ -184,6 +188,13 @@ def run(browser):
     pair(pages,'057',254,1)
     check_public(reset(a),ids[2])
     check_public(reset(b),ids[0])
+    # Opening a child window must reveal its parent without affecting the peer.
+    expose(a, '#gear-list')
+    assert a.locator('#window-bag').is_visible() and a.locator('#gear-list').is_visible()
+    assert b.locator('#window-bag').is_hidden() and b.locator('#window-equipment').is_hidden()
+    panels(a, 'pets')
+    assert a.locator('#pet-list').is_visible() and a.locator('#window-bag').is_hidden()
+    panels(a)
     box=screen(b).bounding_box()
     screen(b).click(button='right',position=dict(x=box['width']/2,y=box['height']/2-20))
     assert names[0] in b.locator('#player-menu').inner_text()

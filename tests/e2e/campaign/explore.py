@@ -1,4 +1,5 @@
 """Follow the published gates on foot. The island station is a paid UI action."""
+from tests.e2e.campaign.itinerary import MAPS, GATES
 from tests.e2e.campaign.maps import ROUTES, ZONES
 from tests.e2e.campaign.campaign import fight, market, ui, world
 
@@ -104,7 +105,7 @@ def run(g):
             g.move(91,110,p)
         world.check_public(g.snapshot(g.b),g.ids[0])
     for name in ('starter','islands','main'):tour(g,name)
-    assert set(ZONES)==g.visited
+    assert MAPS==g.visited
     g.mark('37 verified maps',visited=sorted(g.visited))
     if not getattr(g,'island_gates',False):
         for p in g.pages:
@@ -113,5 +114,5 @@ def run(g):
         for p in g.pages:g.travel('057',p)
         g.island_gates=True
     normal(g,'057',both=False)
-    assert len(g.gates)==88
+    assert g.gates==GATES
     g.mark('88 gate directions verified')

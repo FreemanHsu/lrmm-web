@@ -7,6 +7,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from tests.e2e.combat import browser as battle
+from tests.e2e.windows import dismiss, expose, panels
 from tests.integration import audit
 
 world = battle.world
@@ -19,6 +20,11 @@ command = battle.command
 
 
 def panel(p, show=True):
+    if show and panels(p, 'bag'):
+        return
+    if not show and p.locator('#window-bag').count():
+        dismiss(p, only=('equipment', 'storage', 'shop', 'bag'))
+        return
     if p.locator('#economy-panel').is_visible() != show:
         p.locator('#economy-toggle').click()
     p.locator('#economy-panel').wait_for(state='visible' if show else 'hidden')
@@ -33,12 +39,14 @@ def count(p, kind, container='game-bag'):
 
 
 def choose(p, kind, index=0, container='game-bag'):
+    expose(p, '#'+container)
     row = items(p,kind,container).nth(index)
     row.locator('button').click()
     return row.get_attribute('data-id')
 
 
 def fill(p, selector, number):
+    expose(p, '#'+selector)
     p.locator('#'+selector).fill(str(number))
 
 
@@ -62,6 +70,7 @@ def starter(p, i, *, prior_gold=0, auto=False):
     panel(p,False)
     if not auto:
         command(p,'game-auto')
+    expose(p,'#game-auto')
     p.locator('#game-auto[aria-pressed="true"]').wait_for()
     p.wait_for_timeout(250)
     armed = world.reset(p)['world']['game']

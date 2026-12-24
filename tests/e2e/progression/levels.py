@@ -9,6 +9,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
+from tests.e2e.windows import panels
 from tests.integration import audit
 from tests.e2e.pets import browser as pets
 from tests.e2e.campaign import campaign, reconcile
@@ -106,6 +107,7 @@ def travel(p, dest):
     src = snapshot(p)['world']['travel']
     move(p, *src['cell'])
     before = market.gold(p)
+    panels(p,'map')
     p.locator('#travel-list').select_option(dest)
     cmd(p, 'travel-submit')
     arrive(p, dest)
@@ -115,8 +117,9 @@ def travel(p, dest):
 
 def shop(p, cell):
     move(p,*cell)
-    market.panel(p)
-    p.locator('#shop-open').click()
+    if not panels(p, 'shop'):
+        market.panel(p)
+        p.locator('#shop-open').click()
     p.locator('#shop-tier').select_option('1')
     before = market.gold(p)
     counts = [market.count(p,k) for k in (4338,4339)]
@@ -150,6 +153,7 @@ def equip(p, spec):
         cmd(p,'item-equip')
     market.panel(p,False)
     cmd(p,'game-auto')
+    panels(p,'skills')
     options = p.locator('#skill-list option').evaluate_all('a=>a.map(n=>n.value)')
     assert set(options).intersection(SKILLS) == {SKILLS[template]}
     for key, rank in [(SKILLS[template],1+(level>=60)+(level>=120)),('nova',1)]:
@@ -162,6 +166,7 @@ def equip(p, spec):
     assert all(it['bound'] for it in g['economy']['gear'].values())
     world.record('boundary', level=level, template=template, skill=SKILLS[template], target=kind)
     ui.shot(p,f'level-{level}-{template}')
+    panels(p)
     if zone=='094':
         p.locator('#minimap-toggle').click()
         p.locator('#minimap-canvas').wait_for()

@@ -8,6 +8,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
+from tests.e2e.windows import expose
 from tests.e2e.world import browser as world
 
 ui = world.ui
@@ -18,6 +19,7 @@ record = world.record
 
 
 def command(page, control, status=200):
+    expose(page, '#'+control)
     with page.expect_response(ui.BASE+'/api/game') as r:
         page.locator('#'+control).click()
     payload = r.value.json()
@@ -32,6 +34,7 @@ def choose(page, kind):
     option = page.locator(f'#monster-list option[data-kind="{kind}"]').first
     option.wait_for(state='attached', timeout=16000)
     enemy = option.get_attribute('value')
+    expose(page, '#monster-list')
     page.locator('#monster-list').select_option(enemy)
     return enemy
 
@@ -124,6 +127,7 @@ def run(browser):
         response = route.fetch()
         assert response.status == 200
         route.abort()
+    expose(a, '#grant-gold')
     a.route(ui.BASE+'/api/game', lose, times=1)
     with a.expect_response(lambda r:'/api/operations/' in r.url) as receipt:
         a.locator('#grant-gold').click()
@@ -164,12 +168,14 @@ def run(browser):
             key = drop.get_attribute('value')
             kind = drop.get_attribute('data-kind')
             for p in pages:
+                expose(p, '#drop-list')
                 p.locator('#drop-list').select_option(key)
             assert command(b,'drop-pickup',409)['code']=='PROTECTED'
             command(a,'drop-pickup')
             if int(kind)>100000:
                 a.locator(f'#pet-list option[data-kind="{int(kind)-100000}"]').first.wait_for(state='attached')
             else:
+                expose(a, '#game-bag')
                 a.locator(f'#game-bag [data-kind="{kind}"]').wait_for()
             assert not b.locator('#game-bag [data-kind]').count()
             picked = True

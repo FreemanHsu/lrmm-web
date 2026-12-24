@@ -7,6 +7,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 from tests.e2e.market import browser as market
+from tests.e2e.windows import expose
 from tests.integration import audit
 
 battle,world,ui=market.battle,market.world,market.ui
@@ -26,6 +27,7 @@ def byid(p,uid):
 
 
 def pet(p,uid,act,slot=None):
+    expose(p,'#pet-list')
     p.locator('#pet-list').select_option(uid)
     if slot is not None:
         p.locator('#pet-slot').fill(str(slot+1))
@@ -66,12 +68,14 @@ def summary(p):
 def solo(p,uid,kind):
     for _ in range(5):
         target=battle.choose(p,kind)
+        expose(p,'#pet-list')
         p.locator('#pet-list').select_option(uid)
         ans=command(p,'pet-attack',None)
         if 'code' not in ans:
             return target
         assert ans['code']=='INVALID_TARGET',ans
         with p.expect_response(ui.BASE+'/api/move'):
+            expose(p,'#battle-approach')
             p.locator('#battle-approach').click()
         p.wait_for_timeout(200)
         world.wait(p,moving='false')

@@ -129,13 +129,19 @@ def spell_practice(g):
                     observed.add(word)
                     ui.shot(a,'resist' if word=='抵挡了' else 'miss')
             if key not in checked:
-                if hostile:battle.choose(a,101)
+                # Never auto-wait a disabled control into a fresh cast. Leave
+                # service denial to combat's direct cooldown tests.
+                left=int(skill(a,key)['remaining'])
+                if not left:continue
                 assert a.locator('#quick-'+key).is_disabled()
+                button=a.locator('#skill-cast')
+                assert button.is_disabled() and '冷却' in button.inner_text()
                 remaining=pool()
-                assert g.cmd('skill-cast',status=409)['code']=='SKILL_COOLDOWN'
-                assert pool()==remaining
+                requests=ui.paths['/api/game']
+                a.wait_for_timeout(180)
+                assert ui.paths['/api/game']==requests and pool()==remaining
                 checked.add(key)
-                g.mark('cooldown refusal',key=key,mp=remaining)
+                g.mark('cooldown locked',key=key,mp=remaining,seconds=left,writes=0)
             g.mark('practice spell',key=key,result=outcome,mp=before,cost=cost)
         if len(checked)==len(KEYS) and len(observed)==3:break
     assert checked==set(KEYS) and '缺魔' in observed

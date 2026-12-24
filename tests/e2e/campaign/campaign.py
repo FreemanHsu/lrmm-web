@@ -1,5 +1,6 @@
 """Normal play from an empty character. All actionable IDs come from controls."""
 import re
+from tests.e2e.windows import expose
 from tests.e2e.pets import browser as pets
 
 market,battle,world,ui=pets.market,pets.battle,pets.world,pets.ui
@@ -34,6 +35,7 @@ def use(g,kind):
 
 def train(g,key,rank=1):
     p=g.a
+    expose(p,'#skill-list')
     p.locator('#skill-list').select_option(key)
     while int(skill(p,key)['level'])<rank:
         g.mark('learn',result=g.cmd('skill-learn')['result'])
@@ -41,15 +43,18 @@ def train(g,key,rank=1):
 def approach(g,n):
     p=g.a
     q=quest(p,n)
+    expose(p,'#quest-list')
     p.locator('#quest-list').select_option(str(n))
     if world.state(p)['map']!=q['map']:
         with p.expect_response(ui.BASE+'/api/move') as r:
+            expose(p,'#quest-go')
             p.locator('#quest-go').click()
         assert r.value.status==200
         g.arrive(p,q['map'])
         assert p.locator('#quest-list').input_value()==str(n)
     if quest(p,n)['near']!='true':
         with p.expect_response(ui.BASE+'/api/move') as r:
+            expose(p,'#quest-go')
             p.locator('#quest-go').click()
         assert r.value.status==200
         g.arrive(p,q['map'],q['cell'].split(','))
@@ -158,6 +163,17 @@ def start(g):
     world.nav(b,'057')
     g.mark('pearls verified')
 
+PRICE={2:30,4:60,0:20,1:20}
+
+
+def field_supplies(balance):
+    # Wild drops can end the hunt early. Reserve enough for the next revival.
+    for order in ({2:8,4:3,0:5,1:6},{2:4,4:1,0:2,1:3},{2:2,4:1,0:1,1:1}):
+        if sum(PRICE[k]*v for k,v in order.items())+100<=balance:
+            return order
+    raise ValueError('insufficient field reserve')
+
+
 def field(g):
     a,b=g.pages
     submit(g,2)
@@ -171,7 +187,11 @@ def field(g):
     pets.home(a)
     market.shop(a)
     market.storage(a)
-    buy(g,{2:8,4:3,0:5,1:6})
+    before=market.gold(a)
+    order=field_supplies(before)
+    buy(g,order)
+    assert market.gold(a)==before-sum(PRICE[k]*v for k,v in order.items())
+    g.mark('field supplies',budget=before,order=order,remaining=market.gold(a))
     g.cmd('pet-grant-2')
     g.starter=next(v['id'] for v in pets.roster(a) if v['kind']=='2' and int(v['hp']))
     g.mark('starter claimed')

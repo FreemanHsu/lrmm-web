@@ -5,12 +5,13 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
+from tests.e2e.campaign.itinerary import MAPS, GATES
 from tests.e2e.campaign.maps import ROUTES,ZONES
 from tests.integration import audit
 
 def routes(events):
     visits={e['zone']:e for e in events if e['event']=='new map'}
-    assert visits.keys()==ZONES.keys()
+    assert visits.keys()==MAPS
     for name,route in ROUTES.items():
         steps=[e for e in events if e['event']=='itinerary' and e['route']==name]
         assert [e['index'] for e in steps]==list(range(len(route)))
@@ -25,17 +26,18 @@ def routes(events):
             key=(e['origin'],i)
             assert key not in passed
             passed[key]=e
-    paths={(zone,i) for zone,z in ZONES.items() for i,_ in enumerate(z['portals'] or [])}
+    paths=GATES
     assert len(paths)==88 and passed.keys()==paths
     return visits,passed
 
 def walks(folder,visits,passed):
     # No account names, random identifiers or credentials in the portable table.
-    out=['# v0.3 浏览器逐图实走记录','',
+    out=['# S6 浏览器实走记录（37 张历史路线图）','',
          '用 [复核脚本](verify.py) 从本轮浏览器事件生成。时间为主角色自双端就绪起的墙钟秒数。首站取首次停下并完成画面检查的落点，途中穿行不计首站。版本与源摘要见[地图台账](../../../server/world/maps.tsv)。',
-         '', '两人按[路线表](maps.py)完成 61 步寻路、旅行及站内移动，每一步在目标格互见。另逐个走到所有普通出口，按出口格区分同图间的多条路。057 与 111、130 间为往返旅行，未计入 88 条普通门。','',
+         '', '两人按[路线表](maps.py)完成 61 步寻路、旅行及站内移动，每一步在目标格互见。另逐个走到路线内的全部普通出口，按出口格区分同图间的多条路。057 与 111、130 间为往返旅行，未计入 88 条普通门。','',
          '|编号|地图|首站坐标|入图层|墙钟秒|普通出口数|','|---|---|---|---:|---:|---:|']
-    for zone,z in sorted(ZONES.items()):
+    for zone in sorted(MAPS):
+        z=ZONES[zone]
         v=visits[zone]
         out.append(f"|{zone}|{z['label']}|{v['cell']}|{v['layer']}|{v['wall']:.1f}|{len(z['portals'] or [])}|")
     out.extend(['','## 逐门核对','',
@@ -82,7 +84,7 @@ def check(folder):
         prev=row
     assert len(docs)>=2 and active>=7200 and abs(active-timing['active'])<0.02
     assert not summary['errors']
-    assert set(summary['visited'])==ZONES.keys()
+    assert set(summary['visited'])==MAPS
     visits,paths=routes(events)
     assert set(map(tuple,summary['exits']))==paths.keys()
     assert {e['quest'] for e in events if e['event']=='quest' and e['state']==2}=={1,2,138,139,104,105,106}
@@ -92,7 +94,13 @@ def check(folder):
     assert {e['id'] for e in events if e['event']=='independent login' and e['old_status']==401}==set(ids)
     assert events[-1]['event']=='stage passed' and events[-1]['stage']=='reconcile'
     assert set(summary['skills'])=={'fireball','heal','focus','chorus','nova','weaken','stun','bite'}
-    assert {e['key'] for e in events if e['event']=='cooldown refusal'}==set(summary['skills'])
+    locked=[e for e in events if e['event']=='cooldown locked']
+    if locked:
+        assert {e['key'] for e in locked}==set(summary['skills'])
+        assert all(e['seconds']>0 and e['writes']==0 for e in locked)
+    else:
+        # Historical campaigns allowed submission and observed a server 409.
+        assert {e['key'] for e in events if e['event']=='cooldown refusal'}==set(summary['skills'])
     assert any(e['event']=='insufficient mana' for e in events)
     assert any(e['event']=='fusion' and e['product'] and e['product']['kind']=='53' for e in events)
     assert any(e['event']=='advanced product stored' for e in events)
@@ -104,7 +112,7 @@ def check(folder):
     audit.check(ledger)
     walks(folder,visits,paths)
     print(json.dumps(dict(active=round(active,3),wall=timing['wall'],documents=len(docs),gates=len(paths),
-        maps=len(ZONES),accounts=len(ledger),receipts=[r['receipts'] for r in ledger.values()],paused=summary['paused'])))
+        maps=len(MAPS),atlas_maps=len(ZONES),accounts=len(ledger),receipts=[r['receipts'] for r in ledger.values()],paused=summary['paused'])))
 
 if __name__=='__main__':
     check(ROOT/'var/s6/browser')

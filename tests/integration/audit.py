@@ -1,4 +1,5 @@
 """Read-only accounting for the isolated 18972 acceptance characters."""
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -175,6 +176,35 @@ def check(rows):
         assert len(inventory)==len(current) and inventory=={v['id']:v for v in current}
 
 
+@lru_cache(maxsize=1)
+def companion_rules():
+    return json.loads((ROOT/'server/content/v010.json').read_text())['catalog']['companions']
+
+
+def projected_limits(pet, level):
+    rules = companion_rules()
+    _, _, hp, mp, _ = rules['growth'][str(pet['kind'])]
+    iv = pet.get('iv', 0)
+    assert type(iv) is int and abs(iv) <= rules['iv_bound']
+    for key, base, weight in (('hp',44+6*level,hp),('mp',18+2*level,mp)):
+        # Go truncates negative IV growth towards zero.
+        adjustment = base * abs(iv) * weight // 10000
+        yield key, base + (-adjustment if iv < 0 else adjustment)
+
+
+def projected_traits(pet, level):
+    # Default rules in the isolated acceptance world. These five values
+    # belong to rosterEntry, never to the durable store.Pet.
+    rules = companion_rules()
+    kind = str(pet['kind'])
+    role, affinity, _, _, weight = rules['growth'][kind]
+    rate, pity = rules['cores'].get(kind, (0, 0))
+    iv = pet.get('iv', 0)
+    magnitude = (3 + level // 2) * abs(iv) * weight // 10000
+    return dict(role=role, affinity=affinity, core_rate=rate, core_pity=pity,
+                power_bonus=-magnitude if iv < 0 else magnitude)
+
+
 def reconcile(summaries, path, *, read_accounts=accounts):
     rows=read_accounts([s['hero']['id'] for s in summaries])
     check(rows)
@@ -192,11 +222,14 @@ def reconcile(summaries, path, *, read_accounts=accounts):
                 if 'effective_level' in pet:
                     level=min(200,s['hero']['level']+2,pet['level'])
                     assert level==pet['effective_level']
-                    for key,limit in [('hp',44+6*level),('mp',18+2*level)]:
+                    for key,limit in projected_limits(pet,level):
                         actual=pet['max_'+key]
                         assert min(actual,limit)==pet['effective_max_'+key]
                         assert pet['effective_'+key]==(pet[key]*min(actual,limit)+actual-1)//actual
-                persisted.append({k:v for k,v in pet.items() if k not in derived})
+                traits = projected_traits(pet,level) if 'effective_level' in pet else {}
+                if traits.keys() & pet.keys():
+                    assert all(pet[key] == expected for key,expected in traits.items())
+                persisted.append({k:v for k,v in pet.items() if k not in derived and k not in traits})
             assert r['state']['pets']==persisted
         for field in ('pity','mix_skill','skills','flags','quests'):
             if field in s:
