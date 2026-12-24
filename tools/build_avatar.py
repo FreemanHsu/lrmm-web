@@ -152,7 +152,17 @@ def _tint_hair(image, color):
     return result
 
 
-def build_avatar(client_root, output_dir, character_type, weapon_item, armor_item, color=65535):
+# One ordinary, independently verified representative for each additional bank.
+# Matrix order is Dit, Jin, Fenli (bow), Poi (gun), not numeric item order.
+WEAPON_BANKS = {
+    2: (192, 202, 222, 212),
+    3: (195, 205, 225, 215),
+    4: (198, 208, 228, 218),
+    9: (4282, 4283, 4284, 4285),
+}
+
+
+def build_avatar(client_root, output_dir, character_type, weapon_item, armor_item, color=65535, *, bank=None):
     """Return actor-shaped metadata and write atlas/avatar/contact-sheet to output_dir.
 
     `supported` means the ordinary resource combination is compiled; it does not
@@ -167,10 +177,16 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
     for kind, item in (('weapon', weapon_item), ('armor', armor_item)):
         if type(item) is not int or item < 0:
             raise UnsupportedAppearance(f'{kind}: expected an explicit nonnegative integer item (not bool/None)')
-    if armor_item or weapon_item not in (0, 5911 + character_type):
-        raise UnsupportedAppearance('Only the starter weapon or an empty slot is published')
+    if bank is None:
+        if armor_item or weapon_item not in (0, 5911 + character_type):
+            raise UnsupportedAppearance('Only the starter weapon or an empty slot is published')
+    elif (type(bank) is not int or bank not in WEAPON_BANKS or armor_item or
+          WEAPON_BANKS[bank][character_type] != weapon_item):
+        raise UnsupportedAppearance('Unverified weapon bank or template')
     catalog = _catalog(catalog_path) if weapon_item or armor_item else {}
     weapon = _equipment(catalog, weapon_item, 'weapon')
+    if bank is not None and weapon['image_number'] != bank:
+        raise UnsupportedAppearance('Unexpected weapon image number')
     armor = _equipment(catalog, armor_item, 'armor')
     from PIL import Image, ImageDraw
     source = f'hg{character_type}00.ina'
