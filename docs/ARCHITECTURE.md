@@ -22,6 +22,10 @@ flowchart LR
 3. [世界视图](../web/src/world/view.js) 管理地图、镜头和移动，[玩法面板](../web/src/gameplay/panel.js) 与[社区面板](../web/src/social/community.js) 显示服务器确认的状态。浏览器不决定物品归属、交易结果或移动合法性。
 4. [HTTP 层](../server/internal/httpapi/api.go) 核对来源、会话、请求字段与 CSRF。[会话层](../server/internal/session/service.go) 协调租约、版本、领域规则与事件发布。[存储层](../server/internal/store/README.md) 在事务内保存资产和回执。响应丢失时先核对原请求号，避免重复提交。
 
+[人物层](../web/src/world/npcs.js)按当前地图合并本地可见角色与服务端投影。脚点决定深度，透明像素和被前景遮住的区域不抢点击。[交谈控制器](../web/src/gameplay/npc.js)负责对话选项、定位、窗口退出和关闭迟到的异步答复。人物图号与业务键分开。导航、任务簿和库存按钮只能带路。
+
+[会话层](../server/internal/session/npc.go)在当前登录、角色和入图代次内维护一次谈话，选择服务会更新序号。办理动作先查原号回执，再检查序号、分支、有效期、停步和距离。资产版本、价格、背包容量和归属继续交给各领域校验。详见[动作契约](../server/contract/README.md)。本轮沿用 015 存档结构，内容摘要已经变化。需要升级时只对停服副本按[内容发布说明](../server/content/PUBLISH.md)核对前后摘要。
+
 ## 浏览器目录
 
 [入口清单检查](../server/contract/entry.py)核对脚本加载顺序和样式。页面仍使用带 `defer` 的普通脚本。添加文件时同步修改首页与检查用例。
