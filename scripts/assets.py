@@ -51,6 +51,9 @@ def build(client, base, overlay):
     # The image readers bind the client data directory at import time.
     os.environ['LRMM_CLIENT_ROOT'] = str(client)
     sys.path[:0] = [str(TOOLS), str(ROOT), str(WORLD/'v010')]
+    import build_interface_assets
+    import build_item_icons
+    import build_npc_assets
     import build_map_motion
     import build_gear_motion
     import build_gameplay_assets
@@ -62,6 +65,9 @@ def build(client, base, overlay):
     base.mkdir()
     music(client, base)
     characters.build(client, base)
+    build_interface_assets.build(client, base)
+    build_item_icons.build(client, base)
+    build_npc_assets.build(client, base)
     build_map_motion.build(client, base)
     build_gear_motion.build(client, base)
     build_gameplay_assets.build(base)

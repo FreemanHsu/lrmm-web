@@ -28,6 +28,8 @@ def main():
     zones = load("internal/maps/atlas.json")["zones"]
     assert len(zones) == 81 and world["map"] in zones
     files = load("../assets-manifest.json")
+    classic = {key: value for key, value in files.items() if key.startswith(("ui/", "npc-"))}
+    assert classic == load("internal/httpapi/classic.json"), "NPC and UI publication differs"
     web = ROOT.parent/"web"
     scripts = verify((web/"index.html").read_text())
     for asset in (*scripts, *STYLES):

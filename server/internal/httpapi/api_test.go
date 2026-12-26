@@ -109,7 +109,11 @@ func TestStaticScope(t *testing.T) {
 	if err := s.prepare(); err != nil {
 		t.Fatal(err)
 	}
-	if len(s.grids) != 81 || len(s.digests) != 245+250+1+2 || len(s.digests["map-bgm/0.mp3"]) != 64 || len(s.digests["map-bgm/6.mp3"]) != 64 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
+	var classic map[string]string
+	if err := json.Unmarshal(classicFiles, &classic); err != nil || len(classic["npc-assets.js"]) != 64 || len(classic["ui/npcwin.png"]) != 64 {
+		t.Fatal("missing NPC or interface assets")
+	}
+	if len(s.grids) != 81 || len(s.digests) != 245+250+1+2+len(classic) || len(s.digests["map-bgm/0.mp3"]) != 64 || len(s.digests["map-bgm/6.mp3"]) != 64 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
 		t.Fatal("incomplete movement or asset manifest")
 	}
 	site := s
@@ -118,7 +122,7 @@ func TestStaticScope(t *testing.T) {
 		!slices.Contains(files, "assets/map-bgm/0.mp3") || slices.Contains(files, "map-bgm/0.mp3") {
 		t.Fatal("deployment must use physical asset paths")
 	}
-	for path, status := range map[string]int{"/remake-frontier.js": 200, "/remake-frontier.png": 200, "/maps/245/world-data.js": 200, "/maps/072/movement.bin": 200, "/maps/095/world-data.js": 200, "/maps/038/movement.bin": 200, "/maps/130/ground-atlas.png": 200, "/maps/111/world-data.js": 200, "/map-bgm/9.mp3": 200, "/map-bgm/0.mp3": 200, "/map-bgm/6.mp3": 200, "/map-bgm/10.mp3": 404, "/maps/039/world-data.js": 404, "/": 200, "/index.html": 302, "/?mode=remake": 200, "/src/main.js": 200, "/styles/game.css": 200, "/src/ui/entry.js": 200, "/assets/map-bgm/0.mp3": 404, "/src/disabled.js": 404, "/src/../config.local.json": 404, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
+	for path, status := range map[string]int{"/npc-atlas.png": 200, "/ui/npcwin.png": 200, "/ui/items.css": 200, "/ui/hidden.png": 404, "/remake-frontier.js": 200, "/remake-frontier.png": 200, "/maps/245/world-data.js": 200, "/maps/072/movement.bin": 200, "/maps/095/world-data.js": 200, "/maps/038/movement.bin": 200, "/maps/130/ground-atlas.png": 200, "/maps/111/world-data.js": 200, "/map-bgm/9.mp3": 200, "/map-bgm/0.mp3": 200, "/map-bgm/6.mp3": 200, "/map-bgm/10.mp3": 404, "/maps/039/world-data.js": 404, "/": 200, "/index.html": 302, "/?mode=remake": 200, "/src/main.js": 200, "/styles/game.css": 200, "/src/ui/entry.js": 200, "/assets/map-bgm/0.mp3": 404, "/src/disabled.js": 404, "/src/../config.local.json": 404, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
 		w := httptest.NewRecorder()
 		site.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
 		if w.Code != status || (path == "/" && w.Body.String() != html) {
