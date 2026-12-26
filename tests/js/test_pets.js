@@ -27,16 +27,32 @@ test('first free slot, swaps, dead cores, range and capacity use server slot num
 
 function fixture(){
  const ui=Object.create(RemakePets.prototype),calls=[];
- ui.data={list:[first,other,core],near:true,mix_skill:1,previews:[{main:'a',sub:'c',kind:53,allowed:true,cost:200,chance:80}]};
+ ui.data={list:[first,other,core],near:true,vault_near:false,mix_skill:1,previews:[{main:'a',sub:'c',kind:53,allowed:true,cost:200,chance:80}]};
  ui.list={value:'a'};ui.main={value:'a'};ui.sub={value:'c'};ui.slot=input(3);
  ui.version=2;
  const els={'pet-confirm':{focus(){}},'pet-review':{}};
  ui.ui={el:key=>els[key]};
  ui.game={net:{game:(...args)=>calls.push(args)},enemy:()=>({id:'m1'}),
+  npcs:{authorized:(target,branch)=>target==='pet'&&branch==='pet'},
   world:{canvas:{dataset:{}},move:(...args)=>calls.push(args)}};
  ui.paint=()=>{};
  return {ui,calls};
 }
+
+test('pet care and vault access require their own conversation and physical range',()=>{
+ const {ui,calls}=fixture();
+ ui.act('vault');
+ ui.data.vault_near=true;
+ ui.act('vault');
+ assert.deepEqual(calls,[]);
+ ui.game.npcs.authorized=(target,branch)=>target==='storage'&&branch==='storage';
+ ui.data.vault_near=false;
+ ui.act('vault');
+ assert.deepEqual(calls,[]);
+ ui.data.vault_near=true;
+ ui.act('vault');
+ assert.deepEqual(calls,[['pet_vault',{target:'a',slot:2}]]);
+});
 
 test('mix requires a directed preview, fresh review, exact instances and unlocked operation',()=>{
  const {ui,calls}=fixture();
@@ -91,10 +107,13 @@ test('lost synthesis response queries the same request without a second charge a
  c.gameOp={key:'hero'};c.connected=true;
  c.state={ready:true,world:{game:{version:12}},version:40,entry_generation:2,epoch:5};
  c.request=async(path,body)=>{
+  if(path==='npc')return {target:body.target,branch:body.branch,revision:body.contact_revision+1,expires:120000,near:true};
   calls.push([path,body]);
   if(body)throw Error('lost');
   return {request_id:c.gameOp.id,version:13,result:'随机失败，保留双宠'};
  };
+ await c.npc('open','pet');
+ await c.npc('choose','pet','pet');
  await c.game('pet_mix',{target:'a',other:'c',confirm:true});
  assert.equal(calls.length,2);
  assert.equal(calls[1][0],'operations/'+calls[0][1].request_id);

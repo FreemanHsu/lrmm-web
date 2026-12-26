@@ -264,7 +264,13 @@ func (s *simRun) goTo(p *simActor, zone string, cell maps.Cell) {
 }
 func (s *simRun) home(p *simActor)                   { s.goTo(p, "057", maps.Cell{91, 110}) }
 func (s *simRun) act(p *simActor, c economy.Command) { s.check(economy.Apply(s.Atlas, &p.Change, c)) }
+func (s *simRun) visitMerchant(p *simActor) {
+	s.goTo(p, "057", maps.Cell{100, 105})
+}
 func (s *simRun) order(p *simActor, action string, line economy.Line, total int) {
+	if p.Hero.Map == "057" {
+		s.visitMerchant(p)
+	}
 	v := economy.View(s.Atlas, p.Hero, p.Assets, p.Now)["shop"].(map[string]any)
 	s.act(p, economy.Command{Action: action, NPC: v["npc"].(string), Quote: v["quote"].(string), Lines: []economy.Line{line}, Price: strconv.Itoa(total), Confirm: true})
 	p.r.Time.Supply += s.Menu

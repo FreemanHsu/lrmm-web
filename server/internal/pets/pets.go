@@ -225,7 +225,7 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 	near := economy.NearHome(atlas, ch.Hero)
 	switch cmd.Action {
 	case "pet_team", "pet_vault", "pet_pocket":
-		return move(ch, p, cmd, near)
+		return move(ch, p, cmd, economy.NearVault(atlas, ch.Hero))
 	case "pet_mix":
 		return mix(ch, i, cmd, near, roll)
 	}

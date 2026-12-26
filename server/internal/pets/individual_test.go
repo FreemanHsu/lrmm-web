@@ -42,6 +42,7 @@ func TestV010PetGrowthAndStorage(t *testing.T) {
 	p := &f.Assets.Pets[0]
 	prior := *p
 	f.check(Command{Action: "pet_revive", Target: p.ID}, "")
+	f.Hero.Cell = [2]int{73, 84}
 	f.check(Command{Action: "pet_vault", Target: p.ID, Slot: 1}, "")
 	f.check(Command{Action: "pet_pocket", Target: p.ID, Slot: 2}, "")
 	f.check(Command{Action: "pet_team", Target: p.ID, Slot: 0}, "")
@@ -84,6 +85,7 @@ func TestV010PetDexPrivacyAndBackfill(t *testing.T) {
 	if len(dex.Pets) != 2 || len(dex.Recipes) != 1 || dex.Recipes[0].Kind != 53 || names[53] == "" || len(rows) != 0 || f.Assets.PetDex != nil {
 		t.Fatal(dex, rows)
 	}
+	f.Hero.Cell = [2]int{73, 84}
 	f.check(Command{Action: "pet_pocket", Target: f.Assets.Pets[1].ID, Slot: 1}, "")
 	if !f.Assets.RecipeDex["2+85"] || !f.Assets.PetDex[85] {
 		t.Fatal(f.Assets)

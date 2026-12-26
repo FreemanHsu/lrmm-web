@@ -23,7 +23,7 @@ func setup(t *testing.T) *fixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c := store.Character{ID: "1", Type: 0, Gold: "1000", Level: 1, Stats: store.Templates()[0].Stats, Map: "057", Cell: maps.Cell{91, 110}, EntryLayer: 254}
+	c := store.Character{ID: "1", Type: 0, Gold: "1000", Level: 1, Stats: store.Templates()[0].Stats, Map: "057", Cell: maps.Cell{100, 105}, EntryLayer: 254}
 	return &fixture{t, a, store.Change{Hero: c, Now: 60123}}
 }
 
@@ -114,6 +114,7 @@ func TestFullAtomic(t *testing.T) {
 	for i := range b.Vault {
 		b.Vault[i].ID = newID()
 	}
+	f.Hero.Cell = storage.cell
 	for _, action := range []string{"deposit", "withdraw"} {
 		cmd := f.order(action)
 		cmd.Amount = 2
@@ -183,22 +184,47 @@ func TestSupplies(t *testing.T) {
 	f.check(scroll, "ALREADY_HOME")
 	f.Hero.Map, f.Hero.Cell, f.Hero.EntryLayer = "003", maps.Cell{23, 178}, 103
 	f.check(scroll, "")
-	if f.Hero.Map != "057" || f.Hero.PositionRevision != 1 || !shop.near(f.Atlas, f.Hero) || !storage.near(f.Atlas, f.Hero) {
+	if f.Hero.Map != "057" || f.Hero.PositionRevision != 1 || f.Hero.Cell != (maps.Cell{91, 110}) || shop.near(f.Atlas, f.Hero) || storage.near(f.Atlas, f.Hero) {
 		t.Fatal(f.Hero)
 	}
 	f.check(scroll, "INVALID_TARGET")
 }
 
+func TestClerkCounterReach(t *testing.T) {
+	f := setup(t)
+	if f.Walkable(storage.zone, storageFoot) {
+		t.Fatal("the clerk needs a separate approach tile on this atlas")
+	}
+	for _, tc := range []struct {
+		cell maps.Cell
+		near bool
+	}{
+		{maps.Cell{73, 84}, true}, {maps.Cell{72, 85}, true}, {maps.Cell{71, 85}, true},
+		// Close to the clerk but on the wrong side of the counter.
+		{maps.Cell{72, 80}, false}, {maps.Cell{69, 83}, false}, {maps.Cell{70, 85}, false},
+	} {
+		f.Hero.Cell = tc.cell
+		if !f.Walkable(storage.zone, tc.cell) || !Within(tc.cell, storageFoot, 3) {
+			t.Fatal("invalid counter sample", tc.cell)
+		}
+		if NearVault(f.Atlas, f.Hero) != tc.near || (f.order("deposit").Quote != "") != tc.near {
+			t.Fatal("vault and bank reach must agree", tc.cell)
+		}
+	}
+}
+
 func TestQuoteScope(t *testing.T) {
 	f := setup(t)
+	shopQuote := f.order("buy").Quote
 	for _, n := range []counter{shop, storage} {
+		f.Hero.Cell = n.cell
 		if !n.near(f.Atlas, f.Hero) || !f.Valid(maps.Position{Map: "057", Cell: n.cell, Layer: 254}) {
 			t.Fatal("unreachable", n)
 		}
 	}
 	cmd := f.order("bank_in")
 	cmd.Amount = 20
-	cmd.Quote = f.order("buy").Quote
+	cmd.Quote = shopQuote
 	f.check(cmd, "STALE_QUOTE")
 	cmd = f.order("bank_in")
 	cmd.Amount = 20
@@ -208,9 +234,9 @@ func TestQuoteScope(t *testing.T) {
 	f.Hero.ID = "2"
 	f.check(cmd, "STALE_QUOTE")
 	f.Hero.ID = "1"
-	f.Hero.Cell[0] = 89
+	f.Hero.Cell = shop.cell
 	f.check(cmd, "TOO_FAR")
-	f.Hero.Cell[0] = 90
+	f.Hero.Cell = storage.cell
 	f.Now = 180000
 	f.check(cmd, "STALE_QUOTE")
 	f.Now--
@@ -257,6 +283,7 @@ func TestBatchAndRare(t *testing.T) {
 
 func TestVaultIdentity(t *testing.T) {
 	f := setup(t)
+	f.Hero.Cell = storage.cell
 	b := &f.Assets
 	Add(b, 5917, 1)
 	Add(b, 357, 999)
@@ -282,6 +309,7 @@ func TestVaultIdentity(t *testing.T) {
 
 func TestBankBoundsAndView(t *testing.T) {
 	f := setup(t)
+	f.Hero.Cell = storage.cell
 	original := View(f.Atlas, f.Hero, f.Assets, f.Now)
 	cmd := f.order("bank_in")
 	cmd.Amount = math.MaxInt

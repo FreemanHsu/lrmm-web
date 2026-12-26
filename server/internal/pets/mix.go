@@ -131,7 +131,7 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 			}
 		}
 	}
-	return map[string]any{"version": RulesVersion, "list": list, "names": names, "dex": dex, "books": pages(a), "pity": a.Pity, "mix_skill": a.MixSkill, "granted": a.Grants["pet"], "near": near, "revive_cost": tuning.Current().ReviveGP, "previews": previews}
+	return map[string]any{"version": RulesVersion, "list": list, "names": names, "dex": dex, "books": pages(a), "pity": a.Pity, "mix_skill": a.MixSkill, "granted": a.Grants["pet"], "near": near, "vault_near": economy.NearVault(atlas, c), "revive_cost": tuning.Current().ReviveGP, "previews": previews}
 }
 
 func mix(ch *store.Change, i int, cmd Command, near bool, roll func(int) int) string {

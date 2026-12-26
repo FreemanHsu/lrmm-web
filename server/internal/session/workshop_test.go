@@ -23,6 +23,9 @@ func TestWorkshopReceipt(t *testing.T) {
 	}
 	l.acceptGame(ch)
 	play := func(r Request) Result { return s.Action(ctx, token, "/api/game", r) }
+	walkToService(t, s, token, [2]int{100, 105})
+	check(t, s.Workshop(ctx, token), 409, "NPC_REQUIRED")
+	revision := chooseService(t, s, token, "shop", "workshop")
 	var id string
 	quote := func(action, target string) Request {
 		res := s.Workshop(ctx, token)
@@ -41,7 +44,7 @@ func TestWorkshopReceipt(t *testing.T) {
 		if cost.Kind != 230 || cost.Code != "" {
 			t.Fatal(cost)
 		}
-		return Request{Epoch: 1, Version: 4, EntryGeneration: 1, AssetVersion: &v, RequestID: nonce(), Action: action, Target: target, Quote: q["quote"].(string), NPC: q["npc"].(string), Price: strconv.Itoa(cost.Fee), Amount: cost.Next, Confirm: true}
+		return Request{Epoch: 1, Version: 4, EntryGeneration: 1, ContactRevision: revision, AssetVersion: &v, RequestID: nonce(), Action: action, Target: target, Quote: q["quote"].(string), NPC: q["npc"].(string), Price: strconv.Itoa(cost.Fee), Amount: cost.Next, Confirm: true}
 	}
 	craft := quote("craft", "230")
 	bad := craft

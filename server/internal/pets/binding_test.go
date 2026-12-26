@@ -51,6 +51,7 @@ func TestStarterRevivalAndEquipmentBinding(t *testing.T) {
 	if !a.Pets[1].Gear.Bound || a.Pets[1].Bound {
 		t.Fatal(a.Pets[1])
 	}
+	f.Hero.Cell = [2]int{73, 84}
 	f.check(Command{Action: "pet_vault", Target: uid, Slot: 4}, "")
 	f.check(Command{Action: "pet_pocket", Target: uid, Slot: 1}, "")
 	f.check(Command{Action: "pet_unequip", Target: uid}, "")

@@ -9,8 +9,12 @@ import (
 
 func activePlayer(t *testing.T, s *Service, db *store.Store) (string, Request, func()) {
 	t.Helper()
+	return activeAccount(t, s, user(t, db))
+}
+
+func activeAccount(t *testing.T, s *Service, account Request) (string, Request, func()) {
+	t.Helper()
 	ctx := t.Context()
-	account := user(t, db)
 	tok, res := s.Login(ctx, account)
 	slot := 0
 	r := Request{Epoch: snapshot(t, res).Epoch, Version: 1, SelectionID: 1, RequestID: "create", Slot: &slot, Template: "0", Name: nonce()}

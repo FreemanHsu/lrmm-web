@@ -24,7 +24,7 @@
 
 ## 写入与未知结果
 
-登录后所有写携带 epoch、version、request_id，世界操作加 entry_generation 和对象修订。校验身份在先。同账号、同一操作号按方法、路径、规范正文摘要比对，跨代也不得再次结算。相同请求返回已存回执并带 replayed=true，不同正文 409 ID_CONFLICT。重放旧退出回执不撤销当前租约。S1 同一租约串行处理，无独立 pending 队列，202 仅用于选角。重复检查早于旧版本拒绝，过期身份不得读取回执。已拒绝 4xx 带 committed=false，未知传输或 5xx 只允许查询。数据库写入结果未知时，下一次读取先锁定租约并核对回执，网页仅查 state，另预留 GET /api/operations/{request_id} 给 S3 起的持久资产流水，结果过期转人工对账，禁止换号盲重试。不可用能力 501，禁用路由 404。旧 arm/delay/fault 仅用于历史实验，resync 合入快照恢复，teleporter 和两条任务特例改走普通 NPC 与任务，buy-one 合并到 buy。
+登录后所有持久写携带 epoch、version、request_id，世界操作加 entry_generation 和对象修订。校验身份在先。同账号、同一操作号按方法、路径、规范正文摘要比对，跨代也不得再次结算。相同请求返回已存回执并带 replayed=true，不同正文 409 ID_CONFLICT。重放旧退出回执不撤销当前租约。S1 同一租约串行处理，无独立 pending 队列，202 仅用于选角。重复检查早于旧版本拒绝，过期身份不得读取回执。已拒绝 4xx 带 committed=false，未知传输或 5xx 只允许查询。数据库写入结果未知时，下一次读取先锁定租约并核对回执，网页仅查 state，另预留 GET /api/operations/{request_id} 给 S3 起的持久资产流水，结果过期转人工对账，禁止换号盲重试。不可用能力 501，禁用路由 404。旧 arm/delay/fault 仅用于历史实验，resync 合入快照恢复，teleporter 和两条任务特例改走普通 NPC 与任务，buy-one 合并到 buy。
 
 |后续动作|前像与权威判断|成功与拒绝的最小检查|
 |---|---|---|
@@ -52,6 +52,25 @@ S1 的样例固定作为历史兼容输入。现版健康检查和 config 的 sc
 成功 200 回应 request_id、version（新资产版本）、result（中文摘要）。GET /api/operations/原号 仅能取回本账号 game 回执，重放有 replayed。传输异常只查原号，404 无法断言未提交。同代次要恢复同一操作只能用原号原体。新 epoch 核实原号无回执后旧租约已失效。提交结果未知时服务器通过锁定租约并查回执判定，存储持续不可用时终止该服务实例，需重启后查原号。变更批次先提交再发布，自动步进也记录独立编号。最近 32 条供快照查看，单号查询不受此限。
 
 world.game 仅发给自己，含 version、points、grants、auto、bag、target、rest、message、max_hp、max_mp、next_xp。公开实体只加 hp、max_hp、target_id。world.monsters 按视野投影怪物实例与动作，world.drops 仅列附近掉落实例、数量、坐标、保护及截止毫秒时间，mine 和 locked 逐收件人计算。保护 15 秒，120 秒过期。手动拾取须 5 步内可达，自动只拾本人。死亡回 057 安全点并更新入图代次。
+
+## 第十三阶段的 NPC 交谈
+
+保持存档版本 015。在线快照增加 `npc` 能力。交谈属于当前在线角色，离线时清除，只通过同源、带 CSRF 的 `POST /api/npc` 操作。交谈本身不写存档、资产或回执。每次传当前 `epoch` 和 `entry_generation`。
+
+1. 点击人物后发 `{"epoch":1,"entry_generation":1,"action":"open","target":"shop"}`。同图横纵差均不超过 16 格才能打开菜单。成功返回 `target`、初始为空的 `branch`、正整数 `revision`、过期时刻 `expires`（服务器 Unix 毫秒）和当前是否在服务范围的 `near`。
+2. 选择菜单时传 `action=choose`、同一 `target`、选定的 `branch` 和上次返回的 `contact_revision`（取 `revision` 值）。成功返回相同结构及新序号，旧序号当即失效。可以走近，不能自动成交。重新选分支不会延长有效期。
+3. 玩家确认后，用 `/api/game` 原业务字段加本次选择的 `contact_revision` 提交。角色须存活、停稳，沿合法边至服务点最多三步。报价、单价、资产版本和各玩法校验仍须分别通过。工坊详情 `GET /api/workshop` 也检查当前分支和位置。
+4. 关闭时传 `action=close`、`target` 和当前 `contact_revision`，成功返回 `{"closed":true}`。迟到的关闭不会撤销新选择。发出的资产操作仍按原号查回执。
+
+|服务目标 target|菜单分支 branch|受约束的 game 动作|
+|---|---|---|
+|shop|buy、sell、workshop|依次为 buy、sell、craft 或 enhance。商人由当前地图决定|
+|storage|storage|deposit、withdraw、bank_in、bank_out、pet_vault，以及从仓库发起的 pet_pocket、pet_team|
+|pet|pet|pet_revive、pet_mix、pet_read。卷轴复活和随身操作保持独立|
+|quest:任务号|quest|quest_start、quest_finish，须对应同一任务号|
+|travel|travel|travel，按当前站点核目的地和价格|
+
+每个租约只有一项选择。序号只用于区分先后，不包含身份凭据。开启另一对话、达到两分钟期限、走出交谈范围、进入服务区后再离开、死亡、切图、最后一个事件流断开或会话结束都会使原选择失效。缺失或选错分支返回 `NPC_REQUIRED`，过期或序号不符返回 `STALE_NPC`，尚未靠近返回 `TOO_FAR`，移动中返回 `INVALID_STATE`。同账号、同请求号、同正文的已提交回执优先于上述校验。原请求含序号时，不能用新序号重写旧请求。面对面玩家交易仍使用 `/api/trade`。
 
 ## S4 扩展 · Schema 4
 

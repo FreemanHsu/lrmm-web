@@ -36,6 +36,11 @@ func fare(zone string) int {
 	}
 	return 0
 }
+func nearStation(a *maps.Atlas, c store.Character) bool {
+	stop, ok := a.Stop(c.Map)
+	return ok && a.Station(position(c)) && economy.Near(a, c, c.Map, stop.Cell)
+}
+
 func (l *lease) travelView() map[string]any {
 	a, c := l.service.atlas, l.actor
 	stop, ok := a.Stop(c.Map)
@@ -52,11 +57,11 @@ func (l *lease) travelView() map[string]any {
 			}
 		}
 	}
-	return map[string]any{"near": a.Station(position(c)), "cell": stop.Cell, "cost": fare(c.Map), "destinations": list}
+	return map[string]any{"near": nearStation(a, c), "cell": stop.Cell, "cost": fare(c.Map), "destinations": list}
 }
 
 func travel(a *maps.Atlas, ch *store.Change, r Request) string {
-	if !a.Station(position(ch.Hero)) {
+	if !nearStation(a, ch.Hero) {
 		return "TOO_FAR"
 	}
 	cost := fare(ch.Hero.Map)

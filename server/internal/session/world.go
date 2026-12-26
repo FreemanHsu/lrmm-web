@@ -352,6 +352,7 @@ func (l *lease) acceptMotion(m sim.Motion) {
 		l.endTrade()
 	}
 	l.actor = at(l.actor, m.Pos)
+	l.refreshContact()
 	l.motion = m
 	l.dirty = true
 }

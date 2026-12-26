@@ -78,6 +78,7 @@ func (f *scenario) act(id int, action, want string) {
 
 func TestSevenStages(t *testing.T) {
 	f := setup(t)
+	f.visit(1)
 	a := &f.ch.Assets
 	prior := a.Grants
 	f.act(1, "finish", "QUEST_STATE")

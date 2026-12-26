@@ -197,7 +197,7 @@ func TestV010MaterialExpedition(t *testing.T) {
 		if i == 0 {
 			here := *h
 			bank := func(action, target string) {
-				h.Map, h.EntryLayer, h.Cell = "057", 254, maps.Cell{93, 110}
+				h.Map, h.EntryLayer, h.Cell = "057", 254, maps.Cell{73, 84}
 				v := economy.View(s.atlas, *h, ch.Assets, ch.Now)["storage"].(map[string]any)
 				checkCode(economy.Apply(s.atlas, &ch, economy.Command{Action: action, Target: target, Amount: 6, NPC: v["npc"].(string), Quote: v["quote"].(string)}), "")
 				*h = here

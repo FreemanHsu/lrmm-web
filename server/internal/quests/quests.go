@@ -41,7 +41,7 @@ type quest struct {
 
 var pearls = []material{{354, 1}, {355, 1}, {356, 1}}
 var catalog = append([]quest{
-	{id: 1, title: "传说的序章", npc: "德比", zone: "057", cell: maps.Cell{89, 108},
+	{id: 1, title: "传说的序章", npc: "德比", zone: "057", cell: maps.Cell{163, 89},
 		dialog: "先领新手补给，穿好武器和铠甲。带回三颗声音宝珠，让我看看它们是否完好。",
 		route:  "003 天使蜜蜂、刺球、尖甲虫分别掉落三珠，在入口 (24,182) 附近寻找。",
 		start:  stage{flags: []int{1000}}, finish: stage{needs: pearls, flags: []int{7, 8}}},
@@ -49,10 +49,10 @@ var catalog = append([]quest{
 		dialog:   "三颗宝珠可以唤醒我。再带来一片恢复之叶，我就能重新生长。",
 		route:    "003 收集三珠。恢复之叶来自 023 大头鹰 (35,171)，从 006 前往。",
 		previous: 1, requires: []int{8}, start: stage{needs: pearls, consume: true, flags: []int{1001}}, finish: stage{needs: []material{{357, 1}}, consume: true, flags: []int{9}}},
-	{id: 138, title: "勇士工会任务第1阶段", npc: "贝乐", zone: "057", cell: maps.Cell{93, 108},
+	{id: 138, title: "勇士工会任务第1阶段", npc: "贝乐", zone: "057", cell: maps.Cell{70, 151},
 		dialog: "想加入勇士工会？让我看看你的历练。", route: "可到 017 奶嘴鹰 (37,136) 附近练级。",
 		level: 10, start: stage{flags: []int{291}}, finish: stage{flags: []int{292}}, item: 4417, xp: 600},
-	{id: 139, title: "勇士工会任务第2阶段", npc: "贝乐", zone: "057", cell: maps.Cell{93, 108},
+	{id: 139, title: "勇士工会任务第2阶段", npc: "贝乐", zone: "057", cell: maps.Cell{70, 151},
 		dialog: "工会需要一批皮革。记得给新伙伴留一个口袋空位。", route: "从 014 前往 025，拳击兔 (162,222) 掉落莱皮恩的皮。",
 		level: 15, previous: 138, requires: []int{292}, start: stage{flags: []int{293}}, finish: stage{needs: []material{{4418, 10}}, consume: true, flags: []int{294}}, core: 101, xp: 8000},
 	{id: 104, title: "女神的祝福第1阶段", npc: "埃克特", zone: "017", cell: maps.Cell{33, 138},
@@ -65,6 +65,16 @@ var catalog = append([]quest{
 		dialog: "让我看看最后一件信物，见证你的旅途。", route: "002 红眼蓝鲸 (133,226) 掉落。",
 		level: 6, previous: 105, requires: []int{3, 4}, start: stage{flags: []int{1019}}, finish: stage{needs: []material{{180, 1}}, flags: []int{5, 1020}}},
 }, expedition()...)
+
+// Contact binds the canonical quest identifier to its local issuer.
+func Contact(zone, id string) (maps.Cell, bool) {
+	for _, q := range catalog {
+		if q.zone == zone && strconv.Itoa(q.id) == id {
+			return q.cell, true
+		}
+	}
+	return maps.Cell{}, false
+}
 
 func (q quest) group() string {
 	if q.category != "" {

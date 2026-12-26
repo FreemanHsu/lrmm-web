@@ -32,6 +32,7 @@ function tab(t){
   t.after(()=>c.stop());
   c.schema=schema;c.connected=true;c.installationId=installation.repeat(32);c.contentID=content.repeat(64);
   c.request=async(path,body)=>{
+   if(path==='npc')return {target:body.target,branch:body.branch,revision:body.contact_revision+1,expires:120000,near:true};
    calls.push({path,body});
    if(body)throw Error('lost');
    if(lookup===200)return {request_id:path.slice('operations/'.length),result:'原操作已提交',version:8};
@@ -47,6 +48,8 @@ function tab(t){
 test('reusing an origin and actor number on a separate installation never carries a pending action',async t=>{
  const {connect,records,calls}=tab(t);
  const first=connect('1');
+ await first.npc('open','pet');
+ await first.npc('choose','pet','pet');
  await first.game('pet_mix',{target:'A',other:'B',confirm:true});
  const original=first.gameOp.key;
  first.stop();
@@ -68,6 +71,8 @@ test('a pending receipt from the previous build or an unscoped v1 tab can only b
  for(const prior of ['1','']){
   const {connect,records,calls}=tab(t);
   const old=connect(prior);
+  await old.npc('open','pet');
+  await old.npc('choose','pet','pet');
   await old.game('pet_mix',{target:'A',other:'B',confirm:true});
   const {id,key}=old.gameOp;
   old.stop();

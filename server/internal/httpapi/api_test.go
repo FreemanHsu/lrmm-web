@@ -47,6 +47,11 @@ func TestHTTPBoundary(t *testing.T) {
 		{host, "/api/login", "http://" + host, "valid", "application/json", strings.Repeat(" ", 8193), 400},
 		{host, "/api/characters/select", "http://" + host, "valid", "application/json", `{"gold":"1"}`, 400},
 		{host, "/api/move", "", "", "", "", 403},
+		{host, "/api/npc", "", "", "", "", 403},
+		{host, "/api/npc", "http://" + host, "valid", "application/json", `{"target":"shop","near":true}`, 400},
+		{host, "/api/npc", "http://" + host, "valid", "application/json", `{"contact_revision":1,"contact_revision":2}`, 400},
+		{host, "/api/npc", "http://" + host, "valid", "application/json", `{"contact_revision":"3"}`, 400},
+		{host, "/api/game", "http://" + host, "valid", "application/json", `{"action":"buy","branch":"buy"}`, 400},
 		{host, "/api/social", "", "", "", "", 403},
 		{host, "/api/social", "http://" + host, "valid", "application/json", `{"action":"send","membership":{"1":"fake"}}`, 400},
 		{host, "/api/social/view", "http://" + host, "valid", "application/json", `{"character_id":"1"}`, 400},
@@ -271,6 +276,25 @@ func TestPostgresBrowserContract(t *testing.T) {
 	state = call("state", nil, 200)
 	if state["phase"] != "online" || state["ready"] != true {
 		t.Fatal("not ready")
+	}
+	dialog := map[string]any{"epoch": epoch, "entry_generation": 1, "action": "open", "target": "shop"}
+	menu := call("npc", dialog, 200)
+	if menu["near"] != false || menu["target"] != "shop" || menu["branch"] != "" || menu["revision"] == nil || len(menu) != 5 {
+		t.Fatal("invalid NPC menu", menu)
+	}
+	dialog["action"], dialog["branch"], dialog["contact_revision"] = "choose", "buy", menu["revision"]
+	selected := call("npc", dialog, 200)
+	if selected["revision"] == menu["revision"] || selected["branch"] != "buy" {
+		t.Fatal("unconfirmed selection", selected)
+	}
+	order := map[string]any{"epoch": epoch, "entry_generation": 1, "version": 4, "asset_version": 0,
+		"action": "buy", "request_id": "remote", "contact_revision": selected["revision"]}
+	if call("game", order, 409)["code"] != "TOO_FAR" {
+		t.Fatal("remote purchase")
+	}
+	dialog["action"], dialog["branch"], dialog["contact_revision"] = "close", "", selected["revision"]
+	if call("npc", dialog, 200)["closed"] != true || call("game", order, 409)["code"] != "STALE_NPC" {
+		t.Fatal("NPC selection not retired")
 	}
 	logout := map[string]any{"epoch": epoch, "version": 4, "entry_generation": 1, "request_id": "leave"}
 	if call("logout", logout, 200)["revoked"] != true {

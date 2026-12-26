@@ -15,9 +15,14 @@ func TestControlledMixAndPity(t *testing.T) {
 	defer s.Close()
 	token, _, _ := activePlayer(t, s, db)
 	l := s.leases[token]
+	var revision int64
 	req := func(action, target string) Request {
 		v := l.assets.Version
-		return Request{Epoch: 1, Version: 4, EntryGeneration: 1, AssetVersion: &v, RequestID: nonce(), Action: action, Target: target}
+		r := Request{Epoch: 1, Version: 4, EntryGeneration: 1, AssetVersion: &v, RequestID: nonce(), Action: action, Target: target}
+		if action == "pet_mix" || action == "pet_revive" {
+			r.ContactRevision = revision
+		}
+		return r
 	}
 	play := func(r Request) Result { return s.Action(ctx, token, "/api/game", r) }
 	check(t, play(req("grant", "gold")), 200, "")
@@ -52,6 +57,8 @@ func TestControlledMixAndPity(t *testing.T) {
 		r.Amount = 80
 		return r
 	}
+	check(t, play(attempt()), 409, "NPC_REQUIRED")
+	revision = chooseService(t, s, token, "pet", "pet")
 	check(t, play(attempt()), 409, "PET_DEAD")
 	if l.actor.Gold != "1000" {
 		t.Fatal("charged for rejection")

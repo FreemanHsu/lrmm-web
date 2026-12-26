@@ -18,6 +18,15 @@ func TestGameOwnershipAndLostReply(t *testing.T) {
 	play := func(token string, req Request) Result { return s.Action(ctx, token, "/api/game", req) }
 	version := int64(0)
 	r := Request{Epoch: 1, EntryGeneration: 1, Version: 4, AssetVersion: &version, RequestID: nonce(), Action: "grant", Target: "gold"}
+	// Both roles start at the same service with the same epoch and entry.
+	firstChoice := chooseService(t, s, a, "pet", "pet")
+	secondChoice := chooseService(t, s, b, "pet", "pet")
+	foreign := r
+	foreign.Action, foreign.Target, foreign.ContactRevision = "pet_read", "0", firstChoice
+	check(t, play(b, foreign), 409, "STALE_NPC")
+	if l := s.leases[b]; l.contact.Revision != secondChoice || l.assets.Version != 0 {
+		t.Fatal("another role affected the selected branch or assets")
+	}
 	results := make(chan Result, 2)
 	for range 2 {
 		go func() { results <- play(a, r) }()
@@ -101,12 +110,23 @@ func TestTradeRecoveryAndConcurrentSort(t *testing.T) {
 	grant := req("grant")
 	grant.Target = "gold"
 	check(t, play(grant), 200, "")
+	walkToService(t, s, tok, [2]int{100, 105})
 	purchase := req("buy")
 	purchase.NPC = "57"
 	purchase.Price = "40"
 	purchase.Quote = economy.View(s.atlas, l.actor, l.assets, now.UnixMilli())["shop"].(map[string]any)["quote"].(string)
 	purchase.Lines = []economy.Line{{Slot: 0, Qty: 2, Price: "20"}}
+	check(t, play(purchase), 409, "NPC_REQUIRED")
+	purchase.ContactRevision = chooseService(t, s, tok, "shop", "sell")
+	check(t, play(purchase), 409, "NPC_REQUIRED")
+	check(t, s.Operation(ctx, tok, purchase.RequestID), 404, "NOT_FOUND")
+	purchase.ContactRevision = chooseService(t, s, tok, "shop", "buy")
 	check(t, play(purchase), 200, "")
+	close := Request{Epoch: 1, EntryGeneration: 1, Target: "shop", Action: "close", ContactRevision: purchase.ContactRevision}
+	check(t, s.Action(ctx, tok, "/api/npc", close), 200, "")
+	if !play(purchase).Replayed() {
+		t.Fatal("lost receipt after cancellation")
+	}
 	now = now.Add(3 * time.Minute)
 	l.observe(now.UnixMilli())
 	if !l.dirty {

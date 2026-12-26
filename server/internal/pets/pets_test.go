@@ -114,6 +114,7 @@ func TestPickupAndGrant(t *testing.T) {
 		t.Fatal("over capacity")
 	}
 	f.check(Command{Action: "pet_grant", Target: "2"}, "POCKET_FULL")
+	f.Hero.Cell = [2]int{73, 84}
 	f.check(Command{Action: "pet_vault", Target: a.Pets[7].ID, Slot: 79}, "")
 	f.check(Command{Action: "pet_grant", Target: "85"}, "")
 	f.check(Command{Action: "pet_grant", Target: "2"}, "ALREADY_CLAIMED")
@@ -144,6 +145,7 @@ func TestSwapRevive(t *testing.T) {
 	if x.Place != "pocket" || x.Slot != 1 || x.ID != first || y.Place != "team" || y.Slot != 2 || y.ID != second || f.Hero.Gold != "0" || y.HP != y.MaxHP || y.MP != y.MaxMP {
 		t.Fatal(f.Change)
 	}
+	f.Hero.Cell = [2]int{73, 84}
 	f.check(Command{Action: "pet_vault", Target: second, Slot: 79}, "")
 	f.check(Command{Action: "pet_mp", Target: second}, "PET_STORED")
 	f.Hero.Map = "003"

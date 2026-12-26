@@ -70,7 +70,7 @@ func (s *simRun) workshop(i int) {
 		if n > 2500 {
 			s.Fatal("workshop stalled", kind, p.r.Upgrade)
 		}
-		s.home(p)
+		s.visitMerchant(p)
 		w := economy.Workshop(s.Atlas, p.Hero, p.Assets, p.Now)
 		action, target := "craft", strconv.Itoa(kind)
 		v := w["craft"].(map[int]economy.Preview)[kind]

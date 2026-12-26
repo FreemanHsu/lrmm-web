@@ -110,6 +110,11 @@ func (l *lease) observe(now int64) {
 		l.edition = s.edition
 		l.dirty = true
 	}
+	// Send one fresh clock projection even in quiet zones without a shop.
+	if l.contact != nil && now >= l.contact.Expires {
+		l.contact = nil
+		l.dirty = true
+	}
 	// Issue fresh quotes before even an idle visitor’s last catalog expires.
 	if economy.HasShop(c.Map) && now-l.projectedAt >= 60000 {
 		l.dirty = true
@@ -275,6 +280,9 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 	}
 	s.gameMu.Lock()
 	defer s.gameMu.Unlock()
+	if code := l.checkService(r); code != "" {
+		return failure(409, code)
+	}
 	ch := l.change(s.now().UnixMilli(), r.Action)
 	ch.Op.RequestID, ch.Op.Digest = r.RequestID, hash
 	target, rest, solo := l.target, l.resting, l.solo
@@ -479,6 +487,9 @@ func (s *Service) commit(batch []store.Change) error {
 
 func (l *lease) acceptGame(ch store.Change) {
 	l.settlementEffects(ch)
+	if ch.Reason == "revival" || position(l.actor) != position(ch.Hero) || ch.Hero.Stats.HP <= 0 {
+		l.contact = nil
+	}
 	l.endTrade()
 	s := l.service
 	for _, r := range ch.Settlements {
@@ -697,6 +708,12 @@ func (s *Service) Workshop(ctx context.Context, token string) Result {
 	defer l.mu.Unlock()
 	if !l.state.Ready || l.timer == nil || l.pending != nil || l.uncertain != "" || l.actor.Stats.HP <= 0 {
 		return failure(409, "INVALID_STATE")
+	}
+	if l.contact == nil {
+		return failure(409, "NPC_REQUIRED")
+	}
+	if code := l.requireContact("shop", "workshop", l.contact.Revision); code != "" {
+		return failure(409, code)
 	}
 	return Result{200, economy.Workshop(s.atlas, l.actor, l.assets, s.now().UnixMilli())}
 }

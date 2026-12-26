@@ -70,8 +70,13 @@ func (s *campaign) find(kind int) store.Item {
 	return store.Item{}
 }
 func (s *campaign) order(action string, l economy.Line) {
+	// This economy-only sample already returns to town after each kill.
+	// Visit the merchant, then resume pet care at the original service area.
+	origin := s.Hero.Cell
+	s.Hero.Cell = maps.Cell{100, 105}
 	n := economy.View(s.atlas, s.Hero, s.Assets, 1)["shop"].(map[string]any)
 	s.act(economy.Command{Action: action, Quote: n["quote"].(string), NPC: n["npc"].(string), Price: l.Price, Lines: []economy.Line{l}, Confirm: true})
+	s.Hero.Cell = origin
 }
 func (s *campaign) buy(kind int) {
 	for _, v := range s.shop.Shop.Lines {

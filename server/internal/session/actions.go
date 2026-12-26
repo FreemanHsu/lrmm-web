@@ -61,6 +61,9 @@ func (s *Service) Action(ctx context.Context, token, path string, r Request) Res
 	if path == "/api/guild" || path == "/api/party" || path == "/api/social" || path == "/api/social/view" {
 		return l.social(ctx, path, r)
 	}
+	if path == "/api/npc" {
+		return l.npc(r)
+	}
 	if path == "/api/game" {
 		return l.game(ctx, r)
 	}

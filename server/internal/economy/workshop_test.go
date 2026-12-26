@@ -240,6 +240,7 @@ func TestUpgradeBoundFailureAndSort(t *testing.T) {
 		t.Fatal("upgrade not applied")
 	}
 	f.check(Command{Action: "unequip", Target: "helm"}, "")
+	f.Hero.Cell = storage.cell
 	for _, act := range []string{"deposit", "withdraw"} {
 		cmd := f.order(act)
 		cmd.Target = "helm"
