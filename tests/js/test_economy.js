@@ -30,6 +30,8 @@ test('rare sale binds the full batch, item identity and quote to a second click'
  const fields={'rare-sale':{},'sale-details':{},'sell-confirm':{focus(){}}};
  ui.ui={el:id=>fields[id]};
  ui.game={net:{game:(action,body)=>calls.push({action,body})},clockOffset:0};
+ ui.game.npcs={authorized:(target,branch)=>target==='shop'&&branch==='sell'};
+ ui.service='shop';ui.branch='sell';
  ui.data={shop:{npc:'57',quote:'original',near:true,expires:Date.now()+10000}};
  ui.resetDraft=()=>ui.cancel();
  ui.draft=()=>order([glove,{...stock,id:'potion'}]);
@@ -54,12 +56,18 @@ test('one-based bag controls, storage counter and stable instance selection',()=
  const ui=Object.create(RemakeEconomy.prototype),calls=[];
  const amounts={'item-slot':80,'item-amount':3,'vault-amount':2,'bank-amount':300};
  ui.ui={el:id=>({valueAsNumber:amounts[id]})};
- ui.selection='bag';ui.stored='vault';
+ ui.selection='bag';ui.service=ui.branch='storage';
  ui.data={storage:{npc:'84',quote:'vault-quote',near:true,expires:Date.now()+10000}};
  ui.game={net:{game:(action,fields)=>calls.push([action,fields])},clockOffset:0};
- for(const key of ['split','merge','move','use','deposit','withdraw'])ui.itemAction(key);
+ let engaged=false;
+ ui.game.npcs={authorized:(target,branch)=>engaged&&target==='storage'&&branch==='storage'};
+ ui.transfer('deposit','bag',1);ui.bank('in');
+ assert.deepEqual(calls,[]);
+ engaged=true;
+ for(const key of ['split','merge','move','use'])ui.itemAction(key);
+ ui.transfer('deposit','bag',3);ui.transfer('withdraw','vault',2);
  ui.bank('out');
- ui.data.storage.near=false;ui.itemAction('deposit');ui.bank('in');
+ ui.data.storage.near=false;ui.transfer('deposit','bag',3);ui.bank('in');
  const service={npc:'84',quote:'vault-quote'};
  assert.deepEqual(calls,[
   ['split',{target:'bag',slot:79,amount:3}],['merge',{target:'bag',slot:79,amount:3}],

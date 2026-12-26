@@ -1,0 +1,135 @@
+@import url("../ui/items.css");
+/* Keep each frame at its authored size. Text, keyboard focus and commands
+   are native controls over the corresponding transparent window art. */
+.classic #battle-panel #npc-notice{
+ position:absolute;top:84px;left:50%;transform:translateX(-50%);z-index:45;
+ padding:5px 12px;background:#12100fe0;color:#fff3cc;pointer-events:none;
+ max-width:min(440px,72vw);line-height:18px;white-space:pre-line;
+}
+#npc-notice:empty,#npc-name:empty{display:none}
+.classic #battle-panel #npc-name{
+ position:absolute;top:61px;left:50%;transform:translateX(-50%);z-index:5;
+ padding:0 16px;box-sizing:border-box;min-width:110px;text-align:center;pointer-events:none;
+ color:#791900;background:linear-gradient(#c2eeff 1px,#79c8f1 4px,#70bbe7 14px,#50a2d4);
+ border:1px solid #263a4c;border-radius:4px;font:bold 14px/16px "Songti SC",serif;
+}
+#npc-name::before,#npc-name::after{
+ position:absolute;content:"";top:6px;width:4px;height:4px;background:#253449;transform:rotate(45deg)
+}
+#npc-name::before{left:6px}#npc-name::after{right:6px}
+@media(max-width:980px){.classic #battle-panel #npc-name{top:77px}.classic #battle-panel #npc-notice{top:99px}}
+.classic #battle-panel #window-npc,
+.classic #battle-panel #window-shop:not([data-branch=workshop]),
+.classic #battle-panel #window-storage{
+ display:block;box-sizing:border-box;padding:0;border:0;box-shadow:none;
+ background-color:transparent;background-repeat:no-repeat;overflow:auto;
+ color:#231b15;border-radius:0;max-height:calc(100dvh - 12px);max-width:calc(100vw - 12px);
+ font:13px/17px "Songti SC","SimSun",serif;
+}
+.classic #battle-panel #window-npc{width:304px;height:316px;background-image:url(../ui/npcwin.png)}
+.classic #battle-panel #window-shop:not([data-branch=workshop]){width:261px;height:477px;background-image:url(../ui/shopwin_.png)}
+.classic #battle-panel #window-shop[data-branch=sell]{background-image:url(../ui/selltext.png),url(../ui/shopwin_.png)}
+.classic #battle-panel #window-storage{width:515px;height:350px;background-image:url(../ui/storewin_title_warehouse.png),url(../ui/storewin_.png)}
+.classic #battle-panel :is(#window-npc,#window-shop:not([data-branch=workshop]),#window-storage)>.window-body{
+ display:block;position:static;overflow:visible;padding:0;margin:0;color:inherit;
+}
+.classic #battle-panel :is(#window-npc,#window-shop:not([data-branch=workshop]),#window-storage)>header{
+ position:absolute;top:17px;left:3px;width:277px;height:33px;background:none;border:none;
+ padding:0;margin:0;z-index:1;
+}
+.classic #battle-panel #window-shop:not([data-branch=workshop])>header{width:223px}
+.classic #battle-panel :is(#window-npc,#window-shop:not([data-branch=workshop]),#window-storage)>header>:not(:last-child){display:none}
+.classic #battle-panel :is(#window-npc,#window-shop:not([data-branch=workshop]),#window-storage)>header>button:last-child{
+ position:absolute;right:-4px;top:4px;background:none;color:transparent;
+ width:29px;height:26px;padding:0;border:0;min-width:0;
+}
+.classic #battle-panel :is(#window-npc,#window-shop:not([data-branch=workshop]),#window-storage)>header>button:last-child:hover{background:#ffbb773d}
+#npc-text,#npc-options{
+ position:absolute;left:25px;width:256px;padding:0;overflow:auto;
+ white-space:pre-line;scrollbar-width:thin;scrollbar-color:#eeb348 transparent;
+}
+#npc-text{top:74px;height:118px;padding:5px 23px 4px 5px;line-height:15px;box-sizing:border-box}
+#npc-options{top:203px;height:86px}
+.classic #battle-panel #npc-options button{
+ display:block;width:235px;height:17px;min-height:0;background:none;padding:0 3px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ line-height:17px;border:none;border-radius:0;color:#15130f;text-align:left;font:inherit;
+}
+.classic #battle-panel #npc-options button:is(:hover,:focus-visible){background:url(../ui/npcselect.png)}
+#window-shop:not([data-branch=workshop]) #economy-shop,
+#window-storage #economy-storage{display:contents}
+#window-shop:not([data-branch=workshop]) :is(#shop-location,#shop-quote),
+#window-storage :is(#storage-location,#storage-quote){display:none}
+.classic #battle-panel #window-shop:not([data-branch=workshop]) #shop-approach,
+.classic #battle-panel #window-storage #storage-approach{
+ position:absolute;z-index:2;top:24px;left:128px;height:21px;min-height:0;
+ padding:0 8px;color:#fff6b3;font:600 12px sans-serif;
+ background:#75501f;border:1px solid #f4db97;border-radius:2px;
+}
+.classic #battle-panel #window-shop:not([data-branch=workshop]) #shop-tier{
+ position:absolute;left:98px;top:60px;width:127px;min-width:0;height:20px;padding:0;
+ color:#443122;background:#d2c6ae;border:1px solid #998265;font:12px sans-serif;
+}
+.classic #battle-panel :is(#shop-buy,#shop-sell,#buy-cart,#sell-cart,#vault-left,#vault-right){
+ position:absolute;display:grid;grid-template-columns:repeat(5,32px);grid-auto-rows:32px;
+ gap:5px;align-content:start;justify-content:start;left:34px;top:84px;
+ width:201px;height:144px;max-height:none;overflow:auto;
+ padding:0;border:none;background:none;margin:0;scrollbar-width:thin;scrollbar-color:#e6a634 transparent;
+}
+.classic #battle-panel :is(#buy-cart,#sell-cart){top:254px;height:107px}
+.classic #battle-panel :is(#vault-left,#vault-right){left:38px;top:117px;width:204px;height:145px}
+.classic #battle-panel #vault-right{left:283px}
+.classic #battle-panel :is(#shop-buy,#shop-sell,#buy-cart,#sell-cart,#vault-left,#vault-right) button{
+ position:relative;display:block;width:32px;height:32px;min-width:0;min-height:0;
+ cursor:pointer;padding:0;background:#080907;box-shadow:inset 0 0 0 1px #877b62;
+ border:0;border-radius:2px;overflow:hidden;
+}
+.classic #battle-panel :is(#shop-buy,#shop-sell,#buy-cart,#sell-cart,#vault-left,#vault-right) button:is(:hover,:focus-visible){
+ outline:2px solid #8ce034;outline-offset:-1px;filter:brightness(1.18)
+}
+.classic #battle-panel :is(#shop-buy,#shop-sell,#buy-cart,#sell-cart,#vault-left,#vault-right) small{
+ position:absolute;right:1px;bottom:0;font:11px/12px sans-serif;color:white;
+ text-shadow:0 1px 1px black,1px 0 1px black,-1px -1px 1px black;
+}
+.classic #battle-panel #window-shop :is(#buy-total,#sell-total,#merchant-gold),
+.classic #battle-panel #window-storage :is(#bank-balance,#vault-gold){
+ position:absolute;top:373px;right:63px;display:block;color:#181512;text-align:right;
+ font:12px/16px ui-monospace,monospace;white-space:nowrap;
+}
+.classic #battle-panel #window-shop #merchant-gold{top:401px}
+.classic #battle-panel #window-shop :is(#buy-submit,#sell-submit,#shop-cancel),
+.classic #battle-panel #window-storage #vault-done{
+ position:absolute;left:54px;top:431px;width:75px;height:26px;
+ background:transparent url(../ui/A_button_comfirm_up7522.png);padding:0;border:none;color:transparent;
+}
+.classic #battle-panel #window-shop #shop-cancel{left:135px;background-image:url(../ui/A_button_cancle_up7522.png)}
+.classic #battle-panel #window-shop :is(#buy-submit,#sell-submit):disabled{filter:grayscale(1);opacity:.6}
+.classic #battle-panel #window-shop :is(#buy-clear,#sell-clear){
+ position:absolute;top:230px;left:180px;border:none;background:none;color:#573511;padding:0 6px;min-height:0;font:12px/17px sans-serif;
+}
+#buy-page:before,#sell-page:before{content:"";position:absolute;top:234px;left:49px;width:21px;height:11px;background:url(../ui/shopwin_button_buy.png) no-repeat}
+#sell-page:before{background-image:url(../ui/shopwin_button_sell.png)}
+#window-shop[data-branch=workshop] :is(#merchant-gold,#shop-cancel){display:none}
+.classic #battle-panel #window-storage #vault-done{left:420px;top:301px}
+.classic #battle-panel #window-storage :is(#bank-balance,#vault-gold){top:277px;right:295px}
+.classic #battle-panel #window-storage #vault-gold{right:50px}
+.classic #battle-panel #window-storage :is(#vault-items,#vault-pets,#vault-bag-items,#vault-bag-pets){
+ position:absolute;top:88px;left:31px;width:78px;height:22px;padding:0 0 0 20px;
+ color:#38281b;text-align:left;background:#cec3ad;border:1px solid #806f54;
+ border-radius:2px 2px 0 0;font:13px sans-serif;
+}
+.classic #battle-panel #window-storage :is(#vault-items,#vault-pets,#vault-bag-items,#vault-bag-pets)[aria-pressed=true]{
+ background:#7c6242;color:white;
+}
+#window-storage [aria-pressed=true]:before{content:"✓";position:absolute;color:#ffdd6b;left:5px;font-weight:bold}
+.classic #battle-panel #window-storage #vault-pets{left:110px}
+.classic #battle-panel #window-storage #vault-bag-items{left:276px}
+.classic #battle-panel #window-storage #vault-bag-pets{left:355px}
+.classic #battle-panel #window-storage .game-line:has(#bank-amount){position:absolute;left:33px;top:302px;display:flex;gap:5px}
+.classic #battle-panel #window-storage #bank-amount{width:102px;padding:2px;border:1px solid #876f55;background:#fff7e3;color:#37291d}
+.classic #battle-panel #window-storage :is(#bank-in,#bank-out){padding:2px 7px;border-radius:3px;font-size:13px}
+.classic #battle-panel #window-storage #vault-capacity{position:absolute;top:307px;left:315px;color:#362618}
+#vault-left .vault-pet,#vault-right .vault-pet{display:inline-block;width:32px;height:32px;background:url(../ui/faces.png);background-size:1024px auto}
+#npc-quantity{min-width:236px;text-align:center;background:#d6cbb7;color:#231d15;outline:2px solid #71604b;border:4px solid #fcf6e7;border-radius:6px;padding:16px}
+#npc-quantity .game-line{justify-content:center;margin:12px 0}
+#npc-quantity button{margin:0 4px}
