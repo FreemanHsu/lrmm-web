@@ -237,7 +237,7 @@ function drawHints(view){
   const p=project(d.cell);
   label(ctx,'★ 稀有掉落',p.x-camera.x,p.y-camera.y-26,'#ffe274');
  }
- if(hover&&!hover.valid){
+ if(hover&&!hover.valid&&!view.assets.npcs?.hover){
   const p=project([hover.x,hover.y]);
   label(ctx,'此格受阻',p.x-camera.x,p.y-camera.y-19,'#ffa78c');
  }
@@ -333,6 +333,7 @@ class RemakeWorld {
   const cancel=()=>{
    if(this.press?.box?.right)ignoreMenuUntil=performance.now()+450;
    this.press=null;
+   this.pointer=this.hover=null;
   };
   root.addEventListener?.('blur',cancel);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
@@ -371,6 +372,7 @@ class RemakeWorld {
   };
   c.onpointermove=e=>{
    const p=scene.pointer(c,e);
+   this.pointer=p;
    if(this.press?.pointerId===e.pointerId){
     const {box,start}=this.press;
     if(box){
@@ -383,7 +385,7 @@ class RemakeWorld {
    const cell=root.WorldNavigation.worldToGrid(p.x+this.camera.x,p.y+this.camera.y);
    if(this.assets)this.hover={...cell,valid:this.assets.nav.walkable(cell)};
   };
-  c.onpointerleave=()=>{this.hover=null};
+  c.onpointerleave=()=>{this.pointer=this.hover=null};
   c.onpointercancel=c.onlostpointercapture=e=>{if(this.press?.pointerId===e.pointerId)cancel()};
   c.onpointerup=e=>{
    const press=this.press;
@@ -439,7 +441,8 @@ class RemakeWorld {
   cancelAnimationFrame(this.raf);this.token={};this.errorUntil=0;
   if(!retainMusic){this.effects.parentElement.hidden=true;this.motionImage=null;this.sounds.clear();this.sounds.enabled.checked=false}
   this.minimap.clear();if(!retainMusic){this.music.clear();this.music.watermark=null}
-  this.assets=this.state=this.press=this.marker=this.hover=this.self=this.routes=null;this.follow=true;
+  this.assets=this.state=this.press=this.marker=this.hover=this.pointer=this.self=this.routes=null;this.follow=true;
+  if(this.canvas.style)this.canvas.style.cursor='';
   this.game.clear(retainMusic);this.closeMenu();this.actors.clear();this.peers.replaceChildren();this.dest.replaceChildren();
   this.canvas.hidden=true;this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
   for(const name of ['weapon','armor','player','map','entry','cell','layer','moving','destination','peers','pets','peerPets'])delete this.canvas.dataset[name];
@@ -450,7 +453,8 @@ class RemakeWorld {
   const data=await mapData(this.state.world.map);
   if(token!==this.token)return;
   root.MapObjectRenderer.validateWorld(data);
-  const [ground,objects,flags]=await Promise.all([image(data.ground_atlas),image(data.objects_atlas),movement(data.map)]);
+  const [ground,objects,flags,npcs]=await Promise.all([image(data.ground_atlas),image(data.objects_atlas),
+   movement(data.map),root.WorldNPC?.load(root.NPC_ASSETS,data.map,image)]);
   // A gear change may supersede the first sprite while map assets load.
   if(token!==this.token)return;
   let selected;
@@ -461,7 +465,7 @@ class RemakeWorld {
   }while(selected!==this.self.ready);
   if(!this.self.avatar.current)throw Error('avatar');
   const nav=new root.WorldNavigation.Navigation(data.width,data.height,flags);
-  this.assets={data,ground,objects,nav};
+  this.assets={data,ground,objects,nav,npcs};
   // Off the critical path. Keep one shared image, never a previous map's placements.
   if(root.MAP_MOTION&&!this.reducedMotion?.matches&&data.objects.some(o=>o.visible&&o.speed>0)){
    this.motionImage??=image('map-motion.png').catch(()=>null);
@@ -578,7 +582,7 @@ class RemakeWorld {
    const pos=root.WorldNavigation.gridToWorld(m.x,m.y);
    label(ctx,'前往 '+m.label,pos.x-camera.x,pos.y-camera.y-19,'#ffe68c');
   }
-  if(this.hover)scene.diamond(ctx,camera,this.hover,this.hover.valid?'#e2ffea22':'#ff472e66',this.hover.valid?'#fff9':'#ffa082');
+  if(this.hover&&!assets.npcs?.hover)scene.diamond(ctx,camera,this.hover,this.hover.valid?'#e2ffea22':'#ff472e66',this.hover.valid?'#fff9':'#ffa082');
   if(this.marker&&now-this.marker.time<600)scene.diamond(ctx,camera,this.marker,'#8affea88','#bcffff');
   if(self.row.moving)for(const cell of self.path.slice(1))scene.diamond(ctx,camera,point(cell),'#62ffe233','#82ffe6aa');
   this.game.queue(frame,now,label);
@@ -591,6 +595,8 @@ class RemakeWorld {
     this.game.drawHero(actor,view);
    }});
   }
+  // At an identical foot depth the NPC must remain visible at its hit point.
+  assets.npcs?.queue(this,frame,now);
   frame.finish();
   drawSelection(this);
   drawHints(this);
@@ -603,6 +609,7 @@ class RemakeWorld {
    if(+canvas.dataset.feedbackActive)occupied.push({x,y:y-20,bottom:y+5,r:ctx.measureText(a.row.name).width/2+3});
   }
   this.feedback?.draw(now,occupied);
+  assets.npcs?.overlay(this);
   this.minimap.paint({...assets,now,liveMode:true,ready:true,generation:this.generation,epoch:state.epoch,
    world:state.world,entry_generation:state.entry_generation,pets:this.game.companions,
    player:{pos:self.pos,cell:point(self.row.cell)},destination:legDestination(self.row,this.routes.markers(),this.dest.value)});

@@ -70,6 +70,8 @@ world.game 仅发给自己，含 version、points、grants、auto、bag、target
 |quest:任务号|quest|quest_start、quest_finish，须对应同一任务号|
 |travel|travel|travel，按当前站点核目的地和价格|
 
+057 德比的 `quest:1` 首次接取沿历史记录 T558 的顺序交谈。任务状态为 0 时，`open` 后连续五次 `choose`，分支依次为 `intro2`、`intro3`、`intro4`、`intro5`、`quest`。每次使用前一步的新序号。跳步或倒退返回 422 `INVALID_TARGET`，保留当前页。直到进入 `quest` 才能另外确认接取，交谈本身不改变任务。接取前关闭或过期后须从头交谈。已接取或已完成时直接选择 `quest`。其他任务沿用单次选择。
+
 每个租约只有一项选择。序号只用于区分先后，不包含身份凭据。开启另一对话、达到两分钟期限、走出交谈范围、进入服务区后再离开、死亡、切图、最后一个事件流断开或会话结束都会使原选择失效。缺失或选错分支返回 `NPC_REQUIRED`，过期或序号不符返回 `STALE_NPC`，尚未靠近返回 `TOO_FAR`，移动中返回 `INVALID_STATE`。同账号、同请求号、同正文的已提交回执优先于上述校验。原请求含序号时，不能用新序号重写旧请求。面对面玩家交易仍使用 `/api/trade`。
 
 ## S4 扩展 · Schema 4
@@ -82,7 +84,7 @@ buy、sell 传 npc、quote、十进制字符串总价 price，lines 每行有 sl
 
 world.game.pets 是本人宠物快照，list 含持久 ID、种类、位置、槽、等级、经验、HP/MP 与上限、继承和腰带。pity 按种类记录未掉次数，mix_skill 记录技巧，previews 仅列口袋内有向组合。world.pets 和 entities 各自的 pets 仅投影视野内的出战实例、类型、位置、阵位、等级、HP 条、动作和目标。独战不播主人攻击动作。商店增加 4、5 号货位。
 
-沿用 /api/game。pet_grant 的 target 为 "2" 或 "85"，其余宠物命令 target 均为持久实例号。pet_team、pet_pocket、pet_vault 用 0 起 slot，已占时双向核验后交换。pet_revive 使用出生点附近服务，pet_scroll 用 434。pet_hp、pet_mp 使用对应药水。pet_equip、pet_unequip 操作 1330。pet_mix 指定主宠和 other 副宠，提交带 confirm，随机结果和扣款同回执。pet_attack 的 other 是怪物实例，pet_follow 回到跟随。/api/move 增加 pet_move，以 target、x、y 指挥一只宠物，沿用入图和输入序号。新图重新跟随，不保存单独行走路径。参见[规则](../internal/pets/README.md)。
+沿用 /api/game。pet_grant 的 target 为 "2" 或 "85"，其余宠物命令 target 均为持久实例号。pet_team、pet_pocket、pet_vault 用 0 起 slot，已占时双向核验后交换。pet_revive 使用出生点附近服务，price 必须与界面显示的 world.game.pets.revive_cost 一致，格式为十进制整数字符串。缺价或变价时返回 PRICE_CHANGED，不扣费，已提交的旧单仍按原号和原文查回执。pet_scroll 用 434。pet_hp、pet_mp 使用对应药水。pet_equip、pet_unequip 操作 1330。pet_mix 指定主宠和 other 副宠，提交带 confirm，随机结果和扣款同回执。pet_attack 的 other 是怪物实例，pet_follow 回到跟随。/api/move 增加 pet_move，以 target、x、y 指挥一只宠物，沿用入图和输入序号。新图重新跟随，不保存单独行走路径。参见[规则](../internal/pets/README.md)。
 
 ## S6 扩展 · Schema 6
 

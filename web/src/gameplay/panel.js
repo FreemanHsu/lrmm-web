@@ -56,7 +56,7 @@ function button(id,text,action){
  b.textContent=text;b.onclick=action;return b;
 }
 function hitAt(hits,p){
- return hits.findLast(h=>p.x>=h.x&&p.y>=h.y&&p.x<h.x+h.w&&p.y<h.y+h.h);
+ return hits.findLast(h=>p.x>=h.x&&p.y>=h.y&&p.x<h.x+h.w&&p.y<h.y+h.h&&(!h.contains||h.contains(p)));
 }
 function health(ctx,x,y,hp,max,color){
  ctx.fillStyle='#15222d';ctx.fillRect(x-28,y-1,56,7);
@@ -137,12 +137,14 @@ class RemakeGame {
    line(this.drops),line(reach,pick,auto),line(make('b','game-gold'),gold),
    make('strong','game-points'),stats,make('strong','game-capacity'),bag);
   this.economy=new root.RemakeEconomy(this,{el,make,set,button,line});
+  this.npcs=new root.RemakeConversations(this);
   this.pets=new root.RemakePets(this,{make,el,put,set,button,line,showFace,clearFace});
   this.adventure=new root.RemakeAdventure(this,{make,el,put,set,button,line});
   this.controls={attack,stop,rest,approach,choose,pick,reach,auto,gold,check,retry};
   panel.hidden=true;world.place.append(panel);
  }
  clear(retain=false){
+  this.npcs.end();
   this.adventure.clear(retain);this.economy.clear();this.pets.clear();this.companions.clear();
   this.w=null;this.panel.hidden=true;this.hits=[];this.enemies.clear();
   this.monsters.replaceChildren();this.drops.replaceChildren();el('game-bag').replaceChildren();
@@ -171,8 +173,7 @@ class RemakeGame {
  }
  hit(p){return hitAt(this.hits,p)}
  click(hit,selectOnly){
-  if(hit.action==='quest')return this.adventure.visit(hit.id);
-  if(hit.action==='npc')return this.economy.visit(hit.id,selectOnly);
+  if(hit.action==='person')return this.npcs.talk(hit.person);
   const isDrop=hit.action==='pickup',list=isDrop?this.drops:this.monsters;
   if(![...list.options].some(o=>o.value===hit.id))return;
   list.value=hit.id;this.paint();
@@ -209,7 +210,7 @@ class RemakeGame {
     set(item,'格 '+(b.slot+1)+'　'+b.name+' ×'+b.qty);
    });
   }
-  this.economy.sync(w);this.pets.sync(w);this.adventure.sync(w);
+  this.npcs.sync();this.economy.sync(w);this.pets.sync(w);this.adventure.sync(w);
   if(w.game.message&&(w.game.message!==before?.game.message||w.game.version!==before?.game.version)){
    const log=el('combat-log');
    log.prepend(make('div','',w.game.message));

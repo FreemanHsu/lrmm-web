@@ -1,0 +1,71 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {Conversations,lines,roster}=require('../../web/src/gameplay/npc.js');
+
+function scene(){
+ const shop={map:'057',cell:[100,104],name:'普通道具商人'};
+ const storage={map:'057',cell:[73,84],name:'仓库管理员'};
+ const first={map:'057',npc:'德比',cell:[163,89],id:1,state:0};
+ const guide={map:'057',npc:'修灯人阿澜',cell:[91,110],id:401,state:0};
+ const w={map:'057',motion:{moving:false},player:{cell:[91,110]},travel:{cell:[91,110]},
+  game:{economy:{shop,storage},quests:{rows:[first,guide]}}};
+ const calls=[],game={w,clockOffset:0,net:{connected:true,async npc(...args){calls.push(args);this.contact=null}},
+  approach:n=>calls.push(['walk',n.cell]),economy:{}};
+ const convo=new Conversations(game),actors=roster(w);
+ return {w,game,convo,calls,person:key=>actors.find(a=>a.key===key)};
+}
+function contact(f,target,branch){
+ const {game,convo,person}=f;
+ convo.person=person(target);
+ convo.owner=target;convo.map=game.w.map;convo.revision=8;
+ game.net.contact={target,branch,near:true,revision:8,expires:Date.now()+30000};
+}
+
+test('a navigation button only walks, and the blocked warehouse foot has a distinct reachable point',()=>{
+ const f=scene(),{convo,game,person}=f;
+ convo.locate('shop');convo.locate('storage');
+ assert.deepEqual(f.calls,[['walk',[100,105]],['walk',[73,84]]]);
+ assert.deepEqual(person('storage').cell,[72,82]);
+ assert.equal(game.net.contact,undefined);
+ assert.deepEqual(lines(person('shop'),game.w).map(x=>x.branch),['buy','sell','workshop']);
+ assert.deepEqual(lines({resource:57},game.w),[]);
+ assert.deepEqual(lines(person('pet'),game.w).map(x=>x.key),['pet','travel','quest:401']);
+ assert.equal(lines(person('quest:1'),game.w)[0].branch,'intro2');
+ game.w.game.quests.rows[0].state=1;
+ assert.equal(lines(person('quest:1'),game.w)[0].branch,'quest');
+});
+
+test('approach never commits, walking out of range or changing maps retires the selection',()=>{
+ const f=scene(),{convo,game,w,calls}=f;
+ contact(f,'shop','sell');
+ const ok=()=>convo.authorized('shop','sell');
+ assert.equal(ok(),true);
+ assert.equal(convo.authorized('shop','buy'),false);
+ assert.equal(convo.authorized('storage','storage'),false);
+ w.motion.moving=true;assert.equal(ok(),false);
+ w.motion.moving=false;game.net.contact.near=false;assert.equal(ok(),false);
+ w.player.cell=[84,104];convo.sync();assert.equal(calls.length,0);
+ w.player.cell=[83,104];convo.sync();assert.equal(convo.owner,null);
+ assert.deepEqual(calls,[['close','shop','',8]]);
+ contact(f,'storage','storage');w.player.cell=[88,82];convo.sync();assert.equal(convo.owner,'storage');
+ w.map='003';convo.sync();assert.equal(convo.owner,null);
+ contact(f,'pet','pet');w.player.cell=[91,93];convo.sync();assert.equal(convo.owner,null);
+});
+
+test('an abandoned response cannot authorize a window or revoke a newer contact',async()=>{
+ for(const replacement of [true,false]){
+  const f=scene(),{convo,game,calls}=f;
+  let resolve;
+  const answer=new Promise(done=>{resolve=done});
+  const close=game.net.npc.bind(game.net);
+  game.net.npc=(op,...args)=>op==='open'?answer:close(op,...args);
+  const waiting=convo.request('open','shop');
+  convo.end();
+  game.net.contact={revision:replacement?11:10};
+  resolve({revision:10});
+  assert.equal(await waiting,false);
+  assert.equal(convo.revision,null);
+  assert.deepEqual(calls,replacement?[]:[['close','shop','',10]]);
+ }
+});

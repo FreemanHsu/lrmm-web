@@ -67,7 +67,19 @@ function begin({ctx,data,ground,objects,camera,player,inspect,motion,now=0,buffe
  layers[2].sort((a,b)=>a.y-b.y||a.id-b.id);
  for(const o of layers[2])drawObject(o);
  const queue=layers[0].map(o=>({y:o.y,id:o.id,draw:()=>drawObject(o)}));
- return {layers,queue,finish(){
+ // Mirror the painter's order for NPC picks. A transparent part of a roof
+ // or a house that faded for the player must not eat a visible figure's hit.
+ function covered(p,depth,opaque){
+  function blocks(o){
+   const t=texture(o);
+   if(t.render_kind||root.WorldNavigation.objectOpacity(o,t,player.pos)<1)return false;
+   const x=Math.floor(p.x)-Math.round(o.x+t.dx-camera.x);
+   const y=Math.floor(p.y)-Math.round(o.y+t.dy-camera.y);
+   return x>=0&&y>=0&&x<t.w&&y<t.h&&opaque(t===data.textures[o.texture]?objects:motion.image,t,x,y);
+  }
+  return layers[1].some(blocks)||layers[0].some(o=>o.y>depth&&blocks(o));
+ }
+ return {layers,queue,covered,finish(){
   queue.sort((a,b)=>a.y-b.y);
   for(const o of queue)o.draw();
   for(const o of layers[1])drawObject(o);

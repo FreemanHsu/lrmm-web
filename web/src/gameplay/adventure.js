@@ -188,12 +188,12 @@ class Adventure{
  depart(){
   if(this.game.net.gameOp?.id)return;
   const station=this.game.w.travel,target=this.to.value;
-  if(!station?.near||!station.destinations?.some(d=>d.map===target))return;
+  if(!this.game.npcs.authorized('travel','travel')||!station?.near||!station.destinations?.some(d=>d.map===target))return;
   this.game.net.game('travel',{target,price:String(station.cost)});
  }
  submit(){
   const q=this.task();
-  if(q&&q.near&&(q.state!==2||q.repeat))this.game.net.game(q.state===1?'quest_finish':'quest_start',{target:String(q.id)});
+  if(q&&this.game.npcs.authorized('quest:'+q.id,'quest')&&q.near&&(q.state!==2||q.repeat))this.game.net.game(q.state===1?'quest_finish':'quest_start',{target:String(q.id)});
  }
  cast(row){
   const net=this.game.net,skills=this.data?.skills;
@@ -282,7 +282,9 @@ class Adventure{
   set(el('quest-go'),step.type==='here'?'靠近':step.label);
   el('quest-go').disabled=t.near||step.type==='blocked';
   set(el('quest-submit'),['接取任务','交付任务',t.repeat?'再次接取':'已完成'][t.state]);
-  el('quest-submit').disabled=busy||!t.near||t.state===2&&!t.repeat;
+  const contact=this.game.npcs.authorized('quest:'+t.id,'quest');
+  if(t.near&&!contact)set(el('quest-submit'),'请先与'+t.npc+'交谈');
+  el('quest-submit').disabled=busy||!contact||!t.near||t.state===2&&!t.repeat;
  }
  paintTravel(travel,busy){
   const {el,set}=this.ui;
@@ -292,7 +294,9 @@ class Adventure{
   el('guide-go').disabled=step.type==='blocked'||step.type==='here';
   set(el('travel-tip'),travel?'站点 ('+travel.cell+') · 由 057 出发收费，返程免费。':'本区旅行站位于 '+this.index.groups.get(this.game.w.map)+'。');
   el('travel-go').disabled=!travel||travel.near;
-  el('travel-submit').disabled=busy||!travel?.near||!this.to.value;
+  const contact=this.game.npcs.authorized('travel','travel');
+  if(travel?.near&&!contact)set(el('travel-tip'),'请先与'+(this.game.w.map==='057'?'修灯人阿澜':'旅行站')+'交谈，再选择旅行。');
+  el('travel-submit').disabled=busy||!contact||!travel?.near||!this.to.value;
   el('travel-cancel').hidden=!travel;
   el('travel-cancel').disabled=busy||!this.to.value;
   set(el('travel-submit'),this.to.value?'出发 '+this.to.value+' · '+(travel?.cost||0)+' GP':'出发');
@@ -300,12 +304,6 @@ class Adventure{
  }
  queue(ctx,camera,project,label,hits){
   if(!this.data)return;
-  for(const {q,offset} of markers(this.data.quests.rows,this.zone)){
-   const pos=project(q.cell),x=pos.x-camera.x,y=pos.y-camera.y;
-   root.WorldScene.diamond(ctx,camera,{x:q.cell[0],y:q.cell[1]},'#ffcd6688','#ffdc83');
-   label(ctx,'◆ '+q.npc,x,y-offset,'#ffe4a0');
-   hits.push({action:'quest',id:q.id,x:x-40,y:y-offset-20,w:80,h:26});
-  }
   const s=this.data.skills;
   if(!s.casting&&!s.buff_seconds)return;
   const pos=project(this.game.w.player.cell);

@@ -71,14 +71,69 @@ func openService(t *testing.T, l *lease, target, branch string) npcContact {
 	if branch == "" {
 		return menu
 	}
-	r.Action, r.Branch, r.ContactRevision = "choose", branch, menu.Revision
+	if target == "quest:1" && l.assets.Quests[1] == 0 && branch == "quest" {
+		for _, page := range []string{"intro2", "intro3", "intro4", "intro5"} {
+			menu = choosePage(t, l, menu, page)
+		}
+	}
+	return choosePage(t, l, menu, branch)
+}
+
+func choosePage(t *testing.T, l *lease, menu npcContact, branch string) npcContact {
+	t.Helper()
+	r := Request{Epoch: l.state.Epoch, EntryGeneration: l.state.EntryGeneration, Target: menu.Target,
+		Action: "choose", Branch: branch, ContactRevision: menu.Revision}
 	answer := l.npc(r)
 	check(t, answer, 200, "")
 	n := answer.Body.(npcContact)
-	if n.Target != target || n.Branch != branch || n.Revision <= menu.Revision || n.Expires != menu.Expires {
+	if n.Target != menu.Target || n.Branch != branch || n.Revision <= menu.Revision || n.Expires != menu.Expires {
 		t.Fatal(n)
 	}
 	return n
+}
+
+func TestNPCDerbyFirstMeeting(t *testing.T) {
+	l := contactFixture(t)
+	l.actor.Cell = maps.Cell{162, 89}
+	menu := openService(t, l, "quest:1", "")
+	r := Request{Epoch: l.state.Epoch, EntryGeneration: l.state.EntryGeneration, Target: menu.Target, Action: "choose"}
+	pages := []string{"intro2", "intro3", "intro4", "intro5", "quest"}
+	for _, next := range pages {
+		for _, action := range []string{"quest_start", "quest_finish"} {
+			if code := l.checkService(Request{Action: action, Target: "1", ContactRevision: menu.Revision}); code != "NPC_REQUIRED" {
+				t.Fatal(menu.Branch, action, code)
+			}
+		}
+		r.ContactRevision = menu.Revision
+		for _, branch := range pages {
+			if branch != next {
+				r.Branch = branch
+				check(t, l.npc(r), 422, "INVALID_TARGET")
+			}
+		}
+		menu = choosePage(t, l, menu, next)
+		r.Branch = next
+		check(t, l.npc(r), 409, "STALE_NPC")
+	}
+	start := Request{Action: "quest_start", Target: "1", ContactRevision: menu.Revision}
+	if code := l.checkService(start); code != "" || l.assets.Quests[1] != 0 || l.assets.Version != 0 {
+		t.Fatal("conversation changed progress or failed to unlock acceptance", code)
+	}
+	r.Action, r.Branch, r.ContactRevision = "close", "", menu.Revision
+	check(t, l.npc(r), 200, "")
+	reopened := openService(t, l, "quest:1", "")
+	r.Action, r.Branch, r.ContactRevision = "choose", "quest", reopened.Revision
+	check(t, l.npc(r), 422, "INVALID_TARGET")
+	if code := l.checkService(start); code != "STALE_NPC" {
+		t.Fatal(code)
+	}
+	for _, state := range []int{1, 2} {
+		l.assets.Quests = map[int]int{1: state}
+		again := openService(t, l, "quest:1", "")
+		r.Branch, r.ContactRevision = "intro2", again.Revision
+		check(t, l.npc(r), 422, "INVALID_TARGET")
+		choosePage(t, l, again, "quest")
+	}
 }
 
 func TestNPCMenuAndApproach(t *testing.T) {

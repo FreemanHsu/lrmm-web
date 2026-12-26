@@ -48,12 +48,23 @@ func (l *lease) servicePoint(target string) (foot maps.Cell, near, found bool) {
 	return maps.Cell{}, false, false
 }
 
-func branchAllowed(target, branch string) bool {
+func (l *lease) branchAllowed(branch string) bool {
+	target := l.contact.Target
 	switch target {
 	case "shop":
 		return branch == "buy" || branch == "sell" || branch == "workshop"
 	case "storage", "pet", "travel":
 		return branch == target
+	case "quest:1":
+		if l.assets.Quests[1] == 0 {
+			// T558. Only the next answer is valid. The current page is
+			// lease-local, so closing before acceptance restarts the story.
+			next, ok := map[string]string{
+				"": "intro2", "intro2": "intro3", "intro3": "intro4",
+				"intro4": "intro5", "intro5": "quest",
+			}[l.contact.Branch]
+			return ok && branch == next
+		}
 	}
 	return strings.HasPrefix(target, "quest:") && branch == "quest"
 }
@@ -116,7 +127,7 @@ func (l *lease) npc(r Request) Result {
 			l.contact = nil
 			return Result{200, map[string]bool{"closed": true}}
 		}
-		if !branchAllowed(r.Target, r.Branch) {
+		if !l.branchAllowed(r.Branch) {
 			return failure(422, "INVALID_TARGET")
 		}
 		next = *l.contact
