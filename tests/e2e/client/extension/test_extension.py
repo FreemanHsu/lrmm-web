@@ -8,6 +8,14 @@ from unittest.mock import patch
 import os
 
 from . import build, deploy, evidence
+from ..source_catalog import prior_edition
+
+
+HEAD_EDITIONS = {
+    'old': '5660cf2d0720371a92bbecbc114331dfe7464682f7fb212a0874646674431146',
+    'new': '62dac693428dea185a7afb332eb205c28aff1df99349c327199f4e2935fa1c29',
+    'read': '9a1dc278cedddad18f28fd1c5ff4eef3b88e81e123eab7e096e57080cb67c6ce',
+}
 
 
 class EditionTest(unittest.TestCase):
@@ -86,9 +94,17 @@ class EditionTest(unittest.TestCase):
         # Compile overlays in a private directory without opening a live installation.
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp).resolve()
-            old,new,read = build.catalogs(folder).values()
-            self.assertEqual(read['id'],deploy.READ)
-            self.assertEqual((old['id'],new['id']),(deploy.OLD,deploy.NEW))
+            # Never mix today's compiler output into the installed client-11 package.
+            with self.assertRaises(AssertionError):
+                build.catalogs(folder)
+            self.assertEqual(list(folder.iterdir()), [])
+            editions = build.source_catalogs(folder)
+            self.assertEqual({tag:pub['id'] for tag,pub in editions.items()}, HEAD_EDITIONS)
+            prior = {tag:prior_edition(pub) for tag,pub in editions.items()}
+            self.assertEqual(prior['read']['id'],deploy.READ)
+            self.assertEqual((prior['old']['id'],prior['new']['id']),(deploy.OLD,deploy.NEW))
+            build.compare(prior['old'],prior['new'])
+            old,new = editions['old'],editions['new']
             diff = json.loads((folder/'diff.json').read_bytes())
             self.assertEqual(diff['changed'],['companions','encounters','extension','quests'])
             for key in ('atlas','market','skills','maps'):

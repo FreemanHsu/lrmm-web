@@ -18,7 +18,7 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual({s for row in self.items.values() for s in row['screens']},set(SCREENS))
         self.assertIn('pet',self.items['K14']['screens'])
         self.assertIn('memberAgain',self.items['I89']['screens'])
-        self.assertTrue(contracts())
+        self.assertTrue(contracts(head=True))
         for row in self.items.values():
             self.assertTrue(row['static_scope'] and row['check'])
             self.assertFalse(re.search(row['pattern'], ''))

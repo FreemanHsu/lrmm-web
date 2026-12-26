@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 
 from ..lab import ROOT, CONTENT, digest
+from ..source_catalog import source_catalog
 
 HERE = Path(__file__).resolve().parent
 CAT = ROOT/'server/content/v010.json'
@@ -18,8 +19,17 @@ EXPECTED = {(1,2,354):0,(1,2,355):0,(1,2,356):0,
 
 
 def book():
+    # Used by observe.py for the pinned, installed client-11 sessions only.
     cat = json.loads(CAT.read_bytes())
     assert cat['id']==CONTENT
+    return _rows(cat)
+
+
+def source_book():
+    return _rows(source_catalog())
+
+
+def _rows(cat):
     quests = {q['id']:q for q in cat['catalog']['quests']}
     assert len(quests)==80 and sorted(k for k,v in quests.items() if v['repeat'])==list(BOUNTIES)
     return quests
@@ -65,7 +75,7 @@ def main():
         cmd = ['/opt/homebrew/bin/go','test','-mod=readonly','-count=1','-v','-overlay',str(spec),
                '-run','^Test(Calendar|Material)11$','./internal/quests']
         output = subprocess.check_output(cmd,cwd=ROOT/'server',env=env,text=True,timeout=300)
-    report = parse(output,book())
+    report = parse(output,source_book())
     report.update(kind='synthetic-reload',clock_changed=False,observed_midnight=False,
         dates_are_labels_only=True,zone='Asia/Shanghai',direct_calendar_references=0,
         sources={str(p.relative_to(ROOT)):digest(p) for p in [*sources,test,src/'quests_test.go',CAT,Path(__file__)]})

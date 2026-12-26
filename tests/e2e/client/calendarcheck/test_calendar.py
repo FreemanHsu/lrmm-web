@@ -4,7 +4,7 @@ from unittest import TestCase
 from unittest.mock import Mock
 from . import observe as o
 from .capture import MaterialCapture
-from .rules import book
+from .rules import source_book
 
 CUT = datetime(2026,12,18,tzinfo=o.ZONE).timestamp()
 
@@ -38,7 +38,7 @@ class CalendarTests(TestCase):
         self.assertFalse(ok())
 
     def test_materials(self):
-        q=book()
+        q=source_book()
         pearls=[[k,2,2] for k in (354,355,356)]
         spent=[[k,2,1] for k in (354,355,356)]
         self.assertEqual(o.costs(q[1],2,pearls),pearls)
@@ -57,7 +57,7 @@ class CalendarTests(TestCase):
             calls.extend([req,dict(req,event='response',status=200,wall=t+0.5)])
         events=[dict(event='quest',quest=1,state=n,reward=0) for n in (1,2)]
         def check():
-            return o.missions(events,calls,'primary',book())[1]
+            return o.missions(events,calls,'primary',source_book())[1]
         self.assertTrue(check()['held_across_date'])
         self.assertIn('missing_counts',check())
         record=dict(event='material',quest=1,state=2,version=2,costs=[[k,1,1] for k in (354,355,356)],
