@@ -109,7 +109,22 @@
 }
 #buy-page:before,#sell-page:before{content:"";position:absolute;top:234px;left:49px;width:21px;height:11px;background:url(../ui/shopwin_button_buy.png) no-repeat}
 #sell-page:before{background-image:url(../ui/shopwin_button_sell.png)}
-#window-shop[data-branch=workshop] :is(#merchant-gold,#shop-cancel){display:none}
+.classic #battle-panel #window-shop[data-branch=workshop] #shop-cancel{display:none}
+.classic #battle-panel #window-shop[data-branch=workshop] #merchant-gold{
+ position:static;padding:4px 8px;background:#bdb59f;border:1px solid #837961;border-radius:2px;
+}
+#window-shop[data-branch=workshop] #merchant-gold::before{content:"随身金币　"}
+#window-shop[data-branch=workshop] #merchant-gold::after{content:" GP"}
+.classic #battle-panel #window-shop #shop-sell:empty::before{
+ grid-column:1/-1;padding:6px;text-align:center;color:#fdf9df;background:#524635;
+}
+/* Keep the confirm/cancel pair above both item grids, even with a long order. */
+.classic #battle-panel #window-shop #rare-sale{
+ position:absolute;left:12px;right:12px;top:82px;z-index:3;padding:12px;
+ background:#eee3c8;color:#4a251a;border:3px solid #fffaf0;box-shadow:0 0 0 1px #695039,0 4px 10px #352a23a3;
+}
+#rare-sale #sale-details{max-height:172px;overflow:auto;overflow-wrap:anywhere;line-height:1.5}
+.classic #battle-panel #rare-sale #sell-confirm{background:#93390f;color:#fff6d7}
 .classic #battle-panel #window-storage #vault-done{left:420px;top:301px}
 .classic #battle-panel #window-storage :is(#bank-balance,#vault-gold){top:277px;right:295px}
 .classic #battle-panel #window-storage #vault-gold{right:50px}

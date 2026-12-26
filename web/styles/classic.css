@@ -455,3 +455,37 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
  .classic #battle-panel #target-strip{top:51px;right:94px;max-width:45vw}
  .classic .place:has(#world:not([hidden])) .hud{top:50px}
 }
+
+/* Web service extensions share the title strip and paper of the native
+   panels but keep a live title, quote, balance and keyboard controls. */
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment){
+ --paper:#cec4ae;--light:#2e281e;--rim:#fcf7ea;
+ border-width:4px;outline:1px solid #63523c;box-shadow:0 3px 5px #291a0e66;
+}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment)>header{
+ background:linear-gradient(#324744,#667f80 24%,#485e61);color:#fffefa;
+ text-shadow:1px 1px #293d40;padding:4px 8px;
+}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment) button{
+ font:bold 12px/16px sans-serif;min-height:22px;padding:3px 7px;
+ color:#fff;background:linear-gradient(#73898b,#405c5e 50%,#597475);
+ border:1px solid #354847;border-radius:3px;
+}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment) button:disabled{
+ background:#726d63;color:#fff6e0;opacity:1;
+}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment) :is(select,input){
+ color:#2e281e;background:#fff9e9;border:1px solid #887657;border-radius:2px;
+}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment)
+ :is(.window-body strong,summary,#guide-detail,#gear-effective){color:#492f1f}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide) :is(small,#guide-route,#travel-tip){
+ color:#264649;
+}
+.classic #battle-panel :is(#workshop,#route-map){
+ border:1px solid #91836c;background:#ddd2b9;
+}
+.classic #battle-panel #work-preview{background:#f5eedb;border:1px solid #aa9f88}
+.classic #battle-panel #work-confirm:enabled,.classic #battle-panel #window-map #route-exits button[aria-pressed=true]{
+ background:#944120;
+}
