@@ -264,3 +264,28 @@ console.log('Minimap: original atlas, scaled strict ordered hints, authoritative
  assert.equal(ui.terrain,terrain);
  ui.destroy();
 }
+
+// A collapsed detail window keeps the corner projection alive. When both
+// views close, or when a world generation changes, no stale coordinates remain.
+{
+ const doc={...document,createElement:tag=>tag==='span'?{}:canvas()};
+ const ui=new window.MinimapUI({document:doc});
+ const overview={hidden:false,append(){}};
+ nodes['minimap-panel'].hidden=true;
+ ui.mountOverview(overview);
+ ui.sync(state,3);ui.paint(frame);
+ assert.equal(ui.radarLabel.textContent,'《 马吉利塔 》\nX: 0,  Y: 0');
+ const calls=contexts.find(row=>row.ctx===ui.radarCtx).calls;
+ assert.equal(calls.at(-1)[0],'drawImage');
+ ui.toggleOverview();
+ assert.equal(ui.radarLabel.textContent,'');
+ assert.equal(calls.at(-1)[0],'clearRect');
+ blank();
+ ui.paint(frame);
+ ui.toggleOverview();
+ ui.paint({...frame,player:actor(1,1)});
+ assert.equal(ui.radarLabel.textContent,'《 马吉利塔 》\nX: 1,  Y: 1');
+ ui.paint({...frame,generation:4});
+ assert.equal(ui.radarLabel.textContent,'');
+ blank();ui.destroy();
+}

@@ -13,7 +13,7 @@ function fixture(){
 }
 test('restore a validated character layout; swap an occupied slot without duplicating commands',()=>{
  const {options}=fixture(),base=classic(options);
- assert.equal(base.length,18);
+ assert.equal(base.length,20);
  assert.equal(base[8],'skill/spell8');
  assert.equal(base[17],'skill/spell17');
  const swapped=assign(base,0,base[12]);
@@ -22,6 +22,9 @@ test('restore a validated character layout; swap an occupied slot without duplic
  assert.equal(changed[5],'');
  assert.equal(changed[1],'use/8344');
  assert.deepEqual(restore(changed,options),changed);
+ const legacy=changed.slice(0,18);
+ assert.deepEqual(restore(legacy,options),[...legacy.slice(0,9),'',...legacy.slice(9),'']);
+ assert.deepEqual(restore([...legacy.slice(0,17),'unknown'],options),base);
  for(const broken of [null,{},[],[...changed,''],[...base.slice(1),base[1]],[...base.slice(1),'unknown']])
   assert.deepEqual(restore(broken,options),base);
 });
@@ -57,8 +60,13 @@ test('check learned state, cooldown, connection and target before using the orig
 test('reject keyboard repeats and composition without swallowing normal text editing',()=>{
  const event={target:{},key:'3'};
  assert.equal(numberKey(event),2);
+ for(let i=1;i<=10;i++){
+  assert.equal(numberKey({...event,key:'F'+i}),i-1);
+  assert.equal(numberKey({...event,key:'F'+i,isComposing:true}),-1);
+  assert.equal(numberKey({...event,key:'F'+i,metaKey:true}),-1);
+ }
  for(const patch of [{isComposing:true},{repeat:true},{altKey:true},{metaKey:true},{ctrlKey:true},
-                      {keyCode:229},{key:'0'},{target:{closest:()=>true}},{defaultPrevented:true}]){
+                      {keyCode:229},{key:'0'},{key:'F11'},{key:'F12'},{target:{closest:()=>true}},{defaultPrevented:true}]){
   assert.equal(numberKey({...event,...patch}),-1);
  }
 });

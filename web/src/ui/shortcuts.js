@@ -2,6 +2,19 @@
    A pet action resolves the current selected member at the time of dispatch. */
 (function(root){
 'use strict';
+const slots=10;
+// One-based cells from skill.an. Names and effects are the web game's.
+const icons={fireball:8,heal:6,nova:13,chorus:12,focus:28,weaken:9,stun:4,bite:14,cleave:2,
+ siphon:5,pierce:3,renewal:17,guard:7,pet_mend:17,twin_slash:28,palm_strike:15,frost_arrow:27,
+ tide:10,rally:29,pet_shell:18,silence:20,snare:10,barrier:21,pet_flame:19,purge:25,rupture:22,
+ whirlwind:1,countershot:26,sanctuary:30,comet:24};
+function icon(node,key){
+ const cell=icons[key];
+ if(!cell)return false;
+ node.className='skill-icon';
+ node.style.backgroundPosition=-30*(cell-1)+'px 0';
+ return true;
+}
 const potions={8344:'小红',8345:'小蓝',4338:'大红',4339:'大蓝'};
 const orders={attack:'宠攻击',move:'宠移动',follow:'宠归队',hp:'宠补血',mp:'宠补魔'};
 function choices(w){
@@ -22,11 +35,13 @@ function choices(w){
  return options;
 }
 function classic(options){
- const skills=[...options.keys()].filter(k=>k.startsWith('skill/')).slice(0,18);
- return Array.from({length:18},(_,i)=>skills[i]||'');
+ const skills=[...options.keys()].filter(k=>k.startsWith('skill/')).slice(0,slots*2);
+ return Array.from({length:slots*2},(_,i)=>skills[i]||'');
 }
 function restore(value,options){
- if(!Array.isArray(value)||value.length!==18||value.some(k=>k!==''&&!options.has(k)))return classic(options);
+ // A phase-12 layout had nine bindings on each page. Keep both pages' digit keys.
+ if(Array.isArray(value)&&value.length===18)value=[...value.slice(0,9),'',...value.slice(9),''];
+ if(!Array.isArray(value)||value.length!==slots*2||value.some(k=>k!==''&&!options.has(k)))return classic(options);
  const ids=value.filter(Boolean);
  return ids.length===new Set(ids).size?value:classic(options);
 }
@@ -67,9 +82,13 @@ function activate(game,choice){
  }
  return '';
 }
+function modified(e){
+ return e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||
+    e.repeat||e.target.closest?.('input,select,textarea,[contenteditable],dialog');
+}
 function numberKey(e){
- if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||
-    e.repeat||e.target.closest?.('input,select,textarea,[contenteditable],dialog'))return -1;
+ if(modified(e))return -1;
+ if(/^F([1-9]|10)$/.test(e.key))return Number(e.key.slice(1))-1;
  return /^[1-9]$/.test(e.key)?Number(e.key)-1:-1;
 }
 if(typeof module==='object'&&module.exports){module.exports={choices,classic,restore,assign,activate,numberKey};return}
@@ -80,29 +99,47 @@ class Shortcuts{
   this.desk=desk;
   const bar=this.bar=make('nav');bar.id='hotbar';bar.dataset.overlay='';bar.setAttribute('aria-label','快捷栏');
   this.turn=button('',()=>{this.clearNote();this.page=1-this.page;this.paint()});
-  this.turn.title='切换快捷页';
-  this.slots=Array.from({length:9},(_,i)=>{
+  this.turn.title='切换快捷页（Tab）';this.turn.className='hotbar-page';
+  const fold=button('收起快捷栏',()=>{
+   const folded=bar.classList.toggle('folded');
+   fold.title=fold.textContent=folded?'展开快捷栏':'收起快捷栏';
+   fold.setAttribute('aria-expanded',String(!folded));
+  });
+  fold.title=fold.textContent;fold.className='hotbar-fold';fold.setAttribute('aria-expanded','true');
+  this.slots=Array.from({length:slots},(_,i)=>{
    const n=button('',()=>this.invoke(i));
    n.id='hotbar-'+(i+1);n.draggable=true;
-   n.setAttribute('aria-keyshortcuts',String(i+1));
-   n.oncontextmenu=e=>{e.preventDefault();this.edit(i)};
+   n.setAttribute('aria-keyshortcuts','F'+(i+1)+(i<9?' '+(i+1):''));
+   n.oncontextmenu=e=>{
+    e.preventDefault();
+    if(!this.session||this.drag||this.desk.modal)return;
+    const index=this.page*slots+i;
+    if(this.keys[index]&&!e.shiftKey){
+     this.keys=assign(this.keys,index,'');this.save();
+    }else this.edit(i);
+   };
    n.ondragstart=e=>{
-    this.drag={index:9*this.page+i,session:this.desk.session};
+    this.drag={index:slots*this.page+i,session:this.desk.session};
     e.dataTransfer.setData('text/plain','');e.dataTransfer.effectAllowed='move';
    };
    n.ondragover=e=>{if(this.drag)e.preventDefault()};
    n.ondrop=e=>{
     if(!this.drag||this.drag.session!==this.desk.session)return;
     e.preventDefault();
-    const from=this.drag.index,to=this.page*9+i;
-    [this.keys[from],this.keys[to]]=[this.keys[to],this.keys[from]];
+    const {index:from,key}=this.drag,to=this.page*slots+i;
+    if(key){
+     const choice=this.options().get(key);
+     if(!choice||choice.kind==='use'&&!choice.item)return this.cancelDrag();
+     this.keys=assign(this.keys,to,key);
+    }else [this.keys[from],this.keys[to]]=[this.keys[to],this.keys[from]];
     this.cancelDrag();this.save();
    };
    n.ondragend=()=>this.cancelDrag();
    return n;
   });
   this.note=make('output');this.note.id='hotbar-note';
-  bar.append(...this.slots,this.turn,button('设置',()=>this.edit(0)),this.note);
+  const settings=button('设置',()=>this.edit(0));settings.className='hotbar-settings';
+  bar.append(...this.slots,this.turn,fold,settings,this.note);
   desk.world.game.panel.append(bar);
   const box=this.box=make('dialog');box.id='hotbar-editor';box.className='window-review';
   box.setAttribute('aria-label','快捷栏设置');
@@ -127,11 +164,25 @@ class Shortcuts{
   document.addEventListener('keydown',e=>{
    if(e.key==='Escape')this.clearNote();
    if(!this.session||document.hidden||this.desk.drag||this.desk.modal||document.querySelector('dialog[open]'))return;
+   // Tab remains normal focus traversal whenever a control has focus.
+   if(e.key==='Tab'&&!modified(e)&&!this.drag&&(e.target===document.body||e.target===desk.world.canvas)){
+    e.stopPropagation();e.preventDefault();this.turn.click();return;
+   }
    const i=numberKey(e);
    if(i<0||e.target.closest?.('[data-social-window],#player-menu,#chat-panel,#trade-panel,#party-panel,#guild-panel'))return;
    e.stopPropagation();e.preventDefault();
    if(!this.drag)this.invoke(i);
   },true);
+ }
+ source(button,key){
+  if(key.startsWith('use/')&&!Object.hasOwn(potions,key.slice(4)))return;
+  button.draggable=true;
+  button.ondragstart=e=>{
+   if(!this.session||this.desk.modal||this.desk.drag||!this.options().has(key))return e.preventDefault();
+   this.drag={key,session:this.session};
+   e.dataTransfer.setData('text/plain','');e.dataTransfer.effectAllowed='copy';
+  };
+  button.ondragend=()=>this.cancelDrag();
  }
  options(){return choices(this.desk.world.game.w)}
  cancelDrag(){this.drag=null}
@@ -145,7 +196,7 @@ class Shortcuts{
   if(this.session!==session){
    this.box.close();this.cancelDrag();this.clearNote();
    this.session=session;this.page=0;this.keys=[];this.stamp='';
-   for(const b of this.slots){b.textContent='';b.title=''}
+   for(const b of this.slots){b.textContent='';b.title='';b.removeAttribute('aria-label')}
    if(!session)return;
    this.storage=prefix?prefix+'hotbar':null;
    let saved;
@@ -165,16 +216,23 @@ class Shortcuts{
  paint(){
   const options=this.options();
   this.turn.textContent=(this.page+1)+'/2';
+  this.turn.dataset.page=String(this.page+1);
   this.slots.forEach((b,i)=>{
-   const c=options.get(this.keys[this.page*9+i]);
-   const name=c?.skill?.remaining?c.skill.remaining+'s':c?.name||'空';
-   b.replaceChildren(make('small',String(i+1)),make('span',name));
-   b.title=(c?.detail||'未绑定')+' · 右键调整，拖动换位';
+   const key=this.keys[this.page*slots+i],c=options.get(key),hotkey='F'+(i+1);
+   const art=make('span');
+   if(c?.kind==='use'){
+    art.className='item-icon';art.dataset.kind=key.slice(4);
+   }else if(c&&!icon(art,c.skill?.key))art.textContent=c.name;
+   b.replaceChildren(make('small',hotkey),art);
+   if(c?.skill?.remaining||c?.kind==='use')b.append(make('b',c.skill?.remaining?c.skill.remaining+'s':String(c.qty)));
+   const name=hotkey+' '+(c?.detail||'未绑定')+(c?.skill&&!c.skill.level?' · 未学习':'');
+   b.setAttribute('aria-label',name);
+   b.title=name+(c?' · 右键清除，拖动换位，Shift+右键调整':' · 右键设置或拖入药水、技能');
    b.dataset.inactive=String(!c||!!c.skill&&(!c.skill.level||!!c.skill.remaining)||c.qty===0);
   });
  }
  invoke(i){
-  const c=this.options().get(this.keys[this.page*9+i]);
+  const c=this.options().get(this.keys[this.page*slots+i]);
   this.clearNote();
   const message=activate(this.desk.world.game,c);
   if(!message)return;
@@ -184,8 +242,8 @@ class Shortcuts{
  edit(i){
   if(this.box.open||!this.session)return;
   this.clearNote();
-  this.position.replaceChildren(...this.keys.map((k,j)=>new Option('第 '+(Math.floor(j/9)+1)+' 页 · 数字 '+(j%9+1),String(j))));
-  this.position.value=String(this.page*9+i);
+  this.position.replaceChildren(...this.keys.map((k,j)=>new Option('第 '+(Math.floor(j/slots)+1)+' 页 · F'+(j%slots+1),String(j))));
+  this.position.value=String(this.page*slots+i);
   this.choice.replaceChildren(new Option('空格',''),...[...this.options()].map(([k,c])=>new Option(c.detail,k)));
   this.current();this.box.showModal();
  }
@@ -195,13 +253,14 @@ class Shortcuts{
  preview(){
   const old=this.keys.indexOf(this.choice.value);
   this.hint.textContent=this.choice.value&&old>=0&&old!==Number(this.position.value)?
-   '已绑定第 '+(Math.floor(old/9)+1)+' 页数字 '+(old%9+1)+'，确认后两格交换。':'数字键 1–9 使用当前页。药水默认给主人，宠物操作以当前选择为准。';
+   '已绑定第 '+(Math.floor(old/slots)+1)+' 页 F'+(old%slots+1)+'，确认后两格交换。':'F1–F10 或数字键 1–9 使用当前页。药水默认给主人，宠物操作以当前选择为准。';
  }
  bind(value){
   const i=Number(this.position.value);
-  this.keys=assign(this.keys,i,value);this.page=Math.floor(i/9);
+  this.keys=assign(this.keys,i,value);this.page=Math.floor(i/slots);
   this.save();this.box.close();
  }
 }
+Shortcuts.icon=icon;
 root.RemakeShortcuts=Shortcuts;
 })(globalThis);

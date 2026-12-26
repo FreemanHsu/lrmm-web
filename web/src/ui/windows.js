@@ -14,7 +14,27 @@ function editing(e){
 }
 function shortcut(e){
  if(e.defaultPrevented||editing(e)||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.repeat)return;
- return {b:'bag',p:'pets'}[e.key.toLowerCase()];
+ return {b:'bag',u:'bag',p:'pets',t:'pets',y:'role',i:'skills',q:'quest',m:'map',
+  o:'chat',r:'guild',n:'radar'}[e.key.toLowerCase()];
+}
+function idleKey(e,world){
+ // Let movement, selection and pet handlers finish their own Escape first.
+ if(e.repeat||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||editing(e)||world.press||
+    !world.menu.hidden||world.game.pets.walk||world.game.pets.pending)return;
+ if(e.key==='Escape'&&world.state?.world?.motion?.moving===false)return 'open-system';
+ if(e.key==='Enter'&&(e.target===world.canvas||e.target===world.canvas.ownerDocument.body))return 'chat-compose';
+}
+// Coordinates are CSS pixels. The right column leaves the ten slots clear.
+// Paired detail panels keep their own side, including after Window Reset.
+function origin(id,right,w,h,width,height,shopping=false){
+ const left=width-w-48;
+ const anchors={
+  npc:[2,169],storage:[2,121],shop:[left,75],bag:[shopping?2:left,5],role:[left,115],pets:[left,39],
+  skills:[left,115],quest:[left,93],system:[left,115],chat:[4,height-h-111],
+  map:[4,82],equipment:[4,100],collection:[4,90],minimap:[4,176]
+ };
+ const [x,y]=anchors[id]||[right?left:8,92];
+ return [Math.max(0,Math.min(x,width-w-4)),Math.max(0,Math.min(y,height-h-55))];
 }
 // On macOS Option changes e.key to a symbol; use the physical number row.
 function petGroup(e){
@@ -41,7 +61,7 @@ function replacement(game){
  }else lines.push('暂时无法预览，请核对佩戴条件和同步状态。');
  return {id,valid,text:lines.join('\n')};
 }
-if(typeof module==='object'&&module.exports){module.exports={constrain,position,editing,shortcut,petGroup,replacement};return}
+if(typeof module==='object'&&module.exports){module.exports={constrain,position,editing,shortcut,petGroup,replacement,origin,idleKey};return}
 
 const el=id=>document.getElementById(id);
 const make=(tag,textContent='')=>Object.assign(document.createElement(tag),{textContent});
@@ -59,8 +79,8 @@ class Windows{
   const pets=this.add('pets','宠物',[el('pet-panel')],true,show=>{
    if(!show){world.game.pets.cancel();world.game.pets.paint()}
   });
-  this.bind(bag,'jump-game-gold','B');
-  this.bind(pets,'jump-pet-panel','P');
+  this.bind(bag,'jump-game-gold','U B');
+  this.bind(pets,'jump-pet-panel','T P');
   this.bind(pets,'pet-open');
   // The business layer may also open the shop directly on an NPC click.
   const panel=el('economy-panel');
@@ -219,9 +239,8 @@ class Windows{
  place(row){
   if(row.shell.hidden)return;
   const {offsetWidth:w,offsetHeight:h}=row.shell;
-  const x=row.right?innerWidth-w-22:22;
-  const y=row.right&&innerWidth<2*w+44?128:78;
-  const [left,top]=constrain(row.xy||[x,y],w,h,innerWidth,innerHeight);
+  const [left,top]=row.xy?constrain(row.xy,w,h,innerWidth,innerHeight):
+   origin(row.id,row.right,w,h,innerWidth,innerHeight,this.all.get('shop')?.shell.hidden===false);
   Object.assign(row.shell.style,{left:left+'px',top:top+'px'});
  }
  fit(){for(const row of this.order)this.place(row)}
@@ -268,6 +287,7 @@ class Windows{
   if(this.drag?.row===row)this.end();
   row.shell.hidden=true;
   row.change(false);
+  if(['shop','storage','quest','map','pets'].includes(row.id))this.world.game.npcs?.closed(row.id);
   row.body.scrollTop=0;
   this.order=this.order.filter(r=>r!==row);
   this.stack();
@@ -294,13 +314,29 @@ class Windows{
    return;
   }
   if(e.target.closest?.('[data-social-window]'))return;
+  const idle=!top&&idleKey(e,this.world);
+  if(idle){
+   e.preventDefault();e.stopPropagation();el(idle).click();
+   return;
+  }
   const group=petGroup(e);
   if(group&&this.world.game.pets.selectGroup){
    e.preventDefault();e.stopPropagation();
    this.world.game.pets.selectGroup(...group);
    return;
   }
-  const row=this.all.get(shortcut(e));
+  const key=shortcut(e);
+  if(key==='radar'){
+   e.preventDefault();e.stopPropagation();
+   this.world.minimap.toggleOverview();
+   return;
+  }
+  if(key==='chat'||key==='guild'){
+   e.preventDefault();e.stopPropagation();
+   el(key==='chat'?'open-community':'guild-toggle').click();
+   return;
+  }
+  const row=this.all.get(key);
   if(!row)return;
   e.preventDefault();e.stopPropagation();
   if(row===top&&!row.body.hidden)this.close(row);

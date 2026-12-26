@@ -227,7 +227,6 @@ main.classic .place:has(#battle-panel:not([hidden])){
 .classic #vitals-mp{--fill:#326cb8}
 .classic #window-battle .game-line:has(#monster-list) select{flex:1 1 100%}
 .classic #window-battle .game-line:has(#battle-approach) small{order:3;flex-basis:100%}
-.classic #battle-panel:has(#window-bag:not([hidden])) #battle-hud{left:22px}
 
 /* Schematic exit order comes from the same projection as the numbered minimap. */
 .classic #route-map{padding:9px;border-radius:6px;background:#0b1d2d;text-align:left}

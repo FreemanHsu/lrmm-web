@@ -1,7 +1,41 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {constrain,position,editing,shortcut,petGroup}=require('../../web/src/ui/windows.js');
+const {constrain,position,editing,shortcut,petGroup,origin,idleKey}=require('../../web/src/ui/windows.js');
+
+test('idle Enter and Escape defer to text input, active movement and selection',()=>{
+ const body={},canvas={ownerDocument:{body}},motion={moving:false},pets={};
+ const world={canvas,state:{world:{motion}},game:{pets},menu:{hidden:true}};
+ const escape={target:body,key:'Escape'},enter={target:body,key:'Enter'};
+ assert.equal(idleKey(escape,world),'open-system');
+ assert.equal(idleKey(enter,world),'chat-compose');
+ assert.equal(idleKey({...enter,target:{}},world),undefined);
+ for(const e of [enter,escape]){
+  assert.equal(idleKey({...e,isComposing:true},world),undefined);
+  assert.equal(idleKey({...e,target:{closest:()=>true}},world),undefined);
+  assert.equal(idleKey(e,{...world,press:{}}),undefined);
+  assert.equal(idleKey(e,{...world,menu:{hidden:false}}),undefined);
+ }
+ motion.moving=true;
+ assert.equal(idleKey(escape,world),undefined);
+ motion.moving=false;pets.walk=true;
+ assert.equal(idleKey(escape,world),undefined);
+});
+
+test('native anchors adapt to the viewport and default bag moves aside for the counter',()=>{
+ assert.deepEqual(origin('bag',false,292,486,1024,768),[684,5]);
+ assert.deepEqual(origin('bag',false,292,486,1024,768,true),[2,5]);
+ assert.deepEqual(origin('role',false,329,334,1024,768),[647,115]);
+ assert.deepEqual(origin('pets',false,304,597,1024,768),[672,39]);
+ assert.deepEqual(origin('skills',false,261,417,1024,768),[715,115]);
+ for(const [width,height] of [[1280,720],[1366,768],[1440,900],[1920,1080],[1024,576],[320,420]]){
+  const w=Math.min(356,width-12),h=Math.min(597,height-60);
+  for(const id of ['npc','storage','shop','role','pets','skills','quest','bag']){
+   const [x,y]=origin(id,false,w,h,width,height);
+   assert.ok(x>=0&&x+w<=width&&y>=0&&y+h<=height-55);
+  }
+ }
+});
 
 test('window clamp keeps all edges inside a resized CSS viewport',()=>{
  for(const [w,h] of [[1280,720],[1366,768],[1440,900],[1920,1080],[1024,576],[320,420]]){
@@ -21,6 +55,10 @@ test('composition, focus, held and modified keys never toggle a window',()=>{
  const event={target:{},key:'P'};
  assert.equal(shortcut(event),'pets');
  assert.equal(shortcut({...event,key:'b'}),'bag');
+ for(const [key,id] of Object.entries({y:'role',t:'pets',u:'bag',i:'skills',q:'quest',o:'chat',r:'guild',m:'map',n:'radar'})){
+  assert.equal(shortcut({...event,key}),id);
+  assert.equal(shortcut({...event,key,isComposing:true}),undefined);
+ }
  for(const x of [{target:{closest:()=>true}},{isComposing:true},{keyCode:229}]){
   assert.ok(editing({...event,...x}));
   assert.equal(shortcut({...event,...x}),undefined);
