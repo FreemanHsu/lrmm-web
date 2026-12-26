@@ -70,6 +70,8 @@ test('a legitimate duplicate can be used, honor gear, place, discovery, directio
  const w=supplied(),book=w.game.pets;
  book.list=[pet(2,{hp:0,id:'old'}),pet(2,{place:'team'}),pet(85,{place:'vault'})];
  assert.equal(next(w).step,'retrieve');
+ assert.equal(next(w).window,'bag');assert.equal(next(w).control,'storage-open');
+ assert.match(next(w).hint,/仓库管理员/);
  book.list[2].place='pocket';book.list[2].gear={kind:1330};
  assert.equal(next(w).step,'belt');
  delete book.list[2].gear;

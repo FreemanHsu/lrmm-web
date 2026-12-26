@@ -271,7 +271,9 @@ class Adventure{
   const {el,set}=this.ui;
   const t=this.task();
   set(el('quest-title'),'任务簿 · '+q.rows.filter(t=>t.state===2).length+' / '+q.rows.length+(q.titles?.length?' · 称号 '+q.titles.join('、'):''));
-  set(el('quest-npc'),t.npc+' · '+t.map+' ('+t.cell+')');
+  const provider=this.game.npcs.provider?.('quest:'+t.id);
+  const alias=provider&&provider.name!==t.npc;
+  set(el('quest-npc'),t.npc+' · '+t.map+' ('+(provider?.cell||t.cell)+')'+(alias?' · 点击'+provider.name+'选择'+t.npc:''));
   set(el('quest-dialog'),t.dialog);set(el('quest-objective'),t.objective);
   set(el('quest-reward'),t.reward);set(el('quest-reason'),t.reason||'');
   const eligibility=el('quest-eligibility');
@@ -283,7 +285,7 @@ class Adventure{
   el('quest-go').disabled=t.near||step.type==='blocked';
   set(el('quest-submit'),['接取任务','交付任务',t.repeat?'再次接取':'已完成'][t.state]);
   const contact=this.game.npcs.authorized('quest:'+t.id,'quest');
-  if(t.near&&!contact)set(el('quest-submit'),'请先与'+t.npc+'交谈');
+  if(t.near&&!contact)set(el('quest-submit'),'请先与'+(provider?.name||t.npc)+'交谈');
   el('quest-submit').disabled=busy||!contact||!t.near||t.state===2&&!t.repeat;
  }
  paintTravel(travel,busy){

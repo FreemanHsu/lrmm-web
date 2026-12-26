@@ -39,14 +39,14 @@ function next(w){
   const dead=pair.find(p=>p.hp<=0&&p.place!=='vault');
   if(dead)return revive(dead);
   const stored=pair.find(p=>p.place==='vault');
-  if(stored)return action('retrieve','到 057 服务点，把'+place(stored)+'取回口袋。','approach');
+  if(stored)return code('retrieve','去 057 找仓库管理员，把'+place(stored)+'取回口袋。','bag','storage-open');
   const geared=pair.find(p=>p.gear?.kind);
   if(geared)return action('belt','在「宠物」选中'+place(geared)+'，合成前先卸下腰带。','unequip');
   const recipe=book.dex?.recipes?.find(r=>r.main===2&&r.sub===85);
   if(!recipe)return code('discover','查看已解锁的图鉴和配方，确认主副方向。','collection','compendium');
   const train=pair.find((p,i)=>p.level<(i?recipe.sub_level:recipe.main_level));
   if(train)return action('train',place(train)+'实际等级不足，带它出战练级。','team');
-  if(!book.near)return action('home','回到 057 服务点（91,110）准备合成。','approach');
+  if(!book.near)return action('home','回 057 找修灯人阿澜（91,108），选择宠物复活与合成。','approach');
   const team=pair.find(p=>p.place==='team');
   if(team)return action('recall','选中'+place(team)+'，点「口袋」收回。','pocket');
   const quote=book.previews?.find(r=>r.main===pair[0].id&&r.sub===pair[1].id);
@@ -54,13 +54,13 @@ function next(w){
   const text='主'+place(pair[0])+'，副'+place(pair[1])+'。';
   const misses=quote.misses?'此前失败 '+quote.misses+' 次。':'';
   if(!quote.allowed)return action('blocked',misses+text+(quote.reason||'请确认合成条件。'),'main');
-  return action('mix',misses+text+quote.cost+' GP，成功率 '+quote.chance+'%。失败仍扣费，双宠保留。','main');
+  return action('mix','先和修灯人阿澜交谈。'+misses+text+quote.cost+' GP，成功率 '+quote.chance+'%。失败仍扣费，双宠保留。','main');
  }
  const living=book.list.find(p=>p.hp>0&&p.place!=='vault');
  if(!living){
   const fallen=book.list.find(p=>p.place!=='vault');
   if(fallen)return revive(fallen);
-  if(book.list.length)return action('retrieve','到 057 服务点，从仓库取回宠物。','approach');
+  if(book.list.length)return code('retrieve','去 057 找仓库管理员，从仓库取回宠物。','bag','storage-open');
  }else if(!book.list.some(p=>p.hp>0&&p.place==='team')){
   return action('deploy','「宠物」选中'+place(living)+'，点「出战」。目标格可留空。','team');
  }
@@ -76,8 +76,8 @@ function next(w){
   const scroll=g.bag?.some(i=>i.kind===434&&i.qty>0);
   const home=w.map!=='057'&&g.bag?.some(i=>i.kind===431&&i.qty>0);
   const fee=book.revive_cost+' GP';
-  const text=book.near?'选中'+place(p)+'，点「复活 '+fee+'」。'+(scroll?'也可用复活卷。':''):
-   place(p)+'待复活。'+(scroll?'可用复活卷，或':'')+'到 057 服务点花 '+fee+' 复活。'+
+  const text=book.near?'先和修灯人阿澜交谈，再选中'+place(p)+'，点「复活 '+fee+'」。'+(scroll?'也可用复活卷。':''):
+   place(p)+'待复活。'+(scroll?'可用复活卷，或':'')+'到 057 找修灯人阿澜花 '+fee+' 复活。'+
    (home?'也可在「物品」选回城卷轴，点「回城」。':'');
   return action('revive',text,book.near?'revive':'approach');
  }
@@ -116,7 +116,7 @@ class Guide{
    '物品里领取 GP、装备和药水，选中武器和铠甲分别穿戴。',
    '宠物里选一只初宠。选中口袋中的宠物，点出战。',
    '前往 003 北郊，寻找缺少的另一种初宠。按归属拾取核心。',
-   '在 057 服务点复活，卸下腰带，双亲放入口袋。按已发现的配方选择主副。',
+   '在 057 与修灯人阿澜交谈后复活，卸下腰带，双亲放入口袋。按已发现的配方选择主副。',
    '先读成功率、绑定和费用，再决定是否合成。失败扣费，双亲保留。'
   ]){
    const item=document.createElement('li');item.textContent=message;list.append(item);

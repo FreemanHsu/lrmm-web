@@ -55,7 +55,7 @@ function lines(person,w){
    const q=w.game.quests.rows.find(row=>'quest:'+row.id===key);
    if(q?.id===1&&q.state===0)add('intro2','我来帮你！');
    else if(q?.id===1&&q.state===1)add('quest','好的');
-   else if(q)add('quest',(q.state===1?'交付 · ':q.state===2?'回顾 · ':'任务 · ')+q.title);
+   else if(q)add('quest',(q.npc===person.name?'':q.npc+' · ')+(q.state===1?'交付 · ':q.state===2?'回顾 · ':'任务 · ')+q.title);
   }
  }
  return options;
@@ -91,10 +91,14 @@ class Conversations {
   if(this.tag&&this.tag.textContent!==name)this.tag.textContent=name;
  }
  actors(w){return roster(w)}
+ provider(key){
+  const w=this.game.w;
+  return w&&roster(w).find(p=>p.services.some(s=>s.key===key));
+ }
  locate(key){
   const {game:g}=this,w=g.w;
   if(!w||g.net.busy)return;
-  const p=roster(w).find(p=>p.services.some(s=>s.key===key));
+  const p=this.provider(key);
   const dest=key==='pet'?'057':w.game.economy[key]?.map;
   if(!p){
    if(dest&&dest!==w.map)g.world.move('navigate',{destination:dest});
@@ -194,7 +198,7 @@ class Conversations {
  }
  option(label,fn){
   const b=document.createElement('button');
-  b.type='button';b.textContent=label;b.onclick=fn;
+  b.type='button';b.textContent=b.title=label;b.onclick=fn;
   this.options.append(b);return b;
  }
  async choose(person,{key,branch}){
