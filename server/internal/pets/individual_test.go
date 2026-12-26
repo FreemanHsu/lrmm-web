@@ -41,7 +41,7 @@ func TestV010PetGrowthAndStorage(t *testing.T) {
 	}
 	p := &f.Assets.Pets[0]
 	prior := *p
-	f.check(Command{Action: "pet_revive", Target: p.ID}, "")
+	f.check(revive(p.ID), "")
 	f.Hero.Cell = [2]int{73, 84}
 	f.check(Command{Action: "pet_vault", Target: p.ID, Slot: 1}, "")
 	f.check(Command{Action: "pet_pocket", Target: p.ID, Slot: 2}, "")

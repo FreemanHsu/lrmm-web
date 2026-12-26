@@ -15,6 +15,7 @@ import (
 	"lrmm/internal/maps"
 	"lrmm/internal/pets"
 	"lrmm/internal/store"
+	"lrmm/internal/tuning"
 	"lrmm/internal/world"
 )
 
@@ -54,6 +55,9 @@ func (s *campaign) coins() int            { v, _ := strconv.Atoi(s.Hero.Gold); r
 func (s *campaign) act(c economy.Command) { s.Helper(); s.ensure(economy.Apply(s.atlas, s.Change, c)) }
 func (s *campaign) pet(c pets.Command) {
 	s.Helper()
+	if c.Action == "pet_revive" {
+		c.Terms = &pets.MixTerms{Price: strconv.Itoa(tuning.Current().ReviveGP)}
+	}
 	s.ensure(pets.Apply(s.atlas, s.Change, c, s.rng.IntN))
 }
 func (s *campaign) home() {

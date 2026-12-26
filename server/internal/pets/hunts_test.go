@@ -75,7 +75,7 @@ func TestHuntRecipesThroughRevival(t *testing.T) {
 				t.Fatal(key)
 			}
 			id := f.Assets.Pets[len(f.Assets.Pets)-1].ID
-			f.check(Command{Action: "pet_revive", Target: id}, "")
+			f.check(revive(id), "")
 		}
 		a := &f.Assets
 		cmd := Command{Action: "pet_mix", Target: a.Pets[0].ID, Other: a.Pets[1].ID, Confirm: true}

@@ -22,7 +22,7 @@ func TestClient11Directions(t *testing.T) {
 			if !Pickup(&f.Assets, k) {
 				t.Fatal(r)
 			}
-			f.check(Command{Action: "pet_revive", Target: f.Assets.Pets[i].ID}, "")
+			f.check(Command{Action: "pet_revive", Target: f.Assets.Pets[i].ID, Terms: &MixTerms{Price: "30"}}, "")
 		}
 		a := &f.Assets
 		v := quoteMix(a.Pets[0], a.Pets[1], true, f.Hero.Gold, *a)

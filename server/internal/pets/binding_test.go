@@ -19,7 +19,7 @@ func TestStarterRevivalAndEquipmentBinding(t *testing.T) {
 		if !Pickup(a, 2) || a.Pets[i].Bound {
 			t.Fatal("wild core", i)
 		}
-		cmd := Command{Action: "pet_revive", Target: a.Pets[i].ID}
+		cmd := revive(a.Pets[i].ID)
 		switch i {
 		case 1:
 			a.BoundGold = 970

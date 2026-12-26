@@ -417,6 +417,9 @@ func (s *simRun) heal(p *simActor, full bool) {
 	}
 }
 func (s *simRun) pet(p *simActor, c pets.Command) {
+	if c.Action == "pet_revive" {
+		c.Terms = &pets.MixTerms{Price: strconv.Itoa(tuning.Current().ReviveGP)}
+	}
 	s.check(pets.Apply(s.Atlas, &p.Change, c, s.service.roll))
 	p.r.Time.Equip += s.Menu
 }

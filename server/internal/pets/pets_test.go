@@ -124,6 +124,10 @@ func TestPickupAndGrant(t *testing.T) {
 	}
 }
 
+func revive(id string) Command {
+	return Command{Action: "pet_revive", Target: id, Terms: &MixTerms{Price: "30"}}
+}
+
 func TestSwapRevive(t *testing.T) {
 	f := setup(t)
 	a := &f.Assets
@@ -135,11 +139,12 @@ func TestSwapRevive(t *testing.T) {
 	f.check(Command{Action: "pet_team", Target: second, Slot: 2}, "PET_DEAD")
 	f.check(Command{Action: "pet_pocket", Target: first, Slot: 1}, "PET_DEAD")
 	f.check(Command{Action: "pet_hp", Target: second}, "PET_DEAD")
+	f.check(Command{Action: "pet_revive", Target: second}, "PRICE_CHANGED")
 	f.Hero.Gold = "29"
-	f.check(Command{Action: "pet_revive", Target: second}, "INSUFFICIENT_GOLD")
+	f.check(revive(second), "INSUFFICIENT_GOLD")
 	f.Hero.Gold = "30"
-	f.check(Command{Action: "pet_revive", Target: second}, "")
-	f.check(Command{Action: "pet_revive", Target: second}, "PET_ALIVE")
+	f.check(revive(second), "")
+	f.check(revive(second), "PET_ALIVE")
 	f.check(Command{Action: "pet_team", Target: second, Slot: 2}, "")
 	x, y := a.Pets[0], a.Pets[1]
 	if x.Place != "pocket" || x.Slot != 1 || x.ID != first || y.Place != "team" || y.Slot != 2 || y.ID != second || f.Hero.Gold != "0" || y.HP != y.MaxHP || y.MP != y.MaxMP {
@@ -152,7 +157,7 @@ func TestSwapRevive(t *testing.T) {
 	f.check(Command{Action: "pet_pocket", Target: second}, "TOO_FAR")
 	f.check(Command{Action: "pet_vault", Target: first}, "TOO_FAR")
 	a.Pets[0].HP = 0
-	f.check(Command{Action: "pet_revive", Target: first}, "TOO_FAR")
+	f.check(revive(first), "TOO_FAR")
 	f.check(Command{Action: "pet_scroll", Target: first}, "NO_ITEM")
 	economy.Add(a, 434, 2)
 	f.check(Command{Action: "pet_scroll", Target: first}, "")

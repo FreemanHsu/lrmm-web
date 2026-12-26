@@ -14,7 +14,7 @@ function sample(){
   previews:[{main:'a',sub:'b',kind:281,level:80,allowed:true,cost:800,chance:80,bound:true}]};
  const net={connected:true,state:{ready:true,world:{game:{version:6},player:{id:'5'}},epoch:1,entry_generation:2},
   game:(...args)=>calls.push(args)};
- ui.game={net,world:{canvas:{dataset:{}}}};
+ ui.game={net,npcs:{authorized:()=>true},world:{canvas:{dataset:{}}}};
  const controls={'pet-confirm':{focus(){}},'pet-review':{}};
  ui.ui={el:k=>controls[k]};ui.paint=()=>{};
  ui.asParent(ui.main);ui.list.value='b';ui.asParent(ui.sub);
@@ -56,4 +56,17 @@ test('the classic XP readback stays contiguous when showing binding alongside eq
  RemakePets.prototype.paint.call(ui);
  assert.match(nodes['pet-vitals'].textContent,/实际 Lv.71 · 经验 82\/98\n有效 Lv.71/);
  assert.match(nodes['pet-vitals'].textContent,/未穿腰带 · 绑定/);
+});
+
+test('a paid revival sends the displayed fee and needs the caretaker branch',()=>{
+ const {ui,calls}=sample();
+ const p=ui.selected();
+ ui.data.revive_cost=30;
+ ui.act('revive');
+ p.hp=0;ui.game.npcs.authorized=()=>false;
+ ui.act('revive');
+ ui.game.npcs.authorized=(key,branch)=>key==='pet'&&branch==='pet';
+ ui.data.near=false;ui.act('revive');
+ ui.data.near=true;ui.act('revive');
+ assert.deepEqual(calls,[['pet_revive',{target:'b',price:'30'}]]);
 });
