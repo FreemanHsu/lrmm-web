@@ -176,7 +176,7 @@ def run(browser):
                 a.locator(f'#pet-list option[data-kind="{int(kind)-100000}"]').first.wait_for(state='attached')
             else:
                 expose(a, '#game-bag')
-                a.locator(f'#game-bag [data-kind="{kind}"]').wait_for()
+                a.locator(f'#game-bag li[data-kind="{kind}"]').wait_for()
             assert not b.locator('#game-bag [data-kind]').count()
             picked = True
             record('protected pickup', kind=kind)

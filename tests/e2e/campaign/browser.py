@@ -8,6 +8,7 @@ from importlib import import_module, reload
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 from tests.e2e.pets import browser as pets
+from tests.e2e.windows import station
 from tests.e2e.campaign.activity import Activity
 from tests.e2e.campaign.maps import ZONES
 
@@ -97,6 +98,7 @@ class Play:
         src=world.state(p)['map']
         self.move(*ZONES[src]['stop']['cell'],p)
         before=market.gold(p)
+        station(p)
         p.locator('#travel-list').select_option(zone)
         self.cmd('travel-submit',p)
         self.arrive(p,zone,ZONES[zone]['stop']['cell'])

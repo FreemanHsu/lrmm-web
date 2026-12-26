@@ -7,7 +7,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 from tests.e2e.market import browser as market
-from tests.e2e.windows import expose
+from tests.e2e.windows import counter, dismiss, expose, panels, talk, walk_to
 from tests.integration import audit
 
 battle,world,ui=market.battle,market.world,market.ui
@@ -26,19 +26,36 @@ def byid(p,uid):
     return next(r for r in roster(p) if r['id']==uid)
 
 
+def caretaker(p):
+    if p.locator('#window-npc').count():
+        walk_to(p, (91, 110))
+        talk(p, 'pet', (91, 108))
+    else:
+        expose(p, '#pet-list')
+
+
 def pet(p,uid,act,slot=None):
+    transfer = act == 'vault' or (act in ('pocket', 'team') and byid(p,uid)['place'] == 'vault')
+    if act in ('revive', 'read'):
+        caretaker(p)
+    elif transfer and p.locator('#window-npc').count():
+        counter(p, 'storage')
+        panels(p, 'storage', 'pets')
     expose(p,'#pet-list')
     p.locator('#pet-list').select_option(uid)
     if slot is not None:
         p.locator('#pet-slot').fill(str(slot+1))
-    return command(p,'pet-'+act)
+    receipt = command(p,'pet-'+act)
+    if transfer:
+        # The warehouse covers the walking controls at the upper left.
+        dismiss(p, only=('storage',))
+    return receipt
 
 
 def stock(p):
-    market.panel(p)
-    p.locator('#shop-open').click()
+    counter(p)
     for slot,qty in [(2,3),(4,3),(5,1)]:
-        market.fill(p,f'shop-buy input[data-slot="{slot}"]',qty)
+        market.basket(p,slot,qty)
     command(p,'buy-submit')
     assert market.count(p,434)==3 and market.count(p,1330)==1
     market.panel(p,False)
@@ -100,6 +117,7 @@ def hunt(p,kind,limit=15):
 
 
 def mix(p,x,y,lose=False):
+    caretaker(p)
     main,sub=p.locator('#pet-main'),p.locator('#pet-sub')
     main.select_option(x)
     sub.select_option(y)
@@ -164,6 +182,8 @@ def run(browser):
     a,b=pages
     market.starter(a,0)
     stock(a)
+    walk_to(a,(91,110))
+    dismiss(a)
     command(a,'pet-grant-2')
     starter=roster(a)[0]['id']
     record('starter pet')

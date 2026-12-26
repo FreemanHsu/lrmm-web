@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from tests.e2e.combat import browser as battle
+from tests.e2e.windows import station
 
 world, ui = battle.world, battle.ui
 ART = ROOT / 'var/s7/social'
@@ -86,6 +87,7 @@ def view(p, before=''):
 def travel(p, zone):
     if p.locator('#chat-panel').is_visible():
         p.locator('#social-close').click()
+    station(p)
     p.locator('#travel-list').select_option(zone)
     battle.command(p, 'travel-submit')
     world.wait(p, map=zone, moving='false')

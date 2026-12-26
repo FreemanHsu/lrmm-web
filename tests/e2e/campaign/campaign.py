@@ -1,6 +1,6 @@
 """Normal play from an empty character. All actionable IDs come from controls."""
 import re
-from tests.e2e.windows import expose
+from tests.e2e.windows import counter, expose, talk
 from tests.e2e.pets import browser as pets
 
 market,battle,world,ui=pets.market,pets.battle,pets.world,pets.ui
@@ -19,10 +19,9 @@ def quest(p,n):
 
 def buy(g,stock):
     p=g.a
-    market.panel(p)
-    p.locator('#shop-open').click()
+    counter(p)
     for slot,qty in stock.items():
-        market.fill(p,f'shop-buy input[data-slot="{slot}"]',qty)
+        market.basket(p,slot,qty)
     g.cmd('buy-submit')
     market.panel(p,False)
 
@@ -59,6 +58,10 @@ def approach(g,n):
         assert r.value.status==200
         g.arrive(p,q['map'],q['cell'].split(','))
     assert quest(p,n)['near']=='true'
+    if p.locator('#window-npc').count():
+        foot = (91,108) if n == 401 else tuple(map(int,q['cell'].split(',')))
+        talk(p,'quest:'+str(n),foot)
+        assert p.locator('#quest-list').input_value()==str(n)
 
 def submit(g,n,lose=False):
     p=g.a

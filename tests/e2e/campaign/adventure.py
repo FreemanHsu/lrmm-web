@@ -1,4 +1,5 @@
 """Seven-stage journal, representative casts and ordinary fusion."""
+from tests.e2e.windows import expose
 from tests.e2e.campaign.campaign import (
     battle, farm, fight, level, mana, market, pets, quest, skill, submit, train, ui, use, world,
 )
@@ -21,10 +22,12 @@ def cast(g,key,kind=53):
     hostile=key not in ('focus','heal','chorus')
     a.locator(f'#skill-list option[value="{key}"][data-remaining="0"]').wait_for(state='attached',timeout=18000)
     if key=='bite':
+        expose(a,'#pet-list')
         a.locator('#pet-list').select_option(g.starter)
         if int(pets.byid(a,g.starter)['effectiveMp'])<4:pets.pet(a,g.starter,'mp')
     else:supply(g)
     if hostile:battle.choose(a,kind)
+    expose(a,'#skill-list')
     a.locator('#skill-list').select_option(key)
     receipt=g.cmd('skill-cast',status=None)
     if receipt.get('code')=='INVALID_TARGET':
@@ -60,6 +63,7 @@ def rites(g):
     g.mark('stop during cast and cooldown',key='focus')
     g.move(47,136)
     battle.choose(a,53)
+    expose(a,'#skill-list')
     a.locator('#skill-list').select_option('stun')
     # A patrol may move closer. Step farther back to ensure a genuine refusal.
     for x in (47,48,49):

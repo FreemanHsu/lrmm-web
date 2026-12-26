@@ -1,10 +1,13 @@
 """Short acceptance on new accounts. Never included in continuous play time."""
 from pathlib import Path
+import secrets
 import sys
 
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 from tests.e2e.pets import browser as pets
+from tests.e2e.social.browser import probe
+from tests.e2e.windows import expose, station, talk
 world,ui,battle,market=pets.world,pets.ui,pets.battle,pets.market
 command,record=pets.command,pets.record
 ART=ROOT/'var/s6/smoke'
@@ -16,9 +19,15 @@ def run(browser):
     a,b=pages
     market.starter(a,0)
     ui.shot(a,'guide')
+    expose(a,'#quest-list')
     a.locator('#quest-list').select_option('1')
+    a.locator('#quest-go').click()
+    world.wait(a,cell='163,89',moving='false')
+    assert a.locator('#quest-submit').is_disabled()
+    talk(a,'quest:1',(163,89))
     command(a,'quest-submit')
     assert command(a,'quest-submit',409)['code']=='QUEST_MATERIAL'
+    expose(a,'#skill-list')
     a.locator('#skill-list').select_option('fireball')
     detail=a.locator('#skill-detail')
     assert '学习需角色 Lv.1' in detail.inner_text()
@@ -27,11 +36,17 @@ def run(browser):
     a.locator('#skill-list').select_option('focus')
     assert '· 自身 ·' in detail.inner_text()
     command(a,'skill-learn')
-    command(a,'skill-cast')
-    assert command(a,'skill-cast',409)['code'] in ['CAST_BUSY','SKILL_COOLDOWN']
+    with a.expect_request(ui.BASE+'/api/game') as cast:
+        receipt=command(a,'skill-cast')
+    # The UI now locks the button. A second Playwright click would wait out
+    # the cooldown. Check the independent server denial with a fresh ID.
+    assert a.locator('#skill-cast').is_disabled()
+    repeat=dict(cast.value.post_data_json, request_id=secrets.token_hex(16), asset_version=receipt['version'])
+    assert probe(a,'game',repeat,409)['code'] in ['CAST_BUSY','SKILL_COOLDOWN']
     a.wait_for_timeout(1100)
     ui.shot(a,'training')
     for zone in ('130','057','111','057'):
+        station(a)
         a.locator('#travel-list').select_option(zone)
         command(a,'travel-submit')
         world.wait(a,map=zone,moving='false')
@@ -46,6 +61,7 @@ def run(browser):
     world.check_public(world.reset(b),ids[0])
     battle.victory(a,battle.attack(a,2))
     pets.home(a)
+    expose(a,'#quest-list')
     a.locator('#quest-list').select_option('1')
     assert a.locator('#quest-list option:checked').get_attribute('data-state')=='1'
     assert not ui.errors,ui.errors

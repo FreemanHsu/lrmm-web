@@ -7,7 +7,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from tests.e2e.combat import browser as battle
-from tests.e2e.windows import dismiss, expose, panels
+from tests.e2e.windows import counter, dismiss, expose, panels
 from tests.integration import audit
 
 world = battle.world
@@ -31,7 +31,8 @@ def panel(p, show=True):
 
 
 def items(p, kind, container='game-bag'):
-    return p.locator(f'#{container} li[data-kind="{kind}"]')
+    tag = 'button' if container == 'vault-left' else 'li'
+    return p.locator(f'#{container} {tag}[data-kind="{kind}"]')
 
 
 def count(p, kind, container='game-bag'):
@@ -48,6 +49,34 @@ def choose(p, kind, index=0, container='game-bag'):
 def fill(p, selector, number):
     expose(p, '#'+selector)
     p.locator('#'+selector).fill(str(number))
+
+
+def quantity(p, button, amount, *, transfer=False):
+    button.click()
+    p.locator('#npc-quantity input').fill(str(amount))
+    if transfer:
+        command(p, 'npc-quantity-accept')
+    else:
+        p.locator('#npc-quantity-accept').click()
+    p.locator('#npc-quantity').wait_for(state='hidden')
+
+
+def basket(p, slot, amount, *, side='buy'):
+    grid = p.locator('#shop-' + side)
+    draft = grid.locator(f'input[data-slot="{slot}"]')
+    if not p.locator('#window-npc').count():
+        draft.fill(str(amount))
+        return
+    quantity(p, grid.locator(f'button[data-slot="{slot}"]'), amount)
+    assert draft.input_value() == str(amount)
+
+
+def transfer(p, kind, amount, *, withdraw=False):
+    source = 'vault-left' if withdraw else 'game-bag'
+    side = 'left' if withdraw else 'right'
+    uid = next(row.get_attribute('data-id') for row in items(p, kind, source).all()
+               if int(row.get_attribute('data-qty')) >= amount)
+    quantity(p, p.locator(f'#vault-{side} button[data-id="{uid}"]'), amount, transfer=True)
 
 
 def gold(p):
@@ -108,23 +137,24 @@ def inventory(p):
 
 
 def shop(p):
-    panel(p)
-    p.locator('#shop-open').click()
+    counter(p, 'shop', 'sell')
     balance=gold(p)
     n=count(p,5917)
     assert n>0
-    p.locator('#shop-sell input[data-kind="5917"]').first.fill('1')
+    slot=p.locator('#shop-sell input[data-kind="5917"]').first.get_attribute('data-slot')
+    basket(p,slot,1,side='sell')
     p.locator('#sell-submit').click()
     p.locator('#sell-cancel').click()
     assert gold(p)==balance and count(p,5917)==n
-    p.locator('#shop-sell input[data-kind="5917"]').first.fill('1')
+    basket(p,slot,1,side='sell')
     p.locator('#sell-submit').click()
     command(p,'sell-confirm')
     assert gold(p)==balance+55 and count(p,5917)==n-1
     record('rare sale', before=balance,after=gold(p))
     hp,mp=count(p,8344),count(p,8345)
+    counter(p)
     for slot,qty in [(0,2),(1,3),(3,1)]:
-        fill(p,f'shop-buy input[data-slot="{slot}"]',qty)
+        basket(p,slot,qty)
     def lose(route):
         response=route.fetch()
         assert response.status==200
@@ -143,18 +173,13 @@ def shop(p):
 
 
 def storage(p):
-    panel(p)
-    p.locator('#storage-open').click()
+    counter(p, 'storage')
     before=gold(p)
     hp=count(p,8344)
-    choose(p,8344)
-    fill(p,'item-amount',3)
-    command(p,'item-deposit')
-    assert count(p,8344)==hp-3 and count(p,8344,'vault-list')==3
-    choose(p,8344,0,'vault-list')
-    fill(p,'vault-amount',1)
-    command(p,'item-withdraw')
-    assert count(p,8344)==hp-2 and count(p,8344,'vault-list')==2
+    transfer(p,8344,3)
+    assert count(p,8344)==hp-3 and count(p,8344,'vault-left')==3
+    transfer(p,8344,1,withdraw=True)
+    assert count(p,8344)==hp-2 and count(p,8344,'vault-left')==2
     fill(p,'bank-amount',300)
     command(p,'bank-in')
     assert gold(p)==before-300
