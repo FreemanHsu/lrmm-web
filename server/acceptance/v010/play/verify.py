@@ -20,7 +20,7 @@ def verify(folder):
     if candidate:
         assert all(len(meta[k])==64 for k in ['package','catalog','binary'])
         assert read(folder,'confirmed')=={k:meta[k] for k in ('package','catalog','binary','installation','origin')}
-    assert candidate or meta['origin']=='http://[::1]:18972'
+    assert candidate or meta['origin']=='http://[::1]:19040'
     before, after = read(folder,'initial'), read(folder,'final')
     result = read(folder,'result')
     duration = read(folder,'duration')

@@ -15,7 +15,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / 'var' / 's1'
 BINARY = HOME / 'lrmm'
-PORTS = {'play': 18901, 'e2e': 18972, 'test': 18903, 'v03': 18904}
+PORTS = {'play': 19041, 'e2e': 19040, 'test': 19043, 'v03': 19044}
 os.chdir(ROOT)
 os.umask(0o077)
 # Do not inherit a remote database, a service definition or proxy for localhost.
@@ -65,9 +65,9 @@ class Local:
         if not (self.data / 'postmaster.pid').exists() or subprocess.call(
                 ['pg_ctl', '-D', self.data, 'status'], stdout=subprocess.DEVNULL) != 0:
             import shlex
-            options = f"-c listen_addresses='' -k {shlex.quote(str(self.socket))} -p 55437"
+            options = f"-c listen_addresses='' -k {shlex.quote(str(self.socket))} -p 55447"
             self.pg('-l', self.dir / 'postgres.log', '-o', options, '-w', 'start')
-        common = ['-h', self.socket, '-p', '55437', '-U', 'lrmm_s1', '-w']
+        common = ['-h', self.socket, '-p', '55447', '-U', 'lrmm_s1', '-w']
         exists = run('psql', '-XAt', *common, '-d', 'postgres', '-c',
                      f"SELECT 1 FROM pg_database WHERE datname='{self.db}'",
                      capture_output=True, text=True).stdout.strip()
@@ -236,7 +236,7 @@ def main():
             build()
         local.postgres()
         if cmd == 'test':
-            os.environ['S1_TEST_DSN'] = (f"host='{local.socket}' port=55437 user=lrmm_s1 "
+            os.environ['S1_TEST_DSN'] = (f"host='{local.socket}' port=55447 user=lrmm_s1 "
                                          'dbname=lrmm_s1_test sslmode=disable')
             run('go', 'test', '-count=1', '-race', '-timeout=30m', '-parallel=4', '-v', './...', cwd='server')
             return

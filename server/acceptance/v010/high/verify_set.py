@@ -66,7 +66,7 @@ def validate(folders,package=None):
     COMMIT;
     """
     result=subprocess.run(['/opt/homebrew/opt/postgresql@17/bin/psql','-XqAtw','-v','ON_ERROR_STOP=1',
-        '-h',d/'socket','-p','55437','-U','lrmm_s1','-d','lrmm_s1_e2e','-f','-'],input=sql,
+        '-h',d/'socket','-p','55447','-U','lrmm_s1','-d','lrmm_s1_e2e','-f','-'],input=sql,
         env={'PATH':'/usr/bin:/bin','PGOPTIONS':'-c default_transaction_read_only=on'},text=True,capture_output=True)
     assert result.returncode==0,'ledger query failed'
     counts=list(map(int,result.stdout.split()))

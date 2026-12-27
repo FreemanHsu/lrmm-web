@@ -12,16 +12,20 @@ type Config struct {
 }
 
 func Local(root, profile string) (Config, error) {
-	ports := map[string]string{"play": "18901", "e2e": "18972", "test": "18903", "v03": "18904", "candidate": "18974"}
+	ports := map[string]string{"play": "19041", "e2e": "19040", "test": "19043", "v03": "19044", "candidate": "18974"}
 	port, ok := ports[profile]
 	if !ok || !filepath.IsAbs(root) {
 		return Config{}, errors.New("invalid local S1 profile or root")
 	}
 	socket := filepath.Join(root, "var", "s1", profile, "socket")
 	database := "lrmm_s1_" + profile
+	pgPort := "55447"
+	if profile == "candidate" {
+		pgPort = "55437"
+	}
 	query := url.Values{
 		"host":            {socket},
-		"port":            {"55437"},
+		"port":            {pgPort},
 		"sslmode":         {"disable"},
 		"connect_timeout": {"4"},
 	}

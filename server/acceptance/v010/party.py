@@ -30,7 +30,7 @@ def query(sql, manifest):
     COMMIT;
     """
     result = subprocess.run(['/opt/homebrew/opt/postgresql@17/bin/psql','-XqAtw','-v','ON_ERROR_STOP=1',
-        '-h',d/'socket','-p','55437','-U','lrmm_s1','-d','lrmm_s1_e2e','-f','-'],input=statement,
+        '-h',d/'socket','-p','55447','-U','lrmm_s1','-d','lrmm_s1_e2e','-f','-'],input=statement,
         env={'PATH':'/usr/bin:/bin','PGOPTIONS':'-c default_transaction_read_only=on'},text=True,
         capture_output=True,check=True,timeout=30)
     head,*rows = result.stdout.splitlines()
