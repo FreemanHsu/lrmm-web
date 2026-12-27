@@ -161,6 +161,8 @@ class Local:
 # Keep command names, scripts and account counts together.
 BROWSER_SUITES = {
     's2': ('tests/e2e/world/browser.py', 'AB'),
+    'field-input': ('tests/e2e/combat/controls.py', 'A'),
+    'field': ('tests/e2e/combat/field.py', 'A'),
     's3': ('tests/e2e/combat/browser.py', 'AB'),
     's4': ('tests/e2e/market/browser.py', 'ABCD'),
     's5': ('tests/e2e/pets/browser.py', 'AB'),
