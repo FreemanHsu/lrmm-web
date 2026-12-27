@@ -52,7 +52,7 @@ type sample struct {
 
 // Each account gets two slots. The second slots of A/B share the 094 anchor.
 var plans = [3][2]sample{
-	{{30, 0, maps.Position{Map: "082", Layer: 102, Cell: maps.Cell{191, 128}}, 212, 8368, 262},
+	{{30, 0, maps.Position{Map: "082", Layer: 102, Cell: maps.Cell{180, 105}}, 212, 8368, 262},
 		{180, 3, maps.Position{Map: "094", Layer: 102, Cell: maps.Cell{59, 53}}, 1911, 6287, 6300}},
 	{{70, 1, maps.Position{Map: "087", Layer: 101, Cell: maps.Cell{104, 83}}, 218, 8413, 266},
 		{180, 0, maps.Position{Map: "094", Layer: 102, Cell: maps.Cell{59, 53}}, 1911, 6284, 6300}},

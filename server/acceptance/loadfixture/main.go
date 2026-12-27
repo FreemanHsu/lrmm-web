@@ -137,12 +137,12 @@ func connection() (*pgxpool.Config, error) {
 func routes(layout string) ([]route, error) {
 	sites := []route{
 		{maps.Position{Map: "003", Layer: 103, Cell: maps.Cell{24, 182}}, maps.Cell{25, 182}},
-		{maps.Position{Map: "006", Layer: 103, Cell: maps.Cell{56, 215}}, maps.Cell{57, 215}},
-		{maps.Position{Map: "017", Layer: 102, Cell: maps.Cell{33, 136}}, maps.Cell{34, 136}},
+		{maps.Position{Map: "006", Layer: 103, Cell: maps.Cell{220, 191}}, maps.Cell{221, 191}},
+		{maps.Position{Map: "017", Layer: 102, Cell: maps.Cell{117, 45}}, maps.Cell{118, 45}},
 		{maps.Position{Map: "014", Layer: 103, Cell: maps.Cell{150, 219}}, maps.Cell{151, 219}},
-		{maps.Position{Map: "023", Layer: 104, Cell: maps.Cell{32, 171}}, maps.Cell{33, 171}},
-		{maps.Position{Map: "002", Layer: 103, Cell: maps.Cell{129, 226}}, maps.Cell{130, 226}},
-		{maps.Position{Map: "025", Layer: 103, Cell: maps.Cell{158, 222}}, maps.Cell{159, 222}},
+		{maps.Position{Map: "023", Layer: 104, Cell: maps.Cell{178, 134}}, maps.Cell{179, 134}},
+		{maps.Position{Map: "002", Layer: 103, Cell: maps.Cell{94, 139}}, maps.Cell{95, 139}},
+		{maps.Position{Map: "025", Layer: 103, Cell: maps.Cell{184, 181}}, maps.Cell{185, 181}},
 	}
 	if layout == "same" {
 		sites = sites[:1]
