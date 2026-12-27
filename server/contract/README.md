@@ -4,7 +4,7 @@
 
 ## 请求与响应
 
-开发地址为 `http://[::1]:18904/`，浏览器验收使用 18972。服务接受同源 JSON 和 text/event-stream。登录请求在正文中传递 account、password 和 request_id。样例中的尖括号字段均为打码占位。凭据不得写入 URL 或 Web Storage。
+默认试玩地址为 `http://[::1]:19044/`，浏览器验收使用 `http://[::1]:19040/`。其他地址见[本机配置](../README.md#本机开发与旧档)。服务接受同源 JSON 和 text/event-stream。登录请求在正文中传递 account、password 和 request_id。样例中的尖括号字段均为打码占位。凭据不得写入 URL 或 Web Storage。
 
 每次同步先读 config。所有 POST 均需精确 Origin、application/json、X-CSRF-Token 等于 config.csrf 和独立防伪 Cookie。登录成功随机轮换防伪值，须重新读 config。会话及防伪 Cookie 均为 HttpOnly、SameSite=Strict、host-only、Path=/api/，名字含端口。同一 IPv6 主机的两个测试端口须使用隔离的浏览器上下文。S1 本机 HTTP 未启用 TLS。请求体最多 8192 字节，重复键、未知字段、null 与尾随数据均拒绝。请求号只允许 1–80 位 ASCII 字母、数字、下划线和连字符。
 
@@ -57,7 +57,7 @@ S1 的样例固定作为历史兼容输入。现版健康检查和 config 的 sc
 
 world.game 仅发给自己，含 version、points、grants、auto、bag、target、rest、message、max_hp、max_mp、next_xp。公开实体只加 hp、max_hp、target_id。world.monsters 按视野投影怪物实例与动作，world.drops 仅列附近掉落实例、数量、坐标、保护及截止毫秒时间，mine 和 locked 逐收件人计算。普通掉物保护 30 秒，个人核心、个人材料和保底掉物保护至消失。全部 120 秒过期。手动拾取须在同格或合法一步内，自动只拾本人五步内的掉落物。死亡回 057 安全点并更新入图代次。
 
-## 第十三阶段的 NPC 交谈
+## NPC 交谈
 
 保持存档版本 015。在线快照增加 `npc` 能力。交谈属于当前在线角色，离线时清除，只通过同源、带 CSRF 的 `POST /api/npc` 操作。交谈本身不写存档、资产或回执。每次传当前 `epoch` 和 `entry_generation`。
 
