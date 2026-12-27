@@ -470,11 +470,7 @@ func (s *simRun) mob(zone string, kind int) combat.Encounter {
 	return combat.Encounter{}
 }
 func (s *simRun) deadline(m combat.Encounter) int {
-	n := tuning.Current().RespawnSeconds
-	if m.Boss {
-		n *= 6
-	}
-	return s.now() + n*1000
+	return s.now() + s.service.arena.V010RebirthTicks(m)*1000/simworld.TickRate
 }
 func (s *simRun) fail(p *simActor, m combat.Encounter, reason string) {
 	s.Fatalf("%s seed=%d class=%d L%d map=%s mob=%d kills=%d GP=%s", reason, s.seed, p.Hero.Type, p.Hero.Level, m.Zone, m.Kind, p.r.Kills, p.Hero.Gold)

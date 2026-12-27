@@ -123,7 +123,7 @@ func (s *Service) applyShare(ch *store.Change, solo string, award payout) {
 		if !needsMaterial(ch.Assets, d.Kind) {
 			continue
 		}
-		protected := ch.Now + 15000
+		protected := ch.Now + 30000
 		if i >= ordinary || d.Kind > coreBase || combat.PersonalMaterial(d.Kind) {
 			protected = ch.Now + 120000
 		}

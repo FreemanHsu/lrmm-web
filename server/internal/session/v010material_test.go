@@ -29,13 +29,23 @@ func materialFixture(t *testing.T) (*Service, store.Change) {
 func TestV010MaterialCombat(t *testing.T) {
 	s, ch := materialFixture(t)
 	a := combat.NewWithRates(s.atlas, combat.Rates{Experience: 1, Gold: 1, DropPercent: 0})
+	entries, _, err := combat.Publication(s.atlas)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, site := range entries {
+		if site.Zone == ch.Hero.Map && site.Kind == 259 {
+			ch.Hero.Cell, ch.Hero.EntryLayer = site.Cell, site.Layer
+			break
+		}
+	}
 	p := combat.Player{Hero: ch.Hero, Party: "p", Admission: "one", PartyVersion: 1}
 	p.Hero.Stats.Str = 10000
 	p.Hero.Stats.Aim = 10000
 	other := p
 	other.Hero.ID, other.Admission = "2", "two"
 	for _, m := range a.Visible(ch.Hero) {
-		if m.Kind == 259 {
+		if m.Kind == 259 && m.Cell == ch.Hero.Cell {
 			p.Target = m.ID
 		}
 	}

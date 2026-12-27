@@ -71,10 +71,16 @@ def contracts(root=ROOT, *, head=False):
         submit = section(game, 'func (l *lease) game(', 'func (s *Service) commit(')
         assert submit.index('s.db.Lookup(') < submit.index('l.checkService(r)') < submit.index('s.commit(')
     assert 'case "quest_start", "quest_finish":' in game
-    assert re.search(r'case "attack":\s*solo = ""\s*if !s.arena.CanAttack\(ch.Hero, r.Target\) {\s*return failure\(409, "INVALID_TARGET"\)', game)
+    attack = 'case "attack", "hero_attack":' if head else 'case "attack":'
+    assert re.search(re.escape(attack) + r'\s*solo = ""\s*if !s.arena.CanAttack\(ch.Hero, r.Target\) {\s*return failure\(409, "INVALID_TARGET"\)', game)
+    if head:
+        assert 'solo = combat.HeroOnly' in section(game, attack, 'case "stop":')
+        pet = section(game, 'case "pet_attack":', 'case "pet_follow":')
+        assert '!s.arena.InView(ch.Hero, r.Other) || !s.arena.CanAttack(pet, r.Other)' in pet
     combat = source('server/internal/combat/arena.go')
     target = section(combat, 'func (a *Arena) target(', 'func (o *Outcome) say(')
-    assert all(k in target for k in ('return a.inRange(c, id, Reach)', 'for i := range a.mobs',
+    roster = ('group := a.zone(c.Map)', 'for i := range group', 'm := &group[i]') if head else ('for i := range a.mobs',)
+    assert all(k in target for k in ('return a.inRange(c, id, Reach)', *roster,
          'm.ID == id && m.HP > 0 && c.Map == m.zone', 'a.line(m.zone, c.Cell, m.Cell)', 'return a.target(c, id) != nil'))
     quest = source('server/internal/quests/quests.go')
     assert re.search(r'action != "quest_start" && action != "quest_finish"\) {\s*return "INVALID_TARGET"', quest)

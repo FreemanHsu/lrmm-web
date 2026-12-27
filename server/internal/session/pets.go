@@ -96,7 +96,7 @@ func (l *lease) resetTeam() {
 		next[v.ID] = m
 	}
 	l.trails = next
-	if l.solo != "" && next[l.solo] == nil {
+	if l.solo != "" && l.solo != combat.HeroOnly && next[l.solo] == nil {
 		l.solo, l.target = "", ""
 	}
 }
@@ -140,6 +140,18 @@ func (l *lease) directPets(ids []string, dst maps.Cell) error {
 		}
 	}
 	return nil
+}
+
+// A hero-only order leaves live companions where they are. The regular
+// visibility leash still brings them back after a long walk or map change.
+func (l *lease) holdPets() {
+	for _, m := range l.trails {
+		if m.Moving {
+			l.dirty = true
+		}
+		m.Stop()
+		m.alone = true
+	}
 }
 
 func (l *lease) leash() {
@@ -203,7 +215,7 @@ func (l *lease) castSpell(a *combat.Arena, ch *store.Change, r Request) string {
 	}
 	if r.Mode == "auto" {
 		origin := l.actor
-		if l.solo != "" {
+		if l.solo != "" && l.solo != combat.HeroOnly {
 			m := l.pet(l.solo)
 			if m == nil {
 				return "INVALID_PET"

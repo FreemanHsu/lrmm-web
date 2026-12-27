@@ -51,7 +51,11 @@ S1 的样例固定作为历史兼容输入。现版健康检查和 config 的 sc
 
 成功 200 回应 request_id、version（新资产版本）、result（中文摘要）。GET /api/operations/原号 仅能取回本账号 game 回执，重放有 replayed。传输异常只查原号，404 无法断言未提交。同代次要恢复同一操作只能用原号原体。新 epoch 核实原号无回执后旧租约已失效。提交结果未知时服务器通过锁定租约并查回执判定，存储持续不可用时终止该服务实例，需重启后查原号。变更批次先提交再发布，自动步进也记录独立编号。最近 32 条供快照查看，单号查询不受此限。
 
-world.game 仅发给自己，含 version、points、grants、auto、bag、target、rest、message、max_hp、max_mp、next_xp。公开实体只加 hp、max_hp、target_id。world.monsters 按视野投影怪物实例与动作，world.drops 仅列附近掉落实例、数量、坐标、保护及截止毫秒时间，mine 和 locked 逐收件人计算。保护 15 秒，120 秒过期。手动拾取须 5 步内可达，自动只拾本人。死亡回 057 安全点并更新入图代次。
+普通攻击按出手成员分为三类，均要求同图、目标存活、出手者至怪物不超过五格且直线通行。全选走 `attack`，`target` 是怪物实例，主人须能出手，各宠分开核距离。单主走 `hero_attack`，参数相同。单宠走 `pet_attack`，`target` 是出战宠的持久编号，`other` 是主人视野内的怪物实例。快照 `world.game.solo` 依次为空字符串、`hero`、宠物编号。攻击冷却按出手者保留，停攻不会清除敌方警戒。尸体短时留在附近，重新补位更换实例号。
+
+客户端可先发移动，等待对应输入序号的成功回执及位置同步，仍须以当次的入图代次、资产版本和目标实例提交攻击或拾取。单主移动 `hero_move` 使用与 `move` 相同的 x、y，宠物在原地等候，超出视野或换图后重新跟随。常规移动、导航、全队攻击和停攻恢复跟随。单宠移动目标要求从主人位置沿合法路径十二步内可达。
+
+world.game 仅发给自己，含 version、points、grants、auto、bag、target、rest、message、max_hp、max_mp、next_xp。公开实体只加 hp、max_hp、target_id。world.monsters 按视野投影怪物实例与动作，world.drops 仅列附近掉落实例、数量、坐标、保护及截止毫秒时间，mine 和 locked 逐收件人计算。普通掉物保护 30 秒，个人核心、个人材料和保底掉物保护至消失。全部 120 秒过期。手动拾取须在同格或合法一步内，自动只拾本人五步内的掉落物。死亡回 057 安全点并更新入图代次。
 
 ## 第十三阶段的 NPC 交谈
 
