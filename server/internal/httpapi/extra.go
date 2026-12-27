@@ -30,6 +30,7 @@ func (s *Site) gameplay(atlas *maps.Atlas) error {
 		return err
 	}
 	s.files["gameplay-assets.js"] = true
+	s.files["gameplay/cores.png"] = true
 	for file := range s.files {
 		if strings.HasPrefix(file, "gameplay/") || file == "gameplay-assets.js" {
 			if len(pins[file]) != 64 {

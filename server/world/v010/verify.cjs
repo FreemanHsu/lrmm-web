@@ -22,6 +22,37 @@ function load(file) {
 }
 load('gameplay-assets.js');
 load('remake-frontier.js');
+const fields = require('./data/atlases.json').field_atlases;
+const installed = require('../../../assets-manifest.json');
+const baseSprites = require('../../content/inventory/assets.json').atlases;
+const spritePins = require('../../content/sprites.json');
+const cores = window.FIELD_ITEM_ASSETS;
+assert.equal(cores.atlas, 'gameplay/cores.png');
+assert.equal(cores.frames.length, 24);
+assert.deepEqual(cores.frames[8], {sx:0,sy:40,dx:4,dy:4,w:32,h:31});
+assert.equal(cores.races[1], 0);
+assert.equal(cores.races[2], 1);
+assert.equal(new Set(fields).size, 68);
+assert.equal(Object.keys(window.GAMEPLAY_ASSETS).length, 321);
+assert.equal(Object.keys(installed).filter(k => /^gameplay\/\d+\.png$/.test(k)).length, 318);
+for (const kind of fields) {
+  const pack = window.GAMEPLAY_ASSETS[kind];
+  const file = 'gameplay/' + kind + '.png';
+  assert.equal(pack.atlas, file);
+  assert.equal(Object.keys(pack.clips).length, 48);
+  assert.ok(Number.isInteger(cores.races[kind]) && cores.races[kind] >= 0 && cores.races[kind] < 8);
+  assert.match(installed[file], /^[a-f0-9]{64}$/);
+  assert.equal(installed[file], spritePins[file] || baseSprites[kind], file);
+  // The 22 base PNGs are supplied separately when checking a staged overlay.
+  if (!process.argv[2] || manifest.files[file]) {
+    assert.equal(digest(fs.readFileSync(path.join(overlay, file))), installed[file], file);
+  }
+}
+for (const file of ['gameplay-assets.js', cores.atlas]) {
+  assert.equal(installed[file], spritePins[file], file);
+  assert.equal(digest(fs.readFileSync(path.join(overlay, file))), installed[file], file);
+}
+console.log(fields.length, 'additional wild species,', cores.frames.length, 'core frames');
 const pt = ([x,y]) => ({x,y});
 let count = 0, spawns = 0;
 for (const band of plans) {

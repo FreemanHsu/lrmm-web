@@ -1,7 +1,27 @@
 import base64
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
-from assemble import ground, original, validate_graph
+from assemble import field_indexes, ground, original, validate_graph
+from export import write_gameplay
+
+
+class TestFieldIndexes(unittest.TestCase):
+    def test_separate_species_and_cores(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            packs = {'2': {'atlas': 'gameplay/2.png'}}
+            cores = {'atlas': 'gameplay/cores.png', 'races': {'2': 1}}
+            write_gameplay(root, packs, cores)
+            path = root/'gameplay-assets.js'
+            self.assertEqual(field_indexes(path), [packs, cores])
+            original = path.read_text()
+            for broken in [original.splitlines()[0], original+'other();\n',
+                           original.replace('FIELD_ITEM_ASSETS', 'GAMEPLAY_ASSETS')]:
+                path.write_text(broken)
+                with self.assertRaises(ValueError):
+                    field_indexes(path)
 
 
 class TestGraph(unittest.TestCase):

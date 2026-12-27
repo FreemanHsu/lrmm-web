@@ -118,8 +118,11 @@ func TestStaticScope(t *testing.T) {
 	if err := json.Unmarshal(classicFiles, &classic); err != nil || len(classic["npc-assets.js"]) != 64 || len(classic["ui/npcwin.png"]) != 64 {
 		t.Fatal("missing NPC or interface assets")
 	}
-	if len(s.grids) != 81 || len(s.digests) != 245+250+1+2+len(classic) || len(s.digests["map-bgm/0.mp3"]) != 64 || len(s.digests["map-bgm/6.mp3"]) != 64 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
+	if len(s.grids) != 81 || len(s.digests) != 245+272+2+2+len(classic) || len(s.digests["map-bgm/0.mp3"]) != 64 || len(s.digests["map-bgm/6.mp3"]) != 64 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
 		t.Fatal("incomplete movement or asset manifest")
+	}
+	if len(s.digests["gameplay/cores.png"]) != 64 || !s.files["gameplay/cores.png"] || s.files["gameplay/1311.png"] {
+		t.Fatal("core atlas or alias scope")
 	}
 	site := s
 	files := site.Files()
