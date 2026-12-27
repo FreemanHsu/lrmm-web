@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
 from tests.e2e.progression import levels
 from server.acceptance.v010.play.timing import Clock, replay
-from server.acceptance.v010.play.route import Game, battle, campaign, market, pets, ui, world
+from server.acceptance.v010.play.route import CAT, PATROLS, Game, battle, campaign, market, pets, ui, world
 
 
 def require_installation():
@@ -19,11 +19,12 @@ def require_installation():
         raise SystemExit('isolated acceptance tree and assertions required')
 
 
-CAT = json.loads((ROOT/'server/content/v010.json').read_text())['catalog']
 FIRST = (1,401,402,2,403,138,404,405,405,139,406,407)
 SECOND = (501,502,502,503,201,504,505,506,506,507,508,509,202,510)
 TASK = {q['id']:q for q in CAT['quests'] if q['id'] in FIRST+SECOND}
-MOBS = {(m['Zone'],m['Kind']):m for m in CAT['encounters']}
+# Use the first site in publication order, as the offline driver does.
+# Game.hunt retains every other site for walking after a field is cleared.
+MOBS = {key:sites[0] for key,sites in PATROLS.items()}
 HUB = {z:hub for hub,zones in [('130',('001','183','251','252')),
                                 ('057',('246','096','097','098','099'))] for z in zones}
 BOOKS = {0:'2+85',401:'177+125',501:'238+101'}
@@ -125,8 +126,8 @@ def verify_flow(rows, cap, final_xp, kills, nearest_mode=False):
             training+=1
             continue
         if event=='kill':
-            if r['kind']==53:
-                assert nearest_mode and selection==('017',53) and r['zone']=='017'
+            if selection or r['kind']==53:
+                assert nearest_mode and selection==(r['zone'],r['kind'])
             selection=None
             assert r['reward']>0
             by_zone[r['zone']]+=1
@@ -342,7 +343,7 @@ class Chapter(Game):
         if n==2:
             self.gather(357,1,'023',197)
         elif n==139:
-            self.gather(4418,10,'025',101,(162,222))
+            self.gather(4418,10,'025',101)
         elif n in (201,202):
             self.gather(8624,3 if n==201 else 5,q['map'],259 if n==201 else 109)
         elif n in SOURCES:
@@ -414,7 +415,7 @@ class Chapter(Game):
         while len(self.team())<3:
             self.prepare()
             if len(self.team())<3:
-                self.fight('003',85,(27,182))
+                self.fight('003',85)
         self.turn(1,True)
         self.turn(401,True)
         self.collection(0)

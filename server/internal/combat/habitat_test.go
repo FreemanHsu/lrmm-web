@@ -3,6 +3,7 @@ package combat
 import (
 	"encoding/json"
 	"slices"
+	"strconv"
 	"testing"
 
 	"lrmm/internal/maps"
@@ -291,6 +292,55 @@ func BenchmarkHabitat(b *testing.B) {
 			}
 			b.ReportMetric(float64(len(a.zones[z])), "active")
 			b.ReportMetric(float64(len(wire)), "initial-bytes")
+		})
+	}
+}
+
+// Exercise the hot path for the same population in one zone and across all
+// combat zones. This excludes network transport, database and browser costs.
+func BenchmarkHabitatCrowd(b *testing.B) {
+	for _, spread := range []bool{false, true} {
+		label := "same"
+		if spread {
+			label = "spread"
+		}
+		b.Run(label, func(b *testing.B) {
+			a, p, _ := habitatFixture(b, "003", 1)
+			zones := []string{"003"}
+			if spread {
+				for z := range a.zones {
+					if z != "003" {
+						zones = append(zones, z)
+					}
+				}
+				slices.Sort(zones)
+			}
+			actors := make([]Player, 100)
+			active := 0
+			for i := range actors {
+				z := zones[i%len(zones)]
+				group := a.zones[z]
+				m := group[i%len(group)]
+				actors[i] = p
+				c := &actors[i].Hero
+				c.ID, c.Map, c.EntryLayer, c.Cell = strconv.Itoa(i+1), z, m.layer, m.Cell
+				if i < len(zones) {
+					active += len(group)
+				}
+			}
+			a.Step(actors)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for range b.N {
+				next := a.Clone()
+				next.Step(actors)
+				for i := range actors {
+					_ = next.Visible(actors[i].Hero)
+				}
+				a = next
+			}
+			b.ReportMetric(float64(active), "active")
+			b.ReportMetric(float64(len(a.active)), "zones")
 		})
 	}
 }

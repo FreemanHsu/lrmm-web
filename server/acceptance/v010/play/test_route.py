@@ -1,4 +1,5 @@
 """Control flow only. No service, character generation, clocks or credit."""
+from collections import Counter
 import unittest
 from unittest.mock import Mock, patch
 
@@ -40,6 +41,27 @@ class Decisions(unittest.TestCase):
         lines=['获得 15 经验，宠物合计 6，10 GP · 已在马吉利塔复活，支付 30 GP']
         self.assertEqual(route.settlement(lines,15,-20,50),dict(gross_gp=10,pet_xp=6,revive_fee=30))
         self.assertFalse(route.settlement(lines,15,-20,10))
+
+    def test_multiple_sites_and_stable_order(self):
+        stops = route.patrol_stops('003',27,182,2,85)
+        expected = [tuple(m['Cell']) for m in route.CAT['encounters']
+                    if m['Zone']=='003' and m['Kind'] in (2,85)]
+        self.assertCountEqual(stops,expected)
+        self.assertEqual(stops[0],(27,182))
+        rabbits = {tuple(m['Cell']) for m in route.PATROLS['003',85]}
+        self.assertEqual(route.patrol_stops('003',27,182,85),tuple(c for c in stops if c in rabbits))
+
+    def test_empty_area_walks_to_next_site(self):
+        from playwright.sync_api import TimeoutError as PageTimeout
+        self.g.patrol_index=Counter()
+        self.g.zone.return_value='003'
+        self.g.a.locator.return_value.first.wait_for.side_effect=PageTimeout('empty')
+        stops = route.patrol_stops('003',27,182,85)
+        with patch.object(route.world,'state',return_value={'cell':'27,182'}):
+            for cell in stops[:2]:
+                route.Game.hunt(self.g,'003',27,182,85)
+                self.g.go.assert_called_with('003',*cell)
+        self.g.cmd.assert_not_called()
 
     def test_new_material_and_pearls(self):
         self.g.level = 1

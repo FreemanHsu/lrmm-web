@@ -1,6 +1,8 @@
 """Repeat one state-based decision at a time. Read visible controls afresh after each kill."""
 from collections import Counter
+from functools import cache
 import json
+from pathlib import Path
 import re
 import time
 
@@ -10,6 +12,20 @@ from tests.e2e.progression.levels import arrive, go, move
 ui, world, battle, market, pets = campaign.ui, campaign.world, campaign.battle, campaign.market, campaign.pets
 EQUIPMENT = {20: (8368, 262, 242), 40: (8390, 264, 244), 60: (8412, 266, 246)}
 QUESTS = (1, 2, 401, 138, 139, 201, 202)
+CAT = json.loads((Path(__file__).resolve().parents[3]/'content/v010.json').read_text())['catalog']
+PATROLS = {}
+for row in CAT['encounters']:
+    PATROLS.setdefault((row['Zone'],row['Kind']),[]).append(row)
+
+
+@cache
+def patrol_stops(zone, x, y, *kinds):
+    """Keep a route's preferred area, then visit all published alternatives."""
+    sites = [tuple(m['Cell']) for k in kinds for m in PATROLS.get((zone,k),())]
+    if not sites:
+        # External chapter probes may supply a separately published target.
+        return ((x,y),)
+    return tuple(sorted(sites,key=lambda c:max(abs(x-c[0]),abs(y-c[1]))))
 
 
 def settlement(lines, xp, net, balance):
@@ -40,6 +56,7 @@ class Game:
         self.levels = (folder/'levels.jsonl').open('x', buffering=1)
         self.kills = self.level = self.last_report = 0
         self.counts = Counter()
+        self.patrol_index = Counter()
         self.field = None
         self.serviced = set()
         self.last_progress = time.monotonic()
@@ -234,6 +251,10 @@ class Game:
 
     def hunt(self, zone, x, y, *kinds):
         p = self.a
+        key = (zone,x,y,kinds)
+        stops = patrol_stops(zone,x,y,*kinds)
+        index = self.patrol_index[key]
+        x,y = stops[index]
         if self.zone()!=zone or self.field!=(zone,x,y):
             self.go(zone,x,y)
             self.field = (zone,x,y)
@@ -242,9 +263,10 @@ class Game:
         selector = ','.join(f'#monster-list option[data-kind="{k}"]' for k in kinds)
         from playwright.sync_api import TimeoutError as PageTimeout
         try:
-            p.locator(selector).first.wait_for(state='attached', timeout=18000)
+            p.locator(selector).first.wait_for(state='attached', timeout=1200 if len(stops)>1 else 18000)
         except PageTimeout:
-            # A resync or interrupted walk can put the hero outside ViewRange.
+            # An empty field, resync or interrupted walk may hide the patrol.
+            self.patrol_index[key] = (index+1)%len(stops)
             self.mark('anchor_retry', expected=zone, zone=self.zone(), cell=world.state(p)['cell'])
             self.field=None
             return
