@@ -84,13 +84,13 @@ def restore(install,archive,check_sql,evidence):
     check(json.loads((db/'restored.json').read_bytes())['sha256']==meta['sha256'],'snapshot')
     data=db/'data'
     sock=db/'socket'
-    for key,expected in [('listen_addresses',''),('unix_socket_directories',str(sock)),('port','55447'),('data_directory',str(data))]:
+    for key,expected in [('listen_addresses',''),('unix_socket_directories',str(sock)),('port','55437'),('data_directory',str(data))]:
         check(run(PG/'postgres','-D',data,'-C',key)==expected,'restore isolation')
     run(PG/'pg_ctl','-D',data,'-l',db/'postgres.log','-w','start')
     try:
         pid=(data/'postmaster.pid').read_text().splitlines()
         check(pid[1]==str(data) and pid[4]==str(sock),'postmaster')
-        conn=[PG/'psql','-XAtqw','-v','ON_ERROR_STOP=1','-h',sock,'-U','lrmm_s1','-p','55447','-d','lrmm_s1_candidate']
+        conn=[PG/'psql','-XAtqw','-v','ON_ERROR_STOP=1','-h',sock,'-U','lrmm_s1','-p','55437','-d','lrmm_s1_candidate']
         check(run(*conn,'-c',"select current_setting('data_directory') where inet_client_addr() is null and current_setting('listen_addresses')=''")==str(data),'cluster')
         out=subprocess.run(conn,cwd=r,env=dict(ENV,PGOPTIONS='-c default_transaction_read_only=on'),
                            input=check_sql,text=True,capture_output=True,timeout=800,check=True)

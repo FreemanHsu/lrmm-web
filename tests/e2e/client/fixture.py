@@ -20,8 +20,7 @@ ISOLATED_S8B = 'f0d6fbae7d4092c70966bc070bfb56409809000a1b4585b03d60dbde67711a75
 
 
 def _template(raw):
-    # Only the verification copy uses the historical port and 082 landmark.
-    # Each build keeps its own isolation settings and matching game position.
+    # Validate the exact input before specializing it for a candidate installation.
     original = raw
     if sha256(raw).hexdigest() == ISOLATED_S8B:
         assert raw.count(b'55447') == 4
@@ -35,6 +34,9 @@ def render(site, performance=True, *, storage=False, skills=False):
     assert sum((performance, storage, skills)) <= 1
     source = ROOT/'server/acceptance/s8b/main.go'
     text = _template(source.read_bytes())
+    # The generated overlay uses config.Local(..., "candidate"). Its socket,
+    # DSN and SQL identity checks must all agree with that profile.
+    text = text.replace('55447', '55437')
     start, end = text.index('// Each account'), text.index('func parse')
     if performance:
         text = text[:start] + """var plans = [2][1]sample{

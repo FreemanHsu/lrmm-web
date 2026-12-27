@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -11,8 +12,20 @@ import (
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+	"lrmm/internal/config"
 	"lrmm/internal/store"
 )
+
+func TestFixtureProfile(t *testing.T) {
+	local, err := config.Local(root, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, err := url.Parse(local.DSN)
+	if err != nil || local.Socket != socket || local.Database != database || u.Query().Get("port") != strconv.Itoa(pgPort) {
+		t.Fatalf("fixture does not match the %s profile", name)
+	}
+}
 
 func TestOptions(t *testing.T) {
 	for _, n := range []int{10, 25, 50, 100, 150, 200, 300} {

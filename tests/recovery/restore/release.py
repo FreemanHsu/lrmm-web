@@ -30,7 +30,7 @@ def snapshot():
     env = {k:v for k,v in os.environ.items() if not k.startswith('PG')}
     env['PGOPTIONS'] = '-c default_transaction_read_only=on'
     args = ['/opt/homebrew/opt/postgresql@17/bin/psql','-wXAt','-v','ON_ERROR_STOP=1',
-            '-h',str(pg),'-U','lrmm_s1','-p','55437','-d','lrmm_s1_e2e','-c',sql]
+            '-h',str(pg),'-U','lrmm_s1','-p','55447','-d','lrmm_s1_e2e','-c',sql]
     result = json.loads(subprocess.check_output(args,env=env,timeout=10))
     assert result['online'] == 0
     return result

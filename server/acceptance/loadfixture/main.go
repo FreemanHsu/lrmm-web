@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -74,12 +75,14 @@ func connection() (*pgxpool.Config, error) {
 	if err != nil || cwd != root && cwd != root+"/server" {
 		return nil, errors.New("run from the designated worktree root or server directory")
 	}
-	for _, path := range []string{cwd, profile + "/data", socket + "/.s.PGSQL.55447"} {
+	port := strconv.Itoa(pgPort)
+	socketPath := socket + "/.s.PGSQL." + port
+	for _, path := range []string{cwd, profile + "/data", socketPath} {
 		if err := localPath(path); err != nil {
 			return nil, err
 		}
 	}
-	st, err := os.Lstat(socket + "/.s.PGSQL.55447")
+	st, err := os.Lstat(socketPath)
 	if err != nil || st.Mode()&os.ModeSocket == 0 {
 		return nil, errors.New("dedicated test socket required")
 	}
@@ -92,7 +95,7 @@ func connection() (*pgxpool.Config, error) {
 		return nil, err
 	}
 	c := pc.ConnConfig
-	if c.Host != socket || c.Database != database || c.Port != 55447 || c.User != "lrmm_s1" || len(c.Fallbacks) > 0 || c.TLSConfig != nil {
+	if c.Host != socket || c.Database != database || c.Port != pgPort || c.User != "lrmm_s1" || len(c.Fallbacks) > 0 || c.TLSConfig != nil {
 		return nil, errors.New("unexpected database configuration")
 	}
 	if name == "candidate" {
@@ -106,9 +109,9 @@ func connection() (*pgxpool.Config, error) {
 	pc.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
 		var ok bool
 		err := conn.QueryRow(ctx, `SELECT inet_client_addr() IS NULL AND current_database()=$1 AND current_user='lrmm_s1'
-            AND current_setting('port')='55447' AND current_setting('data_directory')=$2
+            AND current_setting('port')=$4 AND current_setting('data_directory')=$2
             AND current_setting('unix_socket_directories')=$3 AND current_setting('listen_addresses')=''
-            AND current_schema()='public'`, database, profile+"/data", socket).Scan(&ok)
+            AND current_schema()='public'`, database, profile+"/data", socket, port).Scan(&ok)
 		if err != nil || !ok {
 			return errors.New("server does not own the isolated test profile")
 		}

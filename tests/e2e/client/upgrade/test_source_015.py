@@ -13,6 +13,11 @@ from .run import PINS
 
 
 class Source015(unittest.TestCase):
+    def test_pinned_recovery_tools(self):
+        for name, expected in PINS.items():
+            if name.startswith('acceptance/v010/recovery/'):
+                self.assertEqual(lab.digest(lab.ROOT/'server'/name), expected, name)
+
     def test_publication_boundary(self):
         current = source_catalog()
         prior = prior_edition(current)

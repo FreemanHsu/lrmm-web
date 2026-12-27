@@ -17,6 +17,13 @@ func TestLocalProfiles(t *testing.T) {
 		if err != nil || u.Host != "" || u.Query().Get("host") != filepath.Join(root, "var", "s1", p, "socket") || u.Path != "/lrmm_s1_"+p {
 			t.Fatal("unsafe database profile", p)
 		}
+		wantPort := "55447"
+		if p == "candidate" {
+			wantPort = "55437"
+		}
+		if got := u.Query().Get("port"); got != wantPort {
+			t.Fatalf("%s database port = %s, want %s", p, got, wantPort)
+		}
 	}
 	for _, p := range []string{"", "production", "../play", "play?host=remote"} {
 		if _, err := Local(root, p); err == nil {

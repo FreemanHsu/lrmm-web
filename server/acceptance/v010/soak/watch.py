@@ -40,7 +40,7 @@ def shell(*args):
 def query(sql):
     pg = Path((PROFILE/'pgbin').read_text().strip())/'psql'
     assert pg.is_absolute() and pg.resolve().name=='psql'
-    return shell(pg,'-XAtqw','-v','ON_ERROR_STOP=1','-h',PROFILE/'socket','-p','55447',
+    return shell(pg,'-XAtqw','-v','ON_ERROR_STOP=1','-h',PROFILE/'socket','-p','55437',
                  '-U','lrmm_s1','-d','lrmm_s1_candidate','-c','BEGIN READ ONLY; '+sql+'; COMMIT')
 
 
@@ -74,7 +74,7 @@ def ledger(folder, before=False):
     pg = Path((PROFILE/'pgbin').read_text().strip())/'psql'
     path = folder/('before.json' if before else 'ledger.json')
     with path.open('x') as out:
-        subprocess.run([pg,'-XAtqw','-v','ON_ERROR_STOP=1','-h',PROFILE/'socket','-p','55447',
+        subprocess.run([pg,'-XAtqw','-v','ON_ERROR_STOP=1','-h',PROFILE/'socket','-p','55437',
                         '-U','lrmm_s1','-d','lrmm_s1_candidate','-f',V/'check.sql'],
                        env=dict(ENV,PGOPTIONS='-c default_transaction_read_only=on'),
                        stdout=out,check=True,timeout=720)

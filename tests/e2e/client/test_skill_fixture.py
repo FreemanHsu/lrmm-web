@@ -19,10 +19,14 @@ class SkillFixture(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 f._template(bad)
         site = SimpleNamespace(root=f.ROOT, profile=f.ROOT/'mock', system_id='222')
-        rendered = f.render(site, False, skills=True)
-        self.assertEqual(rendered.count('55447'), 4)
-        self.assertNotIn('55437', rendered)
-        self.assertIn('maps.Cell{180, 105}', rendered)
+        for mode in ({'skills': True}, {'storage': True}, {}, {'performance': True}):
+            with self.subTest(mode=mode):
+                rendered = f.render(site, **({'performance': False} | mode))
+                self.assertIn('"candidate")', rendered)
+                self.assertEqual(rendered.count('55437'), 4)
+                self.assertNotIn('55447', rendered)
+                if not mode.get('performance'):
+                    self.assertIn('maps.Cell{180, 105}', rendered)
 
     def test_scoped_edition(self):
         site=SimpleNamespace(root=f.ROOT, profile=f.ROOT/'mock', system_id='222')

@@ -45,8 +45,8 @@ def trial(folder,install,to,prior,rollback=False,replay=False):
         assert sha(t/'lrmm')==sha(install/'lrmm')
     run(PG/'initdb','-D',d/'data','-U','lrmm_s1','-E','UTF8','--locale=C','--auth-local=trust','--auth-host=reject')
     data=d/'data'
-    conn=['-h',sock,'-p','55447','-U','lrmm_s1']
-    run(PG/'pg_ctl','-D',data,'-l',d/'postgres.log','-o',f"-c listen_addresses='' -k {sock} -p 55447",'-w','start')
+    conn=['-h',sock,'-p','55437','-U','lrmm_s1']
+    run(PG/'pg_ctl','-D',data,'-l',d/'postgres.log','-o',f"-c listen_addresses='' -k {sock} -p 55437",'-w','start')
     try:
         pid=(data/'postmaster.pid').read_text().splitlines()
         assert pid[1]==str(data) and pid[4]==str(sock)
@@ -89,7 +89,7 @@ def trial(folder,install,to,prior,rollback=False,replay=False):
         return before
     finally:
         p=(data/'postmaster.pid').read_text().splitlines()
-        assert p[:2]==pid[:2] and run('/bin/ps','-ww','-p',p[0],'-o','command=')==str(PG/'postgres')+' -D '+str(data)+" -c listen_addresses= -k "+str(sock)+" -p 55447"
+        assert p[:2]==pid[:2] and run('/bin/ps','-ww','-p',p[0],'-o','command=')==str(PG/'postgres')+' -D '+str(data)+" -c listen_addresses= -k "+str(sock)+" -p 55437"
         run(PG/'pg_ctl','-D',data,'-m','fast','-w','stop')
 
 

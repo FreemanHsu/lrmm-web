@@ -5,6 +5,13 @@ import (
 	"errors"
 	"net/url"
 	"path/filepath"
+	"strconv"
+)
+
+// PostgreSQL listens on private Unix sockets, never a TCP port.
+const (
+	DevelopmentPGPort = 55447
+	CandidatePGPort   = 55437
 )
 
 type Config struct {
@@ -19,13 +26,13 @@ func Local(root, profile string) (Config, error) {
 	}
 	socket := filepath.Join(root, "var", "s1", profile, "socket")
 	database := "lrmm_s1_" + profile
-	pgPort := "55447"
+	pgPort := DevelopmentPGPort
 	if profile == "candidate" {
-		pgPort = "55437"
+		pgPort = CandidatePGPort
 	}
 	query := url.Values{
 		"host":            {socket},
-		"port":            {pgPort},
+		"port":            {strconv.Itoa(pgPort)},
 		"sslmode":         {"disable"},
 		"connect_timeout": {"4"},
 	}

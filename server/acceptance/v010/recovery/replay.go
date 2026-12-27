@@ -40,7 +40,7 @@ func main() {
 	require(err == nil && path == sock, "socket")
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	pool, err := pgxpool.New(ctx, "host="+sock+" port=55447 database=lrmm_s1_e2e user=lrmm_s1 sslmode=disable")
+	pool, err := pgxpool.New(ctx, "host="+sock+" port=55437 database=lrmm_s1_e2e user=lrmm_s1 sslmode=disable")
 	require(err == nil, "connect")
 	defer pool.Close()
 	var ready bool
