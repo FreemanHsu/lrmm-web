@@ -24,7 +24,7 @@ def shell(*args):
     return subprocess.check_output(args,env=ENV,timeout=5,text=True).strip()
 
 def sql():
-    return list(map(int,shell(PG,'-XAt','-w','-F',',','-h',PROFILE/'socket','-p','55437','-U','lrmm_s1',
+    return list(map(int,shell(PG,'-XAt','-w','-F',',','-h',PROFILE/'socket','-p','55447','-U','lrmm_s1',
         '-d','lrmm_s1_e2e','-c',"""select count(*) filter(where wait_event_type='Lock'),
         count(*) filter(where state='active'), coalesce(max(extract(epoch from clock_timestamp()-query_start)*1000)
         filter(where wait_event_type='Lock'),0)::int from pg_stat_activity

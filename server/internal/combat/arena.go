@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"fmt"
-	"lrmm/internal/tuning"
 	stdmaps "maps"
 	rng "math/rand/v2"
 	"slices"
@@ -13,6 +12,7 @@ import (
 
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
+	"lrmm/internal/tuning"
 	"lrmm/internal/world"
 )
 
@@ -80,6 +80,9 @@ type Monster struct {
 	victim, victimPet string
 	nextMove, nextHit int
 	pursuit           int
+	waypoint          maps.Cell
+	roaming           bool
+	corpseUntil       int
 }
 
 type Arena struct {
@@ -89,7 +92,9 @@ type Arena struct {
 	tick      int
 	prefix    string
 	serial    int
-	mobs      []Monster
+	mobs      []Monster // isolated single-roster simulations
+	zones     map[string][]Monster
+	active    []string
 	ready     map[string]int
 	casts     map[string]cast
 	cooldowns map[cooldownKey]int
@@ -108,6 +113,26 @@ func NewWithRates(atlas *maps.Atlas, rates Rates) *Arena {
 }
 
 func newArena(atlas *maps.Atlas, rates Rates, seed [32]byte, prefix string) *Arena {
+	a := emptyArena(atlas, rates, seed, prefix)
+	a.zones = make(map[string][]Monster)
+	all := fieldSpawns()
+	sizes := make(map[string]int)
+	for i := range all {
+		sizes[all[i].zone]++
+	}
+	for zone, n := range sizes {
+		a.zones[zone] = make([]Monster, 0, n)
+	}
+	for i := range all {
+		s := &all[i]
+		if !atlas.Valid(maps.Position{Map: s.zone, Cell: s.home, Layer: s.layer}) {
+			panic("invalid published combat spawn: " + s.name)
+		}
+		a.zones[s.zone] = append(a.zones[s.zone], a.birth(s))
+	}
+	return a
+}
+func emptyArena(atlas *maps.Atlas, rates Rates, seed [32]byte, prefix string) *Arena {
 	a := &Arena{atlas: atlas, rates: rates, prefix: prefix, stream: *rng.NewChaCha8(seed), ready: make(map[string]int)}
 	a.fights = make(map[string]*encounter)
 	// New patrol routes must not shift combat hit and drop rolls.
@@ -116,14 +141,6 @@ func newArena(atlas *maps.Atlas, rates Rates, seed [32]byte, prefix string) *Are
 	a.cooldowns = make(map[cooldownKey]int)
 	a.wards = make(map[wardKey]ward)
 	a.boosts = make(map[string]boost)
-	all := allSpawns()
-	for i := range all {
-		s := &all[i]
-		if !atlas.Valid(maps.Position{Map: s.zone, Cell: s.home, Layer: s.layer}) {
-			panic("invalid published combat spawn: " + s.name)
-		}
-		a.mobs = append(a.mobs, a.birth(s))
-	}
 	return a
 }
 
@@ -133,10 +150,14 @@ func (a *Arena) birth(s *spawn) Monster {
 }
 
 // Clone also checkpoints randomness, cooldowns and the next instance number.
-// Only the immutable atlas and published species definitions are shared.
+// Dormant zones are immutable until activate detaches their slices.
 func (a *Arena) Clone() *Arena {
 	b := *a
 	b.mobs = slices.Clone(a.mobs)
+	b.zones = stdmaps.Clone(a.zones)
+	for _, z := range a.active {
+		b.zones[z] = slices.Clone(a.zones[z])
+	}
 	b.fights = make(map[string]*encounter, len(a.fights))
 	for id, f := range a.fights {
 		b.fights[id] = &encounter{latest: stdmaps.Clone(f.latest), modes: stdmaps.Clone(f.modes)}
@@ -151,7 +172,10 @@ func (a *Arena) Clone() *Arena {
 
 func (a *Arena) Visible(c store.Character) []Monster {
 	out := []Monster{}
-	for _, m := range a.mobs {
+	for _, m := range a.zone(c.Map) {
+		if m.corpseUntil > 0 && a.tick >= m.corpseUntil {
+			continue
+		}
 		if m.zone == c.Map && distance(m.Cell, c.Cell) <= world.ViewRange {
 			out = append(out, m)
 		}
@@ -161,6 +185,13 @@ func (a *Arena) Visible(c store.Character) []Monster {
 
 func distance(p, q maps.Cell) int { return max(p[0]-q[0], q[0]-p[0], p[1]-q[1], q[1]-p[1]) }
 
+func rayStep(from, to maps.Cell, i, n int) (step maps.Cell) {
+	for j := range step {
+		step[j] = (from[j]*(n-i) + to[j]*i + n/2) / n
+	}
+	return step
+}
+
 // Trace a grid ray through legal steps, including both shoulders of a
 // diagonal. Exits are not walkable by mobs or valid projectile paths.
 func (a *Arena) line(zone string, from, to maps.Cell) bool {
@@ -168,10 +199,7 @@ func (a *Arena) line(zone string, from, to maps.Cell) bool {
 	prev := from
 	var buf [8]maps.Cell
 	for i := 1; i <= n; i++ {
-		var next maps.Cell
-		for j := range next {
-			next[j] = (from[j]*(n-i) + to[j]*i + n/2) / n
-		}
+		next := rayStep(from, to, i, n)
 		if _, gate := a.atlas.GateAt(zone, next); gate || !slices.Contains(a.atlas.AppendSteps(buf[:0], zone, prev), next) {
 			return false
 		}
@@ -188,8 +216,9 @@ func (a *Arena) inRange(c store.Character, id string, reach int) *Monster {
 	if c.Stats.HP <= 0 {
 		return nil
 	}
-	for i := range a.mobs {
-		m := &a.mobs[i]
+	group := a.zone(c.Map)
+	for i := range group {
+		m := &group[i]
 		if m.ID == id && m.HP > 0 && c.Map == m.zone && distance(c.Cell, m.Cell) <= reach && a.line(m.zone, c.Cell, m.Cell) {
 			return m
 		}
@@ -214,6 +243,7 @@ func describe(name string, damage int, critical bool) string {
 // swings precede retaliation. A lethal swing invalidates all later swings.
 func (a *Arena) Step(players []Player) []Outcome {
 	a.tick++
+	a.activate(players)
 	a.expire(players)
 	for id, at := range a.ready {
 		if at <= a.tick {
@@ -262,7 +292,10 @@ func (a *Arena) Step(players []Player) []Outcome {
 		}
 		if m.HP == 0 {
 			m.Stunned, m.Weakened = false, false
-			m.State, m.victim, m.nextMove = "dead", "", a.tick+respawnDelay(m, tuning.Current().RespawnSeconds)
+			m.State, m.victim, m.nextMove = "dead", "", a.rebirthAt(m, tuning.Current().RespawnSeconds)
+			if a.zones != nil {
+				m.corpseUntil = a.tick + corpseTicks
+			}
 			o.Kill, o.Kind, o.Cell, o.Stop = m.ID, m.Kind, m.Cell, true
 			a.settle(m, p, players, o, random)
 			o.say("击败" + m.Name)
@@ -270,8 +303,8 @@ func (a *Arena) Step(players []Player) []Outcome {
 			a.alert(m, c.ID, p.Solo, pursuit)
 		}
 	}
-	for i := range a.mobs {
-		a.advance(&a.mobs[i], players, results, random)
+	for m := range a.advancing() {
+		a.advance(m, players, results, random)
 	}
 	out := results[:0]
 	for i, p := range players {
@@ -294,14 +327,21 @@ func (a *Arena) alert(m *Monster, owner, pet string, pursuit int) {
 	if m.victim != "" {
 		return
 	}
+	if pet == HeroOnly {
+		pet = ""
+	}
+	if _, ok := a.behavior(m); ok {
+		pursuit = max(pursuit, chaseRadius)
+	}
+	m.roaming = false
 	m.victimPet, m.pursuit = pet, pursuit
 	m.victim, m.State, m.nextMove = owner, "alert", a.tick+second/2
 	m.nextHit = max(m.nextHit, a.tick+second)
 }
 
 func (a *Arena) engaged(id string) bool {
-	for i := range a.mobs {
-		if a.mobs[i].victim == id {
+	for m := range a.advancing() {
+		if m.victim == id {
 			return true
 		}
 	}
@@ -315,7 +355,11 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 		}
 		return
 	}
+	rule, field := a.behavior(m)
 	if m.victim == "" {
+		if field && rule.Aggro && !m.Stunned && m.State == "patrol" && a.acquire(m, rule, players, results) {
+			return
+		}
 		if m.Stunned || a.tick < m.rootUntil || a.tick < m.nextMove {
 			return
 		}
@@ -328,6 +372,10 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 			delete(a.fights, m.ID)
 		}
 		m.State = "patrol"
+		if field {
+			a.roam(m, rule.Aggro)
+			return
+		}
 		m.nextMove = a.tick + 3*second
 		if m.Cell != m.home {
 			m.Cell = m.home
@@ -353,7 +401,13 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 			c.Stats.HP = hp
 		}
 	}
-	if !ok || results[i].HP == 0 || c.Stats.HP == 0 || c.Map != m.zone || distance(c.Cell, m.home) > 9 || distance(c.Cell, m.Cell) > m.pursuit {
+	leash, reach, interval := 9, 2, 2*second
+	if field {
+		leash = 8 + m.pursuit
+		reach = max(1, rule.Reach)
+		interval = max(1, (rule.AttackMS*second+999)/1000)
+	}
+	if !ok || results[i].HP == 0 || c.Stats.HP == 0 || c.Map != m.zone || distance(c.Cell, m.home) > leash || distance(c.Cell, m.Cell) > m.pursuit {
 		m.victim, m.State, m.nextMove = "", "return", a.tick+second/4
 		return
 	}
@@ -361,7 +415,7 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 		return
 	}
 	o := &results[i]
-	if distance(c.Cell, m.Cell) > 2 || !a.line(m.zone, m.Cell, c.Cell) {
+	if distance(c.Cell, m.Cell) > reach || !a.line(m.zone, m.Cell, c.Cell) {
 		if a.tick < m.rootUntil {
 			return
 		}
@@ -373,7 +427,7 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 	if a.tick < m.nextHit {
 		return
 	}
-	m.nextHit = a.tick + 2*second
+	m.nextHit = a.tick + interval
 	if a.retaliate(m, players[i], o, random.IntN) {
 		return
 	}
@@ -440,8 +494,7 @@ func (a *Arena) swingOrder(players []Player) []int {
 		return nil
 	}
 	var order []int
-	for i := range a.mobs {
-		m := &a.mobs[i]
+	for m := range a.advancing() {
 		seats := groups[m.ID]
 		if len(seats) < 2 || m.initiative%len(seats) == 0 {
 			continue
@@ -457,4 +510,14 @@ func (a *Arena) swingOrder(players []Player) []int {
 		}
 	}
 	return order
+}
+
+// A companion cannot engage a guessed ID outside its owner's field of view.
+func (a *Arena) InView(c store.Character, id string) bool {
+	for _, m := range a.zone(c.Map) {
+		if m.zone == c.Map && m.ID == id && m.HP > 0 && distance(m.Cell, c.Cell) <= world.ViewRange {
+			return true
+		}
+	}
+	return false
 }

@@ -21,7 +21,7 @@ type Ability struct {
 
 func Publication(atlas *maps.Atlas) ([]Encounter, []Ability, error) {
 	rows := []Encounter{}
-	for _, v := range allSpawns() {
+	for _, v := range fieldSpawns() {
 		if !atlas.Valid(maps.Position{Map: v.zone, Cell: v.home, Layer: v.layer}) || v.kind <= 0 || v.level < 1 || v.level > 200 || v.hp <= 0 || v.xp < 1 || v.gold < 0 {
 			return nil, nil, fmt.Errorf("invalid spawn %s/%d", v.zone, v.kind)
 		}

@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from tests.e2e.windows import expose, panels
+from tests.e2e.windows import canvas_point, dismiss, expose, panels
 
 spec=importlib.util.spec_from_file_location('s1',ROOT/'tests/e2e/login/browser.py')
 ui=importlib.util.module_from_spec(spec)
@@ -78,16 +78,12 @@ def nav(p,zone):
     assert r.value.status==200,r.value.json()
     return r.value.request.post_data_json
 
-def cell(p,x,y,status=200):
+def cell(p,x,y,status=200,*,offset=(0,0)):
     # Convert the displayed isometric offset to CSS pixels, without reading
     # the client's path, collision map, transport or camera implementation.
-    here=state(p)
-    a,b=map(int,here['cell'].split(','))
-    dx,dy=x-a,y-b
-    px,py=screen(p).evaluate("""(c,[dx,dy])=>[(.5+32*(dx+dy)/c.width)*c.clientWidth,
-        (.5+16*(dy-dx)/c.height)*c.clientHeight]""",[dx,dy])
+    point=canvas_point(p,(x,y),offset)
     with p.expect_response(ui.BASE+'/api/move') as r:
-        screen(p).click(position=dict(x=px,y=py))
+        screen(p).click(position=point)
     body=r.value.request.post_data_json
     assert [body['x'],body['y']]==[x,y],body
     assert r.value.status==status,r.value.json()
@@ -198,7 +194,8 @@ def run(browser):
     box=screen(b).bounding_box()
     screen(b).click(button='right',position=dict(x=box['width']/2,y=box['height']/2-20))
     assert names[0] in b.locator('#player-menu').inner_text()
-    assert cell(a,98,103,422)['code']=='BLOCKED'
+    # N0057 stands in front of the middle of this diamond. Click its exposed left half.
+    assert cell(a,98,103,422,offset=(-14,0))['code']=='BLOCKED'
     assert state(a)['cell']=='91,110'
     cell(a,97,110)
     wait(a,moving='true')
@@ -213,7 +210,11 @@ def run(browser):
     a.locator('#minimap-toggle').click()
     a.locator('#minimap-canvas').wait_for()
     ui.shot(a,'mini')
-    a.locator('#minimap-toggle').click()
+    if a.locator('#window-minimap').count():
+        dismiss(a,only=('minimap',))
+    else:
+        a.locator('#minimap-toggle').click()
+    a.locator('#minimap-canvas').wait_for(state='hidden')
     a.evaluate("""()=>{window.framesMs=[];let t; requestAnimationFrame(function f(n){
         if(t)framesMs.push(n-t);t=n;if(framesMs.length<750)requestAnimationFrame(f)})}""")
     t=time.monotonic()

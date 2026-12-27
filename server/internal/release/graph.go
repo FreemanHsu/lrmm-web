@@ -66,6 +66,9 @@ func validateGraph(a *maps.Atlas, encounters []combat.Encounter, companions map[
 	}
 	wild, items, used := map[int]bool{}, map[int]bool{}, map[int]bool{}
 	for _, r := range encounters {
+		if err := verify(r.Zone, r.Cell); err != nil {
+			return fmt.Errorf("encounter %d: %w", r.Kind, err)
+		}
 		wild[r.Kind] = true
 		for _, d := range r.Drops {
 			items[d[0]] = true

@@ -9,6 +9,7 @@ import (
 
 func TestFullRosterExchangeRetainsInstances(t *testing.T) {
 	f := setup(t)
+	f.Hero.Cell = [2]int{73, 84}
 	for _, area := range []struct {
 		place string
 		count int

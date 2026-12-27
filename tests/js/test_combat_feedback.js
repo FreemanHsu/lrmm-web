@@ -207,3 +207,24 @@ test('pet bars and actor labels leave an alternate lane for simultaneous loot an
   assert.ok(!occupied.some(b=>Math.abs(x-b.x)<27+b.r&&y+6>b.y&&y-21<b.bottom),text);
  }
 });
+test('confirmed hits recoil only the named monster or pet and a death animates without fabricating loot',()=>{
+ for(const on of [true,false]){
+  const {view,feedback,state,rows,hit}=sample(),monster={},pet={},arcs=[];
+  view.game={enemies:new Map([['a',monster]]),companions:new Map([['p',pet]])};
+  view.effects={checked:on};
+  Object.assign(view.ctx,{beginPath(){},moveTo(){},lineTo(){},fill(){},stroke(){},ellipse(){},fillRect(){},
+   arc:(...args)=>arcs.push(args)});
+  feedback.receive([hit],state);
+  assert.equal(monster.recoilUntil,on?300:undefined);
+  assert.equal(pet.recoilUntil,undefined);
+  state.last_event_id++;
+  feedback.receive([{...hit,id:'7:0',target_kind:'pet',target:'p',source_kind:'monster',source:'a'},
+                    {...hit,id:'7:1',dead:true}],state);
+  assert.equal(pet.recoilUntil,on?300:undefined);
+  feedback.draw(120);
+  assert.equal(arcs.length,on?1:0);
+  assert.ok(rows.some(([text])=>text.includes('击败')));
+  assert.ok(!rows.some(([text])=>text.includes('拾取')));
+  feedback.reset();assert.equal(monster.recoilUntil,undefined);assert.equal(pet.recoilUntil,undefined);
+ }
+});

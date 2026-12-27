@@ -22,6 +22,10 @@ flowchart LR
 3. [世界视图](../web/src/world/view.js) 管理地图、镜头和移动，[玩法面板](../web/src/gameplay/panel.js) 与[社区面板](../web/src/social/community.js) 显示服务器确认的状态。浏览器不决定物品归属、交易结果或移动合法性。
 4. [HTTP 层](../server/internal/httpapi/api.go) 核对来源、会话、请求字段与 CSRF。[会话层](../server/internal/session/service.go) 协调租约、版本、领域规则与事件发布。[存储层](../server/internal/store/README.md) 在事务内保存资产和回执。响应丢失时先核对原请求号，避免重复提交。
 
+[人物层](../web/src/world/npcs.js)按当前地图合并本地可见角色与服务端投影。脚点决定深度，透明像素和被前景遮住的区域不抢点击。[交谈控制器](../web/src/gameplay/npc.js)负责对话选项、定位、窗口退出和关闭迟到的异步答复。人物图号与业务键分开。导航、任务簿和库存按钮只能带路。
+
+[会话层](../server/internal/session/npc.go)在当前登录、角色和入图代次内维护一次谈话，选择服务会更新序号。办理动作先查原号回执，再检查序号、分支、有效期、停步和距离。资产版本、价格、背包容量和归属继续交给各领域校验。详见[动作契约](../server/contract/README.md)。数据库结构仍为 015，城镇人物和野外分区更新改变了内容摘要。需要升级时只对停服副本按[内容发布说明](../server/content/PUBLISH.md)核对前后摘要。
+
 ## 浏览器目录
 
 [入口清单检查](../server/contract/entry.py)核对脚本加载顺序和样式。页面仍使用带 `defer` 的普通脚本。添加文件时同步修改首页与检查用例。
@@ -35,6 +39,12 @@ flowchart LR
 | [ui](../web/src/ui/) · [styles](../web/styles/) | 登录、选角、战斗界面、小地图、音乐与样式 |
 
 [窗口管理](../web/src/ui/windows.js) 处理独立面板、焦点和边界。[常驻区](../web/src/ui/dock.js) 连接面板与快捷入口，[快捷栏](../web/src/ui/shortcuts.js) 处理绑定和目标。[新手引导](../web/src/ui/guide.js) 从当前进度生成下一步建议。检查变更时需同时覆盖面板开关、输入法组合、窗口切换、断线重登与角色切换，核实旧面板不会发出新命令。
+
+## 野外怪物
+
+[分区配置](../server/internal/combat/habitats.json) 与 [地形分配](../server/internal/combat/field.go) 生成可复算的巡逻起点。素材、地图和任务共同进入发布检查，旧任务及首领保留独立来源。活动范围可伸到旧出生层之外。分区只决定怪群的活动约束，不改变通行和传送门判定。当前 81 张图有 74 张分布怪物，发布表的 8052 个位置包含 7865 个分区起点和 187 个独立保留点。巡逻、击杀和补位会改变实时可见数量。
+
+[战斗场景](../server/internal/combat/habitat.go) 按有人地图推进，休眠地图在恢复写入前分离副本。实例号随补位更新，服务端按角色附近的公开变化推送。客户端的[场景指令](../web/src/gameplay/field.js) 绑定本次入图、角色、出战成员和实例号，收到移动确认和匹配快照后再判断射程。最终攻击、拾取和经验由服务端判定。见[战斗规则](../server/internal/combat/README.md)。
 
 ## 资源与发布
 

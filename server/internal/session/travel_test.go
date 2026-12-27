@@ -14,8 +14,11 @@ func TestStationPriceAndReceipt(t *testing.T) {
 	play := func(r Request) Result { return s.Action(ctx, token, "/api/game", r) }
 	v := int64(0)
 	trip := Request{Epoch: 1, Version: 4, EntryGeneration: 1, AssetVersion: &v, Action: "travel", Target: "111", Price: "40", RequestID: nonce()}
+	check(t, play(trip), 409, "NPC_REQUIRED")
+	trip.ContactRevision = chooseService(t, s, token, "travel", "travel")
 	check(t, play(trip), 409, "INSUFFICIENT_GOLD")
 	grant := trip
+	grant.ContactRevision = 0
 	grant.Action, grant.Target, grant.Price, grant.RequestID = "grant", "gold", "", nonce()
 	check(t, play(grant), 200, "")
 	v++
@@ -49,6 +52,8 @@ func TestStationPriceAndReceipt(t *testing.T) {
 	check(t, play(trip), 409, "STALE_ENTRY")
 	v++
 	trip.EntryGeneration, trip.Target, trip.Price, trip.RequestID = 2, "057", "0", nonce()
+	check(t, play(trip), 409, "STALE_NPC")
+	trip.ContactRevision = chooseService(t, s, token, "travel", "travel")
 	check(t, play(trip), 200, "")
 	verify("057", "960", 3)
 }

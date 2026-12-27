@@ -9,7 +9,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from tests.e2e.windows import panels
+from tests.e2e.windows import counter, panels, station
 from tests.integration import audit
 from tests.e2e.pets import browser as pets
 from tests.e2e.campaign import campaign, reconcile
@@ -107,7 +107,7 @@ def travel(p, dest):
     src = snapshot(p)['world']['travel']
     move(p, *src['cell'])
     before = market.gold(p)
-    panels(p,'map')
+    station(p)
     p.locator('#travel-list').select_option(dest)
     cmd(p, 'travel-submit')
     arrive(p, dest)
@@ -117,14 +117,12 @@ def travel(p, dest):
 
 def shop(p, cell):
     move(p,*cell)
-    if not panels(p, 'shop'):
-        market.panel(p)
-        p.locator('#shop-open').click()
+    counter(p)
     p.locator('#shop-tier').select_option('1')
     before = market.gold(p)
     counts = [market.count(p,k) for k in (4338,4339)]
     for slot in (6,7):
-        market.fill(p,f'shop-buy input[data-slot="{slot}"]',2)
+        market.basket(p,slot,2)
     cmd(p, 'buy-submit')
     assert [market.count(p,k) for k in (4338,4339)] == [n+2 for n in counts]
     assert market.gold(p) == before-180
@@ -217,7 +215,7 @@ def main():
     if not __debug__ or len(sys.argv)!=2:
         raise SystemExit('s8b requires one private fixture path and Python assertions')
     assert ROOT==Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm-web')
-    assert ui.BASE=='http://[::1]:18972' and audit.SOCKET==ROOT/'var/s1/e2e/socket'
+    assert ui.BASE=='http://[::1]:19040' and audit.SOCKET==ROOT/'var/s1/e2e/socket'
     path = Path(sys.argv[1])
     accounts = private_accounts(path)
     ui.ART = path.parent/'browser'

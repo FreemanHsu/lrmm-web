@@ -19,7 +19,7 @@ func TestPeerOnlyImmutableSnapshot(t *testing.T) {
 	}
 	now := time.Unix(1700000000, 0)
 	s := &Service{atlas: a, now: func() time.Time { return now }, arena: combat.New(a)}
-	c := store.Character{ID: "self", Level: 1, Map: "057", Cell: maps.Cell{91, 110}, EntryLayer: 254, Stats: store.Templates()[0].Stats, Gold: "1000"}
+	c := store.Character{ID: "self", Level: 1, Map: "057", Cell: maps.Cell{100, 105}, EntryLayer: 254, Stats: store.Templates()[0].Stats, Gold: "1000"}
 	l := &lease{actor: c, service: s, dirty: true, motion: sim.Motion{Pos: position(c)}}
 	l.assets.Version = 1
 	l.observe(now.UnixMilli())
@@ -54,6 +54,11 @@ func TestPeerOnlyImmutableSnapshot(t *testing.T) {
 	l.syncPeers(map[string]publicActor{})
 	if len(l.state.World["entities"].(map[string]publicActor)) != 0 {
 		t.Fatal("peer left")
+	}
+	l.contact = &npcContact{Expires: now.UnixMilli()}
+	l.observe(now.UnixMilli())
+	if l.contact != nil || !l.dirty {
+		t.Fatal("idle contact survived its deadline")
 	}
 	l.assets.Version = 2
 	l.actor.Gold = "1"

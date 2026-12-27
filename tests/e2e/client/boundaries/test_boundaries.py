@@ -10,8 +10,10 @@ from .contracts import ROOT, contracts, controls
 
 class Boundaries(unittest.TestCase):
     def test_server_contracts(self):
-        sources = contracts()
-        self.assertEqual(len(sources), 9)
+        sources = contracts(head=True)
+        self.assertEqual(len(sources), 12)
+        with self.assertRaises(AssertionError):
+            contracts()  # the historical route allowlist rejects /api/npc
         self.assertTrue(all(k.startswith('server/internal/') and len(v)==64 for k,v in sources.items()))
 
     def test_controls(self):
@@ -58,7 +60,13 @@ class Boundaries(unittest.TestCase):
         self.assertNotIn('.game(',cancel)
         self.assertIn("button('travel-cancel','取消行程'",src)
         self.assertIn("new Option('请选择目的地','')",src)
-        self.assertIn("el('travel-submit').disabled=busy||!travel?.near||!this.to.value",src)
+        self.assertIn("const contact=this.game.npcs.authorized('travel','travel');",src)
+        self.assertIn("el('travel-submit').disabled=busy||!contact||!travel?.near||!this.to.value",src)
+        depart = src.split(' depart(){',1)[1].split(' submit(){',1)[0]
+        self.assertIn('if(this.game.net.gameOp?.id)return',depart)
+        guard = "if(!this.game.npcs.authorized('travel','travel')||!station?.near||!station.destinations?.some(d=>d.map===target))return"
+        self.assertIn(guard, depart)
+        self.assertLess(depart.index(guard), depart.index("this.game.net.game('travel',"))
 
 
 if __name__ == '__main__':

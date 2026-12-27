@@ -63,6 +63,15 @@ class PetSlots {
      this.press=null;
      if(!this.current(start)||start.place!==place||start.slot!==slot)return this.expired();
      if(start.id){
+      // R32–34. Never swap, release, or move a stored pet on double-click.
+      if(e.detail===2&&place!=='vault'&&start.selected===start.id){
+       const to=place==='team'?'pocket':'team';
+       const pet=this.at(place,slot);
+       if(to==='team'&&!life(pet))return this.setNote('死亡宠物无法出战，请先复活。');
+       const dest=destination(pets.data.list,pet,to,{validity:{},value:''},false);
+       if(!dest)return this.setNote(places[to]+'已满，请先腾出空格。');
+       return this.transfer(start,to,dest.slot);
+      }
       pets.list.value=start.id;pets.list.onchange();
       this.setNote('已选择 '+petName(pets.data,pets.selected().kind),{selectionId:start.id});
      }else if(start.selected)this.transfer(start,place,slot);
@@ -130,9 +139,9 @@ class PetSlots {
   if(!this.current(start))return this.expired();
   const pets=this.pets,p=pets.data.list.find(p=>p.id===(start.id||start.selected));
   if(!p||!Object.hasOwn(capacity,place)||!Number.isInteger(slot))return this.expired();
-  const dest=destination(pets.data.list,p,place,{validity:{},value:String(slot+1),valueAsNumber:slot+1},pets.data.near);
+  const dest=destination(pets.data.list,p,place,{validity:{},value:String(slot+1),valueAsNumber:slot+1},pets.vaultReady());
   if(!dest){
-   this.setNote(!pets.data.near&&(place==='vault'||p.place==='vault')?'使用仓库请先靠近 057 服务点。':
+   this.setNote(!pets.vaultReady()&&(place==='vault'||p.place==='vault')?'请先到马吉利塔与仓库管理员交谈。':
     place==='team'&&!life(p)||p.place==='team'&&this.at(place,slot)?.hp===0?'死亡宠物无法出战，请先复活。':'目标格不可用，请重选。');
    return;
   }
@@ -206,10 +215,7 @@ class RemakePets {
   this.slot.oninput=()=>this.paint();
   const action=(key,title)=>button('pet-'+key,title,()=>this.act(key));
   const grant=kind=>button('pet-grant-'+kind,'',()=>game.net.game('pet_grant',{target:String(kind)}));
-  const service=button('pet-approach','',()=>{
-   if(game.w.map==='057')game.world.move('move',{x:91,y:110});
-   else game.world.move('navigate',{destination:'057'});
-  });
+  const service=button('pet-approach','',()=>game.npcs.locate('pet'));
   this.panel=make('div','pet-panel');
   this.slots=new PetSlots(this);
   this.open=button('pet-open','宠物',()=>{game.panel.scrollTop=this.panel.offsetTop-54});
@@ -377,12 +383,19 @@ class RemakePets {
   }
   this.paint();
  }
+ vaultReady(){
+  return this.data?.vault_near&&this.game.npcs.authorized('storage','storage');
+ }
  act(key){
   const p=this.selected(),{game}=this;
   if(!p||game.net.gameOp?.id)return;
   const fields={target:p.id};
+  if(key==='revive'){
+   if(!this.data.near||!game.npcs.authorized('pet','pet')||life(p)||p.place==='vault')return;
+   fields.price=String(this.data.revive_cost);
+  }
   if(places[key]){
-   const dst=destination(this.data.list,p,key,this.slot,this.data.near);
+   const dst=destination(this.data.list,p,key,this.slot,this.vaultReady());
    if(!dst)return;
    fields.slot=dst.slot;
   }
@@ -482,9 +495,10 @@ class RemakePets {
    c.xp.hidden=!r.next_xp;
    if(r.next_xp)root.BattleHUD.meter(c.xp,'实际 Lv.'+r.level,r.xp,r.next_xp);
   }
-  set(el('pet-location'),'057 (91, 110) · 复活、仓库、合成'+(data.near?' · 可用':' · 请靠近至 3 格内'));
-  set(el('pet-approach'),w.map==='057'?'靠近服务点':'前往 057');
-  el('pet-approach').disabled=data.near;
+  const care=game.npcs.authorized('pet','pet');
+  set(el('pet-location'),(care?'复活与合成已开启':'复活与合成请找修灯人阿澜')+' · '+(this.vaultReady()?'仓库已开启':'存取请找仓库管理员'));
+  set(el('pet-approach'),w.map==='057'?'寻找修灯人阿澜':'前往 057');
+  el('pet-approach').disabled=care;
   set(el('pet-starter'),data.granted?'新手宠物已领':'新手宠物 · 限选一只，领取后进入口袋');
   for(const k of [2,85]){
    set(el('pet-grant-'+k),'领取'+this.name(k));allow('grant-'+k,!data.granted);
@@ -498,16 +512,16 @@ class RemakePets {
   allow('attack',onField&&game.enemy());allow('follow',onField);allow('move',onField);
   set(el('pet-move'),this.walk?'取消移动':'单宠移动');
   el('pet-move').setAttribute('aria-pressed',String(!!this.walk));
-  set(el('pet-orders'),this.walk?.members?'点击距主人 12 格内的地面，整组同时移动。Esc 取消。':this.walk?'点地面指挥'+this.name(p.kind)+'，距主人最多 12 格。Esc 取消。':'单宠攻击使用上方选中的怪物，普通攻击会带全队出手。');
+  set(el('pet-orders'),this.walk?.members?'点击距主人 12 格内的地面，整组同时移动。Esc 取消。':this.walk?'点地面指挥'+this.name(p.kind)+'，距主人最多 12 格。Esc 取消。':'单宠攻击使用已选中的怪物。右键队伍头像可单独指挥，按反引号恢复全队。');
   const swaps=[];
   for(const key in places){
-   const dest=destination(data.list,p,key,this.slot,data.near);
+   const dest=destination(data.list,p,key,this.slot,this.vaultReady());
    allow(key,dest);
    if(dest?.other)swaps.push(this.label(dest.other));
   }
   set(el('pet-transfer'),swaps.length?'目标已占，操作将交换 · '+swaps.join('、'):'留空选首个空格。指定已占格可交换。');
   set(el('pet-revive'),'复活 '+data.revive_cost+' GP');
-  allow('revive',active&&!life(p)&&data.near&&BigInt(w.player.gold)>=BigInt(data.revive_cost));
+  allow('revive',care&&active&&!life(p)&&data.near&&BigInt(w.player.gold)>=BigInt(data.revive_cost));
   allow('scroll',active&&!life(p)&&qty(434));
   allow('hp',active&&life(p)&&e.hp<e.maxHP&&qty(8344));
   allow('mp',active&&life(p)&&e.mp<e.maxMP&&qty(8345));
@@ -530,7 +544,7 @@ class RemakePets {
    '\n继承双亲实际等级的平均值（不低于物种初始等级），额外力量取双亲平均再加 1（最高 12），均向下取整。个体成长在诞生时确定。'+
    '\n成功消耗双宠，产物满血进入主格，技巧 +1（上限 10）。随机失败仅扣费用，双宠保留。拒绝不扣费。':
    !this.main.value||!this.sub.value?'先选主宠，再选副宠。':this.main.value===this.sub.value?'请选择两只不同的宠物。':'此方向暂无可用配方。');
-  allow('mix',token&&!this.pending);
+  allow('mix',care&&token&&!this.pending);
   const state=op?.id&&op.body?.action==='pet_mix'?'合成待核对，请勿重复提交。':'';
   set(el('pet-status'),w.player.gold+' GP · '+state+(op?.note||'等待操作'));
  }

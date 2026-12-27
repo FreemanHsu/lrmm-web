@@ -15,8 +15,8 @@ function advice(w){
  if(!g.weapon||!g.armor)return '在背包点选武器和铠甲，分别穿戴。';
  if(!g.grants.pet)return '可在「宠物」领初宠。出城前先在任务簿找德比。';
  if(!w.pets?.length)return '选中一只活宠，点出战。单宠攻击由它独自承伤。';
- if(w.player.level===1)return '前往 003 练级。点怪或选中后靠近，自动拾取只取自己的掉落。';
- if(g.skills.points&&!Object.keys(g.skills.levels).length)return '打开技能页学习火球术，数字键可施法。';
+ if(w.player.level===1)return '前往 003 练级。单击怪物会走近攻击，自动拾取只取自己的掉落。';
+ if(g.skills.points&&!Object.keys(g.skills.levels).length)return '打开技能页学习火球术，用快捷栏施法。';
  if(!g.pets.mix_skill)return '在 003 收集初宠核心。复活后查看图鉴里已解锁的配方。';
  return '接取、交付和旅行均需在服务点附近。选择任务可查看路线。';
 }
@@ -115,7 +115,7 @@ class Adventure{
   skills.append(make('strong','skill-points'),line(this.skill),make('div','skill-detail'),
     line(button('skill-learn','',()=>game.net.game('learn',{key:this.skill.value})),
      button('skill-cast','施法',()=>this.cast(this.row()))),
-    make('small','','选择上方的怪物或出战宠物。数字键 1–9 使用对应快捷技能，移动可中断读条。'));
+    make('small','','Shift 单击怪物只选目标。F1–F10 使用对应快捷格，移动可中断读条。'));
   this.assist=new root.RemakeAssist(game,ui,skills);
   const journal=make('section','quest-panel');
   const submit=button('quest-submit','',()=>this.submit());
@@ -188,16 +188,17 @@ class Adventure{
  depart(){
   if(this.game.net.gameOp?.id)return;
   const station=this.game.w.travel,target=this.to.value;
-  if(!station?.near||!station.destinations?.some(d=>d.map===target))return;
+  if(!this.game.npcs.authorized('travel','travel')||!station?.near||!station.destinations?.some(d=>d.map===target))return;
   this.game.net.game('travel',{target,price:String(station.cost)});
  }
  submit(){
   const q=this.task();
-  if(q&&q.near&&(q.state!==2||q.repeat))this.game.net.game(q.state===1?'quest_finish':'quest_start',{target:String(q.id)});
+  if(q&&this.game.npcs.authorized('quest:'+q.id,'quest')&&q.near&&(q.state!==2||q.repeat))this.game.net.game(q.state===1?'quest_finish':'quest_start',{target:String(q.id)});
  }
  cast(row){
   const net=this.game.net,skills=this.data?.skills;
   if(!skills||!skills.rows.includes(row)||!canCast(skills,row)||net.gameOp?.id||net.busy||!net.connected)return;
+  this.game.field?.cancel();
   this.assist.manual();
   const fields=castFields(row,this.game.enemy(),this.game.pets.selected());
   if(fields)this.game.net.game('cast',fields);
@@ -271,7 +272,9 @@ class Adventure{
   const {el,set}=this.ui;
   const t=this.task();
   set(el('quest-title'),'任务簿 · '+q.rows.filter(t=>t.state===2).length+' / '+q.rows.length+(q.titles?.length?' · 称号 '+q.titles.join('、'):''));
-  set(el('quest-npc'),t.npc+' · '+t.map+' ('+t.cell+')');
+  const provider=this.game.npcs.provider?.('quest:'+t.id);
+  const alias=provider&&provider.name!==t.npc;
+  set(el('quest-npc'),t.npc+' · '+t.map+' ('+(provider?.cell||t.cell)+')'+(alias?' · 点击'+provider.name+'选择'+t.npc:''));
   set(el('quest-dialog'),t.dialog);set(el('quest-objective'),t.objective);
   set(el('quest-reward'),t.reward);set(el('quest-reason'),t.reason||'');
   const eligibility=el('quest-eligibility');
@@ -282,7 +285,9 @@ class Adventure{
   set(el('quest-go'),step.type==='here'?'靠近':step.label);
   el('quest-go').disabled=t.near||step.type==='blocked';
   set(el('quest-submit'),['接取任务','交付任务',t.repeat?'再次接取':'已完成'][t.state]);
-  el('quest-submit').disabled=busy||!t.near||t.state===2&&!t.repeat;
+  const contact=this.game.npcs.authorized('quest:'+t.id,'quest');
+  if(t.near&&!contact)set(el('quest-submit'),'请先与'+(provider?.name||t.npc)+'交谈');
+  el('quest-submit').disabled=busy||!contact||!t.near||t.state===2&&!t.repeat;
  }
  paintTravel(travel,busy){
   const {el,set}=this.ui;
@@ -292,7 +297,9 @@ class Adventure{
   el('guide-go').disabled=step.type==='blocked'||step.type==='here';
   set(el('travel-tip'),travel?'站点 ('+travel.cell+') · 由 057 出发收费，返程免费。':'本区旅行站位于 '+this.index.groups.get(this.game.w.map)+'。');
   el('travel-go').disabled=!travel||travel.near;
-  el('travel-submit').disabled=busy||!travel?.near||!this.to.value;
+  const contact=this.game.npcs.authorized('travel','travel');
+  if(travel?.near&&!contact)set(el('travel-tip'),'请先与'+(this.game.w.map==='057'?'修灯人阿澜':'旅行站')+'交谈，再选择旅行。');
+  el('travel-submit').disabled=busy||!contact||!travel?.near||!this.to.value;
   el('travel-cancel').hidden=!travel;
   el('travel-cancel').disabled=busy||!this.to.value;
   set(el('travel-submit'),this.to.value?'出发 '+this.to.value+' · '+(travel?.cost||0)+' GP':'出发');
@@ -300,12 +307,6 @@ class Adventure{
  }
  queue(ctx,camera,project,label,hits){
   if(!this.data)return;
-  for(const {q,offset} of markers(this.data.quests.rows,this.zone)){
-   const pos=project(q.cell),x=pos.x-camera.x,y=pos.y-camera.y;
-   root.WorldScene.diamond(ctx,camera,{x:q.cell[0],y:q.cell[1]},'#ffcd6688','#ffdc83');
-   label(ctx,'◆ '+q.npc,x,y-offset,'#ffe4a0');
-   hits.push({action:'quest',id:q.id,x:x-40,y:y-offset-20,w:80,h:26});
-  }
   const s=this.data.skills;
   if(!s.casting&&!s.buff_seconds)return;
   const pos=project(this.game.w.player.cell);

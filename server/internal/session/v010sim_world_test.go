@@ -264,7 +264,13 @@ func (s *simRun) goTo(p *simActor, zone string, cell maps.Cell) {
 }
 func (s *simRun) home(p *simActor)                   { s.goTo(p, "057", maps.Cell{91, 110}) }
 func (s *simRun) act(p *simActor, c economy.Command) { s.check(economy.Apply(s.Atlas, &p.Change, c)) }
+func (s *simRun) visitMerchant(p *simActor) {
+	s.goTo(p, "057", maps.Cell{100, 105})
+}
 func (s *simRun) order(p *simActor, action string, line economy.Line, total int) {
+	if p.Hero.Map == "057" {
+		s.visitMerchant(p)
+	}
 	v := economy.View(s.Atlas, p.Hero, p.Assets, p.Now)["shop"].(map[string]any)
 	s.act(p, economy.Command{Action: action, NPC: v["npc"].(string), Quote: v["quote"].(string), Lines: []economy.Line{line}, Price: strconv.Itoa(total), Confirm: true})
 	p.r.Time.Supply += s.Menu
@@ -411,6 +417,9 @@ func (s *simRun) heal(p *simActor, full bool) {
 	}
 }
 func (s *simRun) pet(p *simActor, c pets.Command) {
+	if c.Action == "pet_revive" {
+		c.Terms = &pets.MixTerms{Price: strconv.Itoa(tuning.Current().ReviveGP)}
+	}
 	s.check(pets.Apply(s.Atlas, &p.Change, c, s.service.roll))
 	p.r.Time.Equip += s.Menu
 }
@@ -461,11 +470,7 @@ func (s *simRun) mob(zone string, kind int) combat.Encounter {
 	return combat.Encounter{}
 }
 func (s *simRun) deadline(m combat.Encounter) int {
-	n := tuning.Current().RespawnSeconds
-	if m.Boss {
-		n *= 6
-	}
-	return s.now() + n*1000
+	return s.now() + s.service.arena.V010RebirthTicks(m)*1000/simworld.TickRate
 }
 func (s *simRun) fail(p *simActor, m combat.Encounter, reason string) {
 	s.Fatalf("%s seed=%d class=%d L%d map=%s mob=%d kills=%d GP=%s", reason, s.seed, p.Hero.Type, p.Hero.Level, m.Zone, m.Kind, p.r.Kills, p.Hero.Gold)

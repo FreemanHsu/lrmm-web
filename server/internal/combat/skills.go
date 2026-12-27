@@ -255,8 +255,7 @@ func (a *Arena) expire(players []Player) {
 			a.Interrupt(id)
 		}
 	}
-	for i := range a.mobs {
-		m := &a.mobs[i]
+	for m := range a.advancing() {
 		if m.stunUntil <= a.tick {
 			m.Stunned = false
 		}
@@ -328,8 +327,9 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 	}
 	if x.key == "nova" || x.key == "whirlwind" || x.key == "snare" {
 		center := splashCenter(x, m)
-		for i := range a.mobs {
-			v := &a.mobs[i]
+		group := a.zone(m.zone)
+		for i := range group {
+			v := &group[i]
 			if v == m || v.HP <= 0 || v.zone != m.zone || distance(center, v.Cell) > 4 || !a.line(m.zone, center, v.Cell) {
 				continue
 			}

@@ -99,7 +99,7 @@ func bossBudget(level int) bossBand {
 
 // PacePublication returns a copy of the active numerical rules for release review.
 func PacePublication() map[string]any {
-	return map[string]any{"ordinary": ordinaryPace, "starter": starterPace, "boss": bossPace}
+	return map[string]any{"ordinary": ordinaryPace, "starter": starterPace, "boss": bossPace, "habitats": fields.rules}
 }
 
 // Apply the same rules to reviewed and data-defined expansion sites. Keep
@@ -109,6 +109,10 @@ func huntSpawn(h huntSite) spawn {
 	hp, xp, gp := 100+24*l, PlannedXP(l), 15+l/5
 	if l <= 20 {
 		hp, xp, gp = 48+8*l, max(1, l*l/2), 5+l
+	}
+	// Sustain solo potion and equipment costs during the final tiers.
+	if !h.boss && l > 100 {
+		gp += 3
 	}
 	if h.boss {
 		hp *= 8
@@ -194,7 +198,7 @@ func huntDrops(h huntSite) []drop {
 }
 
 func MobName(zone string, kind int) string {
-	for _, r := range allSpawns() {
+	for _, r := range fieldSpawns() {
 		if r.zone == zone && r.kind == kind {
 			return r.name
 		}

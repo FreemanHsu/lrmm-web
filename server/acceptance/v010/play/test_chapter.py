@@ -89,11 +89,26 @@ class TestChapter(TestCase):
             if lv<=20:
                 self.assertLessEqual(m['Level'],lv)
             walk(z,*m['Cell'])
-        self.assertEqual([lv for lv in range(1,50) if c.nearest(lv)==('017',53)],[5,6])
+        # Several level-5 species exist, including the original 017/53 source.
+        choices=[m for m in c.CAT['encounters'] if not m['Boss'] and m['Level']==5]
+        self.assertIn(('017',53),[(m['Zone'],m['Kind']) for m in choices])
+        self.assertEqual((choices[0]['Zone'],choices[0]['Kind']),('001',232))
+        for lv in (5,6):
+            self.assertEqual(c.nearest(lv),('001',232))
         with self.assertRaises(AssertionError):
             c.nearest(50)
         with self.assertRaises(AssertionError):
             c.verify_flow([dict(event='training',level=6,zone='025',kind=101)],20,0,0,True)
+
+    def test_all_patrol_origins_are_retained(self):
+        self.assertEqual(sum(map(len,c.PATROLS.values())),len(c.CAT['encounters']))
+        for key in [('017',53),('003',85),('025',101),('023',197)]:
+            rows=c.PATROLS[key]
+            self.assertGreater(len(rows),1)
+            self.assertIs(c.MOBS[key],rows[0])
+            self.assertEqual(len({tuple(m['Cell']) for m in rows}),len(rows))
+            for m in rows:
+                walk(key[0],*m['Cell'])
 
     def test_all_destinations(self):
         for _,zone,kind in c.TRAIN:

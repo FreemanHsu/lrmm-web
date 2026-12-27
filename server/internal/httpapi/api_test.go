@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
+	"lrmm/content"
 	"lrmm/internal/session"
 	"lrmm/internal/store"
 )
@@ -47,6 +49,11 @@ func TestHTTPBoundary(t *testing.T) {
 		{host, "/api/login", "http://" + host, "valid", "application/json", strings.Repeat(" ", 8193), 400},
 		{host, "/api/characters/select", "http://" + host, "valid", "application/json", `{"gold":"1"}`, 400},
 		{host, "/api/move", "", "", "", "", 403},
+		{host, "/api/npc", "", "", "", "", 403},
+		{host, "/api/npc", "http://" + host, "valid", "application/json", `{"target":"shop","near":true}`, 400},
+		{host, "/api/npc", "http://" + host, "valid", "application/json", `{"contact_revision":1,"contact_revision":2}`, 400},
+		{host, "/api/npc", "http://" + host, "valid", "application/json", `{"contact_revision":"3"}`, 400},
+		{host, "/api/game", "http://" + host, "valid", "application/json", `{"action":"buy","branch":"buy"}`, 400},
 		{host, "/api/social", "", "", "", "", 403},
 		{host, "/api/social", "http://" + host, "valid", "application/json", `{"action":"send","membership":{"1":"fake"}}`, 400},
 		{host, "/api/social/view", "http://" + host, "valid", "application/json", `{"character_id":"1"}`, 400},
@@ -66,6 +73,20 @@ func TestHTTPBoundary(t *testing.T) {
 		a.ServeHTTP(w, req)
 		if w.Code != row.status || !strings.Contains(w.Body.String(), `"committed":false`) {
 			t.Fatalf("%s %d", row.path, w.Code)
+		}
+	}
+}
+
+func TestSpriteAliases(t *testing.T) {
+	pins, err := content.Sprites()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for from, to := range map[int]int{354: 374, 355: 373, 1311: 1318, 708: 708} {
+		name := fmt.Sprintf("gameplay/%d.png", from)
+		file := fmt.Sprintf("gameplay/%d.png", to)
+		if spriteFile(from) != file || len(pins[file]) != 64 || pins[name] != pins[file] {
+			t.Fatalf("invalid atlas mapping for %d: %s", from, spriteFile(from))
 		}
 	}
 }
@@ -109,8 +130,23 @@ func TestStaticScope(t *testing.T) {
 	if err := s.prepare(); err != nil {
 		t.Fatal(err)
 	}
-	if len(s.grids) != 81 || len(s.digests) != 245+250+1+2 || len(s.digests["map-bgm/0.mp3"]) != 64 || len(s.digests["map-bgm/6.mp3"]) != 64 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
+	var classic map[string]string
+	if err := json.Unmarshal(classicFiles, &classic); err != nil || len(classic["npc-assets.js"]) != 64 || len(classic["ui/npcwin.png"]) != 64 {
+		t.Fatal("missing NPC or interface assets")
+	}
+	if len(s.grids) != 81 || len(s.digests) != 245+318+2+2+len(classic) || len(s.digests["map-bgm/0.mp3"]) != 64 || len(s.digests["map-bgm/6.mp3"]) != 64 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
 		t.Fatal("incomplete movement or asset manifest")
+	}
+	for path, status := range map[string]int{
+		"cores.png": 200, "708.png": 200, "374.png": 200, "373.png": 200, "1318.png": 200,
+		"354.png": 404, "355.png": 404, "1311.png": 404, "mh148.an": 404,
+	} {
+		file := "gameplay/" + path
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, httptest.NewRequest("GET", "/"+file, nil))
+		if w.Code != status || (len(s.digests[file]) == 64) != (status == 200) {
+			t.Errorf("unexpected field sprite scope %s: %d", file, w.Code)
+		}
 	}
 	site := s
 	files := site.Files()
@@ -118,7 +154,7 @@ func TestStaticScope(t *testing.T) {
 		!slices.Contains(files, "assets/map-bgm/0.mp3") || slices.Contains(files, "map-bgm/0.mp3") {
 		t.Fatal("deployment must use physical asset paths")
 	}
-	for path, status := range map[string]int{"/remake-frontier.js": 200, "/remake-frontier.png": 200, "/maps/245/world-data.js": 200, "/maps/072/movement.bin": 200, "/maps/095/world-data.js": 200, "/maps/038/movement.bin": 200, "/maps/130/ground-atlas.png": 200, "/maps/111/world-data.js": 200, "/map-bgm/9.mp3": 200, "/map-bgm/0.mp3": 200, "/map-bgm/6.mp3": 200, "/map-bgm/10.mp3": 404, "/maps/039/world-data.js": 404, "/": 200, "/index.html": 302, "/?mode=remake": 200, "/src/main.js": 200, "/styles/game.css": 200, "/src/ui/entry.js": 200, "/assets/map-bgm/0.mp3": 404, "/src/disabled.js": 404, "/src/../config.local.json": 404, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
+	for path, status := range map[string]int{"/npc-atlas.png": 200, "/ui/npcwin.png": 200, "/ui/items.css": 200, "/ui/hidden.png": 404, "/remake-frontier.js": 200, "/remake-frontier.png": 200, "/maps/245/world-data.js": 200, "/maps/072/movement.bin": 200, "/maps/095/world-data.js": 200, "/maps/038/movement.bin": 200, "/maps/130/ground-atlas.png": 200, "/maps/111/world-data.js": 200, "/map-bgm/9.mp3": 200, "/map-bgm/0.mp3": 200, "/map-bgm/6.mp3": 200, "/map-bgm/10.mp3": 404, "/maps/039/world-data.js": 404, "/": 200, "/index.html": 302, "/?mode=remake": 200, "/src/main.js": 200, "/styles/game.css": 200, "/src/ui/entry.js": 200, "/assets/map-bgm/0.mp3": 404, "/src/disabled.js": 404, "/src/../config.local.json": 404, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
 		w := httptest.NewRecorder()
 		site.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
 		if w.Code != status || (path == "/" && w.Body.String() != html) {
@@ -267,6 +303,25 @@ func TestPostgresBrowserContract(t *testing.T) {
 	state = call("state", nil, 200)
 	if state["phase"] != "online" || state["ready"] != true {
 		t.Fatal("not ready")
+	}
+	dialog := map[string]any{"epoch": epoch, "entry_generation": 1, "action": "open", "target": "shop"}
+	menu := call("npc", dialog, 200)
+	if menu["near"] != false || menu["target"] != "shop" || menu["branch"] != "" || menu["revision"] == nil || len(menu) != 5 {
+		t.Fatal("invalid NPC menu", menu)
+	}
+	dialog["action"], dialog["branch"], dialog["contact_revision"] = "choose", "buy", menu["revision"]
+	selected := call("npc", dialog, 200)
+	if selected["revision"] == menu["revision"] || selected["branch"] != "buy" {
+		t.Fatal("unconfirmed selection", selected)
+	}
+	order := map[string]any{"epoch": epoch, "entry_generation": 1, "version": 4, "asset_version": 0,
+		"action": "buy", "request_id": "remote", "contact_revision": selected["revision"]}
+	if call("game", order, 409)["code"] != "TOO_FAR" {
+		t.Fatal("remote purchase")
+	}
+	dialog["action"], dialog["branch"], dialog["contact_revision"] = "close", "", selected["revision"]
+	if call("npc", dialog, 200)["closed"] != true || call("game", order, 409)["code"] != "STALE_NPC" {
+		t.Fatal("NPC selection not retired")
 	}
 	logout := map[string]any{"epoch": epoch, "version": 4, "entry_generation": 1, "request_id": "leave"}
 	if call("logout", logout, 200)["revoked"] != true {

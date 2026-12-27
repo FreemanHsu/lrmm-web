@@ -59,10 +59,10 @@ func v03IsolatedPool(t *testing.T) *pgxpool.Pool {
 	cfg, err := pgxpool.ParseConfig(dsn)
 	check(t, err)
 	c := cfg.ConnConfig
-	if c.Database != "lrmm_s1_test" || c.Host != socket || c.Port != 55437 || c.User != "lrmm_s1" || len(c.Fallbacks) != 0 || c.TLSConfig != nil {
+	if c.Database != "lrmm_s1_test" || c.Host != socket || c.Port != 55447 || c.User != "lrmm_s1" || len(c.Fallbacks) != 0 || c.TLSConfig != nil {
 		t.Fatal("upgrade test requires this worktree's isolated S1_TEST_DSN")
 	}
-	for _, path := range []string{socket + "/.s.PGSQL.55437", base + "/data"} {
+	for _, path := range []string{socket + "/.s.PGSQL.55447", base + "/data"} {
 		real, err := filepath.EvalSymlinks(path)
 		check(t, err)
 		if real != path {
@@ -76,7 +76,7 @@ func v03IsolatedPool(t *testing.T) *pgxpool.Pool {
 		var own bool
 		err := conn.QueryRow(ctx, `SELECT current_database()='lrmm_s1_test' AND current_user='lrmm_s1'
             AND inet_client_addr() IS NULL AND current_setting('data_directory')=$1
-            AND current_setting('port')='55437' AND current_setting('search_path')=$2`, base+"/data", name).Scan(&own)
+            AND current_setting('port')='55447' AND current_setting('search_path')=$2`, base+"/data", name).Scan(&own)
 		if err != nil {
 			return err
 		}

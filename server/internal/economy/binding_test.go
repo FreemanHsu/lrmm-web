@@ -40,6 +40,7 @@ func TestBoundStacksAndEquipment(t *testing.T) {
 	}
 	f.check(Command{Action: "merge", Target: split.ID, Slot: free.Slot}, "BOUND_MISMATCH")
 	f.check(Command{Action: "merge", Target: free.ID, Slot: split.Slot}, "BOUND_MISMATCH")
+	f.Hero.Cell = storage.cell
 	for _, v := range []store.Item{free, split} {
 		cmd := f.order("deposit")
 		cmd.Target, cmd.Amount = v.ID, 2
@@ -99,6 +100,7 @@ func TestShopFundingAndResale(t *testing.T) {
 
 func TestBankAndBindingLimits(t *testing.T) {
 	f := setup(t)
+	f.Hero.Cell = storage.cell
 	f.Assets.BoundGold = 600
 	for _, step := range []struct {
 		action               string

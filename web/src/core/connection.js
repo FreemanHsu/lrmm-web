@@ -2,6 +2,8 @@
 'use strict';
 const pendingKey='lrmm.remake.pending.v1';
 const errors={
+ NPC_REQUIRED:'请先与对应的 NPC 交谈并选择服务。', STALE_NPC:'这次交谈已结束，请重新与 NPC 交谈。',
+ INVALID_STATE:'当前无法执行，请核对角色状态。',
  PARTY_DENIED:'只有当前队长可执行此操作。', PARTY_OFFLINE:'玩家未在线，请检查角色名。',
  GUILD_DENIED:'当前职务无此权限。', GUILD_STATE:'公会关系已变化。', STALE_GUILD:'名单已更新，请重新选择。', GUILD_NAME_TAKEN:'已有同名公会。',
  GUILD_NAME:'公会名称须为 2 至 12 个字母、汉字或数字。', GUILD_TARGET:'未找到符合条件的角色。', TRADE_STALE:'交易已结束或报价已变化，请重新核对。', TRADE_BUSY:'一方已在交易中。', TRADE_RANGE:'请在同一地图三格内停下再交易。',
@@ -172,6 +174,26 @@ function combatFeedback(previous,next){
   if(current.length)sink.receive?.(current,next);
  }catch{/* A renderer failure cannot interrupt the authoritative stream. */}
 }
+// A branch is selected explicitly. Opening a panel or receiving a quote
+// never sends an order or grants permission to write.
+function serviceFor(action,target,g){
+ switch(action){
+  case 'buy': case 'sell':return ['shop',action];
+  case 'craft': case 'enhance':return ['shop','workshop'];
+  case 'pet_pocket': case 'pet_team':
+   return g.pets?.list?.some(p=>p.id===target&&p.place==='vault')?['storage','storage']:null;
+  case 'deposit': case 'withdraw': case 'bank_in': case 'bank_out': case 'pet_vault':return ['storage','storage'];
+  case 'pet_mix': case 'pet_revive': case 'pet_read':return ['pet','pet'];
+  case 'quest_start': case 'quest_finish':return ['quest:'+target,'quest'];
+  case 'travel':return ['travel','travel'];
+ }
+}
+function contactNear(w,target){
+ if(target==='pet')return w.game.pets?.near;
+ if(target==='travel')return w.travel?.near;
+ if(target.startsWith('quest:'))return w.game.quests?.rows?.find(q=>'quest:'+q.id===target)?.near;
+ return w.game.economy?.[target]?.near;
+}
 class RemakeConnection {
  constructor(view){
   this.view=view;
@@ -185,6 +207,8 @@ class RemakeConnection {
   this.connected=false;
   this.pending=null;
   this.inputSeq=0;
+  this.npcSequence=0;
+  this.contact=null;
   this.gameOp=null;
   try{this.pending=sessionStorage.getItem(pendingKey)}catch{}
  }
@@ -221,6 +245,8 @@ class RemakeConnection {
  }
  stop(){
   this.generation++;
+  this.npcSequence++;
+  this.contact=null;
   try{root.CombatFeedback?.reset?.()}catch{}
   this.gameOp=null;
   this.stream?.close();
@@ -301,6 +327,18 @@ class RemakeConnection {
   else this.retry();
  }
  publish(next,note=''){
+  const prior=this.state;
+  if(!next.ready||!prior?.ready||next.epoch!==prior.epoch||next.entry_generation!==prior.entry_generation||
+     next.world.player.id!==prior.world?.player?.id){
+   this.npcSequence++;
+   this.contact=null;
+  }else if(this.contact){
+   const n=this.contact,near=contactNear(next.world,n.target);
+   if(n.expires<=next.world.clock?.server_tick||n.near&&near===false||next.world.player.stats?.hp===0){
+    this.npcSequence++;
+    this.contact=null;
+   }else if(near&&!n.near)this.contact={...n,near:true};
+  }
   this.state=next;
   if(this.pending&&!this.busy){
    const found=next.receipts?.some(r=>r.request_id===this.pending);
@@ -334,6 +372,35 @@ class RemakeConnection {
   clearTimeout(this.timer);
   if(next.phase==='entering')this.timer=setTimeout(()=>this.sync(),5000);
  }
+ async npc(action,target,branch='',revision=this.contact?.revision){
+  const s=this.state,stale=()=>Object.assign(Error(errors.STALE_NPC),{code:'STALE_NPC'});
+  if(!this.connected||!s?.ready||this.busy)throw stale();
+  if(action!=='open'&&(!this.contact||this.contact.target!==target||this.contact.revision!==revision))throw stale();
+  const {epoch,entry_generation}=s,sequence=++this.npcSequence;
+  const contact_revision=action==='open'?0:revision;
+  // Retire the old selection immediately, even when the response is lost.
+  this.contact=null;
+  let n;
+  try{
+   n=await this.request('npc',{epoch,entry_generation,action,target,branch,contact_revision});
+  }catch(error){
+   if(sequence!==this.npcSequence)throw stale();
+   if(error.status===401)this.offline(error.message);
+   if(error.code==='TOO_FAR')throw Object.assign(Error('请走近 NPC 再交谈。'),{code:error.code});
+   throw error;
+  }
+  if(sequence!==this.npcSequence)throw stale();
+  if(action==='close'){
+   if(n?.closed!==true)throw stale();
+   return null;
+  }
+  if(!n||n.target!==target||n.branch!==branch||!natural(n.revision)||n.revision<=contact_revision||
+     !natural(n.expires)||n.expires<=this.state.world.clock?.server_tick||typeof n.near!=='boolean')throw stale();
+  // The final walking frame can arrive before the HTTP selection reply.
+  if(!n.near&&this.state!==s&&contactNear(this.state.world,target))n={...n,near:true};
+  this.contact=n;
+  return n;
+ }
  // sessionStorage is scoped to this origin and tab. Keep only a credential-free
  // action for this character. On reload always query before offering a retry.
  async game(action,fields={}){
@@ -341,6 +408,14 @@ class RemakeConnection {
   if(!op||op.id||this.busy||!this.connected||!s?.ready||(op.installation||'')!==this.installationId)return;
   const {epoch,version,entry_generation}=s,request_id=crypto.randomUUID();
   const body={...fields,epoch,version,entry_generation,asset_version:s.world.game.version,request_id,action};
+  delete body.contact_revision;
+  const service=serviceFor(action,fields.target,s.world.game);
+  if(service){
+   const n=this.contact;
+   if(!n||n.target!==service[0]||n.branch!==service[1])return this.gameNote(errors.NPC_REQUIRED);
+   if(!n.near||s.world.motion?.moving)return this.gameNote('请靠近至 NPC 3 格内，并停稳后再试。');
+   body.contact_revision=n.revision;
+  }
   const record=op.installation?{content:this.contentID,schema:this.schema,body}:body;
   try{sessionStorage.setItem(op.key,JSON.stringify(record))}
   catch{this.gameNote('无法保存操作号，请允许本标签页使用会话存储。');return}
@@ -379,8 +454,10 @@ class RemakeConnection {
    if(error.status===401)return this.offline(error.message);
    if(body){
     if(error.status>=400&&error.status<500){
+     if((error.code==='STALE_NPC'||error.code==='NPC_REQUIRED')&&this.contact?.revision===body.contact_revision)this.contact=null;
      const message=error.code==='TOO_FAR'&&(body.npc||body.action.startsWith('pet_')||body.action.startsWith('quest_')||body.action==='travel')?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':
-      error.code==='INVALID_TARGET'&&body.action==='attack'?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
+      error.code==='TOO_FAR'&&body.action==='pickup'?'请走到掉落物旁再拾取。':
+      error.code==='INVALID_TARGET'&&['attack','hero_attack','pet_attack'].includes(body.action)?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
       error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
      this.finishGame(message);
      return;
@@ -409,6 +486,7 @@ class RemakeConnection {
   try{
    const result=await this.request('move',{...fields,epoch,version,entry_generation,input_seq,action});
    if(result.input_seq!==input_seq)throw Error('ack');
+   if(current()&&this.connected&&this.state?.epoch===epoch)return true;
   }catch(error){
    if(!current())return;
    if(error.status===401)this.offline(error.message);

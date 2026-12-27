@@ -29,13 +29,23 @@ func materialFixture(t *testing.T) (*Service, store.Change) {
 func TestV010MaterialCombat(t *testing.T) {
 	s, ch := materialFixture(t)
 	a := combat.NewWithRates(s.atlas, combat.Rates{Experience: 1, Gold: 1, DropPercent: 0})
+	entries, _, err := combat.Publication(s.atlas)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, site := range entries {
+		if site.Zone == ch.Hero.Map && site.Kind == 259 {
+			ch.Hero.Cell, ch.Hero.EntryLayer = site.Cell, site.Layer
+			break
+		}
+	}
 	p := combat.Player{Hero: ch.Hero, Party: "p", Admission: "one", PartyVersion: 1}
 	p.Hero.Stats.Str = 10000
 	p.Hero.Stats.Aim = 10000
 	other := p
 	other.Hero.ID, other.Admission = "2", "two"
 	for _, m := range a.Visible(ch.Hero) {
-		if m.Kind == 259 {
+		if m.Kind == 259 && m.Cell == ch.Hero.Cell {
 			p.Target = m.ID
 		}
 	}
@@ -197,7 +207,7 @@ func TestV010MaterialExpedition(t *testing.T) {
 		if i == 0 {
 			here := *h
 			bank := func(action, target string) {
-				h.Map, h.EntryLayer, h.Cell = "057", 254, maps.Cell{93, 110}
+				h.Map, h.EntryLayer, h.Cell = "057", 254, maps.Cell{73, 84}
 				v := economy.View(s.atlas, *h, ch.Assets, ch.Now)["storage"].(map[string]any)
 				checkCode(economy.Apply(s.atlas, &ch, economy.Command{Action: action, Target: target, Amount: 6, NPC: v["npc"].(string), Quote: v["quote"].(string)}), "")
 				*h = here

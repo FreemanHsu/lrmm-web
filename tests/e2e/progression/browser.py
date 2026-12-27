@@ -7,6 +7,7 @@ sys.path.insert(0,str(ROOT))
 from tests.e2e.campaign.explore import circuit, portal, world, ui, market
 from tests.e2e.campaign.maps import ZONES
 from tests.e2e.combat.browser import new_pair, command
+from tests.e2e.windows import counter, expose, station
 ui.ART=ROOT/'var/s8/frontier'
 ui.ART.mkdir(exist_ok=True,parents=True)
 
@@ -33,6 +34,7 @@ def travel(p,target):
         assert r.value.status==200
         arrive(p,here,dict(stop,layer=int(src['layer'])))
     before=market.gold(p)
+    station(p)
     p.locator('#travel-list').select_option(target)
     command(p,'travel-submit')
     arrive(p,target,ZONES[target]['stop'])
@@ -45,6 +47,7 @@ def run(browser):
         assert p.locator('#quest-list option').count()==len(json.loads((ROOT/"server/content/v010.json").read_bytes())["catalog"]["quests"])
         keys=p.locator('#skill-list option').evaluate_all('a=>a.map(n=>n.value)')
         assert len(keys)==9 and keys[-1]==('cleave','siphon')[i]
+        expose(p,'#skill-list')
         p.locator('#skill-list').select_option(keys[-1])
         assert 'Lv.21' in p.locator('#skill-detail').inner_text()
         assert command(p,'skill-learn',409)['code']=='LEVEL_LOW'
@@ -54,13 +57,12 @@ def run(browser):
     for station in ['244','091','072']:
         travel(a,station)
         world.wait(b,map='057',peers=0)
-        market.panel(a)
-        a.locator('#shop-open').click()
+        counter(a)
         a.locator('#shop-tier').select_option('1')
         assert a.locator('#shop-buy input').count()==62
         before=market.gold(a)
         n=market.count(a,4338)
-        market.fill(a,'shop-buy input[data-slot="6"]',1)
+        market.basket(a,6,1)
         command(a,'buy-submit')
         assert market.count(a,4338)==n+1 and market.gold(a)==before-45
         market.panel(a,False)

@@ -2,6 +2,7 @@
 from tests.e2e.campaign.campaign import (ui,world,pets,market,battle,level,fight,farm,buy,use,mana,skill)
 from tests.e2e.campaign.adventure import KEYS
 from tests.e2e.campaign.explore import normal,zone
+from tests.e2e.windows import counter, expose, station
 
 def owls(g):
     a=g.a
@@ -17,6 +18,7 @@ def owls(g):
     pets.home(a)
     for row in (main,sub):
         if row['hp']=='0':pets.pet(a,row['id'],'revive')
+    pets.caretaker(a)
     a.locator('#pet-main').select_option(sub['id'])
     a.locator('#pet-sub').select_option(main['id'])
     assert a.locator('#pet-mix').is_disabled()
@@ -53,8 +55,7 @@ def service(g):
         if slot is None:break
         pets.pet(a,row['id'],'vault',slot)
         used.add(slot)
-    market.panel(a)
-    a.locator('#storage-open').click()
+    counter(a,'storage')
     market.fill(a,'bank-amount',500)
     g.cmd('bank-in')
     market.panel(a,False)
@@ -68,6 +69,7 @@ def stations(g):
         response=route.fetch()
         assert response.status==200
         route.abort()
+    station(a)
     a.locator('#travel-list').select_option('130')
     a.route(ui.BASE+'/api/game',drop,times=1)
     with a.expect_response(lambda r:'/api/operations/' in r.url) as recovered:
@@ -101,9 +103,12 @@ def spell_practice(g):
             a.locator(f'#skill-list option[value="{key}"][data-remaining="0"]').wait_for(state='attached',timeout=18000)
             hostile=key not in ('heal','focus','chorus')
             if hostile:battle.choose(a,101)
-            if key=='bite':a.locator('#pet-list').select_option(g.starter)
+            if key=='bite':
+                expose(a,'#pet-list')
+                a.locator('#pet-list').select_option(g.starter)
             def pool():
                 return int(pets.byid(a,g.starter)['effectiveMp']) if key=='bite' else mana(a)[0]
+            expose(a,'#skill-list')
             a.locator('#skill-list').select_option(key)
             before=pool()
             cost=int(skill(a,key)['mp'])

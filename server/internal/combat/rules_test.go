@@ -110,7 +110,7 @@ func TestSolo(t *testing.T) {
 		for _, tpl := range store.Templates() {
 			wins, ticks := 0, 0
 			for trial := range 100 {
-				sim := newArena(a.atlas, Standard, [32]byte{byte(trial)}, "trial")
+				sim := legacyArena(a.atlas, Standard, [32]byte{byte(trial)}, "trial")
 				u := p
 				u.Hero.Type, u.Hero.Stats = tpl.Type, tpl.Stats
 				for _, m := range sim.mobs {

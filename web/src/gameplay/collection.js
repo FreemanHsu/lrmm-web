@@ -59,7 +59,7 @@ class Workshop {
   this.choice.replaceChildren();this.preview.textContent='';this.note.textContent='';this.show();
  }
  async load(){
-  if(this.loading||!this.game.w?.game?.economy?.shop?.near)return;
+  if(this.loading||!this.game.npcs.authorized('shop','workshop')||!this.game.w?.game?.economy?.shop?.near)return;
   const seq=++this.seq;
   this.loading=true;this.approved=this.q=null;this.show();
   try{
@@ -175,8 +175,8 @@ class Collection {
   filter.oninput=kind.onchange=()=>this.draw();
   volumes.onchange=()=>this.allow();
   panel.ontoggle=()=>this.draw();
-  panel.append(this.title,line(kind,filter),this.lineage,this.list,this.hint,make('strong','','配方书架 · 057 培育师'),
-   make('small','','收集双亲、完成任务或首次合成都能解锁配方。回培育师处阅读已开放的书页，永久记入角色图鉴。'),line(volumes,this.read));
+  panel.append(this.title,line(kind,filter),this.lineage,this.list,this.hint,make('strong','','配方书架 · 057 修灯人阿澜'),
+   make('small','','收集双亲、完成任务或首次合成都能解锁配方。回阿澜处阅读已开放的书页，永久记入角色图鉴。'),line(volumes,this.read));
   parent.append(panel);
  }
  clear(){
@@ -187,7 +187,7 @@ class Collection {
  }
  allow(){
   const p=this.data?.books.find(b=>String(b.quest)===this.volumes.value);
-  this.read.disabled=!(p?.ready&&!p.read&&this.data.near&&this.game.net.connected&&!this.game.net.gameOp?.id);
+  this.read.disabled=!(p?.ready&&!p.read&&this.data.near&&this.game.npcs.authorized('pet','pet')&&this.game.net.connected&&!this.game.net.gameOp?.id);
  }
  update(data){
   this.data=data;

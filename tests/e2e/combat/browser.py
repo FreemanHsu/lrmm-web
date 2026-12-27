@@ -8,7 +8,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from tests.e2e.windows import expose
+from tests.e2e.windows import expose, walk_to
 from tests.e2e.world import browser as world
 
 ui = world.ui
@@ -30,10 +30,12 @@ def command(page, control, status=200):
     return payload
 
 
-def choose(page, kind):
-    option = page.locator(f'#monster-list option[data-kind="{kind}"]').first
-    option.wait_for(state='attached', timeout=16000)
-    enemy = option.get_attribute('value')
+def choose(page, kind, instance=None):
+    options = page.locator(f'#monster-list option[data-kind="{kind}"]')
+    options.first.wait_for(state='attached', timeout=16000)
+    candidates = options.evaluate_all("nodes=>nodes.map(n=>[n.value,n.textContent])")
+    enemy = instance or min(candidates, key=lambda row:int(re.search(r'(\d+) 格',row[1])[1]))[0]
+    assert any(key == enemy for key,_ in candidates), (enemy, candidates)
     expose(page, '#monster-list')
     page.locator('#monster-list').select_option(enemy)
     return enemy
@@ -61,18 +63,29 @@ def rest(page):
     command(page, 'game-rest')
 
 
-def attack(page, kind):
-    enemy = choose(page, kind)
-    result = command(page, 'battle-attack', None)
-    if result.get('code') == 'INVALID_TARGET':
-        with page.expect_response(ui.BASE+'/api/move'):
+def attack(page, kind, instance=None):
+    for _ in range(4):
+        enemy = choose(page, kind, instance)
+        # An attack ACK reserves a target, not a hit. Walk into the
+        # patrol's range before starting another fight during cooldown.
+        option = page.locator(f'#monster-list option[value="{enemy}"]')
+        if int(re.search(r'(\d+) 格',option.text_content())[1]) > 3:
+            with page.expect_response(ui.BASE+'/api/move') as step:
+                page.locator('#battle-approach').click()
+            assert step.value.status == 200
+            page.wait_for_timeout(200)
+            world.wait(page, moving='false')
+            choose(page, kind, enemy)
+        result = command(page, 'battle-attack', None)
+        if result.get('code') != 'INVALID_TARGET':
+            assert not result.get('code'), result
+            return enemy
+        with page.expect_response(ui.BASE+'/api/move') as step:
             page.locator('#battle-approach').click()
+        assert step.value.status == 200
         page.wait_for_timeout(200)
         world.wait(page, moving='false')
-        enemy = choose(page, kind)
-        result = command(page, 'battle-attack')
-    assert not result.get('code'), result
-    return enemy
+    raise AssertionError(('moving target escaped', kind, world.state(page)))
 
 
 def victory(page, enemy, timeout=45000):
@@ -140,24 +153,43 @@ def run(browser):
     for p in pages:
         world.wait(p,map='003',peers=1,moving='false')
     ui.shot(a,'003')
-    enemy = attack(a,2)
-    choose(b,2)
+    enemy = choose(a,2)
+    choose(b,2,enemy)
+    assert attack(a,2,enemy) == enemy
     b.wait_for_function("""id=>document.querySelector('#monster-list').value===id &&
         document.querySelector('#monster-list option:checked').dataset.state!=='patrol'""",arg=enemy)
     command(a,'battle-stop')
     a.wait_for_timeout(1400)
     assert not a.locator('#battle-panel').get_attribute('data-target')
-    assert attack(b,2) == attack(a,2) == enemy
+    # A second participant may have stayed at the gate during the pursuit.
+    walk_to(b,tuple(map(int,world.state(a)['cell'].split(','))))
+    # Both participants now have an accepted command on the same instance.
+    # A normal Lv1 monster may already die on B's first swing (17 HP).
+    assert attack(b,2,enemy) == enemy
     ui.shot(b,'shared')
     victory(a,enemy)
     assert xp(a)+xp(b) == 2
     record('single settlement', xp=[xp(a),xp(b)])
     world.check_public(world.reset(b),ids[0])
+    # The old test assumed three different populations shared the gate.
+    # Take both players to the same hunting ground and walk to the actual drop.
+    for p in pages:
+        expose(p, '#path-x')
+        p.locator('#path-x').fill('201')
+        p.locator('#path-y').fill('32')
+        with p.expect_response(ui.BASE+'/api/move') as step:
+            p.locator('#path-go').click()
+        assert step.value.status == 200
+    for p in pages:
+        world.wait(p,cell='201,32',moving='false')
     picked = False
     for i in range(16):
         if health(a)[0] < 54:
             rest(a)
-        enemy = attack(a,[149,201,252][i%3])
+        kind = (149,201)[i%2]
+        if not a.locator(f'#monster-list option[data-kind="{kind}"]').count():
+            walk_to(a,[(201,32),(189,26),(211,46)][i%3])
+        enemy = attack(a,kind)
         victory(a,enemy)
         if xp(a) >= 14 and a.locator('#stat-str').is_enabled() and not any(e['action']=='first level' for e in world.events):
             record('first level', elapsed=round(time.monotonic()-began,2))
@@ -167,7 +199,9 @@ def run(browser):
         if drop.count() and not picked:
             key = drop.get_attribute('value')
             kind = drop.get_attribute('data-kind')
+            cell = tuple(map(int,re.search(r'格 \((\d+),(\d+)\)',drop.text_content()).groups()))
             for p in pages:
+                walk_to(p,cell)
                 expose(p, '#drop-list')
                 p.locator('#drop-list').select_option(key)
             assert command(b,'drop-pickup',409)['code']=='PROTECTED'
@@ -176,7 +210,7 @@ def run(browser):
                 a.locator(f'#pet-list option[data-kind="{int(kind)-100000}"]').first.wait_for(state='attached')
             else:
                 expose(a, '#game-bag')
-                a.locator(f'#game-bag [data-kind="{kind}"]').wait_for()
+                a.locator(f'#game-bag li[data-kind="{kind}"]').wait_for()
             assert not b.locator('#game-bag [data-kind]').count()
             picked = True
             record('protected pickup', kind=kind)
@@ -191,20 +225,34 @@ def run(browser):
         world.nav(p,'006')
     for p in pages:
         world.wait(p,map='006',peers=1,moving='false')
-    attack(b,216)
     world.nav(a,'023')
+    walk_to(b,(220,191))
+    attack(b,216)
     world.wait(b,map='057',cell='91,110',layer=254)
     after = summary(world.reset(b))
-    for k in ('id','gold','level','experience'):
+    for k in ('id','level','experience'):
         assert before['hero'][k] == after['hero'][k]
     assert before['bag']==after['bag'] and health(b)==[100,100]
-    record('death and respawn')
+    wallet = int(before['hero']['gold'])
+    fee = min(30,wallet//2)
+    assert int(after['hero']['gold']) == wallet-fee, (before,after)
+    record('death and respawn',gold=wallet,fee=fee)
     ui.shot(b,'respawn')
     world.wait(a,map='023',moving='false')
+    walk_to(a,(177,140))
+    a.wait_for_timeout(400)
+    options=a.locator('#monster-list option[data-kind]').evaluate_all('ns=>ns.map(n=>[+n.dataset.kind,n.dataset.cell])')
+    record('northeast',seen=options)
+    assert any(k==197 for k,_ in options)
+    ui.shot(a,'northeast')
+    expose(a,'#field-hero')
+    a.locator('#field-hero').click()
+    assert a.locator('#battle-panel').get_attribute('data-fighter')=='hero'
+    old_xp=xp(a)
     enemy = attack(a,197)
     ui.shot(a,'owl')
     victory(a,enemy)
-    assert world.state(a)['map']=='023' and xp(a)>=62
+    assert world.state(a)['map']=='023' and xp(a)==old_xp+50
     rest(a)
     saved=restart(pages,ids)
     assert not ui.errors and not ui.paths['/live-connection.js'], ui.errors

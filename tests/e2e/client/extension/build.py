@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 
+from tests.e2e.client.source_catalog import source_catalog
 from tests.e2e.client.lab import LAB, ROOT, CONTENT, PINS, BINARY, binary_for, digest, owned, restricted_env, save
 
 GO = '/opt/homebrew/bin/go'
@@ -58,11 +59,30 @@ def go(*args):
 def catalogs(folder):
     assert go('run','./cmd/catalog')==CATALOG.read_bytes()
     assert json.loads(CATALOG.read_bytes())['id']==CONTENT
+    return _editions(folder)
+
+
+def source_catalogs(folder):
+    # Isolated offline tests only. build() always goes through catalogs()
+    # and the installation's original pin, even in a different checkout.
+    assert go('run','./cmd/catalog')==CATALOG.read_bytes()
+    source_catalog()
+    # Reserve species 232 for this synthetic add/remove exercise. In HEAD it
+    # also appears in 161, which would keep its core alive in the old edition.
+    habitats = ROOT/'server/internal/combat/habitats.json'
+    rules = json.loads(habitats.read_bytes())
+    assert [r['zone'] for r in rules if r['kind']==232] == ['161']
+    isolated = folder/'habitats.json'
+    save(isolated, [r for r in rules if r['kind']!=232])
+    return _editions(folder, {str(habitats):str(isolated)})
+
+
+def _editions(folder, extra=None):
     output = {}
     for tag in ('old','new','read'):
         src, overlay = folder/(tag+'.json'), folder/(tag+'.overlay')
         save(src, edition(SOURCE.read_bytes(),tag))
-        save(overlay, dict(Replace={str(SOURCE):str(src)}))
+        save(overlay, dict(Replace={str(SOURCE):str(src), **(extra or {})}))
         flags = ('run','-overlay',str(overlay),'./cmd/catalog')
         raw = go(*flags)
         publication = folder/(tag+'.catalog')

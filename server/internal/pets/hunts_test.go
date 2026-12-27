@@ -17,7 +17,7 @@ func TestHuntCoreSources(t *testing.T) {
 	}
 	active := p["pets"].(map[int]any)
 	cores := p["cores"].(map[int][2]int)
-	if len(active) != 250 || len(cores) != 248 || len(bossCores) != 15 || len(costs) != 120 || len(recipes) != 714 {
+	if len(active) != 295 || len(cores) != 293 || len(bossCores) != 15 || len(costs) != 120 || len(recipes) != 714 {
 		t.Fatal("counts")
 	}
 	for _, k := range [][2]int{{310, 558}, {287, 299}, {833, 303}} {
@@ -75,7 +75,7 @@ func TestHuntRecipesThroughRevival(t *testing.T) {
 				t.Fatal(key)
 			}
 			id := f.Assets.Pets[len(f.Assets.Pets)-1].ID
-			f.check(Command{Action: "pet_revive", Target: id}, "")
+			f.check(revive(id), "")
 		}
 		a := &f.Assets
 		cmd := Command{Action: "pet_mix", Target: a.Pets[0].ID, Other: a.Pets[1].ID, Confirm: true}

@@ -49,7 +49,7 @@ type actorFacts struct {
 func (l *lease) public() publicActor {
 	c, m := l.actor, l.motion
 	target := l.target
-	if l.solo != "" {
+	if l.solo != "" && l.solo != combat.HeroOnly {
 		target = ""
 	}
 	return publicActor{actorFacts{l.assets.Gear["weapon"].Kind, l.assets.Gear["armor"].Kind, c.Stats.HP, combat.MaxHP(c), target, c.ID, c.Name, c.Type, c.Head, c.Level, c.Cell, m.Moving, m.Direction}, l.publicPets(), m.Preview(4)}
@@ -144,7 +144,7 @@ func (s *Service) move(token string, r Request) Result {
 		err = l.directPets(r.Members, maps.Cell{*r.X, *r.Y})
 	case r.Action == "pet_move" && r.X != nil && r.Y != nil && r.Destination == "":
 		err = l.directPets([]string{r.Target}, maps.Cell{*r.X, *r.Y})
-	case r.Action == "move" && r.X != nil && r.Y != nil && r.Destination == "":
+	case (r.Action == "move" || r.Action == "hero_move" && r.Target == "") && r.X != nil && r.Y != nil && r.Destination == "":
 		err = l.motion.Move(s.atlas, maps.Cell{*r.X, *r.Y})
 	case r.Action == "navigate" && r.X == nil && r.Y == nil && len(r.Destination) == 3:
 		err = l.motion.Navigate(s.atlas, r.Destination)
@@ -167,6 +167,11 @@ func (s *Service) move(token string, r Request) Result {
 		l.interrupt()
 	}
 	if !petsOnly && l.motion.Moving {
+		if r.Action == "hero_move" {
+			l.holdPets()
+		} else {
+			l.leash()
+		}
 		l.solo = ""
 		l.resting = false
 		l.target = ""
@@ -352,6 +357,7 @@ func (l *lease) acceptMotion(m sim.Motion) {
 		l.endTrade()
 	}
 	l.actor = at(l.actor, m.Pos)
+	l.refreshContact()
 	l.motion = m
 	l.dirty = true
 }

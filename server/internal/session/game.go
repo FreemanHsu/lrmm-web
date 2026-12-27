@@ -110,6 +110,11 @@ func (l *lease) observe(now int64) {
 		l.edition = s.edition
 		l.dirty = true
 	}
+	// Send one fresh clock projection even in quiet zones without a shop.
+	if l.contact != nil && now >= l.contact.Expires {
+		l.contact = nil
+		l.dirty = true
+	}
 	// Issue fresh quotes before even an idle visitor’s last catalog expires.
 	if economy.HasShop(c.Map) && now-l.projectedAt >= 60000 {
 		l.dirty = true
@@ -134,7 +139,7 @@ func (l *lease) observe(now int64) {
 		ground = append(ground, visibleDrop{d.ID, d.Kind, d.Qty, d.Cell, d.Owner == c.ID, d.Protected, d.Expires, dropName(d.Kind), d.Owner != c.ID && d.Protected > now, rareDrop(d.Kind)})
 	}
 	slices.SortFunc(ground, func(a, b visibleDrop) int { return strings.Compare(a.ID, b.ID) })
-	if l.dirty || !reflect.DeepEqual(l.monsters, monsters) || !reflect.DeepEqual(l.ground, ground) {
+	if l.dirty || !slices.EqualFunc(l.monsters, monsters, combat.SameVisible) || !slices.Equal(l.ground, ground) {
 		l.monsters, l.ground = monsters, ground
 		l.dirty = true
 	}
@@ -207,7 +212,11 @@ func (s *Service) pickup(ch *store.Change, id string, automatic bool) string {
 	if d.Owner != ch.Hero.ID && (automatic || d.Protected > ch.Now) {
 		return "PROTECTED"
 	}
-	if !nearby(s.atlas, ch.Hero, d.Cell, 5) {
+	steps := 1
+	if automatic {
+		steps = 5
+	}
+	if !nearby(s.atlas, ch.Hero, d.Cell, steps) {
 		return "TOO_FAR"
 	}
 	if !needsMaterial(ch.Assets, d.Kind) {
@@ -275,6 +284,9 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 	}
 	s.gameMu.Lock()
 	defer s.gameMu.Unlock()
+	if code := l.checkService(r); code != "" {
+		return failure(409, code)
+	}
 	ch := l.change(s.now().UnixMilli(), r.Action)
 	ch.Op.RequestID, ch.Op.Digest = r.RequestID, hash
 	target, rest, solo := l.target, l.resting, l.solo
@@ -284,7 +296,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 			return failure(422, "INVALID_REQUEST")
 		}
 		if r.Action == "use" {
-			if len(l.streams) == 0 || l.resting || l.pending != nil || l.solo != "" || l.target == "" || !s.arena.CanAttack(ch.Hero, l.target) {
+			if len(l.streams) == 0 || l.resting || l.pending != nil || (l.solo != "" && l.solo != combat.HeroOnly) || l.target == "" || !s.arena.CanAttack(ch.Hero, l.target) {
 				return failure(409, "INVALID_STATE")
 			}
 			if code := autoPotion(ch, r.Target, l.autoPotionAt); code != "" {
@@ -323,7 +335,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		}
 		pet := ch.Hero
 		pet.Cell = m.Pos.Cell
-		if !s.arena.CanAttack(pet, r.Other) {
+		if !s.arena.InView(ch.Hero, r.Other) || !s.arena.CanAttack(pet, r.Other) {
 			return failure(409, "INVALID_TARGET")
 		}
 		target, solo, rest = r.Other, r.Target, false
@@ -336,13 +348,17 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 			target, solo = "", ""
 		}
 		ch.Op.Result = "宠物跟随"
-	case "attack":
+	case "attack", "hero_attack":
 		solo = ""
 		if !s.arena.CanAttack(ch.Hero, r.Target) {
 			return failure(409, "INVALID_TARGET")
 		}
 		target, rest = r.Target, false
 		ch.Op.Result = "开始普通攻击"
+		if r.Action == "hero_attack" {
+			solo = combat.HeroOnly
+			ch.Op.Result = "主人独立攻击"
+		}
 	case "stop":
 		solo = ""
 		target, rest = "", false
@@ -401,7 +417,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 			return failure(409, code)
 		}
 	}
-	interrupt := r.Action == "stop" || r.Action == "rest" || r.Action == "pet_attack" || position(ch.Hero) != position(l.actor)
+	interrupt := r.Action == "stop" || r.Action == "rest" || r.Action == "pet_attack" || r.Action == "hero_attack" || position(ch.Hero) != position(l.actor)
 	var interrupted bool
 	var casting combat.Effect
 	if interrupt {
@@ -431,6 +447,9 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 	}
 	if r.Action == "attack" || r.Action == "stop" || r.Action == "rest" {
 		l.leash()
+	}
+	if r.Action == "hero_attack" {
+		l.holdPets()
 	}
 	if rest || target != "" {
 		l.motion.Stop()
@@ -479,6 +498,9 @@ func (s *Service) commit(batch []store.Change) error {
 
 func (l *lease) acceptGame(ch store.Change) {
 	l.settlementEffects(ch)
+	if ch.Reason == "revival" || position(l.actor) != position(ch.Hero) || ch.Hero.Stats.HP <= 0 {
+		l.contact = nil
+	}
 	l.endTrade()
 	s := l.service
 	for _, r := range ch.Settlements {
@@ -697,6 +719,12 @@ func (s *Service) Workshop(ctx context.Context, token string) Result {
 	defer l.mu.Unlock()
 	if !l.state.Ready || l.timer == nil || l.pending != nil || l.uncertain != "" || l.actor.Stats.HP <= 0 {
 		return failure(409, "INVALID_STATE")
+	}
+	if l.contact == nil {
+		return failure(409, "NPC_REQUIRED")
+	}
+	if code := l.requireContact("shop", "workshop", l.contact.Revision); code != "" {
+		return failure(409, code)
 	}
 	return Result{200, economy.Workshop(s.atlas, l.actor, l.assets, s.now().UnixMilli())}
 }

@@ -58,7 +58,7 @@ def plan(atlas, content):
 
 def verify(folder):
     data = read(folder/'report.json')
-    assert data['origin']=='http://[::1]:18972' and data['timed'] is False
+    assert data['origin']=='http://[::1]:19040' and data['timed'] is False
     assert data['mode'] in ('high','early')
     high = data['mode']=='high'
     assert data['synthetic_levels']==high

@@ -1,6 +1,10 @@
 """11C02. The restore only sees the pending state of its own backup."""
+import json
+from pathlib import Path
+import tempfile
 import unittest
 from .recovery import match_archive, extra_sql, audit_sql
+from .source_catalog import prior_edition, source_catalog
 
 
 class CheckArchive(unittest.TestCase):
@@ -44,5 +48,16 @@ class CheckArchive(unittest.TestCase):
     def test_projections(self):
         self.assertNotIn('operator_requests',extra_sql())
         self.assertIn('login_leases',extra_sql())
-        self.assertNotIn('COMMIT;',audit_sql())
-        self.assertIn('trade_orders',audit_sql())
+        with self.assertRaises(AssertionError):
+            audit_sql()  # A field publication cannot authorize a client-11 audit.
+        prior = prior_edition(source_catalog())
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'v010.json'
+            path.write_bytes((json.dumps(prior, ensure_ascii=False, indent=2)+'\n').encode())
+            sql = audit_sql(path)
+            self.assertNotIn('COMMIT;',sql)
+            self.assertIn('trade_orders',sql)
+            prior['catalog']['companions']['pets']['2'][1] += 1
+            path.write_bytes((json.dumps(prior, ensure_ascii=False, indent=2)+'\n').encode())
+            with self.assertRaises(AssertionError):
+                audit_sql(path)

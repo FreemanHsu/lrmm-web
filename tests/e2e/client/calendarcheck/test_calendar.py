@@ -1,10 +1,15 @@
-"""In-memory observations only. No private files, browser, service or clock writes."""
+"""Synthetic observations and offline publications. No browser, service or clock writes."""
 from datetime import datetime
+import json
+from pathlib import Path
+import tempfile
 from unittest import TestCase
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
+from ..source_catalog import prior_edition, source_catalog
 from . import observe as o
+from . import rules
 from .capture import MaterialCapture
-from .rules import book
+from .rules import source_book
 
 CUT = datetime(2026,12,18,tzinfo=o.ZONE).timestamp()
 
@@ -37,8 +42,34 @@ class CalendarTests(TestCase):
         network[0]['player']='guest'
         self.assertFalse(ok())
 
+    def test_field_and_archived_quests(self):
+        current = source_book()
+        prior = prior_edition(source_catalog())
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'v010.json'
+            path.write_bytes((json.dumps(prior, ensure_ascii=False, indent=2)+'\n').encode())
+            with patch.object(rules, 'CAT', path):
+                archived = rules.book()
+                # The edition ID alone cannot authorize edited task rewards.
+                prior['catalog']['quests'][0]['xp'] += 1
+                path.write_bytes((json.dumps(prior, ensure_ascii=False, indent=2)+'\n').encode())
+                with self.assertRaises(AssertionError):
+                    rules.book()
+        self.assertEqual(archived.keys(), current.keys())
+        moves = {1: [163, 89], 138: [70, 151], 139: [70, 151]}
+        fixture = Path(__file__).parents[1]/'upgrade/field_prior.json'
+        edits = json.loads(fixture.read_bytes())['routes']
+        self.assertEqual(set(map(int,edits)), {1,2,104,106,138,139,201,202,203,204,401,601,610,704})
+        for k, old in archived.items():
+            expected = dict(old, cell=moves[k]) if k in moves else old
+            if str(k) in edits:
+                before, after = edits[str(k)]
+                self.assertEqual(old['route'], before)
+                expected = dict(expected, route=after)
+            self.assertEqual(current[k], expected, k)
+
     def test_materials(self):
-        q=book()
+        q=source_book()
         pearls=[[k,2,2] for k in (354,355,356)]
         spent=[[k,2,1] for k in (354,355,356)]
         self.assertEqual(o.costs(q[1],2,pearls),pearls)
@@ -57,7 +88,7 @@ class CalendarTests(TestCase):
             calls.extend([req,dict(req,event='response',status=200,wall=t+0.5)])
         events=[dict(event='quest',quest=1,state=n,reward=0) for n in (1,2)]
         def check():
-            return o.missions(events,calls,'primary',book())[1]
+            return o.missions(events,calls,'primary',source_book())[1]
         self.assertTrue(check()['held_across_date'])
         self.assertIn('missing_counts',check())
         record=dict(event='material',quest=1,state=2,version=2,costs=[[k,1,1] for k in (354,355,356)],

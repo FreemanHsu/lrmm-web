@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -74,12 +75,14 @@ func connection() (*pgxpool.Config, error) {
 	if err != nil || cwd != root && cwd != root+"/server" {
 		return nil, errors.New("run from the designated worktree root or server directory")
 	}
-	for _, path := range []string{cwd, profile + "/data", socket + "/.s.PGSQL.55437"} {
+	port := strconv.Itoa(pgPort)
+	socketPath := socket + "/.s.PGSQL." + port
+	for _, path := range []string{cwd, profile + "/data", socketPath} {
 		if err := localPath(path); err != nil {
 			return nil, err
 		}
 	}
-	st, err := os.Lstat(socket + "/.s.PGSQL.55437")
+	st, err := os.Lstat(socketPath)
 	if err != nil || st.Mode()&os.ModeSocket == 0 {
 		return nil, errors.New("dedicated test socket required")
 	}
@@ -92,7 +95,7 @@ func connection() (*pgxpool.Config, error) {
 		return nil, err
 	}
 	c := pc.ConnConfig
-	if c.Host != socket || c.Database != database || c.Port != 55437 || c.User != "lrmm_s1" || len(c.Fallbacks) > 0 || c.TLSConfig != nil {
+	if c.Host != socket || c.Database != database || c.Port != pgPort || c.User != "lrmm_s1" || len(c.Fallbacks) > 0 || c.TLSConfig != nil {
 		return nil, errors.New("unexpected database configuration")
 	}
 	if name == "candidate" {
@@ -106,9 +109,9 @@ func connection() (*pgxpool.Config, error) {
 	pc.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
 		var ok bool
 		err := conn.QueryRow(ctx, `SELECT inet_client_addr() IS NULL AND current_database()=$1 AND current_user='lrmm_s1'
-            AND current_setting('port')='55437' AND current_setting('data_directory')=$2
+            AND current_setting('port')=$4 AND current_setting('data_directory')=$2
             AND current_setting('unix_socket_directories')=$3 AND current_setting('listen_addresses')=''
-            AND current_schema()='public'`, database, profile+"/data", socket).Scan(&ok)
+            AND current_schema()='public'`, database, profile+"/data", socket, port).Scan(&ok)
 		if err != nil || !ok {
 			return errors.New("server does not own the isolated test profile")
 		}
@@ -137,12 +140,12 @@ func connection() (*pgxpool.Config, error) {
 func routes(layout string) ([]route, error) {
 	sites := []route{
 		{maps.Position{Map: "003", Layer: 103, Cell: maps.Cell{24, 182}}, maps.Cell{25, 182}},
-		{maps.Position{Map: "006", Layer: 103, Cell: maps.Cell{56, 215}}, maps.Cell{57, 215}},
-		{maps.Position{Map: "017", Layer: 102, Cell: maps.Cell{33, 136}}, maps.Cell{34, 136}},
+		{maps.Position{Map: "006", Layer: 103, Cell: maps.Cell{220, 191}}, maps.Cell{221, 191}},
+		{maps.Position{Map: "017", Layer: 102, Cell: maps.Cell{117, 45}}, maps.Cell{118, 45}},
 		{maps.Position{Map: "014", Layer: 103, Cell: maps.Cell{150, 219}}, maps.Cell{151, 219}},
-		{maps.Position{Map: "023", Layer: 104, Cell: maps.Cell{32, 171}}, maps.Cell{33, 171}},
-		{maps.Position{Map: "002", Layer: 103, Cell: maps.Cell{129, 226}}, maps.Cell{130, 226}},
-		{maps.Position{Map: "025", Layer: 103, Cell: maps.Cell{158, 222}}, maps.Cell{159, 222}},
+		{maps.Position{Map: "023", Layer: 104, Cell: maps.Cell{178, 134}}, maps.Cell{179, 134}},
+		{maps.Position{Map: "002", Layer: 103, Cell: maps.Cell{94, 139}}, maps.Cell{95, 139}},
+		{maps.Position{Map: "025", Layer: 103, Cell: maps.Cell{184, 181}}, maps.Cell{185, 181}},
 	}
 	if layout == "same" {
 		sites = sites[:1]

@@ -3,6 +3,8 @@ package httpapi
 import (
 	"bytes"
 	"crypto/sha256"
+	_ "embed"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -15,6 +17,9 @@ import (
 
 	"lrmm/internal/store"
 )
+
+//go:embed classic.json
+var classicFiles []byte
 
 // Only assets referenced by the game page and the published catalogs are public.
 // os.Root also prevents accidentally following a symlink outside web/.
@@ -83,6 +88,9 @@ func (s *Site) prepare() error {
 		s.files[file] = true
 	}
 	s.digests = atlas.MapAssets()
+	if err := json.Unmarshal(classicFiles, &s.digests); err != nil {
+		return err
+	}
 	// The login and selection screens precede map admission. Only the two
 	// pinned local tracks are eligible, never the whole media directory.
 	s.digests["map-bgm/6.mp3"] = "85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62"

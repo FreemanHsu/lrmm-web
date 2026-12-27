@@ -1,0 +1,241 @@
+/* A scene click opens a conversation. Map, HUD and bag shortcuts can only
+   guide the player. The server owns the selected service and all receipts. */
+(function(root){
+'use strict';
+const el=id=>document.getElementById(id);
+const distance=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
+const deskFor={shop:'shop',storage:'storage',pet:'pets',travel:'map',quest:'quest'};
+function roster(w){
+ const people=new Map(),town=w.map==='057';
+ function add(key,name,cell,sprite,resource,point=cell){
+  const group=cell.join(',');
+  let p=people.get(group);
+  if(!p){
+   p={key,name,cell,sprite,resource,services:[]};
+   people.set(group,p);
+  }
+  p.services.push({key,point,name});
+ }
+ const {shop,storage}=w.game.economy||{};
+ if(shop?.map===w.map)add('shop',shop.name,shop.cell,44,town?90:0,town?[100,105]:shop.cell);
+ if(storage?.map===w.map)add('storage',storage.name,[72,82],4,84,storage.cell);
+ // The remake's guide is offset from the arrival square so a new player
+ // doesn't hide her. Travel, pet care and quest 401 share this service area.
+ if(town)add('pet','修灯人阿澜',[91,108],2,0,[91,110]);
+ if(w.travel)add('travel','旅行站',town?[91,108]:w.travel.cell,24,0,w.travel.cell);
+ for(const q of w.game.quests?.rows||[]){
+  if(q.map!==w.map)continue;
+  const id=town?({1:210,138:250,139:250}[q.id]||0):0;
+  add('quest:'+q.id,q.npc,town&&q.id===401?[91,108]:q.cell,
+   id===210?5:id===250?24:1,id,q.cell);
+ }
+ return [...people.values()];
+}
+// The five prompts follow T558 choices 2–6. The intervening narration
+// is original connective text for our current quest and its actual reward.
+const derby={
+ intro2:['我还知道一个关于生命之树的秘密。','intro3','什么秘密？'],
+ intro3:['怪物们正不断汲取生命之树的力量，再这样下去，马吉利塔也会有危险。','intro4','哇！太可怕了！'],
+ intro4:['去城北找三颗声音宝珠吧。你愿意为我跑这一趟吗？','intro5','我会帮你的！'],
+ intro5:['出北门，去找天使蜜蜂、刺球和尖甲虫。拿到三颗宝珠后，回这里找我。','quest','好的，我现在就去']
+};
+function lines(person,w){
+ const options=[];
+ for(const {key} of person.services||[]){
+  const add=(branch,label)=>options.push({key,branch,label});
+  if(key==='shop'){
+   add('buy','买');add('sell','卖');add('workshop','工坊 · 制作与强化');
+  }else if(key==='storage'){
+   add('storage','开启仓库');
+  }else if(key==='pet'){
+   add('pet','宠物复活与合成');
+  }else if(key==='travel'){
+   add('travel','选择旅行目的地');
+  }else{
+   const q=w.game.quests.rows.find(row=>'quest:'+row.id===key);
+   if(q?.id===1&&q.state===0)add('intro2','我来帮你！');
+   else if(q?.id===1&&q.state===1)add('quest','好的');
+   else if(q)add('quest',(q.npc===person.name?'':q.npc+' · ')+(q.state===1?'交付 · ':q.state===2?'回顾 · ':'任务 · ')+q.title);
+  }
+ }
+ return options;
+}
+function greeting(p,w){
+ if(p.key==='shop')return '如果有没用的东西就给我吧！给你丰厚的价格。';
+ if(p.key==='storage')return '你好！我是仓库管理员。\n这里是保管宠物和道具的地方。';
+ if(p.key==='pet')return '欢迎来到马吉利塔！\n我在这里照看宠物，也可以帮你安排旅程。\n\n服务点 (91,110)';
+ if(p.key==='travel')return '要去哪里？请先选好目的地，核对费用后再出发。';
+ const task=w.game.quests?.rows.find(q=>'quest:'+q.id===p.key);
+ if(task)return task.id===1&&task.state===0?'怪物们通过生命之树的能量使它们的种族日益壮大。如果我们不去阻止，那后果将不堪设想，你们谁能解决这个问题吗？':task.dialog;
+ return ({
+  43:'这里办理包裹预订和领取。\n目前没有开放快递业务。',
+  290:'体验道具暂未开放领取。',
+  243:'米内废墟探险暂未开放。\n若要前往其他城镇，请找旅行站。',
+  57:'我负责特殊道具。\n要购买普通补给，请找我身旁穿粉裙的普通道具商人。'
+ })[p.resource]||p.name+'\n\n这里暂时没有可办理的业务。';
+}
+class Conversations {
+ constructor(game){this.game=game;this.serial=0}
+ mount(desk){
+  this.desk=desk;
+  this.text=document.createElement('div');this.text.id='npc-text';
+  this.options=document.createElement('div');this.options.id='npc-options';
+  this.row=desk.add('npc','NPC',[this.text,this.options],false,show=>{if(!show)this.closed('npc')});
+  // The canvas may be cropped above its logical y=43 on wide displays.
+  this.tag=document.createElement('div');this.tag.id='npc-name';
+  this.tag.dataset.overlay='';this.game.panel.append(this.tag);
+  this.note=document.createElement('output');this.note.id='npc-notice';
+  this.note.dataset.overlay='';this.game.panel.append(this.note);
+ }
+ identify(name,health){
+  if(this.tag&&this.tag.textContent!==name)this.tag.textContent=name;
+  if(!this.tag)return;
+  if(Number.isFinite(health)){
+   const value=Math.ceil(100*health)+'%';
+   if(this.tag.style.getPropertyValue('--enemy-hp')!==value)this.tag.style.setProperty('--enemy-hp',value);
+   this.tag.classList.add('enemy');
+  }else this.tag.classList.remove('enemy');
+ }
+ actors(w){return roster(w)}
+ provider(key){
+  const w=this.game.w;
+  return w&&roster(w).find(p=>p.services.some(s=>s.key===key));
+ }
+ locate(key){
+  const {game:g}=this,w=g.w;
+  if(!w||g.net.busy)return;
+  const p=this.provider(key);
+  const dest=key==='pet'?'057':w.game.economy[key]?.map;
+  if(!p){
+   if(dest&&dest!==w.map)g.world.move('navigate',{destination:dest});
+   return;
+  }
+  this.end();
+  this.selected=p.key;this.map=w.map;
+  const point=p.services.find(s=>s.key===key).point;
+  if(distance(point,w.player.cell)>1)g.approach({cell:point});
+  this.tell('请点击'+p.name+' ('+p.cell+') 交谈');
+ }
+ tell(message){
+  if(!this.note)return;
+  this.note.textContent=message;
+  clearTimeout(this.timer);
+  if(message)this.timer=setTimeout(()=>{this.note.textContent=''},4800);
+ }
+ authorized(target,branch){
+  const {net,w,clockOffset}=this.game,c=net.contact;
+  return !!(w&&this.owner&&c&&c.revision===this.revision&&c.target===target&&c.branch===branch&&
+   c.expires>Date.now()+clockOffset&&c.near&&!w.motion?.moving&&net.connected);
+ }
+ closed(id){if(id===this.owner)this.end(false)}
+ refresh(){
+  const {adventure,pets}=this.game;
+  adventure?.paint();
+  pets?.paint();
+  pets?.dex?.allow();
+ }
+ end(close=true){
+  ++this.serial;
+  const active=this.owner;
+  const row=this.desk?.all.get(this.owner);
+  this.owner=this.selected=this.person=this.revision=null;
+  this.identify('');this.tell('');
+  this.game.economy.cancelAmount?.();
+  if(row&&close)this.desk.close(row);
+  const {net}=this.game,c=net.contact;
+  if(c)net.npc('close',c.target,'',c.revision).catch(()=>{});
+  if(active&&active!=='npc')this.refresh();
+ }
+ sync(){
+  const {w,net,clockOffset}=this.game;
+  if(!this.person){
+   if(this.selected&&this.map!==w.map)this.end();
+   return;
+  }
+  const c=net.contact;
+  const target=c?.target;
+  const anchor=target==='shop'||target==='storage'?this.person.cell:
+   this.person.services?.find(s=>s.key===target)?.point;
+  if(this.map!==w.map||this.revision&&anchor&&distance(w.player.cell,anchor)>16||
+    this.revision&&(!c||c.revision!==this.revision||c.expires<=Date.now()+clockOffset)){
+   this.end();this.tell('交谈已结束，请重新点击人物。');
+  }
+ }
+ async request(action,target,branch){
+  const serial=++this.serial,{net}=this.game;
+  this.revision=null;
+  const c=await net.npc(action,target,branch);
+  if(this.serial!==serial){
+   if(net.contact?.revision===c.revision)net.npc('close',target,'',c.revision).catch(()=>{});
+   return false;
+  }
+  this.revision=c.revision;
+  return true;
+ }
+ async talk(person){
+  const {game:g,desk}=this;
+  if(!desk?.session||desk.modal||!g.w||!g.net.connected||g.net.busy)return;
+  this.end();
+  this.person=person;this.selected=person.key;this.map=g.w.map;
+  this.owner='npc';
+  this.text.textContent=greeting(person,g.w);
+  this.options.replaceChildren();
+  desk.open(this.row,g.world.canvas);
+  if(this.row.shell.hidden)return this.end();
+  if(person.services){
+   try{if(!await this.request('open',person.key))return}
+   catch(error){
+    if(this.person!==person||this.owner!=='npc')return;
+    this.text.textContent=error.message;
+    if(error.code==='TOO_FAR')this.option('走近交谈',()=>this.locate(person.key));
+    this.option('结束对话',()=>this.end());return;
+   }
+  }
+  this.menu(person,lines(person,g.w));
+ }
+ menu(person,options){
+  this.options.replaceChildren();
+  for(const line of options){
+   const b=this.option(line.label,()=>this.choose(person,line));
+   Object.assign(b.dataset,{target:line.key,branch:line.branch});
+  }
+  this.option('结束对话',()=>this.end());
+  this.text.scrollTop=this.options.scrollTop=0;
+ }
+ option(label,fn){
+  const b=document.createElement('button');
+  b.type='button';b.textContent=b.title=label;b.onclick=fn;
+  this.options.append(b);return b;
+ }
+ async choose(person,{key,branch}){
+  if(this.person!==person||this.owner!=='npc'||!this.revision)return;
+  const {game:g,desk}=this;
+  try{
+   if(g.net.contact?.target!==key&&!await this.request('open',key))return;
+   if(!await this.request('choose',key,branch))return;
+  }catch(error){
+   if(this.person===person&&this.owner==='npc'){this.end();this.tell(error.message)}
+   return;
+  }
+  if(key==='quest:1'&&derby[branch]){
+   const [text,next,label]=derby[branch];
+   this.text.textContent=text;
+   this.menu(person,[{key,branch:next,label}]);
+   return;
+  }
+  this.owner=deskFor[key.split(':')[0]];
+  desk.close(this.row);
+  if(['shop','storage'].includes(key))g.economy.visit(key,branch);
+  else{
+   if(branch==='quest')g.adventure.quest.value=key.split(':')[1];
+   const row=desk.all.get(this.owner);
+   desk.open(row,g.world.canvas);
+   if(branch==='travel')el('travel-list').scrollIntoView({block:'nearest'});
+   if(!g.net.contact.near)this.tell('请走近'+person.name+'，停稳后再确认。');
+  }
+  this.refresh();
+ }
+}
+if(typeof module==='object'&&module.exports)module.exports={roster,lines,Conversations};
+else root.RemakeConversations=Conversations;
+})(globalThis);

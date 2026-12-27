@@ -270,6 +270,20 @@ function impact(ctx,row,x,y,elapsed){
   const r=15+t*24;
   ctx.beginPath();ctx.ellipse(x,y+26-t*8,r,r*.45,0,0,Math.PI*2);ctx.stroke();
  }
+ // A small rising spirit accompanies a confirmed monster death. It carries
+ // no information about a drop: only the published ground rows are pickable.
+ if(row.dead&&row.event==='hit'&&row.kind==='monster'){
+  x+=Math.sin(t*7)*4;y-=10+t*45;
+  ctx.fillStyle='#f5fcff';ctx.strokeStyle='#86b3db';
+  ctx.beginPath();ctx.arc(x,y,10,Math.PI,Math.PI*2);
+  ctx.lineTo(x+11,y+11);ctx.lineTo(x+4,y+7);ctx.lineTo(x,y+11);
+  ctx.lineTo(x-5,y+7);ctx.lineTo(x-10,y+11);ctx.lineTo(x-10,y);
+  ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#fff09b';
+  ctx.beginPath();ctx.ellipse(x,y-14,9,3,0,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#587496';
+  ctx.fillRect(x-4,y-3,2,4);ctx.fillRect(x+2,y-3,2,4);
+ }
  ctx.restore();
 }
 // One sink per world. Connection has already validated each live publication.
@@ -282,6 +296,8 @@ function createFeedback(view,clock=()=>performance.now()){
  function clear(){
   active.length=0;
   if(view.self)delete view.self.recoilUntil;
+  for(const actors of [view.game?.enemies,view.game?.companions])
+   if(actors)for(const actor of actors.values())delete actor.recoilUntil;
   data.feedbackActive='0';
  }
  function reset(){
@@ -362,6 +378,10 @@ function createFeedback(view,clock=()=>performance.now()){
    // Never launch from intent alone. A server-confirmed ranged hit travels
    // for 135 ms before its spark. Authoritative state has already advanced.
    const delay=animated()&&row.origin?135:0;
+   if(animated()&&e.kind==='hit'&&!e.dead&&e.amount>0&&row.kind!=='hero'){
+    const actor=(row.kind==='pet'?view.game?.companions:view.game?.enemies)?.get(row.id);
+    if(actor)actor.recoilUntil=now+delay+200;
+   }
    if(row.sound)cues.add(delay?'flight':row.sound);
    active.push({...row,at:now,delay,duration:row.important?1800:940});
    data.feedbackKind=e.kind;

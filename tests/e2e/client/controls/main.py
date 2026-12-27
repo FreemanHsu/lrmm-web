@@ -306,6 +306,11 @@ def no_shortcuts(p):
     field.press('Escape')
     p.locator('#center').click()
     p.keyboard.press('Control+1')
+    if p.locator('#field-keys').is_checked():
+        p.keyboard.press('Digit1')
+        assert p.locator('#battle-panel').get_attribute('data-fighter') == 'hero'
+        p.keyboard.press('Backquote')
+        assert p.locator('#battle-panel').get_attribute('data-fighter') == 'all'
     p.wait_for_timeout(300)
     assert (ui.paths['/api/game'],ui.paths['/api/move'])==before
     flow.log('fixed-hotkeys',rows=keys,commands=0)
@@ -382,13 +387,13 @@ def quick(p, actions):
     mp = desktop.meter(p,CARD+':first-child .mp')
     mark = len(actions)
     with p.expect_response(lab.BASE+'/api/game') as sent:
-        p.keyboard.press('1')
+        p.keyboard.press('F1')
     r = sent.value
     req,ans = r.request.post_data_json,r.json()
     assert r.status==200 and ans['request_id']==req['request_id'] and '15 MP' in ans['result']
     assert (req['action'],req['key'],req['target'])==('cast','fireball',victim)
     p.locator('#quick-fireball:disabled').wait_for()
-    p.keyboard.press('1')
+    p.keyboard.press('F1')
     p.wait_for_timeout(250)
     assert actions[mark:]==['cast']
     assert desktop.meter(p,CARD+':first-child .mp')==mp-15

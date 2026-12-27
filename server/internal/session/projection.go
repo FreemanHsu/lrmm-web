@@ -65,6 +65,7 @@ func (l *lease) drop(stream chan Event) {
 	if _, ok := l.streams[stream]; ok {
 		delete(l.streams, stream)
 		if len(l.streams) == 0 {
+			l.contact = nil
 			l.effects = nil
 			l.endTrade()
 			l.detachedAt = l.service.now()
@@ -153,7 +154,7 @@ func (l *lease) enter(c store.Character, requestID string) {
 	l.state.Phase = "online"
 	l.state.Ready = true
 	l.state.EntryGeneration++
-	l.state.Features = []string{"logout", "move", "navigate", "game", "economy", "pets", "skills", "quests", "travel", "social", "party", "pet_group_move"}
+	l.state.Features = []string{"logout", "move", "navigate", "game", "economy", "pets", "skills", "quests", "travel", "social", "party", "pet_group_move", "npc"}
 	l.actor = c
 	l.resetTeam()
 	l.motion = sim.Motion{Pos: position(c)}

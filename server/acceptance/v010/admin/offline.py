@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 UI = Path(__file__).resolve().parents[3] / 'internal/admin/ui'
-BASE = 'http://127.0.0.1:18973/ops/'
+BASE = 'http://127.0.0.1:19045/ops/'
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 STANDARD = dict(experience=2, gold=2, drop_percent=100, respawn_seconds=5, market_percent=100,
                 mix_percent=100, skill_percent=100, quest_percent=100, revive_gp=30,

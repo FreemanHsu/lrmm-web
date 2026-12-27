@@ -11,6 +11,7 @@ from tests.integration import audit
 from tests.e2e.pets import browser as pets
 from tests.e2e.social.browser import battle, player, probe, ui, view, world
 from tests.e2e.party.browser import close
+from tests.e2e.windows import counter, dismiss, walk_to
 
 ART = ROOT / 'var/s7/trade'
 
@@ -161,11 +162,12 @@ def prepare(a, b):
     for slot, p in enumerate((a, b)):
         assert pets.market.gold(p) == 1028
         pets.home(p)
-        pets.market.panel(p)
-        p.locator('#shop-open').click()
-        pets.market.fill(p, f'shop-buy input[data-slot="{slot}"]', 1)
+        counter(p)
+        pets.market.basket(p, slot, 1)
         battle.command(p, 'buy-submit')
         pets.market.panel(p, False)
+        walk_to(p, (91, 110))
+        dismiss(p)
         snap = state(p)['world']
         assert int(snap['player']['gold']) == 1008 and snap['game']['economy']['bound_gold'] == 1000
         stacks = [v for v in snap['game']['bag'] if v['kind'] == 8344 + slot]

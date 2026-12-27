@@ -10,6 +10,7 @@ import time
 
 from . import drain
 from .lab import binary_for, CONTENT, LAB, PINS, ROOT, Installation, digest, owned, restricted_env, save
+from .upgrade.run import PINS as UPGRADE_FILES
 from tests.recovery.restore.run import ARCHIVE, BASELINE, Recovery
 from server.acceptance.v010.audit import audit
 
@@ -58,8 +59,13 @@ def match_archive(original, final, recovered, archive, dest):
     assert backup['seq']<restore['seq'] and pending==dict(backup,status='pending',archive='',end=0)
 
 
-def audit_sql():
-    sql = audit.render(ROOT/'server/content/v010.json',ROOT/'server/content/equipment.json')
+def audit_sql(catalog=ROOT/'server/content/v010.json'):
+    # This ledger belongs to client 11. A source comparison may supply an
+    # offline reconstruction, but only the exact archived file is admissible.
+    equipment = ROOT/'server/content/equipment.json'
+    assert digest(catalog) == UPGRADE_FILES['content/v010.json']
+    assert digest(equipment) == UPGRADE_FILES['content/equipment.json']
+    sql = audit.render(catalog, equipment)
     # Recovery.query enforces the read-only transaction and cluster guard.
     begin = 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;'
     end = ';\nCOMMIT;\n'

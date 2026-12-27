@@ -9,13 +9,15 @@ import os
 from pathlib import Path
 import secrets
 import signal
+import socket
 import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / 'var' / 's1'
 BINARY = HOME / 'lrmm'
-PORTS = {'play': 18901, 'e2e': 18972, 'test': 18903, 'v03': 18904}
+PORTS = {'play': 19041, 'e2e': 19040, 'test': 19043, 'v03': 19044}
+PG_PORT = '55447'
 os.chdir(ROOT)
 os.umask(0o077)
 # Do not inherit a remote database, a service definition or proxy for localhost.
@@ -36,6 +38,18 @@ def run(*args, **kwargs):
 
 def build():
     run('go', 'build', '-trimpath', '-buildvcs=false', '-o', BINARY, './cmd/lrmm', cwd='server')
+
+
+def check_listener(family, host, port):
+    # Probe by binding only. Never send a health check to another worktree.
+    # The Go server still owns the final bind if a concurrent start races us.
+    with socket.socket(family, socket.SOCK_STREAM) as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind((host, port))
+            probe.listen(1)
+        except OSError as exc:
+            raise SystemExit(f'S1 port {port} unavailable on {host}: {exc}') from exc
 
 
 class Local:
@@ -65,9 +79,9 @@ class Local:
         if not (self.data / 'postmaster.pid').exists() or subprocess.call(
                 ['pg_ctl', '-D', self.data, 'status'], stdout=subprocess.DEVNULL) != 0:
             import shlex
-            options = f"-c listen_addresses='' -k {shlex.quote(str(self.socket))} -p 55437"
+            options = f"-c listen_addresses='' -k {shlex.quote(str(self.socket))} -p {PG_PORT}"
             self.pg('-l', self.dir / 'postgres.log', '-o', options, '-w', 'start')
-        common = ['-h', self.socket, '-p', '55437', '-U', 'lrmm_s1', '-w']
+        common = ['-h', self.socket, '-p', PG_PORT, '-U', 'lrmm_s1', '-w']
         exists = run('psql', '-XAt', *common, '-d', 'postgres', '-c',
                      f"SELECT 1 FROM pg_database WHERE datname='{self.db}'",
                      capture_output=True, text=True).stdout.strip()
@@ -161,6 +175,8 @@ class Local:
 # Keep command names, scripts and account counts together.
 BROWSER_SUITES = {
     's2': ('tests/e2e/world/browser.py', 'AB'),
+    'field-input': ('tests/e2e/combat/controls.py', 'A'),
+    'field': ('tests/e2e/combat/field.py', 'A'),
     's3': ('tests/e2e/combat/browser.py', 'AB'),
     's4': ('tests/e2e/market/browser.py', 'ABCD'),
     's5': ('tests/e2e/pets/browser.py', 'AB'),
@@ -232,11 +248,15 @@ def main():
                 raise SystemExit('S1 offline')
             print('S1 OK')
             return
+        if cmd in ('demo', 'start', 'restart', 'browser') and not local.running():
+            check_listener(socket.AF_INET6, '::1', local.port)
+            if cmd == 'browser' and not players:
+                check_listener(socket.AF_INET, '127.0.0.1', 19045)
         if cmd != 'test':
             build()
         local.postgres()
         if cmd == 'test':
-            os.environ['S1_TEST_DSN'] = (f"host='{local.socket}' port=55437 user=lrmm_s1 "
+            os.environ['S1_TEST_DSN'] = (f"host='{local.socket}' port={PG_PORT} user=lrmm_s1 "
                                          'dbname=lrmm_s1_test sslmode=disable')
             run('go', 'test', '-count=1', '-race', '-timeout=30m', '-parallel=4', '-v', './...', cwd='server')
             return

@@ -1,0 +1,93 @@
+// Installed only via an offline go test overlay. No database or running world.
+package release
+
+import (
+	"bytes"
+	"encoding/json"
+	"flag"
+	"os"
+	"reflect"
+	"testing"
+
+	"lrmm/internal/store"
+	"lrmm/internal/tuning"
+)
+
+var prior015 = flag.String("prior-015", "", "verified prior publication in a temporary directory")
+
+func TestSourceUpgrade015(t *testing.T) {
+	raw, err := os.ReadFile(*prior015)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var prior Build
+	if err := json.Unmarshal(raw, &prior); err != nil {
+		t.Fatal(err)
+	}
+	current, err := Compile()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if store.Schema != 15 || prior.ID == current.ID {
+		t.Fatal("expected distinct 015 publications")
+	}
+	// RawMessage-backed species definitions must use the same whitespace as
+	// the fresh compilation before comparing the complete save indexes.
+	var compact bytes.Buffer
+	if err := json.Compact(&compact, prior.Catalog); err != nil {
+		t.Fatal(err)
+	}
+	prior.Catalog = compact.Bytes()
+	before, err := prior.index()
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, err := current.index()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The only additions to the durable index are the same 45 new
+	// species and their core rules. Preserve every existing definition.
+	if len(after.pets)-len(before.pets) != 45 || len(after.cores)-len(before.cores) != 45 {
+		t.Fatal("unexpected species delta")
+	}
+	for id := range after.pets {
+		if _, old := before.pets[id]; old {
+			continue
+		}
+		if _, ok := after.cores[id]; !ok {
+			t.Fatalf("missing new core %d", id)
+		}
+		delete(after.cores, id)
+		delete(after.pets, id)
+	}
+	if !reflect.DeepEqual(before, after) {
+		t.Fatal("review save compatibility before accepting this publication")
+	}
+	for _, testWorld := range []bool{false, true} {
+		prior.TestWorld, current.TestWorld = testWorld, testWorld
+		for name, values := range tuning.Presets(testWorld) {
+			old, err := prior.Encode(values)
+			if err != nil {
+				t.Fatal(name, err)
+			}
+			if _, err = current.Decode(old); err == nil {
+				t.Fatal("started from the old fingerprint", name)
+			}
+			accepted, err := prior.UpgradeValues(old)
+			if err != nil || accepted != values {
+				t.Fatal("prior settings not preserved", name, err)
+			}
+			next, err := current.Encode(accepted)
+			if err != nil {
+				t.Fatal(name, err)
+			}
+			if actual, err := current.Decode(next); err != nil || actual != values {
+				t.Fatal("published settings changed", name, err)
+			}
+			if _, err = prior.Decode(next); err == nil {
+				t.Fatal("old build accepted the new fingerprint", name)
+			}
+		}
+	}
+}

@@ -202,3 +202,135 @@ test('only same-origin POST overrides no-referrer for Safari and carries CSRF, r
   assert.equal(get.body,undefined);
  }
 });
+
+function serviceTab(t){
+ const {c}=fixture(t),requests=[],records=new Map(),prior=global.sessionStorage;
+ global.sessionStorage={getItem:k=>records.get(k),setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)};
+ t.after(()=>{global.sessionStorage=prior});
+ c.connected=true;
+ const state=(near=false,moving=false)=>({...second,ready:true,entry_generation:1,phase:'online',features:['game'],
+  world:{clock:{server_tick:100},player:{id:'actor'},motion:{moving},map:'057',game:{
+   version:7,economy:{shop:{near},storage:{near}},pets:{list:[{id:'core',place:'vault'},{id:'partner',place:'team'}]}}}});
+ c.publish(state());
+ let revision=0;
+ c.request=async(path,body)=>{
+  requests.push({path,body});
+  if(path==='npc')return body.action==='close'?{closed:true}:
+   {target:body.target,branch:body.branch,expires:120100,near:c.state.world.game.economy.shop.near,revision:++revision};
+  if(path==='game')return {request_id:body.request_id,version:8,result:'确认'};
+  assert.fail(path);
+ };
+ return {c,state,requests,records};
+}
+
+test('NPC menu, approach and arrival never submit an order; only the selected branch authorizes the next cart',async t=>{
+ const {c,requests,records,state}=serviceTab(t);
+ const cart={npc:'57',quote:'quoted',price:'20',contact_revision:155};
+ await c.game('buy',cart);
+ assert.equal(records.size,0);
+ const menu=await c.npc('open','shop');
+ assert.equal(menu.near,false);
+ await c.game('buy',cart);
+ const order=await c.npc('choose','shop','buy');
+ assert.deepEqual(requests[1].body,{action:'choose',target:'shop',branch:'buy',epoch:3,entry_generation:1,contact_revision:menu.revision});
+ await c.game('buy',cart);
+ c.publish(state(true,true));
+ await c.game('buy',cart);
+ c.publish(state(true));
+ await c.game('sell',cart);
+ assert.equal(requests.length,2);
+ await c.game('buy',cart);
+ assert.equal(requests.length,3);
+ assert.equal(requests[2].body.contact_revision,order.revision);
+ assert.equal(requests[2].body.quote,cart.quote);
+ assert.equal(records.size,0);
+ c.publish(state(false));
+ c.publish(state(true));
+ assert.equal(c.contact,null);
+ await c.game('buy',cart);
+ assert.equal(requests.length,3);
+});
+
+test('vault withdrawals need the clerk; ordinary pet changes never carry an NPC revision',async t=>{
+ const {c,state,requests}=serviceTab(t);
+ c.publish(state(true));
+ await c.game('pet_team',{target:'core'});
+ await c.game('pet_pocket',{target:'core'});
+ await c.game('pet_vault',{target:'partner'});
+ assert.equal(requests.length,0);
+ await c.npc('open','storage');
+ const clerk=await c.npc('choose','storage','storage');
+ await c.game('pet_pocket',{target:'partner',contact_revision:99});
+ assert.equal(requests.at(-1).body.contact_revision,undefined);
+ await c.game('pet_team',{target:'core'});
+ assert.equal(requests.at(-1).body.contact_revision,clerk.revision);
+ await c.npc('close','storage');
+ assert.equal(c.contact,null);
+ assert.equal(requests.at(-1).body.contact_revision,clerk.revision);
+});
+
+test('stale NPC replies, closes, session resets, expiry and map changes cannot restore a branch',async t=>{
+ const {c,state}=serviceTab(t);
+ c.publish(state(true));
+ const original=c.request;
+ let release;
+ c.request=()=>new Promise(resolve=>{release=resolve});
+ const firstOpen=c.npc('open','shop');
+ c.request=original;
+ const menu=await c.npc('open','storage');
+ release({...menu,target:'shop',revision:77});
+ await assert.rejects(firstOpen,{code:'STALE_NPC'});
+ const n=await c.npc('choose','storage','storage');
+ await assert.rejects(c.npc('close','storage','',menu.revision),{code:'STALE_NPC'});
+ assert.equal(c.contact,n);
+ const stale=state(true);
+ stale.world.clock.server_tick=n.expires;
+ c.publish(stale);
+ assert.equal(c.contact,null);
+ c.publish(state());
+ await c.npc('open','shop');
+ c.publish({...state(),entry_generation:2});
+ assert.equal(c.contact,null);
+ const late=c.npc('open','shop');
+ c.stop();
+ await assert.rejects(late,{code:'STALE_NPC'});
+ assert.equal(c.contact,null);
+});
+
+test('an arrival frame ahead of the menu reply unlocks selection without replaying a purchase',async t=>{
+ const {c,state,requests}=serviceTab(t);
+ await c.npc('open','shop');
+ const selected=c.npc('choose','shop','buy');
+ c.publish(state(true));
+ assert.equal((await selected).near,true);
+ assert.equal(requests.length,2);
+ await c.game('buy',{npc:'57',quote:'q',price:'20'});
+ assert.equal(requests.at(-1).body.contact_revision,2);
+});
+
+test('unknown result keeps the original revision and queries only; a later menu cannot overwrite the receipt',async t=>{
+ const {c,state,records}=serviceTab(t);
+ c.publish(state(true));
+ await c.npc('open','shop');
+ const n=await c.npc('choose','shop','buy');
+ const server=c.request,calls=[];
+ c.request=async(path,body)=>{
+  if(path==='npc')return server(path,body);
+  calls.push([path,body]);
+  if(path==='game')throw Error('lost response');
+  throw {status:404};
+ };
+ await c.game('buy',{npc:'57',quote:'q',price:'20'});
+ const [order]=[...records.values()].map(JSON.parse);
+ assert.equal(order.contact_revision,n.revision);
+ assert.equal(calls[1][0],'operations/'+order.request_id);
+ await c.npc('close','shop');
+ await c.npc('open','storage');
+ const fresh=await c.npc('choose','storage','storage');
+ await c.game('bank_in',{npc:'84',amount:1});
+ assert.equal(calls.length,2);
+ await c.retryGame();
+ assert.deepEqual(calls[2],calls[0]);
+ assert.equal(c.contact.revision,fresh.revision);
+ assert.equal(records.size,1);
+});

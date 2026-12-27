@@ -8,6 +8,7 @@ import (
 func TestGroupMoveShape(t *testing.T) {
 	allowed := fields["/api/move"]
 	for _, input := range []string{
+		`{"action":"hero_move","x":92,"y":110}`,
 		`{"action":"pet_group_move","members":["a","b"],"x":92,"y":110}`,
 		`{"action":"pet_move","target":"a","x":92,"y":110}`,
 	} {
@@ -24,6 +25,7 @@ func TestGroupMoveShape(t *testing.T) {
 		`{"action":"pet_group_move","target":"a","members":["a"]}`,
 		`{"action":"pet_group_move","members":["a"],"members":["b"]}`,
 		`{"action":"move","members":["a"]}`,
+		`{"action":"hero_move","members":["a"]}`,
 	} {
 		if decode([]byte(input), allowed, &session.Request{}) {
 			t.Fatal(input)

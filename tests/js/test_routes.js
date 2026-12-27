@@ -49,9 +49,10 @@ test('all map pairs select free walks first or one real next station',()=>{
 test('quest 815 from 003 needs a walk, explicit 40 GP and free ride confirmations, then an NPC click',()=>{
  const sent=[];
  const adventure=Object.create(Adventure.prototype);
- const game={world:{move:(...args)=>sent.push(args)},approach:q=>sent.push(['approach',q.cell]),net:{game:(...args)=>sent.push(args)}};
+ let talked=false;
+ const game={npcs:{authorized:()=>talked},world:{move:(...args)=>sent.push(args)},approach:q=>sent.push(['approach',q.cell]),net:{game:(...args)=>sent.push(args)}};
  Object.assign(adventure,{game,to:{},destination:{},ui:{el:()=>({scrollIntoView(){}})},paint(){}});
- const arrive=map=>{game.w=world(map);adventure.index=routeIndex(game.w);adventure.to.value=''};
+ const arrive=map=>{talked=false;game.w=world(map);adventure.index=routeIndex(game.w);adventure.to.value=''};
  const quest={map:'247',cell:[106,121]};
  const guide=()=>adventure.guideTo(quest.map,quest);
  arrive('003');guide();
@@ -63,12 +64,14 @@ test('quest 815 from 003 needs a walk, explicit 40 GP and free ride confirmation
  game.w.travel.near=true;guide();guide();
  assert.equal(adventure.to.value,'244');
  assert.equal(sent.length,0);
- adventure.depart();
+ adventure.depart();assert.equal(sent.length,0);
+ talked=true;adventure.depart();
  assert.deepEqual(sent.splice(0),[['travel',{target:'244',price:'40'}]]);
  arrive('244');guide();
  assert.equal(sent.length,0);
  assert.equal(adventure.to.value,'247');
- adventure.depart();
+ adventure.depart();assert.equal(sent.length,0);
+ talked=true;adventure.depart();
  assert.deepEqual(sent.splice(0),[['travel',{target:'247',price:'0'}]]);
  arrive('247');guide();
  assert.deepEqual(sent.splice(0),[['approach',quest.cell]]);
@@ -79,7 +82,7 @@ test('missing and stale routes do not select an unrelated ride or charge a fare'
  w.transfers={'247':['247']};
  const index=routeIndex(w);
  for(const target of ['247','999',''])assert.equal(routeStep(w,index,target).type,'blocked');
- Adventure.prototype.depart.call({game:{w,net:{game:()=>assert.fail('stale destination')}},to:{value:'247'}});
+ Adventure.prototype.depart.call({game:{w,npcs:{authorized:()=>true},net:{game:()=>assert.fail('stale destination')}},to:{value:'247'}});
  assert.equal(routeStep(w,index,'035').type,'walk');
 });
 
@@ -110,7 +113,7 @@ test('zone entry preserves selected destination without initiating another leg',
  assert.equal(adventure.destination.value,'057');
 });
 test('ride cancellation only clears unsubmitted drafts, pending receipts stay intact',()=>{
- const game={w:world('057'),net:{game(){assert.fail('no travel write')}}};
+ const game={w:world('057'),npcs:{authorized:()=>true},net:{game(){assert.fail('no travel write')}}};
  const adventure=Object.create(Adventure.prototype),nodes=new Map();
  const el=id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)};
  Object.assign(adventure,{game,to:{value:'244'},destination:{value:'247'},index:routeIndex(game.w),

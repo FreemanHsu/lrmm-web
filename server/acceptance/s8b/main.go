@@ -52,7 +52,7 @@ type sample struct {
 
 // Each account gets two slots. The second slots of A/B share the 094 anchor.
 var plans = [3][2]sample{
-	{{30, 0, maps.Position{Map: "082", Layer: 102, Cell: maps.Cell{191, 128}}, 212, 8368, 262},
+	{{30, 0, maps.Position{Map: "082", Layer: 102, Cell: maps.Cell{180, 105}}, 212, 8368, 262},
 		{180, 3, maps.Position{Map: "094", Layer: 102, Cell: maps.Cell{59, 53}}, 1911, 6287, 6300}},
 	{{70, 1, maps.Position{Map: "087", Layer: 101, Cell: maps.Cell{104, 83}}, 218, 8413, 266},
 		{180, 0, maps.Position{Map: "094", Layer: 102, Cell: maps.Cell{59, 53}}, 1911, 6284, 6300}},
@@ -85,12 +85,12 @@ func connection() (*pgxpool.Config, error) {
 	if err != nil || cwd != root && cwd != root+"/server" {
 		return nil, errors.New("run from the designated worktree root or server directory")
 	}
-	for _, path := range []string{cwd, profile + "/data", socket + "/.s.PGSQL.55437"} {
+	for _, path := range []string{cwd, profile + "/data", socket + "/.s.PGSQL.55447"} {
 		if err := localPath(path); err != nil {
 			return nil, err
 		}
 	}
-	st, err := os.Lstat(socket + "/.s.PGSQL.55437")
+	st, err := os.Lstat(socket + "/.s.PGSQL.55447")
 	if err != nil || st.Mode()&os.ModeSocket == 0 {
 		return nil, errors.New("dedicated e2e socket required")
 	}
@@ -103,14 +103,14 @@ func connection() (*pgxpool.Config, error) {
 		return nil, err
 	}
 	c := pc.ConnConfig
-	if c.Host != socket || c.Database != database || c.Port != 55437 || c.User != "lrmm_s1" || len(c.Fallbacks) > 0 || c.TLSConfig != nil {
+	if c.Host != socket || c.Database != database || c.Port != 55447 || c.User != "lrmm_s1" || len(c.Fallbacks) > 0 || c.TLSConfig != nil {
 		return nil, errors.New("unexpected database configuration")
 	}
 	pc.MaxConns = 1
 	pc.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
 		var ok bool
 		err := conn.QueryRow(ctx, `SELECT inet_client_addr() IS NULL AND current_database()=$1 AND current_user='lrmm_s1'
-            AND current_setting('port')='55437' AND current_setting('data_directory')=$2
+            AND current_setting('port')='55447' AND current_setting('data_directory')=$2
             AND current_setting('unix_socket_directories')=$3 AND current_setting('listen_addresses')=''
             AND current_schema()='public'`, database, profile+"/data", socket).Scan(&ok)
 		if err != nil || !ok {

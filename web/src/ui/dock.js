@@ -16,6 +16,118 @@ function mirror(desk,row,content,trigger){
   else desk.open(row,trigger);
  }).observe(content,{attributes:true,attributeFilter:['hidden']});
 }
+function portrait(node,index){
+ const value=Number.isInteger(index)?(-40*(index%32))+'px '+(-40*Math.floor(index/32))+'px':'';
+ if(node.style.getPropertyValue('--face')!==value)node.style.setProperty('--face',value);
+}
+function bagIcons(shortcuts){
+ const list=el('game-bag');
+ new MutationObserver(()=>{
+  for(const item of list.children){
+   const button=item.querySelector('button');
+   if(!button||button.firstElementChild||!item.dataset.kind)continue;
+   const art=document.createElement('span');
+   art.className='item-icon';art.dataset.kind=item.dataset.kind;
+   button.title=button.textContent;
+   button.setAttribute('aria-label',button.title);
+   const slot=Number(item.dataset.slot);
+   item.style.gridArea=(1+Math.floor(slot/5))+' / '+(slot%5+1);
+   button.append(art);
+   shortcuts.source(button,'use/'+item.dataset.kind);
+  }
+ }).observe(list,{childList:true});
+}
+function inventory(body){
+ const gear=make('button','bag-gear');
+ gear.type='button';gear.onclick=()=>el('open-equipment').click();
+ gear.setAttribute('aria-label','查看装备栏');
+ const hero=make('img','bag-character');
+ hero.alt='';hero.draggable=false;gear.append(hero);
+ // Web equipment remains one item per slot, even where the art has two.
+ const slots={helmet:[31,49],necklace:[64,49],bracelet:[31,82],weapon:[64,82],
+  boots:[64,115],gloves:[197,49],armor:[197,82],ring:[230,82]};
+ for(const [key,[x,y]] of Object.entries(slots)){
+  const icon=make('span','gear-icon-'+key);
+  icon.className='item-icon';icon.style.left=x+'px';icon.style.top=y+'px';gear.append(icon);
+ }
+ body.prepend(gear);
+ let version,actor;
+ return w=>{
+  if(!w){version=null;hero.removeAttribute('src');gear.title='';return}
+  if(version===w.game.version&&actor===w.player.id)return;
+  version=w.game.version;actor=w.player.id;
+  const image='character-creation/type'+w.player.type+'-head'+w.player.head+'-rgb565.png';
+  if(hero.getAttribute('src')!==image)hero.src=image;
+  const e=w.game.economy;
+  const labels=[];
+  for(const key of Object.keys(slots)){
+   const icon=el('gear-icon-'+key),item=e?.gear?.[key];
+   icon.hidden=!item;
+   if(item){
+    icon.dataset.kind=item.kind;
+    labels.push(e.items[item.kind].name);
+   }else delete icon.dataset.kind;
+  }
+  gear.title=['点击查看装备栏',...labels].join('\n');
+ };
+}
+function toolStrip(node,id,title){
+ const toggle=control(node,id,title,()=>{
+  const pinned=node.classList.toggle('pinned');
+  toggle.setAttribute('aria-pressed',String(pinned));
+  toggle.title=pinned?'取消固定'+title:'固定'+title;
+ });
+ toggle.className='tools-pin';
+ toggle.title='固定'+title;
+ toggle.setAttribute('aria-pressed','false');
+ node.prepend(toggle);
+}
+function chatStrip(panel){
+ const strip=make('aside','chat-strip'),feed=make('div','chat-strip-feed');
+ strip.dataset.overlay='';
+ feed.setAttribute('aria-label','最新消息');feed.tabIndex=0;
+ const source=el('chat-messages');
+ const update=()=>{
+  // Read only the filtered DOM. Never cache messages across account changes.
+  const lines=[...source.children].slice(-20).map(li=>{
+   const line=document.createElement('div');
+   line.dataset.channel=li.dataset.channel;
+   line.textContent=li.querySelector('small').textContent+'　'+li.querySelector('p').textContent;
+   return line;
+  });
+  feed.replaceChildren(...lines);
+  feed.scrollTop=feed.scrollHeight;
+ };
+ new MutationObserver(update).observe(source,{childList:true});
+ strip.append(feed,el('status'),el('battle-status'));
+ for(const [id,label] of [['guild','公会'],['team','队伍'],['private','私聊'],['all','全部']]){
+  const filter=control(strip,'chat-read-'+id,label,()=>{
+   strip.dataset.view=id;
+   for(const b of strip.querySelectorAll('.chat-read'))b.setAttribute('aria-pressed',String(b===filter));
+   feed.scrollTop=feed.scrollHeight;
+  });
+  filter.className='chat-read';
+  filter.title='仅筛选显示 · '+label;
+  filter.setAttribute('aria-pressed',String(id==='all'));
+ }
+ control(strip,'chat-scroll-up','向上滚动',()=>feed.scrollBy(0,-48));
+ control(strip,'chat-scroll-down','向下滚动',()=>feed.scrollBy(0,48));
+ const fold=control(strip,'chat-fold','收起消息',()=>{
+  const folded=strip.classList.toggle('folded');
+  fold.title=fold.textContent=folded?'展开消息':'收起消息';
+  fold.setAttribute('aria-expanded',String(!folded));
+ });
+ fold.title=fold.textContent;fold.setAttribute('aria-expanded','true');
+ control(strip,'chat-compose','点击输入消息',()=>{
+  if(el('chat-panel').hidden)el('social-toggle').click();
+  el('social-chat').click();
+  queueMicrotask(()=>el('chat-text').focus());
+ });
+ panel.append(strip);
+ return ()=>{
+  feed.replaceChildren();el('chat-read-all').click();
+ };
+}
 class Dock{
  constructor(desk){
   this.desk=desk;
@@ -33,7 +145,7 @@ class Dock{
   const role=add('role','角色属性',[el('game-points'),el('game-stats')]);
   launch(role,'角色');
   const bag=desk.all.get('bag'),pets=desk.all.get('pets');
-  bag.body.prepend(el('game-gold').parentNode,el('economy-header'),el('shop-open').parentNode,
+  bag.body.prepend(el('game-bag'),el('economy-header'),el('game-gold').parentNode,el('shop-open').parentNode,
    el('grant-equipment').parentNode);
   // Keep the selected item's actions beside its name even with a full starter bag.
   el('item-sort').before(el('item-equip'),el('item-use'));
@@ -84,6 +196,7 @@ class Dock{
    else panel.append(hint);
   });
   bind(battle,'jump-battle-hud');
+  game.field.mount(battle.body);
   el('pet-open').textContent='宠物指令';
   el('pet-open').title='打开宠物窗，选择成员后单独攻击、移动或归队';
   const notice=make('aside','combat-notice');
@@ -102,6 +215,7 @@ class Dock{
   for(const id of ['shop','storage']){
    const content=el('economy-'+id);
    const row=add(id,id==='shop'?'商店与工坊':'仓库与银行',[content],true,show=>{
+    if(id==='shop'&&!bag.xy)desk.place(bag);
     if(show)return;
     if(economy.service===id){
      economy.service=null;
@@ -112,11 +226,6 @@ class Dock{
    });
    mirror(desk,row,content,el(id+'-open'));
   }
-  const original=bag.change;
-  bag.change=show=>{
-   if(!show)for(const id of ['shop','storage'])desk.close(desk.all.get(id));
-   original(show);
-  };
   this.system=add('system','声音与显示',[],true);
   launch(this.system,'系统');
   nav.append(el('window-reset'));
@@ -125,6 +234,115 @@ class Dock{
   this.guide=new root.RemakeGuide(desk);
   this.choices=new Map();
   this.routes(map);
+  this.layout(nav,panel,commands);
+  game.npcs?.mount(desk);
+ }
+ layout(nav,panel,commands){
+  const {world}=this.desk;
+  const overview=make('div','overview');
+  overview.dataset.overlay='';
+  panel.append(overview);
+  const radar=control(panel,'overview-fold','收起小地图',()=>world.minimap.toggleOverview());
+  radar.title='切换小地图（N）';radar.setAttribute('aria-controls','overview');
+  radar.setAttribute('aria-expanded','true');radar.setAttribute('aria-keyshortcuts','N');
+  world.minimap.mountOverview(overview,radar);
+  const hero=world.game.card.card;
+  hero.setAttribute('role','button');hero.tabIndex=0;
+  hero.onclick=()=>el('open-role').click();
+  hero.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hero.click()}};
+  const team=el('battle-hud');
+  // Preserve the familiar left click for details and Shift for pet groups.
+  [world.game.card,...world.game.pets.cards].forEach(({card},slot)=>{
+   card.oncontextmenu=e=>{e.preventDefault();world.game.field.select(slot)};
+  });
+  const fold=control(team,'team-fold','收起队伍',()=>{
+   const folded=team.classList.toggle('folded');
+   fold.title=fold.textContent=folded?'展开队伍':'收起队伍';
+   fold.setAttribute('aria-expanded',String(!folded));
+  });
+  fold.title=fold.textContent;fold.setAttribute('aria-expanded','true');
+  commands.prepend(el('jump-battle-hud'));
+  commands.append(el('open-guide'),el('window-reset'));
+  toolStrip(el('travel'),'pin-travel','导航');
+  toolStrip(commands,'pin-actions','操作');
+  control(nav,'locate-shop','商店',()=>world.game.npcs.locate('shop')).title='寻找商人';
+  control(nav,'open-community','社区',()=>{
+   if(el('chat-panel').hidden)el('social-toggle').click();
+   el('social-friends').click();
+  });
+  for(const [id,key] of [['locate-shop'],['open-role','Y'],['jump-pet-panel','T'],['jump-game-gold','U'],
+    ['jump-skill-panel','I'],['open-community','O'],['jump-quest-panel','Q'],['open-map','M'],['open-system']]){
+   const button=el(id);
+   if(key&&!button.title){
+    button.setAttribute('aria-keyshortcuts',key);button.title=button.textContent+'（'+key+'）';
+   }
+   nav.append(button);
+  }
+  this.clearChat=chatStrip(panel);
+  bagIcons(this.shortcuts);
+  this.inventory=inventory(this.desk.all.get('bag').body);
+  for(const id of ['role','bag','pets','skills','quest','system']){
+   this.desk.all.get(id).shell.classList.add('native-panel');
+  }
+  this.roleValues={};
+  const body=this.desk.all.get('role').body;
+  for(const key of ['face','name','level','xp','hp','mp','str','dex','aim','luck','points']){
+   const field=this.roleValues[key]=make('span','role-'+key);
+   body.append(field);
+  }
+  const profile=make('div','pet-profile');
+  this.petValues={};
+  for(const key of ['face','name','level','xp','hp','mp','kind']){
+   const field=this.petValues[key]=make('span','profile-'+key);
+   profile.append(field);
+  }
+  this.desk.all.get('pets').body.prepend(profile);
+  // Portrait clicks and slot changes can also select without a DOM change event.
+  new MutationObserver(()=>this.petProfile()).observe(el('pet-vitals'),{childList:true});
+  el('pet-list').addEventListener('change',()=>this.petProfile());
+  const map=make('img','world-atlas');
+  map.src='ui/et009.png';map.alt='原版世界地图，仅供参照。请以当前出口和路线为准。';
+  map.title=map.alt;
+  this.desk.all.get('map').body.prepend(map);
+ }
+ petProfile(){
+  const pets=this.desk.world.game.pets,p=this.desk.session&&pets.selected();
+  portrait(this.petValues.face,p?p.kind+4:null);
+  const values=p?{name:pets.name(p.kind),level:p.level,kind:'#'+p.kind,
+   xp:p.next_xp?p.xp+' / '+p.next_xp:p.xp,hp:p.hp+' / '+p.max_hp,mp:p.mp+' / '+p.max_mp}:{name:'未选择宠物'};
+  for(const [key,field] of Object.entries(this.petValues)){
+   const value=String(values[key]??'');
+   if(field.textContent!==value)field.title=field.textContent=value;
+  }
+ }
+ actors(w){
+  const {player:p,game:g}=w;
+  this.inventory(w);this.petProfile();
+  portrait(this.desk.world.game.card.card,p.type);
+  for(const [slot,{card}] of this.desk.world.game.pets.cards.entries()){
+   const pet=g.pets?.list?.find(r=>r.place==='team'&&r.slot===slot);
+   portrait(card,pet?pet.kind+4:null);
+  }
+  portrait(this.roleValues.face,p.type);
+  const values={name:p.name,level:p.level,xp:g.next_xp?p.experience+' / '+g.next_xp:p.experience,
+   hp:p.stats.hp+' / '+g.max_hp,mp:p.stats.mp+' / '+g.max_mp,points:g.points};
+  for(const key of ['str','dex','aim','luck']){
+   values[key]=p.stats[key];
+   const plus=el('stat-'+key);
+   plus.title=plus.textContent;
+  }
+  for(const [key,value] of Object.entries(values)){
+   const field=this.roleValues[key];
+   if(field.textContent!==String(value))field.title=field.textContent=String(value);
+  }
+  for(const [i,b] of Array.from(el('skill-quick').children).entries()){
+   if(!b.firstElementChild){
+    const art=document.createElement('span');
+    const key=g.skills.rows[i]?.key;
+    if(root.RemakeShortcuts.icon(art,key))b.prepend(art);
+    if(key)this.shortcuts.source(b,'skill/'+key);
+   }
+  }
  }
  routes(map){
   const game=this.desk.world.game,guide=el('guide-map'),walk=el('walk-destination');
@@ -208,8 +426,13 @@ class Dock{
  sync(){
   this.shortcuts.sync();this.guide.sync();
   const {session,world}=this.desk;
-  if(!session){this.actor=this.entry=null;this.choices.clear();return}
+  if(!session){
+   this.actor=this.entry=null;this.choices.clear();this.clearChat();this.inventory(null);this.petProfile();
+   for(const field of Object.values(this.roleValues))field.title=field.textContent='';
+   return;
+  }
   const w=world.game.w;
+  this.actors(w);
   if(this.actor!==w.player.id){
    this.actor=w.player.id;this.choices.clear();
   }

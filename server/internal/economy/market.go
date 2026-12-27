@@ -20,8 +20,10 @@ type counter struct {
 }
 
 var (
-	shop    = counter{"57", "补给商人", "057", maps.Cell{89, 110}}
-	storage = counter{"84", "仓库管理员", "057", maps.Cell{93, 110}}
+	shop    = counter{"57", "普通道具商人", "057", maps.Cell{100, 104}}
+	storage = counter{"84", "仓库管理员", "057", maps.Cell{73, 84}}
+	// The clerk stands on a blocked tile behind the counter.
+	storageFoot = maps.Cell{72, 82}
 	// Restart invalidates open pages. Already committed operations are
 	// recovered by request ID in the session layer before checking a quote.
 	quoteKey = []byte(rand.Text())
@@ -61,7 +63,33 @@ func shopAt(zone string) counter {
 }
 
 func (n counter) near(a *maps.Atlas, c store.Character) bool {
-	return Near(a, c, n.zone, n.cell)
+	return (n != storage || Within(c.Cell, storageFoot, 3)) && Near(a, c, n.zone, n.cell)
+}
+
+// Counter returns the visible foot and the stricter transaction reach.
+// The storage approach tile must be reachable even when the foot is close.
+func Counter(a *maps.Atlas, c store.Character, target string) (foot maps.Cell, near, found bool) {
+	switch target {
+	case "shop":
+		n := shopAt(c.Map)
+		return n.cell, n.near(a, c), n.zone == c.Map
+	case "storage":
+		return storageFoot, storage.near(a, c), storage.zone == c.Map
+	}
+	return maps.Cell{}, false, false
+}
+
+func NearVault(a *maps.Atlas, c store.Character) bool {
+	return storage.near(a, c)
+}
+
+func Within(from, to maps.Cell, steps int) bool {
+	for axis, v := range to {
+		if delta := v - from[axis]; delta < -steps || delta > steps {
+			return false
+		}
+	}
+	return true
 }
 
 // Near requires a valid starting position and at most three legal steps to the NPC.
@@ -69,10 +97,8 @@ func Near(a *maps.Atlas, c store.Character, zone string, target maps.Cell) bool 
 	if c.Map != zone || !a.Valid(maps.Position{Map: c.Map, Cell: c.Cell, Layer: c.EntryLayer}) {
 		return false
 	}
-	for axis, v := range target {
-		if delta := v - c.Cell[axis]; delta < -3 || delta > 3 {
-			return false
-		}
+	if !Within(c.Cell, target, 3) {
+		return false
 	}
 	// Follow legal steps, not straight-line distance through walls.
 	// At most 49 cells are reachable in three king steps. Keep the

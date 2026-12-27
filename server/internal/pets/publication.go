@@ -91,6 +91,14 @@ func init() {
 			}
 		}
 	}
+	// Existing companions keep their growth curves, original acquisition
+	// gates and pity counters. Only newly collectible species are added.
+	for k, v := range combat.FieldCores() {
+		if !species[k].enabled {
+			species[k] = definition{v.Name, v.Race, v.Level, true}
+			newCores[k] = true
+		}
+	}
 	for _, x := range content.Current.Recipes {
 		k := [2]int{x[0], x[1]}
 		r := recipe{x[2], x[3], x[4]}

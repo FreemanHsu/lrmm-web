@@ -1,0 +1,502 @@
+/* R06, R16 at 1024 × 768. The corners follow the viewport in CSS pixels,
+   independently of the scene's projection. Dialogs remain above the HUD. */
+/* Centre the same 1280 × 820 surface, preserving the pointer conversion in
+   WorldScene. Cover the viewport without stretching the isometric tiles. */
+/* overflow:hidden still lets focus/scrollIntoView pan the whole HUD into
+   the cropped canvas margin. Only actual window bodies should scroll. */
+main.classic[data-phase=online],.classic #game-scene{overflow:clip}
+.classic #game-scene #world{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:auto;max-width:none;height:max(100dvh,64.0625vw);margin:0;
+}
+/* Authored attack pointer. Keep a native fallback for platforms without SVG cursors. */
+.classic #world[data-aim=attack]{
+ cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg stroke='%23291c32' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath fill='%23bb7440' d='M9 7L26 22L22 26L7 10Z'/%3E%3Cpath fill='%23e28b39' d='M14 1L21 8L8 21L1 14Z'/%3E%3Cpath fill='%23fcd679' d='M1 13L4 10L11 17L8 21Z'/%3E%3Cpath fill='%23fff0bc' d='M10 4L14 1L21 8L18 12Z'/%3E%3Cpath stroke='%23fff6c6' d='M5 11L11 5M15 15L23 22'/%3E%3C/g%3E%3C/svg%3E") 4 12,crosshair;
+}
+.classic #battle-panel #overview{
+ position:absolute;left:0;top:0;width:278px;height:142px;pointer-events:none;
+ background:url(../ui/minimap.png) no-repeat;
+}
+#overview canvas{
+ position:absolute;left:1px;top:2px;width:276px;height:138px;opacity:.72;
+ clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);image-rendering:pixelated;
+}
+#overview span{
+ position:absolute;top:2px;left:5px;white-space:pre;color:#fff;text-align:left;
+ font:600 12px/16px sans-serif;text-shadow:1px 1px 1px black,-1px 1px 1px black,1px -1px 1px black,-1px -1px 1px black;
+}
+.classic #battle-panel #overview-fold,.classic #battle-panel #team-fold{
+ position:absolute;width:22px;height:16px;margin:0;padding:0;border:none;border-radius:0;
+ min-height:0;min-width:0;color:transparent;background:transparent url(../ui/outright.png);overflow:hidden;
+}
+.classic #battle-panel #overview-fold{left:255px;top:2px;background-image:url(../ui/outleft.png)}
+.classic #battle-panel #overview[hidden]+#overview-fold{left:2px;background-image:url(../ui/outright.png)}
+/* Four party slots. Preserve empty sockets even for a solo player. */
+.classic #battle-panel #battle-hud{
+ position:absolute;top:3px;right:1px;left:auto;width:282px;height:70px;
+ display:block;overflow:visible;max-height:none;pointer-events:none;
+ background:url(../ui/mainup.png) 2px 0 no-repeat,url(../ui/mainupfaceout.png) 0 12px no-repeat,
+  url(../ui/mainupfaceout.png) 66px 12px no-repeat,url(../ui/mainupfaceout.png) 132px 12px no-repeat,
+  url(../ui/mainupfaceout.png) 196px 12px no-repeat;
+}
+.classic #battle-panel #team-fold{top:0;right:0;pointer-events:auto}
+.classic #battle-panel #battle-hud.folded{background:none;width:22px;height:16px}
+.classic #battle-panel #battle-hud.folded #team-fold{background-image:url(../ui/outleft.png)}
+.classic #battle-hud.folded .party-card{display:none}
+.classic #battle-panel #battle-hud .party-card{
+ position:absolute;top:12px;left:0;width:58px;height:58px;border-radius:50%;
+ padding:0;margin:0;border:0;box-shadow:none;background:none;pointer-events:auto;
+}
+.classic #battle-panel #battle-hud .party-card:nth-child(2){left:66px}
+.classic #battle-panel #battle-hud .party-card:nth-child(3){left:132px}
+.classic #battle-panel #battle-hud .party-card:nth-child(4){left:196px}
+.classic #battle-panel #battle-hud .party-card.selected{box-shadow:0 0 0 2px #ffee8a,0 0 6px #f70}
+.classic #battle-hud .party-card:hover{outline:1px solid #fff7d0}
+.classic #battle-panel #battle-hud .party-card.fighter{
+ outline:2px solid #ffef96;outline-offset:-1px;box-shadow:0 0 6px #ff8329;
+}
+.classic #battle-panel #field-orders{display:flex;gap:3px;flex-wrap:wrap}
+.classic #battle-panel #field-orders button{padding:2px 7px;flex:1}
+.classic #battle-panel #field-orders button[aria-pressed=true]{background:#894014;color:#fff2ac;box-shadow:inset 0 0 0 1px #ffd469}
+.classic #battle-panel #field-orders+label{display:block;font-size:12px;line-height:1.45;margin-block:4px}
+.classic #battle-hud .party-card::before,#role-face{
+ position:absolute;left:9px;top:9px;content:'';width:40px;height:40px;border-radius:50%;
+ background:transparent url(../ui/faces.png) var(--face,-40px -40000px) no-repeat;image-rendering:pixelated;
+}
+.classic #battle-hud :is(.party-portrait,.party-line),.classic #window-role #game-points{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.classic #battle-panel #battle-hud .party-bar{
+ position:absolute;margin:0;padding:0;width:29px;height:58px;left:0;top:0;border:0;
+ border-radius:0;font-size:0;text-shadow:none;overflow:hidden;background:url(../ui/mainuphpbar.png) no-repeat;
+ clip-path:inset(calc(100% - var(--fill,0%)) 0 0);pointer-events:none;
+}
+.classic #battle-panel #battle-hud .party-bar.mp{left:29px;background-image:url(../ui/mainupmpbar.png)}
+.classic #battle-panel #battle-hud .party-bar.xp{
+ width:55px;height:5px;left:1px;top:-9px;clip-path:inset(0 calc(100% - var(--fill,0%)) 0 0);
+ background:linear-gradient(#ffe58a,#fed744 60%,#f68e1c);
+}
+
+/* P3 · F1–F10, 33 px pitch, number and collapse share one seam. */
+.classic #battle-panel #hotbar{
+ position:absolute;top:clamp(78px,100dvh - 466px,115px);right:1px;bottom:auto;left:auto;
+ display:flex;flex-direction:column;align-items:flex-start;gap:2px;transform:none;
+ width:42px;height:354px;margin:0;padding:21px 0 0 5px;
+ border-radius:0;border:none;background:transparent url(../ui/mainright.png) no-repeat;
+}
+.classic #battle-panel #hotbar button{
+ background:none;min-width:0;min-height:0;font-size:12px;padding:0;margin:0;
+ border:none;border-radius:0;outline-offset:-1px;
+}
+.classic #battle-panel #hotbar button[draggable]{
+ display:grid;width:31px;height:31px;place-items:center;position:relative;
+ font-weight:600;color:#fff;background:#192c3b83;text-shadow:1px 1px 2px black;
+}
+.classic #battle-panel #hotbar button[draggable] span{line-height:14px;white-space:normal;pointer-events:none}
+.classic #battle-panel #hotbar button[draggable] small{
+ position:absolute;right:0;bottom:0;left:auto;top:auto;color:#ffffef;background:#53564a;
+ padding:0 1px;font:700 8px/10px monospace;text-shadow:none;pointer-events:none;z-index:1;
+}
+.classic #battle-panel #hotbar button[draggable]:hover{background:#fff9b660}
+.classic #battle-panel #hotbar button[data-inactive=true] span{opacity:.6;filter:grayscale(.8)}
+.classic #battle-panel #hotbar b{
+ position:absolute;left:0;bottom:0;padding:0 2px;background:#091827ad;color:white;font-size:11px;line-height:13px;
+}
+.classic #battle-panel #hotbar .skill-icon+b{color:#ff6547;font-size:14px}
+.classic #battle-panel .skill-icon{display:inline-block;width:30px;height:30px;background:url(../ui/skills.png) no-repeat;image-rendering:pixelated}
+.classic #battle-panel #hotbar .hotbar-page,.classic #battle-panel #hotbar .hotbar-fold{
+ position:absolute;top:0;left:0;width:20px;height:16px;color:transparent;overflow:hidden;
+ background:url(../ui/QSlotNum1.png) no-repeat;
+}
+.classic #battle-panel #hotbar .hotbar-page[data-page="2"]{background-image:url(../ui/QSlotNum2.png)}
+.classic #battle-panel #hotbar .hotbar-fold{left:20px;width:22px;background-image:url(../ui/outright.png)}
+.classic #battle-panel #hotbar.folded{background:none;height:16px;padding:0}
+.classic #battle-panel #hotbar.folded button:not(.hotbar-fold){display:none}
+.classic #battle-panel #hotbar.folded .hotbar-fold{background-image:url(../ui/outleft.png)}
+.classic #battle-panel #hotbar .hotbar-settings{
+ position:absolute;top:355px;left:0;width:42px;height:20px;background:linear-gradient(#7299ba,#193b5a);border-radius:3px;
+}
+.classic #battle-panel #hotbar-note:not(:empty){
+ top:22px;bottom:auto;left:auto;right:46px;width:max-content;max-width:min(260px,70vw);
+ font-size:13px;background:#070706e0;color:#fff9a4;
+}
+
+/* P10 · nine independent buttons, including the raised rollover drawings. */
+.classic #battle-panel #journey-nav{
+ top:auto;bottom:5px;right:1px;width:383px;height:44px;max-width:none;padding:0;
+ border:none;border-radius:0;box-shadow:none;overflow:visible;background:url(../ui/maindown.png) no-repeat;
+}
+.classic #battle-panel #journey-nav button{
+ position:absolute;bottom:0;left:0;width:42px;height:43px;padding:0;border:0;margin:0;
+ border-radius:0;background:transparent;color:transparent;text-shadow:none;
+}
+.classic #battle-panel #journey-nav button:is(:focus-visible,:hover,[aria-expanded=true]){
+ height:57px;background-image:var(--highlight);background-repeat:no-repeat;background-position:left bottom;
+}
+.classic #battle-panel #journey-nav button:hover:not(:focus-visible){outline:none}
+.classic #battle-panel #journey-nav #locate-shop{--highlight:url(../ui/maindown_store.png)}
+.classic #battle-panel #journey-nav #open-role{left:42px;--highlight:url(../ui/maindown_master.png)}
+.classic #battle-panel #journey-nav #jump-pet-panel{left:86px;--highlight:url(../ui/maindown_core.png)}
+.classic #battle-panel #journey-nav #jump-game-gold{left:128px;--highlight:url(../ui/maindown_item.png)}
+.classic #battle-panel #journey-nav #jump-skill-panel{left:172px;--highlight:url(../ui/maindown_skill.png)}
+.classic #battle-panel #journey-nav #open-community{left:215px;--highlight:url(../ui/maindown_commu.png)}
+.classic #battle-panel #journey-nav #jump-quest-panel{left:259px;--highlight:url(../ui/maindown_quest.png)}
+.classic #battle-panel #journey-nav #open-map{left:301px;--highlight:url(../ui/maindown_map.png)}
+.classic #battle-panel #journey-nav #open-system{left:347px;width:36px;height:44px;--highlight:url(../ui/maindown_sytem.png)}
+
+/* P0–1 · projection of the existing chat. The input row opens the only
+   composer, preserving recipient validation and the send confirmation. */
+.classic #battle-panel #chat-strip{
+ position:absolute;bottom:0;left:0;width:412px;height:108px;z-index:2;
+ background:url(../ui/chatoutline.png) no-repeat;display:flex;flex-direction:column;
+ padding:0 20px 22px 21px;gap:0;text-shadow:1px 1px 1px #000,-1px 0 1px #000;
+ font:600 12px/16px sans-serif;text-align:left;
+}
+.classic #chat-strip-feed{
+ flex:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere;
+ scrollbar-width:none;background:#15131178;color:#fff;
+}
+#chat-strip-feed [data-channel=private]{color:#ffaff4}
+#chat-strip-feed [data-channel=announcement]{color:#ffea77}
+#chat-strip-feed [data-channel=guild]{color:#7df9bf}
+#chat-strip-feed [data-channel=team]{color:#8ee5ff}
+#chat-strip[data-view=guild] #chat-strip-feed div:not([data-channel=guild]),
+#chat-strip[data-view=team] #chat-strip-feed div:not([data-channel=team]),
+#chat-strip[data-view=private] #chat-strip-feed div:not([data-channel=private]){display:none}
+.classic #chat-strip #status,.classic #chat-strip #battle-status{
+ position:static;display:block;max-height:32px;flex:none;
+ background:#15131178;color:#fff369;border-radius:0;overflow:auto;padding:0;text-align:left;
+}
+.classic #chat-strip #status{color:#fff}
+.classic #battle-panel #chat-strip button{
+ position:absolute;left:2px;width:16px;height:16px;min-height:0;margin:0;padding:0;
+ border-radius:0;background:none;overflow:hidden;color:transparent;border:none;
+}
+.classic #battle-panel #chat-strip .chat-read[aria-pressed=true]{outline:1px solid #fff593}
+#chat-read-guild{top:13px}#chat-read-team{top:31px}#chat-read-private{top:49px}#chat-read-all{top:67px}
+.classic #battle-panel #chat-strip #chat-scroll-up{left:394px;top:0}
+.classic #battle-panel #chat-strip #chat-scroll-down{left:394px;top:71px}
+#chat-fold{bottom:2px}
+.classic #battle-panel #chat-strip #chat-compose{
+ left:101px;bottom:1px;height:18px;width:309px;text-align:left;padding-left:7px;color:#3c4242;font-size:12px;
+}
+.classic>.remake-social{left:21px;bottom:1px;z-index:3}
+.classic>.remake-social #social-toggle{
+ display:block;text-align:center;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;width:80px;height:18px;min-height:0;
+ margin:0;padding:0;font:600 12px/18px sans-serif;color:#fff;text-shadow:0 1px #172d47;background:transparent;border:none;
+}
+.classic #battle-panel #chat-strip.folded{height:21px;background-position:bottom;padding:0}
+.classic #chat-strip.folded :is(button:not(#chat-fold,#chat-compose),#chat-strip-feed,#status){display:none}
+.classic #chat-strip.folded #chat-fold{transform:rotate(180deg)}
+.classic #chat-strip.folded #battle-status{position:absolute;bottom:23px;left:20px;width:370px}
+
+/* Browser-only actions occupy narrow strips outside the original controls. */
+.classic[data-phase=online] #entry,.classic .place:has(#world:not([hidden])) .hud,
+.classic #travel,.classic #combat-actions{
+ background:none;box-shadow:none;border:none;margin:0;padding:0;gap:2px;
+}
+.classic[data-phase=online] #entry{
+ top:3px;right:auto;left:287px;max-width:calc(100vw - 582px);z-index:2;
+}
+.classic[data-phase=online] #entry [role=status]:not(:empty){
+ position:absolute;left:0;top:24px;background:#152723db;max-width:calc(100vw - 582px);font-size:12px;
+}
+.classic .place:has(#world:not([hidden])) .hud{
+ top:3px;left:auto;right:352px;max-width:none;
+}
+.classic #position,.classic #motion{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+.classic #travel{
+ top:146px;left:3px;bottom:auto;display:grid;grid-template-columns:42px 122px 71px 71px;
+ max-width:none;overflow:visible;
+}
+.classic #travel select{width:122px;height:22px;font:12px/18px sans-serif;padding:0 2px;border-radius:2px}
+.classic #nearby-players{left:0;top:49px;bottom:auto;width:max-content;max-width:260px}
+.classic #nearby-players:empty{display:none}
+.classic #battle-panel #combat-actions{right:5px;bottom:66px}
+.classic #combat-actions .game-line{gap:2px}
+.classic[data-phase=online] #entry button,.classic #travel button,.classic .hud button,
+.classic #battle-panel #combat-actions button{
+ padding:0 6px;margin:0;min-height:22px;font-size:12px;line-height:18px;border:1px solid #344b57;
+ box-shadow:inset 0 1px #bdd3d8;border-radius:3px;background:linear-gradient(#718c92,#3f6069);
+ text-shadow:0 1px 1px #182d32;
+}
+.classic #battle-panel #combat-actions #battle-attack:enabled,.classic #travel #walk-start:enabled{
+ background:linear-gradient(#c87649,#883710);border-color:#663311;box-shadow:inset 0 1px #ffbd77;
+}
+.classic #battle-panel #combat-actions button:disabled,.classic #travel button:disabled{opacity:.75;color:#c1cecd}
+.classic #battle-panel #combat-notice{right:48px;bottom:93px}
+.classic #battle-panel #combat-notice:has(#game-check[hidden]):has(#actor-health:empty){display:none}
+.classic #battle-panel #target-strip{top:33px}
+.classic #battle-panel>#guide-tip{
+ left:4px;right:auto;top:auto;bottom:112px;max-width:407px;padding:2px 6px;
+ background:#071215a8;color:#ffe59b;border:0;border-radius:1px;text-shadow:1px 1px black;
+}
+
+/* The six common panels reuse the original title, rim and close target.
+   Keep live controls as DOM, including the web-only confirmations. */
+.classic #battle-panel .native-panel{
+ width:var(--width);max-height:calc(100dvh - 91px);padding:0;margin:0;border:0;
+ border-radius:0 0 10px 10px;background:transparent;color:#2d271c;box-shadow:none;
+ filter:drop-shadow(0 2px 3px #22160370);font:13px/1.4 sans-serif;
+}
+.classic #battle-panel .native-panel[data-active=true]{filter:drop-shadow(0 2px 4px #1e120693)}
+.classic #window-role{--width:329px;--panel:url(../ui/statuswin.png);--close:51px}
+.classic #window-bag{--width:292px;--panel:url(../ui/invenwin.png);--close:25px}
+.classic #window-pets{--width:304px;--panel:url(../ui/monsterinfo.png);--close:25px}
+.classic #window-skills{--width:261px;--panel:url(../ui/skillwin_New.png);--close:34px}
+.classic #window-quest{--width:356px;--panel:url(../ui/QuestLogMain.png);--close:51px}
+.classic #window-system{--width:261px;--panel:url(../ui/system_window_main.png);--close:34px}
+.classic #battle-panel .native-panel>header{
+ position:relative;height:58px;padding:0;margin:0;box-sizing:border-box;border:0;
+ background:var(--panel) top left no-repeat;
+}
+.classic #battle-panel .native-panel>header strong{
+ position:absolute;left:56px;top:24px;height:22px;width:136px;
+ font-size:14px;color:transparent;overflow:hidden;
+}
+.classic #battle-panel .native-panel>header button{
+ position:absolute;top:27px;right:var(--close);padding:0;margin:0;min-width:0;min-height:0;
+ width:20px;height:19px;border:0;border-radius:2px;background:transparent;color:transparent;
+}
+.classic #battle-panel .native-panel>header button:first-of-type{
+ right:calc(var(--close) + 30px);width:33px;height:17px;top:29px;color:#fff;
+ border-radius:2px;background:#31494a;font-size:11px;line-height:15px;
+}
+.classic #battle-panel .native-panel>header button:hover{box-shadow:inset 0 0 0 1px #fff09a}
+.classic #battle-panel .native-panel>.window-body{
+ position:relative;gap:7px;padding:5px 16px 12px;background:#cec4ae;
+ border:solid #fffbef;border-width:0 6px 7px;outline:1px solid #5c4826;outline-offset:-1px;
+ color:#322d23;scrollbar-width:thin;scrollbar-color:#686d65 #c5b89b;
+}
+.classic #battle-panel .native-panel>.window-body :is(strong,b,summary){color:#443423}
+.classic #battle-panel .native-panel>.window-body :is(small,#journey-status){color:#374e53}
+.classic #battle-panel .native-panel>.window-body :is(input,select){
+ border:1px solid #625840;background:#fffbeb;color:#30281b;border-radius:2px;padding:3px;min-height:22px;
+}
+.classic #battle-panel .native-panel>.window-body button{
+ padding:2px 6px;margin:0;min-height:22px;border:1px solid #354847;border-radius:3px;
+ color:white;background:linear-gradient(#73898b,#405c5e 50%,#597475);
+ box-shadow:inset 0 1px #a1b5b1;font:bold 12px/16px sans-serif;text-shadow:0 1px #30382e;
+}
+.classic #battle-panel .native-panel>.window-body button:disabled{
+ color:#ebe7d6;background:#76766d;opacity:1;box-shadow:none;border-color:#625e54;text-shadow:none;
+}
+.classic #battle-panel .native-panel>.window-body button:is([aria-pressed=true],:enabled:active){
+ background:#a54a1e;color:#fffad2;box-shadow:inset 0 0 3px #622015;
+}
+.classic #battle-panel .native-panel>.window-body button:is(:focus-visible,:enabled:hover){
+ outline:2px solid #a86603;outline-offset:0;
+}
+.classic #battle-panel .native-panel>:is(#economy-status,#pet-status){
+ padding:4px 12px;min-height:24px;font-size:12px;background:#4f6464;color:#fff1b7;
+ border:solid #fff9e6;border-width:1px 6px 6px;
+}
+.classic #battle-panel .native-panel>:is(#economy-status,#pet-status):empty{display:none}
+.classic #battle-panel .native-panel >.window-body[hidden]+:is(#economy-status,#pet-status){display:none}
+.classic #battle-panel .native-panel #bgm-controls{color:#273f3f;background:none;gap:8px;font-size:12px}
+.classic #battle-panel .native-panel #bgm-controls label{margin:0;color:#392914}
+.classic #battle-panel .native-panel #bgm-controls input{padding:0}
+.classic #world-atlas{width:100%;height:auto}
+.classic #battle-panel #window-map{width:min(535px,calc(100vw - 12px))}
+
+/* P11 · numerical fields bind to the base stats used by the + buttons. */
+.classic #battle-panel #window-role .window-body{
+ display:block;width:100%;height:276px;padding:0;border:none;outline:none;
+ background:var(--panel) 0 -58px no-repeat;
+}
+.classic #window-role .window-body>span,.classic #pet-profile>span{
+ position:absolute;display:block;overflow:hidden;text-align:center;white-space:nowrap;
+ height:20px;line-height:20px;font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;
+}
+.classic #window-role #role-face,.classic #pet-profile #profile-face{
+ left:30px;top:20px;width:40px;height:40px;border-radius:50%;
+ background:transparent url(../ui/faces.png) var(--face,-40px -40000px) no-repeat;
+}
+#role-name,#profile-name{left:90px;top:8px;width:217px;color:#fff;text-shadow:0 1px #283334}
+#role-level{left:136px;top:33px;width:81px}
+#role-xp{left:136px;top:58px;width:119px}
+#role-hp{left:80px;top:91px;width:80px}
+#role-mp{left:215px;top:91px;width:80px}
+#role-str,#role-dex,#role-aim,#role-luck,#role-points{left:101px;width:44px}
+#role-str,#stat-str{top:136px}#role-dex,#stat-dex{top:160px}
+#role-aim,#stat-aim{top:184px}#role-luck,#stat-luck{top:208px}#role-points{top:237px}
+.classic #battle-panel #window-role #game-stats button{
+ position:absolute;left:154px;width:19px;height:20px;min-height:0;overflow:hidden;
+ font-size:0;padding:0;margin:0;border:0;color:transparent;background:none;text-shadow:none;box-shadow:none;
+}
+.classic #battle-panel #window-role #game-stats button:disabled{backdrop-filter:grayscale(1);opacity:.6}
+
+/* P13 · position by the server slot, leaving the gaps after a move intact. */
+.classic #battle-panel #window-bag .window-body{
+ gap:6px;border:0;outline:none;padding:0 17px 13px;
+ background:#cec4ae var(--panel) 0 -58px no-repeat local;
+}
+.classic #battle-panel #window-bag #bag-gear{
+ position:relative;height:185px;margin:0 -17px;border:0;background:none;box-shadow:none;
+}
+#bag-gear .item-icon{position:absolute}
+#bag-character{position:absolute;left:99px;top:50px;width:93px;height:121px;object-fit:contain}
+.classic #battle-panel #window-bag #game-bag{
+ display:grid;grid-template-columns:repeat(5,32px);grid-template-rows:repeat(4,32px);grid-auto-rows:32px;
+ gap:4px 10px;margin-left:22px;padding:0;width:224px;height:140px;scrollbar-width:thin;
+ scrollbar-color:#676a62 #c4b496;overflow-y:auto;scroll-snap-type:y proximity;
+}
+.classic #window-bag #game-bag:empty::before{display:none}
+.classic #window-bag #game-bag li{
+ position:relative;margin:0;padding:0;list-style:none;min-width:0;
+ border:0;border-radius:2px;background:#bdbda3;scroll-snap-align:start;
+}
+.classic #battle-panel #window-bag #game-bag button{
+ position:absolute;inset:0;display:block;padding:0;width:32px;height:32px;
+ border:1px solid #262115;background:none;box-shadow:none;font-size:0;text-shadow:none;
+}
+.classic #window-bag #game-bag .item-icon{position:absolute;top:-1px;left:-1px}
+.classic #window-bag #game-bag li:not([data-qty="1"])::after{
+ content:attr(data-qty);position:absolute;bottom:0;right:0;padding:0 1px;
+ font:bold 11px/12px sans-serif;color:white;background:#1e2519ab;pointer-events:none;
+}
+.classic #battle-panel #window-bag #game-bag button[aria-pressed=true]{
+ background:#f4d46d;outline:2px solid #9f5610;outline-offset:0;
+}
+.classic #battle-panel #window-bag #economy-header{
+ margin:2px 12px 0;height:38px;gap:3px;padding:0 5px;border:0;color:#fff;background:#b9ab8e;
+}
+.classic #battle-panel #window-bag #economy-header button{padding-inline:4px}
+.classic #battle-panel #window-bag .game-line:has(#game-gold){
+ position:relative;padding-left:73px;height:28px;
+}
+.classic #battle-panel #window-bag #game-gold{width:109px;text-align:center;color:#352815}
+.classic #battle-panel #window-bag #grant-gold{
+ position:absolute;top:38px;right:0;width:113px;
+}
+.classic #battle-panel #window-bag .game-line:has(#shop-open){width:132px;margin-top:4px}
+.classic #battle-panel #window-bag #economy-panel{padding-top:4px}
+.classic #battle-panel #window-bag .game-line{gap:4px}
+
+/* P12 and P14 · original header, pet summary and real selection controls. */
+.classic #battle-panel #window-pets .window-body{padding-inline:11px}
+.classic #pet-profile{
+ position:relative;height:131px;margin:-5px -17px 0;background:var(--panel) 0 -58px no-repeat;
+}
+#profile-name{width:193px}
+#profile-kind{top:33px;left:136px;width:104px}
+#profile-level{top:76px;left:66px;width:42px}
+#profile-xp{top:76px;left:163px;width:119px}
+#profile-hp{top:101px;left:65px;width:81px}
+#profile-mp{top:101px;left:202px;width:81px}
+.classic #battle-panel #window-pets :is(#pet-slots details,#pet-groups){
+ background:#c1b698;border-color:#786a4e;border-radius:3px;
+}
+.classic #battle-panel #window-pets :is(#pet-vitals,#pet-preview){
+ background:#f3ecd8;border:1px solid #938367;border-radius:2px;
+}
+.classic #battle-panel #window-pets #pet-slots .pet-slot-grid{grid-template-columns:repeat(5,1fr)}
+.classic #battle-panel #window-pets #pet-slots .pet-slot-cell{
+ padding:2px;min-height:45px;min-width:0;white-space:normal;background:#bbbca1;
+ border:1px solid #463e29;box-shadow:none;
+}
+.classic #battle-panel #window-pets #pet-slots .pet-slot-cell[aria-pressed=true]{background:#e6c977;outline:2px solid #a86603}
+.classic #battle-panel #window-pets #pet-slots canvas+small{color:white}
+.classic #battle-panel #window-skills #skill-panel{padding:0;border:none}
+.classic #battle-panel #window-skills #skill-quick{grid-template-columns:repeat(3,minmax(0,1fr))}
+.classic #battle-panel #window-skills #skill-quick button{
+ display:flex;flex-direction:column;align-items:center;padding:2px 0;overflow:hidden;text-overflow:ellipsis;
+ white-space:normal;font-size:11px;
+}
+.classic #battle-panel #window-skills #skill-points,.classic #battle-panel #window-quest #quest-title{
+ padding:2px 4px;line-height:18px;color:#fff;text-align:center;background:linear-gradient(#b61432,#630012);
+}
+.classic #battle-panel #window-quest #quest-dialog{
+ min-height:84px;padding:8px;background:#eeeae1;border:1px solid #a69a84;border-radius:3px;
+}
+.classic #battle-panel #window-quest #quest-npc{color:#465f3d}
+
+/* Pinned on request. In the compact state the first button still explains
+   the affordance. Keyboard focus and mouse entry expose the other actions. */
+.classic #travel #center{grid-column:2}
+.classic #travel #pin-travel,.classic #battle-panel #combat-actions #pin-actions{
+ background:linear-gradient(#7c9ec3,#1c4977);border:1px solid #305381;color:#fff;
+ box-shadow:inset 0 1px #b0d1ed;
+}
+.classic #travel #pin-travel[aria-pressed=true],.classic #battle-panel #combat-actions #pin-actions[aria-pressed=true]{
+ color:#ffe686;box-shadow:inset 1px 1px 4px #112840;
+}
+.classic #battle-panel #combat-actions #pin-actions{order:1}
+.classic #travel #nearby-players{width:max-content}
+@media (hover:hover){
+ .classic #travel:not(:hover,:focus-within,.pinned)>:not(.tools-pin,#nearby-players),
+ .classic #combat-actions:not(:hover,:focus-within,.pinned)>:not(.tools-pin),
+ .classic #hotbar:not(:hover,:focus-within) .hotbar-settings{opacity:0}
+ .classic #world[data-moving=true]~#travel>#walk-stop,
+ .classic #battle-panel #combat-actions:has(#battle-stop:enabled)>.game-line{opacity:1}
+}
+@media(max-width:880px){
+ .classic #battle-panel #overview,.classic #battle-panel #overview-fold,.classic #battle-panel #battle-hud,
+ .classic #travel,.classic #battle-panel #combat-actions,.classic #battle-panel #chat-strip,
+ .classic>.remake-social,.classic #battle-panel>#guide-tip,.classic #battle-panel #journey-nav{zoom:.8}
+ .classic .place:has(#world:not([hidden])) .hud{right:232px}
+ .classic[data-phase=online] #entry{left:230px;max-width:calc(100vw - 460px)}
+ .classic #battle-panel #target-strip{top:42px;max-width:calc(100vw - 456px)}
+}
+@media(max-width:680px){
+ .classic .place:has(#world:not([hidden])) .hud{right:4px;top:61px}
+ .classic[data-phase=online] #entry{left:5px;top:90px;max-width:calc(100vw - 15px)}
+ .classic #battle-panel #target-strip{top:86px;left:auto;right:48px;max-width:52vw;transform:none}
+ .classic #battle-panel #chat-strip{bottom:48px}
+ .classic>.remake-social{bottom:49px}
+ .classic #battle-panel>#guide-tip{bottom:160px}
+ .classic #battle-panel #combat-actions{bottom:213px}
+ .classic #battle-panel #journey-nav{left:auto;right:2px;bottom:2px}
+ .classic #battle-panel #combat-notice{bottom:198px;max-width:230px}
+ .classic #battle-panel #hotbar{top:120px}
+ .classic #battle-panel .native-panel{max-height:calc(100dvh - 58px)}
+}
+@media(max-height:560px){
+ .classic #battle-panel #hotbar{zoom:.8;top:100px}
+ .classic #battle-panel .native-panel{max-height:calc(100dvh - 58px)}
+}
+@media(max-width:475px){
+ .classic #battle-panel #overview,.classic #battle-panel #overview-fold,.classic #battle-panel #battle-hud{zoom:.64}
+ .classic #battle-panel #hotbar{zoom:.74;top:144px}
+ .classic #battle-panel #journey-nav,.classic #battle-panel #chat-strip,.classic>.remake-social,
+ .classic #battle-panel>#guide-tip,.classic #battle-panel #combat-actions{zoom:.73}
+ .classic #battle-panel #combat-actions{right:45px;bottom:217px}
+ .classic #battle-panel #target-strip{top:51px;right:94px;max-width:45vw}
+ .classic .place:has(#world:not([hidden])) .hud{top:50px}
+}
+
+/* Web service extensions share the title strip and paper of the native
+   panels but keep a live title, quote, balance and keyboard controls. */
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment){
+ --paper:#cec4ae;--light:#2e281e;--rim:#fcf7ea;
+ border-width:4px;outline:1px solid #63523c;box-shadow:0 3px 5px #291a0e66;
+}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment)>header{
+ background:linear-gradient(#324744,#667f80 24%,#485e61);color:#fffefa;
+ text-shadow:1px 1px #293d40;padding:4px 8px;
+}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment) button{
+ font:bold 12px/16px sans-serif;min-height:22px;padding:3px 7px;
+ color:#fff;background:linear-gradient(#73898b,#405c5e 50%,#597475);
+ border:1px solid #354847;border-radius:3px;
+}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment) button:disabled{
+ background:#726d63;color:#fff6e0;opacity:1;
+}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment) :is(select,input){
+ color:#2e281e;background:#fff9e9;border:1px solid #887657;border-radius:2px;
+}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide,#window-equipment)
+ :is(.window-body strong,summary,#guide-detail,#gear-effective){color:#492f1f}
+.classic #battle-panel :is(#window-shop[data-branch=workshop],#window-map,#window-guide) :is(small,#guide-route,#travel-tip){
+ color:#264649;
+}
+.classic #battle-panel :is(#workshop,#route-map){
+ border:1px solid #91836c;background:#ddd2b9;
+}
+.classic #battle-panel #work-preview{background:#f5eedb;border:1px solid #aa9f88}
+.classic #battle-panel #work-confirm:enabled,.classic #battle-panel #window-map #route-exits button[aria-pressed=true]{
+ background:#944120;
+}

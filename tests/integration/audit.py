@@ -1,4 +1,4 @@
-"""Read-only accounting for the isolated 18972 acceptance characters."""
+"""Read-only accounting for the isolated 19040 acceptance characters."""
 from functools import lru_cache
 import json
 import os
@@ -59,7 +59,7 @@ def accounts(ids):
     env = {k: v for k, v in os.environ.items() if not k.startswith('PG')}
     env['PGOPTIONS'] = '-c default_transaction_read_only=on'
     result = subprocess.run(['psql','-XAt','-v','ON_ERROR_STOP=1','-w','-h',str(SOCKET),
-        '-U','lrmm_s1','-p','55437','-d','lrmm_s1_e2e','-c',sql],env=env,check=True,text=True,capture_output=True)
+        '-U','lrmm_s1','-p','55447','-d','lrmm_s1_e2e','-c',sql],env=env,check=True,text=True,capture_output=True)
     rows = {r['id']:r for r in map(json.loads,result.stdout.splitlines())}
     assert set(rows) == set(ids)
     return rows

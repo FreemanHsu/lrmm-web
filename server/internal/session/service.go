@@ -10,6 +10,7 @@ import (
 	rng "math/rand/v2"
 	"regexp"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -22,6 +23,9 @@ import (
 )
 
 type Request struct {
+	Branch          string `json:"branch,omitempty"`
+	ContactRevision int64  `json:"contact_revision,omitempty"`
+
 	Members      []string          `json:"members,omitempty"`
 	GuildVersion int64             `json:"guild_version,omitempty"`
 	Title        string            `json:"title,omitempty"`
@@ -101,6 +105,8 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
+	contactSeq atomic.Int64
+
 	transfers map[string]transfers
 	admission sync.RWMutex
 	edition   int64
@@ -131,6 +137,7 @@ type Service struct {
 }
 
 type lease struct {
+	contact         *npcContact
 	effects         []combat.Effect
 	autoPotionAt    int64
 	edition         int64

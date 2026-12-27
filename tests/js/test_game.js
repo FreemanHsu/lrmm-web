@@ -3,6 +3,8 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {advance,checkState,RemakeConnection}=require('../../web/src/core/connection.js');
 const {distance,nearest,dropText,hitAt,live,RemakeGame}=require('../../web/src/gameplay/panel.js');
+const {Field}=require('../../web/src/gameplay/field.js');
+const {Navigation}=require('../../web/src/world/navigation.js');
 
 const hero={id:'5001',slot:1,head:8569,type:0,name:'小雪',level:1,map:'003',cell:[100,90],
  stats:{str:6,dex:5,aim:5,luck:5,hp:100,mp:50},gold:'1000',experience:'9007199254740993'};
@@ -116,8 +118,12 @@ test('visible, living targets only, top sprite wins overlap, five-cell clicks us
  ui.w={...world,monsters:[mob,far,dead]};
  ui.monsters={options:ui.w.monsters.map(m=>({value:m.id}))};
  ui.drops={options:[{value:drop.id}]};
- ui.controls={attack:{click:()=>calls.push('attack')},pick:{click:()=>calls.push('pickup')}};
- ui.paint=()=>{};ui.approach=m=>calls.push('approach '+m.id);
+ ui.field=new Field(ui);
+ ui.world={assets:{nav:new Navigation(120,100,new Uint8Array(120*100))},
+  move(){calls.push('approach '+ui.field.pending.id);ui.net.inputSeq++;return true}};
+ ui.net={connected:true,state:{...snapshot,world:ui.w},inputSeq:0,game:action=>calls.push(action)};
+ ui.adventure={assist:{disarm(){}}};
+ ui.paint=()=>{};
  ui.click(hit,true);ui.click({...hit,id:dead.id});ui.click({...hit,id:'stale'});
  assert.deepEqual(calls,[]);
  ui.click(hit);ui.click({...hit,id:far.id});ui.click({action:'pickup',id:drop.id});

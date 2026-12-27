@@ -1,0 +1,188 @@
+package session
+
+import (
+	"strings"
+	"time"
+
+	"lrmm/internal/economy"
+	"lrmm/internal/maps"
+	"lrmm/internal/quests"
+)
+
+// Contacts live only on the authenticated lease. A revision disambiguates
+// requests from multiple windows; it is neither a credential nor a quote.
+type npcContact struct {
+	Target   string `json:"target"`
+	Branch   string `json:"branch"`
+	Revision int64  `json:"revision"`
+	Expires  int64  `json:"expires"`
+	Near     bool   `json:"near"`
+
+	actor, zone  string
+	epoch, entry int64
+}
+
+const (
+	dialogRange = 16
+	contactTTL  = 2 * time.Minute
+)
+
+// The visible character and the reachable point need not occupy one tile.
+// Only these local services have interactive branches.
+func (l *lease) servicePoint(target string) (foot maps.Cell, near, found bool) {
+	a, c := l.service.atlas, l.actor
+	switch target {
+	case "shop", "storage":
+		return economy.Counter(a, c, target)
+	case "pet":
+		return maps.Cell{91, 110}, economy.NearHome(a, c), c.Map == "057"
+	case "travel":
+		stop, ok := a.Stop(c.Map)
+		return stop.Cell, nearStation(a, c), ok
+	}
+	if id, ok := strings.CutPrefix(target, "quest:"); ok {
+		if point, ok := quests.Contact(c.Map, id); ok {
+			return point, economy.Near(a, c, c.Map, point), true
+		}
+	}
+	return maps.Cell{}, false, false
+}
+
+func (l *lease) branchAllowed(branch string) bool {
+	target := l.contact.Target
+	switch target {
+	case "shop":
+		return branch == "buy" || branch == "sell" || branch == "workshop"
+	case "storage", "pet", "travel":
+		return branch == target
+	case "quest:1":
+		if l.assets.Quests[1] == 0 {
+			// T558. Only the next answer is valid. The current page is
+			// lease-local, so closing before acceptance restarts the story.
+			next, ok := map[string]string{
+				"": "intro2", "intro2": "intro3", "intro3": "intro4",
+				"intro4": "intro5", "intro5": "quest",
+			}[l.contact.Branch]
+			return ok && branch == next
+		}
+	}
+	return strings.HasPrefix(target, "quest:") && branch == "quest"
+}
+
+// Run for every accepted step, not only on requests. Walking away and
+// returning must never reactivate an earlier selection.
+func (l *lease) refreshContact() {
+	n := l.contact
+	if n == nil {
+		return
+	}
+	if !l.state.Ready || n.epoch != l.state.Epoch || n.entry != l.state.EntryGeneration ||
+		n.zone != l.actor.Map || n.actor != l.actor.ID || l.actor.Stats.HP <= 0 ||
+		len(l.streams) == 0 || l.service.now().UnixMilli() >= n.Expires {
+		l.contact = nil
+		return
+	}
+	foot, near, ok := l.servicePoint(n.Target)
+	if !ok || !economy.Within(l.actor.Cell, foot, dialogRange) || n.Near && !near {
+		l.contact = nil
+		return
+	}
+	n.Near = near
+}
+
+func (l *lease) npc(r Request) Result {
+	if r.Epoch != l.state.Epoch {
+		return failure(409, "STALE_SESSION")
+	}
+	if r.EntryGeneration != l.state.EntryGeneration {
+		return failure(409, "STALE_ENTRY")
+	}
+	if !l.state.Ready || l.actor.Stats.HP <= 0 || len(l.streams) == 0 {
+		return failure(409, "INVALID_STATE")
+	}
+	var next npcContact
+	switch r.Action {
+	case "open":
+		if r.Branch != "" || r.ContactRevision != 0 {
+			return failure(422, "INVALID_REQUEST")
+		}
+		foot, near, ok := l.servicePoint(r.Target)
+		if !ok {
+			return failure(422, "INVALID_TARGET")
+		}
+		if !economy.Within(l.actor.Cell, foot, dialogRange) {
+			return failure(409, "TOO_FAR")
+		}
+		next = npcContact{Target: r.Target, Near: near, Expires: l.service.now().Add(contactTTL).UnixMilli(),
+			actor: l.actor.ID, zone: l.actor.Map, epoch: r.Epoch, entry: r.EntryGeneration}
+	case "choose", "close":
+		l.refreshContact()
+		if l.contact == nil || r.ContactRevision != l.contact.Revision || r.Target != l.contact.Target {
+			return failure(409, "STALE_NPC")
+		}
+		if r.Action == "close" {
+			if r.Branch != "" {
+				return failure(422, "INVALID_REQUEST")
+			}
+			l.contact = nil
+			return Result{200, map[string]bool{"closed": true}}
+		}
+		if !l.branchAllowed(r.Branch) {
+			return failure(422, "INVALID_TARGET")
+		}
+		next = *l.contact
+		next.Branch = r.Branch
+	default:
+		return failure(422, "INVALID_ACTION")
+	}
+	next.Revision = l.service.contactSeq.Add(1)
+	l.contact = &next
+	// Return a copy. HTTP encoding happens after releasing the lease lock.
+	return Result{200, next}
+}
+
+func (l *lease) requireContact(target, branch string, revision int64) string {
+	l.refreshContact()
+	n := l.contact
+	switch {
+	case revision == 0:
+		return "NPC_REQUIRED"
+	case n == nil || n.Revision != revision:
+		return "STALE_NPC"
+	case n.Target != target || n.Branch != branch:
+		return "NPC_REQUIRED"
+	case !n.Near:
+		return "TOO_FAR"
+	case l.motion.Moving || l.pending != nil:
+		return "INVALID_STATE"
+	}
+	return ""
+}
+
+// This guard runs only after receipt lookup. Domain rules still check
+// identities, routes, quotes, inventories, fees and quest prerequisites.
+func (l *lease) checkService(r Request) string {
+	switch r.Action {
+	case "buy", "sell":
+		return l.requireContact("shop", r.Action, r.ContactRevision)
+	case "craft", "enhance":
+		return l.requireContact("shop", "workshop", r.ContactRevision)
+	case "deposit", "withdraw", "bank_in", "bank_out", "pet_vault":
+		return l.requireContact("storage", "storage", r.ContactRevision)
+	case "pet_pocket", "pet_team":
+		// A withdrawal is named for its destination. Determine the source
+		// from the locked inventory, never from a client-supplied field.
+		for _, p := range l.assets.Pets {
+			if p.ID == r.Target && p.Place == "vault" {
+				return l.requireContact("storage", "storage", r.ContactRevision)
+			}
+		}
+	case "pet_mix", "pet_read", "pet_revive":
+		return l.requireContact("pet", "pet", r.ContactRevision)
+	case "quest_start", "quest_finish":
+		return l.requireContact("quest:"+r.Target, "quest", r.ContactRevision)
+	case "travel":
+		return l.requireContact("travel", "travel", r.ContactRevision)
+	}
+	return ""
+}

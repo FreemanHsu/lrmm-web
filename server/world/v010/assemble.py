@@ -93,19 +93,35 @@ def texture_check(textures, path):
         check(0<=t['sx']<t['sx']+t['w']<=w and 0<=t['sy']<t['sy']+t['h']<=h,path)
 
 
+def field_indexes(path):
+    lines = path.read_text().splitlines()
+    check(len(lines) == 2, 'gameplay index count')
+    result = []
+    for name, line in zip(('GAMEPLAY_ASSETS', 'FIELD_ITEM_ASSETS'), lines):
+        prefix = f'window.{name}='
+        check(line.startswith(prefix) and line.endswith(';'), name+' wrapper')
+        result.append(json.loads(line[len(prefix):-1]))
+    return result
+
+
 def actors(base, web, files, plans):
     pins = table(INV/'actors.tsv','kind')
-    extra = set(map(str,read(INV/'atlases.json')['new_atlases']))
+    atlas = read(INV/'atlases.json')
+    extra = set(map(str,atlas['new_atlases']))
+    field = set(map(str,atlas['field_atlases']))
     js = 'gameplay-assets.js'
     files[js] = sha((web/js).read_bytes())
-    packs = parsed(web/js)
+    packs, cores = field_indexes(web/js)
     previous = read(ROOT/'server/content/inventory/assets.json')['atlases']
+    extra.update(field - previous.keys())
     check(packs.keys()==previous.keys()|extra,'actor set')
     kinds = {str(k) for b in plans for z in b['existing_zones']+b['zones'] for k,*_ in z['spawns']}
     catalog = read(ROOT/'server/content/v07.json')['catalog']
     kinds.update(str(e['Kind']) for e in catalog['encounters'])
     kinds.update(catalog['companions']['pets'])
     check(len(kinds)==250,'distinct species')
+    check(len(field) == len(atlas['field_atlases']) == 68 and not field & kinds, 'field atlas set')
+    kinds.update(field)
     for key in sorted(kinds):
         p = packs[key]
         path = f'gameplay/{key}.png'
@@ -123,6 +139,15 @@ def actors(base, web, files, plans):
                 check(clip['steps'] and all(0<=s['texture']<len(p['textures']) and s['ms']>0
                                             for s in clip['steps']),path+' clip')
                 check(sum(s['ms'] for s in clip['steps'])==clip['duration'],path+' duration')
+    path = 'gameplay/cores.png'
+    species = table(ROOT/'server/content/inventory/monsters.tsv', 'key')
+    check(cores['atlas'] == path and len(cores['frames']) == 24, 'core atlas')
+    check(cores['races'] == {k:int(species[k]['race']) for k in packs}, 'core species')
+    for i, frame in enumerate(cores['frames']):
+        check((frame['sx'], frame['sy']) == (i%8*40, i//8*40)
+              and 0 < frame['w'] <= 40 and 0 < frame['h'] <= 40, 'core frame')
+    texture_check(cores['frames'], web/path)
+    files[path] = sha((web/path).read_bytes())
 
 
 def compile_package(base, web):
@@ -186,7 +211,7 @@ def compile_package(base, web):
                 i = x*256+y
                 check(mask[i//8] & (1<<(i%8)),f'{kind} outside base ground')
     actors(base,web,files,plans)
-    check(len(files)==221,'overlay size')
+    check(len(files)==268,'overlay size')
     blob = (json.dumps(atlas,separators=(',',':'))+'\n').encode()
     return blob,dict(schema=1,base=BASE,atlas=sha(blob),files=files,zones=report)
 

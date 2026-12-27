@@ -152,15 +152,17 @@ def maps(data, selected):
 
 def actors(data, web):
     import build_gameplay_assets as art
+    import build_field_assets as field
     catalog = table(INV/'actors.tsv','kind')
     js = web/'gameplay-assets.js'
-    check(sha(js.read_bytes())==read(INV/'atlases.json')['base'],'expected v0.9 cache')
+    atlas = read(INV/'atlases.json')
+    check(sha(js.read_bytes())==atlas['base'],'expected v0.9 cache')
     packs = parsed(js)
     check(sha((data/'script/monster.sct').read_bytes())==art.QUEST_MONSTER_SCT_SHA256,'monster.sct')
     mapping = {r[0]:int(r[2]) for r in art.rows('monster')}
     folder = OUT/'gameplay'
     folder.mkdir(exist_ok=True)
-    for kind in read(INV/'atlases.json')['new_atlases']:
+    for kind in atlas['new_atlases']:
         key = str(kind)
         row = catalog[key]
         name = row['source']
@@ -172,7 +174,23 @@ def actors(data, web):
         check(coverage['clips']==48 and not coverage['empty_source_frames'],key)
         packs[key] = pack
         print(kind,name,coverage['textures'],'textures',flush=True)
-    put_js('gameplay-assets.js','GAMEPLAY_ASSETS',packs)
+    # Some base sprites already had motion indexes but no published PNG.
+    # The original exporter still produces them in the base build directory.
+    for kind in atlas['field_atlases']:
+        key = str(kind)
+        if key not in packs:
+            packs[key] = field.export_field(kind, mapping[key], catalog[key], folder)
+        check(packs[key]['atlas'] == f'gameplay/{kind}.png', key+' field atlas')
+    species = table(ROOT/'server/content/inventory/monsters.tsv', 'key')
+    cores = field.export_cores(folder, {k:int(species[k]['race']) for k in packs})
+    write_gameplay(OUT, packs, cores)
+
+
+def write_gameplay(out, packs, cores):
+    with (out/'gameplay-assets.js').open('w') as stream:
+        for name, data in [('GAMEPLAY_ASSETS', packs), ('FIELD_ITEM_ASSETS', cores)]:
+            body = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+            stream.write(f'window.{name}={body};\n')
 
 
 def minimap(data, web):

@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {PetSlots}=require('../../web/src/gameplay/pets.js');
+const {PetSlots,RemakePets}=require('../../web/src/gameplay/pets.js');
 
 function slotFixture(){
  const list=[{id:'a',place:'team',slot:2,hp:42},{id:'b',place:'pocket',slot:0,hp:12},
@@ -10,7 +10,7 @@ function slotFixture(){
  const state={epoch:2,entry_generation:7,ready:true,world:{game:{version:1},player:{id:'1'}}};
  const net={connected:true,state,game:(...args)=>calls.push(args)};
  const make=()=>({dataset:{},append(){},setAttribute(){},getAttribute(){}});
- const pets={ui:{make},game:{net},version:1,data:{list,near:true},list:{value:'',onchange(){}},
+ const pets={ui:{make},game:{net,npcs:{authorized:()=>true}},vaultReady:RemakePets.prototype.vaultReady,version:1,data:{list,near:true,vault_near:true},list:{value:'',onchange(){}},
   selected:()=>list.find(p=>p.id===pets.list.value),label:p=>p.id};
  const slots=new PetSlots(pets);
  const cell=(place,i)=>slots.sections[place].cells[i].card;
@@ -57,9 +57,23 @@ test('dead pets cannot enter the team through swaps and remote vault operations 
  drag('team',2)('pocket',1);
  drag('pocket',1)('team',0);
  drag('pocket',0)('pocket',0);
- pets.data.near=false;
+ pets.data.vault_near=false;
  drag('pocket',0)('vault',0);
  drag('vault',79)('pocket',0);
  for(const i of [-1,3,0.5,NaN])slots.transfer(slots.capture('pocket',0),'team',i);
  assert.deepEqual(calls,[]);
+});
+
+test('double click recalls or deploys into a free slot, never a swap or vault transfer',()=>{
+ function double(f,place,slot){
+  f.click(place,slot);
+  const c=f.cell(place,slot);c.onpointerdown();c.onclick({detail:2});
+ }
+ const f=slotFixture();
+ double(f,'team',2);double(f,'pocket',0);double(f,'pocket',1);double(f,'vault',79);
+ assert.deepEqual(f.calls,[['pet_pocket',{target:'a',slot:2}],['pet_team',{target:'b',slot:0}]]);
+ f.pets.data.list.push({id:'e',place:'team',slot:0,hp:3},{id:'f',place:'team',slot:1,hp:7});
+ double(f,'pocket',0);
+ assert.equal(f.calls.length,2);
+ assert.match(f.slots.note.textContent,/已满/);
 });

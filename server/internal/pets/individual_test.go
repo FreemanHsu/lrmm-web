@@ -29,7 +29,7 @@ func TestV010PetAllCurves(t *testing.T) {
 			}
 		}
 	}
-	if count != 250 {
+	if count != 295 {
 		t.Fatal(count)
 	}
 }
@@ -41,7 +41,8 @@ func TestV010PetGrowthAndStorage(t *testing.T) {
 	}
 	p := &f.Assets.Pets[0]
 	prior := *p
-	f.check(Command{Action: "pet_revive", Target: p.ID}, "")
+	f.check(revive(p.ID), "")
+	f.Hero.Cell = [2]int{73, 84}
 	f.check(Command{Action: "pet_vault", Target: p.ID, Slot: 1}, "")
 	f.check(Command{Action: "pet_pocket", Target: p.ID, Slot: 2}, "")
 	f.check(Command{Action: "pet_team", Target: p.ID, Slot: 0}, "")
@@ -75,7 +76,7 @@ func TestV010PetDexPrivacyAndBackfill(t *testing.T) {
 		return raw["dex"].(guide), raw["names"].(map[int]string), raw["previews"].([]preview)
 	}
 	dex, names, rows := view()
-	if len(dex.Pets) != 0 || len(dex.Recipes) != 0 || dex.Total != 250 || dex.RecipesTotal != 120 || len(dex.Hints) != 5 || len(names) != 2 || len(rows) != 0 {
+	if len(dex.Pets) != 0 || len(dex.Recipes) != 0 || dex.Total != 295 || dex.RecipesTotal != 120 || len(dex.Hints) != 5 || len(names) != 2 || len(rows) != 0 {
 		t.Fatal(dex, names)
 	}
 	f.Assets.Pets = []store.Pet{create(2, 0, 1, 0), create(85, 1, 3, 0)}
@@ -84,6 +85,7 @@ func TestV010PetDexPrivacyAndBackfill(t *testing.T) {
 	if len(dex.Pets) != 2 || len(dex.Recipes) != 1 || dex.Recipes[0].Kind != 53 || names[53] == "" || len(rows) != 0 || f.Assets.PetDex != nil {
 		t.Fatal(dex, rows)
 	}
+	f.Hero.Cell = [2]int{73, 84}
 	f.check(Command{Action: "pet_pocket", Target: f.Assets.Pets[1].ID, Slot: 1}, "")
 	if !f.Assets.RecipeDex["2+85"] || !f.Assets.PetDex[85] {
 		t.Fatal(f.Assets)
@@ -167,7 +169,7 @@ func TestV010PetFullCollection(t *testing.T) {
 		}
 	}
 	dex := View(f.Atlas, f.Hero, f.Assets)["dex"].(guide)
-	if len(dex.Pets) != 250 || len(dex.Recipes) != 120 || len(dex.Hints) != 0 {
+	if len(dex.Pets) != 295 || len(dex.Recipes) != 120 || len(dex.Hints) != 0 {
 		t.Fatal(len(dex.Pets), len(dex.Recipes))
 	}
 	for i, r := range dex.Recipes {

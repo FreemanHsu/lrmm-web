@@ -1,4 +1,4 @@
-"""S5. Visible actions only, defaults and natural rolls on 18972."""
+"""S5. Visible actions only, defaults and natural rolls on the isolated e2e origin."""
 import json
 from pathlib import Path
 import subprocess
@@ -7,7 +7,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 from tests.e2e.market import browser as market
-from tests.e2e.windows import expose
+from tests.e2e.windows import counter, dismiss, expose, panels, talk, walk_to
 from tests.integration import audit
 
 battle,world,ui=market.battle,market.world,market.ui
@@ -15,6 +15,29 @@ record,command=world.record,battle.command
 ART=ROOT/'var/s5/browser'
 ART.mkdir(parents=True,exist_ok=True)
 ui.ART=ART
+
+# Walk the ordinary patrol routes instead of waiting for a respawn at a gate.
+# These are destinations, not assertions about the current position of a mob.
+PATROLS = {
+    85: [(74,43),(65,39),(58,47),(47,43),(39,34),(29,56),(28,73),(33,79),
+         (40,99),(45,99),(50,76),(51,72),(87,70),(94,75),(98,47),(92,46),(93,33)],
+    2: [(48,143),(55,148),(55,164),(49,166),(32,160),(35,174),
+        (27,182),(41,194),(32,206),(41,205),(47,210),(64,199),(73,211),
+        (72,199),(86,211),(89,198),(93,195)],
+    149: [(201,32),(190,31),(211,46)],
+    201: [(201,43),(189,37),(194,29)],
+    252: [(89,114),(85,111)],
+    216: [(220,191),(206,191),(197,202)],
+}
+
+
+def find_patrol(p,kind,route):
+    if not route:
+        return
+    options=p.locator(f'#monster-list option[data-kind="{kind}"]')
+    while not options.count() and route:
+        walk_to(p,route.pop(0))
+    assert options.count(),('no patrol on route',kind,world.state(p))
 
 
 def roster(p):
@@ -26,19 +49,36 @@ def byid(p,uid):
     return next(r for r in roster(p) if r['id']==uid)
 
 
+def caretaker(p):
+    if p.locator('#window-npc').count():
+        walk_to(p, (91, 110))
+        talk(p, 'pet', (91, 108))
+    else:
+        expose(p, '#pet-list')
+
+
 def pet(p,uid,act,slot=None):
+    transfer = act == 'vault' or (act in ('pocket', 'team') and byid(p,uid)['place'] == 'vault')
+    if act in ('revive', 'read'):
+        caretaker(p)
+    elif transfer and p.locator('#window-npc').count():
+        counter(p, 'storage')
+        panels(p, 'storage', 'pets')
     expose(p,'#pet-list')
     p.locator('#pet-list').select_option(uid)
     if slot is not None:
         p.locator('#pet-slot').fill(str(slot+1))
-    return command(p,'pet-'+act)
+    receipt = command(p,'pet-'+act)
+    if transfer:
+        # The warehouse covers the walking controls at the upper left.
+        dismiss(p, only=('storage',))
+    return receipt
 
 
 def stock(p):
-    market.panel(p)
-    p.locator('#shop-open').click()
+    counter(p)
     for slot,qty in [(2,3),(4,3),(5,1)]:
-        market.fill(p,f'shop-buy input[data-slot="{slot}"]',qty)
+        market.basket(p,slot,qty)
     command(p,'buy-submit')
     assert market.count(p,434)==3 and market.count(p,1330)==1
     market.panel(p,False)
@@ -66,7 +106,9 @@ def summary(p):
 
 
 def solo(p,uid,kind):
+    route=PATROLS.get(kind,[])[:]
     for _ in range(5):
+        find_patrol(p,kind,route)
         target=battle.choose(p,kind)
         expose(p,'#pet-list')
         p.locator('#pet-list').select_option(uid)
@@ -86,10 +128,14 @@ def solo(p,uid,kind):
 
 def hunt(p,kind,limit=15):
     prior={r['id'] for r in roster(p)}
+    route=PATROLS.get(kind,[])[:]
     for n in range(1,limit+1):
         if battle.health(p)[0]<60:
             battle.rest(p)
+        find_patrol(p,kind,route)
+        before=battle.xp(p)
         battle.victory(p,battle.attack(p,kind))
+        assert battle.xp(p)>before,('uncredited fight',kind,n)
         p.wait_for_timeout(300)
         for r in roster(p):
             if int(r['kind'])==kind and r['id'] not in prior:
@@ -100,6 +146,7 @@ def hunt(p,kind,limit=15):
 
 
 def mix(p,x,y,lose=False):
+    caretaker(p)
     main,sub=p.locator('#pet-main'),p.locator('#pet-sub')
     main.select_option(x)
     sub.select_option(y)
@@ -164,6 +211,8 @@ def run(browser):
     a,b=pages
     market.starter(a,0)
     stock(a)
+    walk_to(a,(91,110))
+    dismiss(a)
     command(a,'pet-grant-2')
     starter=roster(a)[0]['id']
     record('starter pet')
@@ -211,10 +260,12 @@ def run(browser):
     record('three pets',party=roster(a))
     ui.shot(a,'party')
     before=battle.xp(a)
+    find_patrol(a,149,PATROLS[149][:])
     battle.victory(a,battle.attack(a,149))
     assert battle.xp(a)>before
     for kind in (201,252,149,2,85):
         if summary(a)['pity']:break
+        find_patrol(a,kind,PATROLS[kind][:])
         battle.victory(a,battle.attack(a,kind))
     assert summary(a)['pity']
     world.nav(a,'006')

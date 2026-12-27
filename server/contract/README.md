@@ -4,7 +4,7 @@
 
 ## 请求与响应
 
-开发地址为 `http://[::1]:18904/`，浏览器验收使用 18972。服务接受同源 JSON 和 text/event-stream。登录请求在正文中传递 account、password 和 request_id。样例中的尖括号字段均为打码占位。凭据不得写入 URL 或 Web Storage。
+默认试玩地址为 `http://[::1]:19044/`，浏览器验收使用 `http://[::1]:19040/`。其他地址见[本机配置](../README.md#本机开发与旧档)。服务接受同源 JSON 和 text/event-stream。登录请求在正文中传递 account、password 和 request_id。样例中的尖括号字段均为打码占位。凭据不得写入 URL 或 Web Storage。
 
 每次同步先读 config。所有 POST 均需精确 Origin、application/json、X-CSRF-Token 等于 config.csrf 和独立防伪 Cookie。登录成功随机轮换防伪值，须重新读 config。会话及防伪 Cookie 均为 HttpOnly、SameSite=Strict、host-only、Path=/api/，名字含端口。同一 IPv6 主机的两个测试端口须使用隔离的浏览器上下文。S1 本机 HTTP 未启用 TLS。请求体最多 8192 字节，重复键、未知字段、null 与尾随数据均拒绝。请求号只允许 1–80 位 ASCII 字母、数字、下划线和连字符。
 
@@ -24,7 +24,7 @@
 
 ## 写入与未知结果
 
-登录后所有写携带 epoch、version、request_id，世界操作加 entry_generation 和对象修订。校验身份在先。同账号、同一操作号按方法、路径、规范正文摘要比对，跨代也不得再次结算。相同请求返回已存回执并带 replayed=true，不同正文 409 ID_CONFLICT。重放旧退出回执不撤销当前租约。S1 同一租约串行处理，无独立 pending 队列，202 仅用于选角。重复检查早于旧版本拒绝，过期身份不得读取回执。已拒绝 4xx 带 committed=false，未知传输或 5xx 只允许查询。数据库写入结果未知时，下一次读取先锁定租约并核对回执，网页仅查 state，另预留 GET /api/operations/{request_id} 给 S3 起的持久资产流水，结果过期转人工对账，禁止换号盲重试。不可用能力 501，禁用路由 404。旧 arm/delay/fault 仅用于历史实验，resync 合入快照恢复，teleporter 和两条任务特例改走普通 NPC 与任务，buy-one 合并到 buy。
+登录后所有持久写携带 epoch、version、request_id，世界操作加 entry_generation 和对象修订。校验身份在先。同账号、同一操作号按方法、路径、规范正文摘要比对，跨代也不得再次结算。相同请求返回已存回执并带 replayed=true，不同正文 409 ID_CONFLICT。重放旧退出回执不撤销当前租约。S1 同一租约串行处理，无独立 pending 队列，202 仅用于选角。重复检查早于旧版本拒绝，过期身份不得读取回执。已拒绝 4xx 带 committed=false，未知传输或 5xx 只允许查询。数据库写入结果未知时，下一次读取先锁定租约并核对回执，网页仅查 state，另预留 GET /api/operations/{request_id} 给 S3 起的持久资产流水，结果过期转人工对账，禁止换号盲重试。不可用能力 501，禁用路由 404。旧 arm/delay/fault 仅用于历史实验，resync 合入快照恢复，teleporter 和两条任务特例改走普通 NPC 与任务，buy-one 合并到 buy。
 
 |后续动作|前像与权威判断|成功与拒绝的最小检查|
 |---|---|---|
@@ -51,7 +51,32 @@ S1 的样例固定作为历史兼容输入。现版健康检查和 config 的 sc
 
 成功 200 回应 request_id、version（新资产版本）、result（中文摘要）。GET /api/operations/原号 仅能取回本账号 game 回执，重放有 replayed。传输异常只查原号，404 无法断言未提交。同代次要恢复同一操作只能用原号原体。新 epoch 核实原号无回执后旧租约已失效。提交结果未知时服务器通过锁定租约并查回执判定，存储持续不可用时终止该服务实例，需重启后查原号。变更批次先提交再发布，自动步进也记录独立编号。最近 32 条供快照查看，单号查询不受此限。
 
-world.game 仅发给自己，含 version、points、grants、auto、bag、target、rest、message、max_hp、max_mp、next_xp。公开实体只加 hp、max_hp、target_id。world.monsters 按视野投影怪物实例与动作，world.drops 仅列附近掉落实例、数量、坐标、保护及截止毫秒时间，mine 和 locked 逐收件人计算。保护 15 秒，120 秒过期。手动拾取须 5 步内可达，自动只拾本人。死亡回 057 安全点并更新入图代次。
+普通攻击按出手成员分为三类，均要求同图、目标存活、出手者至怪物不超过五格且直线通行。全选走 `attack`，`target` 是怪物实例，主人须能出手，各宠分开核距离。单主走 `hero_attack`，参数相同。单宠走 `pet_attack`，`target` 是出战宠的持久编号，`other` 是主人视野内的怪物实例。快照 `world.game.solo` 依次为空字符串、`hero`、宠物编号。攻击冷却按出手者保留，停攻不会清除敌方警戒。尸体短时留在附近，重新补位更换实例号。
+
+客户端可先发移动，等待对应输入序号的成功回执及位置同步，仍须以当次的入图代次、资产版本和目标实例提交攻击或拾取。单主移动 `hero_move` 使用与 `move` 相同的 x、y，宠物在原地等候，超出视野或换图后重新跟随。常规移动、导航、全队攻击和停攻恢复跟随。单宠移动目标要求从主人位置沿合法路径十二步内可达。
+
+world.game 仅发给自己，含 version、points、grants、auto、bag、target、rest、message、max_hp、max_mp、next_xp。公开实体只加 hp、max_hp、target_id。world.monsters 按视野投影怪物实例与动作，world.drops 仅列附近掉落实例、数量、坐标、保护及截止毫秒时间，mine 和 locked 逐收件人计算。普通掉物保护 30 秒，个人核心、个人材料和保底掉物保护至消失。全部 120 秒过期。手动拾取须在同格或合法一步内，自动只拾本人五步内的掉落物。死亡回 057 安全点并更新入图代次。
+
+## NPC 交谈
+
+保持存档版本 015。在线快照增加 `npc` 能力。交谈属于当前在线角色，离线时清除，只通过同源、带 CSRF 的 `POST /api/npc` 操作。交谈本身不写存档、资产或回执。每次传当前 `epoch` 和 `entry_generation`。
+
+1. 点击人物后发 `{"epoch":1,"entry_generation":1,"action":"open","target":"shop"}`。同图横纵差均不超过 16 格才能打开菜单。成功返回 `target`、初始为空的 `branch`、正整数 `revision`、过期时刻 `expires`（服务器 Unix 毫秒）和当前是否在服务范围的 `near`。
+2. 选择菜单时传 `action=choose`、同一 `target`、选定的 `branch` 和上次返回的 `contact_revision`（取 `revision` 值）。成功返回相同结构及新序号，旧序号当即失效。可以走近，不能自动成交。重新选分支不会延长有效期。
+3. 玩家确认后，用 `/api/game` 原业务字段加本次选择的 `contact_revision` 提交。角色须存活、停稳，沿合法边至服务点最多三步。报价、单价、资产版本和各玩法校验仍须分别通过。工坊详情 `GET /api/workshop` 也检查当前分支和位置。
+4. 关闭时传 `action=close`、`target` 和当前 `contact_revision`，成功返回 `{"closed":true}`。迟到的关闭不会撤销新选择。发出的资产操作仍按原号查回执。
+
+|服务目标 target|菜单分支 branch|受约束的 game 动作|
+|---|---|---|
+|shop|buy、sell、workshop|依次为 buy、sell、craft 或 enhance。商人由当前地图决定|
+|storage|storage|deposit、withdraw、bank_in、bank_out、pet_vault，以及从仓库发起的 pet_pocket、pet_team|
+|pet|pet|pet_revive、pet_mix、pet_read。卷轴复活和随身操作保持独立|
+|quest:任务号|quest|quest_start、quest_finish，须对应同一任务号|
+|travel|travel|travel，按当前站点核目的地和价格|
+
+057 德比的 `quest:1` 首次接取沿历史记录 T558 的顺序交谈。任务状态为 0 时，`open` 后连续五次 `choose`，分支依次为 `intro2`、`intro3`、`intro4`、`intro5`、`quest`。每次使用前一步的新序号。跳步或倒退返回 422 `INVALID_TARGET`，保留当前页。直到进入 `quest` 才能另外确认接取，交谈本身不改变任务。接取前关闭或过期后须从头交谈。已接取或已完成时直接选择 `quest`。其他任务沿用单次选择。
+
+每个租约只有一项选择。序号只用于区分先后，不包含身份凭据。开启另一对话、达到两分钟期限、走出交谈范围、进入服务区后再离开、死亡、切图、最后一个事件流断开或会话结束都会使原选择失效。缺失或选错分支返回 `NPC_REQUIRED`，过期或序号不符返回 `STALE_NPC`，尚未靠近返回 `TOO_FAR`，移动中返回 `INVALID_STATE`。同账号、同请求号、同正文的已提交回执优先于上述校验。原请求含序号时，不能用新序号重写旧请求。面对面玩家交易仍使用 `/api/trade`。
 
 ## S4 扩展 · Schema 4
 
@@ -63,7 +88,7 @@ buy、sell 传 npc、quote、十进制字符串总价 price，lines 每行有 sl
 
 world.game.pets 是本人宠物快照，list 含持久 ID、种类、位置、槽、等级、经验、HP/MP 与上限、继承和腰带。pity 按种类记录未掉次数，mix_skill 记录技巧，previews 仅列口袋内有向组合。world.pets 和 entities 各自的 pets 仅投影视野内的出战实例、类型、位置、阵位、等级、HP 条、动作和目标。独战不播主人攻击动作。商店增加 4、5 号货位。
 
-沿用 /api/game。pet_grant 的 target 为 "2" 或 "85"，其余宠物命令 target 均为持久实例号。pet_team、pet_pocket、pet_vault 用 0 起 slot，已占时双向核验后交换。pet_revive 使用出生点附近服务，pet_scroll 用 434。pet_hp、pet_mp 使用对应药水。pet_equip、pet_unequip 操作 1330。pet_mix 指定主宠和 other 副宠，提交带 confirm，随机结果和扣款同回执。pet_attack 的 other 是怪物实例，pet_follow 回到跟随。/api/move 增加 pet_move，以 target、x、y 指挥一只宠物，沿用入图和输入序号。新图重新跟随，不保存单独行走路径。参见[规则](../internal/pets/README.md)。
+沿用 /api/game。pet_grant 的 target 为 "2" 或 "85"，其余宠物命令 target 均为持久实例号。pet_team、pet_pocket、pet_vault 用 0 起 slot，已占时双向核验后交换。pet_revive 使用出生点附近服务，price 必须与界面显示的 world.game.pets.revive_cost 一致，格式为十进制整数字符串。缺价或变价时返回 PRICE_CHANGED，不扣费，已提交的旧单仍按原号和原文查回执。pet_scroll 用 434。pet_hp、pet_mp 使用对应药水。pet_equip、pet_unequip 操作 1330。pet_mix 指定主宠和 other 副宠，提交带 confirm，随机结果和扣款同回执。pet_attack 的 other 是怪物实例，pet_follow 回到跟随。/api/move 增加 pet_move，以 target、x、y 指挥一只宠物，沿用入图和输入序号。新图重新跟随，不保存单独行走路径。参见[规则](../internal/pets/README.md)。
 
 ## S6 扩展 · Schema 6
 

@@ -10,13 +10,27 @@ import (
 	"lrmm/internal/store"
 )
 
+// Keep the old deterministic tutorial scenarios independent of the live roster.
+func legacyArena(atlas *maps.Atlas, rates Rates, seed [32]byte, prefix string) *Arena {
+	a := emptyArena(atlas, rates, seed, prefix)
+	all := allSpawns()
+	for i := range all {
+		s := &all[i]
+		if !atlas.Valid(maps.Position{Map: s.zone, Cell: s.home, Layer: s.layer}) {
+			panic("invalid published combat spawn: " + s.name)
+		}
+		a.mobs = append(a.mobs, a.birth(s))
+	}
+	return a
+}
+
 func fixture(t *testing.T) (*Arena, Player) {
 	t.Helper()
 	atlas, err := maps.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	a := newArena(atlas, Standard, [32]byte{1}, "test")
+	a := legacyArena(atlas, Standard, [32]byte{1}, "test")
 	p := Player{Hero: store.Character{ID: "a", Level: 1, Experience: "0", Map: "003", Cell: maps.Cell{24, 182}, Stats: store.Templates()[0].Stats}}
 	return a, p
 }

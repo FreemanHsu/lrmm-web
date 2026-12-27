@@ -3,7 +3,9 @@
 | 目的 | 入口 |
 | --- | --- |
 | 第一次启动 | [根目录说明](../README.md) · [开发服与存档](../server/README.md) |
-| 了解玩法和限制 | [试玩指南](PLAY.md) |
+| 了解玩法和限制 | [试玩指南](PLAY.md) · [出生到首次合成](../server/README.md#从出生到首次合成) |
+| 调整城镇人物与野外怪物 | [NPC 交谈](../server/contract/README.md#npc-交谈) · [野外规则](../server/internal/combat/README.md#野外行为) · [六图实走](VALIDATION.md#野外实走) |
+| 从旧版更新 | [端口与旧档](../server/README.md#本机开发与旧档) · [重建素材](../server/world/README.md) · [内容兼容与回退](../server/content/PUBLISH.md) |
 | 修改代码 | [开发指南](DEVELOPMENT.md) · [架构与数据流](ARCHITECTURE.md) · [Web 契约](../server/contract/README.md) · [贡献流程](../CONTRIBUTING.md) |
 | 构建和验证 | [资源管线](../server/world/README.md) · [测试分层](VALIDATION.md) |
 | 管理实例 | [安装与恢复](../server/deploy/README.md) · [内容发布](../server/content/PUBLISH.md) · [归档](../server/internal/archives/README.md) |

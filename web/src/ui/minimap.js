@@ -91,6 +91,29 @@
    this.canvas.addEventListener?.('pointercancel',this.leave);
    this.destroyed=false;this.clear();
   }
+  // Both views share one terrain, projection, party visibility and epoch check.
+  mountOverview(node,trigger){
+   this.overview=node;
+   this.overviewToggle=trigger;
+   this.radar=this.doc.createElement('canvas');
+   this.radar.width=this.canvas.width;this.radar.height=this.canvas.height;
+   this.radarCtx=this.radar.getContext('2d');
+   this.radarLabel=this.doc.createElement('span');
+   node.append(this.radar,this.radarLabel);
+   this.lastPaint=null;
+  }
+  toggleOverview(){
+   if(!this.overview)return;
+   this.overview.hidden=!this.overview.hidden;
+   if(this.overviewToggle){
+    this.overviewToggle.setAttribute('aria-expanded',String(!this.overview.hidden));
+    this.overviewToggle.textContent=this.overview.hidden?'展开小地图':'收起小地图';
+   }
+   if(this.overview.hidden&&this.panel.hidden)return this.blank('正在同步当前位置。');
+   this.radarLabel.textContent='';
+   this.radarCtx.clearRect(0,0,this.radar.width,this.radar.height);
+   this.lastPaint=null;
+  }
   showHint(event){
    if(!this.tip)return;
    const hints=this.terrain?.native?.hints;
@@ -111,6 +134,10 @@
   }
   blank(message){
    if(this.canvas.hidden&&this.status.textContent===message&&this.lastPaint===null)return;
+   if(this.overview){
+    this.radarCtx.clearRect(0,0,this.radar.width,this.radar.height);
+    this.radarLabel.textContent='';
+   }
    this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);this.canvas.hidden=true;
    this.leave();
    this.canvas.setAttribute('aria-label','等待当前地图与位置');
@@ -271,7 +298,7 @@
    if(!finitePoint(player?.cell)||!finitePoint(player?.pos)||!integer(player.cell.x,0,data.width-1)||!integer(player.cell.y,0,data.height-1)){
     this.blank('当前位置尚未同步。');return;
    }
-   if(this.panel.hidden){
+   if(this.panel.hidden&&(!this.overview||this.overview.hidden)){
     // Reopening can expose the old canvas before the next scene frame.
     // Drop the marker and coordinates once, retaining the terrain cache.
     if(this.lastPaint!==null)this.blank('正在同步当前位置。');
@@ -327,6 +354,12 @@
    const aria=`${label}，当前位置 ${player.cell.x}，${player.cell.y}`+(notice?'，'+notice:'')+team+
     (allies.length?'，同屏队友 '+allies.length+' 人':'');
    if(this.canvas.getAttribute?.('aria-label')!==aria)this.canvas.setAttribute('aria-label',aria);
+   if(this.overview&&!this.overview.hidden){
+    this.radarCtx.clearRect(0,0,width,height);
+    this.radarCtx.drawImage(this.canvas,0,0);
+    const text='《 '+label+' 》\nX: '+player.cell.x+',  Y: '+player.cell.y;
+    if(this.radarLabel.textContent!==text)this.radarLabel.textContent=text;
+   }
    this.lastPaint=key;
   }
   destroy(){

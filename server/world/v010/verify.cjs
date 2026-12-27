@@ -22,6 +22,65 @@ function load(file) {
 }
 load('gameplay-assets.js');
 load('remake-frontier.js');
+const fields = require('./data/atlases.json').field_atlases;
+const installed = require('../../../assets-manifest.json');
+const baseSprites = require('../../content/inventory/assets.json').atlases;
+const spritePins = require('../../content/sprites.json');
+const cores = window.FIELD_ITEM_ASSETS;
+assert.equal(cores.atlas, 'gameplay/cores.png');
+assert.equal(cores.frames.length, 24);
+assert.deepEqual(cores.frames[8], {sx:0,sy:40,dx:4,dy:4,w:32,h:31});
+assert.equal(cores.races[1], 0);
+assert.equal(cores.races[2], 1);
+assert.equal(new Set(fields).size, 68);
+assert.equal(Object.keys(window.GAMEPLAY_ASSETS).length, 321);
+assert.equal(Object.keys(installed).filter(k => /^gameplay\/\d+\.png$/.test(k)).length, 318);
+// The server resolves the same aliases before constructing its HTTP allowlist.
+const aliases = {354:374,355:373,1311:1318};
+const banks = new Map();
+const verified = new Set();
+for (const [kind, pack] of Object.entries(window.GAMEPLAY_ASSETS)) {
+  const target = aliases[kind] || kind;
+  assert.equal(pack.atlas, 'gameplay/' + target + '.png');
+  assert.match(installed[pack.atlas], /^[a-f0-9]{64}$/);
+  // The client shares one Image per animation bank, including banks with
+  // multiple published names. Check both the file and its frame coordinates.
+  assert.match(pack.source, /^mh\d{3,4}$/);
+  const bank = banks.get(pack.source);
+  if (bank) {
+    assert.equal(installed[pack.atlas], installed[bank.atlas], pack.source);
+    assert.deepEqual(pack.textures, bank.textures, pack.source);
+    assert.deepEqual(pack.clips, bank.clips, pack.source);
+  } else {
+    banks.set(pack.source, pack);
+  }
+  // A staged overlay excludes the base inventory images.
+  if ((!process.argv[2] || manifest.files[pack.atlas]) && !verified.has(pack.atlas)) {
+    assert.equal(digest(fs.readFileSync(path.join(overlay, pack.atlas))), installed[pack.atlas], pack.atlas);
+    verified.add(pack.atlas);
+  }
+  if (aliases[kind]) {
+    assert.equal(installed['gameplay/' + kind + '.png'], undefined);
+    assert.equal(baseSprites[kind], installed[pack.atlas]);
+    assert.deepEqual(pack, window.GAMEPLAY_ASSETS[target]);
+  }
+}
+assert.equal(banks.size, 286);
+assert.equal(verified.size, process.argv[2] ? 162 : 318);
+for (const kind of fields) {
+  const pack = window.GAMEPLAY_ASSETS[kind];
+  const file = 'gameplay/' + kind + '.png';
+  assert.equal(pack.atlas, file);
+  assert.equal(Object.keys(pack.clips).length, 48);
+  assert.ok(Number.isInteger(cores.races[kind]) && cores.races[kind] >= 0 && cores.races[kind] < 8);
+  assert.match(installed[file], /^[a-f0-9]{64}$/);
+  assert.equal(installed[file], spritePins[file] || baseSprites[kind], file);
+}
+for (const file of ['gameplay-assets.js', cores.atlas]) {
+  assert.equal(installed[file], spritePins[file], file);
+  assert.equal(digest(fs.readFileSync(path.join(overlay, file))), installed[file], file);
+}
+console.log(fields.length, 'additional wild species,', cores.frames.length, 'core frames');
 const pt = ([x,y]) => ({x,y});
 let count = 0, spawns = 0;
 for (const band of plans) {

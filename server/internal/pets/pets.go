@@ -163,8 +163,8 @@ func Gain(p *store.Pet, xp int) {
 	}
 }
 
-// MixTerms carries the price and probability the web player confirmed.
-// Only the internal simulation and domain tests call Apply without a quote.
+// MixTerms carries the confirmed price and, for mixing, the probability.
+// A paid revival always needs the displayed GP amount.
 type MixTerms struct {
 	Price  string
 	Chance int
@@ -225,7 +225,7 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 	near := economy.NearHome(atlas, ch.Hero)
 	switch cmd.Action {
 	case "pet_team", "pet_vault", "pet_pocket":
-		return move(ch, p, cmd, near)
+		return move(ch, p, cmd, economy.NearVault(atlas, ch.Hero))
 	case "pet_mix":
 		return mix(ch, i, cmd, near, roll)
 	}
@@ -242,12 +242,16 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 			if !near {
 				return "TOO_FAR"
 			}
-			bound, code := economy.Spend(ch, tuning.Current().ReviveGP)
+			fee := tuning.Current().ReviveGP
+			if cmd.Terms == nil || cmd.Terms.Price != strconv.Itoa(fee) {
+				return "PRICE_CHANGED"
+			}
+			bound, code := economy.Spend(ch, fee)
 			if code != "" {
 				return code
 			}
 			p.Bound = p.Bound || bound
-			ch.Op.Result = fmt.Sprintf("复活%s，-%d GP", name, tuning.Current().ReviveGP)
+			ch.Op.Result = fmt.Sprintf("复活%s，-%d GP", name, fee)
 		} else {
 			scroll, ok := economy.TakeOne(a, 434)
 			if !ok {
