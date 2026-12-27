@@ -9,6 +9,7 @@ import tempfile
 
 from ..lab import ROOT, CONTENT, digest
 from ..source_catalog import source_catalog
+from ..upgrade.run import PINS as UPGRADE_FILES
 
 HERE = Path(__file__).resolve().parent
 CAT = ROOT/'server/content/v010.json'
@@ -20,6 +21,7 @@ EXPECTED = {(1,2,354):0,(1,2,355):0,(1,2,356):0,
 
 def book():
     # Used by observe.py for the pinned, installed client-11 sessions only.
+    assert digest(CAT)==UPGRADE_FILES['content/v010.json']
     cat = json.loads(CAT.read_bytes())
     assert cat['id']==CONTENT
     return _rows(cat)

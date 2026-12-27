@@ -6,6 +6,24 @@ from . import fixture as f
 
 
 class SkillFixture(unittest.TestCase):
+    def test_port_guards(self):
+        current = (f.ROOT/'server/acceptance/s8b/main.go').read_bytes()
+        prior = current.replace(b'55447', b'55437').replace(b'maps.Cell{180, 105}', b'maps.Cell{191, 128}')
+        self.assertEqual(f._template(prior), prior.decode())
+        self.assertEqual(f._template(current), current.decode())
+        for bad in (current.replace(b'55447', b'55437', 1),
+                    current.replace(b'55447', b'55448'),
+                    current.replace(b'180, 105', b'180, 106'),
+                    current.replace(b'180, 105', b'191, 128'),
+                    current.replace(b'current_schema()', b'other_schema()')):
+            with self.assertRaises(AssertionError):
+                f._template(bad)
+        site = SimpleNamespace(root=f.ROOT, profile=f.ROOT/'mock', system_id='222')
+        rendered = f.render(site, False, skills=True)
+        self.assertEqual(rendered.count('55447'), 4)
+        self.assertNotIn('55437', rendered)
+        self.assertIn('maps.Cell{180, 105}', rendered)
+
     def test_scoped_edition(self):
         site=SimpleNamespace(root=f.ROOT, profile=f.ROOT/'mock', system_id='222')
         standard=f.render(site,False)

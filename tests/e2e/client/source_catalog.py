@@ -6,7 +6,8 @@ import json
 from .lab import CONTENT, ROOT
 
 CATALOG = ROOT/'server/content/v010.json'
-HEAD_CONTENT = 'eaa1b2cce72d3861b8fc75e536f005237dcde08ada09bcf79ae5b7e2374b6b80'
+HEAD_CONTENT = '81b85b12e8f5e88ae924b6ffd4d370671a4d8807a512c3f703e70a6d585238b1'
+PHASE_13 = 'eaa1b2cce72d3861b8fc75e536f005237dcde08ada09bcf79ae5b7e2374b6b80'
 
 
 def fingerprint(catalog):
@@ -15,10 +16,31 @@ def fingerprint(catalog):
 
 
 def prior_edition(publication):
-    """Undo only the reviewed 057 moves on a copy, including for extension fixtures."""
+    """Restore reviewed 015 deltas on a copy, including for extension fixtures."""
     assert publication['id'] == fingerprint(publication['catalog'])
     prior = deepcopy(publication)
     catalog = prior['catalog']
+    baseline = json.loads((ROOT/'tests/e2e/client/upgrade/field_prior.json').read_bytes())
+    for rows, id_key, route in ((catalog['quests'], 'id', 'route'),
+                                (catalog['extension']['Quests'], 'ID', 'Route')):
+        for q in rows:
+            key = str(q[id_key])
+            if key in baseline['routes']:
+                old, new = baseline['routes'][key]
+                assert q[route] == new
+                q[route] = old
+    companions = catalog['companions']
+    for key in ('pets', 'growth', 'cores'):
+        for added in baseline['added']:
+            del companions[key][added]
+    # The offline "old" overlay has no 232 anywhere, including the new 161 field.
+    removed = '232' not in companions['pets']
+    catalog['encounters'] = [row for row in baseline['encounters'] if not removed or row['Kind'] != 232]
+    del catalog['pace']['habitats']
+    prior['counts'].update(encounters=len(catalog['encounters']), pets=len(companions['pets']),
+                           monsters=len({row['Kind'] for row in catalog['encounters']}))
+    if publication['id'] == HEAD_CONTENT:
+        assert fingerprint(catalog) == PHASE_13
     counters = catalog['market']['npcs']
     assert counters['57'] == ['普通道具商人', '057', [100, 104]]
     assert counters['84'] == ['仓库管理员', '057', [73, 84]]

@@ -1,4 +1,5 @@
 """Build a pinned test-only variant of the S8-B synthetic fixture in a private folder."""
+from hashlib import sha256
 import json
 import os
 import re
@@ -14,13 +15,26 @@ SKILLS = 'high9'
 SKILLS_KIND = 'skills-archer180-v1'
 STORAGE = frozenset(('high7','high14','high15','high16'))
 STORAGE_KIND = 'storage-39-v1'
+S8B = 'de217bd8eae159532d7ebc2336b465a1a80f56e0ef6d1eb41056f50b33c727d4'
+ISOLATED_S8B = 'f0d6fbae7d4092c70966bc070bfb56409809000a1b4585b03d60dbde67711a75'
+
+
+def _template(raw):
+    # Only the verification copy uses the historical port and 082 landmark.
+    # Each build keeps its own isolation settings and matching game position.
+    original = raw
+    if sha256(raw).hexdigest() == ISOLATED_S8B:
+        assert raw.count(b'55447') == 4
+        assert raw.count(b'maps.Cell{180, 105}') == 1
+        original = raw.replace(b'55447', b'55437').replace(b'maps.Cell{180, 105}', b'maps.Cell{191, 128}')
+    assert sha256(original).hexdigest() == S8B
+    return raw.decode()
 
 
 def render(site, performance=True, *, storage=False, skills=False):
     assert sum((performance, storage, skills)) <= 1
     source = ROOT/'server/acceptance/s8b/main.go'
-    assert digest(source) == 'de217bd8eae159532d7ebc2336b465a1a80f56e0ef6d1eb41056f50b33c727d4'
-    text = source.read_text()
+    text = _template(source.read_bytes())
     start, end = text.index('// Each account'), text.index('func parse')
     if performance:
         text = text[:start] + """var plans = [2][1]sample{

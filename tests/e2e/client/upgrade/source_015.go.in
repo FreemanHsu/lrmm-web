@@ -46,6 +46,21 @@ func TestSourceUpgrade015(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The only additions to the durable index are the same 45 new
+	// species and their core rules. Preserve every existing definition.
+	if len(after.pets)-len(before.pets) != 45 || len(after.cores)-len(before.cores) != 45 {
+		t.Fatal("unexpected species delta")
+	}
+	for id := range after.pets {
+		if _, old := before.pets[id]; old {
+			continue
+		}
+		if _, ok := after.cores[id]; !ok {
+			t.Fatalf("missing new core %d", id)
+		}
+		delete(after.cores, id)
+		delete(after.pets, id)
+	}
 	if !reflect.DeepEqual(before, after) {
 		t.Fatal("review save compatibility before accepting this publication")
 	}
