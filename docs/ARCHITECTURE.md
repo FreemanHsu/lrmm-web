@@ -40,6 +40,12 @@ flowchart LR
 
 [窗口管理](../web/src/ui/windows.js) 处理独立面板、焦点和边界。[常驻区](../web/src/ui/dock.js) 连接面板与快捷入口，[快捷栏](../web/src/ui/shortcuts.js) 处理绑定和目标。[新手引导](../web/src/ui/guide.js) 从当前进度生成下一步建议。检查变更时需同时覆盖面板开关、输入法组合、窗口切换、断线重登与角色切换，核实旧面板不会发出新命令。
 
+## 野外怪物
+
+[分区配置](../server/internal/combat/habitats.json) 与 [地形分配](../server/internal/combat/field.go) 生成可复算的巡逻起点。素材、地图和任务共同进入发布检查，旧任务及首领保留独立来源。活动范围可伸到旧出生层之外。分区只决定怪群的活动约束，不改变通行和传送门判定。
+
+[战斗场景](../server/internal/combat/habitat.go) 按有人地图推进，休眠地图在恢复写入前分离副本。实例号随补位更新，服务端按角色附近的公开变化推送。客户端的[场景指令](../web/src/gameplay/field.js) 绑定本次入图、角色、出战成员和实例号，收到移动确认和匹配快照后再判断射程。最终攻击、拾取和经验由服务端判定。见[战斗规则](../server/internal/combat/README.md)。
+
 ## 资源与发布
 
 [资源工具](../scripts/assets.py) 在临时目录构建，逐项校验文件与服务端地图后，再安装到 `web/assets/`。Go [静态服务](../server/internal/httpapi/assets.go) 根据首页和已发布的资源清单限制可访问的文件。未列入清单的配置、数据库和调试文件均不对浏览器开放。

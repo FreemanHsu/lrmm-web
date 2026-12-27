@@ -16,7 +16,7 @@
 
 - 修改 UI 或玩法后运行 `make test`。定位失败时可单独运行 `make test-client` 或 `make test-server`。修改 Go 代码后用 `make vet` 做静态检查。
 - 更新素材前先停服。运行 `make assets CLIENT_ROOT="/path/to/client"`，路径指向包含 `data/` 的目录。运行 `make check-assets` 检查摘要、发布清单和地图。见[素材管线](../server/world/README.md)。
-- 用 `make dev` 启动[本机试玩服](http://[::1]:18904/)。退出并确认下线后运行 `make stop`。已有存档先阅读[升级和恢复说明](../server/README.md)。
+- 用 `make dev` 启动[本机试玩服](http://[::1]:19044/)。退出并确认下线后运行 `make stop`。已有存档先阅读[升级和恢复说明](../server/README.md)。
 - 只需重编服务时执行 `make build`。`make clean` 仅清理工作树中的 Python 字节码和服务专用 Go 测试缓存，保留素材、虚拟环境、数据库、凭据和存档。
 
 ## 代码放在哪里
