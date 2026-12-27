@@ -96,7 +96,17 @@ func buildFields() fieldIndex {
 		panic(err)
 	}
 	covered := map[huntKey]bool{}
-	for _, r := range f.rules {
+	seen := map[[3]int]bool{}
+	for i, r := range f.rules {
+		z, err := strconv.Atoi(r.Zone)
+		key := [3]int{z, r.Region, r.Kind}
+		if err != nil || z < 1 || fmt.Sprintf("%03d", z) != r.Zone || z == 57 || z == 84 ||
+			(i > 0 && r.Zone < f.rules[i-1].Zone) || seen[key] || r.Region < 1 || r.Kind < 1 ||
+			r.Name == "" || r.Attempts < 1 || r.Level < 1 || r.Level > 200 || r.Race < 0 || r.Race > 7 ||
+			r.Interval < 0 || r.RareSeconds < 0 || r.Reach < 1 || r.Sight < 0 || r.AttackMS < 1 {
+			panic(fmt.Sprintf("invalid habitat row %d: %v", i, key))
+		}
+		seen[key] = true
 		covered[huntKey{r.Zone, r.Kind}] = true
 	}
 	models := map[huntKey]spawn{}
