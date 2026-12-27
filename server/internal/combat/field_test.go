@@ -35,7 +35,7 @@ func TestFieldRegions(t *testing.T) {
 			t.Fatal(s.zone)
 		}
 	}
-	for z, count := range map[string]int{"003": 13, "006": 9, "023": 16, "017": 11, "160": 7, "057": 0} {
+	for z, count := range map[string]int{"003": 13, "006": 9, "023": 16, "017": 11, "160": 7, "057": 0, "084": 0} {
 		if len(kinds[z]) != count {
 			t.Fatal(z, kinds[z])
 		}

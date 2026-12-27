@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
+	"lrmm/content"
 	"lrmm/internal/session"
 	"lrmm/internal/store"
 )
@@ -75,6 +77,20 @@ func TestHTTPBoundary(t *testing.T) {
 	}
 }
 
+func TestSpriteAliases(t *testing.T) {
+	pins, err := content.Sprites()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for from, to := range map[int]int{354: 374, 355: 373, 1311: 1318, 708: 708} {
+		name := fmt.Sprintf("gameplay/%d.png", from)
+		file := fmt.Sprintf("gameplay/%d.png", to)
+		if spriteFile(from) != file || len(pins[file]) != 64 || pins[name] != pins[file] {
+			t.Fatalf("invalid atlas mapping for %d: %s", from, spriteFile(from))
+		}
+	}
+}
+
 func TestStaticScope(t *testing.T) {
 	root := t.TempDir()
 	html := `<link rel='stylesheet' href='styles/game.css'>
@@ -118,11 +134,19 @@ func TestStaticScope(t *testing.T) {
 	if err := json.Unmarshal(classicFiles, &classic); err != nil || len(classic["npc-assets.js"]) != 64 || len(classic["ui/npcwin.png"]) != 64 {
 		t.Fatal("missing NPC or interface assets")
 	}
-	if len(s.grids) != 81 || len(s.digests) != 245+272+2+2+len(classic) || len(s.digests["map-bgm/0.mp3"]) != 64 || len(s.digests["map-bgm/6.mp3"]) != 64 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
+	if len(s.grids) != 81 || len(s.digests) != 245+318+2+2+len(classic) || len(s.digests["map-bgm/0.mp3"]) != 64 || len(s.digests["map-bgm/6.mp3"]) != 64 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
 		t.Fatal("incomplete movement or asset manifest")
 	}
-	if len(s.digests["gameplay/cores.png"]) != 64 || !s.files["gameplay/cores.png"] || s.files["gameplay/1311.png"] {
-		t.Fatal("core atlas or alias scope")
+	for path, status := range map[string]int{
+		"cores.png": 200, "708.png": 200, "374.png": 200, "373.png": 200, "1318.png": 200,
+		"354.png": 404, "355.png": 404, "1311.png": 404, "mh148.an": 404,
+	} {
+		file := "gameplay/" + path
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, httptest.NewRequest("GET", "/"+file, nil))
+		if w.Code != status || (len(s.digests[file]) == 64) != (status == 200) {
+			t.Errorf("unexpected field sprite scope %s: %d", file, w.Code)
+		}
 	}
 	site := s
 	files := site.Files()

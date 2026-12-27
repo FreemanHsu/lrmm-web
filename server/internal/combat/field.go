@@ -16,7 +16,7 @@ var habitatsJSON []byte
 
 // Each row is one local species in an activity region. Attempts bounds
 // allocation, never a population guarantee. The same species may behave
-// differently elsewhere. Only the first five maps have arrival calibration.
+// differently elsewhere. Only sampled maps have historical arrival observations.
 type FieldRule struct {
 	Zone                                          string
 	Region, Kind                                  int
@@ -113,7 +113,7 @@ func buildFields() fieldIndex {
 		}
 		// Retain authored bounties, chapter encounters and their material
 		// sources. A matching wild slot supersedes the old fixed encounter.
-		if covered[key] || (s.zone == "084" && covered[huntKey{"050", 327}]) {
+		if covered[key] || s.zone == "084" {
 			continue
 		}
 		f.sites = append(f.sites, s)
@@ -209,6 +209,7 @@ func newTerrain(a *maps.Atlas, e maps.Position, reserved map[maps.Cell]bool) *te
 	}
 	t := &terrain{atlas: a, entry: e, distances: map[int][]int{}}
 	for c := range reserved {
+		t.centers = append(t.centers, c)
 		t.used[index(c)] = true
 	}
 	t.ground = append(t.ground, e.Cell)
@@ -297,6 +298,8 @@ func (t *terrain) allocate(r FieldRule) []maps.Cell {
 		return true
 	}
 	n := min(r.Attempts, max(1, len(t.ground)/65))
+	// On constrained maps, reserve room for other species in this
+	// region. Failed placements never migrate into a different region.
 	for _, c := range landmarks[huntKey{r.Zone, r.Kind}] {
 		if len(out) < n && legal(c) {
 			record(c)
@@ -306,7 +309,7 @@ func (t *terrain) allocate(r FieldRule) []maps.Cell {
 		return out
 	}
 	// Sample without replacement in expanding bands of walking distance.
-	// Choose the better spaced of a small group, leaving natural gaps.
+	// Reject close neighbours instead of stacking on a constrained shore.
 	choices := slices.Clone(t.ground)
 	rng.Shuffle(len(choices), func(i, j int) { choices[i], choices[j] = choices[j], choices[i] })
 	for _, radius := range []int{42, 66, 256, 65536} {
@@ -314,8 +317,17 @@ func (t *terrain) allocate(r FieldRule) []maps.Cell {
 			if d[index(c)] > radius || !legal(c) {
 				continue
 			}
+			// Leave the sampled approaches sparse around the known groups.
+			if z == 3 && (distance(c, maps.Cell{24, 182}) <= 14 || distance(c, maps.Cell{57, 211}) <= 12) ||
+				z == 6 && distance(c, maps.Cell{226, 187}) <= 13 ||
+				z == 23 && distance(c, maps.Cell{31, 172}) <= 13 {
+				continue
+			}
 			if radius <= 66 && t.crowded(c, 3) {
 				continue
+			}
+			if radius > 66 && len(out) > 0 {
+				return out
 			}
 			if radius <= 42 && d[index(c)] > 28 && rng.IntN(3) == 0 {
 				continue

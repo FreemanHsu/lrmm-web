@@ -50,7 +50,7 @@ func TestHuntAtlas(t *testing.T) {
 	for _, r := range rows {
 		wild[r.Kind] = true
 	}
-	if len(wild) != 271 {
+	if len(wild) != 320 {
 		t.Fatal(len(wild))
 	}
 	for _, h := range huntSites {

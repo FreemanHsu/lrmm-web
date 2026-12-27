@@ -110,6 +110,10 @@ func huntSpawn(h huntSite) spawn {
 	if l <= 20 {
 		hp, xp, gp = 48+8*l, max(1, l*l/2), 5+l
 	}
+	// Sustain solo potion and equipment costs during the final tiers.
+	if !h.boss && l > 100 {
+		gp += 3
+	}
 	if h.boss {
 		hp *= 8
 		b := bossBudget(l)
