@@ -117,12 +117,13 @@ class RemakeGame {
   this.monsters=el('monster-list');this.drops=el('drop-list');
   this.monsters.setAttribute('aria-label','附近怪物');
   this.drops.setAttribute('aria-label','地面物品');
-  this.monsters.onchange=this.drops.onchange=()=>{this.field.cancel();this.paint()};
+  this.monsters.onchange=()=>{this.focus=this.monsters.value;this.field.cancel();this.paint()};
+  this.drops.onchange=()=>{this.field.cancel();this.paint()};
   const action=(a,fields)=>{this.field.cancel();this.net.game(a,fields)};
   const choose=button('battle-nearest','选最近',()=>{
    this.field.cancel();
    const row=this.closestEnemy();
-   if(row){this.monsters.value=row.id;this.paint()}
+   if(row){this.monsters.value=row.id;this.monsters.onchange()}
   });
   choose.removeAttribute('title');
   const attack=button('battle-attack','普通攻击',()=>this.field.attack());
@@ -162,7 +163,7 @@ class RemakeGame {
   this.field.clear();
   this.npcs.end();
   this.adventure.clear(retain);this.economy.clear();this.pets.clear();this.companions.clear();
-  this.w=null;this.panel.hidden=true;this.hits=[];this.enemies.clear();
+  this.w=null;this.focus=null;this.panel.hidden=true;this.hits=[];this.enemies.clear();
   this.monsters.replaceChildren();this.drops.replaceChildren();el('game-bag').replaceChildren();
   for(const id of ['battle-status','combat-log','game-gold','game-capacity','game-points','target-health','actor-health'])set(el(id),'');
   for(const key of Object.keys(attributes))set(el('stat-'+key),'');
@@ -176,7 +177,7 @@ class RemakeGame {
   el('target-health').style.removeProperty('--target-hp');
   for(const n of ['auto','rest','gold'])set(this.controls[n],'');
   this.controls.auto.removeAttribute('aria-pressed');
-  delete this.panel.dataset.target;delete this.panel.dataset.version;
+  delete this.panel.dataset.target;delete this.panel.dataset.focus;delete this.panel.dataset.version;
   delete this.panel.dataset.fighter;delete this.panel.dataset.approaching;
  }
  closestEnemy(kind){
@@ -196,6 +197,7 @@ class RemakeGame {
   if(hit.action==='person')return this.npcs.talk(hit.person);
   const isDrop=hit.action==='pickup',list=isDrop?this.drops:this.monsters;
   if(![...list.options].some(o=>o.value===hit.id))return;
+  if(!isDrop)this.focus=hit.id;
   list.value=hit.id;this.paint();
   const row=isDrop?this.drop():this.enemy();
   if(selectOnly||!row)return;
@@ -213,6 +215,7 @@ class RemakeGame {
   }
   this.syncActors(this.companions,pets,now);
   const seen=this.enemies;
+  if(!seen.has(this.focus))this.focus=null;
   const old=this.monsters.value;
   patchList(this.monsters,enemies,(o,m)=>{
    put(o,'hp',m.hp);put(o,'stunned',!!m.stunned);put(o,'weakened',!!m.weakened);put(o,'state',m.state);
@@ -301,6 +304,7 @@ class RemakeGame {
   const {game:g,player:p,motion}=this.w,op=this.net.gameOp;
   const m=this.enemy(),target=this.enemies.get(g.target)?.row,c=this.controls,busy=!!op?.id;
   put(this.panel,'version',g.version);put(this.panel,'target',g.target||'');
+  put(this.panel,'focus',this.focus||'');
   root.BattleHUD.paintCard(this.card,{name:p.name,level:p.level,hp:p.stats.hp,maxHP:g.max_hp,mp:p.stats.mp,maxMP:g.max_mp,
    state:g.rest?'休息中':g.solo&&g.solo!=='hero'?'单宠作战':target?'攻击 '+target.name:motion.moving?'移动中':'待命',slot:0,chosen:false});
   root.BattleHUD.meter(this.card.xp,'累计经验',p.experience,g.next_xp);
@@ -401,7 +405,7 @@ class RemakeGame {
    const x=Math.round(a.pos.x-camera.x),y=Math.round(a.pos.y-camera.y);
    const pack=root.GAMEPLAY_ASSETS[m.kind],image=this.images.get(m.kind);
    if(!image?.naturalWidth)continue;
-   const selected=pet?m.mine&&this.field.mode===m.id:this.field.pending?.id===m.id;
+   const selected=pet?m.mine&&this.field.mode===m.id:this.focus===m.id;
    const active=!pet&&m.id===this.w.game.target;
    const enemy=pet&&this.enemies.get(m.target);
    if(enemy&&t>=1)a.direction=direction(a.pos,enemy.pos);

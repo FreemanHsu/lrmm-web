@@ -3,6 +3,8 @@
 (function(root){
 'use strict';
 const starter=[2,85];
+// Patrol areas are search hints, not promises of a live spawn at a tile.
+const areas={2:'城门外或湖边（47,210）一带',85:'（74,43）附近'};
 const code=(step,hint,window,control,map)=>({step,hint,window,control,map});
 const roster=(w,k)=>w.game.pets.list.filter(p=>p.kind===k);
 function best(rows){
@@ -64,11 +66,11 @@ function next(w){
  }else if(!book.list.some(p=>p.hp>0&&p.place==='team')){
   return action('deploy','「宠物」选中'+place(living)+'，点「出战」。目标格可留空。','team');
  }
- const wanted=missing.map(name).join('或');
- if(w.map!=='003')return code('travel','前往 003 北郊，寻找'+wanted+'。','map','guide-map','003');
+ const where=missing.map(k=>'到'+areas[k]+'找'+name(k)+'。').join('');
+ if(w.map!=='003')return code('travel','前往 003 北郊。'+where,'map','guide-map','003');
  const misses=missing.length===1&&book.pity?.[missing[0]];
  const progress=Number.isInteger(misses)&&misses>0?'核心连续未掉 '+misses+' 次。':'留意自己的核心掉落。';
- const hunt=code('hunt','单击'+wanted+'会走近攻击。'+progress,'battle','monster-list');
+ const hunt=code('hunt',where+'单击怪物走近攻击。'+progress,'battle','monster-list');
  if(missing.length===1)hunt.kind=missing[0];
  return hunt;
 
@@ -115,7 +117,7 @@ class Guide{
   for(const message of [
    '物品里领取 GP、装备和药水，选中武器和铠甲分别穿戴。',
    '宠物里选一只初宠。选中口袋中的宠物，点出战。',
-   '前往 003 北郊，寻找缺少的另一种初宠。按归属拾取核心。',
+   '前往 003 北郊。黑球球常在'+areas[2]+'，蹦蹦兔常在'+areas[85]+'。按归属拾取核心。',
    '在 057 与修灯人阿澜交谈后复活，卸下腰带，双亲放入口袋。按已发现的配方选择主副。',
    '先读成功率、绑定和费用，再决定是否合成。失败扣费，双亲保留。'
   ]){

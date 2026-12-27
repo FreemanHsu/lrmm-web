@@ -32,8 +32,8 @@ test('scene approach needs an accepted move and the exact authoritative input be
   field.begin(m,false);
   assert.equal(moves.length,1);
   assert.equal(moves[0].a,'move');assert.equal(moves[0].keep,true);
-  assert.deepEqual(moves[0].f,{x:19,y:12});
-  w.player.cell=[19,12];
+  assert.deepEqual(moves[0].f,{x:20,y:12});
+  w.player.cell=[20,12];
   if(first==='ack'){moves[0].resolve(true);await Promise.resolve()}
   else w.motion.input_seq=1;
   field.step();assert.equal(orders.length,0);
@@ -55,7 +55,7 @@ test('never retarget on loss of identity, movement override, transition, disconn
  ]){
   const x=fixture();
   x.field.begin(x.m,false);
-  x.w.motion.input_seq=1;x.w.player.cell=[19,12];
+  x.w.motion.input_seq=1;x.w.player.cell=[20,12];
   change(x);x.moves[0].resolve(true);await Promise.resolve();x.field.step();
   assert.equal(x.field.pending,null,String(change));
   assert.deepEqual(x.orders,[],String(change));
@@ -69,13 +69,54 @@ test('hero, single pet and team walk and attack from the selected body only',asy
   assert.equal(moves[0].f.target,slot===1?p.id:undefined);
   moves[0].resolve(true);await Promise.resolve();
   w.motion.input_seq=1;
-  if(slot===1){p.cell=[19,12];assert.deepEqual(w.player.cell,[12,12])}
-  else w.player.cell=[19,12];
+  const body=slot===1?p:w.player;
+  assert.equal(moves[0].f.x,20);
+  body.cell=[19,12];
+  if(slot===1)p.moving=true;else w.motion.moving=true;
+  field.step();
+  assert.equal(orders.length,0);assert.equal(moves.length,1);
+  body.cell=[20,12];
+  if(slot===1)assert.deepEqual(w.player.cell,[12,12]);
   field.step();
   assert.deepEqual(orders,[[attack,slot===1?{target:p.id,other:m.id}:{target:m.id}]]);
   field.select(3);field.begin(m,false);
   assert.match(errors.at(-1),/重新选择/);assert.equal(orders.length,1);
  }
+});
+test('a fresh click at exactly five tiles attacks immediately without a move',()=>{
+ for(const [slot,action] of [[-1,'attack'],[0,'hero_attack'],[1,'pet_attack']]){
+  const {field,p,m,moves,orders}=fixture();
+  field.select(slot);
+  m.cell=[slot===1?18:17,12];field.begin(m,false);field.step();
+  assert.deepEqual(moves,[]);
+  assert.deepEqual(orders,[[action,slot===1?{target:p.id,other:m.id}:{target:m.id}]]);
+ }
+});
+test('a pet can still attack at five if a detour exhausts its twelve step leash',async()=>{
+ const {field,nav,w,m,p,moves,orders}=fixture();
+ m.cell=[28,12];p.cell=[12,12];
+ nav.flags[nav.id({x:13,y:12})]=7;
+ assert.equal(approach(nav,w.player.cell,m.cell,p,4),undefined);
+ field.select(1);field.begin(m,false);
+ assert.deepEqual(moves[0].f,{x:23,y:12,target:p.id});
+ moves[0].resolve(true);await Promise.resolve();
+ w.motion.input_seq=1;p.cell=[23,12];p.moving=false;
+ field.step();field.step();
+ assert.equal(moves.length,1);
+ assert.deepEqual(orders,[['pet_attack',{target:p.id,other:m.id}]]);
+});
+test('a patrol step at arrival permits another move but never a second attack',async()=>{
+ const {field,w,m,moves,orders}=fixture();
+ field.begin(m,false);moves[0].resolve(true);await Promise.resolve();
+ w.motion.input_seq=1;w.player.cell=[20,12];m.cell=[25,12];
+ field.step();
+ assert.equal(orders.length,0);
+ assert.deepEqual(moves[1].f,{x:21,y:12});
+ moves[1].resolve(true);await Promise.resolve();
+ w.motion.input_seq=2;w.player.cell=[21,12];field.step();
+ m.cell=[26,12];field.step();field.step();
+ assert.equal(moves.length,2);
+ assert.deepEqual(orders,[['attack',{target:m.id}]]);
 });
 test('patrol replan waits for the end of the current move and never fires after stop',async()=>{
  const {field,w,net,m,moves,orders}=fixture();

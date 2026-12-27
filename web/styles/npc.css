@@ -17,7 +17,12 @@
  position:absolute;content:"";top:6px;width:4px;height:4px;background:#253449;transform:rotate(45deg)
 }
 #npc-name::before{left:6px}#npc-name::after{right:6px}
-.classic #battle-panel #npc-name.enemy{color:#2e1a15}
+/* Reserve the compact blue plate for the creature under the cursor. A
+   passive list default stays available in its window without a world label. */
+.classic #battle-panel[data-target=""][data-focus=""]:not(:has(:is(#window-battle,#window-skills):not([hidden]))) #target-health{display:none}
+.classic #battle-panel:has(#npc-name.enemy) #target-health{visibility:hidden}
+.classic #battle-panel #npc-name.enemy{color:#2e1a15;top:43px}
+.classic #battle-panel:has([data-window]:not([hidden])) #npc-name.enemy{top:66px}
 .classic #battle-panel #npc-name.enemy::after{
  top:18px;left:50%;width:56px;height:5px;background:linear-gradient(to right,#ef2534 var(--enemy-hp),#3b1926 var(--enemy-hp));
  transform:translateX(-50%);border:1px solid #191d37;box-shadow:0 0 0 1px #b8c6dd;border-radius:2px;

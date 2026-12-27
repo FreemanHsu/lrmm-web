@@ -194,15 +194,22 @@ class Field {
    if(net.inputSeq!==t.seq||w.motion.input_seq>t.seq)return this.cancel();
    if(!t.ack||w.motion.input_seq!==t.seq)return;
   }
-  if(clearRay(nav,from,target.cell,reach)){
+  // A fresh click can attack from the outermost tile. After walking, keep
+  // one tile in reserve for a patrol step before the first server hit.
+  const inRange=clearRay(nav,from,target.cell,reach);
+  const preferred=t.drop?reach:reach-1;
+  const ready=inRange&&(!t.moves||dist(from,target.cell)<=preferred);
+  if(!ready&&t.moves&&(pet?pet.moving:w.motion.moving))return;
+  const canWalk=t.moves<4;
+  const closer=!ready&&canWalk&&approach(nav,w.player.cell,target.cell,pet,preferred);
+  if(inRange&&!closer){
    this.cancel();
    if(t.drop)net.game('pickup',{target:t.id});
    else net.game(...order(t.mode,t.id));
    return;
   }
-  if(t.moves&&(pet?pet.moving:w.motion.moving))return;
-  const goal=approach(nav,w.player.cell,target.cell,pet,reach);
-  if(!goal||t.moves>=4)return this.cancel(pet?'超出宠物活动范围，请主人先靠近。':'无法靠近，请调整站位。');
+  const goal=closer||(!t.drop&&canWalk&&approach(nav,w.player.cell,target.cell,pet,reach));
+  if(!goal)return this.cancel(pet?'超出宠物活动范围，请主人先靠近。':'无法靠近，请调整站位。');
   t.moves++;t.ack=false;
   const result=t.drop?world.move('move',goal,true):this.move(goal,true);
   t.seq=net.inputSeq;
