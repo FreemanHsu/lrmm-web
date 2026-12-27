@@ -91,12 +91,26 @@ function numberKey(e){
  if(/^F([1-9]|10)$/.test(e.key))return Number(e.key.slice(1))-1;
  return /^[1-9]$/.test(e.key)?Number(e.key)-1:-1;
 }
-if(typeof module==='object'&&module.exports){module.exports={choices,classic,restore,assign,activate,numberKey};return}
+function fieldKey(e,memberKeys){
+ if(modified(e))return;
+ if(e.key.toLowerCase()==='z')return 'pick';
+ if(e.code==='Backquote'||e.key==='`')return -1;
+ if(memberKeys&&/^Digit[12348]$/.test(e.code))return e.code==='Digit8'?-1:Number(e.code.slice(-1))-1;
+}
+if(typeof module==='object'&&module.exports){module.exports={choices,classic,restore,assign,activate,numberKey,fieldKey};return}
 const make=(tag,textContent='')=>Object.assign(document.createElement(tag),{textContent});
 function button(label,onclick){return Object.assign(make('button',label),{type:'button',onclick})}
 class Shortcuts{
  constructor(desk){
   this.desk=desk;
+  this.members=make('input');this.members.type='checkbox';this.members.id='field-keys';
+  const label=make('label');
+  label.append(this.members,' 数字选成员（1 主人，2–4 宠物，8 全队）。关闭后数字使用快捷格。');
+  document.getElementById('field-orders').after(label);
+  this.members.onchange=()=>{
+   if(this.storage)try{localStorage.setItem(this.storage+'.members',String(this.members.checked))}catch{}
+   this.paint();
+  };
   const bar=this.bar=make('nav');bar.id='hotbar';bar.dataset.overlay='';bar.setAttribute('aria-label','快捷栏');
   this.turn=button('',()=>{this.clearNote();this.page=1-this.page;this.paint()});
   this.turn.title='切换快捷页（Tab）';this.turn.className='hotbar-page';
@@ -168,8 +182,17 @@ class Shortcuts{
    if(e.key==='Tab'&&!modified(e)&&!this.drag&&(e.target===document.body||e.target===desk.world.canvas)){
     e.stopPropagation();e.preventDefault();this.turn.click();return;
    }
+   if(e.target.closest?.('[data-social-window],#player-menu,#chat-panel,#trade-panel,#party-panel,#guild-panel'))return;
+   const command=fieldKey(e,this.members.checked);
+   if(command!==undefined){
+    e.stopPropagation();e.preventDefault();
+    if(this.drag)return;
+    const field=desk.world.game.field;
+    if(command==='pick')field.pick();else field.select(command);
+    return;
+   }
    const i=numberKey(e);
-   if(i<0||e.target.closest?.('[data-social-window],#player-menu,#chat-panel,#trade-panel,#party-panel,#guild-panel'))return;
+   if(i<0)return;
    e.stopPropagation();e.preventDefault();
    if(!this.drag)this.invoke(i);
   },true);
@@ -199,8 +222,13 @@ class Shortcuts{
    for(const b of this.slots){b.textContent='';b.title='';b.removeAttribute('aria-label')}
    if(!session)return;
    this.storage=prefix?prefix+'hotbar':null;
-   let saved;
-   if(this.storage)try{saved=JSON.parse(localStorage.getItem(this.storage))}catch{}
+   let saved,mode;
+   if(this.storage)try{
+    saved=JSON.parse(localStorage.getItem(this.storage));
+    mode=localStorage.getItem(this.storage+'.members');
+   }catch{}
+   // Retain existing custom digit bindings until their owner opts in.
+   this.members.checked=mode==null?!Array.isArray(saved):mode==='true';
    this.keys=restore(saved,this.options());
   }
   if(!session)return;
@@ -210,7 +238,10 @@ class Shortcuts{
  }
  save(){
   this.clearNote();
-  if(this.storage)try{localStorage.setItem(this.storage,JSON.stringify(this.keys))}catch{}
+  if(this.storage)try{
+   localStorage.setItem(this.storage,JSON.stringify(this.keys));
+   localStorage.setItem(this.storage+'.members',String(this.members.checked));
+  }catch{}
   this.paint();
  }
  paint(){
@@ -219,6 +250,8 @@ class Shortcuts{
   this.turn.dataset.page=String(this.page+1);
   this.slots.forEach((b,i)=>{
    const key=this.keys[this.page*slots+i],c=options.get(key),hotkey='F'+(i+1);
+   const digit=i<9&&(!this.members.checked||![0,1,2,3,7].includes(i));
+   b.setAttribute('aria-keyshortcuts',hotkey+(digit?' '+(i+1):''));
    const art=make('span');
    if(c?.kind==='use'){
     art.className='item-icon';art.dataset.kind=key.slice(4);
@@ -253,7 +286,7 @@ class Shortcuts{
  preview(){
   const old=this.keys.indexOf(this.choice.value);
   this.hint.textContent=this.choice.value&&old>=0&&old!==Number(this.position.value)?
-   '已绑定第 '+(Math.floor(old/slots)+1)+' 页 F'+(old%slots+1)+'，确认后两格交换。':'F1–F10 或数字键 1–9 使用当前页。药水默认给主人，宠物操作以当前选择为准。';
+   '已绑定第 '+(Math.floor(old/slots)+1)+' 页 F'+(old%slots+1)+'，确认后两格交换。':'F1–F10 使用当前页。数字选成员可在「目标与拾取」中切换。';
  }
  bind(value){
   const i=Number(this.position.value);

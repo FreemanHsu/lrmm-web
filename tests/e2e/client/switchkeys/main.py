@@ -114,11 +114,11 @@ def exercise(site, browser):
         assert field.input_value() == '草稿'+actor+digit
         field.press('Escape')
         p.locator('#social-toggle:focus').wait_for()
-        p.keyboard.press(PLAYERS[other][3])
-        p.keyboard.press('9')
+        p.keyboard.press('F'+PLAYERS[other][3])
+        p.keyboard.press('F9')
         p.wait_for_timeout(350)
         assert ui.paths['/api/game'] == before and not ui.paths['/api/social']
-        command(p, actor, commands, 'cast', lambda: p.keyboard.press(digit))
+        command(p, actor, commands, 'cast', lambda: p.keyboard.press('F'+digit))
         meter.filter(has_text=f'MP {initial-mp} / 50').wait_for()
         p.locator('#skill-status[data-casting=""]').wait_for(state='attached')
         assert ui.paths['/api/game'] == before+1

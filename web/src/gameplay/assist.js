@@ -6,11 +6,12 @@ const alive=p=>p?.place==='team'&&(p.effective_hp??p.hp)>0;
 function order(w,pet,skill,potion){
  const g=w.game,hp=w.player.stats.hp;
  if(g.skills.casting||hp<=0||g.rest||!g.target)return null;
- if(potion&&!g.solo&&hp*5<g.max_hp*2){
+ if(potion&&(!g.solo||g.solo==='hero')&&hp*5<g.max_hp*2){
   const pick=kind=>g.bag?.find(i=>i.kind===kind&&i.id&&i.qty>0);
   const item=pick(4338)||pick(8344);
   if(item)return ['use',{target:item.id,mode:'auto'}];
  }
+ if(g.solo==='hero')return null;
  const row=g.skills.rows.find(r=>r.key===skill&&r.pet&&r.level>0);
  if(!row||!alive(pet)||row.remaining_ms||row.remaining||(pet.effective_mp??pet.mp)<row.mp)return null;
  if(row.key==='pet_mend'&&(pet.effective_hp??pet.hp)>=(pet.effective_max_hp??pet.max_hp))return null;

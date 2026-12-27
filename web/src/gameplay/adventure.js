@@ -15,8 +15,8 @@ function advice(w){
  if(!g.weapon||!g.armor)return '在背包点选武器和铠甲，分别穿戴。';
  if(!g.grants.pet)return '可在「宠物」领初宠。出城前先在任务簿找德比。';
  if(!w.pets?.length)return '选中一只活宠，点出战。单宠攻击由它独自承伤。';
- if(w.player.level===1)return '前往 003 练级。点怪或选中后靠近，自动拾取只取自己的掉落。';
- if(g.skills.points&&!Object.keys(g.skills.levels).length)return '打开技能页学习火球术，数字键可施法。';
+ if(w.player.level===1)return '前往 003 练级。单击怪物会走近攻击，自动拾取只取自己的掉落。';
+ if(g.skills.points&&!Object.keys(g.skills.levels).length)return '打开技能页学习火球术，用快捷栏施法。';
  if(!g.pets.mix_skill)return '在 003 收集初宠核心。复活后查看图鉴里已解锁的配方。';
  return '接取、交付和旅行均需在服务点附近。选择任务可查看路线。';
 }
@@ -115,7 +115,7 @@ class Adventure{
   skills.append(make('strong','skill-points'),line(this.skill),make('div','skill-detail'),
     line(button('skill-learn','',()=>game.net.game('learn',{key:this.skill.value})),
      button('skill-cast','施法',()=>this.cast(this.row()))),
-    make('small','','选择上方的怪物或出战宠物。数字键 1–9 使用对应快捷技能，移动可中断读条。'));
+    make('small','','Shift 单击怪物只选目标。F1–F10 使用对应快捷格，移动可中断读条。'));
   this.assist=new root.RemakeAssist(game,ui,skills);
   const journal=make('section','quest-panel');
   const submit=button('quest-submit','',()=>this.submit());
@@ -198,6 +198,7 @@ class Adventure{
  cast(row){
   const net=this.game.net,skills=this.data?.skills;
   if(!skills||!skills.rows.includes(row)||!canCast(skills,row)||net.gameOp?.id||net.busy||!net.connected)return;
+  this.game.field?.cancel();
   this.assist.manual();
   const fields=castFields(row,this.game.enemy(),this.game.pets.selected());
   if(fields)this.game.net.game('cast',fields);

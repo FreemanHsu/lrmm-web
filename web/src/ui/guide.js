@@ -34,7 +34,7 @@ function next(w){
  const pair=starter.map(k=>best(roster(w,k)));
  const missing=starter.filter((_,i)=>!pair[i]);
  const drop=w.drops?.find(d=>d.mine&&missing.includes(d.kind-100000));
- if(drop)return code('pickup','「战斗」选中自己的'+drop.name+'，靠近后拾取。','battle','drop-list');
+ if(drop)return code('pickup','点地上的'+drop.name+'会走近拾取。按 Z 拾取最近一件。','battle','drop-list');
  if(!missing.length){
   const dead=pair.find(p=>p.hp<=0&&p.place!=='vault');
   if(dead)return revive(dead);
@@ -68,7 +68,7 @@ function next(w){
  if(w.map!=='003')return code('travel','前往 003 北郊，寻找'+wanted+'。','map','guide-map','003');
  const misses=missing.length===1&&book.pity?.[missing[0]];
  const progress=Number.isInteger(misses)&&misses>0?'核心连续未掉 '+misses+' 次。':'留意自己的核心掉落。';
- const hunt=code('hunt','「战斗」选中'+wanted+'，靠近后普通攻击。'+progress,'battle','monster-list');
+ const hunt=code('hunt','单击'+wanted+'会走近攻击。'+progress,'battle','monster-list');
  if(missing.length===1)hunt.kind=missing[0];
  return hunt;
 

@@ -314,6 +314,13 @@ class Windows{
    return;
   }
   if(e.target.closest?.('[data-social-window]'))return;
+  if(!top&&e.key==='Escape'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&
+     !this.world.press&&this.world.menu.hidden&&!this.world.game.pets.walk&&!this.world.game.pets.pending&&
+     (this.world.game.field?.pending||this.world.state?.world?.game?.target)){
+   e.preventDefault();e.stopPropagation();
+   this.world.game.field.stop();
+   return;
+  }
   const idle=!top&&idleKey(e,this.world);
   if(idle){
    e.preventDefault();e.stopPropagation();el(idle).click();

@@ -196,6 +196,7 @@ class Dock{
    else panel.append(hint);
   });
   bind(battle,'jump-battle-hud');
+  game.field.mount(battle.body);
   el('pet-open').textContent='宠物指令';
   el('pet-open').title='打开宠物窗，选择成员后单独攻击、移动或归队';
   const notice=make('aside','combat-notice');
@@ -250,6 +251,10 @@ class Dock{
   hero.onclick=()=>el('open-role').click();
   hero.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hero.click()}};
   const team=el('battle-hud');
+  // Preserve the familiar left click for details and Shift for pet groups.
+  [world.game.card,...world.game.pets.cards].forEach(({card},slot)=>{
+   card.oncontextmenu=e=>{e.preventDefault();world.game.field.select(slot)};
+  });
   const fold=control(team,'team-fold','收起队伍',()=>{
    const folded=team.classList.toggle('folded');
    fold.title=fold.textContent=folded?'展开队伍':'收起队伍';

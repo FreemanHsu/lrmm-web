@@ -62,6 +62,13 @@ function highlight(source,t){
  paint.fillStyle='#ffffff52';paint.fillRect(1,1,t.w,t.h);
  return paint.canvas;
 }
+function spriteHit(cache,image,t,x,y,depth,frame){
+ return p=>{
+  const u=Math.floor(p.x)-x,v=Math.floor(p.y)-y;
+  if(u<0||u>=t.w||v<0||v>=t.h||!pixels(cache,image,t)[(v*t.w+u)*4+3])return false;
+  return !frame.covered(p,depth,(atlas,f,a,b)=>pixels(cache,atlas,f)[(b*f.w+a)*4+3]===255);
+ };
+}
 function light(ctx,data,t,x,y){
  const l=Math.max(0,x),r=Math.min(ctx.canvas.width,x+t.w);
  const top=Math.max(0,y),end=Math.min(ctx.canvas.height,y+t.h);
@@ -107,11 +114,8 @@ class Layer {
      if(!this.highlighted.has(t))this.highlighted.set(t,highlight(image,t));
      ctx.drawImage(this.highlighted.get(t),x-1,y-1);
     }else ctx.drawImage(image,t.sx,t.sy,t.w,t.h,x,y,t.w,t.h);
-    game.hits.push({action:'person',id,person,x,y,w:t.w,h:t.h,contains:p=>{
-     const u=Math.floor(p.x)-x,v=Math.floor(p.y)-y;
-     if(u<0||u>=t.w||v<0||v>=t.h||!pixels(this.cache,image,t)[(v*t.w+u)*4+3])return false;
-     return !frame.covered(p,pos.y,(atlas,f,a,b)=>pixels(this.cache,atlas,f)[(b*f.w+a)*4+3]===255);
-    }});
+    game.hits.push({action:'person',id,person,x,y,w:t.w,h:t.h,
+     contains:spriteHit(this.cache,image,t,x,y,pos.y,frame)});
    }});
   }
  }
@@ -119,14 +123,20 @@ class Layer {
   const {game,canvas,pointer,press}=view;
   const hit=pointer&&!press?.moved&&!press?.box&&game.hit(pointer);
   this.hover=hit?.action==='person'?hit.id:null;
-  const cursor=this.hover?'pointer':'';
+  const target=hit?.action==='attack'||hit?.action==='pickup'?hit:null;
+  if(game.field)game.field.hover=target?.id;
+  const attack=target?.action==='attack';
+  if(canvas.dataset&&attack!==(canvas.dataset.aim==='attack')){
+   if(attack)canvas.dataset.aim='attack';else delete canvas.dataset.aim;
+  }
+  const cursor=this.hover||target&&!attack?'pointer':'';
   if(canvas.style.cursor!==cursor)canvas.style.cursor=cursor;
   const key=this.hover||game.npcs?.selected;
   const person=key&&this.actors.find(a=>a.key===key);
-  game.npcs?.identify?.(person?.name||'');
+  game.npcs?.identify?.(target?.title||person?.name||'',target?.health);
  }
 }
-const api={load,people,texture,light,Layer};
+const api={load,people,texture,light,Layer,spriteHit,highlight};
 if(typeof module==='object'&&module.exports)module.exports=api;
 else root.WorldNPC=api;
 })(globalThis);

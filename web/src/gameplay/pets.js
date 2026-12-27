@@ -512,7 +512,7 @@ class RemakePets {
   allow('attack',onField&&game.enemy());allow('follow',onField);allow('move',onField);
   set(el('pet-move'),this.walk?'取消移动':'单宠移动');
   el('pet-move').setAttribute('aria-pressed',String(!!this.walk));
-  set(el('pet-orders'),this.walk?.members?'点击距主人 12 格内的地面，整组同时移动。Esc 取消。':this.walk?'点地面指挥'+this.name(p.kind)+'，距主人最多 12 格。Esc 取消。':'单宠攻击使用上方选中的怪物，普通攻击会带全队出手。');
+  set(el('pet-orders'),this.walk?.members?'点击距主人 12 格内的地面，整组同时移动。Esc 取消。':this.walk?'点地面指挥'+this.name(p.kind)+'，距主人最多 12 格。Esc 取消。':'单宠攻击使用已选中的怪物。右键队伍头像可单独指挥，按反引号恢复全队。');
   const swaps=[];
   for(const key in places){
    const dest=destination(data.list,p,key,this.slot,this.vaultReady());

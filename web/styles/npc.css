@@ -17,6 +17,11 @@
  position:absolute;content:"";top:6px;width:4px;height:4px;background:#253449;transform:rotate(45deg)
 }
 #npc-name::before{left:6px}#npc-name::after{right:6px}
+.classic #battle-panel #npc-name.enemy{color:#2e1a15}
+.classic #battle-panel #npc-name.enemy::after{
+ top:18px;left:50%;width:56px;height:5px;background:linear-gradient(to right,#ef2534 var(--enemy-hp),#3b1926 var(--enemy-hp));
+ transform:translateX(-50%);border:1px solid #191d37;box-shadow:0 0 0 1px #b8c6dd;border-radius:2px;
+}
 @media(max-width:980px){.classic #battle-panel #npc-name{top:77px}.classic #battle-panel #npc-notice{top:99px}}
 .classic #battle-panel #window-npc,
 .classic #battle-panel #window-shop:not([data-branch=workshop]),

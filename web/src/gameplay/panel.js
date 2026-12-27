@@ -14,13 +14,13 @@ const activity={patrol:'巡逻',alert:'警戒',chase:'追击',attack:'攻击',re
 const live=m=>m.hp>0&&m.state!=='dead';
 function targetLabel(m,target,solo){
  if(!m)return '附近没有可攻击的目标。';
- const order=solo?'单宠目标':'普攻目标';
+ const order=solo==='hero'?'主人目标':solo?'单宠目标':'普攻目标';
  const same=target?.id===m.id;
  const hp=m.name+' · '+activity[m.state]+' · HP '+m.hp+' / '+m.max_hp;
  if(!target||same)return (same?order:'选中')+' '+hp;
  // Compare instances even if two monsters share the same name.
  const previous=target.name===m.name?'另一只'+target.name:target.name;
- const hint=solo?'选宠后点单宠攻击':'点普通攻击切换';
+ const hint=solo&&solo!=='hero'?'选宠后点单宠攻击':'点普通攻击切换';
  return '预选 '+hp+'\n'+order+'仍是'+previous+'，'+hint;
 }
 function nearest(player,rows){
@@ -30,6 +30,15 @@ function dropText(d,now){
  const seconds=t=>Math.max(0,Math.ceil((t-now)/1000));
  const owner=d.mine?'本人':d.protected>now?'保护 '+seconds(d.protected)+' 秒':'公开';
  return d.name+' ×'+d.qty+' · '+owner+' · '+seconds(d.expires)+' 秒后消失';
+}
+function dropFrame(kind,cores,offset){
+ if(kind>100000){
+  // it001 frames 8..15 are the grey ground cores. Race 0 is a dragon.
+  const f=cores?.frames[8+cores.races[kind-100000]];
+  return f&&{...f,atlas:cores.atlas,dx:f.dx-20,dy:f.dy-20};
+ }
+ const xy=offset?.match(/^(-?\d+)px (-?\d+)px$/);
+ if(xy)return {atlas:'ui/items.png',sx:Math.abs(xy[1]),sy:Math.abs(xy[2]),dx:-16,dy:-16,w:32,h:32};
 }
 function patchList(node,rows,render){
  const old=new Map([...node.children].map(n=>[n.dataset.id,n]));
@@ -99,6 +108,8 @@ function showFace(c,actor,kind,image,frame,detail){
 class RemakeGame {
  constructor(world){
   this.world=world;this.net=world.transport;
+  this.field=new root.FieldOrders.Field(this);
+  this.mask=new WeakMap();this.highlighted=new WeakMap();this.items=new Map();
   this.images=new Map();this.companions=new Map();this.enemies=new Map();this.hits=[];
   const panel=this.panel=el('battle-panel'),team=el('battle-hud');
   this.card=root.BattleHUD.createCard(team);
@@ -106,15 +117,16 @@ class RemakeGame {
   this.monsters=el('monster-list');this.drops=el('drop-list');
   this.monsters.setAttribute('aria-label','附近怪物');
   this.drops.setAttribute('aria-label','地面物品');
-  this.monsters.onchange=this.drops.onchange=()=>this.paint();
-  const action=(a,fields)=>this.net.game(a,fields);
+  this.monsters.onchange=this.drops.onchange=()=>{this.field.cancel();this.paint()};
+  const action=(a,fields)=>{this.field.cancel();this.net.game(a,fields)};
   const choose=button('battle-nearest','选最近',()=>{
+   this.field.cancel();
    const row=this.closestEnemy();
    if(row){this.monsters.value=row.id;this.paint()}
   });
   choose.removeAttribute('title');
-  const attack=button('battle-attack','普通攻击',()=>action('attack',{target:this.monsters.value}));
-  const stop=button('battle-stop','停止攻击',()=>action('stop'));
+  const attack=button('battle-attack','普通攻击',()=>this.field.attack());
+  const stop=button('battle-stop','停止攻击',()=>this.field.stop());
   const rest=button('game-rest','休息',()=>action('rest'));
   const approach=button('battle-approach','靠近',()=>this.approach(this.enemy()));
   const pick=button('drop-pickup','拾取',()=>action('pickup',{target:this.drops.value}));
@@ -141,9 +153,13 @@ class RemakeGame {
   this.pets=new root.RemakePets(this,{make,el,put,set,button,line,showFace,clearFace});
   this.adventure=new root.RemakeAdventure(this,{make,el,put,set,button,line});
   this.controls={attack,stop,rest,approach,choose,pick,reach,auto,gold,check,retry};
+  panel.addEventListener('click',e=>{
+   if(this.field.pending&&e.target.closest?.('button')!==stop)this.field.cancel();
+  },true);
   panel.hidden=true;world.place.append(panel);
  }
  clear(retain=false){
+  this.field.clear();
   this.npcs.end();
   this.adventure.clear(retain);this.economy.clear();this.pets.clear();this.companions.clear();
   this.w=null;this.panel.hidden=true;this.hits=[];this.enemies.clear();
@@ -155,10 +171,13 @@ class RemakeGame {
   this.card.card.classList.remove('danger');
   clearFace(this.card);
   for(const card of this.pets.cards)clearFace(card);
+  this.images.clear();
+  this.mask=new WeakMap();this.highlighted=new WeakMap();this.items.clear();
   el('target-health').style.removeProperty('--target-hp');
   for(const n of ['auto','rest','gold'])set(this.controls[n],'');
   this.controls.auto.removeAttribute('aria-pressed');
   delete this.panel.dataset.target;delete this.panel.dataset.version;
+  delete this.panel.dataset.fighter;delete this.panel.dataset.approaching;
  }
  closestEnemy(kind){
   return nearest(this.w.player,(this.w.monsters||[]).filter(m=>live(m)&&(kind===undefined||m.kind===kind)));
@@ -173,14 +192,14 @@ class RemakeGame {
  }
  hit(p){return hitAt(this.hits,p)}
  click(hit,selectOnly){
+  this.field?.cancel();
   if(hit.action==='person')return this.npcs.talk(hit.person);
   const isDrop=hit.action==='pickup',list=isDrop?this.drops:this.monsters;
   if(![...list.options].some(o=>o.value===hit.id))return;
   list.value=hit.id;this.paint();
   const row=isDrop?this.drop():this.enemy();
   if(selectOnly||!row)return;
-  if(distance(this.w.player.cell,row.cell)>5)this.approach(row);
-  else (isDrop?this.controls.pick:this.controls.attack).click();
+  this.field.begin(row,isDrop);
  }
  sync(w,now){
   if(!w.game)return;
@@ -216,6 +235,7 @@ class RemakeGame {
    log.prepend(make('div','',w.game.message));
    while(log.childElementCount>16)log.lastChild.remove();
   }
+  this.field.step();
   this.paint();
   this.portraits(w);
  }
@@ -243,10 +263,15 @@ class RemakeGame {
  }
  sprite(kind){
   const pack=root.GAMEPLAY_ASSETS[kind];
-  if(pack&&!this.images.has(kind)){
-   const image=new Image();image.src=pack.atlas;this.images.set(kind,image);
-  }
+  // Several species use the same animation bank with duplicated PNGs.
+  if(pack&&!this.images.has(kind))this.images.set(kind,this.atlas(pack.atlas,pack.source));
   return this.images.get(kind);
+ }
+ atlas(url,key=url){
+  if(!this.images.has(key)){
+   const image=new Image();image.src=url;this.images.set(key,image);
+  }
+  return this.images.get(key);
  }
  syncActors(actors,rows,now){
   const seen=new Set();
@@ -254,7 +279,7 @@ class RemakeGame {
    seen.add(m.id);
    this.sprite(m.kind);
    const a=actors.get(m.id),to=project(m.cell);
-   if(!a)actors.set(m.id,{pos:to,to,from:to,at:now-200,direction:0,row:m});
+   if(!a)actors.set(m.id,{pos:to,to,from:to,at:now-400,direction:0,row:m});
    else{
     if(a.to.x!==to.x||a.to.y!==to.y){
      a.from=a.pos;a.to=to;a.at=now;a.direction=direction(a.from,to);
@@ -277,17 +302,18 @@ class RemakeGame {
   const m=this.enemy(),target=this.enemies.get(g.target)?.row,c=this.controls,busy=!!op?.id;
   put(this.panel,'version',g.version);put(this.panel,'target',g.target||'');
   root.BattleHUD.paintCard(this.card,{name:p.name,level:p.level,hp:p.stats.hp,maxHP:g.max_hp,mp:p.stats.mp,maxMP:g.max_mp,
-   state:g.rest?'休息中':g.solo?'单宠作战':target?'攻击 '+target.name:motion.moving?'移动中':'待命',slot:0,chosen:false});
+   state:g.rest?'休息中':g.solo&&g.solo!=='hero'?'单宠作战':target?'攻击 '+target.name:motion.moving?'移动中':'待命',slot:0,chosen:false});
   root.BattleHUD.meter(this.card.xp,'累计经验',p.experience,g.next_xp);
   set(el('actor-health'),p.stats.hp*3<=g.max_hp?'生命偏低，建议脱战休息。倒下后自动回 057 复活，扣除部分随身 GP。':'');
   const focus=el('target-health');
   set(focus,targetLabel(m,target,g.solo));
   const width=(m?100*m.hp/m.max_hp:0)+'%';
   if(focus.style.getPropertyValue('--target-hp')!==width)focus.style.setProperty('--target-hp',width);
-  set(el('battle-status'),op?.note||g.message||'点击怪物或掉落，超出范围时先靠近。');
+  const pending=this.field.pending;
+  set(el('battle-status'),pending?(pending.drop?'靠近后拾取':'靠近后攻击')+' · Esc 取消':op?.note||g.message||'单击怪物攻击，Shift 单击只选目标。');
   c.check.hidden=!busy||op.waiting;c.retry.hidden=!op?.absent;
   c.choose.disabled=c.approach.disabled=!m;
-  c.attack.disabled=busy||!m;c.stop.disabled=busy||(!g.target&&!g.skills?.casting);
+  c.attack.disabled=busy||!m;c.stop.disabled=busy||(!pending&&!g.target&&!g.skills?.casting);
   c.rest.disabled=c.auto.disabled=busy;
   set(c.rest,g.rest?'起身':'休息');set(c.auto,g.auto?'自动拾取 · 开':'自动拾取 · 关');
   if(c.auto.getAttribute('aria-pressed')!==String(g.auto))c.auto.setAttribute('aria-pressed',String(g.auto));
@@ -301,6 +327,7 @@ class RemakeGame {
    set(b,name+' '+p.stats[key]+' ＋');b.disabled=busy||!g.points;
   }
   this.economy.paint();this.pets.paint();this.adventure.paint();
+  this.field.paint();
   set(el('game-capacity'),'背包　'+(g.bag?.length||0)+' / 80');
  }
  queue(frame,now,label){
@@ -310,49 +337,103 @@ class RemakeGame {
   const {ctx,camera}=this.world;
   this.economy.queue(ctx,camera,project,label,this.hits);
   this.adventure.queue(ctx,camera,project,label,this.hits);
-  for(const d of this.w.drops||[]){
-   const pos=project(d.cell),x=pos.x-camera.x,y=pos.y-camera.y;
-   root.WorldScene.diamond(ctx,camera,{x:d.cell[0],y:d.cell[1]},'#efb93d66','#ffe39a');
-   label(ctx,'◆ '+d.name,x,y-5,d.mine?'#ffde7a':'#faf0cb');
-   this.hits.push({action:'pickup',id:d.id,x:x-32,y:y-24,w:64,h:40});
-  }
+  if(this.w.drops?.length)this.queueDrops(frame,label);
   this.queueActors(this.companions,frame,now,true);
   this.queueActors(this.enemies,frame,now,false);
+ }
+ drawSprite(image,f,x,y,hover){
+  const {ctx}=this.world;
+  if(hover){
+   if(!this.highlighted.has(f))this.highlighted.set(f,root.WorldNPC.highlight(image,f));
+   ctx.drawImage(this.highlighted.get(f),x-1,y-1);
+  }else ctx.drawImage(image,f.sx,f.sy,f.w,f.h,x,y,f.w,f.h);
+ }
+ item(kind){
+  if(!this.items.has(kind)){
+   let offset;
+   if(kind<=100000){
+    // The shared item sheet is indexed by items.css. Read once per kind.
+    const icon=make('span');icon.className='item-icon';icon.dataset.kind=kind;icon.hidden=true;
+    document.body.append(icon);
+    offset=getComputedStyle(icon).backgroundPosition;
+    icon.remove();
+   }
+   this.items.set(kind,dropFrame(kind,root.FIELD_ITEM_ASSETS,offset));
+  }
+  return this.items.get(kind);
+ }
+ queueDrops(frame,label){
+  const {ctx,camera}=this.world,stacks=new Map();
+  for(const d of this.w.drops){
+   const key=d.cell.join(',');
+   if(!stacks.has(key))stacks.set(key,[]);
+   stacks.get(key).push(d);
+  }
+  for(const stack of stacks.values())stack.forEach((d,i)=>{
+   const pos=project(d.cell),offset=(i%3-(Math.min(3,stack.length-3*Math.floor(i/3))-1)/2)*28;
+   const x=Math.round(pos.x-camera.x)+offset,y=Math.round(pos.y-camera.y)-Math.floor(i/3)*26;
+   if(x<-20||y<-20||x>ctx.canvas.width+20||y>ctx.canvas.height+20)return;
+   const f=this.item(d.kind),image=f&&this.atlas(f.atlas);
+   const title=d.name+' ×'+d.qty+(d.locked?' · 保护中':d.mine?' · 本人':'');
+   frame.queue.push({y:pos.y,draw:()=>{
+    const hit={action:'pickup',id:d.id,title};
+    ctx.save();
+    if(d.locked)ctx.globalAlpha=.6;
+    if(image?.naturalWidth){
+     const left=x+f.dx,top=y+f.dy;
+     this.drawSprite(image,f,left,top,this.field.hover===d.id);
+     this.hits.push({...hit,x:left,y:top,w:f.w,h:f.h,
+      contains:root.WorldNPC.spriteHit(this.mask,image,f,left,top,pos.y,frame)});
+    }else{
+     label(ctx,'◆',x,y+6,d.mine?'#ffde7a':'#faf0cb');
+     this.hits.push({...hit,x:x-10,y:y-10,w:20,h:20});
+    }
+    ctx.restore();
+   }});
+  });
  }
  queueActors(actors,frame,now,pet){
   const {ctx,camera}=this.world;
   for(const a of actors.values()){
-   const m=a.row,t=Math.min(1,(now-a.at)/170);
+   const m=a.row,span=pet?170:m.state==='patrol'?390:240;
+   const t=Math.min(1,(now-a.at)/span);
    a.pos={x:a.from.x+(a.to.x-a.from.x)*t,y:a.from.y+(a.to.y-a.from.y)*t};
    const x=Math.round(a.pos.x-camera.x),y=Math.round(a.pos.y-camera.y);
-   if(x<-100||y<-50||x>ctx.canvas.width+100||y>ctx.canvas.height+120)continue;
-   const selected=pet?m.mine&&this.pets.list.value===m.id:this.monsters.value===m.id;
+   const pack=root.GAMEPLAY_ASSETS[m.kind],image=this.images.get(m.kind);
+   if(!image?.naturalWidth)continue;
+   const selected=pet?m.mine&&this.field.mode===m.id:this.field.pending?.id===m.id;
    const active=!pet&&m.id===this.w.game.target;
    const enemy=pet&&this.enemies.get(m.target);
    if(enemy&&t>=1)a.direction=direction(a.pos,enemy.pos);
-   if(selected||active)root.WorldScene.diamond(ctx,camera,{x:m.cell[0],y:m.cell[1]},active?'#f45e4477':'#ffe07a44','#ffde8e');
+   const recoil=now<a.recoilUntil&&now>=a.recoilUntil-200;
+   const action=!m.hp?0:recoil?4:enemy||m.state==='attack'?2:t<1||m.moving?1:0;
+   const clip=pack.clips[action+':'+a.direction]||pack.clips['0:0'];
+   let time=this.world.reducedMotion?.matches?0:(action===4?now-a.recoilUntil+200:now)%clip.duration;
+   const step=clip.steps.find(f=>{time-=f.ms;return time<0})||clip.steps.at(-1);
+   const f=pack.textures[step.texture],left=x+f.dx,top=y+f.dy;
+   // A large creature can enter the viewport long before its feet do.
+   if(left>=ctx.canvas.width||top>=ctx.canvas.height||left+f.w<=0||top+f.h<=0)continue;
+   if(selected||active){
+    ctx.save();ctx.beginPath();ctx.ellipse(x,y,23,10,0,0,2*Math.PI);
+    ctx.fillStyle=active?'#f45e4477':'#ffe07a44';ctx.fill();
+    ctx.strokeStyle='#ffde8e';ctx.stroke();ctx.restore();
+   }
    frame.queue.push({y:a.pos.y,draw:()=>{
-    const pack=root.GAMEPLAY_ASSETS[m.kind],image=this.images.get(m.kind);
-    const action=!m.hp?0:enemy||m.state==='attack'?2:t<1||m.moving?1:0;
-    let top=y-44;
-    if(image?.naturalWidth){
-     const clip=pack.clips[action+':'+a.direction]||pack.clips['0:0'];
-     let time=now%clip.duration;
-     const step=clip.steps.find(f=>{time-=f.ms;return time<0})||clip.steps.at(-1);
-     const f=pack.textures[step.texture];
-     if(!m.hp)ctx.globalAlpha=.45;
-     ctx.drawImage(image,f.sx,f.sy,f.w,f.h,x+f.dx,y+f.dy,f.w,f.h);
-     if(!m.hp)ctx.globalAlpha=1;
-     top=y+Math.min(-32,f.dy);
-    }
+    if(!m.hp)ctx.globalAlpha=.45;
+    this.drawSprite(image,f,left,top,!pet&&this.field.hover===m.id);
+    if(!m.hp)ctx.globalAlpha=1;
+    const anchor=Math.min(y-32,top);
     if(pet){
      const color=m.mine?'#8ef9b6':'#90dcff';
      const name=(m.mine?'宠'+(m.slot+1):m.owner+'的宠物')+' · '+(m.hp?this.pets.name(m.kind):'待复活');
-     this.tags.push({m,x,top,name,color,bar:color});
+     this.tags.push({m,x,top:anchor,name,color,bar:color});
      return;
     }
-    this.hits.push({action:'attack',id:m.id,x:x-22,y:top,w:44,h:y-top+6});
-    this.tags.push({m,x,top,name:(m.stunned?'眩晕 ':'')+(m.weakened?'虚弱 ':'')+'Lv.'+m.level+' '+m.name,color:selected?'#ffe080':'#ffe6df',bar:'#fc836c'});
+    const name=(m.stunned?'眩晕 ':'')+(m.weakened?'虚弱 ':'')+'Lv.'+m.level+' '+m.name;
+    this.hits.push({action:'attack',id:m.id,title:name,health:m.hp/m.max_hp,
+     x:left,y:top,w:f.w,h:f.h,contains:root.WorldNPC.spriteHit(this.mask,image,f,left,top,a.pos.y,frame)});
+    if(active||selected||m.state==='attack'||m.state==='chase'||m.stunned||m.weakened)
+     this.tags.push({m,x,top:anchor,name,color:selected?'#ffe080':'#ffe6df',bar:'#fc836c'});
    }});
   }
  }
@@ -379,12 +460,12 @@ class RemakeGame {
  }
  drawHero(actor,view){
   const owner=actor===this.world.self,row=actor.row;
-  const target=this.enemies.get(owner?(this.w?.game.solo?null:this.w?.game.target):row.target_id);
+  const target=this.enemies.get(owner?(this.w?.game.solo&&this.w.game.solo!=='hero'?null:this.w?.game.target):row.target_id);
   if(target&&!row.moving)actor.direction=direction(actor.pos,target.pos);
   actor.avatar.draw(this.world.ctx,actor,view,row.moving?1:target?2:0);
   if(!owner&&row.max_hp)health(this.world.ctx,actor.pos.x-view.x,actor.pos.y-view.y-88,row.hp,row.max_hp,'#69efbf');
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={RemakeGame,distance,nearest,dropText,hitAt,live,showFace,clearFace,targetLabel};
+if(typeof module==='object'&&module.exports)module.exports={RemakeGame,distance,nearest,dropText,dropFrame,hitAt,live,showFace,clearFace,targetLabel};
 else root.RemakeGame=RemakeGame;
 })(globalThis);

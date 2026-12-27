@@ -87,8 +87,14 @@ class Conversations {
   this.note=document.createElement('output');this.note.id='npc-notice';
   this.note.dataset.overlay='';this.game.panel.append(this.note);
  }
- identify(name){
+ identify(name,health){
   if(this.tag&&this.tag.textContent!==name)this.tag.textContent=name;
+  if(!this.tag)return;
+  if(Number.isFinite(health)){
+   const value=Math.ceil(100*health)+'%';
+   if(this.tag.style.getPropertyValue('--enemy-hp')!==value)this.tag.style.setProperty('--enemy-hp',value);
+   this.tag.classList.add('enemy');
+  }else this.tag.classList.remove('enemy');
  }
  actors(w){return roster(w)}
  provider(key){

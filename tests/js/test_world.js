@@ -128,6 +128,7 @@ test('N and Escape respect IME, editors and stream locks, pointer releases stay 
  const c={width:1280,height:820,setPointerCapture(){},getBoundingClientRect:()=>({left:10,top:10,width:640,height:410})};
  const scene={state:initial,canvas:c,camera:{x:0,y:0},transport:{connected:true},assets:{},
   move:action=>sent.push(action),menu:{hidden:true},closeMenu(){},game:{pets:{},hit:()=>null}};
+ scene.game.field=new (require('../../web/src/gameplay/field.js').Field)({world:scene});
  RemakeWorld.prototype.bind.call(scene);
  const key=(key,fields={})=>listeners.keydown({key,target:{},...fields});
  for(const change of [{isComposing:true},{keyCode:229},{repeat:true},{target:{closest:()=>true}},{ctrlKey:true},{defaultPrevented:true}]){

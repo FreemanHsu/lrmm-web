@@ -142,7 +142,7 @@ class SceneSounds {
  }
 }
 function heroPose(actor,game,now,enemies){
- const row=actor.row,target=game?(game.solo?null:game.target):row.target_id;
+ const row=actor.row,target=game?(game.solo&&game.solo!=='hero'?null:game.target):row.target_id;
  const casting=game?.skills?.casting;
  const pose=(row.hp??row.stats?.hp)===0?5:row.moving?1:
   now<actor.recoilUntil?4:casting&&!game.skills.rows?.find(r=>r.key===casting)?.pet?3:game?.rest?8:
@@ -237,7 +237,7 @@ function drawHints(view){
   const p=project(d.cell);
   label(ctx,'★ 稀有掉落',p.x-camera.x,p.y-camera.y-26,'#ffe274');
  }
- if(hover&&!hover.valid&&!view.assets.npcs?.hover){
+ if(hover&&!hover.valid&&!view.assets.npcs?.hover&&!game.field?.hover){
   const p=project([hover.x,hover.y]);
   label(ctx,'此格受阻',p.x-camera.x,p.y-camera.y-19,'#ffa78c');
  }
@@ -315,16 +315,17 @@ class RemakeWorld {
   this.errorUntil=performance.now()+3000;
   el('status').textContent=message;
  }
- move(action,fields){
+ move(action,fields,approaching=false){
+  if(!approaching)this.game.field?.cancel();
   if(!this.state||!this.transport.connected||this.transport.busy)return;
   // Stop local assistance before sending. Even a rejected route must not
   // resume the previous order while the player is trying to move or stop.
   this.game.adventure.assist.disarm();
   if(this.game.pets.walk){this.game.pets.cancel();this.game.pets.paint()}
   this.closeMenu();this.follow=true;this.errorUntil=0;
-  this.marker=action==='move'||action==='pet_move'?{...fields,time:performance.now()}:null;
+  this.marker=['move','pet_move','hero_move'].includes(action)?{...fields,time:performance.now()}:null;
   if(!this.canvas.hidden)el('status').textContent=action==='stop'?'正在停止…':action==='navigate'?'正在规划路线…':'目标格 ('+fields.x+', '+fields.y+')';
-  this.transport.move(action,fields);
+  return this.transport.move(action,fields);
  }
  bind(){
   const c=this.canvas,scene=root.WorldScene;
@@ -335,8 +336,9 @@ class RemakeWorld {
    this.press=null;
    this.pointer=this.hover=null;
   };
-  root.addEventListener?.('blur',cancel);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
+  const leave=()=>{cancel();this.game.field?.cancel()};
+  root.addEventListener?.('blur',leave);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
   root.addEventListener?.('keydown',e=>{
    if(!this.press?.box||e.key!=='Escape'||e.isComposing||e.keyCode===229)return;
    e.preventDefault();e.stopImmediatePropagation();cancel();
@@ -422,7 +424,7 @@ class RemakeWorld {
     if(hit?.id===press.hit.id&&hit.action===press.hit.action)this.game.click(hit,e.shiftKey);
     return;
    }
-   this.move('move',goal);
+   this.game.field.move(goal);
   };
   document.addEventListener('keydown',e=>{
    if(!this.state||locked()||e.defaultPrevented||e.repeat||e.isComposing||
@@ -582,7 +584,7 @@ class RemakeWorld {
    const pos=root.WorldNavigation.gridToWorld(m.x,m.y);
    label(ctx,'前往 '+m.label,pos.x-camera.x,pos.y-camera.y-19,'#ffe68c');
   }
-  if(this.hover&&!assets.npcs?.hover)scene.diamond(ctx,camera,this.hover,this.hover.valid?'#e2ffea22':'#ff472e66',this.hover.valid?'#fff9':'#ffa082');
+  if(this.hover&&!assets.npcs?.hover&&!this.game.field?.hover)scene.diamond(ctx,camera,this.hover,this.hover.valid?'#e2ffea22':'#ff472e66',this.hover.valid?'#fff9':'#ffa082');
   if(this.marker&&now-this.marker.time<600)scene.diamond(ctx,camera,this.marker,'#8affea88','#bcffff');
   if(self.row.moving)for(const cell of self.path.slice(1))scene.diamond(ctx,camera,point(cell),'#62ffe233','#82ffe6aa');
   this.game.queue(frame,now,label);
