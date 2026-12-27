@@ -58,16 +58,25 @@ func TestTemplateEncounters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	entries, _, err := combat.Publication(atlas)
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(entries, func(e combat.Encounter) bool { return e.Zone == "023" && e.Kind == 197 })
+	if i < 0 {
+		t.Fatal("missing published 023/197")
+	}
+	site := entries[i]
 	const trials = 64
 	for _, tpl := range store.Templates() {
 		for n := 0; n <= 3; n++ {
 			wins, ticks := 0, 0
 			for range trials {
 				a := combat.New(atlas)
-				c := store.Character{ID: "hero", Level: 1, Experience: "0", Type: tpl.Type, Stats: tpl.Stats, Map: "023", Cell: maps.Cell{32, 171}}
+				c := store.Character{ID: "hero", Level: 1, Experience: "0", Type: tpl.Type, Stats: tpl.Stats, Map: site.Zone, EntryLayer: site.Layer, Cell: site.Cell}
 				u := combat.Player{Hero: c}
 				for _, m := range a.Visible(c) {
-					if m.Kind == 197 {
+					if m.Kind == 197 && m.Cell == site.Cell {
 						u.Target = m.ID
 						break
 					}

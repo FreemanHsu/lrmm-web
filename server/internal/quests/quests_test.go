@@ -215,30 +215,36 @@ func TestGatesAndRollback(t *testing.T) {
 func TestMaterialPatrols(t *testing.T) {
 	f := setup(t)
 	arena := combat.New(f.atlas)
+	entries, _, err := combat.Publication(f.atlas)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, m := range []struct {
-		zone   string
-		center maps.Cell
-		kind   int
+		zone string
+		kind int
 	}{
-		{"017", maps.Cell{37, 136}, 53}, {"014", maps.Cell{154, 219}, 203}, {"002", maps.Cell{133, 226}, 214}, {"025", maps.Cell{162, 222}, 101},
+		{"017", 53}, {"014", 203}, {"002", 214}, {"025", 101},
 	} {
 		c := f.ch.Hero
-		c.Map, c.Cell = m.zone, m.center
-		visible := arena.Visible(c)
-		if len(visible) < 3 {
-			f.Fatal(m)
-		}
-		matches := 0
-		for _, v := range visible {
-			if v.Kind != m.kind {
+		// A material can now be gathered on several different patrol routes.
+		// Verify distinct reachable sources instead of the old fixed cluster.
+		matches := map[string]bool{}
+		for _, site := range entries {
+			if site.Zone != m.zone || site.Kind != m.kind {
 				continue
 			}
-			matches++
-			if !arena.CanAttack(c, v.ID) {
-				f.Fatal(v)
+			c.Map, c.Cell, c.EntryLayer = site.Zone, site.Cell, site.Layer
+			found := false
+			for _, v := range arena.Visible(c) {
+				if v.Kind == m.kind && v.Cell == c.Cell && arena.CanAttack(c, v.ID) {
+					matches[v.ID], found = true, true
+				}
+			}
+			if !found {
+				f.Fatal("unavailable material patrol", site)
 			}
 		}
-		if matches < 3 {
+		if len(matches) < 3 {
 			f.Fatal(m, matches)
 		}
 	}

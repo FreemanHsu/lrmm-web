@@ -6,6 +6,9 @@ import (
 	"lrmm/internal/store"
 )
 
+// HeroOnly is a transient selection. Persistent pet IDs are hex strings.
+const HeroOnly = "hero"
+
 // Companion positions are transient. Only the resulting HP and growth enter
 // the owner's durable character transaction.
 type Companion struct {
@@ -22,7 +25,7 @@ func ally(p Companion) attributes {
 }
 func (p Player) origin() store.Character {
 	c := p.Hero
-	if p.Solo != "" {
+	if p.Solo != "" && p.Solo != HeroOnly {
 		c.Stats.HP = 0
 		for _, pet := range p.Team {
 			if pet.ID == p.Solo {
@@ -55,7 +58,7 @@ func (a *Arena) swings(p Player, m *Monster, o *Outcome, roll func(int) int) boo
 		o.say(label + describe(m.Name, damage, crit))
 		swung = true
 	}
-	if p.Solo == "" {
+	if p.Solo == "" || p.Solo == HeroOnly {
 		hit(p.Hero.ID, "hero", "", hero(p.Hero))
 	}
 	for _, pet := range p.Team {

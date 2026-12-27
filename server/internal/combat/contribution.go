@@ -47,8 +47,9 @@ func (a *Arena) credit(m *Monster, p Player) {
 // An effective heal counts only for the monster actually targeting the
 // recipient. Rest, overhealing and unrelated nearby fights earn no credit.
 func (a *Arena) creditHeal(p Player, pet string) {
-	for i := range a.mobs {
-		m := &a.mobs[i]
+	group := a.zone(p.Hero.Map)
+	for i := range group {
+		m := &group[i]
 		if m.HP > 0 && m.victim == p.Hero.ID && m.victimPet == pet && p.present(m) {
 			a.credit(m, p)
 		}

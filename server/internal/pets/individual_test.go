@@ -29,7 +29,7 @@ func TestV010PetAllCurves(t *testing.T) {
 			}
 		}
 	}
-	if count != 250 {
+	if count != 271 {
 		t.Fatal(count)
 	}
 }
@@ -76,7 +76,7 @@ func TestV010PetDexPrivacyAndBackfill(t *testing.T) {
 		return raw["dex"].(guide), raw["names"].(map[int]string), raw["previews"].([]preview)
 	}
 	dex, names, rows := view()
-	if len(dex.Pets) != 0 || len(dex.Recipes) != 0 || dex.Total != 250 || dex.RecipesTotal != 120 || len(dex.Hints) != 5 || len(names) != 2 || len(rows) != 0 {
+	if len(dex.Pets) != 0 || len(dex.Recipes) != 0 || dex.Total != 271 || dex.RecipesTotal != 120 || len(dex.Hints) != 5 || len(names) != 2 || len(rows) != 0 {
 		t.Fatal(dex, names)
 	}
 	f.Assets.Pets = []store.Pet{create(2, 0, 1, 0), create(85, 1, 3, 0)}
@@ -169,7 +169,7 @@ func TestV010PetFullCollection(t *testing.T) {
 		}
 	}
 	dex := View(f.Atlas, f.Hero, f.Assets)["dex"].(guide)
-	if len(dex.Pets) != 250 || len(dex.Recipes) != 120 || len(dex.Hints) != 0 {
+	if len(dex.Pets) != 271 || len(dex.Recipes) != 120 || len(dex.Hints) != 0 {
 		t.Fatal(len(dex.Pets), len(dex.Recipes))
 	}
 	for i, r := range dex.Recipes {

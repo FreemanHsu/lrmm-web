@@ -99,7 +99,7 @@ func bossBudget(level int) bossBand {
 
 // PacePublication returns a copy of the active numerical rules for release review.
 func PacePublication() map[string]any {
-	return map[string]any{"ordinary": ordinaryPace, "starter": starterPace, "boss": bossPace}
+	return map[string]any{"ordinary": ordinaryPace, "starter": starterPace, "boss": bossPace, "habitats": fields.rules}
 }
 
 // Apply the same rules to reviewed and data-defined expansion sites. Keep
@@ -194,7 +194,7 @@ func huntDrops(h huntSite) []drop {
 }
 
 func MobName(zone string, kind int) string {
-	for _, r := range allSpawns() {
+	for _, r := range fieldSpawns() {
 		if r.zone == zone && r.kind == kind {
 			return r.name
 		}
