@@ -23,6 +23,9 @@ var volumes = []chapter{
 	{"雪原采集册", 601, 260, 45},
 	{"守灯人的拓本", 701, 293, 279},
 	{"天空手记", 801, 363, 418},
+	// Negative shelf IDs are free field notes, never quest grants.
+	{"沙滩寻龙记 · 飞天龙", -1, 194, 213},
+	{"沙滩寻龙记 · 年兽", -2, 29, 208},
 }
 
 func learn(a *store.Assets, main, sub int) bool {
@@ -40,7 +43,7 @@ func learn(a *store.Assets, main, sub int) bool {
 func pages(a store.Assets) []map[string]any {
 	out := []map[string]any{}
 	for _, v := range volumes {
-		out = append(out, map[string]any{"title": v.Title, "quest": v.Quest, "ready": v.Quest == 0 || a.Grants[fmt.Sprintf("quest:%d", v.Quest)], "read": a.RecipeDex[direction(v.Main, v.Sub)]})
+		out = append(out, map[string]any{"title": v.Title, "quest": v.Quest, "ready": v.Quest <= 0 || a.Grants[fmt.Sprintf("quest:%d", v.Quest)], "read": a.RecipeDex[direction(v.Main, v.Sub)]})
 	}
 	return out
 }
@@ -53,7 +56,7 @@ func readPage(atlas *maps.Atlas, ch *store.Change, cmd Command) string {
 		if fmt.Sprint(v.Quest) != cmd.Target {
 			continue
 		}
-		if v.Quest != 0 && !ch.Assets.Grants["quest:"+cmd.Target] {
+		if v.Quest > 0 && !ch.Assets.Grants["quest:"+cmd.Target] {
 			return "QUEST_STATE"
 		}
 		if !learn(&ch.Assets, v.Main, v.Sub) {

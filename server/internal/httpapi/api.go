@@ -249,7 +249,7 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch path {
-	case "/healthz", "/api/config", "/api/state", "/api/workshop", "/api/events":
+	case "/healthz", "/api/config", "/api/state", "/api/workshop", "/api/pet-guide", "/api/events":
 		if r.Method != "GET" {
 			reject(w, 405, "METHOD")
 			return
@@ -335,6 +335,9 @@ func (a *API) read(ctx context.Context, w http.ResponseWriter, r *http.Request, 
 			"installation_id": a.InstallationID,
 			"environment":     "local-test", "features": []string{"characters", "enter057"},
 		})
+	case "/api/pet-guide":
+		result := a.service.PetGuide(ctx, token)
+		send(w, result.Status, result.Body)
 	case "/api/workshop":
 		result := a.service.Workshop(ctx, token)
 		send(w, result.Status, result.Body)

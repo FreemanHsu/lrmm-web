@@ -56,7 +56,7 @@ func Publication() (map[string]any, error) {
 		if costs[[2]int{v.Main, v.Sub}] <= 0 {
 			return nil, fmt.Errorf("missing chapter direction %s", v.Title)
 		}
-		if v.Quest != 0 && !slices.ContainsFunc(content.Current.Quests, func(q content.Quest) bool { return q.ID == v.Quest }) {
+		if v.Quest > 0 && !slices.ContainsFunc(content.Current.Quests, func(q content.Quest) bool { return q.ID == v.Quest }) {
 			return nil, fmt.Errorf("missing chapter quest %d", v.Quest)
 		}
 	}

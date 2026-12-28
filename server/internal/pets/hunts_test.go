@@ -17,8 +17,13 @@ func TestHuntCoreSources(t *testing.T) {
 	}
 	active := p["pets"].(map[int]any)
 	cores := p["cores"].(map[int][2]int)
-	if len(active) != 295 || len(cores) != 293 || len(bossCores) != 15 || len(costs) != 120 || len(recipes) != 714 {
+	if len(active) != 298 || len(cores) != 293 || len(bossCores) != 15 || len(costs) != 128 || len(recipes) != 714 {
 		t.Fatal("counts")
+	}
+	for _, kind := range []int{53, 137, 302, 312, 315} {
+		if active[kind] == nil || cores[kind] != [2]int{} || Roll(&store.Assets{}, kind, nil) {
+			t.Fatal("expected fusion-only companion", kind)
+		}
 	}
 	for _, k := range [][2]int{{310, 558}, {287, 299}, {833, 303}} {
 		if _, ok := recipes[k]; ok || costs[k] != 0 {
@@ -60,6 +65,53 @@ func TestHuntCoreSources(t *testing.T) {
 	}
 }
 
+// Doctor Owl is a fusion-only ingredient, even on maps with wild sightings.
+func (f *fixture) huntParent(kind int) {
+	f.Helper()
+	if kind == 137 {
+		i := len(f.Assets.Pets)
+		f.huntParent(197)
+		f.huntParent(193)
+		f.check(Command{Action: "pet_mix", Target: f.Assets.Pets[i].ID, Other: f.Assets.Pets[i+1].ID, Confirm: true}, "", 0)
+		if len(f.Assets.Pets) != i+1 || f.Assets.Pets[i].Kind != kind {
+			f.Fatal("missing crafted ingredient", kind)
+		}
+		return
+	}
+	if rate, _ := CoreOdds(kind); rate <= 0 || !Pickup(&f.Assets, kind) {
+		f.Fatal("no core source", kind)
+	}
+	f.check(revive(f.Assets.Pets[len(f.Assets.Pets)-1].ID), "")
+}
+
+func TestDragonChainThroughRevival(t *testing.T) {
+	f := setup(t)
+	f.huntParent(194)
+	f.huntParent(213)
+	mix := func(want, level, chance int, price string) {
+		t.Helper()
+		a := f.Assets.Pets
+		parents := [2]string{a[0].ID, a[1].ID}
+		f.check(Command{Action: "pet_mix", Target: parents[1], Other: parents[0], Confirm: true}, "NO_RECIPE")
+		cmd := Command{Action: "pet_mix", Target: parents[0], Other: parents[1], Confirm: true, Terms: &MixTerms{Price: price, Chance: chance}}
+		f.check(cmd, "", 0)
+		if f.MixParents != parents || len(f.Assets.Pets) != 1 {
+			t.Fatal("wrong parents", f.Change)
+		}
+		p := f.Assets.Pets[0]
+		if p.ID == parents[0] || p.ID == parents[1] || p.Kind != want || p.Level != level || p.HP <= 0 || p.Slot != 0 {
+			t.Fatal(p)
+		}
+		f.check(cmd, "INVALID_TARGET")
+	}
+	mix(29, 20, 80, "200")
+	f.huntParent(208)
+	mix(33, 29, 81, "290")
+	if f.Hero.Gold != "420" || f.Assets.MixSkill != 2 || !f.Assets.PetDex[29] || !f.Assets.PetDex[33] {
+		t.Fatal(f.Change)
+	}
+}
+
 func TestHuntRecipesThroughRevival(t *testing.T) {
 	f := setup(t)
 	f.Hero.Level = 200
@@ -68,16 +120,17 @@ func TestHuntRecipesThroughRevival(t *testing.T) {
 		f.Assets = store.Assets{}
 		r := recipes[key]
 		for _, kind := range key {
-			if rate, _ := CoreOdds(kind); rate == 0 {
-				t.Fatal("test expects eligible parent", kind)
-			}
-			if !Pickup(&f.Assets, kind) {
-				t.Fatal(key)
-			}
-			id := f.Assets.Pets[len(f.Assets.Pets)-1].ID
-			f.check(revive(id), "")
+			f.huntParent(kind)
 		}
 		a := &f.Assets
+		before, skill := 1000000-60, 0
+		if key[1] == 137 {
+			before -= 30 + 200 // Third revival and 197 + 193.
+			skill = 1
+		}
+		if f.Hero.Gold != strconv.Itoa(before) || a.MixSkill != skill {
+			t.Fatal("parent acquisition", key, f.Change)
+		}
 		cmd := Command{Action: "pet_mix", Target: a.Pets[0].ID, Other: a.Pets[1].ID, Confirm: true}
 		if r.mainGrade+r.subGrade > 0 {
 			f.check(cmd, "LEVEL_LOW")
@@ -98,17 +151,41 @@ func TestHuntRecipesThroughRevival(t *testing.T) {
 			}
 			f.check(Command{Action: "pet_pocket", Target: id, Slot: i}, "")
 		}
-		if v := inspect(a.Pets[0], a.Pets[1], true, 0, f.Hero.Gold, 0); !v.Allowed || v.Cost != cost || v.Kind != r.result {
+		v := quoteMix(a.Pets[0], a.Pets[1], true, f.Hero.Gold, *a)
+		if !v.Allowed || v.Cost != cost || v.Kind != r.result || v.MainLevel != species[key[0]].level+2*r.mainGrade || v.SubLevel != species[key[1]].level+2*r.subGrade {
 			t.Fatal(key, v)
 		}
-		f.check(cmd, "", 99)
-		if len(a.Pets) != 2 || a.MixSkill != 0 {
-			t.Fatal("loss consumed materials")
+		if costs[[2]int{key[1], key[0]}] == 0 {
+			f.check(Command{Action: "pet_mix", Target: cmd.Other, Other: cmd.Target, Confirm: true}, "NO_RECIPE")
 		}
 		a.Pets[1].Bound = true
-		f.check(cmd, "", 0)
-		if len(a.Pets) != 1 || a.Pets[0].Kind != r.result || !a.Pets[0].Bound || f.Hero.Gold != strconv.Itoa(1000000-60-2*cost) {
+		cmd.Confirm = false
+		f.check(cmd, "CONFIRM_MIX")
+		cmd.Confirm = true
+		for miss := range 3 {
+			q := quoteMix(a.Pets[0], a.Pets[1], true, f.Hero.Gold, *a)
+			if !q.Allowed || !q.Bound || q.Misses != miss || q.Guaranteed != (miss == 2) {
+				t.Fatal(key, q)
+			}
+			cmd.Terms = &MixTerms{Price: strconv.Itoa(cost + 1), Chance: q.Chance}
+			f.check(cmd, "STALE_QUOTE")
+			cmd.Terms.Price = strconv.Itoa(cost)
+			if miss == 2 {
+				if q.Chance != 100 {
+					t.Fatal(key, q)
+				}
+				f.check(cmd, "")
+				break
+			}
+			f.check(cmd, "", 99)
+			if len(a.Pets) != 2 || a.Pets[0].ID != cmd.Target || a.Pets[1].ID != cmd.Other || a.MixSkill != skill || f.Hero.Gold != strconv.Itoa(before-(miss+1)*cost) {
+				t.Fatal("loss changed materials or wrong charge", key, f.Change)
+			}
+		}
+		if len(a.Pets) != 1 || a.Pets[0].Kind != r.result || !a.Pets[0].Bound || a.Pets[0].Level != v.Level || a.Pets[0].Bonus != v.Bonus ||
+			f.Hero.Gold != strconv.Itoa(before-3*cost) || a.MixSkill != skill+1 || len(a.MixMiss) != 0 || len(a.MixBound) != 0 {
 			t.Fatal(key, f.Change)
 		}
+		t.Logf("direction=%d+%d result=%d grades=%d,%d price=%d", key[0], key[1], r.result, r.mainGrade, r.subGrade, cost)
 	}
 }

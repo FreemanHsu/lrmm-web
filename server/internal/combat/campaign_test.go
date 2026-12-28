@@ -428,6 +428,38 @@ func TestCampaignFusion(t *testing.T) {
 		before := s.coins()
 		pulls, attempts, xp := 0, 0, 0
 		s.Hero.Level = st.Max
+		hunt := func(k int) {
+			t.Helper()
+			if !available[k] {
+				t.Fatal("missing wild ingredient", k)
+			}
+			for {
+				pulls++
+				if pulls > 10000 {
+					t.Fatal("unobtainable", k)
+				}
+				if pets.Roll(&s.Assets, k, s.rng.IntN) {
+					break
+				}
+			}
+			if !pets.Pickup(&s.Assets, k) {
+				t.Fatal(k)
+			}
+			s.pet(pets.Command{Action: "pet_revive", Target: s.Assets.Pets[len(s.Assets.Pets)-1].ID})
+		}
+		fuse := func(slot, expected int) {
+			t.Helper()
+			for len(s.Assets.Pets) > slot+1 {
+				attempts++
+				if attempts > 1000 {
+					t.Fatal("mix stalled")
+				}
+				s.pet(pets.Command{Action: "pet_mix", Target: s.Assets.Pets[slot].ID, Other: s.Assets.Pets[slot+1].ID, Confirm: true})
+			}
+			if s.Assets.Pets[slot].Kind != expected || s.Assets.Pets[slot].Bound {
+				t.Fatal("unexpected fusion result", expected)
+			}
+		}
 		for _, key := range st.Recipes {
 			row, ok := active[key]
 			if !ok {
@@ -436,23 +468,16 @@ func TestCampaignFusion(t *testing.T) {
 			delete(active, key)
 			s.Assets.Pets = nil
 			for slot, k := range key {
-				if !available[k] {
-					t.Fatal("missing wild ingredient", key, k)
-				}
-				for {
-					pulls++
-					if pulls > 10000 {
-						t.Fatal("unobtainable", key)
-					}
-					if pets.Roll(&s.Assets, k, s.rng.IntN) {
-						break
-					}
-				}
-				if !pets.Pickup(&s.Assets, k) {
-					t.Fatal(k)
+				if k == 137 {
+					// The owl in map 025 has no core. Include both hunts, revivals
+					// and any failed attempts in the cost of this ingredient.
+					hunt(197)
+					hunt(193)
+					fuse(slot, k)
+				} else {
+					hunt(k)
 				}
 				id := s.Assets.Pets[slot].ID
-				s.pet(pets.Command{Action: "pet_revive", Target: id})
 				s.pet(pets.Command{Action: "pet_team", Target: id, Slot: slot})
 				for range 2 * row[3+slot] {
 					p := &s.Assets.Pets[slot]
@@ -462,16 +487,7 @@ func TestCampaignFusion(t *testing.T) {
 				}
 				s.pet(pets.Command{Action: "pet_pocket", Target: id, Slot: slot})
 			}
-			for len(s.Assets.Pets) > 1 {
-				attempts++
-				if attempts > 1000 {
-					t.Fatal("mix stalled")
-				}
-				s.pet(pets.Command{Action: "pet_mix", Target: s.Assets.Pets[0].ID, Other: s.Assets.Pets[1].ID, Confirm: true})
-			}
-			if s.Assets.Pets[0].Kind != row[2] || s.Assets.Pets[0].Bound {
-				t.Fatal(key)
-			}
+			fuse(0, row[2])
 		}
 		t.Logf("fusion=%d directions=%d pulls=%d trainingXP=%d attempts=%d gpCost=%d skill=%d", st.Max, len(st.Recipes), pulls, xp, attempts, before-s.coins(), s.Assets.MixSkill)
 	}
