@@ -1,5 +1,5 @@
 {
-  "id": "81b85b12e8f5e88ae924b6ffd4d370671a4d8807a512c3f703e70a6d585238b1",
+  "id": "2ab45d5647b2383ccc7d5f13995e83347e2747b5264a3595fbca6a5fa5129563",
   "catalog": {
     "atlas": "e712b06576fa51ee91a0ad4ebb5d1e2db462b6dc5dbb810c8348380b48cc7674",
     "companions": {
@@ -39,6 +39,18 @@
           "quest": 801,
           "main": 363,
           "sub": 418
+        },
+        {
+          "title": "沙滩寻龙记 · 飞天龙",
+          "quest": -1,
+          "main": 194,
+          "sub": 213
+        },
+        {
+          "title": "沙滩寻龙记 · 年兽",
+          "quest": -2,
+          "main": 29,
+          "sub": 208
         }
       ],
       "cores": {
@@ -2379,6 +2391,13 @@
           80,
           60
         ],
+        "302": [
+          "突击",
+          "焰息",
+          75,
+          60,
+          100
+        ],
         "304": [
           "铁壁",
           "甲壳",
@@ -2400,12 +2419,26 @@
           100,
           90
         ],
+        "312": [
+          "追猎",
+          "焰息",
+          65,
+          85,
+          100
+        ],
         "313": [
           "铁壁",
           "甲壳",
           100,
           65,
           75
+        ],
+        "315": [
+          "爆发",
+          "焰息",
+          60,
+          100,
+          90
         ],
         "316": [
           "护卫",
@@ -3283,6 +3316,696 @@
           100
         ]
       },
+      "innate": [
+        [
+          {
+            "id": 19,
+            "key": "innate",
+            "name": "火球术",
+            "description": "投出火球，对单个敌人追加力量与攻击底数伤害。",
+            "level": 1,
+            "mp": 5,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 19,
+            "key": "innate",
+            "name": "火球术",
+            "description": "投出火球，对单个敌人追加力量与攻击底数伤害。",
+            "level": 2,
+            "mp": 10,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 19,
+            "key": "innate",
+            "name": "火球术",
+            "description": "投出火球，对单个敌人追加力量与攻击底数伤害。",
+            "level": 3,
+            "mp": 16,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 19,
+            "key": "innate",
+            "name": "火球术",
+            "description": "投出火球，对单个敌人追加力量与攻击底数伤害。",
+            "level": 4,
+            "mp": 23,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 19,
+            "key": "innate",
+            "name": "火球术",
+            "description": "投出火球，对单个敌人追加力量与攻击底数伤害。",
+            "level": 5,
+            "mp": 31,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 19,
+            "key": "innate",
+            "name": "火球术",
+            "description": "投出火球，对单个敌人追加力量与攻击底数伤害。",
+            "level": 6,
+            "mp": 40,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 19,
+            "key": "innate",
+            "name": "火球术",
+            "description": "投出火球，对单个敌人追加力量与攻击底数伤害。",
+            "level": 7,
+            "mp": 50,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          }
+        ],
+        [
+          {
+            "id": 20,
+            "key": "innate",
+            "name": "虚弱术",
+            "description": "单体打击，降低本次命中的护甲抵扣。",
+            "level": 1,
+            "mp": 5,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 20,
+            "key": "innate",
+            "name": "虚弱术",
+            "description": "单体打击，降低本次命中的护甲抵扣。",
+            "level": 2,
+            "mp": 10,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 20,
+            "key": "innate",
+            "name": "虚弱术",
+            "description": "单体打击，降低本次命中的护甲抵扣。",
+            "level": 3,
+            "mp": 16,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 20,
+            "key": "innate",
+            "name": "虚弱术",
+            "description": "单体打击，降低本次命中的护甲抵扣。",
+            "level": 4,
+            "mp": 23,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 20,
+            "key": "innate",
+            "name": "虚弱术",
+            "description": "单体打击，降低本次命中的护甲抵扣。",
+            "level": 5,
+            "mp": 31,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 20,
+            "key": "innate",
+            "name": "虚弱术",
+            "description": "单体打击，降低本次命中的护甲抵扣。",
+            "level": 6,
+            "mp": 40,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 20,
+            "key": "innate",
+            "name": "虚弱术",
+            "description": "单体打击，降低本次命中的护甲抵扣。",
+            "level": 7,
+            "mp": 50,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          }
+        ],
+        [
+          {
+            "id": 14,
+            "key": "innate",
+            "name": "强击术",
+            "description": "短时增强自己的攻击底数，至少增加 1 点。",
+            "level": 1,
+            "mp": 5,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 2800
+          },
+          {
+            "id": 14,
+            "key": "innate",
+            "name": "强击术",
+            "description": "短时增强自己的攻击底数，至少增加 1 点。",
+            "level": 2,
+            "mp": 10,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 3600
+          },
+          {
+            "id": 14,
+            "key": "innate",
+            "name": "强击术",
+            "description": "短时增强自己的攻击底数，至少增加 1 点。",
+            "level": 3,
+            "mp": 16,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 4400
+          },
+          {
+            "id": 14,
+            "key": "innate",
+            "name": "强击术",
+            "description": "短时增强自己的攻击底数，至少增加 1 点。",
+            "level": 4,
+            "mp": 23,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 5200
+          },
+          {
+            "id": 14,
+            "key": "innate",
+            "name": "强击术",
+            "description": "短时增强自己的攻击底数，至少增加 1 点。",
+            "level": 5,
+            "mp": 31,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 6000
+          },
+          {
+            "id": 14,
+            "key": "innate",
+            "name": "强击术",
+            "description": "短时增强自己的攻击底数，至少增加 1 点。",
+            "level": 6,
+            "mp": 40,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 6800
+          },
+          {
+            "id": 14,
+            "key": "innate",
+            "name": "强击术",
+            "description": "短时增强自己的攻击底数，至少增加 1 点。",
+            "level": 7,
+            "mp": 50,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 7600
+          }
+        ],
+        [
+          {
+            "id": 17,
+            "key": "innate",
+            "name": "治愈术",
+            "description": "用自身力量与攻击底数恢复自己的生命。",
+            "level": 1,
+            "mp": 5,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 17,
+            "key": "innate",
+            "name": "治愈术",
+            "description": "用自身力量与攻击底数恢复自己的生命。",
+            "level": 2,
+            "mp": 10,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 17,
+            "key": "innate",
+            "name": "治愈术",
+            "description": "用自身力量与攻击底数恢复自己的生命。",
+            "level": 3,
+            "mp": 16,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 17,
+            "key": "innate",
+            "name": "治愈术",
+            "description": "用自身力量与攻击底数恢复自己的生命。",
+            "level": 4,
+            "mp": 23,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 17,
+            "key": "innate",
+            "name": "治愈术",
+            "description": "用自身力量与攻击底数恢复自己的生命。",
+            "level": 5,
+            "mp": 31,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 17,
+            "key": "innate",
+            "name": "治愈术",
+            "description": "用自身力量与攻击底数恢复自己的生命。",
+            "level": 6,
+            "mp": 40,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 17,
+            "key": "innate",
+            "name": "治愈术",
+            "description": "用自身力量与攻击底数恢复自己的生命。",
+            "level": 7,
+            "mp": 50,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          }
+        ],
+        [
+          {
+            "id": 16,
+            "key": "innate",
+            "name": "抢夺术",
+            "description": "汲取目标生命，按本次实际伤害回复自己。",
+            "level": 1,
+            "mp": 5,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 16,
+            "key": "innate",
+            "name": "抢夺术",
+            "description": "汲取目标生命，按本次实际伤害回复自己。",
+            "level": 2,
+            "mp": 10,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 16,
+            "key": "innate",
+            "name": "抢夺术",
+            "description": "汲取目标生命，按本次实际伤害回复自己。",
+            "level": 3,
+            "mp": 16,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 16,
+            "key": "innate",
+            "name": "抢夺术",
+            "description": "汲取目标生命，按本次实际伤害回复自己。",
+            "level": 4,
+            "mp": 23,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 16,
+            "key": "innate",
+            "name": "抢夺术",
+            "description": "汲取目标生命，按本次实际伤害回复自己。",
+            "level": 5,
+            "mp": 31,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 16,
+            "key": "innate",
+            "name": "抢夺术",
+            "description": "汲取目标生命，按本次实际伤害回复自己。",
+            "level": 6,
+            "mp": 40,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 16,
+            "key": "innate",
+            "name": "抢夺术",
+            "description": "汲取目标生命，按本次实际伤害回复自己。",
+            "level": 7,
+            "mp": 50,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          }
+        ],
+        [
+          {
+            "id": 18,
+            "key": "innate",
+            "name": "遮蔽术",
+            "description": "自己受到的伤害降低 40%，同类减伤取最高值。",
+            "level": 1,
+            "mp": 5,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 4000
+          },
+          {
+            "id": 18,
+            "key": "innate",
+            "name": "遮蔽术",
+            "description": "自己受到的伤害降低 40%，同类减伤取最高值。",
+            "level": 2,
+            "mp": 10,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 5000
+          },
+          {
+            "id": 18,
+            "key": "innate",
+            "name": "遮蔽术",
+            "description": "自己受到的伤害降低 40%，同类减伤取最高值。",
+            "level": 3,
+            "mp": 16,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 6000
+          },
+          {
+            "id": 18,
+            "key": "innate",
+            "name": "遮蔽术",
+            "description": "自己受到的伤害降低 40%，同类减伤取最高值。",
+            "level": 4,
+            "mp": 23,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 7000
+          },
+          {
+            "id": 18,
+            "key": "innate",
+            "name": "遮蔽术",
+            "description": "自己受到的伤害降低 40%，同类减伤取最高值。",
+            "level": 5,
+            "mp": 31,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 8000
+          },
+          {
+            "id": 18,
+            "key": "innate",
+            "name": "遮蔽术",
+            "description": "自己受到的伤害降低 40%，同类减伤取最高值。",
+            "level": 6,
+            "mp": 40,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 9000
+          },
+          {
+            "id": 18,
+            "key": "innate",
+            "name": "遮蔽术",
+            "description": "自己受到的伤害降低 40%，同类减伤取最高值。",
+            "level": 7,
+            "mp": 50,
+            "range": 8,
+            "enemy": false,
+            "cooldown_ms": 5000,
+            "duration_ms": 10000
+          }
+        ],
+        [
+          {
+            "id": 21,
+            "key": "innate",
+            "name": "大地之力",
+            "description": "对单个敌人发动重击，按技能等级追加伤害。",
+            "level": 1,
+            "mp": 5,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 21,
+            "key": "innate",
+            "name": "大地之力",
+            "description": "对单个敌人发动重击，按技能等级追加伤害。",
+            "level": 2,
+            "mp": 10,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 21,
+            "key": "innate",
+            "name": "大地之力",
+            "description": "对单个敌人发动重击，按技能等级追加伤害。",
+            "level": 3,
+            "mp": 16,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 21,
+            "key": "innate",
+            "name": "大地之力",
+            "description": "对单个敌人发动重击，按技能等级追加伤害。",
+            "level": 4,
+            "mp": 23,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 21,
+            "key": "innate",
+            "name": "大地之力",
+            "description": "对单个敌人发动重击，按技能等级追加伤害。",
+            "level": 5,
+            "mp": 31,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 21,
+            "key": "innate",
+            "name": "大地之力",
+            "description": "对单个敌人发动重击，按技能等级追加伤害。",
+            "level": 6,
+            "mp": 40,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          },
+          {
+            "id": 21,
+            "key": "innate",
+            "name": "大地之力",
+            "description": "对单个敌人发动重击，按技能等级追加伤害。",
+            "level": 7,
+            "mp": 50,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 0
+          }
+        ],
+        [
+          {
+            "id": 15,
+            "key": "innate",
+            "name": "昏迷术",
+            "description": "命中后短暂阻止敌人移动与攻击。",
+            "level": 1,
+            "mp": 5,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 2000
+          },
+          {
+            "id": 15,
+            "key": "innate",
+            "name": "昏迷术",
+            "description": "命中后短暂阻止敌人移动与攻击。",
+            "level": 2,
+            "mp": 10,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 2500
+          },
+          {
+            "id": 15,
+            "key": "innate",
+            "name": "昏迷术",
+            "description": "命中后短暂阻止敌人移动与攻击。",
+            "level": 3,
+            "mp": 16,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 3000
+          },
+          {
+            "id": 15,
+            "key": "innate",
+            "name": "昏迷术",
+            "description": "命中后短暂阻止敌人移动与攻击。",
+            "level": 4,
+            "mp": 23,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5000,
+            "duration_ms": 3500
+          },
+          {
+            "id": 15,
+            "key": "innate",
+            "name": "昏迷术",
+            "description": "命中后短暂阻止敌人移动与攻击。",
+            "level": 5,
+            "mp": 31,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5500,
+            "duration_ms": 4000
+          },
+          {
+            "id": 15,
+            "key": "innate",
+            "name": "昏迷术",
+            "description": "命中后短暂阻止敌人移动与攻击。",
+            "level": 6,
+            "mp": 40,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5500,
+            "duration_ms": 4500
+          },
+          {
+            "id": 15,
+            "key": "innate",
+            "name": "昏迷术",
+            "description": "命中后短暂阻止敌人移动与攻击。",
+            "level": 7,
+            "mp": 50,
+            "range": 8,
+            "enemy": true,
+            "cooldown_ms": 5500,
+            "duration_ms": 5000
+          }
+        ]
+      ],
       "iv_bound": 8,
       "mix_pity": 3,
       "pets": {
@@ -4116,6 +4839,11 @@
           121,
           6
         ],
+        "302": [
+          "超级变异肥肥",
+          78,
+          0
+        ],
         "304": [
           "超级米德特尔",
           107,
@@ -4131,10 +4859,20 @@
           81,
           5
         ],
+        "312": [
+          "超级白虎",
+          82,
+          2
+        ],
         "313": [
           "超级风特思",
           120,
           3
+        ],
+        "315": [
+          "超级斯凯波",
+          105,
+          5
         ],
         "316": [
           "超级达特凯彬",
@@ -4884,6 +5622,14 @@
           380
         ],
         [
+          69,
+          137,
+          77,
+          0,
+          0,
+          380
+        ],
+        [
           73,
           105,
           196,
@@ -4954,6 +5700,14 @@
           0,
           0,
           470
+        ],
+        [
+          105,
+          277,
+          312,
+          0,
+          1,
+          870
         ],
         [
           109,
@@ -5101,6 +5855,14 @@
         ],
         [
           194,
+          213,
+          29,
+          0,
+          0,
+          200
+        ],
+        [
+          194,
           216,
           29,
           0,
@@ -5148,6 +5910,22 @@
           740
         ],
         [
+          207,
+          212,
+          302,
+          1,
+          0,
+          830
+        ],
+        [
+          208,
+          213,
+          69,
+          0,
+          0,
+          210
+        ],
+        [
           211,
           81,
           267,
@@ -5170,6 +5948,22 @@
           1,
           1,
           780
+        ],
+        [
+          219,
+          113,
+          222,
+          0,
+          0,
+          220
+        ],
+        [
+          222,
+          137,
+          185,
+          0,
+          0,
+          270
         ],
         [
           223,
@@ -5354,6 +6148,14 @@
           1,
           1,
           900
+        ],
+        [
+          270,
+          81,
+          315,
+          1,
+          1,
+          1150
         ],
         [
           270,
@@ -237923,6 +238725,27 @@
           "Race": 4,
           "Name": "大脚邪神",
           "Core": true
+        },
+        {
+          "ID": 302,
+          "Level": 78,
+          "Race": 0,
+          "Name": "超级变异肥肥",
+          "Core": false
+        },
+        {
+          "ID": 312,
+          "Level": 82,
+          "Race": 2,
+          "Name": "超级白虎",
+          "Core": false
+        },
+        {
+          "ID": 315,
+          "Level": 105,
+          "Race": 5,
+          "Name": "超级斯凯波",
+          "Core": false
         }
       ],
       "Spawns": [
@@ -241407,6 +242230,70 @@
           3,
           3,
           2300
+        ],
+        [
+          194,
+          213,
+          29,
+          0,
+          0,
+          200
+        ],
+        [
+          208,
+          213,
+          69,
+          0,
+          0,
+          210
+        ],
+        [
+          69,
+          137,
+          77,
+          0,
+          0,
+          380
+        ],
+        [
+          219,
+          113,
+          222,
+          0,
+          0,
+          220
+        ],
+        [
+          222,
+          137,
+          185,
+          0,
+          0,
+          270
+        ],
+        [
+          207,
+          212,
+          302,
+          1,
+          0,
+          830
+        ],
+        [
+          105,
+          277,
+          312,
+          0,
+          1,
+          870
+        ],
+        [
+          270,
+          81,
+          315,
+          1,
+          1,
+          1150
         ]
       ],
       "Quests": [
@@ -367259,9 +368146,9 @@
     "items": 401,
     "maps": 81,
     "monsters": 320,
-    "pets": 295,
+    "pets": 298,
     "quests": 80,
-    "recipes": 120,
+    "recipes": 128,
     "skills": 30
   }
 }
