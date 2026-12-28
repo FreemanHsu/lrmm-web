@@ -1,4 +1,4 @@
-"""Read-only accounting for the isolated 19040 acceptance characters."""
+"""Read-only accounting for the isolated 19150 acceptance characters."""
 from functools import lru_cache
 import json
 import os
