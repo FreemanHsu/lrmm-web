@@ -19,11 +19,12 @@ storewin_ storewin_title_warehouse guild_store_tab_item_down guild_store_tab_cor
 A_button_x A_button_comfirm_up7522 A_button_cancle_up7522 A_select_box A_scroll_bar1
 A_button_plus A_button_minus A_button_scrolldown A_button_scrollup
 statuswin invenwin monsterinfo skillwin_New QuestLogMain system_window_main MsgBox
+MixSkillWindow MixSkillWindow_status MixSkillMasterIcon
 """.split()
 SOURCES = [f'interface/{name}.an' for name in WINDOWS] + [
     'sprite/et009.an', 'sprite/fi000.an', 'sprite/fi001.an', 'sprite/skill.an', 'script/monster.sct'
 ]
-SOURCE = 'f8fa8de6aaf9d10262e8e2d7af2e87438c8ba55bb8a307b1414f7f3fd682a80f'
+SOURCE = 'fc90f65866b89eef360735fb55563e4f39b5a826bb0d8f7464a11dc4277b0e01'
 
 
 def verified(client):
