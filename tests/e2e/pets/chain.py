@@ -105,10 +105,11 @@ def prepare(p, kind):
         battle.rest(p)
 
 
-def hunt(p, kind, starter):
+def hunt(p, kind, starter, train=None):
     start = time.monotonic()
     route = ROUTES[kind]
     index = 0
+    picked = None
     for n in range(1,26):
         while p.locator('#stat-str').is_enabled():
             command(p, 'stat-str')
@@ -125,6 +126,10 @@ def hunt(p, kind, starter):
         assert battle.xp(p) > before and world.state(p)['map'] == '006'
         record('hunt', kind=kind, n=n, target=enemy, xp=battle.xp(p), gp=market.gold(p),
                starter=pets.byid(p, starter)['level'])
+        if picked:
+            if int(pets.byid(p,train)['level']) > 20:
+                return picked
+            continue
         drop = p.locator(f'#drop-list option[data-kind="{100000+kind}"][data-mine="true"]').first
         if not drop.count():
             continue
@@ -141,7 +146,10 @@ def hunt(p, kind, starter):
         assert core['place'] == 'pocket' and core['state']=='石化' and core['hp']==core['maxHp'] and core['mp']==core['maxMp']
         assert not p.locator(f'#drop-list option[value="{key}"]').count()
         record('pocket', core=core, kills=n, elapsed=round(time.monotonic()-start,2))
-        return core['id']
+        picked = core['id']
+        if not train or int(pets.byid(p,train)['level']) > 20:
+            return picked
+        record('optional training', dragon=pets.byid(p,train))
     raise AssertionError('missing core at pity')
 
 
@@ -153,7 +161,7 @@ def depart(p):
         record('arrival', zone=zone, cell=world.state(p)['cell'])
 
 
-def audit_chain(cid, art):
+def settlements(cid, art):
     """Link each visible drop to its settlement, pickup and immutable pet origin."""
     assert isinstance(cid, str) and cid.isascii() and cid.isdecimal()
     sql = f"""
@@ -179,12 +187,17 @@ def audit_chain(cid, art):
                          env=env, check=True, text=True, capture_output=True, timeout=15)
     rows = list(map(json.loads,res.stdout.splitlines()))
     (art/'settlements.json').write_text(json.dumps(rows,indent=2)+'\n')
+    return rows
+
+
+def audit_chain(cid, art):
+    rows = settlements(cid, art)
     events = json.loads((art/'report.json').read_text())['events']
     ledger = json.loads((art/'ledger.json').read_text())[cid]
     assert len(rows) == sum(e['action']=='fight' for e in events)
     assert [r['species'] for r in rows] == [2]+[e['kind'] for e in events if e['action']=='hunt']
     assert sum(r['xp'] for r in rows) == int(ledger['experience'])
-    cores = [r for r in rows if r['zone']=='006']
+    cores = [r for r in rows if r['zone']=='006' and r['picked']]
     ground = [e for e in events if e['action']=='ground']
     pocket = [e['core'] for e in events if e['action']=='pocket']
     assert len(ground)==len(pocket)==len(cores)==3
@@ -253,9 +266,9 @@ def run(browser):
     market.panel(p,False)
     battle.rest(p)
     depart(p)
-    bandit = hunt(p,208,starter)
+    bandit = hunt(p,208,starter,dragon)
     record('trained', dragon=pets.byid(p,dragon), starter=pets.byid(p,starter))
-    assert int(pets.byid(p,dragon)['xp']) or int(pets.byid(p,dragon)['level']) > 20
+    assert int(pets.byid(p,dragon)['level']) > 20
     return_to_town(p,[bandit])
     p.locator('#pet-slot').fill('')
     pets.pet(p,dragon,'pocket')
