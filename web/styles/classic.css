@@ -271,6 +271,7 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
  color:#322d23;scrollbar-width:thin;scrollbar-color:#686d65 #c5b89b;
 }
 .classic #battle-panel .native-panel>.window-body :is(strong,b,summary){color:#443423}
+.classic #battle-panel #pet-review>b{color:#ffdf9b}
 .classic #battle-panel .native-panel>.window-body :is(small,#journey-status){color:#374e53}
 .classic #battle-panel .native-panel>.window-body :is(input,select){
  border:1px solid #625840;background:#fffbeb;color:#30281b;border-radius:2px;padding:3px;min-height:22px;
