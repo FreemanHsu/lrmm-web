@@ -149,18 +149,27 @@ def prepare(a, b):
         battle.command(p, 'grant-supplies')
         pets.market.panel(p, False)
         battle.command(p, 'pet-grant-2')
-        battle.command(p, 'game-auto')
+        if p is a:
+            battle.command(p, 'game-auto')
         world.nav(p, '003')
     for p in (a, b):
         world.wait(p, map='003', peers=1, moving='false')
-    # Independent targets: each player earns 28 GP through two real kills.
-    for targets in ((85, 149), (201, 252)):
-        fights = [(p, battle.attack(p, kind)) for p, kind in zip((a, b), targets)]
-        for p, enemy in fights:
-            battle.victory(p, enemy)
+    # The town gate is no longer a fixed spawn. Earn tradeable GP on the
+    # actual patrols and guarantee that the trade exercises a real pet ID.
+    for kind in (149, 201):
+        pets.find_patrol(b, kind, pets.PATROLS[kind][:])
+        battle.victory(b, battle.attack(b, kind))
+    start = len(world.events)
+    rabbit = pets.hunt(a, 85)
+    kills = sum(e['action']=='fight' for e in world.events[start:])
+    if kills == 1:
+        pets.find_patrol(a, 85, pets.PATROLS[85][:])
+        battle.victory(a, battle.attack(a, 85))
+        kills += 1
     offers = []
     for slot, p in enumerate((a, b)):
-        assert pets.market.gold(p) == 1028
+        earned = 14 * (kills if slot == 0 else 2)
+        assert pets.market.gold(p) == 1000 + earned
         pets.home(p)
         counter(p)
         pets.market.basket(p, slot, 1)
@@ -169,11 +178,11 @@ def prepare(a, b):
         walk_to(p, (91, 110))
         dismiss(p)
         snap = state(p)['world']
-        assert int(snap['player']['gold']) == 1008 and snap['game']['economy']['bound_gold'] == 1000
+        assert int(snap['player']['gold']) == 1000 + earned - 20 and snap['game']['economy']['bound_gold'] == 1000
         stacks = [v for v in snap['game']['bag'] if v['kind'] == 8344 + slot]
         assert sorted((v.get('bound', False), v['qty']) for v in stacks) == [(False, 1), (True, 10)]
         offers.append(next(v['id'] for v in stacks if not v.get('bound')))
-    return offers
+    return offers[0], offers[1], rabbit
 
 
 def isolated(c, private):
@@ -193,7 +202,7 @@ def run(browser):
     a, b, c = pages = [p for p, _ in pairs]
     ids = [cid for _, cid in pairs]
     assert len(set(ids)) == len({p.context for p in pages}) == 3
-    left, right = prepare(a, b)
+    left, right, rabbit = prepare(a, b)
     private = {left, right}
     frames = 0
     leaked = []
@@ -213,7 +222,10 @@ def run(browser):
     starter = next(v['id'] for v in before[0]['game']['pets']['list'] if v.get('bound'))
     supply = next(v['id'] for v in before[0]['game']['bag'] if v.get('bound'))
     cores = [v['id'] for v in before[0]['game']['pets']['list'] if not v.get('bound')]
+    assert rabbit in cores
     private.update([starter, supply, *cores])
+    opening = [int(s['player']['gold']) for s in before]
+    excess = opening[0] - 1000 + 1
 
     def inspect(stage, current):
         private.add(current['id'])
@@ -231,9 +243,9 @@ def run(browser):
         if stage == 'open':
             assert a.locator(f'#trade-items input[data-id="{supply}"]').is_disabled()
             assert a.locator(f'#trade-pets input[data-id="{starter}"]').is_disabled()
-            a.locator('#trade-gp').fill('9')
+            a.locator('#trade-gp').fill(str(excess))
             assert a.locator('#trade-offer').is_disabled()
-            for gp, items, companions in ((9, [], []), (0, [dict(id=supply, qty=1)], []), (0, [], [starter])):
+            for gp, items, companions in ((excess, [], []), (0, [dict(id=supply, qty=1)], []), (0, [], [starter])):
                 denied(a, current, 'offer', {'BOUND_ASSET', 'INSUFFICIENT_GOLD'} if gp else {'BOUND_ASSET'},
                        offer=dict(gp=gp, items=items, pets=companions))
         for p, snap in zip(pages, before):
@@ -252,7 +264,8 @@ def run(browser):
     isolated(c, private)
     assert frames > 0 and not leaked
     saved = [pets.summary(p) for p in pages]
-    assert [int(s['hero']['gold']) for s in saved] == [1006, 1010, 0]
+    balances = [opening[0] - 2, 1010, 0]
+    assert [int(s['hero']['gold']) for s in saved] == balances
     for i, s in enumerate(saved):
         assert s['version'] == before[i]['game']['version'] + int(i < 2)
         assert {v['id'] for v in s['bag'] if not v.get('bound')} == [{right}, {left}, set()][i]
@@ -266,7 +279,7 @@ def run(browser):
         rows = [g for g in ledger[cid]['gp'] if g['reason'] == 'trade']
         assert [g['delta'] for g in rows] == [[-2], [2], []][i]
         assert ledger[cid]['state'].get('bound_gold', 0) == (1000 if i < 2 else 0)
-    world.record('re-price, relock, final confirmation and replay', gp=[1006, 1010, 0], items=2, cores=len(cores))
+    world.record('re-price, relock, final confirmation and replay', gp=balances, items=2, cores=len(cores))
     subprocess.run(['server/s1', 'restart', 'e2e'], check=True, timeout=120)
     for i, p in enumerate(pages):
         assert p.context.request.get(ui.BASE + '/api/state').status == 401
