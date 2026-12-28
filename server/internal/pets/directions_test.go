@@ -21,8 +21,10 @@ func TestPublishedMixProtection(t *testing.T) {
 		sub := newborn(pair[1], 1, species[pair[1]].level+2*r.subGrade, 4)
 		main.Origin, sub.Origin = "核心", "核心"
 		key := direction(main.Kind, sub.Kind)
-		f.Change = store.Change{Hero: f.Hero, Assets: store.Assets{Pets: []store.Pet{main, sub}, BoundGold: 3 * cost}}
-		f.Hero.Gold = strconv.Itoa(3 * cost)
+		retry := (cost + 3) / 4
+		budget := cost + 2*retry
+		f.Change = store.Change{Hero: f.Hero, Assets: store.Assets{Pets: []store.Pet{main, sub}, BoundGold: budget}}
+		f.Hero.Gold = strconv.Itoa(budget)
 		Discover(&f.Assets)
 		cmd := Command{Action: "pet_mix", Target: main.ID, Other: sub.ID, Confirm: true}
 		stone := main
@@ -31,18 +33,22 @@ func TestPublishedMixProtection(t *testing.T) {
 		f.check(cmd, "PET_DEAD")
 		f.Assets.Pets[0] = main
 		for attempt := 0; attempt < 3; attempt++ {
+			price := cost
+			if attempt > 0 {
+				price = retry
+			}
 			v := quoteMix(main, sub, true, f.Hero.Gold, f.Assets)
-			if !v.Allowed || v.Cost != cost || v.Kind != r.result || v.Misses != attempt ||
+			if !v.Allowed || v.Cost != price || v.RetryCost != retry || v.Kind != r.result || v.Misses != attempt ||
 				v.Guaranteed != (attempt == 2) || v.PriorBound != (attempt > 0) || !v.Bound {
 				t.Fatal(key, v)
 			}
-			cmd.Terms = &MixTerms{Price: strconv.Itoa(cost + 1), RateBP: v.RateBP}
+			cmd.Terms = &MixTerms{Price: strconv.Itoa(price + 1), RateBP: v.RateBP}
 			f.check(cmd, "STALE_QUOTE")
-			cmd.Terms.Price = strconv.Itoa(cost)
+			cmd.Terms.Price = strconv.Itoa(price)
 			if attempt < 2 {
 				f.check(cmd, "", 9999)
 				if !slices.Equal(f.Assets.Pets, []store.Pet{main, sub}) || f.Assets.MixSkill != 0 ||
-					f.Hero.Gold != strconv.Itoa((2-attempt)*cost) {
+					f.Hero.Gold != strconv.Itoa((2-attempt)*retry) {
 					t.Fatal(key, "failure changed parents, skill or balance")
 				}
 			} else {

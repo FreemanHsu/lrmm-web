@@ -264,7 +264,7 @@ func TestMix(t *testing.T) {
 	}
 	f.check(cmd, "", 4199)
 	p := a.Pets[0]
-	if len(a.Pets) != 1 || a.MixSkill != 1 || f.Hero.Gold != "0" || p.Kind != 53 || p.Level != 5 || p.Bonus != 1 || p.ID == main.ID || p.ID == sub.ID || p.Slot != main.Slot || p.HP != p.MaxHP || p.MP != p.MaxMP || !strings.Contains(f.Op.Result, "成功") {
+	if len(a.Pets) != 1 || a.MixSkill != 1 || f.Hero.Gold != "75" || p.Kind != 53 || p.Level != 5 || p.Bonus != 1 || p.ID == main.ID || p.ID == sub.ID || p.Slot != main.Slot || p.HP != p.MaxHP || p.MP != p.MaxMP || !strings.Contains(f.Op.Result, "成功") {
 		t.Fatal(f.Change)
 	}
 	f.check(cmd, "INVALID_TARGET")

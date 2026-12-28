@@ -51,9 +51,10 @@ func TestOrderedPairReceipt(t *testing.T) {
 				!slices.Equal(a.Pets, []store.Pet{main, sub}) || !strings.Contains(f.Op.Result, "失败") {
 				t.Fatal("failed roll changed materials or price")
 			}
+			cmd.Terms.Price = strconv.Itoa(route.cost / 4)
 			cmd.Terms.RateBP = map[int]int{53: 4200, 281: 1533}[route.kind]
 			f.check(cmd, "", cmd.Terms.RateBP-1)
-			if f.Hero.Gold != "0" || len(a.Pets) != 1 || a.Pets[0].Kind != route.kind || a.Pets[0].Slot != main.Slot ||
+			if f.Hero.Gold != strconv.Itoa(route.cost*3/4) || len(a.Pets) != 1 || a.Pets[0].Kind != route.kind || a.Pets[0].Slot != main.Slot ||
 				a.MixSkill != 1 || a.MixMiss[key] != 0 || !strings.Contains(f.Op.Result, "成功") ||
 				f.MixParents != [2]string{main.ID, sub.ID} {
 				t.Fatal("wrong result or balance")

@@ -6,7 +6,8 @@ import json
 from .lab import CONTENT, ROOT
 
 CATALOG = ROOT/'server/content/v010.json'
-HEAD_CONTENT = '9b6b7a552fa8a33c5506d397fc8b9cdbee737dfc37ab90289b9f318e016183be'
+HEAD_CONTENT = '2442f5ffd93d1dd0daf2b493aded5780f19a36db5badf27272c98f6d2a8d6808'
+PHASE_16_AB = '9b6b7a552fa8a33c5506d397fc8b9cdbee737dfc37ab90289b9f318e016183be'
 PHASE_15 = '2ab45d5647b2383ccc7d5f13995e83347e2747b5264a3595fbca6a5fa5129563'
 PHASE_14 = '81b85b12e8f5e88ae924b6ffd4d370671a4d8807a512c3f703e70a6d585238b1'
 PHASE_13 = 'eaa1b2cce72d3861b8fc75e536f005237dcde08ada09bcf79ae5b7e2374b6b80'
@@ -24,6 +25,14 @@ def prior_edition(publication):
     catalog = prior['catalog']
     companions = catalog['companions']
     extension = catalog['extension']
+    assert [v['quest'] for v in companions['books'][-7:]] == list(range(-3,-10,-1))
+    del companions['books'][-7:]
+    assert len(companions.pop('techniques')) == 10
+    assert companions.pop('mix_max_xp') == 9999
+    assert companions.pop('mix_retry_percent') == 25
+    assert companions.pop('inheritance') == 'training-v1'
+    if publication['id'] == HEAD_CONTENT:
+        assert fingerprint(catalog) == PHASE_16_AB
     assert companions['cores']['1'] == [160, 25]
     companions['cores']['1'] = [40, 25]
     rows = companions.pop('combat')

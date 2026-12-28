@@ -132,7 +132,7 @@ func TestV010PetMixPityBoundAndRetry(t *testing.T) {
 	f.check(cmd, "CONFIRM_MIX")
 	cmd.Confirm = true
 	f.check(cmd, "")
-	if len(a.Pets) != 1 || a.Pets[0].Kind != 53 || !a.Pets[0].Bound || a.Pets[0].Bonus != 12 || len(a.MixMiss) != 0 || len(a.MixBound) != 0 || a.MixSkill != 1 || f.Hero.Gold != "700" || !a.PetDex[53] {
+	if len(a.Pets) != 1 || a.Pets[0].Kind != 53 || !a.Pets[0].Bound || a.Pets[0].Bonus != 12 || len(a.MixMiss) != 0 || len(a.MixBound) != 0 || a.MixSkill != 1 || f.Hero.Gold != "850" || !a.PetDex[53] {
 		t.Fatal(f.Change)
 	}
 	saved := a.Pets[0]

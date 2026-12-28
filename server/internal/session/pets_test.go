@@ -158,6 +158,7 @@ func TestControlledMixAndPity(t *testing.T) {
 	}
 	success := attempt()
 	success.Amount = 4200
+	success.Price = "25"
 	check(t, play(success), 200, "")
 	s.roll = func(n int) int { t.Fatal("randomness on recovery"); return 0 }
 	check(t, s.Operation(ctx, token, success.RequestID), 200, "")
@@ -165,7 +166,7 @@ func TestControlledMixAndPity(t *testing.T) {
 		t.Fatal("not recovered")
 	}
 	result, err := db.Assets(ctx, l.actor.ID)
-	if err != nil || !reflect.DeepEqual(result, l.assets) || len(result.Pets) != 1 || l.actor.Gold != "770" || result.MixSkill != 1 || !reflect.DeepEqual(result.MixXP, map[int]int{1: 3}) {
+	if err != nil || !reflect.DeepEqual(result, l.assets) || len(result.Pets) != 1 || l.actor.Gold != "845" || result.MixSkill != 1 || !reflect.DeepEqual(result.MixXP, map[int]int{1: 3}) {
 		t.Fatal("wrong assets", err, result)
 	}
 	p := result.Pets[0]

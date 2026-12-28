@@ -2,6 +2,7 @@ package pets
 
 import (
 	"fmt"
+	"lrmm/internal/growth"
 	"lrmm/internal/store"
 	"lrmm/internal/tuning"
 	"maps"
@@ -34,12 +35,17 @@ type discovery struct {
 	CorePity int    `json:"core_pity"`
 }
 type formula struct {
-	Main      int `json:"main"`
-	Sub       int `json:"sub"`
-	Kind      int `json:"kind"`
-	MainLevel int `json:"main_level"`
-	SubLevel  int `json:"sub_level"`
-	Cost      int `json:"cost"`
+	Race       int  `json:"race"`
+	Tier       int  `json:"tier"`
+	RetryCost  int  `json:"retry_cost"`
+	Misses     int  `json:"misses"`
+	PriorBound bool `json:"prior_bound"`
+	Main       int  `json:"main"`
+	Sub        int  `json:"sub"`
+	Kind       int  `json:"kind"`
+	MainLevel  int  `json:"main_level"`
+	SubLevel   int  `json:"sub_level"`
+	Cost       int  `json:"cost"`
 }
 type clue struct {
 	Level int    `json:"level"`
@@ -97,7 +103,9 @@ func projectBook(a store.Assets) (guide, map[int]string) {
 		}
 		r := recipes[key]
 		names[m], names[s], names[r.result] = Name(m), Name(s), Name(r.result)
-		dex.Recipes = append(dex.Recipes, formula{m, s, r.result, species[m].level + 2*r.mainGrade, species[s].level + 2*r.subGrade, tuning.Scale(cost, tuning.Current().MixPercent)})
+		id := direction(m, s)
+		fee, retry := mixFees(cost, a.MixMiss[id])
+		dex.Recipes = append(dex.Recipes, formula{Race: Race(r.result), Tier: growth.MixTier(r.result), RetryCost: retry, Misses: a.MixMiss[id], PriorBound: a.MixBound[id], Main: m, Sub: s, Kind: r.result, MainLevel: species[m].level + 2*r.mainGrade, SubLevel: species[s].level + 2*r.subGrade, Cost: fee})
 	}
 	slices.SortFunc(dex.Pets, func(x, y discovery) int { return x.Kind - y.Kind })
 	slices.SortFunc(dex.Recipes, func(x, y formula) int {
@@ -118,6 +126,19 @@ func projectBook(a store.Assets) (guide, map[int]string) {
 		}
 	}
 	return dex, names
+}
+
+// An ordinary miss advances only this direction. A quarter-price retry
+// keeps the entry routes affordable at the lower, table-driven success rates.
+const retryPercent = 25
+
+func mixFees(base, misses int) (int, int) {
+	cost := tuning.Scale(base, tuning.Current().MixPercent)
+	retry := tuning.Scale(cost, retryPercent)
+	if misses > 0 {
+		return retry, retry
+	}
+	return cost, retry
 }
 
 func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) preview {

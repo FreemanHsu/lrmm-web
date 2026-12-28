@@ -162,14 +162,19 @@ func TestHuntRecipesThroughRevival(t *testing.T) {
 		cmd.Confirm = false
 		f.check(cmd, "CONFIRM_MIX")
 		cmd.Confirm = true
+		retry := (cost + 3) / 4
 		for miss := range 3 {
+			price := cost
+			if miss > 0 {
+				price = retry
+			}
 			q := quoteMix(a.Pets[0], a.Pets[1], true, f.Hero.Gold, *a)
-			if !q.Allowed || !q.Bound || q.Misses != miss || q.Guaranteed != (miss == 2) {
+			if !q.Allowed || q.Cost != price || !q.Bound || q.Misses != miss || q.Guaranteed != (miss == 2) {
 				t.Fatal(key, q)
 			}
-			cmd.Terms = &MixTerms{Price: strconv.Itoa(cost + 1), RateBP: q.RateBP}
+			cmd.Terms = &MixTerms{Price: strconv.Itoa(price + 1), RateBP: q.RateBP}
 			f.check(cmd, "STALE_QUOTE")
-			cmd.Terms.Price = strconv.Itoa(cost)
+			cmd.Terms.Price = strconv.Itoa(price)
 			if miss == 2 {
 				if q.Chance != 100 {
 					t.Fatal(key, q)
@@ -178,12 +183,12 @@ func TestHuntRecipesThroughRevival(t *testing.T) {
 				break
 			}
 			f.check(cmd, "", 9999)
-			if len(a.Pets) != 2 || a.Pets[0].ID != cmd.Target || a.Pets[1].ID != cmd.Other || a.MixSkill != skill || f.Hero.Gold != strconv.Itoa(before-(miss+1)*cost) {
+			if len(a.Pets) != 2 || a.Pets[0].ID != cmd.Target || a.Pets[1].ID != cmd.Other || a.MixSkill != skill || f.Hero.Gold != strconv.Itoa(before-cost-miss*retry) {
 				t.Fatal("loss changed materials or wrong charge", key, f.Change)
 			}
 		}
 		if len(a.Pets) != 1 || a.Pets[0].Kind != r.result || !a.Pets[0].Bound || a.Pets[0].Level != v.Level || a.Pets[0].Bonus != v.Bonus ||
-			f.Hero.Gold != strconv.Itoa(before-3*cost) || a.MixSkill != skill+1 || len(a.MixMiss) != 0 || len(a.MixBound) != 0 {
+			f.Hero.Gold != strconv.Itoa(before-cost-2*retry) || a.MixSkill != skill+1 || len(a.MixMiss) != 0 || len(a.MixBound) != 0 {
 			t.Fatal(key, f.Change)
 		}
 		t.Logf("direction=%d+%d result=%d grades=%d,%d price=%d", key[0], key[1], r.result, r.mainGrade, r.subGrade, cost)

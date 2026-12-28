@@ -37,6 +37,7 @@ type rosterEntry struct {
 }
 
 type preview struct {
+	RetryCost int                `json:"retry_cost"`
 	Tier      int                `json:"tier"`
 	RateBP    int                `json:"rate_bp"`
 	MixCount  int                `json:"mix_count"`
@@ -81,7 +82,7 @@ func inspect(main, sub store.Pet, near bool, gold string, a store.Assets) previe
 	v.MainLevel = species[main.Kind].level + 2*r.mainGrade
 	v.SubLevel = species[sub.Kind].level + 2*r.subGrade
 	rates := tuning.Current()
-	v.Cost = tuning.Scale(costs[key], rates.MixPercent)
+	v.Cost, v.RetryCost = mixFees(costs[key], a.MixMiss[direction(main.Kind, sub.Kind)])
 	if v.Cost == 0 || !species[v.Kind].enabled {
 		v.code, v.Reason = "NO_RECIPE", "本版尚未开放此配方"
 		return v

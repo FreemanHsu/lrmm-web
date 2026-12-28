@@ -72,6 +72,24 @@ func TestSourceUpgrade015(t *testing.T) {
 		t.Fatal("unexpected lakeside roll or pity change")
 	}
 	after.cores[1] = before.cores[1]
+	if before.techniques || !after.techniques {
+		t.Fatal("unexpected synthesis support")
+	}
+	saved := store.Assets{MixSkill: 5, Pets: []store.Pet{{ID: "old", Kind: 1, Level: 1, Place: "pocket", MaxHP: 17, HP: 17, MaxMP: 12, MP: 12}}}
+	if before.canRead(saved) != nil || after.canRead(saved) != nil {
+		t.Fatal("legacy milestone lost")
+	}
+	saved.MixXP = map[int]int{2: 1}
+	if before.canRead(saved) == nil || after.canRead(saved) != nil {
+		t.Fatal("lost technique experience on downgrade")
+	}
+	saved.MixXP = nil
+	saved.Pets[0].MixCount = 1
+	saved.Pets[0].Origin, saved.Pets[0].Sex, saved.Pets[0].Focus = "合成", "雄", "敏"
+	if before.canRead(saved) == nil || after.canRead(saved) != nil {
+		t.Fatal("lost main lineage on downgrade")
+	}
+	after.techniques = false
 	if !reflect.DeepEqual(before, after) {
 		t.Fatal("review save compatibility before accepting this publication")
 	}

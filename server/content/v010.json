@@ -1,5 +1,5 @@
 {
-  "id": "9b6b7a552fa8a33c5506d397fc8b9cdbee737dfc37ab90289b9f318e016183be",
+  "id": "2442f5ffd93d1dd0daf2b493aded5780f19a36db5badf27272c98f6d2a8d6808",
   "catalog": {
     "atlas": "e712b06576fa51ee91a0ad4ebb5d1e2db462b6dc5dbb810c8348380b48cc7674",
     "companions": {
@@ -51,6 +51,48 @@
           "quest": -2,
           "main": 29,
           "sub": 208
+        },
+        {
+          "title": "森林手记 · 博士鹰",
+          "quest": -3,
+          "main": 197,
+          "sub": 193
+        },
+        {
+          "title": "森林手记 · 小魔女",
+          "quest": -4,
+          "main": 208,
+          "sub": 213
+        },
+        {
+          "title": "森林手记 · 恶灵",
+          "quest": -5,
+          "main": 69,
+          "sub": 137
+        },
+        {
+          "title": "森林手记 · 甜心队长",
+          "quest": -6,
+          "main": 219,
+          "sub": 113
+        },
+        {
+          "title": "森林手记 · 大象露比",
+          "quest": -7,
+          "main": 222,
+          "sub": 137
+        },
+        {
+          "title": "年兽后篇 · 拳击兔作主",
+          "quest": -8,
+          "main": 101,
+          "sub": 33
+        },
+        {
+          "title": "年兽后篇 · 年兽作主",
+          "quest": -9,
+          "main": 33,
+          "sub": 259
         }
       ],
       "combat": {
@@ -4808,6 +4850,7 @@
           100
         ]
       },
+      "inheritance": "training-v1",
       "innate": [
         [
           {
@@ -5499,7 +5542,9 @@
         ]
       ],
       "iv_bound": 8,
+      "mix_max_xp": 9999,
       "mix_pity": 3,
+      "mix_retry_percent": 25,
       "pets": {
         "1": [
           "泡泡龙",
@@ -8017,6 +8062,78 @@
           3,
           2300
         ]
+      ],
+      "techniques": [
+        {
+          "basis": 50,
+          "start": 20,
+          "master": 30,
+          "bonus": 0,
+          "cap": 90
+        },
+        {
+          "basis": 100,
+          "start": 30,
+          "master": 55,
+          "bonus": 25,
+          "cap": 80
+        },
+        {
+          "basis": 200,
+          "start": 48,
+          "master": 60,
+          "bonus": 50,
+          "cap": 70
+        },
+        {
+          "basis": 300,
+          "start": 45,
+          "master": 75,
+          "bonus": 80,
+          "cap": 60
+        },
+        {
+          "basis": 800,
+          "start": 80,
+          "master": 88,
+          "bonus": 200,
+          "cap": 45
+        },
+        {
+          "basis": 1000,
+          "start": 70,
+          "master": 105,
+          "bonus": 250,
+          "cap": 30
+        },
+        {
+          "basis": 1200,
+          "start": 36,
+          "master": 78,
+          "bonus": 300,
+          "cap": 17
+        },
+        {
+          "basis": 1400,
+          "start": 34,
+          "master": 82,
+          "bonus": 330,
+          "cap": 11
+        },
+        {
+          "basis": 1600,
+          "start": 26,
+          "master": 86,
+          "bonus": 360,
+          "cap": 10
+        },
+        {
+          "basis": 1800,
+          "start": 30,
+          "master": 82,
+          "bonus": 380,
+          "cap": 9
+        }
       ]
     },
     "encounters": [
