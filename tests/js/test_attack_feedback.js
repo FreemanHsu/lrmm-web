@@ -24,7 +24,7 @@ async function rejected(action,code){
 }
 
 test('an invalid basic attack advises approaching within reach or choosing another target',async()=>{
- for(const action of ['attack','hero_attack','pet_attack'])assert.equal(await rejected(action,'INVALID_TARGET'),
+ for(const action of ['attack','hero_attack','pet_attack','group_attack'])assert.equal(await rejected(action,'INVALID_TARGET'),
   '目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。');
 });
 

@@ -157,7 +157,7 @@ test('Z picks one nearby unlocked item, waits for distance one, and never retrie
 });
 test('member keys preserve custom numeric slots, modifiers, held keys, text and IME input',()=>{
  const e={target:{},key:'3',code:'Digit3'};
- for(const [n,slot] of [[1,0],[2,1],[3,2],[4,3],[8,-1],[5,undefined]]){
+ for(const [n,slot] of [[1,0],[2,1],[3,2],[4,3],[5,4],[6,5],[7,6],[8,-1],[9,undefined]]){
   const key={...e,code:'Digit'+n,key:String(n)};
   assert.equal(fieldKey(key,true),slot);
   assert.equal(fieldKey(key,false),undefined);
@@ -220,4 +220,44 @@ test('hover health belongs to the topmost instance and is removed after leaving 
  view.pointer=null;layer.overlay(view);
  assert.equal(field.hover,undefined);assert.equal(view.canvas.dataset.aim,undefined);
  assert.deepEqual(names,[[target.title,.75],['',undefined]]);
+});
+
+test('keys 5–7 issue one movement and one attack with stable IDs in slot order',async()=>{
+ for(const [slot,action,ids] of [[4,'group_move',['hero','p1']],[5,'group_move',['hero','p1','p2']],
+    [6,'pet_group_move',['p1','p2','p3']]]){
+  const {field,w,p,m,moves,orders}=fixture();
+  w.pets.unshift({...p,id:'p3',slot:2},{...p,id:'p2',slot:1});
+  field.select(slot);
+  assert.deepEqual([moves,orders],[[],[]]);
+  field.begin(m,false);
+  assert.equal(moves.length,1);
+  assert.equal(moves[0].a,action);
+  assert.deepEqual(moves[0].f.members,ids);
+  moves[0].resolve(true);await Promise.resolve();
+  w.motion.input_seq=1;
+  (slot===6?p:w.player).cell=[20,12];
+  field.step();field.step();
+  assert.deepEqual(orders,[['group_attack',{target:m.id,members:ids}]]);
+ }
+});
+test('a pet-only box binds the selected subset and cannot recruit a dead or replaced pet',()=>{
+ const {field,w,p,m,orders}=fixture();
+ w.pets.push({...p,id:'p2',slot:1},{...p,id:'p3',slot:2});
+ field.combine(['p3','p1']);
+ field.attack();
+ assert.deepEqual(orders,[['group_attack',{target:m.id,members:['p1','p3']}]]);
+ w.pets[2].id='replacement';
+ field.attack();assert.equal(orders.length,1);
+ field.combine(['p1','replacement']);w.pets[2].hp=0;
+ field.attack();assert.equal(orders.length,1);
+ field.select(0);field.attack();
+ assert.deepEqual(orders[1],['hero_attack',{target:m.id}]);
+});
+test('a different combination with the same leader cancels a pending approach',async()=>{
+ const {field,w,p,m,moves,orders}=fixture();
+ w.pets.push({...p,id:'p2',slot:1});
+ field.select(5);field.begin(m,false);
+ field.select(4);w.motion.input_seq=1;w.player.cell=[20,12];
+ moves[0].resolve(true);await Promise.resolve();field.step();
+ assert.deepEqual(orders,[]);
 });

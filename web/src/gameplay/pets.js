@@ -13,6 +13,12 @@ function battle(p){
 function levels(p){
  return '实际 Lv.'+p.level+(p.effective_level!=null&&p.effective_level!==p.level?' · 有效 Lv.'+p.effective_level:'');
 }
+function attributes(p){
+ const a=p.attributes;
+ if(!a)return '';
+ return '\n力量 '+a.power+'　敏捷 '+a.dex+'　准确 '+a.aim+'　幸运 '+a.luck+
+  '\n攻击底数 '+a.base+'～'+(a.base+a.spread)+'　护甲 '+a.armor+'　间隔 '+a.cooldown_ms/1000+' 秒';
+}
 const compare=(a,b)=>Object.keys(places).indexOf(a.place)-Object.keys(places).indexOf(b.place)||a.slot-b.slot;
 function destination(list,pet,place,input,near){
  if(!pet||(!near&&(pet.place==='vault'||place==='vault'))||(!life(pet)&&place==='team'))return;
@@ -234,7 +240,7 @@ class RemakePets {
    line('目标格',this.slot,action('team','出战'),action('pocket','口袋'),action('vault','仓库')),
    make('small','pet-transfer'),line(action('revive',''),action('scroll','复活卷')),
    line(action('attack','单宠攻击'),action('move','单宠移动'),action('follow','归队')),
-   make('small','pet-orders'),make('div','pet-vitals'),
+   make('small','pet-orders'),make('div','pet-vitals'),make('small','pet-talent'),
    line(action('hp','补 HP'),action('mp','补 MP'),action('equip','穿腰带'),action('unequip','卸腰带')),
    make('small','pet-stock'),make('strong','pet-skill'),make('small','pet-route'),
    line(button('pet-as-main','选中宠作主',()=>this.asParent(this.main)),
@@ -281,7 +287,7 @@ class RemakePets {
   this.open.hidden=this.panel.hidden=true;
   for(const select of [this.list,this.main,this.sub])select.replaceChildren();
   this.slot.value='';
-  for(const key of ['starter','count','vitals','preview','skill','stock','pity','status','transfer','orders','location','route','grant-2','grant-85','revive'])el('pet-'+key).replaceChildren();
+  for(const key of ['starter','count','vitals','talent','preview','skill','stock','pity','status','transfer','orders','location','route','grant-2','grant-85','revive'])el('pet-'+key).replaceChildren();
   for(const card of this.cards){
    card.card.hidden=true;delete card.card.dataset.id;
    for(const key of ['name','state','hp','mp','xp'])card[key].replaceChildren();
@@ -347,6 +353,7 @@ class RemakePets {
   const team=this.team();
   this.members=new Set(team.filter(p=>ids.includes(p.id)||(append&&this.members.has(p.id))).map(p=>p.id));
   this.list.value=this.members.size===1?[...this.members][0]:'';
+  this.game.field?.combine([...this.members],append&&this.game.field.mode==='hero');
   this.paint();
  }
  groupKey(index){
@@ -510,8 +517,11 @@ class RemakePets {
   set(el('pet-vitals'),p?'实际 Lv.'+p.level+' · 经验 '+(p.level>=200?'满级':p.xp+'/'+(p.next_xp??'待同步'))+
    '\n有效 Lv.'+e.level+' · HP '+e.hp+'/'+e.maxHP+'　MP '+e.mp+'/'+e.maxMP+
    (p.level!==e.level?'\n受主人等级限制 · 实际 HP '+p.hp+'/'+p.max_hp+'　MP '+p.mp+'/'+p.max_mp:'')+
+   attributes(p)+
    '\n'+p.role+' · '+p.affinity+' · 成长 '+(p.iv>0?'+':'')+(p.iv||0)+'% · 有效力量修正 '+(p.power_bonus||0)+
    (p.core_pity?'\n核心 '+p.core_rate+'‰ · 第 '+p.core_pity+' 次必出':'\n合成取得')+'\n额外力量 +'+p.bonus+' · '+(p.gear?.kind?'宠物腰带 +3 力量':'未穿腰带')+(p.bound?' · 绑定':' · 未绑定')+(active?'':' · 请先取出'):'请选择要操作的宠物。');
+  set(el('pet-talent'),p?.innate?'天赋 · '+root.RemakeAdventure.innateText(p.innate)+'\n'+
+   (p.innate.level<7?'实际 Lv.'+p.innate.level*15+' 升阶':'已满阶')+' · 出战后按 I 施放':'');
   allow('attack',onField&&game.enemy());allow('follow',onField);allow('move',onField);
   set(el('pet-move'),this.walk?'取消移动':'单宠移动');
   el('pet-move').setAttribute('aria-pressed',String(!!this.walk));

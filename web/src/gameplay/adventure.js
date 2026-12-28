@@ -35,6 +35,17 @@ function castFields(row,enemy,pet){
  if(row.pet){if(!pet||pet.place!=='team'||!((pet.effective_hp??pet.hp)>0))return;f.other=pet.id}
  return f;
 }
+function innateOrder(game,pet){
+ const {w,net}=game,skill=pet?.innate,skills=w?.game.skills;
+ if(!skill?.level||!skills||!net.connected||net.busy||net.gameOp?.id||!net.state?.ready||
+    net.state.world!==w||skills.casting||skills.innate_ms?.[pet.id]||(pet.effective_mp??pet.mp)<skill.mp||
+    !w.game.pets?.list.includes(pet)||!w.pets?.some(x=>x.slot===pet.slot&&x.id===pet.id&&x.hp>0))return;
+ return castFields({key:'innate',pet:true,enemy:skill.enemy},game.enemy(),pet);
+}
+function innateText(skill){
+ return skill.name+' Lv.'+skill.level+' · '+skill.mp+' MP · '+(skill.enemy?skill.range+' 格':'自身')+
+  ' · 冷却 '+skill.cooldown_ms/1000+' 秒'+(skill.duration_ms?' · 持续 '+skill.duration_ms/1000+' 秒':'')+'\n'+skill.description;
+}
 function skillDetails(row){
  const max=row.level>=row.max_level;
  const action=row.level?'升级':'学习';
@@ -112,6 +123,21 @@ class Adventure{
   this.guide=make('small','guide-tip');
   game.panel.insertBefore(this.guide,el('battle-hud'));
   const skills=make('section','skill-panel');
+  const spells=make('div','innate-skills');
+  this.innates=Array.from({length:3},(_,slot)=>{
+   const find=()=>game.w?.game.pets?.list?.find(p=>p.place==='team'&&p.slot===slot);
+   const b=button('innate-'+(slot+1),'',event=>{
+    const pet=find();
+    if(event.detail&&pressed!==JSON.stringify(innateOrder(game,pet)))return;
+    this.castInnate(pet);
+   });
+   let pressed;
+   b.onpointerdown=()=>{pressed=JSON.stringify(innateOrder(game,find()))};
+   const art=make('span'),label=make('span');
+   art.className='skill-icon';b.append(make('span','','宠物 '+(slot+1)),art,label);spells.append(b);
+   return {b,art,label,find};
+  });
+  skills.append(spells,make('small','','点宠技直接施放，不消耗人物点数。Shift 单击怪物选目标。'));
   skills.append(make('strong','skill-points'),line(this.skill),make('div','skill-detail'),
     line(button('skill-learn','',()=>game.net.game('learn',{key:this.skill.value})),
      button('skill-cast','施法',()=>this.cast(this.row()))),
@@ -157,6 +183,9 @@ class Adventure{
   this.assist.clear(true);
   if(!retain)this.saved=null;
   this.data=null;this.zone=null;
+  for(const {b,art,label} of this.innates||[]){
+   b.disabled=true;b.title=label.textContent='';art.hidden=true;
+  }
   for(const n of [this.skill,this.quest,this.quick,this.to,this.destination])n.replaceChildren();
   for(const id of ['quest-route','guide-route','quest-title','quest-npc','quest-dialog','quest-objective','quest-reward','quest-eligibility','quest-reason','skill-status','skill-detail','skill-points','guide-tip','journey-status','travel-tip'])this.ui.el(id).textContent='';
  }
@@ -204,6 +233,12 @@ class Adventure{
   if(fields)this.game.net.game('cast',fields);
   else this.game.net.gameNote(row.pet?'请先在宠物面板选择一只存活的出战宠物和目标怪物。':'请选择怪物。');
  }
+ castInnate(pet){
+  const fields=innateOrder(this.game,pet);
+  if(!fields)return;
+  this.game.field.cancel();this.assist.manual();
+  this.game.net.game('cast',fields);
+ }
  sync(w){
   const g=w.game;
   if(!g.skills||!g.quests)return;
@@ -249,6 +284,14 @@ class Adventure{
  }
  paintSkills(s,busy){
   const {el,set,put}=this.ui;
+  for(const {b,art,label,find} of this.innates||[]){
+   const pet=find(),r=pet?.innate,ms=s.innate_ms?.[pet?.id]||0;
+   art.hidden=!r;
+   if(r)art.style.backgroundPosition=-30*(r.id-1)+'px 0';
+   b.disabled=busy||!innateOrder(this.game,pet);
+   b.title=r?this.game.pets.name(pet.kind)+' · '+innateText(r):'无出战宠物';
+   set(label,!r?'空位':!pet.hp?'待复活':ms?Math.ceil(ms/1000)+' 秒':(pet.effective_mp??pet.mp)<r.mp?'缺 MP':r.name+' '+r.level);
+  }
   set(el('skill-points'),'技能 · 可分配 '+s.points+' 点');
   put(el('skill-panel'),'points',s.points);
   for(const [i,r] of s.rows.entries()){
@@ -265,7 +308,8 @@ class Adventure{
   el('skill-learn').disabled=busy||max;
   el('skill-cast').disabled=busy||!canCast(s,r);
   set(el('skill-cast'),r.remaining?'冷却 '+r.remaining+' 秒':'施法');
-  set(this.castStatus,[s.casting?'施法中 · '+s.rows.find(i=>i.key===s.casting)?.name:'',s.buff_seconds?'战意 '+s.buff_seconds+' 秒':''].filter(Boolean).join('　'));
+  const casting=s.casting==='innate'?'宠物天赋':s.rows.find(i=>i.key===s.casting)?.name;
+  set(this.castStatus,[s.casting?'施法中 · '+casting:'',s.buff_seconds?'战意 '+s.buff_seconds+' 秒':''].filter(Boolean).join('　'));
   put(this.castStatus,'casting',s.casting||'');
  }
  paintQuest(q,busy){
@@ -315,6 +359,8 @@ class Adventure{
   ctx.beginPath();ctx.arc(0,0,25+5*Math.sin(performance.now()/95),0,2*Math.PI);ctx.stroke();ctx.restore();
  }
 }
+Adventure.innateText=innateText;
+Adventure.innateOrder=innateOrder;
 if(typeof module==='object'&&module.exports)module.exports={handInStatus,skillShortcut,castFields,advice,skillDetails,Adventure,markers,routeIndex,routeStep};
 root.RemakeAdventure=Adventure;
 })(globalThis);

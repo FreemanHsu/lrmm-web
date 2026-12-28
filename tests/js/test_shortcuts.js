@@ -70,3 +70,18 @@ test('reject keyboard repeats and composition without swallowing normal text edi
   assert.equal(numberKey({...event,...patch}),-1);
  }
 });
+
+test('pet innate shortcuts resolve the current occupant and never fall back to another pet',()=>{
+ const {game,calls}=fixture(),p={id:'a',hp:1,mp:10,place:'team',slot:1,innate:{name:'强击术',mp:5,level:1}};
+ game.adventure.castInnate=pet=>calls.push(pet.id);
+ game.w.game.pets={list:[p]};
+ const key='innate/1',choice=choices(game.w).get(key);
+ p.effective_mp=4;assert.match(activate(game,choice),/MP/);p.effective_mp=5;
+ assert.equal(activate(game,choice),'');
+ game.w.game.skills.innate_ms={a:50};
+ assert.match(activate(game,choice),/冷却/);
+ game.w.game.pets.list=[{...p,id:'b'}];
+ assert.match(activate(game,choice),/出战位/);
+ assert.equal(activate(game,choices(game.w).get(key)),'');
+ assert.deepEqual(calls,['a','b']);
+});

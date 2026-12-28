@@ -400,8 +400,9 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 .classic #battle-panel #window-pets #pet-slots .pet-slot-cell[aria-pressed=true]{background:#e6c977;outline:2px solid #a86603}
 .classic #battle-panel #window-pets #pet-slots canvas+small{color:white}
 .classic #battle-panel #window-collection #compendium{
- padding:6px;border:1px solid #786a4e;border-radius:3px;background:#c1b698;
+ padding:6px;border:1px solid #786a4e;border-radius:3px;background:#c1b698;color:#30281b;
 }
+.classic #battle-panel #window-collection #compendium :is(small,strong,summary){color:#352d22}
 .classic #battle-panel #window-collection #compendium[open]{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
 .classic #battle-panel #window-collection #pet-lineage{
  max-height:140px;overflow:auto;padding:4px 6px;color:#30281b;background:#f3ecd8;
@@ -414,8 +415,14 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 .classic #battle-panel #window-collection #dex-records button{width:100%;white-space:pre-line}
 .classic #battle-panel #window-collection #dex-view{flex:0 0 88px}
 .classic #battle-panel #window-collection #dex-volumes{width:0}
-.classic #battle-panel #window-pets #dex-read{flex:none}
+.classic #battle-panel #window-collection #dex-read{flex:none}
 .classic #battle-panel #window-skills #skill-panel{padding:0;border:none}
+.classic #battle-panel #innate-skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.classic #battle-panel #innate-skills button{
+ display:grid;justify-items:center;gap:2px;padding:3px 0;font-size:11px;
+}
+.classic #battle-panel #innate-skills .skill-icon[hidden],#pet-talent:empty{display:none}
+#pet-talent{white-space:pre-line;line-height:1.5}
 .classic #battle-panel #window-skills #skill-quick{grid-template-columns:repeat(3,minmax(0,1fr))}
 .classic #battle-panel #window-skills #skill-quick button{
  display:flex;flex-direction:column;align-items:center;padding:2px 0;overflow:hidden;text-overflow:ellipsis;

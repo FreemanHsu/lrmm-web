@@ -161,7 +161,8 @@ class Dock{
   const book=el('compendium');
   const collection=add('collection','宠物与合成图鉴',[book],false,show=>{book.open=show});
   game.pets.dex.launch=from=>desk.open(collection,from);
-  launch(collection,'查看图鉴',pets.body);
+  launch(collection,'查看图鉴（J）',pets.body);
+  el('open-collection').setAttribute('aria-keyshortcuts','J');
   pets.body.prepend(el('open-collection'));
   const quest=add('quest','任务与坐标',[el('quest-panel'),el('journey-status')]);
   bind(quest,'jump-quest-panel');
@@ -232,6 +233,7 @@ class Dock{
   nav.append(el('window-reset'));
   this.social();
   this.shortcuts=new root.RemakeShortcuts(desk);
+  for(const [slot,{b}] of game.adventure.innates.entries())this.shortcuts.source(b,'innate/'+slot);
   this.guide=new root.RemakeGuide(desk);
   this.choices=new Map();
   this.routes(map);

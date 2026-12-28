@@ -169,3 +169,21 @@ test('battle bars and potions use effective stats while XP and synthesis retain 
  assert.match(els['pet-vitals'].textContent,/满级/);
  assert.equal(meters.length,1);
 });
+
+test('innate skill dispatch binds the active pet, current world, cooldown, mana and target',()=>{
+ const {Adventure}=require('../../web/src/gameplay/adventure.js');
+ const calls=[],p={id:'p',place:'team',slot:0,hp:20,mp:10,innate:{name:'虚弱术',enemy:true,level:2,mp:10,range:8,cooldown_ms:5000}};
+ const w={pets:[{id:'p',slot:0,hp:20}],game:{skills:{innate_ms:{p:0}},pets:{list:[p]}}};
+ const net={connected:true,state:{ready:true,world:w},game:(...args)=>calls.push(args)};
+ const game={w,net,enemy:()=>({id:'m'}),field:{cancel(){}}};
+ const a=Object.assign(Object.create(Adventure.prototype),{game,assist:{manual(){}}});
+ for(const [o,k,v] of [[p,'place','vault'],[p,'hp',0],[p,'effective_hp',0],[p,'mp',9],[p,'effective_mp',9],
+  [net,'connected',false],[net,'gameOp',{id:1}],[net.state,'world',{}],[w.pets[0],'id','other'],
+  [w.game.skills,'casting','innate'],[w.game.skills.innate_ms,'p',1],[game,'enemy',()=>null]]){
+  const old=o[k];o[k]=v;a.castInnate(p);o[k]=old;
+ }
+ a.castInnate({...p});
+ assert.deepEqual(calls,[]);
+ a.castInnate(p);p.innate.enemy=false;game.enemy=()=>null;a.castInnate(p);
+ assert.deepEqual(calls,[['cast',{key:'innate',target:'m',other:'p'}],['cast',{key:'innate',other:'p'}]]);
+});

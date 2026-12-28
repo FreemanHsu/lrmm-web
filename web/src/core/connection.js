@@ -457,7 +457,7 @@ class RemakeConnection {
      if((error.code==='STALE_NPC'||error.code==='NPC_REQUIRED')&&this.contact?.revision===body.contact_revision)this.contact=null;
      const message=error.code==='TOO_FAR'&&(body.npc||body.action.startsWith('pet_')||body.action.startsWith('quest_')||body.action==='travel')?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':
       error.code==='TOO_FAR'&&body.action==='pickup'?'请走到掉落物旁再拾取。':
-      error.code==='INVALID_TARGET'&&['attack','hero_attack','pet_attack'].includes(body.action)?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
+      error.code==='INVALID_TARGET'&&['attack','hero_attack','pet_attack','group_attack'].includes(body.action)?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
       error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
      this.finishGame(message);
      return;

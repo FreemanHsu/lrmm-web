@@ -12,15 +12,15 @@ const direction=(a,b)=>(Math.round(Math.atan2(b.x-a.x,b.y-a.y)/(Math.PI/4))+8)%8
 const attributes={str:'力量',dex:'敏捷',aim:'准确',luck:'幸运'};
 const activity={patrol:'巡逻',alert:'警戒',chase:'追击',attack:'攻击',return:'返回',dead:'倒地'};
 const live=m=>m.hp>0&&m.state!=='dead';
-function targetLabel(m,target,solo){
+function targetLabel(m,target,solo,members){
  if(!m)return '附近没有可攻击的目标。';
- const order=solo==='hero'?'主人目标':solo?'单宠目标':'普攻目标';
+ const order=members?.length?'组合目标':solo==='hero'?'主人目标':solo?'单宠目标':'普攻目标';
  const same=target?.id===m.id;
  const hp=m.name+' · '+activity[m.state]+' · HP '+m.hp+' / '+m.max_hp;
  if(!target||same)return (same?order:'选中')+' '+hp;
  // Compare instances even if two monsters share the same name.
  const previous=target.name===m.name?'另一只'+target.name:target.name;
- const hint=solo&&solo!=='hero'?'选宠后点单宠攻击':'点普通攻击切换';
+ const hint=!members?.length&&solo&&solo!=='hero'?'选宠后点单宠攻击':'点普通攻击切换';
  return '预选 '+hp+'\n'+order+'仍是'+previous+'，'+hint;
 }
 function nearest(player,rows){
@@ -306,11 +306,11 @@ class RemakeGame {
   put(this.panel,'version',g.version);put(this.panel,'target',g.target||'');
   put(this.panel,'focus',this.focus||'');
   root.BattleHUD.paintCard(this.card,{name:p.name,level:p.level,hp:p.stats.hp,maxHP:g.max_hp,mp:p.stats.mp,maxMP:g.max_mp,
-   state:g.rest?'休息中':g.solo&&g.solo!=='hero'?'单宠作战':target?'攻击 '+target.name:motion.moving?'移动中':'待命',slot:0,chosen:false});
+   state:g.rest?'休息中':g.members?.length?'组合攻击 '+g.members.length+' 员':g.solo&&g.solo!=='hero'?'单宠作战':target?'攻击 '+target.name:motion.moving?'移动中':'待命',slot:0,chosen:false});
   root.BattleHUD.meter(this.card.xp,'累计经验',p.experience,g.next_xp);
   set(el('actor-health'),p.stats.hp*3<=g.max_hp?'生命偏低，建议脱战休息。倒下后自动回 057 复活，扣除部分随身 GP。':'');
   const focus=el('target-health');
-  set(focus,targetLabel(m,target,g.solo));
+  set(focus,targetLabel(m,target,g.solo,g.members));
   const width=(m?100*m.hp/m.max_hp:0)+'%';
   if(focus.style.getPropertyValue('--target-hp')!==width)focus.style.setProperty('--target-hp',width);
   const pending=this.field.pending;
@@ -405,7 +405,7 @@ class RemakeGame {
    const x=Math.round(a.pos.x-camera.x),y=Math.round(a.pos.y-camera.y);
    const pack=root.GAMEPLAY_ASSETS[m.kind],image=this.images.get(m.kind);
    if(!image?.naturalWidth)continue;
-   const selected=pet?m.mine&&this.field.mode===m.id:this.focus===m.id;
+   const selected=pet?m.mine&&(this.field.mode===m.id||this.field.group?.ids.includes(m.id)):this.focus===m.id;
    const active=!pet&&m.id===this.w.game.target;
    const enemy=pet&&this.enemies.get(m.target);
    if(enemy&&t>=1)a.direction=direction(a.pos,enemy.pos);

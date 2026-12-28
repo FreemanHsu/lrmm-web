@@ -49,7 +49,8 @@ function approach(nav,owner,goal,pet,reach){
  }
  return best;
 }
-function order(mode,id){
+function order(mode,id,members){
+ if(members)return ['group_attack',{target:id,members}];
  return petMode(mode)?['pet_attack',{target:mode,other:id}]:
   [mode==='hero'?'hero_attack':'attack',{target:id}];
 }
@@ -67,7 +68,7 @@ class Field {
   this.clear();
  }
  clear(){
-  this.mode='all';this.pending=null;this.hover=null;
+  this.mode='all';this.group=null;this.pending=null;this.hover=null;
  }
  mount(body){
   const controls=document.createElement('div'),help=document.createElement('small');
@@ -80,19 +81,22 @@ class Field {
    controls.append(b);
    return b;
   });
-  help.textContent='单击怪物会走近并攻击。Shift 单击只选目标。Z 拾取最近一件，Esc 停止。';
+  help.textContent='单击怪物会走近并攻击。5 主人和宠 1，6 主人和前两宠，7 只选出战宠。右键框选宠物。Shift 单击只选目标。Z 拾取，Esc 停止。';
   body.prepend(controls,help);
  }
  paint(){
   if(!this.buttons)return;
-  const g=this.game,mode=this.mode;
-  if(petMode(mode)&&!companion(g.w,mode))this.mode='none';
-  if(g.panel.dataset.fighter!==this.mode)g.panel.dataset.fighter=this.mode;
+  const g=this.game;
+  if(!this.valid()){this.mode='none';this.group=null}
+  const mode=this.mode,group=this.group?.ids;
+  const fighter=group?'group':mode;
+  if(g.panel.dataset.fighter!==fighter)g.panel.dataset.fighter=fighter;
+  if(g.panel.dataset.members!==(group||[]).join(','))g.panel.dataset.members=(group||[]).join(',');
   const pending=this.pending?.id||'';
   if(g.panel.dataset.approaching!==pending)g.panel.dataset.approaching=pending;
   for(const [i,b] of this.buttons.entries()){
    const pet=i>1&&g.w.pets?.find(p=>p.slot===i-2&&p.hp>0);
-   const chosen=i===0?mode==='all':i===1?mode==='hero':!!pet&&mode===pet.id;
+   const chosen=i===0?mode==='all':group?group.includes(i===1?'hero':pet?.id):i===1?mode==='hero':!!pet&&mode===pet.id;
    b.disabled=i>1&&!pet;
    const pressed=String(chosen);
    if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed);
@@ -113,17 +117,47 @@ class Field {
   return w&&w.player.stats.hp>0&&net.connected&&!net.busy&&!net.gameOp?.id&&
    net.state?.ready&&net.state.world===w&&open();
  }
+ valid(){
+  const w=this.game.w;
+  if(this.group)return this.group.ids.every((id,i)=>id==='hero'||companion(w,id)?.slot===this.group.slots[i]);
+  return !petMode(this.mode)||!!companion(w,this.mode);
+ }
+ // Keep explicit IDs for the lifetime of a selection. Replacing a pet in the
+ // same slot must never recruit its successor for a pending or later click.
+ combine(ids,hero=false){
+  if(!this.active())return;
+  const g=this.game,team=(g.w.pets||[]).filter(p=>p.hp>0&&ids.includes(p.id)).sort((a,b)=>a.slot-b.slot);
+  this.cancel();
+  this.group=null;this.mode='none';
+  if(!team.length||team.length!==ids.length){
+   g.paint();return this.cancel('请重新选择出战成员。');
+  }
+  const members=team.map(p=>p.id),slots=team.map(p=>p.slot);
+  if(hero){members.unshift('hero');slots.unshift(-1)}
+  this.mode=members[0];
+  if(members.length>1)this.group={ids:members,slots};
+  g.paint();
+  g.world.error('已选 '+slots.map(i=>i<0?'主人':'宠'+(i+1)).join('、')+'，单击怪物攻击。');
+ }
  select(slot){
   const g=this.game;
   if(!this.active())return;
+  if(slot>=4&&slot<=6){
+   const ids=(g.w.pets||[]).filter(p=>p.hp>0&&p.slot<=slot-4).map(p=>p.id);
+   g.pets.cancel();
+   g.pets.members=new Set(ids);
+   return this.combine(ids,slot!==6);
+  }
   const p=slot>0&&g.w.pets?.find(p=>p.slot===slot-1&&p.hp>0);
   this.cancel();
+  this.group=null;
   if(slot>0&&!p){
    this.mode='none';g.paint();
    return this.cancel('这个出战位没有可行动的宠物，请重选。');
   }
   this.mode=p?p.id:slot===0?'hero':'all';
   g.pets.cancel();
+  if(!p)g.pets.members?.clear();
   if(p){
    g.pets.list.value=p.id;
    g.pets.list.onchange();
@@ -133,7 +167,8 @@ class Field {
  }
  move(goal,keep=false){
   const {world,w}=this.game,mode=this.mode;
-  if(petMode(mode)&&!companion(w,mode))return this.cancel('请重新选择出战成员。');
+  if(!this.valid())return this.cancel('请重新选择出战成员。');
+  if(this.group)return world.move(mode==='hero'?'group_move':'pet_group_move',{...goal,members:this.group.ids},keep);
   if(mode==='all')return world.move('move',goal,keep);
   if(mode==='hero')return world.move('hero_move',goal,keep);
   return world.move('pet_move',{...goal,target:mode},keep);
@@ -156,19 +191,20 @@ class Field {
   const g=this.game,m=g.enemy();
   this.cancel();
   if(!m||!this.active())return;
-  if(petMode(this.mode)&&!companion(g.w,this.mode))return this.cancel('请重新选择出战成员。');
-  g.net.game(...order(this.mode,m.id));
+  if(!this.valid())return this.cancel('请重新选择出战成员。');
+  g.net.game(...order(this.mode,m.id,this.group?.ids));
  }
  begin(row,drop){
   this.cancel();
   if(!this.active())return;
   const {w,net,world,adventure}=this.game;
   if(drop&&row.locked)return this.cancel('掉落仍在他人保护期内。');
+  if(!drop&&!this.valid())return this.cancel('请重新选择出战成员。');
   if(!drop&&w.game.skills?.casting)return this.cancel('正在施法，请稍候。');
   adventure.assist.disarm();
   world.follow=true;
   const mode=drop?'hero':this.mode;
-  this.pending={id:row.id,kind:row.kind,drop,mode,actor:w.player.id,team:teamKey(w),
+  this.pending={id:row.id,kind:row.kind,drop,mode,group:this.group,actor:w.player.id,team:teamKey(w),
    generation:net.generation,epoch:net.state.epoch,entry:net.state.entry_generation,
    map:w.map,deadline:performance.now()+15000,moves:0};
   this.step();
@@ -180,7 +216,7 @@ class Field {
   const {w,net,world}=this.game;
   if(!this.active()||net.generation!==t.generation||net.state.epoch!==t.epoch||
      net.state.entry_generation!==t.entry||w.player.id!==t.actor||w.map!==t.map||
-     !world.assets||t.team!==teamKey(w)||!t.drop&&this.mode!==t.mode)return this.cancel();
+     !world.assets||t.team!==teamKey(w)||!t.drop&&(this.mode!==t.mode||this.group!==t.group||!this.valid()))return this.cancel();
   const target=t.drop?this.game.drop():this.game.enemy();
   if(target?.id!==t.id||target.kind!==t.kind||target.locked||t.drop&&target.expires<=w.clock?.server_tick)
    return this.cancel(t.drop?'掉落已失效。':'目标已离开，请重新选择。');
@@ -205,7 +241,7 @@ class Field {
   if(inRange&&!closer){
    this.cancel();
    if(t.drop)net.game('pickup',{target:t.id});
-   else net.game(...order(t.mode,t.id));
+   else net.game(...order(t.mode,t.id,t.group?.ids));
    return;
   }
   const goal=closer||(!t.drop&&canWalk&&approach(nav,w.player.cell,target.cell,pet,reach));

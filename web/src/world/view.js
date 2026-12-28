@@ -323,7 +323,7 @@ class RemakeWorld {
   this.game.adventure.assist.disarm();
   if(this.game.pets.walk){this.game.pets.cancel();this.game.pets.paint()}
   this.closeMenu();this.follow=true;this.errorUntil=0;
-  this.marker=['move','pet_move','hero_move'].includes(action)?{...fields,time:performance.now()}:null;
+  this.marker=['move','pet_move','hero_move','group_move','pet_group_move'].includes(action)?{...fields,time:performance.now()}:null;
   if(!this.canvas.hidden)el('status').textContent=action==='stop'?'正在停止…':action==='navigate'?'正在规划路线…':'目标格 ('+fields.x+', '+fields.y+')';
   return this.transport.move(action,fields);
  }
