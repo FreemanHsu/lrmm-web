@@ -22,7 +22,7 @@ function roster(w){
  // The remake's guide is offset from the arrival square so a new player
  // doesn't hide her. Travel, pet care and quest 401 share this service area.
  if(town)add('pet','修灯人阿澜',[91,108],2,0,[91,110]);
- if(town)add('assistant','合成助手',[119,108],3,28);
+ if(town)add('assistant','合成助手',[119,108],3,28,[119,110]);
  if(w.travel)add('travel','旅行站',town?[91,108]:w.travel.cell,24,0,w.travel.cell);
  for(const q of w.game.quests?.rows||[]){
   if(q.map!==w.map)continue;
@@ -159,7 +159,7 @@ class Conversations {
   }
   const c=net.contact;
   const target=c?.target;
-  const anchor=target==='shop'||target==='storage'?this.person.cell:
+  const anchor=target==='shop'||target==='storage'||target==='assistant'?this.person.cell:
    this.person.services?.find(s=>s.key===target)?.point;
   if(this.map!==w.map||this.revision&&anchor&&distance(w.player.cell,anchor)>16||
     this.revision&&(!c||c.revision!==this.revision||c.expires<=Date.now()+clockOffset)){

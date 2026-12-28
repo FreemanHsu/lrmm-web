@@ -14,7 +14,7 @@ function editing(e){
 }
 function shortcut(e){
  if(e.defaultPrevented||editing(e)||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.repeat)return;
- return {b:'bag',u:'bag',p:'pets',t:'pets',y:'role',i:'skills',q:'quest',m:'map',
+ return {b:'bag',u:'bag',p:'pets',t:'pets',y:'role',i:'skills',j:'collection',q:'quest',m:'map',
   o:'chat',r:'guild',n:'radar'}[e.key.toLowerCase()];
 }
 function idleKey(e,world){

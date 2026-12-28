@@ -193,7 +193,7 @@ def projected_limits(pet, level):
 
 
 def projected_traits(pet, level):
-    # Default rules in the isolated acceptance world. These five values
+    # Default rules in the isolated acceptance world. These values
     # belong to rosterEntry, never to the durable store.Pet.
     rules = companion_rules()
     kind = str(pet['kind'])
@@ -201,8 +201,17 @@ def projected_traits(pet, level):
     rate, pity = rules['cores'].get(kind, (0, 0))
     iv = pet.get('iv', 0)
     magnitude = (3 + level // 2) * abs(iv) * weight // 10000
-    return dict(role=role, affinity=affinity, core_rate=rate, core_pity=pity,
-                power_bonus=-magnitude if iv < 0 else magnitude)
+    bonus = -magnitude if iv < 0 else magnitude
+    traits = dict(role=role, affinity=affinity, core_rate=rate, core_pity=pity, power_bonus=bonus)
+    if 'innate' in pet or 'attributes' in pet:
+        race = rules['pets'][kind][2]
+        traits['innate'] = rules['innate'][race][min(6, pet['level'] // 15)]
+        gear = 3 if pet.get('gear', {}).get('kind') == 1330 else 0
+        dex = 4 + level // 3
+        traits['attributes'] = dict(power=3 + level // 2 + pet.get('bonus', 0) + gear + bonus,
+                                    dex=dex, aim=5 + level // 3, luck=3 + level // 4, armor=level // 6,
+                                    base=3 + level // 2, spread=2, cooldown_ms=max(7, 23 - dex // 2) * 50)
+    return traits
 
 
 def reconcile(summaries, path, *, read_accounts=accounts):

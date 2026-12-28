@@ -215,7 +215,8 @@ class Collection {
   volumes.onchange=()=>this.allow();
   panel.ontoggle=()=>this.draw();
   this.shelf=make('strong','','配方书架 · 057 合成助手或阿澜');
-  panel.append(this.title,line(kind,filter),this.lineage,this.list,this.shelf,
+  this.progress=make('small','dex-skill');
+  panel.append(this.title,this.progress,line(kind,filter),this.lineage,this.list,this.shelf,
    make('small','','连续合成从两章免费配方开始。读完各章，在已知配方里点选双亲，去核心来源查地图。'),line(volumes,this.read),this.hint);
   parent.append(panel);
  }
@@ -223,7 +224,7 @@ class Collection {
   this.focusKey=this.guide=this.loading=null;this.lineage.textContent='';
   this.panel.open=false;this.filter.value='';this.data=null;this.list.replaceChildren();
   this.volumes.replaceChildren();this.hint.textContent='';this.title.textContent='宠物与合成图鉴';
-  this.read.disabled=true;this.key=null;
+  this.read.disabled=true;this.key=null;this.progress.textContent='';
  }
  open(view){
   this.launch?.(document.activeElement);
@@ -258,6 +259,7 @@ class Collection {
   this.data=data;
   if(!data?.dex||!data.books)return this.clear();
   const d=data.dex;
+  this.progress.textContent='合成技巧 '+data.mix_skill+'/10 · 每次成功升一级，成功率以本次报价为准。';
   if(this.panel.open)this.details();
   const key=JSON.stringify([d,data.books]);
   if(this.key!==key){

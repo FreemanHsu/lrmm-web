@@ -76,7 +76,7 @@ test('the synthesis assistant has a separate contact and offers only pet care',(
  assert.deepEqual([actor.cell,actor.resource,actor.sprite],[[119,108],28,3]);
  assert.deepEqual(lines(actor,game.w).map(x=>x.branch),['pet']);
  convo.locate('assistant');
- assert.deepEqual(f.calls,[['walk',[119,108]]]);
+ assert.deepEqual(f.calls,[['walk',[119,110]]]);
  assert.equal(convo.authorized('pet','pet'),false);
  contact(f,'assistant','pet');
  assert.equal(convo.authorized('pet','pet'),true);
