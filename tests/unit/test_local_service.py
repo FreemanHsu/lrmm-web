@@ -18,14 +18,14 @@ class LocalService(unittest.TestCase):
 
     def test_busy_game_port_aborts_before_setup(self):
         self.probe.bind.side_effect = OSError('busy')
-        with patch('sys.argv', ['s1', 'demo']), self.assertRaisesRegex(SystemExit, '19154'):
+        with patch('sys.argv', ['s1', 'demo']), self.assertRaisesRegex(SystemExit, '19264'):
             self.main()
-        self.probe.bind.assert_called_once_with(('::1', 19154))
+        self.probe.bind.assert_called_once_with(('::1', 19264))
         self.probe.connect.assert_not_called()
 
     def test_busy_admin_port_aborts_before_setup(self):
         self.probe.listen.side_effect = [None, OSError('busy')]
-        with patch('sys.argv', ['s1', 's8a']), self.assertRaisesRegex(SystemExit, '19155'):
+        with patch('sys.argv', ['s1', 's8a']), self.assertRaisesRegex(SystemExit, '19265'):
             self.main()
         self.assertEqual([call.args[0] for call in self.probe.bind.call_args_list],
-                         [('::1', 19150), ('127.0.0.1', 19155)])
+                         [('::1', 19260), ('127.0.0.1', 19265)])
