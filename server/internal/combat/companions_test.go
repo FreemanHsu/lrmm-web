@@ -1,6 +1,7 @@
 package combat
 
 import (
+	"lrmm/internal/maps"
 	"lrmm/internal/store"
 	"testing"
 )
@@ -9,7 +10,7 @@ func TestSoloAndTeam(t *testing.T) {
 	a, p := fixture(t)
 	p.Target = a.mobs[0].ID
 	for i, id := range []string{"one", "two", "three"} {
-		p.Team = append(p.Team, Companion{Pet: store.Pet{ID: id, Slot: i, Level: 1, Kind: 2, HP: 1}, Cell: p.Hero.Cell})
+		p.Team = append(p.Team, Companion{Pet: store.Pet{ID: id, Slot: i, Level: 1, Kind: 2, HP: 1}, Cell: maps.Cell{26, 181}})
 	}
 	p.Solo = "one"
 	for i := 0; i < 200; i++ {
@@ -36,12 +37,13 @@ func TestSoloAndTeam(t *testing.T) {
 
 func TestAggroStaysWithAttacker(t *testing.T) {
 	a, p := fixture(t)
-	pet := Companion{Pet: store.Pet{ID: "one", Level: 1, Kind: 2, HP: 99}, Cell: p.Hero.Cell}
+	pet := Companion{Pet: store.Pet{ID: "one", Level: 1, Kind: 2, HP: 99}, Cell: maps.Cell{26, 181}}
 	p.Team = []Companion{pet}
 	p.Target = a.mobs[0].ID
 	a.Step([]Player{p})
+	p.Team[0].Cell = a.mobs[1].Cell
 	p.Target, p.Solo = a.mobs[1].ID, "one"
-	for range 24 {
+	for range 36 {
 		a.Step([]Player{p})
 	}
 	if a.mobs[0].victimPet != "" || a.mobs[1].victimPet != "one" {
@@ -62,5 +64,56 @@ func TestAggroStaysWithAttacker(t *testing.T) {
 	a.Step([]Player{p})
 	if a.mobs[1].victim != "" {
 		t.Fatal("recalled attacker still targeted")
+	}
+}
+
+func TestSpeciesReachCadenceAndSpecialty(t *testing.T) {
+	for _, tc := range []struct{ kind, reach, ms int }{{213, 2, 1700}, {208, 2, 1200}, {257, 8, 1700}} {
+		a, p := fixture(t)
+		m := &a.mobs[0]
+		p.Solo, p.Target = "one", m.ID
+		v := Companion{Pet: store.Pet{ID: "one", Level: 1, Kind: tc.kind, HP: 50}, Cell: p.Hero.Cell}
+		p.Team = []Companion{v}
+		if v.Attributes().Reach != tc.reach || v.Attributes().CooldownMS != tc.ms || p.reach() != tc.reach {
+			t.Fatal(tc, v.Attributes())
+		}
+		// The hero is three cells away. Only the ranged companion may start here.
+		a.Step([]Player{p})
+		if (a.ready["pet:one"] != 0) != (tc.reach == 8) || a.ready[p.Hero.ID] != 0 {
+			t.Fatal(tc, a.ready)
+		}
+		p.Team[0].Cell = maps.Cell{26, 181}
+		m.HP = 500
+		a.tick = 100
+		var o Outcome
+		if !a.swings(p, m, &o, fixedRoll) || a.ready["pet:one"] != 100+tc.ms/50 {
+			t.Fatal(tc, a.ready)
+		}
+		a.tick += tc.ms/50 - 1
+		if a.swings(p, m, &o, fixedRoll) {
+			t.Fatal("early swing")
+		}
+		a.tick++
+		if !a.swings(p, m, &o, fixedRoll) {
+			t.Fatal("late swing")
+		}
+		t.Logf("kind %d range %d ticks %d", tc.kind, tc.reach, tc.ms/50)
+	}
+	hits := map[string]Effect{}
+	for _, focus := range []string{"力", "敏", "准", "运"} {
+		a, p := fixture(t)
+		m := &a.mobs[0]
+		v := Companion{Pet: store.Pet{ID: "one", Kind: 1, Level: 1, Focus: focus, HP: 50}, Cell: m.Cell}
+		p.Solo = "one"
+		p.Team = []Companion{v}
+		var o Outcome
+		if !a.swings(p, m, &o, func(n int) int { return n / 2 }) || len(o.Effects) != 1 {
+			t.Fatal(o)
+		}
+		hits[focus] = o.Effects[0]
+		t.Log(focus, v.Attributes(), hits[focus])
+	}
+	if hits["力"].Amount <= hits["敏"].Amount {
+		t.Fatal(hits)
 	}
 }

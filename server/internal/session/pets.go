@@ -106,6 +106,18 @@ func (l *lease) resetTeam() {
 	}
 }
 
+func (l *lease) attackReach(id string) int {
+	if id != "" && id != combat.HeroOnly {
+		for _, p := range l.assets.Pets {
+			if p.ID == id && p.Place == "team" && p.Alive() {
+				return combat.PetReach(p.Kind)
+			}
+		}
+		return 0
+	}
+	return combat.Reach
+}
+
 func (l *lease) pet(id string) *petMotion {
 	for _, p := range l.assets.Pets {
 		if p.ID == id && p.Place == "team" && p.HP > 0 {
@@ -173,6 +185,10 @@ func (l *lease) leash() {
 // Followers use the same graph, gates, speed and movement credit as the hero.
 // On a committed zone change each starts again at the validated arrival.
 func (l *lease) follow() {
+	if l.target != "" {
+		l.service.gameMu.Lock()
+		defer l.service.gameMu.Unlock()
+	}
 	a := l.service.atlas
 	for _, v := range l.assets.Pets {
 		if v.Place != "team" || v.HP <= 0 {
@@ -185,6 +201,17 @@ func (l *lease) follow() {
 		}
 		if m.alone && !sim.Visible(position(l.actor), m.Pos) {
 			m.alone = false
+		}
+		if l.target != "" && (l.solo == "" || slices.Contains(l.members, v.ID)) && l.service.arena != nil {
+			if dst, ok := l.service.arena.Approach(l.actor, m.Pos.Cell, l.target, v.Kind); ok {
+				if m.Target != dst && m.Move(a, dst) == nil {
+					l.dirty = true
+				}
+				if m.Step(a) {
+					l.dirty = true
+				}
+				continue
+			}
 		}
 		if !m.alone {
 			dst := l.actor.Cell
@@ -227,7 +254,7 @@ func (l *lease) castSpell(a *combat.Arena, ch *store.Change, r Request) string {
 			}
 			origin.Cell = m.Pos.Cell
 		}
-		if !a.CanAttack(origin, l.target) {
+		if !a.CanStrike(origin, l.target, l.attackReach(l.solo)) {
 			return "INVALID_TARGET"
 		}
 	}

@@ -9,6 +9,7 @@ import (
 // PetAttributes is the combat projection before temporary buffs, including
 // permanent mix, equipment and individual bonuses. Do not persist it.
 type PetAttributes struct {
+	Reach      int `json:"reach"`
 	Power      int `json:"power"`
 	Dex        int `json:"dex"`
 	Aim        int `json:"aim"`
@@ -21,7 +22,7 @@ type PetAttributes struct {
 
 func (v Companion) Attributes() PetAttributes {
 	s := ally(v)
-	return PetAttributes{s.power, s.dex, s.aim, s.luck, s.armor, s.base, s.spread, cooldown(s.dex) * 1000 / second}
+	return PetAttributes{PetReach(v.Kind), s.power, s.dex, s.aim, s.luck, s.armor, s.base, s.spread, v.interval(s.dex) * 1000 / second}
 }
 
 // InnateSkill is learned by species and actual level. The active pet's

@@ -330,7 +330,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		}
 	case "group_attack":
 		origin, ok := l.groupOrigin(r.Members)
-		if !ok || !s.arena.InView(ch.Hero, r.Target) || !s.arena.CanAttack(origin, r.Target) {
+		if !ok || !s.arena.InView(ch.Hero, r.Target) || !s.arena.CanStrike(origin, r.Target, l.attackReach(r.Members[0])) {
 			return failure(409, "INVALID_TARGET")
 		}
 		target, solo, rest = r.Target, r.Members[0], false
@@ -342,7 +342,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		}
 		pet := ch.Hero
 		pet.Cell = m.Pos.Cell
-		if !s.arena.InView(ch.Hero, r.Other) || !s.arena.CanAttack(pet, r.Other) {
+		if !s.arena.InView(ch.Hero, r.Other) || !s.arena.CanStrike(pet, r.Other, l.attackReach(r.Target)) {
 			return failure(409, "INVALID_TARGET")
 		}
 		target, solo, rest = r.Other, r.Target, false

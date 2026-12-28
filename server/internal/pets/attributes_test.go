@@ -16,7 +16,7 @@ func TestRosterBattleProjectionAndInnate(t *testing.T) {
 	if entry.Pet != p || entry.EffectiveLevel != 3 || entry.Innate.ID != 20 || entry.Innate.Level != 2 || entry.Innate.MP != 10 {
 		t.Fatal(entry)
 	}
-	if a.Power != 9 || a.Dex != 5 || a.Aim != 6 || a.Luck != 3 || a.Armor != 0 || a.Base != 4 || a.Spread != 2 || a.CooldownMS != 1050 {
+	if a.Power != 9 || a.Dex != 5 || a.Aim != 6 || a.Luck != 3 || a.Armor != 0 || a.Base != 4 || a.Spread != 2 || a.Reach != 2 || a.CooldownMS != 1650 {
 		t.Fatal(a)
 	}
 }

@@ -145,7 +145,7 @@ class RemakeGame {
   }
   const bag=make('ul','game-bag');
   panel.replaceChildren(team,el('actor-health'),line(attack,stop,rest),line(this.monsters,choose),
-   el('target-health'),line(approach,make('small','','直线无遮挡 · 射程 5 格')),
+   el('target-health'),line(approach,make('small','','主人 5 格 · 宠物见 T')),
    el('battle-status'),line(check,retry),el('combat-log'),
    line(this.drops),line(reach,pick,auto),line(make('b','game-gold'),gold),
    make('strong','game-points'),stats,make('strong','game-capacity'),bag);

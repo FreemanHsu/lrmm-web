@@ -223,7 +223,8 @@ class Field {
   if(performance.now()>=t.deadline)return this.cancel('未能靠近，请重新选择。');
   const pet=petMode(t.mode)&&companion(w,t.mode);
   if(petMode(t.mode)&&!pet)return this.cancel('请重新选择出战成员。');
-  const base=world.assets.nav,from=pet?pet.cell:w.player.cell,reach=t.drop?1:5;
+  const leader=pet&&w.game.pets?.list?.find(p=>p.id===pet.id&&p.place==='team');
+  const base=world.assets.nav,from=pet?pet.cell:w.player.cell,reach=t.drop?1:(leader?.attributes?.reach??5);
   const gates=new Set((w.exits||[]).map(g=>base.id(point(g.exit))));
   const nav={id:p=>base.id(p),edge:(p,q)=>!gates.has(base.id(q))&&base.edge(p,q)};
   if(t.moves){
