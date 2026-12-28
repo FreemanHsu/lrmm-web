@@ -261,3 +261,25 @@ test('a different combination with the same leader cancels a pending approach',a
  moves[0].resolve(true);await Promise.resolve();field.step();
  assert.deepEqual(orders,[]);
 });
+
+test('scene orders use the lead instance range for mixed and independent pet attacks',()=>{
+ for(const [reach,group,hero] of [[2,false,false],[8,false,false],[2,true,false],[8,true,false],[8,true,true]]){
+  const {field,w,p,m,moves,orders}=fixture();
+  const q={...p,id:'p2',slot:1};
+  w.pets.push(q);
+  w.game.pets={list:[{id:q.id,place:'team',attributes:{reach:10-reach}},
+                     {id:p.id,place:'team',attributes:{reach}}]};
+  if(group)field.combine([q.id,p.id],hero);
+  else field.select(1);
+  m.cell=[21,12];field.begin(m,false);
+  if(hero||reach===2){
+   assert.equal(orders.length,0);
+   assert.equal(moves.length,1);
+   assert.equal(moves[0].f.x,hero?17:20);
+  }else{
+   assert.equal(moves.length,0);
+   assert.deepEqual(orders,group?[['group_attack',{target:m.id,members:[p.id,q.id]}]]:
+    [['pet_attack',{target:p.id,other:m.id}]]);
+  }
+ }
+});

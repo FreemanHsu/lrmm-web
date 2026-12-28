@@ -117,3 +117,39 @@ func TestSpeciesReachCadenceAndSpecialty(t *testing.T) {
 		t.Fatal(hits)
 	}
 }
+
+func TestMixedPartyApproachAndIndependentReady(t *testing.T) {
+	a, p := fixture(t)
+	m := &a.mobs[0]
+	m.HP = 500
+	p.Solo, p.Target, p.Members = "far", m.ID, []string{"far", "near"}
+	for i, kind := range []int{257, 213, 208} {
+		v := Companion{Pet: store.Pet{ID: []string{"far", "near", "idle"}[i], Level: 1, Kind: kind, HP: 50, Slot: i}, Cell: p.Hero.Cell}
+		p.Team = append(p.Team, v)
+	}
+	for _, v := range p.Team[:2] {
+		dst, ok := a.Approach(p.Hero, v.Cell, p.Target, v.Kind)
+		if !ok || v.ID == "far" && dst != v.Cell || v.ID == "near" && dst != m.Cell {
+			t.Fatal(v, dst, ok)
+		}
+	}
+	a.Step([]Player{p})
+	until := a.ready["pet:far"]
+	if until == 0 || a.ready["pet:near"] != 0 {
+		t.Fatal(a.ready)
+	}
+	p.Team[1].Cell, p.Team[2].Cell = m.Cell, m.Cell
+	a.Step([]Player{p})
+	if a.ready["pet:near"] <= until || a.ready["pet:far"] != until || a.ready["pet:idle"] != 0 || a.ready[p.Hero.ID] != 0 {
+		t.Fatal(a.ready)
+	}
+	p.Target = ""
+	a.Step([]Player{p})
+	if a.ready["pet:far"] != until {
+		t.Fatal("stop reset the active companion cooldown")
+	}
+	p.Hero.Cell = maps.Cell{0, 0}
+	if _, ok := a.Approach(p.Hero, m.Cell, m.ID, 257); ok {
+		t.Fatal("chased outside owner leash")
+	}
+}

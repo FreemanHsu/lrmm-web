@@ -141,3 +141,30 @@ func TestPartyAndPetConservation(t *testing.T) {
 		}
 	}
 }
+
+func TestTrainingShares(t *testing.T) {
+	for _, tc := range []struct{ kind, floor int }{{1, 2}, {208, 182}, {257, 119}, {29, 287}, {0, 0}} {
+		if growth.Practice(tc.kind) != tc.floor {
+			t.Fatal(tc)
+		}
+		for _, xp := range []int{0, 1, 3, 4, 8, 12, 251, 4096, math.MaxInt} {
+			for count := 0; count <= 3; count++ {
+				for cursor := range 6 {
+					want, baseline := growth.SplitXP(xp, count, cursor)
+					got, trained := growth.KillXP(tc.kind, xp, count, cursor)
+					if got != want || len(trained) != count {
+						t.Fatal(tc, xp, count, cursor, got, trained)
+					}
+					for i, part := range baseline {
+						if xp > 0 {
+							part = max(part, tc.floor)
+						}
+						if trained[i] != part {
+							t.Fatal(tc, xp, trained, baseline)
+						}
+					}
+				}
+			}
+		}
+	}
+}
