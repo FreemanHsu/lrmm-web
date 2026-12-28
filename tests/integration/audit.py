@@ -30,6 +30,9 @@ def accounts_sql(ids, *, recovered=False):
             FROM item_ledger e WHERE e.character_id=scope.id),'[]'),
         'pets',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version,pet_id)
             FROM pet_ledger e WHERE e.character_id=scope.id),'[]'),
+        'techniques',COALESCE((SELECT json_agg(json_build_object('version',version,'before',prior->'mix_xp',
+            'after',current_state->'mix_xp') ORDER BY version) FROM collection_ledger e
+            WHERE e.character_id=scope.id AND prior->'mix_xp' IS DISTINCT FROM current_state->'mix_xp'),'[]'),
         'pet_progress',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version)
             FROM pet_progress_ledger e WHERE e.character_id=scope.id),'[]'),
         'adventure',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version)
@@ -233,6 +236,13 @@ def reconcile(summaries, path, *, read_accounts=accounts):
             assert r[field]==s['hero'][field],field
         for field in ('version','gear','bank','vault','grants','points','auto'):
             assert r['state'][field]==s[field],field
+        if 'techniques' in s:
+            xp={}
+            for step in r['techniques']:
+                assert (step['before'] or {})==xp
+                xp=step['after']
+                assert any(g['version']==step['version'] and g['reason']=='pet_mix' for g in r['gp'])
+            assert xp==r['state'].get('mix_xp',{})=={str(t['tier']):t['xp'] for t in s['techniques'] if t['xp']}
         if 'pets' in s:
             derived={'effective_level','effective_hp','effective_mp','effective_max_hp','effective_max_mp','next_xp'}
             persisted=[]

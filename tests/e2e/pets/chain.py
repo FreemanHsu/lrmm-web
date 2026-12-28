@@ -31,7 +31,29 @@ def assistant(p):
     talk(p, 'assistant', (119,108), 'pet')
 
 
+def journal(p):
+    dismiss(p)
+    p.set_viewport_size(dict(width=1024,height=768))
+    p.keyboard.press('t')
+    p.keyboard.press('j')
+    p.locator('#mix-tier-10').wait_for()
+    assert p.locator('#window-pets').is_visible()
+    assert p.locator('#mix-ranks button').count()==10
+    assert p.locator('#mix-tier-1 span').first.inner_text()=='40%'
+    p.locator('#mix-tier-2').click()
+    assert '21～40' in p.locator('#mix-note').inner_text()
+    ui.shot(p,'techniques')
+    p.keyboard.press('j')
+    p.locator('#mix-grid').wait_for()
+    assert not p.locator('#mix-grid button').count()
+    p.keyboard.press('j')
+    p.locator('#window-collection').wait_for(state='hidden')
+    p.set_viewport_size(dict(width=1360,height=920))
+    dismiss(p)
+
+
 def read(p):
+    journal(p)
     assistant(p)
     p.locator('#pet-books').click()
     for k in ('-1','-2'):
@@ -50,6 +72,18 @@ def read(p):
     ui.shot(p, 'sources')
     assert not pets.roster(p)
     dismiss(p)
+    p.keyboard.press('j')
+    p.keyboard.press('j')
+    grid=p.locator('#mix-grid button')
+    assert grid.count()==2
+    ui.shot(p,'known')
+    p.locator('#mix-race-9').click()
+    assert grid.count()==0
+    p.locator('#mix-race-8').click()
+    p.locator('#mix-grid [data-key="194+213"]').click()
+    assert '年兽' in p.locator('#pet-lineage').inner_text()
+    assert p.locator('#dex-pair').is_disabled()
+    dismiss(p)
 
 
 def return_to_town(p, ids):
@@ -64,7 +98,7 @@ def return_to_town(p, ids):
         record('revive', pet=uid, gp=market.gold(p))
 
 
-def mix(p, main, sub, kind, price):
+def mix(p, main, sub, kind, price, *, replay=False):
     def choose(a, b):
         p.locator('#pet-main').select_option(a)
         p.locator('#pet-sub').select_option(b)
@@ -75,15 +109,27 @@ def mix(p, main, sub, kind, price):
         before = pets.roster(p)
         old = {r['id'] for r in before}
         balance = market.gold(p)
+        quote = p.locator('#pet-preview').inner_text()
         p.locator('#pet-mix').click()
         ui.shot(p, f'preview-{kind}-{turn}')
+        if replay:
+            def retry(route):
+                first, again = route.fetch(), route.fetch()
+                assert first.status == again.status == 200
+                assert again.json() == dict(first.json(), replayed=True)
+                route.fulfill(response=again)
+            p.route(ui.BASE+'/api/game', retry, times=1)
         result = command(p, 'pet-confirm')
-        assert market.gold(p) == balance-price
+        if replay:
+            assert result['replayed']
+        expected=price if turn==1 else (price+3)//4
+        assert market.gold(p) == balance-expected
         after = pets.roster(p)
         product = next((r for r in after if r['id'] not in old), None)
-        record('fusion', main=main, sub=sub, turn=turn, result=result['result'],
+        record('fusion', quote=quote, replay=replay, main=main, sub=sub, turn=turn, result=result['result'],
                before=balance, after=market.gold(p), product=product)
         if product:
+            assert '实际 Lv.'+product['level']+' ' in quote
             assert int(product['kind']) == kind and len(after) == len(before)-1
             assert {r['id'] for r in after} == (old-{main,sub}) | {product['id']}
             return product['id']
@@ -101,13 +147,13 @@ def prepare(p, kind):
             market.choose(p,8344)
             command(p,'item-use')
             record('potion', remaining=market.count(p,8344), hp=battle.health(p))
-    elif battle.health(p)[0] < (105 if kind==194 else 85):
+    elif battle.health(p)[0] < (battle.health(p)[1] if kind==219 else 105 if kind==194 else 85):
         battle.rest(p)
 
 
-def hunt(p, kind, starter, train=None):
+def hunt(p, kind, starter, train=None, *, zone="006", patrol=None):
     start = time.monotonic()
-    route = ROUTES[kind]
+    route = patrol or ROUTES[kind]
     index = 0
     picked = None
     for n in range(1,26):
@@ -122,8 +168,11 @@ def hunt(p, kind, starter, train=None):
             p.wait_for_timeout(350)
         before = battle.xp(p)
         enemy = battle.attack(p, kind)
+        if kind == 219:
+            expose(p, '#assist-potion')
+            p.locator('#assist-potion').check()
         battle.victory(p, enemy)
-        assert battle.xp(p) > before and world.state(p)['map'] == '006'
+        assert battle.xp(p) > before and world.state(p)['map'] == zone
         record('hunt', kind=kind, n=n, target=enemy, xp=battle.xp(p), gp=market.gold(p),
                starter=pets.byid(p, starter)['level'])
         if picked:

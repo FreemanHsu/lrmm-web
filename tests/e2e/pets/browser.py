@@ -101,7 +101,7 @@ def summary(p):
     for key in ('gear','vault','bank','effective'):
         data[key]=game['economy'][key]
     pets=game['pets']
-    data.update(pets=pets['list'],pity=pets['pity'],mix_skill=pets['mix_skill'])
+    data.update(pets=pets['list'],pity=pets['pity'],mix_skill=pets['mix_skill'],techniques=pets['techniques'])
     return data
 
 
@@ -171,7 +171,7 @@ def mix(p,x,y,lose=False):
         p.wait_for_function("v=>Number(document.querySelector('#battle-panel').dataset.version)>=v",arg=receipt['version'])
     else:
         receipt=command(p,'pet-confirm')
-    assert market.gold(p)==balance-100
+    assert market.gold(p)==balance-(100 if lose else 25)
     after=roster(p)
     product=next((q for q in after if q['id'] not in {r['id'] for r in before}),None)
     if product:
