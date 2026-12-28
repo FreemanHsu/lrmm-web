@@ -15,6 +15,12 @@
 |stun|震慑|6|5|8|阻止怪物移动和攻击 2 / 3 / 4 秒|
 |bite|宠物猛咬|4|5|3.5|从宠物位置计算射程，以宠物属性判定，每阶追加 7 伤害|
 
+## 宠物天赋
+
+[八族天赋](innate.go)独立于上述学习表，手动施放，不花 SP。实际宠级每满 15 级升一阶，最高七阶，各阶消耗 5、10、16、23、31、40、50 有效 MP。cast 取 key=innate、other=当前出战实例，攻击技还需 target。与主人共用读条，冷却按宠物实例独立，通常 5 秒，昏迷术五至七阶 5.5 秒。以本人 skills.innate_ms 为准。
+
+强击、治愈和遮蔽作用于自身。昏迷、抢夺、火球、虚弱和大地之力对敌。抢夺按实际失血恢复施法者，不增加战利品。数值依本服有效属性计算，具体效果为本地适配。
+
 ## 一次施法
 
 1. `Learn` 和 `Cast` 只修改候选事务。施法前验证本人状态、已学等级、唯一读条、冷却、目标类型、宠物归属、射程、射线与 MP。拒绝不扣 MP，不产生冷却。敌方只能传活怪实例，宠物猛咬另传出战实例。友方技能自动选取本人或队伍，禁止指定其他角色。
@@ -24,7 +30,7 @@
 
 ## 投影和复测
 
-`Skills` 仅向本人返回 `levels`、`points`、`rows`、`casting`、`cast_ms`、`buff_seconds` 和 `version`。`rows` 中的 `required_level` 和 `cost` 对应下一阶，满级均为 0。`cooldown` 是秒，`remaining` 向上取整为秒，精确毫秒值为 `cooldown_ms` 和 `remaining_ms`。怪物公开状态只加生效中的 `stunned` 和 `weakened`，不发送施法者身份。
+`Skills` 向本人返回 `levels`、`points`、`rows`、`casting`、`cast_ms`、`buff_seconds` 和 `version`。`rows` 中的 `required_level` 和 `cost` 对应下一阶，满级均为 0。`cooldown` 是秒，`remaining` 向上取整为秒，精确毫秒值为 `cooldown_ms` 和 `remaining_ms`。怪物公开状态只加生效中的 `stunned` 和 `weakened`，不发送施法者身份。
 
 在仓库根目录运行以下离线检查。受控掷骰、时钟与模拟单测不计入浏览器游玩。
 
