@@ -159,7 +159,16 @@ class Dock{
   const skills=add('skills','技能',[el('skill-panel'),el('skill-quick')]);
   bind(skills,'jump-skill-panel');
   const book=el('compendium');
-  const collection=add('collection','宠物与合成图鉴',[book],false,show=>{book.open=show});
+  const journal=game.pets.dex.journal;
+  const collection=add('collection','合成技能与图鉴',[journal.node,book],false,show=>{
+   if(show)journal.show(2);else book.open=false;
+  });
+  game.pets.dex.choosePair=([a,b])=>{
+   desk.open(pets,el('dex-pair'));
+   game.pets.cancel();
+   game.pets.main.value=a;game.pets.sub.value=b;
+   game.pets.paint();el('pet-skill').scrollIntoView({block:'start'});
+  };
   game.pets.dex.launch=from=>desk.open(collection,from);
   launch(collection,'查看图鉴（J）',pets.body);
   el('open-collection').setAttribute('aria-keyshortcuts','J');
@@ -284,7 +293,7 @@ class Dock{
   this.clearChat=chatStrip(panel);
   bagIcons(this.shortcuts);
   this.inventory=inventory(this.desk.all.get('bag').body);
-  for(const id of ['role','bag','pets','skills','quest','system']){
+  for(const id of ['role','bag','pets','skills','quest','system','collection']){
    this.desk.all.get(id).shell.classList.add('native-panel');
   }
   this.roleValues={};

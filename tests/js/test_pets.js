@@ -27,7 +27,7 @@ test('first free slot, swaps, dead cores, range and capacity use server slot num
 
 function fixture(){
  const ui=Object.create(RemakePets.prototype),calls=[];
- ui.data={list:[first,other,core],near:true,vault_near:false,mix_skill:1,previews:[{main:'a',sub:'c',kind:53,allowed:true,cost:200,chance:80}]};
+ ui.data={list:[first,other,core],near:true,vault_near:false,mix_skill:1,previews:[{main:'a',sub:'c',kind:53,allowed:true,cost:200,chance:80,rate_bp:8000}]};
  ui.list={value:'a'};ui.main={value:'a'};ui.sub={value:'c'};ui.slot=input(3);
  ui.version=2;
  const els={'pet-confirm':{focus(){}},'pet-review':{}};
@@ -62,13 +62,13 @@ test('mix requires a directed preview, fresh review, exact instances and unlocke
  ui.mix(true);ui.mix(false);ui.cancel();ui.mix(true);
  ui.mix(false);ui.main.value='b';ui.mix(true);ui.main.value='a';
  ui.mix(false);ui.version++;ui.mix(true);
- ui.mix(false);r.chance--;ui.mix(true);
+ ui.mix(false);r.rate_bp--;ui.mix(true);
  ui.mix(false);ui.data.near=false;ui.mix(true);ui.data.near=true;
  ui.mix(false);r.allowed=false;ui.mix(true);r.allowed=true;
  ui.mix(false);ui.game.net.gameOp={id:'pending'};ui.mix(true);ui.game.net.gameOp=null;
  assert.deepEqual(calls,[]);
  ui.mix(false);ui.mix(true);ui.mix(true);
- assert.deepEqual(calls,[['pet_mix',{target:'a',other:'c',price:'200',amount:79,confirm:true}]]);
+ assert.deepEqual(calls,[['pet_mix',{target:'a',other:'c',price:'200',amount:7999,confirm:true}]]);
 });
 
 test('a stale pointer cannot move a replacement pet or fall through to owner movement',()=>{
@@ -155,14 +155,16 @@ test('battle bars and potions use effective stats while XP and synthesis retain 
  const p={...first,level:115,bonus:1,hp:733,max_hp:734,mp:100,max_mp:248,xp:1033,next_xp:12345678,
   effective_level:22,effective_hp:176,effective_max_hp:176,effective_mp:25,effective_max_mp:62};
  ui.data.list=[p,core];
- Object.assign(ui.data.previews[0],{level:59,effective_level:22,bonus:1});
+ ui.data.techniques=[{xp:0}];ui.data.dex={recipes:[]};
+ Object.assign(ui.data.previews[0],{tier:1,level:30,effective_level:22,bonus:1,mix_count:1,misses:0,
+  heritage:{average:59,training:5,support:3,limit:30,main_percent:100,sub_percent:14}});
  RemakePets.prototype.paint.call(ui);
  assert.deepEqual([paint[0].level,paint[0].hp,paint[0].maxHP,paint[0].mp,paint[0].maxMP],[22,176,176,25,62]);
  assert.deepEqual(meters,[['实际 Lv.115',1033,12345678]]);
  assert.equal(els['pet-hp'].disabled,true);
  assert.equal(els['pet-mp'].disabled,false);
  assert.match(els['pet-vitals'].textContent,/实际 Lv.115.*1033\/12345678\n有效 Lv.22.*176\/176.*25\/62\n.*733\/734/);
- assert.match(els['pet-preview'].textContent,/实际 Lv.59 · 有效 Lv.22/);
+ assert.match(els['pet-preview'].textContent,/实际 Lv.30 · 有效 Lv.22/);
  p.next_xp=0;p.level=200;
  RemakePets.prototype.paint.call(ui);
  assert.equal(ui.cards[0].xp.hidden,true);

@@ -86,10 +86,12 @@ function validPets({game:g,pets=[],entities}){
  for(const p of d.list){
   const slot=p.place+'-'+p.slot;
   if(!p.id||typeof p.id!=='string'||ids.has(p.id)||slots.has(slot)||!natural(p.slot)||!(p.slot<capacity[p.place])||
-     !natural(p.kind)||!natural(p.level)||!natural(p.xp)||!natural(p.bonus)||!natural(p.hp)||!natural(p.mp)||
+     !natural(p.mix_count??0)||(p.mix_count??0)>65535||!natural(p.kind)||!natural(p.level)||!natural(p.xp)||!natural(p.bonus)||!natural(p.hp)||!natural(p.mp)||
      !Number.isInteger(p.iv??0)||Math.abs(p.iv??0)>8||!natural(p.max_hp)||!natural(p.max_mp)||p.hp>p.max_hp||p.mp>p.max_mp||!p.max_hp)return false;
   ids.add(p.id);slots.add(slot);
  }
+ if(d.techniques&&(!Array.isArray(d.techniques)||d.techniques.length!==10||
+    !d.techniques.every((t,i)=>t.tier===i+1&&natural(t.xp)&&t.xp<=9999&&natural(t.rate_bp)&&t.rate_bp<=10000)))return false;
  const fields=new Set();
  const visible=rows=>Array.isArray(rows)&&rows.length<=3&&rows.every(p=>{
   if(!p.id||typeof p.id!=='string'||fields.has(p.id)||!cell(p.cell)||!natural(p.slot)||p.slot>=3||
@@ -98,7 +100,9 @@ function validPets({game:g,pets=[],entities}){
  });
  return visible(pets)&&pets.every(p=>d.list.some(q=>q.id===p.id&&q.place==='team'&&q.slot===p.slot&&q.kind===p.kind))&&
   Object.values(entities||{}).every(peer=>visible(peer.pets||[]))&&
-  d.previews.every(r=>ids.has(r.main)&&ids.has(r.sub)&&r.main!==r.sub&&natural(r.cost)&&natural(r.chance)&&r.chance<=100&&typeof r.allowed==='boolean');
+  d.previews.every(r=>ids.has(r.main)&&ids.has(r.sub)&&r.main!==r.sub&&natural(r.cost)&&natural(r.chance)&&r.chance<=100&&
+   (!d.techniques||natural(r.rate_bp)&&r.rate_bp<=10000&&Math.floor(r.rate_bp/100)===r.chance&&
+    Number.isInteger(r.tier)&&r.tier>=1&&r.tier<=10&&r.heritage?.level===r.level)&&typeof r.allowed==='boolean');
 }
 function validGame({game:g,player:p,monsters,drops}){
  const list=(items,valid)=>Array.isArray(items)&&new Set(items.map(i=>i.id)).size===items.length&&

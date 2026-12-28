@@ -56,7 +56,7 @@ function next(w){
   const text='主'+place(pair[0])+'，副'+place(pair[1])+'。';
   const misses=quote.misses?'此前失败 '+quote.misses+' 次。':'';
   if(!quote.allowed)return action('blocked',misses+text+(quote.reason||'请确认合成条件。'),'main');
-  return action('mix','先和修灯人阿澜交谈。'+misses+text+quote.cost+' GP，成功率 '+quote.chance+'%。失败仍扣费，双宠保留。','main');
+  return action('mix','先和修灯人阿澜交谈。'+misses+text+quote.cost+' GP，成功率 '+quote.rate_bp/100+'%。失败仍扣费，双宠保留。','main');
  }
  const living=book.list.find(p=>!p.petrified&&p.hp>0&&p.place!=='vault');
  if(!living){

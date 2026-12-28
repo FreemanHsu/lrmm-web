@@ -81,7 +81,7 @@ test('a legitimate duplicate can be used, honor gear, place, discovery, directio
  assert.equal(next(w).step,'recall');
  book.list[1].place='pocket';
  assert.equal(next(w).step,'preview');
- const recipe={main:'2',sub:'85',cost:101,chance:79,allowed:true,misses:1};
+ const recipe={main:'2',sub:'85',cost:101,chance:79,rate_bp:7900,allowed:true,misses:1};
  book.previews=[{...recipe,main:'85',sub:'2',cost:240},recipe];
  assert.match(next(w).hint,/此前失败 1 次.*主.*黑球球.*副.*蹦蹦兔.*101 GP.*79%/);
  recipe.allowed=false;recipe.reason='金币不足';

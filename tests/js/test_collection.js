@@ -86,3 +86,21 @@ test('the field guide distinguishes a companion interval from XP earned by hunti
  assert.match(sourceDetail(row,0),/作为宠物 · 普攻 2 格 · 基础间隔 1.2 秒[\s\S]*至少得 182 经验/);
  assert.doesNotMatch(sourceDetail({...row,core_pity:0,sites:[]},0),/至少得/);
 });
+
+test('status filters never infer a recipe or suggest the same individual twice',()=>{
+ const {directions,eligiblePair,tierNote}=require('../../web/src/gameplay/collection.js');
+ const match={kind:137,race:3,main:197,sub:193,main_level:11,sub_level:11};
+ const p={kind:197,id:'a',level:11,place:'pocket',slot:2,hp:10};
+ const q={...p,id:'b',kind:193,slot:4};
+ const data={dex:{recipes:[match]},list:[p,q]};
+ assert.deepEqual(directions(data,3),[match]);
+ assert.deepEqual(directions(data,2),[]);
+ assert.deepEqual(eligiblePair(data,match),['a','b']);
+ assert.equal(eligiblePair(data,{...match,sub:197}),undefined);
+ for(const patch of [{petrified:true},{level:10},{gear:{kind:1330}},{hp:0},{place:'team'}]){
+  data.list=[p,{...q,...patch}];assert.deepEqual(directions(data,9),[]);
+ }
+ assert.match(tierNote([{master:30,xp:28},{master:55,xp:0,cap:80}],2),/21～40.*80%[\s\S]*前档还差 2 点/);
+ data.dex.recipes=[];
+ assert.deepEqual(directions(data,8),[]);
+});

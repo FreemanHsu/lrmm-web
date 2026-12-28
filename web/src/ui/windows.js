@@ -347,6 +347,15 @@ class Windows{
   const row=this.all.get(key);
   if(!row)return;
   e.preventDefault();e.stopPropagation();
+  if(key==='collection'){
+   const journal=this.world.game.pets.dex.journal;
+   if(row===top&&!row.body.hidden&&journal.page===1)this.close(row);
+   else{
+    const next=row===top&&!row.body.hidden&&journal.page===0?1:0;
+    this.open(row,row.buttons[0]);journal.show(next);
+   }
+   return;
+  }
   if(row===top&&!row.body.hidden)this.close(row);
   else this.open(row,row.buttons[0]);
  }

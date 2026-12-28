@@ -581,3 +581,49 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 .classic #battle-panel #work-confirm:enabled,.classic #battle-panel #window-map #route-exits button[aria-pressed=true]{
  background:#944120;
 }
+
+/* MixSkillWindow and MixSkillWindow_status share a 304 × 381 frame. */
+.classic #window-collection{--width:304px;--close:25px;--panel:url(../ui/MixSkillWindow.png)}
+.classic #battle-panel #window-collection .window-body{
+ display:block;padding:0 8px 8px;overflow-x:hidden;scrollbar-width:none
+}
+.classic #battle-panel #mix-sheet{
+ position:relative;width:304px;height:323px;margin:0 -14px;
+ background:var(--panel) 0 -58px no-repeat
+}
+.classic #battle-panel #mix-sheet[data-status=true]{--panel:url(../ui/MixSkillWindow_status.png)}
+.classic #battle-panel #mix-sheet button{
+ position:absolute;margin:0;padding:0;min-height:0;min-width:0;border:0;border-radius:1px;
+ background:transparent;box-shadow:none;color:#352d22;text-shadow:none;
+ font:700 12px/1.2 sans-serif;font-variant-numeric:tabular-nums
+}
+.classic #battle-panel #mix-sheet button:enabled:hover{box-shadow:inset 0 0 0 2px #eabd62;background-color:#ffe99844}
+.classic #battle-panel #mix-sheet button:focus-visible{outline:2px solid #096a78;z-index:1}
+.classic #battle-panel #mix-ranks{
+ position:absolute;top:30px;left:18px;display:grid;gap:3px
+}
+.classic #battle-panel #mix-ranks button{
+ position:relative;display:grid;grid-template-columns:65px 67px 63px;
+ align-items:center;padding-left:73px;height:22px;width:268px
+}
+.classic #battle-panel #mix-ranks button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #935c0c;background-color:#ffdb753b}
+.classic #mix-ranks span:last-child{justify-self:center;width:41px;height:19px;background:url(../ui/MixSkillMasterIcon.png)}
+.classic #battle-panel #mix-sheet :is(#mix-tab-0,#mix-tab-1){left:44px;top:285px;width:105px;height:23px;color:transparent}
+.classic #battle-panel #mix-sheet #mix-tab-1{left:155px}
+.classic #battle-panel #mix-filters,.classic #battle-panel #mix-grid{
+ display:grid;position:absolute;top:8px;left:60px;grid-template-columns:repeat(5,30px);gap:9px
+}
+.classic #battle-panel #mix-grid{top:94px;left:33px;grid-template-columns:repeat(5,40px);grid-template-rows:repeat(4,40px);gap:5px}
+.classic #battle-panel #mix-filters button{position:relative;width:30px;height:30px;background:#655a45;color:#fff3ca}
+.classic #battle-panel #mix-filters button:empty{background-image:url(../ui/skills.png)}
+.classic #battle-panel #mix-filters button[aria-pressed=true]{outline:2px solid #f9c441}
+.classic #battle-panel #mix-grid button{position:relative;width:40px;height:40px;background-image:url(../ui/faces.png);border-radius:50%}
+.classic #battle-panel #mix-grid button[data-ready=true]{box-shadow:inset 0 0 0 2px #ffd460}
+.classic #battle-panel #mix-sheet :is(#mix-prev,#mix-next){top:91px;left:258px;width:26px;height:24px;color:#604c2c;background:#cfc5ae}
+.classic #battle-panel #mix-sheet #mix-next{top:252px}
+.classic #battle-panel #mix-sheet :is(#mix-prev,#mix-next):disabled{opacity:.45}
+.classic #battle-panel #mix-note{margin:3px 1px 6px;padding:5px 8px;background:#f1ebda;white-space:pre-line;font:12px/1.55 sans-serif;border:1px solid #887659}
+.classic #battle-panel #mix-journal .game-line{justify-content:center;margin:5px 0}
+.classic #battle-panel #window-collection #compendium{margin-top:4px}
+.classic #battle-panel #window-collection #compendium .game-line{flex-wrap:wrap;gap:3px}
+.classic #battle-panel #window-collection #compendium button{padding-inline:5px}
