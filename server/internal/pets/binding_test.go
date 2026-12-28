@@ -91,7 +91,7 @@ func TestMixSourcesAndFailureBinding(t *testing.T) {
 	cmd := Command{Action: "pet_mix", Target: a.Pets[0].ID, Other: a.Pets[1].ID}
 	f.check(cmd, "CONFIRM_MIX")
 	cmd.Confirm = true
-	f.check(cmd, "", 99)
+	f.check(cmd, "", 9999)
 	if !slices.Equal(before, a.Pets) || f.Hero.Gold != "900" || a.BoundGold != 900 {
 		t.Fatal(f.Change)
 	}

@@ -108,14 +108,14 @@ func TestV010PetMixPityBoundAndRetry(t *testing.T) {
 	a.Pets[0].Bound = true
 	cmd := Command{Action: "pet_mix", Target: a.Pets[0].ID, Other: a.Pets[1].ID, Confirm: true}
 	first := slices.Clone(a.Pets)
-	f.check(cmd, "", 99)
+	f.check(cmd, "", 9999)
 	if !slices.Equal(a.Pets, first) || a.MixMiss["2+85"] != 1 || !a.MixBound["2+85"] || a.MixSkill != 0 {
 		t.Fatal(f.Change)
 	}
 	// Replacing both parents cannot launder prior bound protection.
 	a.Pets = []store.Pet{create(2, 0, 1, 12), create(85, 1, 3, 12)}
 	cmd.Target, cmd.Other = a.Pets[0].ID, a.Pets[1].ID
-	f.check(cmd, "", 99)
+	f.check(cmd, "", 9999)
 	data, err := json.Marshal(*a)
 	if err != nil {
 		t.Fatal(err)

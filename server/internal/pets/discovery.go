@@ -121,7 +121,7 @@ func projectBook(a store.Assets) (guide, map[int]string) {
 }
 
 func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) preview {
-	v := inspect(main, sub, near, a.MixSkill, gold, a.BoundGold)
+	v := inspect(main, sub, near, gold, a)
 	if v.Kind == 0 {
 		return v
 	}
@@ -131,7 +131,7 @@ func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) previ
 	v.Bound = v.Bound || v.PriorBound
 	v.Guaranteed = v.Misses >= 2
 	if v.Guaranteed {
-		v.Chance = 100
+		v.Chance, v.RateBP = 100, 10000
 	}
 	return v
 }

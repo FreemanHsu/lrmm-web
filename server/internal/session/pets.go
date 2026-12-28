@@ -237,7 +237,7 @@ func (l *lease) petCommand(ch *store.Change, r Request) string {
 	if r.Slot != nil {
 		slot = *r.Slot
 	}
-	return pets.Apply(l.service.atlas, ch, pets.Command{Action: r.Action, Target: r.Target, Other: r.Other, Slot: slot, Confirm: r.Confirm, Terms: &pets.MixTerms{Price: r.Price, Chance: r.Amount}}, l.service.roll)
+	return pets.Apply(l.service.atlas, ch, pets.Command{Action: r.Action, Target: r.Target, Other: r.Other, Slot: slot, Confirm: r.Confirm, Terms: &pets.MixTerms{Price: r.Price, RateBP: r.Amount}}, l.service.roll)
 }
 
 // Cast against effective mana without ever replacing the persistent pet.

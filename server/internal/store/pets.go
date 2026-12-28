@@ -16,6 +16,9 @@ const (
 func (p Pet) Alive() bool { return !p.Petrified && p.HP > 0 }
 
 func (p Pet) ValidIdentity() bool {
+	if p.MixCount < 0 || p.MixCount > 65535 || (p.MixCount != 0 && p.Origin != "合成") {
+		return false
+	}
 	if p.Origin == "" {
 		return p.Sex == "" && p.Focus == "" && !p.Petrified
 	}
@@ -90,9 +93,9 @@ func recordPets(ctx context.Context, tx pgx.Tx, id, version int64, old, a Assets
 	if incoming != nil && !persistentPetBook(old, a) {
 		return rejection("INVALID_ASSETS")
 	}
-	if !maps.Equal(old.PetDex, a.PetDex) || !maps.Equal(old.RecipeDex, a.RecipeDex) || !maps.Equal(old.MixMiss, a.MixMiss) || !maps.Equal(old.MixBound, a.MixBound) {
+	if !maps.Equal(old.MixXP, a.MixXP) || !maps.Equal(old.PetDex, a.PetDex) || !maps.Equal(old.RecipeDex, a.RecipeDex) || !maps.Equal(old.MixMiss, a.MixMiss) || !maps.Equal(old.MixBound, a.MixBound) {
 		snapshot := func(v Assets) map[string]any {
-			return map[string]any{"pet_dex": v.PetDex, "recipe_dex": v.RecipeDex, "mix_miss": v.MixMiss, "mix_bound": v.MixBound}
+			return map[string]any{"mix_xp": v.MixXP, "pet_dex": v.PetDex, "recipe_dex": v.RecipeDex, "mix_miss": v.MixMiss, "mix_bound": v.MixBound}
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO collection_ledger(character_id,version,prior,current_state) VALUES ($1,$2,$3,$4)`, id, version, snapshot(old), snapshot(a)); err != nil {
 			return err

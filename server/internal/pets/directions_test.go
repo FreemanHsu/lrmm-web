@@ -36,11 +36,11 @@ func TestPublishedMixProtection(t *testing.T) {
 				v.Guaranteed != (attempt == 2) || v.PriorBound != (attempt > 0) || !v.Bound {
 				t.Fatal(key, v)
 			}
-			cmd.Terms = &MixTerms{Price: strconv.Itoa(cost + 1), Chance: v.Chance}
+			cmd.Terms = &MixTerms{Price: strconv.Itoa(cost + 1), RateBP: v.RateBP}
 			f.check(cmd, "STALE_QUOTE")
 			cmd.Terms.Price = strconv.Itoa(cost)
 			if attempt < 2 {
-				f.check(cmd, "", 99)
+				f.check(cmd, "", 9999)
 				if !slices.Equal(f.Assets.Pets, []store.Pet{main, sub}) || f.Assets.MixSkill != 0 ||
 					f.Hero.Gold != strconv.Itoa((2-attempt)*cost) {
 					t.Fatal(key, "failure changed parents, skill or balance")
@@ -55,8 +55,33 @@ func TestPublishedMixProtection(t *testing.T) {
 		}
 		p := f.Assets.Pets[0]
 		if p.Origin != "合成" || !p.ValidIdentity() || !p.Alive() || p.ID == main.ID || p.ID == sub.ID ||
-			!p.Bound || p.Bonus != 4 || p.Kind != r.result || p.Slot != main.Slot {
+			!p.Bound || p.MixCount != 1 || len(f.Assets.MixXP) != 1 || f.Assets.MixXP[(species[r.result].level+19)/20] != 4 || p.Bonus != 4 || p.Kind != r.result || p.Slot != main.Slot {
 			t.Fatal(key, p)
 		}
+	}
+}
+
+func TestTechniqueProjectionAndMastery(t *testing.T) {
+	f := setup(t)
+	f.Assets = store.Assets{MixSkill: 8, Pets: []store.Pet{newborn(197, 0, 11, 0), newborn(193, 1, 11, 0)}}
+	f.Assets.Pets[0].MixCount = 3
+	read := func() preview { return View(f.Atlas, f.Hero, f.Assets)["previews"].([]preview)[0] }
+	if q := read(); q.Tier != 2 || q.RateBP != 3000 || q.MixCount != 4 || q.Level != 21 || q.TrainBoth != 22 || f.Assets.MixXP != nil {
+		t.Fatal(q)
+	}
+	f.Assets.MixXP = map[int]int{1: 29, 2: 2}
+	if q := read(); q.RateBP != 3200 {
+		t.Fatal(q)
+	}
+	f.Assets.MixXP[1] = 30
+	if q := read(); q.RateBP != 4266 {
+		t.Fatal(q)
+	}
+	cmd := Command{Action: "pet_mix", Target: f.Assets.Pets[0].ID, Other: f.Assets.Pets[1].ID, Confirm: true, Terms: &MixTerms{Price: "200", RateBP: 4200}}
+	f.check(cmd, "STALE_QUOTE")
+	cmd.Terms.RateBP = 4266
+	f.check(cmd, "", 4265)
+	if f.Assets.Pets[0].MixCount != 4 || f.Assets.MixXP[2] != 4 || f.Assets.MixXP[1] != 30 {
+		t.Fatal(f.Assets)
 	}
 }

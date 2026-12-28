@@ -181,7 +181,7 @@ func Gain(p *store.Pet, xp int) {
 // A paid revival always needs the displayed GP amount.
 type MixTerms struct {
 	Price  string
-	Chance int
+	RateBP int
 }
 
 type Command struct {

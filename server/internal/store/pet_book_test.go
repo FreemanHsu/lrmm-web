@@ -52,10 +52,11 @@ func TestV010PetLedger(t *testing.T) {
 	if persistentPetBook(a, b) {
 		t.Fatal("cleared both miss and binding without consuming parents")
 	}
-	a.Pets = []Pet{{ID: "a", Kind: 2, Place: "pocket", HP: 1}, {ID: "b", Kind: 85, Place: "pocket", Slot: 1, HP: 1}}
+	a.Pets = []Pet{{ID: "a", Kind: 2, Level: 1, Place: "pocket", HP: 1}, {ID: "b", Kind: 85, Level: 3, Place: "pocket", Slot: 1, HP: 1}}
 	b.PetDex[53] = true
-	b.Pets = []Pet{{ID: "c", Kind: 53, Bound: true, Place: "pocket"}}
+	b.Pets = []Pet{{ID: "c", Kind: 53, Bound: true, Place: "pocket", Level: 5, Bonus: 1, Origin: "合成", MixCount: 1}}
 	b.MixSkill = 1
+	b.MixXP = map[int]int{1: 2}
 	if !persistentMix(a, b, [2]string{"a", "b"}) || persistentMix(a, b, [2]string{"b", "a"}) {
 		t.Fatal("incorrect pity reset direction")
 	}
@@ -91,10 +92,11 @@ func TestV010PetLedger(t *testing.T) {
 }
 
 func TestMixBoundPaidFailure(t *testing.T) {
-	a := Assets{Pets: []Pet{{ID: "a", Kind: 2, Place: "pocket", HP: 1}, {ID: "b", Kind: 85, Place: "pocket", Slot: 1, HP: 1}}, BoundGold: 100}
+	a := Assets{Pets: []Pet{{ID: "a", Kind: 2, Level: 1, Place: "pocket", HP: 1}, {ID: "b", Kind: 85, Level: 3, Place: "pocket", Slot: 1, HP: 1}}, BoundGold: 100}
 	a.RememberRoster()
 	b := a
 	b.BoundGold = 0
+	b.MixXP = map[int]int{1: 1}
 	b.MixMiss = map[string]int{"2+85": 1}
 	parents := [2]string{"a", "b"}
 	if persistentMix(a, b, parents) {
@@ -111,5 +113,44 @@ func TestMixBoundPaidFailure(t *testing.T) {
 	a.Pets[0].Bound = true
 	if !persistentMix(a, b, parents) {
 		t.Fatal("bound parent")
+	}
+}
+
+func TestMixExperienceIsPersonal(t *testing.T) {
+	for _, bad := range []map[int]int{{0: 1}, {11: 1}, {1: 0}, {2: -1}, {3: 10000}} {
+		if validPetBook(Assets{MixXP: bad}) {
+			t.Fatal("invalid technique", bad)
+		}
+	}
+	a := Assets{Pets: []Pet{{ID: "a", Kind: 197, Place: "pocket", HP: 1, Level: 11}, {ID: "b", Kind: 193, Place: "pocket", HP: 1, Level: 11, Slot: 1}}, MixXP: map[int]int{2: 9998, 3: 1}}
+	a.RememberRoster()
+	b := a
+	b.ClonePetBook()
+	b.MixXP[2]++
+	b.MixMiss = map[string]int{"197+193": 1}
+	keys := [2]string{"a", "b"}
+	if a.MixXP[2] != 9998 || !persistentMix(a, b, keys) || persistentPetBook(a, b) {
+		t.Fatal("incorrect tier or copy")
+	}
+	b.MixXP[3]++
+	if persistentMix(a, b, keys) {
+		t.Fatal("awarded unrelated tier")
+	}
+	b.MixXP[3]--
+	delete(b.MixMiss, "197+193")
+	b.MixSkill = 1
+	b.PetDex[137] = true
+	b.Pets = []Pet{{ID: "c", Kind: 137, Level: 21, Place: "pocket", Origin: "合成", MixCount: 1, Bonus: 1}}
+	if !persistentMix(a, b, keys) {
+		t.Fatal("capped success")
+	}
+	b.Pets[0].Level++
+	if persistentMix(a, b, keys) {
+		t.Fatal("forged level")
+	}
+	b.Pets[0].Level--
+	b.Pets[0].MixCount++
+	if persistentMix(a, b, keys) {
+		t.Fatal("forged generation")
 	}
 }

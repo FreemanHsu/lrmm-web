@@ -98,6 +98,7 @@ func normalizeName(input string) (string, string, error) {
 
 type Pet struct {
 	// Empty identity fields belong to an unmodified pre-individual save.
+	MixCount  int    `json:"mix_count,omitempty"`
 	Origin    string `json:"origin,omitempty"`
 	Sex       string `json:"sex,omitempty"`
 	Focus     string `json:"focus,omitempty"`
@@ -132,6 +133,7 @@ type Assets struct {
 	Flags        map[int]int     `json:"flags"`
 	Pets         []Pet           `json:"pets"`
 	Pity         map[int]int     `json:"pity"`
+	MixXP        map[int]int     `json:"mix_xp,omitempty"`
 	MixSkill     int             `json:"mix_skill"`
 	Version      int64           `json:"version"`
 	Points       int             `json:"points"`

@@ -93,7 +93,7 @@ func TestDragonChainThroughRevival(t *testing.T) {
 		a := f.Assets.Pets
 		parents := [2]string{a[0].ID, a[1].ID}
 		f.check(Command{Action: "pet_mix", Target: parents[1], Other: parents[0], Confirm: true}, "NO_RECIPE")
-		cmd := Command{Action: "pet_mix", Target: parents[0], Other: parents[1], Confirm: true, Terms: &MixTerms{Price: price, Chance: chance}}
+		cmd := Command{Action: "pet_mix", Target: parents[0], Other: parents[1], Confirm: true, Terms: &MixTerms{Price: price, RateBP: chance}}
 		f.check(cmd, "", 0)
 		if f.MixParents != parents || len(f.Assets.Pets) != 1 {
 			t.Fatal("wrong parents", f.Change)
@@ -104,9 +104,9 @@ func TestDragonChainThroughRevival(t *testing.T) {
 		}
 		f.check(cmd, "INVALID_TARGET")
 	}
-	mix(29, 20, 80, "200")
+	mix(29, 20, 4000, "200")
 	f.huntParent(208)
-	mix(33, 29, 81, "290")
+	mix(33, 29, 3000, "290")
 	if f.Hero.Gold != "420" || f.Assets.MixSkill != 2 || !f.Assets.PetDex[29] || !f.Assets.PetDex[33] {
 		t.Fatal(f.Change)
 	}
@@ -167,7 +167,7 @@ func TestHuntRecipesThroughRevival(t *testing.T) {
 			if !q.Allowed || !q.Bound || q.Misses != miss || q.Guaranteed != (miss == 2) {
 				t.Fatal(key, q)
 			}
-			cmd.Terms = &MixTerms{Price: strconv.Itoa(cost + 1), Chance: q.Chance}
+			cmd.Terms = &MixTerms{Price: strconv.Itoa(cost + 1), RateBP: q.RateBP}
 			f.check(cmd, "STALE_QUOTE")
 			cmd.Terms.Price = strconv.Itoa(cost)
 			if miss == 2 {
@@ -177,7 +177,7 @@ func TestHuntRecipesThroughRevival(t *testing.T) {
 				f.check(cmd, "")
 				break
 			}
-			f.check(cmd, "", 99)
+			f.check(cmd, "", 9999)
 			if len(a.Pets) != 2 || a.Pets[0].ID != cmd.Target || a.Pets[1].ID != cmd.Other || a.MixSkill != skill || f.Hero.Gold != strconv.Itoa(before-(miss+1)*cost) {
 				t.Fatal("loss changed materials or wrong charge", key, f.Change)
 			}

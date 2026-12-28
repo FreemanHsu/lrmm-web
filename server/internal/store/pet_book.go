@@ -2,6 +2,7 @@ package store
 
 import (
 	"lrmm/content"
+	"lrmm/internal/growth"
 	"maps"
 	"slices"
 	"strconv"
@@ -10,6 +11,7 @@ import (
 
 // Copy before modifying a candidate. A rejected operation cannot award discovery.
 func (a *Assets) ClonePetBook() {
+	a.MixXP = maps.Clone(a.MixXP)
 	a.PetDex = maps.Clone(a.PetDex)
 	a.RecipeDex = maps.Clone(a.RecipeDex)
 	a.MixMiss = maps.Clone(a.MixMiss)
@@ -56,6 +58,11 @@ func direction(key string) bool {
 func CompatibleCollection(a Assets) bool { return validPetBook(a) }
 
 func validPetBook(a Assets) bool {
+	for tier, xp := range a.MixXP {
+		if tier < 1 || tier > 10 || xp < 1 || xp > growth.MixMaxXP {
+			return false
+		}
+	}
 	if len(a.PetDex) > 350 || len(a.RecipeDex) > 180 || len(a.MixMiss) > 180 {
 		return false
 	}
@@ -96,7 +103,7 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 		}
 	}
 	if parents == ([2]string{}) {
-		return maps.Equal(old.MixMiss, next.MixMiss) && maps.Equal(old.MixBound, next.MixBound)
+		return maps.Equal(old.MixXP, next.MixXP) && maps.Equal(old.MixMiss, next.MixMiss) && maps.Equal(old.MixBound, next.MixBound)
 	}
 	if parents[0] == "" || parents[1] == "" || parents[0] == parents[1] {
 		return false
@@ -128,6 +135,20 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 			}
 		}
 	}
+	product := content.RecipeProduct(kinds)
+	tier := growth.MixTier(product)
+	gain := 2
+	if next.MixMiss[key] > 0 {
+		gain = 1
+	}
+	if tier == 0 || next.MixXP[tier] != min(growth.MixMaxXP, old.MixXP[tier]+gain) {
+		return false
+	}
+	for i := 1; i <= 10; i++ {
+		if i != tier && old.MixXP[i] != next.MixXP[i] {
+			return false
+		}
+	}
 	bound := main.Bound || sub.Bound || old.MixBound[key] || next.BoundGold < old.BoundGold
 	if n := next.MixMiss[key]; n > 0 {
 		return n <= 2 && n == old.MixMiss[key]+1 && next.MixBound[key] == bound && slices.Equal(old.Pets, next.Pets) && old.MixSkill == next.MixSkill
@@ -145,7 +166,9 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 				return false
 			}
 			delete(kept, p.ID)
-		} else if p.Kind != content.RecipeProduct(kinds) || p.Bound != bound || p.Place != "pocket" || p.Slot != main.Slot || !next.PetDex[p.Kind] {
+		} else if p.Kind != product || p.Origin != "合成" || p.MixCount != min(65535, main.MixCount+1) ||
+			p.Level != growth.Inherit(main.Kind, sub.Kind, product, main.Level, sub.Level).Level ||
+			p.XP != 0 || p.Bonus != min(12, 1+(main.Bonus+sub.Bonus)/2) || p.HP != p.MaxHP || p.MP != p.MaxMP || p.Gear.ID != "" || p.Bound != bound || p.Place != "pocket" || p.Slot != main.Slot || !next.PetDex[p.Kind] {
 			return false
 		}
 	}
@@ -153,5 +176,5 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 }
 
 func immutablePet(prior, pet Pet) bool {
-	return prior.Origin == pet.Origin && prior.Sex == pet.Sex && prior.Focus == pet.Focus && (!pet.Petrified || prior.Petrified) && prior.Kind == pet.Kind && prior.IV == pet.IV && prior.Bonus == pet.Bonus && (!prior.Bound || pet.Bound)
+	return prior.MixCount == pet.MixCount && prior.Origin == pet.Origin && prior.Sex == pet.Sex && prior.Focus == pet.Focus && (!pet.Petrified || prior.Petrified) && prior.Kind == pet.Kind && prior.IV == pet.IV && prior.Bonus == pet.Bonus && (!prior.Bound || pet.Bound)
 }
