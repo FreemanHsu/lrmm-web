@@ -34,6 +34,9 @@ func (l *lease) servicePoint(target string) (foot maps.Cell, near, found bool) {
 	switch target {
 	case "shop", "storage":
 		return economy.Counter(a, c, target)
+	case "assistant":
+		cell := maps.Cell{119, 108}
+		return cell, economy.Near(a, c, "057", cell), c.Map == "057"
 	case "pet":
 		return maps.Cell{91, 110}, economy.NearHome(a, c), c.Map == "057"
 	case "travel":
@@ -53,6 +56,8 @@ func (l *lease) branchAllowed(branch string) bool {
 	switch target {
 	case "shop":
 		return branch == "buy" || branch == "sell" || branch == "workshop"
+	case "assistant":
+		return branch == "pet"
 	case "storage", "pet", "travel":
 		return branch == target
 	case "quest:1":
@@ -178,6 +183,9 @@ func (l *lease) checkService(r Request) string {
 			}
 		}
 	case "pet_mix", "pet_read", "pet_revive":
+		if l.contact != nil && l.contact.Target == "assistant" {
+			return l.requireContact("assistant", "pet", r.ContactRevision)
+		}
 		return l.requireContact("pet", "pet", r.ContactRevision)
 	case "quest_start", "quest_finish":
 		return l.requireContact("quest:"+r.Target, "quest", r.ContactRevision)

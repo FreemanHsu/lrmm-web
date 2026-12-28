@@ -16,11 +16,13 @@ type recipe struct{ result, mainGrade, subGrade int }
 
 // Keep the durable fields at the root of each private roster entry.
 type rosterEntry struct {
-	Role       string `json:"role"`
-	Affinity   string `json:"affinity"`
-	PowerBonus int    `json:"power_bonus"`
-	CoreRate   int    `json:"core_rate"`
-	CorePity   int    `json:"core_pity"`
+	Attributes combat.PetAttributes `json:"attributes"`
+	Innate     combat.InnateSkill   `json:"innate"`
+	Role       string               `json:"role"`
+	Affinity   string               `json:"affinity"`
+	PowerBonus int                  `json:"power_bonus"`
+	CoreRate   int                  `json:"core_rate"`
+	CorePity   int                  `json:"core_pity"`
 	store.Pet
 	EffectiveLevel int `json:"effective_level"`
 	EffectiveHP    int `json:"effective_hp"`
@@ -99,13 +101,15 @@ func inspect(main, sub store.Pet, near bool, skill int, gold string, boundGold i
 }
 
 func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
-	near := economy.NearHome(atlas, c)
+	near := economy.NearPetService(atlas, c)
 	list := make([]rosterEntry, len(a.Pets))
 	for i, p := range a.Pets {
 		e := Effective(p, c.Level)
 		r := role(p.Kind)
 		rate, pity := rates(p.Kind)
-		list[i] = rosterEntry{Role: r.role, Affinity: r.affinity, PowerBonus: PowerBonus(e), CoreRate: rate, CorePity: pity, Pet: p, EffectiveLevel: e.Level, EffectiveHP: e.HP, EffectiveMP: e.MP,
+		actor := combat.Companion{Pet: e, Race: Race(p.Kind), GearPower: GearBonus(p) + PowerBonus(e)}
+		list[i] = rosterEntry{Attributes: actor.Attributes(), Innate: combat.Innate(actor.Race, p.Level),
+			Role: r.role, Affinity: r.affinity, PowerBonus: PowerBonus(e), CoreRate: rate, CorePity: pity, Pet: p, EffectiveLevel: e.Level, EffectiveHP: e.HP, EffectiveMP: e.MP,
 			EffectiveMaxHP: e.MaxHP, EffectiveMaxMP: e.MaxMP, NextXP: growth.PetNextXP(p.Level, combat.NextXP)}
 	}
 	if a.Pity == nil {

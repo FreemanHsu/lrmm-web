@@ -386,3 +386,27 @@ func TestNPCPreservesExistingOrderBody(t *testing.T) {
 		t.Fatal("revision missing from new receipt")
 	}
 }
+
+func TestFusionAssistant(t *testing.T) {
+	l := contactFixture(t)
+	l.actor.Cell = maps.Cell{119, 108}
+	n := openService(t, l, "assistant", "pet")
+	if !n.Near {
+		t.Fatal(n)
+	}
+	ch := l.change(1, "pet_read")
+	r := Request{Action: "pet_read", Target: "-1", ContactRevision: n.Revision}
+	if code := l.checkService(r); code != "" {
+		t.Fatal(code)
+	}
+	if code := l.petCommand(&ch, r); code != "" || !ch.Assets.RecipeDex["194+213"] || len(ch.Assets.Pets) > 0 {
+		t.Fatal(code)
+	}
+	if code := l.petCommand(&ch, r); code != "ALREADY_CLAIMED" {
+		t.Fatal(code)
+	}
+	l.actor.Cell = maps.Cell{91, 110}
+	if code := l.checkService(r); code != "STALE_NPC" {
+		t.Fatal(code)
+	}
+}

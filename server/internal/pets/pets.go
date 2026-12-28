@@ -145,7 +145,8 @@ func Pickup(a *store.Assets, kind int) bool {
 	return false
 }
 
-// Gain preserves missing HP and MP, even across multiple level gains.
+// Natural level-ups refill living team members. A progress-only award,
+// projection, trade or roster move never grants free recovery.
 func Gain(p *store.Pet, xp int) {
 	if p.Place != "team" || p.HP <= 0 {
 		return
@@ -157,9 +158,8 @@ func Gain(p *store.Pet, xp int) {
 		prevHP, prevMP := limits(p.Kind, old, p.IV)
 		hp, mp = hp-prevHP, mp-prevMP
 		p.MaxHP += hp
-		p.HP += hp
 		p.MaxMP += mp
-		p.MP += mp
+		p.HP, p.MP = p.MaxHP, p.MaxMP
 	}
 }
 
@@ -222,7 +222,7 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 		return "INVALID_TARGET"
 	}
 	p := &a.Pets[i]
-	near := economy.NearHome(atlas, ch.Hero)
+	near := economy.NearPetService(atlas, ch.Hero)
 	switch cmd.Action {
 	case "pet_team", "pet_vault", "pet_pocket":
 		return move(ch, p, cmd, economy.NearVault(atlas, ch.Hero))

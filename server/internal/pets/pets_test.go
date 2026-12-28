@@ -206,7 +206,7 @@ func TestGain(t *testing.T) {
 	p.HP -= 11
 	p.MP -= 9
 	Gain(&p, 33)
-	if p.Level != 3 || p.XP != 3 || p.MaxHP-p.HP != 11 || p.MaxMP-p.MP != 9 {
+	if p.Level != 3 || p.XP != 3 || p.HP != p.MaxHP || p.MP != p.MaxMP {
 		t.Fatal(p)
 	}
 	p.HP = 0

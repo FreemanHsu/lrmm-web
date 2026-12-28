@@ -234,6 +234,8 @@ func (l *lease) castSpell(a *combat.Arena, ch *store.Change, r Request) string {
 			continue
 		}
 		visible := pets.Effective(p, l.actor.Level)
+		// Rank follows actual level. Damage and MP use the effective companion.
+		visible.Level = p.Level
 		ch.Assets.Pets[i] = visible
 		code := a.Cast(ch, l.combatant(), r.Key, r.Target, r.Other)
 		p.MP = growth.Restore(p.MP, p.MaxMP, visible.MaxMP, ch.Assets.Pets[i].MP)

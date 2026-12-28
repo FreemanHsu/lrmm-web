@@ -48,7 +48,7 @@ func (a *Arena) swings(p Player, m *Monster, o *Outcome, roll func(int) int) boo
 			return
 		}
 		a.ready[id] = a.tick + cooldown(attr.dex)
-		damage, crit := strike(a.empowered(p.Hero.ID, attr), enemy(m), roll)
+		damage, crit := strike(a.empoweredActor(p.Hero.ID, actor, attr), enemy(m), roll)
 		o.strike(Effect{SourceKind: kind, Source: actor, TargetKind: "monster", Target: m.ID}, damage, damage, m.HP, crit)
 		if damage > 0 {
 			damage = min(m.HP, damage)

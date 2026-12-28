@@ -160,6 +160,7 @@ class Dock{
   bind(skills,'jump-skill-panel');
   const book=el('compendium');
   const collection=add('collection','宠物与合成图鉴',[book],false,show=>{book.open=show});
+  game.pets.dex.launch=from=>desk.open(collection,from);
   launch(collection,'查看图鉴',pets.body);
   pets.body.prepend(el('open-collection'));
   const quest=add('quest','任务与坐标',[el('quest-panel'),el('journey-status')]);

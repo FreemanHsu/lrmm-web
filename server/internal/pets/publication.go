@@ -65,7 +65,7 @@ func Publication() (map[string]any, error) {
 		a := role(k)
 		profiles[k] = []any{a.role, a.affinity, a.hp, a.mp, a.power}
 	}
-	return map[string]any{"books": volumes, "growth": profiles, "iv_bound": 8, "mix_pity": 3, "pets": entries, "cores": cores, "grade_levels": 2, "recipes": directions}, nil
+	return map[string]any{"books": volumes, "innate": combat.InnatePublication(), "growth": profiles, "iv_bound": 8, "mix_pity": 3, "pets": entries, "cores": cores, "grade_levels": 2, "recipes": directions}, nil
 }
 
 var extensionErr error

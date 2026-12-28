@@ -49,7 +49,7 @@ func pages(a store.Assets) []map[string]any {
 }
 
 func readPage(atlas *maps.Atlas, ch *store.Change, cmd Command) string {
-	if !economy.NearHome(atlas, ch.Hero) {
+	if !economy.NearPetService(atlas, ch.Hero) {
 		return "TOO_FAR"
 	}
 	for _, v := range volumes {

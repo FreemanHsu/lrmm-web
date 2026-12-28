@@ -61,6 +61,7 @@ func lookupSpell(key string) (spell, bool) {
 
 type cast struct {
 	spell
+	innate              InnateSkill
 	rank, due           int
 	target, petID, zone string
 	origin              maps.Cell
@@ -154,14 +155,15 @@ func (a *Arena) Skills(c store.Character, assets store.Assets) map[string]any {
 	}
 	pending := a.casts[c.ID]
 	return map[string]any{"version": SkillsVersion, "levels": levels, "points": points(c, assets), "rows": rows,
-		"casting": pending.key, "cast_ms": max(0, pending.due-a.tick) * 1000 / second, "buff_seconds": ceilSeconds(a.boosts[c.ID].until - a.tick)}
+		"innate_ms": a.innateTimes(assets),
+		"casting":   pending.key, "cast_ms": max(0, pending.due-a.tick) * 1000 / second, "buff_seconds": ceilSeconds(a.boosts[c.ID].until - a.tick)}
 }
 
 // Cast reserves the single owner channel and spends MP at admission. The
 // caller commits this Arena clone together with ch before publishing either.
 func (a *Arena) Cast(ch *store.Change, p Player, key, target, petID string) string {
 	s, ok := knownSpell(key, ch.Hero.Type)
-	if !ok {
+	if !ok && key != "innate" {
 		return "INVALID_SKILL"
 	}
 	id := ch.Hero.ID
@@ -169,25 +171,20 @@ func (a *Arena) Cast(ch *store.Change, p Player, key, target, petID string) stri
 		return "INVALID_STATE"
 	}
 	rank := ch.Assets.Skills[key]
-	if rank < 1 || rank > maxRank || ch.Hero.Level < store.SkillRequirement(key, ch.Hero.Type, rank) {
+	if key != "innate" && (rank < 1 || rank > maxRank || ch.Hero.Level < store.SkillRequirement(key, ch.Hero.Type, rank)) {
 		return "SKILL_UNLEARNED"
 	}
 	if _, busy := a.casts[id]; busy {
 		return "CAST_BUSY"
 	}
 	cd := cooldownKey{id, key}
-	if a.cooldowns[cd] > a.tick {
-		return "SKILL_COOLDOWN"
-	}
-	if s.enemy != (target != "") {
-		return "INVALID_TARGET"
-	}
-	if s.pet != (petID != "") {
+	if (s.pet || key == "innate") != (petID != "") {
 		return "INVALID_PET"
 	}
+	var innate InnateSkill
 	mp := &ch.Hero.Stats.MP
 	p.Hero, p.Solo = ch.Hero, petID
-	if s.pet {
+	if petID != "" {
 		var caster *store.Pet
 		for i := range ch.Assets.Pets {
 			v := &ch.Assets.Pets[i]
@@ -199,10 +196,28 @@ func (a *Arena) Cast(ch *store.Change, p Player, key, target, petID string) stri
 		if caster == nil || p.origin().Stats.HP <= 0 {
 			return "INVALID_PET"
 		}
-		if key != "bite" && !PetSkillEnabled(key, caster.Kind) {
+		if key == "innate" {
+			v, live := p.activePet(petID)
+			if !live || v.Kind != caster.Kind || caster.Kind <= 0 {
+				return "INVALID_PET"
+			}
+			innate = Innate(v.Race, caster.Level)
+			if innate.ID == 0 {
+				return "INVALID_PET"
+			}
+			rank = innate.Level
+			s = spell{key, innate.Name, innate.Description, innate.MP, innate.Range, innate.CooldownMS, innate.Enemy, true}
+			cd = innateClock(petID)
+		} else if key != "bite" && !PetSkillEnabled(key, caster.Kind) {
 			return "INVALID_PET"
 		}
 		mp = &caster.MP
+	}
+	if a.cooldowns[cd] > a.tick {
+		return "SKILL_COOLDOWN"
+	}
+	if s.enemy != (target != "") {
+		return "INVALID_TARGET"
 	}
 	if s.enemy {
 		m := a.inRange(p.origin(), target, s.reach)
@@ -215,7 +230,7 @@ func (a *Arena) Cast(ch *store.Change, p Player, key, target, petID string) stri
 	}
 	*mp -= s.mp
 	a.cooldowns[cd] = a.tick + s.cooldownMS*second/1000
-	a.casts[id] = cast{spell: s, rank: rank, due: a.tick + castTicks, target: target, petID: petID, zone: ch.Hero.Map, origin: ch.Hero.Cell, owner: id, maxMP: MaxMP(ch.Hero)}
+	a.casts[id] = cast{spell: s, innate: innate, rank: rank, due: a.tick + castTicks, target: target, petID: petID, zone: ch.Hero.Map, origin: ch.Hero.Cell, owner: id, maxMP: MaxMP(ch.Hero)}
 	ch.Op.Result = fmt.Sprintf("正在施放%s，消耗 %d MP", s.name, s.mp)
 	return ""
 }
@@ -283,6 +298,12 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 		return nil
 	}
 	a.Interrupt(c.ID)
+	if x.innate.ID != 0 && !x.enemy {
+		if v, ok := p.activePet(x.petID); ok {
+			a.innateSupport(p, x, v, o)
+		}
+		return nil
+	}
 	if a.support(p, x, o) {
 		return nil
 	}
@@ -312,9 +333,14 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 			}
 		}
 	}
-	attr = a.empowered(c.ID, attr)
+	attr = a.empoweredActor(c.ID, x.petID, attr)
 	before := m.HP
 	if a.impact(x, attr, m, o, roll, false) {
+		if x.innate.ID == 16 {
+			if v, ok := p.activePet(x.petID); ok {
+				a.mend(p, x, v, before-m.HP, o)
+			}
+		}
 		if x.key == "tide" {
 			n := (before - m.HP) * (1 + x.rank) / 10
 			a.healOwner(p, x, o, n)
@@ -385,7 +411,11 @@ func (a *Arena) heal(p Player, x cast, o *Outcome) {
 func (a *Arena) impact(x cast, attr attributes, m *Monster, o *Outcome, roll func(int) int, splash bool) bool {
 	e := x.effect("effect")
 	e.Target = m.ID
-	damage, crit := strike(attr, enemy(m), roll)
+	defender := enemy(m)
+	if x.innate.ID == 20 {
+		defender.armor = max(0, defender.armor-x.rank)
+	}
+	damage, crit := strike(attr, defender, roll)
 	if damage == 0 {
 		e.Kind = "miss"
 		o.emit(e)
@@ -399,10 +429,25 @@ func (a *Arena) impact(x cast, attr attributes, m *Monster, o *Outcome, roll fun
 		return false
 	}
 	switch x.key {
+	case "innate":
+		switch x.innate.ID {
+		case 15:
+			m.Stunned = true
+			m.stunUntil = max(m.stunUntil, a.tick+x.innate.DurationMS*second/1000)
+			o.emit(e)
+			o.say(fmt.Sprintf("%s昏迷 %g 秒", m.Name, float64(x.innate.DurationMS)/1000))
+			return true
+		case 16:
+			// Drain replaces the ordinary damage roll, including its critical bonus.
+			crit = false
+			damage = max(1, (attr.power+attr.base)*x.rank/9)
+		case 19, 20, 21:
+			damage += (attr.power + attr.base) * x.rank / 6
+		}
 	case "stun":
 		o.emit(e)
 		m.Stunned = true
-		m.stunUntil = a.tick + (1+x.rank)*second
+		m.stunUntil = max(m.stunUntil, a.tick+(1+x.rank)*second)
 		o.say(fmt.Sprintf("%s被震慑 %d 秒", m.Name, 1+x.rank))
 		return true
 	case "weaken":
