@@ -172,6 +172,9 @@ def hunt(p, kind, starter, train=None, *, zone="006", patrol=None):
             expose(p, '#assist-potion')
             p.locator('#assist-potion').check()
         battle.victory(p, enemy)
+        if kind == 219:
+            # The skill palette covers the rest button in the field.
+            dismiss(p, only=('skills',))
         assert battle.xp(p) > before and world.state(p)['map'] == zone
         record('hunt', kind=kind, n=n, target=enemy, xp=battle.xp(p), gp=market.gold(p),
                starter=pets.byid(p, starter)['level'])

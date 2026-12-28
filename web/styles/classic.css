@@ -463,7 +463,7 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 .classic #battle-panel #window-collection #compendium :is(small,strong,summary){color:#352d22}
 .classic #battle-panel #window-collection #compendium[open]{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
 .classic #battle-panel #window-collection #pet-lineage{
- max-height:140px;overflow:auto;padding:4px 6px;color:#30281b;background:#f3ecd8;
+ max-height:190px;overflow:auto;padding:4px 6px;color:#30281b;background:#f3ecd8;
  border:1px solid #938367;line-height:1.5;font-size:12px;
 }
 .classic #battle-panel #window-collection #dex-records{
