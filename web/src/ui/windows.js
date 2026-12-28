@@ -77,7 +77,8 @@ class Windows{
   const bag=this.add('bag','背包与补给',[el('game-bag'),el('economy-panel')],false,
     show=>world.game.economy.open(show));
   const pets=this.add('pets','宠物',[el('pet-panel')],true,show=>{
-   if(!show){world.game.pets.cancel();world.game.pets.paint()}
+   if(show)world.game.pets.overview?.();
+   else{world.game.pets.cancel();world.game.pets.paint()}
   });
   this.bind(bag,'jump-game-gold','U B');
   this.bind(pets,'jump-pet-panel','T P');

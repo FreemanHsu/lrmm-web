@@ -377,29 +377,84 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 .classic #battle-panel #window-bag .game-line{gap:4px}
 
 /* P12 and P14 · original header, pet summary and real selection controls. */
-.classic #battle-panel #window-pets .window-body{padding-inline:11px}
+/* The 304 × 597 sheet includes the first 58px already used by the title. */
+.classic #battle-panel #window-pets .window-body{
+ display:block;max-height:579px;padding:0 11px 12px;scrollbar-width:none;overflow-x:hidden;
+}
 .classic #pet-profile{
- position:relative;height:131px;margin:-5px -17px 0;background:var(--panel) 0 -58px no-repeat;
+ position:relative;height:539px;margin:0 -17px;background:var(--panel) 0 -58px no-repeat;
 }
 #profile-name{width:193px}
 #profile-kind{top:33px;left:136px;width:104px}
+.classic #pet-profile #profile-sex{left:250px;top:33px;width:31px;height:31px;line-height:31px;color:#255154}
 #profile-level{top:76px;left:66px;width:42px}
-#profile-xp{top:76px;left:163px;width:119px}
+#profile-xp{top:76px;left:163px;width:60px}
+#profile-range{top:76px;left:224px;width:58px}
 #profile-hp{top:101px;left:65px;width:81px}
 #profile-mp{top:101px;left:202px;width:81px}
-.classic #battle-panel #window-pets :is(#pet-slots details,#pet-groups){
- background:#c1b698;border-color:#786a4e;border-radius:3px;
+#profile-power,#profile-dex,#profile-aim,#profile-luck{left:101px;width:44px}
+#profile-attack,#profile-hit,#profile-dodge,#profile-armor{left:215px;width:67px}
+#profile-power,#profile-attack{top:136px}
+#profile-dex,#profile-hit{top:160px}
+#profile-aim,#profile-dodge{top:184px}
+#profile-luck,#profile-armor{top:208px}
+.classic #pet-profile .profile-label{
+ left:155px;width:59px;color:white;text-shadow:0 1px #293e3d;
+ background:linear-gradient(#557173,#7b9393 62%,#486769);
+}
+.classic #battle-panel #window-pets #profile-skill{
+ position:absolute;top:235px;left:23px;width:173px;height:32px;
+ display:flex;align-items:center;gap:5px;padding:0 2px;background:#bfbda5;
+}
+.classic #pet-profile #profile-skill b{color:#283c3d;text-shadow:none;white-space:nowrap}
+.classic #battle-panel #window-pets #profile-gear{position:absolute;left:200px;top:235px;width:81px;height:32px;display:flex;align-items:center;justify-content:center;padding:0}
+.classic #battle-panel #window-pets #profile-feedback:not(:empty){position:absolute;top:354px;left:17px;width:270px;text-align:center;background:#384f50;color:#fff3c6;font:12px/20px sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.classic #pet-profile:before{content:'';position:absolute;inset:280px 18px 179px;background:#cec4ae}
+#profile-state,#profile-progress,#profile-reference{left:21px;width:177px}
+#profile-state{top:284px}
+#profile-progress{top:307px}
+#profile-reference{top:331px;color:#684114}
+.classic #pet-profile :is(#profile-state,#profile-progress,#profile-reference){text-align:left;text-overflow:ellipsis}
+#profile-speed{top:285px;left:192px;width:92px}
+#profile-pin{position:absolute;left:203px;top:321px;width:78px;height:29px}
+.classic #battle-panel #window-pets #pet-top{
+ top:29px;left:163px;width:46px;height:17px;color:#ffebbb;background:#31494a;font-size:11px;
+}
+.classic #pet-profile span.compared{font-size:11px;letter-spacing:-.35px}
+#pet-links{display:flex;gap:4px;margin:3px 0 8px}
+.classic #battle-panel #pet-links button{flex:1;padding-inline:3px}
+.classic #battle-panel #window-pets :is(#pet-slots-vault,#pet-groups){
+ background:#c1b698;border:1px solid #786a4e;border-radius:3px;
 }
 .classic #battle-panel #window-pets :is(#pet-vitals,#pet-preview){
  background:#f3ecd8;border:1px solid #938367;border-radius:2px;
 }
-.classic #battle-panel #window-pets #pet-slots .pet-slot-grid{grid-template-columns:repeat(5,1fr)}
-.classic #battle-panel #window-pets #pet-slots .pet-slot-cell{
- padding:2px;min-height:45px;min-width:0;white-space:normal;background:#bbbca1;
- border:1px solid #463e29;box-shadow:none;
+.classic #battle-panel #window-pets #pet-slots details{
+ position:absolute;margin:0;padding:0;background:none;border:0;
 }
+#pet-slots summary{display:none}
+#pet-slots-team{left:40px;top:387px}
+#pet-slots-pocket{left:94px;top:377px}
+.classic #pet-slots .pet-slot-grid{grid-template-columns:repeat(5,32px);gap:5px}
+.classic #pet-slots-team .pet-slot-grid{grid-template-columns:32px;gap:15px}
+.classic #battle-panel #window-pets #pet-slots .pet-slot-cell{
+ padding:0;width:32px;height:32px;min-height:0;min-width:0;background:transparent;
+ border:0;border-radius:1px;box-shadow:none;scroll-margin:0;
+}
+.classic #battle-panel #window-pets #pet-slots .pet-slot-cell small{display:none}
+.classic #battle-panel #window-pets #pet-slots .pet-slot-cell[data-id]{
+ background:#110e0c;box-shadow:inset 0 0 0 1px #3b4227;
+}
+.classic #battle-panel #window-pets #pet-slots .pet-slot-cell[data-state]:not([data-state="正常"]) canvas{filter:grayscale(1)}
+.classic #pet-slots .pet-slot-cell[data-state="战死"]:after{
+ content:'×';position:absolute;bottom:0;right:1px;color:#ff7357;background:#631a05;
+}
+.classic #battle-panel #window-pets #pet-slots .pet-slot-cell[data-reference]{outline:2px solid #176880}
 .classic #battle-panel #window-pets #pet-slots .pet-slot-cell[aria-pressed=true]{background:#e6c977;outline:2px solid #a86603}
-.classic #battle-panel #window-pets #pet-slots canvas+small{color:white}
+#pet-slots-vault .pet-slot-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.classic #battle-panel #window-pets #pet-slots-vault button{padding:0;min-width:0}
+#pet-slots-vault button canvas{display:block;width:32px;height:32px;margin:auto}
+.classic #battle-panel #window-pets #pet-slots-vault small{color:white}
 .classic #battle-panel #window-collection #compendium{
  padding:6px;border:1px solid #786a4e;border-radius:3px;background:#c1b698;color:#30281b;
 }

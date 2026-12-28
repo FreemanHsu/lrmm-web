@@ -298,7 +298,7 @@ class Collection {
   if(!lines.length)this.list.append(this.ui.make('li','','暂无符合条件的记录。'));
  }
 }
-const api={Workshop,Collection,detail,parts,command,current,bookRows,lineage,sources,sourceDetail,recipeDetail};
+const api={races,Workshop,Collection,detail,parts,command,current,bookRows,lineage,sources,sourceDetail,recipeDetail};
 if(typeof module==='object'&&module.exports)module.exports=api;
 else root.RemakeCollection=api;
 })(globalThis);

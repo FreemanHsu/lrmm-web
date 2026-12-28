@@ -293,30 +293,113 @@ class Dock{
    const field=this.roleValues[key]=make('span','role-'+key);
    body.append(field);
   }
-  const profile=make('div','pet-profile');
-  this.petValues={};
-  for(const key of ['face','name','level','xp','hp','mp','kind']){
-   const field=this.petValues[key]=make('span','profile-'+key);
-   profile.append(field);
-  }
-  this.desk.all.get('pets').body.prepend(profile);
-  // Portrait clicks and slot changes can also select without a DOM change event.
-  new MutationObserver(()=>this.petProfile()).observe(el('pet-vitals'),{childList:true});
-  el('pet-list').addEventListener('change',()=>this.petProfile());
+  this.petWindow();
   const map=make('img','world-atlas');
   map.src='ui/et009.png';map.alt='原版世界地图，仅供参照。请以当前出口和路线为准。';
   map.title=map.alt;
   this.desk.all.get('map').body.prepend(map);
  }
- petProfile(){
-  const pets=this.desk.world.game.pets,p=this.desk.session&&pets.selected();
-  portrait(this.petValues.face,p?p.kind+4:null);
-  const values=p?{name:pets.name(p.kind),level:p.level,kind:'#'+p.kind,
-   xp:p.next_xp?p.xp+' / '+p.next_xp:p.xp,hp:p.hp+' / '+p.max_hp,mp:p.mp+' / '+p.max_mp}:{name:'未选择宠物'};
-  for(const [key,field] of Object.entries(this.petValues)){
-   const value=String(values[key]??'');
-   if(field.textContent!==value)field.title=field.textContent=value;
+ petWindow(){
+  const {body,shell}=this.desk.all.get('pets'),pets=this.desk.world.game.pets;
+  const profile=make('div','pet-profile');
+  this.petValues={};
+  for(const key of ['face','name','level','xp','hp','mp','kind','sex','range','power','dex','aim','luck',
+   'attack','hit','dodge','armor','state','speed','progress','reference']){
+   const field=this.petValues[key]=make('span','profile-'+key);
+   profile.append(field);
   }
+  for(const [label,y] of [['命中值',160],['回避值',184],['护甲',208]]){
+   const tag=make('span','');
+   tag.className='profile-label';tag.textContent=label;tag.style.top=y+'px';profile.append(tag);
+  }
+  pets.overview=()=>{body.scrollTop=0};
+  const jump=id=>{
+   const node=el(id);
+   if(node.tagName==='DETAILS')node.open=true;
+   body.scrollTop+=node.getBoundingClientRect().top-body.getBoundingClientRect().top-40;
+  };
+  const spell=control(profile,'profile-skill','',()=>jump('pet-talent'));
+  this.art=make('i','');this.art.className='skill-icon';
+  this.spell=make('b','');spell.append(this.art,this.spell);
+  const gear=control(profile,'profile-gear','',()=>jump('pet-talent'));
+  this.belt=make('i','');this.belt.className='item-icon';this.belt.dataset.kind='1330';
+  this.gearName=make('span','');gear.append(this.belt,this.gearName);
+  this.pin=control(profile,'profile-pin','固定对比',()=>{
+   pets.reference=pets.reference?null:pets.selected()?.id;
+   this.petProfile();
+  });
+  const nav=make('nav','pet-links');
+  const back=control(shell.querySelector('header'),'pet-top','个体 ↑',pets.overview);
+  back.hidden=true;
+  body.addEventListener('scroll',()=>{back.hidden=body.scrollTop<100});
+  control(nav,'pet-service','服务',()=>jump('pet-approach'));
+  for(const [id,text,target] of [['care','护理','pet-list'],['order','指挥','pet-transfer'],
+                                      ['mix','合成','pet-skill'],['vault','仓库','pet-slots-vault']]){
+   control(nav,'pet-link-'+id,text,()=>jump(target));
+  }
+  // Keep the storage grid and all business controls in their original flow.
+  const {node,sections,note}=pets.slots;
+  node.before(sections.vault.section,node.firstElementChild,note);
+  const feedback=make('small','profile-feedback');
+  pets.slots.onNote=text=>pets.ui.set(feedback,text);
+  profile.append(node,feedback);
+  body.prepend(profile,nav);
+  pets.profile=()=>this.petProfile();
+ }
+ petProfile(){
+  const pets=this.desk.world.game.pets,p=this.desk.session?pets.selected():null;
+  const ref=pets.data?.list?.find(v=>v.id===pets.reference);
+  if(!ref)pets.reference=null;
+  const selected=ref&&p&&ref!==p;
+  const a=p?.attributes,skill=p?.innate;
+  const pad=n=>String(n).padStart(3,'0');
+  const mark=v=>pets.title(v)+' '+({team:'出战',vault:'仓库',pocket:'口袋'})[v.place]+(v.slot+1);
+  const ms=this.desk.world.game.adventure?.data?.skills?.innate_ms?.[p?.id];
+  const values=p?{name:pets.title(p),level:p.level,kind:root.RemakeCollection.races[p.race]+'族',sex:p.sex||'？',
+   range:pad(p.base_level)+'~'+pad(p.normal_limit),xp:p.next_xp?(Math.floor(10000*p.xp/p.next_xp)/100).toFixed(2)+'%':'满级',
+   hp:p.hp+'/'+p.max_hp,mp:p.mp+'/'+p.max_mp,power:a.power,dex:a.dex,aim:a.aim,luck:a.luck,
+   attack:a.base+'–'+(a.base+a.spread),hit:a.aim,dodge:a.dex,armor:a.armor,
+   state:p.state+' · '+(p.origin||'来源未记')+(p.bound?' · 绑定':'')+' · 有效 Lv.'+p.effective_level,
+   speed:a.reach+' 格 / '+a.cooldown_ms/1000+' 秒',
+   progress:'经验 '+(p.next_xp?p.xp+' / '+p.next_xp:'满级')+'　成长 '+(p.iv>0?'+':'')+(p.iv||0)+'%'}:
+   {name:'请选择宠物',state:pets.data?.granted?'单击查看 · 双击出战或收回':'在下方领取初宠，二选一',
+    progress:'拖至已占格可交换位置'};
+  values.reference=ref?'对照 '+mark(ref)+' Lv.'+ref.level:
+   p&&(p.petrified||!p.hp)?'找合成助手复活 · '+pets.data.revive_cost+' GP':'先固定一只，再查看另一只';
+  const tips={hit:'准确值，实际命中率随对方敏捷变化',dodge:'敏捷值，实际回避随对方准确变化',
+   attack:'普攻基础区间，结算另计力量、目标防御和暴击',range:'常规参考区间，实际可继续升级至 200',
+   state:'战斗等级最多为主人等级 +2。上方血量和魔力按实际等级显示。'};
+  portrait(this.petValues.face,p?p.kind+4:null);
+  for(const [key,field] of Object.entries(this.petValues)){
+   const stat=({hit:'aim',dodge:'dex',attack:'base'})[key]||key;
+   const delta=selected&&Number.isFinite(a[stat])?a[stat]-ref.attributes[stat]:0;
+   const value=String(values[key]??'')+(delta?(delta>0?' +':' ')+delta:'');
+   if(field.textContent!==value)field.textContent=value;
+   const title=(tips[key]||value)+(delta?' · 对照值 '+ref.attributes[stat]:'');
+   if(field.title!==title)field.title=title;
+   const color=delta>0?'rgb(0, 84, 47)':delta<0?'rgb(147, 39, 6)':'';
+   if(field.style.color!==color)field.style.color=color;
+   field.classList.toggle('compared',!!delta);
+  }
+  const pinned=ref&&pets.slots.sections[ref.place]?.cells[ref.slot]?.card;
+  if(this.pinned!==pinned){
+   this.pinned?.removeAttribute('data-reference');
+   pinned?.setAttribute('data-reference','');
+   this.pinned=pinned;
+  }
+  const grant=pets.data&&!pets.data.granted;
+  pets.ui.set(el('pet-service'),grant?'领初宠':'服务');
+  this.pin.disabled=!p&&!ref;
+  pets.ui.set(this.pin,ref?'取消对比':'固定对比');
+  const gear=el('profile-gear');
+  gear.disabled=!p;gear.title='腰带为唯一开放的宠物装备位';
+  this.belt.hidden=!p?.gear?.kind;
+  pets.ui.set(this.gearName,!p?'腰带':p.gear?.kind?'力 +3':'空腰带位');
+  this.art.hidden=!skill;
+  if(skill)this.art.style.backgroundPosition=-30*(skill.id-1)+'px 0';
+  this.spell.parentElement.disabled=!skill;
+  this.spell.parentElement.title=skill?root.RemakeAdventure.innateText(skill):'';
+  pets.ui.set(this.spell,skill?skill.name+' '+skill.level+' · '+(ms?Math.ceil(ms/1000)+'秒':skill.mp+' MP'):'天赋');
  }
  actors(w){
   const {player:p,game:g}=w;
