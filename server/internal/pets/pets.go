@@ -50,6 +50,8 @@ func CoreOdds(kind int) (int, int) {
 		return 15, 45
 	}
 	switch kind {
+	case 1:
+		return 160, 25
 	case 2, 85, 149, 201, 252:
 		return 80, 15
 	case 193, 197, 216, 101:

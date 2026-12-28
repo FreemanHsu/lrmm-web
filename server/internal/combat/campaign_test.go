@@ -233,7 +233,7 @@ func (s *campaign) award(r *stageSample, o combat.Outcome) {
 			eligible = append(eligible, i)
 		}
 	}
-	owner, shares := growth.SplitXP(o.XP, len(eligible), s.Assets.PetCursor)
+	owner, shares := growth.KillXP(o.Kind, o.XP, len(eligible), s.Assets.PetCursor)
 	if o.XP > owner {
 		s.Assets.PetCursor++
 	}

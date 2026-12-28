@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"lrmm/content"
 	"lrmm/internal/combat"
+	"lrmm/internal/growth"
 	"slices"
 )
 
@@ -61,11 +62,17 @@ func Publication() (map[string]any, error) {
 		}
 	}
 	profiles := map[int]any{}
+	combatRows := map[int][3]int{}
 	for k := range entries {
+		p := growth.Species(k)
+		if p.Base != species[k].level || (p.Reach != 2 && p.Reach != 8) || p.IntervalMS < 700 || p.IntervalMS > 1700 || p.IntervalMS%100 != 0 {
+			return nil, fmt.Errorf("invalid companion profile %d", k)
+		}
+		combatRows[k] = [3]int{p.Reach, p.IntervalMS, growth.Practice(k)}
 		a := role(k)
 		profiles[k] = []any{a.role, a.affinity, a.hp, a.mp, a.power}
 	}
-	return map[string]any{"books": volumes, "innate": combat.InnatePublication(), "growth": profiles, "iv_bound": 8, "mix_pity": 3, "pets": entries, "cores": cores, "grade_levels": 2, "recipes": directions}, nil
+	return map[string]any{"combat": combatRows, "books": volumes, "innate": combat.InnatePublication(), "growth": profiles, "iv_bound": 8, "mix_pity": 3, "pets": entries, "cores": cores, "grade_levels": 2, "recipes": directions}, nil
 }
 
 var extensionErr error

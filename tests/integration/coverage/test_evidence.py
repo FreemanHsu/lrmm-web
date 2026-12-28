@@ -15,7 +15,7 @@ class SettlementChecks(unittest.TestCase):
         shares = [dict(character_id=cid, kill_id='k', species=1911, settled_at=2000,
                        base_xp=160, base_gp=40, team_version=2, team_id='party', mode='round',
                        members=['101','102'], hero_xp=90, gp=20, forfeit_gp=0,
-                       pet_xp={'a':10,'b':10,'c':10}) for cid in (101,102)]
+                       pet_xp=dict.fromkeys('abc',287)) for cid in (101,102)]
         item = dict(id='rare',owner='101',kind=6301,qty=1,picked_by='101',picked_qty=1,
                     picked_kind=6301,picked_kill='k',expires=10000,picked_at=2100,on_ground=False)
         self.data = dict(id='k',killer='102',shares=shares,picks=1,unclaimed=0,drops=[item])
@@ -30,6 +30,16 @@ class SettlementChecks(unittest.TestCase):
             d['drops'][0][key] = value
             with self.assertRaises(AssertionError):
                 self.check(d)
+
+    def test_training_never_reduces_share(self):
+        for share in self.data['shares']:
+            share.update(species=1, pet_xp=dict.fromkeys('abc',10))
+        def check():
+            verify(self.data,1,self.ids,self.before,self.after,set(self.ids[:2]),'party')
+        check()
+        self.data['shares'][0]['pet_xp']['a'] -= 1
+        with self.assertRaises(AssertionError):
+            check()
 
     def test_reward_and_identity(self):
         for key,value in [('gp',19),('hero_xp',91),('pet_xp',{}),('team_id','other'),('members',['101','103'])]:
