@@ -304,7 +304,7 @@ class Dock{
   const profile=make('div','pet-profile');
   this.petValues={};
   for(const key of ['face','name','level','xp','hp','mp','kind','sex','range','power','dex','aim','luck',
-   'attack','hit','dodge','armor','state','speed','progress','reference']){
+   'attack','hit','dodge','armor','state','speed','progress','potential','reference']){
    const field=this.petValues[key]=make('span','profile-'+key);
    profile.append(field);
   }
@@ -361,25 +361,32 @@ class Dock{
    attack:a.base+'–'+(a.base+a.spread),hit:a.aim,dodge:a.dex,armor:a.armor,
    state:p.state+' · '+(p.origin||'来源未记')+(p.bound?' · 绑定':'')+' · 有效 Lv.'+p.effective_level,
    speed:a.reach+' 格 / '+a.cooldown_ms/1000+' 秒',
-   progress:'经验 '+(p.next_xp?p.xp+' / '+p.next_xp:'满级')+'　成长 '+(p.iv>0?'+':'')+(p.iv||0)+'%'}:
+   progress:'经验 '+(p.next_xp?p.xp+' / '+p.next_xp:'满级'),
+   potential:'成长 '+(p.iv>0?'+':'')+(p.iv||0)+'%'}:
    {name:'请选择宠物',state:pets.data?.granted?'单击查看 · 双击出战或收回':'在下方领取初宠，二选一',
     progress:'拖至已占格可交换位置'};
   values.reference=ref?'对照 '+mark(ref)+' Lv.'+ref.level:
    p&&(p.petrified||!p.hp)?'找合成助手复活 · '+pets.data.revive_cost+' GP':'先固定一只，再查看另一只';
-  const tips={hit:'准确值，实际命中率随对方敏捷变化',dodge:'敏捷值，实际回避随对方准确变化',
+  const metrics=v=>({...v.attributes,hp:v.max_hp,mp:v.max_mp,potential:v.iv||0});
+  const current=p&&metrics(p),baseline=selected&&metrics(ref);
+  const tips={hp:'当前 / 上限，差值对比实际生命上限',mp:'当前 / 上限，差值对比实际魔力上限',
+   potential:'个体成长，差值按百分点计算。实际加成还受种族和等级影响。',hit:'准确值，实际命中率随对方敏捷变化',dodge:'敏捷值，实际回避随对方准确变化',
    attack:'普攻基础区间，结算另计力量、目标防御和暴击',range:'常规参考区间，实际可继续升级至 200',
    state:'战斗等级最多为主人等级 +2。上方血量和魔力按实际等级显示。'};
   portrait(this.petValues.face,p?p.kind+4:null);
   for(const [key,field] of Object.entries(this.petValues)){
    const stat=({hit:'aim',dodge:'dex',attack:'base'})[key]||key;
-   const delta=selected&&Number.isFinite(a[stat])?a[stat]-ref.attributes[stat]:0;
-   const value=String(values[key]??'')+(delta?(delta>0?' +':' ')+delta:'');
+   const delta=selected&&Number.isFinite(current[stat])?current[stat]-baseline[stat]:0;
+   const base=String(values[key]??'');
+   const diff=delta?(delta>0?' +':' ')+delta:'';
+   const value=base+diff;
    if(field.textContent!==value)field.textContent=value;
-   const title=(tips[key]||value)+(delta?' · 对照值 '+ref.attributes[stat]:'');
+   const title=(tips[key]||base)+(delta?' · 对照值 '+baseline[stat]+' · 变化'+diff:'');
    if(field.title!==title)field.title=title;
    const color=delta>0?'rgb(0, 84, 47)':delta<0?'rgb(147, 39, 6)':'';
    if(field.style.color!==color)field.style.color=color;
    field.classList.toggle('compared',!!delta);
+   field.classList.toggle('dense',!!delta&&value.length>(['hp','mp','potential'].includes(key)?12:key==='attack'?10:7));
   }
   const pinned=ref&&pets.slots.sections[ref.place]?.cells[ref.slot]?.card;
   if(this.pinned!==pinned){

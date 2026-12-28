@@ -26,6 +26,9 @@ func TestFieldGuideSources(t *testing.T) {
 		if i > 0 && r.Kind <= rows[i-1].Kind || r.Sites == nil || (len(r.Sites) > 0) != (r.CoreRate > 0) {
 			t.Fatal(r)
 		}
+		if want, ok := map[int][3]int{1: {2, 1700, 2}, 208: {2, 1200, 182}, 257: {8, 1700, 119}}[r.Kind]; ok && [3]int{r.Reach, r.Interval, r.Practice} != want {
+			t.Fatal("wrong companion or training profile", r)
+		}
 		if r.Kind == 53 || r.Kind == 137 {
 			if len(r.Sites) > 0 {
 				t.Fatal("encounter is not a core source", r)

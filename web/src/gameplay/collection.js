@@ -169,8 +169,10 @@ function sources(pets,dex,term){
 function sourceDetail(p,misses){
  if(!p)return '点选宠物，查看核心掉落与巡逻参考点。';
  const lines=[p.name+' · '+races[p.race]+' · Lv.'+p.level];
+ if(p.pet_reach)lines.push('作为宠物 · 普攻 '+p.pet_reach+' 格 · 基础间隔 '+p.pet_interval_ms/1000+' 秒');
  if(!p.core_pity)return lines.concat('无野外核心，请查已知配方。').join('\n');
  lines.push('核心 '+p.core_rate+'‰ · 第 '+p.core_pity+' 次保底 · 已连续未掉 '+misses+' 次');
+ if(p.practice_xp&&p.sites?.length)lines.push('击败它并分到经验时，每只参战未满级活宠至少得 '+p.practice_xp+' 经验。');
  if(!p.sites?.length)lines.push('暂无猎场记录。');
  else{
   lines.push('巡逻参考点（怪物会移动）');

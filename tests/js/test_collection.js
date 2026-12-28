@@ -79,3 +79,10 @@ test('a late directory reply cannot replace a newer one',async()=>{
  replies[0]({pets:[1]});await old;
  assert.deepEqual(dex.guide,[2]);
 });
+
+test('the field guide distinguishes a companion interval from XP earned by hunting its species',()=>{
+ const row={kind:208,name:'变异邦迪',race:1,level:16,pet_reach:2,pet_interval_ms:1200,practice_xp:182,
+  core_rate:40,core_pity:25,sites:[{map:'006',cell:[58,41],count:10}]};
+ assert.match(sourceDetail(row,0),/作为宠物 · 普攻 2 格 · 基础间隔 1.2 秒[\s\S]*至少得 182 经验/);
+ assert.doesNotMatch(sourceDetail({...row,core_pity:0,sites:[]},0),/至少得/);
+});

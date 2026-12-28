@@ -6,6 +6,7 @@ import (
 	"sync"
 
 	"lrmm/internal/combat"
+	"lrmm/internal/growth"
 	"lrmm/internal/maps"
 )
 
@@ -18,7 +19,10 @@ type huntingSite struct {
 
 type guideEntry struct {
 	discovery
-	Sites []huntingSite `json:"sites"`
+	Reach    int           `json:"pet_reach"`
+	Interval int           `json:"pet_interval_ms"`
+	Practice int           `json:"practice_xp"`
+	Sites    []huntingSite `json:"sites"`
 }
 
 // Build once per server, from the same validated spawns as the release.
@@ -88,7 +92,11 @@ func (g *FieldGuide) Read(atlas *maps.Atlas) ([]guideEntry, error) {
 		d := species[k]
 		r := role(k)
 		rate, pity := rates(k)
-		rows = append(rows, guideEntry{discovery{k, d.name, d.level, d.race, r.role, r.affinity, rate, pity}, sites})
+		profile := growth.Species(k)
+		rows = append(rows, guideEntry{
+			discovery: discovery{k, d.name, d.level, d.race, r.role, r.affinity, rate, pity},
+			Reach:     profile.Reach, Interval: profile.IntervalMS, Practice: growth.Practice(k), Sites: sites,
+		})
 	}
 	slices.SortFunc(rows, func(a, b guideEntry) int { return a.Kind - b.Kind })
 	return rows, nil
