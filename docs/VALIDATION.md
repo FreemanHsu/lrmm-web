@@ -29,6 +29,7 @@ server/s1 field
 server/s1 field-input
 server/s1 s3
 server/s1 s5
+server/s1 s15
 server/s1 stop e2e
 ```
 
@@ -46,6 +47,7 @@ server/s1 stop e2e
 |`server/s1 s4`|从物品窗定位，在画面点击普通商人、选择买卖、确认数量与整单、取消稀有出售、丢失回执、仓储和四模板重登|
 |`server/s1 s5`|宠物服务、复活、仓宠、队伍、双亲预览、合成及重启后的资产|
 |`server/s1 s6-smoke`|先定位再点德比，逐步回答，任务缺材料拒交，学习并使用技能并通过旅行站往返|
+|`server/s1 s15`|新号读章、来源、天赋与组合普攻、006 三种自然掉核、两次合成与重启核账，见 var/chain/browser|
 |`server/s1 s7d`|玩家面对面改价、锁定、确认、重放，第三人看不到报价|
 
 `tests/e2e/windows.py` 把格点换算为页面中画布的 CSS 坐标。起点、菜单、量价和回执取自可见界面及响应。对话前、切换角色后和走离时的拒绝路径见 `tests/js/test_npc_dialog.js` 及 `server/internal/session/npc_test.go`。旧安装包的指纹校验独立保留，不能用旧版安装记录代替这里的新回归。
