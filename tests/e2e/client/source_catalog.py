@@ -27,7 +27,7 @@ def prior_edition(publication):
     assert companions['cores']['1'] == [160, 25]
     companions['cores']['1'] = [40, 25]
     rows = companions.pop('combat')
-    assert len(rows) == 298 and rows['257'] == [8, 1700, 119]
+    assert rows.keys() == companions['pets'].keys() and rows['257'] == [8, 1700, 119]
     if publication['id'] == HEAD_CONTENT:
         assert fingerprint(catalog) == PHASE_15
     # Remove only the reviewed additions, even on the synthetic 232 overlays.

@@ -207,10 +207,19 @@ def projected_traits(pet, level):
         race = rules['pets'][kind][2]
         traits['innate'] = rules['innate'][race][min(6, pet['level'] // 15)]
         gear = 3 if pet.get('gear', {}).get('kind') == 1330 else 0
-        dex = 4 + level // 3
-        traits['attributes'] = dict(power=3 + level // 2 + pet.get('bonus', 0) + gear + bonus,
-                                    dex=dex, aim=5 + level // 3, luck=3 + level // 4, armor=level // 6,
-                                    base=3 + level // 2, spread=2, cooldown_ms=max(7, 23 - dex // 2) * 50)
+        focus = pet.get('focus')
+        n = 2 + level // 8
+        base = rules['pets'][kind][1]
+        state = '石化' if pet.get('petrified') else '正常' if pet['hp'] else '战死' if focus else '待复活'
+        traits.update(race=race, state=state, base_level=base, normal_limit=min(200,base+25))
+        reach, ms, _ = rules['combat'][kind]
+        dex = 4 + level // 3 + (n if focus=='敏' else 0)
+        power = 3 + level // 2
+        traits['attributes'] = dict(power=power + pet.get('bonus', 0) + gear + bonus + (n if focus=='力' else 0),
+                                    dex=dex, aim=5 + level // 3 + (n if focus=='准' else 0),
+                                    luck=3 + level // 4 + (n if focus=='运' else 0), armor=level // 6,
+                                    base=power + (1 + level//16 if focus=='力' else 0), spread=2,
+                                    reach=reach, cooldown_ms=max(350, ms - (dex-4)*50))
     return traits
 
 

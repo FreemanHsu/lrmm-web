@@ -67,6 +67,11 @@ func TestSourceUpgrade015(t *testing.T) {
 		delete(after.cores, id)
 		delete(after.pets, id)
 	}
+	// The lakeside roll changes, not the pity threshold or saved counter.
+	if before.cores[1] != [2]int{40, 25} || after.cores[1] != [2]int{160, 25} {
+		t.Fatal("unexpected lakeside roll or pity change")
+	}
+	after.cores[1] = before.cores[1]
 	if !reflect.DeepEqual(before, after) {
 		t.Fatal("review save compatibility before accepting this publication")
 	}
