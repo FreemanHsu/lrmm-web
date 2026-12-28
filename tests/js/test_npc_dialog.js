@@ -69,3 +69,20 @@ test('an abandoned response cannot authorize a window or revoke a newer contact'
   assert.deepEqual(calls,replacement?[]:[['close','shop','',10]]);
  }
 });
+
+test('the synthesis assistant has a separate contact and offers only pet care',()=>{
+ const f=scene(),{convo,game,person}=f;
+ const actor=person('assistant');
+ assert.deepEqual([actor.cell,actor.resource,actor.sprite],[[119,108],28,3]);
+ assert.deepEqual(lines(actor,game.w).map(x=>x.branch),['pet']);
+ convo.locate('assistant');
+ assert.deepEqual(f.calls,[['walk',[119,108]]]);
+ assert.equal(convo.authorized('pet','pet'),false);
+ contact(f,'assistant','pet');
+ assert.equal(convo.authorized('pet','pet'),true);
+ assert.equal(convo.authorized('travel','travel'),false);
+ game.net.contact.near=false;
+ assert.equal(convo.authorized('pet','pet'),false);
+ game.w.map='003';
+ assert.equal(roster(game.w).some(a=>a.key==='assistant'),false);
+});

@@ -155,35 +155,100 @@ function lineage(data,kind){
  }
  return lines.join('\n');
 }
+const races=['龙','恶魔','兽','鸟','虫','植物','神秘','机械'];
+function sources(pets,dex,term){
+ const seen=new Set(dex.pets.map(p=>p.kind));
+ return pets.flatMap(p=>{
+  const label='#'+p.kind+' '+p.name+' · '+races[p.race]+' · Lv.'+p.level+
+   (seen.has(p.kind)?' · 已收录':' · 未收录');
+  const maps=[...new Set((p.sites||[]).map(s=>s.map))];
+  if(!label.includes(term)&&!maps.some(m=>m.includes(term)))return [];
+  return [[String(p.kind),label+'\n'+(maps.length?'地图 '+maps.join('、'):p.core_pity?'暂无猎场记录':'无野外核心')]];
+ });
+}
+function sourceDetail(p,misses){
+ if(!p)return '点选宠物，查看核心掉落与巡逻参考点。';
+ const lines=[p.name+' · '+races[p.race]+' · Lv.'+p.level];
+ if(!p.core_pity)return lines.concat('无野外核心，请查已知配方。').join('\n');
+ lines.push('核心 '+p.core_rate+'‰ · 第 '+p.core_pity+' 次保底 · 已连续未掉 '+misses+' 次');
+ if(!p.sites?.length)lines.push('暂无猎场记录。');
+ else{
+  lines.push('巡逻参考点（怪物会移动）');
+  for(const s of p.sites)lines.push(s.map+'  ('+s.cell.join(', ')+')'+(s.boss?'  首领':'')+' ×'+s.count);
+ }
+ return lines.join('\n');
+}
+function recipeDetail(data,key){
+ const rows=data.dex.recipes,r=rows.find(x=>x.main+'+'+x.sub===key);
+ if(!r)return '点选已知配方，查看双亲、持有情况与下一步。';
+ const name=k=>data.names[k]||'#'+k;
+ const parent=(role,kind,required)=>{
+  const owned=(data.list||[]).filter(p=>p.kind===kind);
+  const status=owned.map(p=>({team:'出战',vault:'仓库',pocket:'口袋'})[p.place]+(p.slot+1)+' Lv.'+p.level+
+   (!p.hp?' 待复活':p.level<required?' 待培养':p.gear?.kind?' 待卸装':''));
+  return role+' '+name(kind)+' Lv.'+required+' · '+(status.join('、')||'未持有');
+ };
+ const lines=[parent('主',r.main,r.main_level),parent('副',r.sub,r.sub_level),'→ '+name(r.kind)+' · '+r.cost+' GP'];
+ for(const next of rows.filter(x=>x.main===r.kind||x.sub===r.kind))
+  lines.push('下一步 · 主 '+name(next.main)+' + 副 '+name(next.sub)+' → '+name(next.kind));
+ return lines.join('\n');
+}
 class Collection {
  constructor(game,ui,parent){
   const {make,button,line}=ui;
   const panel=this.panel=make('details','compendium');
   this.title=make('summary','dex-progress','宠物与合成图鉴');
   const filter=this.filter=make('input','dex-filter');
-  filter.type='search';filter.placeholder='名称或编号';filter.setAttribute('aria-label','查找已发现的图鉴');
+  filter.type='search';filter.setAttribute('aria-label','查找图鉴');
   const kind=this.kind=make('select','dex-view');kind.setAttribute('aria-label','图鉴类别');
-  options(kind,[['pets','宠物'],['recipes','有向配方']]);
+  options(kind,[['pets','已收录'],['sources','核心来源'],['recipes','已知配方']]);
   this.lineage=make('div','pet-lineage');
   this.list=make('ol','dex-records');this.hint=make('small','dex-clues');
   const volumes=this.volumes=make('select','dex-volumes');
   volumes.setAttribute('aria-label','选择配方书');
   this.read=button('dex-read','阅读',()=>{
+   this.allow();
    if(!this.read.disabled)game.net.game('pet_read',{target:volumes.value});
   });
   this.game=game;this.ui=ui;
-  filter.oninput=kind.onchange=()=>this.draw();
+  filter.oninput=kind.onchange=()=>{this.focusKey=null;this.draw()};
   volumes.onchange=()=>this.allow();
   panel.ontoggle=()=>this.draw();
-  panel.append(this.title,line(kind,filter),this.lineage,this.list,this.hint,make('strong','','配方书架 · 057 修灯人阿澜'),
-   make('small','','收集双亲、完成任务或首次合成都能解锁配方。回阿澜处阅读已开放的书页，永久记入角色图鉴。'),line(volumes,this.read));
+  this.shelf=make('strong','','配方书架 · 057 合成助手或阿澜');
+  panel.append(this.title,line(kind,filter),this.lineage,this.list,this.shelf,
+   make('small','','连续合成从两章免费配方开始。读完各章，在已知配方里点选双亲，去核心来源查地图。'),line(volumes,this.read),this.hint);
   parent.append(panel);
  }
  clear(){
-  this.focusKind=null;this.lineage.textContent='';
+  this.focusKey=this.guide=this.loading=null;this.lineage.textContent='';
   this.panel.open=false;this.filter.value='';this.data=null;this.list.replaceChildren();
   this.volumes.replaceChildren();this.hint.textContent='';this.title.textContent='宠物与合成图鉴';
   this.read.disabled=true;this.key=null;
+ }
+ open(view){
+  this.launch?.(document.activeElement);
+  this.panel.open=true;this.kind.value=view;this.filter.value='';this.focusKey=null;
+  if(view==='recipes'){
+   const next=this.data?.books.find(b=>b.quest<0&&!b.read);
+   if(next)this.volumes.value=String(next.quest);
+   this.allow();
+  }
+  this.draw();
+  this.panel.scrollIntoView({block:'start'});
+ }
+ async load(){
+  const request=this.loading=this.game.net.request('pet-guide');
+  try{
+   const result=await request;
+   if(this.loading!==request)return;
+   this.guide=result.pets;
+  }catch{
+   if(this.loading!==request)return;
+   this.list.replaceChildren(this.ui.make('li','','读取失败，请重新打开图鉴。'));
+  }finally{
+   if(this.loading===request)this.loading=null;
+  }
+  if(this.guide)this.draw();
  }
  allow(){
   const p=this.data?.books.find(b=>String(b.quest)===this.volumes.value);
@@ -193,35 +258,45 @@ class Collection {
   this.data=data;
   if(!data?.dex||!data.books)return this.clear();
   const d=data.dex;
-  if(this.panel.open)this.lineage.textContent=lineage(data,this.focusKind);
+  if(this.panel.open)this.details();
   const key=JSON.stringify([d,data.books]);
   if(this.key!==key){
    this.key=key;
    this.title.textContent='图鉴 · 宠物 '+d.pets.length+'/'+d.total+' · 配方 '+d.recipes.length+'/'+d.recipes_total;
-   options(this.volumes,data.books.map(v=>[String(v.quest),v.title+' · '+(v.read?'已收录':v.ready?'可读':'完成任务 '+v.quest)]));
+   options(this.volumes,data.books.map(v=>[String(v.quest),v.title+' · '+(v.read?'已收录':v.quest<0?'免费':v.ready?'可读':'完成任务 '+v.quest)]));
    this.hint.textContent=d.hints.map(h=>'Lv.'+h.level+' '+h.text).join('\n');
    this.draw();
   }
   this.allow();
  }
+ details(){
+  const key=this.focusKey,kind=Number(key);
+  const value=this.kind.value==='sources'?sourceDetail(this.guide?.find(p=>p.kind===kind),this.data.pity?.[kind]||0):
+   this.kind.value==='recipes'?recipeDetail(this.data,key):lineage(this.data,kind);
+  if(value!==this.lineage.textContent)this.lineage.textContent=value;
+ }
  draw(){
   if(!this.panel.open||!this.data)return;
-  const lines=bookRows(this.data,this.kind.value,this.filter.value.trim());
-  this.lineage.hidden=this.kind.value!=='pets';
-  this.lineage.textContent=lineage(this.data,this.focusKind);
+  const wild=this.kind.value==='sources',term=this.filter.value.trim();
+  this.filter.placeholder=wild?'名称、编号或地图':'名称或编号';
+  this.details();
+  if(wild&&!this.guide){
+   this.list.replaceChildren(this.ui.make('li','','正在读取核心来源…'));
+   if(!this.loading)this.load();
+   return;
+  }
+  const lines=wild?sources(this.guide,this.data.dex,term):bookRows(this.data,this.kind.value,term);
   this.list.replaceChildren(...lines.map(([k,v])=>{
    const li=this.ui.make('li');li.dataset.key=k;
-   if(this.kind.value==='pets'){
-    const b=this.ui.make('button','',v);b.type='button';
-    b.onclick=()=>{this.focusKind=Number(k);this.lineage.textContent=lineage(this.data,this.focusKind)};
-    li.append(b);
-   }else li.textContent=v;
+   const b=this.ui.make('button','',v);b.type='button';
+   b.onclick=()=>{this.focusKey=k;this.details()};
+   li.append(b);
    return li;
   }));
   if(!lines.length)this.list.append(this.ui.make('li','','暂无符合条件的记录。'));
  }
 }
-const api={Workshop,Collection,detail,parts,command,current,bookRows,lineage};
+const api={Workshop,Collection,detail,parts,command,current,bookRows,lineage,sources,sourceDetail,recipeDetail};
 if(typeof module==='object'&&module.exports)module.exports=api;
 else root.RemakeCollection=api;
 })(globalThis);

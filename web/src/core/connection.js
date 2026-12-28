@@ -176,20 +176,20 @@ function combatFeedback(previous,next){
 }
 // A branch is selected explicitly. Opening a panel or receiving a quote
 // never sends an order or grants permission to write.
-function serviceFor(action,target,g){
+function serviceFor(action,target,g,contact){
  switch(action){
   case 'buy': case 'sell':return ['shop',action];
   case 'craft': case 'enhance':return ['shop','workshop'];
   case 'pet_pocket': case 'pet_team':
    return g.pets?.list?.some(p=>p.id===target&&p.place==='vault')?['storage','storage']:null;
   case 'deposit': case 'withdraw': case 'bank_in': case 'bank_out': case 'pet_vault':return ['storage','storage'];
-  case 'pet_mix': case 'pet_revive': case 'pet_read':return ['pet','pet'];
+  case 'pet_mix': case 'pet_revive': case 'pet_read':return [contact?.target==='assistant'?'assistant':'pet','pet'];
   case 'quest_start': case 'quest_finish':return ['quest:'+target,'quest'];
   case 'travel':return ['travel','travel'];
  }
 }
 function contactNear(w,target){
- if(target==='pet')return w.game.pets?.near;
+ if(target==='pet'||target==='assistant')return w.game.pets?.near;
  if(target==='travel')return w.travel?.near;
  if(target.startsWith('quest:'))return w.game.quests?.rows?.find(q=>'quest:'+q.id===target)?.near;
  return w.game.economy?.[target]?.near;
@@ -409,7 +409,7 @@ class RemakeConnection {
   const {epoch,version,entry_generation}=s,request_id=crypto.randomUUID();
   const body={...fields,epoch,version,entry_generation,asset_version:s.world.game.version,request_id,action};
   delete body.contact_revision;
-  const service=serviceFor(action,fields.target,s.world.game);
+  const service=serviceFor(action,fields.target,s.world.game,this.contact);
   if(service){
    const n=this.contact;
    if(!n||n.target!==service[0]||n.branch!==service[1])return this.gameNote(errors.NPC_REQUIRED);

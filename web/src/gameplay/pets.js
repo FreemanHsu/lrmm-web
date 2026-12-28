@@ -225,7 +225,9 @@ class RemakePets {
   dialog.append(make('b','','确认使用以下双亲尝试合成？'),this.review,line(
    button('pet-cancel','取消',()=>{this.cancel();this.paint()}),button('pet-confirm','确认合成',()=>this.mix(true))));
   const status=make('div','pet-status');status.setAttribute('role','status');
-  this.panel.append(line(make('strong','','宠物管理'),service),
+  this.panel.append(line(service,button('pet-assistant','找合成助手',()=>game.npcs.locate('assistant'))),
+   line(button('pet-sources','核心图鉴',()=>this.dex.open('sources')),
+    button('pet-books','连续合成',()=>this.dex.open('recipes'))),
    make('small','pet-location'),make('b','pet-starter'),line(grant(2),grant(85)),
    make('small','pet-pity'),make('strong','pet-count'),this.slots.node,line(this.list),
    // Keep the main actions above the variable-height selection details.
@@ -496,9 +498,10 @@ class RemakePets {
    if(r.next_xp)root.BattleHUD.meter(c.xp,'实际 Lv.'+r.level,r.xp,r.next_xp);
   }
   const care=game.npcs.authorized('pet','pet');
-  set(el('pet-location'),(care?'复活与合成已开启':'复活与合成请找修灯人阿澜')+' · '+(this.vaultReady()?'仓库已开启':'存取请找仓库管理员'));
+  set(el('pet-location'),(care?'复活、合成与阅读已开启':'复活、合成可找 057 合成助手 (119,108) 或阿澜')+' · '+(this.vaultReady()?'仓库已开启':'存取请找仓库管理员'));
   set(el('pet-approach'),w.map==='057'?'寻找修灯人阿澜':'前往 057');
   el('pet-approach').disabled=care;
+  el('pet-assistant').disabled=care;
   set(el('pet-starter'),data.granted?'新手宠物已领':'新手宠物 · 限选一只，领取后进入口袋');
   for(const k of [2,85]){
    set(el('pet-grant-'+k),'领取'+this.name(k));allow('grant-'+k,!data.granted);
