@@ -150,6 +150,7 @@ type lease struct {
 	skills          map[string]any
 	skillTime       int64
 	solo            string
+	members         []string // immutable attack roster, nil for single actor or full party
 	trails          map[string]*petMotion
 	assets          store.Assets
 	target, message string

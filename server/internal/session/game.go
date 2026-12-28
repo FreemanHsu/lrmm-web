@@ -101,7 +101,7 @@ func (l *lease) gameView() map[string]any {
 		"economy": economy.View(l.service.atlas, c, a, l.service.now().UnixMilli()),
 		"weapon":  a.Gear["weapon"].Kind, "armor": a.Gear["armor"].Kind,
 		"version": a.Version, "points": a.Points, "auto": a.Auto, "bag": bag, "grants": a.Grants,
-		"solo": l.solo, "target": l.target, "rest": l.resting, "message": l.message, "max_hp": combat.MaxHP(c), "max_mp": combat.MaxMP(c), "next_xp": combat.NextXP(c.Level)}
+		"solo": l.solo, "members": l.members, "target": l.target, "rest": l.resting, "message": l.message, "max_hp": combat.MaxHP(c), "max_mp": combat.MaxMP(c), "next_xp": combat.NextXP(c.Level)}
 }
 
 func (l *lease) observe(now int64) {
@@ -328,6 +328,13 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		if code := quests.Apply(s.atlas, &ch, r.Action, r.Target); code != "" {
 			return failure(409, code)
 		}
+	case "group_attack":
+		origin, ok := l.groupOrigin(r.Members)
+		if !ok || !s.arena.InView(ch.Hero, r.Target) || !s.arena.CanAttack(origin, r.Target) {
+			return failure(409, "INVALID_TARGET")
+		}
+		target, solo, rest = r.Target, r.Members[0], false
+		ch.Op.Result = "编组攻击"
 	case "pet_attack":
 		m := l.pet(r.Target)
 		if m == nil {
@@ -344,7 +351,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		if l.pet(r.Target) == nil {
 			return failure(409, "INVALID_TARGET")
 		}
-		if solo == r.Target {
+		if solo == r.Target || slices.Contains(l.members, r.Target) {
 			target, solo = "", ""
 		}
 		ch.Op.Result = "宠物跟随"
@@ -417,7 +424,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 			return failure(409, code)
 		}
 	}
-	interrupt := r.Action == "stop" || r.Action == "rest" || r.Action == "pet_attack" || r.Action == "hero_attack" || position(ch.Hero) != position(l.actor)
+	interrupt := r.Action == "stop" || r.Action == "rest" || r.Action == "pet_attack" || r.Action == "hero_attack" || r.Action == "group_attack" || position(ch.Hero) != position(l.actor)
 	var interrupted bool
 	var casting combat.Effect
 	if interrupt {
@@ -438,6 +445,13 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 	}
 	if r.Action == "use" && r.Mode == "auto" {
 		l.autoPotionAt = ch.Now + 1200
+	}
+	if solo != l.solo || target == "" || r.Action == "pet_attack" || r.Action == "hero_attack" {
+		l.members = nil
+	}
+	if r.Action == "group_attack" {
+		l.members = slices.Clone(r.Members)
+		l.holdPets()
 	}
 	l.target, l.resting, l.solo = target, rest, solo
 	if r.Action == "pet_follow" || r.Action == "pet_attack" {
@@ -515,7 +529,7 @@ func (l *lease) acceptGame(ch store.Change) {
 	if position(l.actor) != position(ch.Hero) {
 		l.motion.Pos = position(ch.Hero)
 		l.motion.Stop()
-		l.target, l.resting, l.solo = "", false, ""
+		l.target, l.resting, l.solo, l.members = "", false, "", nil
 		l.trails = nil
 		l.state.EntryGeneration++
 		l.peers = map[string]publicActor{}
@@ -603,7 +617,7 @@ func (s *Service) battle(active []*lease, now int64) {
 				}
 			}
 			for _, award := range shares[c.ID] {
-				s.applyShare(&ch, l.solo, award)
+				s.applyShare(&ch, l.solo, award, l.members...)
 			}
 			if o.Dead {
 				recoverHero(&ch)
@@ -646,7 +660,7 @@ func (s *Service) battle(active []*lease, now int64) {
 			l.effects = append(l.effects, o.Effects...)
 			if o.Stop {
 				l.effects = append(l.effects, personal("stop", l.actor.ID, 0))
-				l.solo = ""
+				l.solo, l.members = "", nil
 				l.target = ""
 			}
 			l.acceptGame(ch)

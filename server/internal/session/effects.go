@@ -46,6 +46,14 @@ func (l *lease) actionEffects(r Request, casting combat.Effect, interrupted bool
 		if e, ok := l.service.arena.Casting(l.actor.ID); ok {
 			l.effects = append(l.effects, e)
 		}
+	case "group_attack":
+		for _, member := range r.Members {
+			kind, id := "pet", member
+			if member == combat.HeroOnly {
+				kind, id = "hero", l.actor.ID
+			}
+			l.effects = append(l.effects, combat.Effect{Kind: "attack", SourceKind: kind, Source: id, TargetKind: "monster", Target: r.Target})
+		}
 	case "attack", "pet_attack", "hero_attack":
 		e := combat.Effect{Kind: "attack", SourceKind: "hero", Source: l.actor.ID, TargetKind: "monster", Target: r.Target}
 		if r.Action == "pet_attack" {

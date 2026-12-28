@@ -344,3 +344,30 @@ func BenchmarkHabitatCrowd(b *testing.B) {
 		})
 	}
 }
+
+func TestSelectedSwings(t *testing.T) {
+	a, p, i := habitatFixture(t, "003", 494)
+	p.Target = a.zones["003"][i].ID
+	for slot, id := range []string{"p1", "p2", "p3"} {
+		p.Team = append(p.Team, Companion{Pet: store.Pet{ID: id, Slot: slot, Level: 1, HP: 100, MaxHP: 100}, Cell: p.Hero.Cell})
+	}
+	for _, tc := range []struct{ ids, want []string }{
+		{[]string{HeroOnly, "p2"}, []string{"a", "p2"}},
+		{[]string{"p1", "p3"}, []string{"p1", "p3"}},
+		{[]string{"p2", "p3", "p1"}, []string{"p1", "p2", "p3"}},
+	} {
+		p.Solo, p.Members = tc.ids[0], tc.ids
+		b := a.Clone()
+		var got []string
+		for _, o := range b.Step([]Player{p}) {
+			for _, e := range o.Effects {
+				if e.Target == p.Target {
+					got = append(got, e.Source)
+				}
+			}
+		}
+		if !slices.Equal(got, tc.want) {
+			t.Fatal(tc, got)
+		}
+	}
+}

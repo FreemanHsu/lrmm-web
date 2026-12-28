@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
+	"slices"
 )
 
 // HeroOnly is a transient selection. Persistent pet IDs are hex strings.
@@ -62,7 +63,7 @@ func (a *Arena) swings(p Player, m *Monster, o *Outcome, roll func(int) int) boo
 		hit(p.Hero.ID, "hero", "", hero(p.Hero))
 	}
 	for _, pet := range p.Team {
-		if pet.HP <= 0 || (p.Solo != "" && p.Solo != pet.ID) || distance(pet.Cell, m.Cell) > Reach || !a.line(m.zone, pet.Cell, m.Cell) {
+		if pet.HP <= 0 || (p.Solo != "" && p.Solo != pet.ID && !slices.Contains(p.Members, pet.ID)) || distance(pet.Cell, m.Cell) > Reach || !a.line(m.zone, pet.Cell, m.Cell) {
 			continue
 		}
 		hit(pet.ID, "pet", fmt.Sprintf("宠%d · ", pet.Slot+1), ally(pet))

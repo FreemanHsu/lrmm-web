@@ -10,7 +10,7 @@ import (
 )
 
 func (l *lease) combatant() combat.Player {
-	return combat.Player{Team: l.crew(), Solo: l.solo, Hero: economy.Effective(l.actor, l.assets), Target: l.target, Rest: l.resting, Paused: l.pending != nil}
+	return combat.Player{Team: l.crew(), Solo: l.solo, Members: l.members, Hero: economy.Effective(l.actor, l.assets), Target: l.target, Rest: l.resting, Paused: l.pending != nil}
 }
 
 // Movement is not an asset transaction. The cast already charged its resource

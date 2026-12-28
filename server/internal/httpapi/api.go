@@ -79,7 +79,7 @@ var fields = map[string][]string{
 	"/api/social/view":          {"epoch", "entry_generation", "before"},
 	"/api/social":               {"epoch", "entry_generation", "request_id", "action", "target", "channel", "text", "scope"},
 	"/api/npc":                  {"epoch", "entry_generation", "action", "target", "branch", "contact_revision"},
-	"/api/game":                 {"epoch", "version", "entry_generation", "contact_revision", "asset_version", "request_id", "action", "target", "amount", "npc", "quote", "price", "confirm", "slot", "lines", "other", "key", "mode"},
+	"/api/game":                 {"epoch", "version", "entry_generation", "contact_revision", "asset_version", "request_id", "action", "members", "target", "amount", "npc", "quote", "price", "confirm", "slot", "lines", "other", "key", "mode"},
 	"/api/move":                 {"epoch", "version", "entry_generation", "input_seq", "action", "x", "y", "destination", "target", "members"},
 	"/api/login":                {"account", "password", "request_id"},
 	"/api/characters/templates": {"epoch", "selection_id"},
@@ -135,7 +135,20 @@ func decode(raw []byte, allowed []string, req *session.Request) bool {
 		return false
 	}
 	if keys["members"] {
-		if req.Action != "pet_group_move" || keys["target"] || keys["destination"] || len(req.Members) < 1 || len(req.Members) > 3 {
+		switch req.Action {
+		case "pet_group_move":
+			if keys["target"] || keys["destination"] || len(req.Members) < 1 || len(req.Members) > 3 || !slices.Contains(allowed, "input_seq") {
+				return false
+			}
+		case "group_move":
+			if keys["target"] || keys["destination"] || len(req.Members) < 2 || len(req.Members) > 4 || req.Members[0] != "hero" || !slices.Contains(allowed, "input_seq") {
+				return false
+			}
+		case "group_attack":
+			if !slices.Contains(allowed, "asset_version") || req.Target == "" || len(req.Members) < 2 || len(req.Members) > 4 || slices.Contains(req.Members[1:], "hero") {
+				return false
+			}
+		default:
 			return false
 		}
 		for i, member := range req.Members {
@@ -143,7 +156,7 @@ func decode(raw []byte, allowed []string, req *session.Request) bool {
 				return false
 			}
 		}
-	} else if req.Action == "pet_group_move" {
+	} else if req.Action == "pet_group_move" || req.Action == "group_move" || req.Action == "group_attack" {
 		return false
 	}
 	return true

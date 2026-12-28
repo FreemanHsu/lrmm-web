@@ -79,10 +79,10 @@ func (s *Service) payouts(active []*lease, outcomes []combat.Outcome) (map[strin
 	return byActor, next
 }
 
-func divideXP(a *store.Assets, solo string, row *store.Settlement) {
+func divideXP(a *store.Assets, solo string, row *store.Settlement, members ...string) {
 	var eligible []*store.Pet
 	for i, p := range a.Pets {
-		if p.Place == "team" && p.HP > 0 && p.Level < growth.MaxLevel && (solo == "" || p.ID == solo) {
+		if p.Place == "team" && p.HP > 0 && p.Level < growth.MaxLevel && (solo == "" || p.ID == solo || slices.Contains(members, p.ID)) {
 			eligible = append(eligible, &a.Pets[i])
 		}
 	}
@@ -96,12 +96,12 @@ func divideXP(a *store.Assets, solo string, row *store.Settlement) {
 	row.HeroXP = hero
 }
 
-func (s *Service) applyShare(ch *store.Change, solo string, award payout) {
+func (s *Service) applyShare(ch *store.Change, solo string, award payout, members ...string) {
 	r := award.row
 	quests.Credit(&ch.Assets, ch.Hero.Map, r.Kind)
 	r.PetCursor = ch.Assets.PetCursor
 	pool := r.HeroXP
-	divideXP(&ch.Assets, solo, &r)
+	divideXP(&ch.Assets, solo, &r, members...)
 	if pool > r.HeroXP {
 		ch.Assets.PetCursor = (r.PetCursor + 1) % 6
 	}

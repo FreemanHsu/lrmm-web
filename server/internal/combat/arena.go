@@ -26,6 +26,7 @@ type Player struct {
 	PartyVersion           int64  `json:"-"`
 	Team                   []Companion
 	Solo                   string
+	Members                []string // explicit group, with Solo as its range and retaliation anchor
 	Hero                   store.Character
 	Target                 string
 	Rest                   bool

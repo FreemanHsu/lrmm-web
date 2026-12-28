@@ -67,7 +67,7 @@ func (l *lease) publicPets() []publicPet {
 			continue
 		}
 		target := l.target
-		if v.HP == 0 || (l.solo != "" && l.solo != v.ID) {
+		if v.HP == 0 || (l.solo != "" && l.solo != v.ID && !slices.Contains(l.members, v.ID)) {
 			target = ""
 		}
 		out = append(out, publicPet{v.ID, v.Kind, v.Slot, v.Level, v.HP, v.MaxHP, v.Cell, target, m.Moving})
@@ -90,14 +90,19 @@ func (l *lease) resetTeam() {
 			m.Stop()
 			m.alone = false
 			if l.solo == v.ID {
-				l.solo, l.target = "", ""
+				l.solo, l.target, l.members = "", "", nil
 			}
 		}
 		next[v.ID] = m
 	}
 	l.trails = next
+	if len(l.members) > 0 {
+		if _, ok := l.groupOrigin(l.members); !ok {
+			l.solo, l.target, l.members = "", "", nil
+		}
+	}
 	if l.solo != "" && l.solo != combat.HeroOnly && next[l.solo] == nil {
-		l.solo, l.target = "", ""
+		l.solo, l.target, l.members = "", "", nil
 	}
 }
 
@@ -135,8 +140,8 @@ func (l *lease) directPets(ids []string, dst maps.Cell) error {
 	}
 	for i, id := range ids {
 		*l.trails[id] = plans[i]
-		if l.solo == id {
-			l.solo, l.target = "", ""
+		if l.solo == id || slices.Contains(l.members, id) {
+			l.solo, l.target, l.members = "", "", nil
 		}
 	}
 	return nil
@@ -162,7 +167,7 @@ func (l *lease) leash() {
 		m.alone = false
 		m.Stop()
 	}
-	l.solo = ""
+	l.solo, l.members = "", nil
 }
 
 // Followers use the same graph, gates, speed and movement credit as the hero.
@@ -243,4 +248,26 @@ func (l *lease) castSpell(a *combat.Arena, ch *store.Change, r Request) string {
 		return code
 	}
 	return "INVALID_PET"
+}
+
+// A group follows its first member's reach. Validate every instance before
+// changing any motion. Slot occupants can change during an in-flight order.
+func (l *lease) groupOrigin(ids []string) (store.Character, bool) {
+	origin := l.actor
+	if len(ids) < 2 || len(ids) > 4 {
+		return origin, false
+	}
+	for i, id := range ids {
+		if i == 0 && id == combat.HeroOnly {
+			continue
+		}
+		m := l.pet(id)
+		if id == "" || id == combat.HeroOnly || m == nil || slices.Contains(ids[:i], id) || m.Pos.Map != l.actor.Map || m.Pos.Layer != l.actor.EntryLayer {
+			return origin, false
+		}
+		if i == 0 {
+			origin.Cell = m.Pos.Cell
+		}
+	}
+	return origin, true
 }
