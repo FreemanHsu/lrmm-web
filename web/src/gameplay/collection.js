@@ -151,7 +151,7 @@ function lineage(data,kind){
  lines.push('当前持有 '+pets.length+' 只');
  for(const p of pets){
   lines.push(({team:'出战',pocket:'口袋',vault:'仓库'})[p.place]+(p.slot+1)+' · Lv.'+p.level+
-   ' · 成长 '+(p.iv>0?'+':'')+(p.iv||0)+'% · 额外力量 +'+p.bonus+(p.bound?' · 绑定':''));
+   (p.focus?' · ['+p.focus+'] '+p.sex+' '+p.state:'')+' · 成长 '+(p.iv>0?'+':'')+(p.iv||0)+'% · 额外力量 +'+p.bonus+(p.bound?' · 绑定':''));
  }
  return lines.join('\n');
 }
@@ -185,7 +185,7 @@ function recipeDetail(data,key){
  const parent=(role,kind,required)=>{
   const owned=(data.list||[]).filter(p=>p.kind===kind);
   const status=owned.map(p=>({team:'出战',vault:'仓库',pocket:'口袋'})[p.place]+(p.slot+1)+' Lv.'+p.level+
-   (!p.hp?' 待复活':p.level<required?' 待培养':p.gear?.kind?' 待卸装':''));
+   (p.petrified||!p.hp?' 待复活':p.level<required?' 待培养':p.gear?.kind?' 待卸装':''));
   return role+' '+name(kind)+' Lv.'+required+' · '+(status.join('、')||'未持有');
  };
  const lines=[parent('主',r.main,r.main_level),parent('副',r.sub,r.sub_level),'→ '+name(r.kind)+' · '+r.cost+' GP'];

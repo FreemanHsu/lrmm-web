@@ -16,13 +16,17 @@ type recipe struct{ result, mainGrade, subGrade int }
 
 // Keep the durable fields at the root of each private roster entry.
 type rosterEntry struct {
-	Attributes combat.PetAttributes `json:"attributes"`
-	Innate     combat.InnateSkill   `json:"innate"`
-	Role       string               `json:"role"`
-	Affinity   string               `json:"affinity"`
-	PowerBonus int                  `json:"power_bonus"`
-	CoreRate   int                  `json:"core_rate"`
-	CorePity   int                  `json:"core_pity"`
+	Race        int                  `json:"race"`
+	BaseLevel   int                  `json:"base_level"`
+	NormalLimit int                  `json:"normal_limit"`
+	State       string               `json:"state"`
+	Attributes  combat.PetAttributes `json:"attributes"`
+	Innate      combat.InnateSkill   `json:"innate"`
+	Role        string               `json:"role"`
+	Affinity    string               `json:"affinity"`
+	PowerBonus  int                  `json:"power_bonus"`
+	CoreRate    int                  `json:"core_rate"`
+	CorePity    int                  `json:"core_pity"`
 	store.Pet
 	EffectiveLevel int `json:"effective_level"`
 	EffectiveHP    int `json:"effective_hp"`
@@ -86,7 +90,7 @@ func inspect(main, sub store.Pet, near bool, skill int, gold string, boundGold i
 		v.code, v.Reason = "TOO_FAR", "请前往 057 出生点附近"
 	case main.Place != "pocket" || sub.Place != "pocket":
 		v.code, v.Reason = "NOT_IN_POCKET", "请将两只宠物放入口袋"
-	case main.HP <= 0 || sub.HP <= 0:
+	case !main.Alive() || !sub.Alive():
 		v.code, v.Reason = "PET_DEAD", "请先复活两只素材宠物"
 	case main.Gear.ID != "" || sub.Gear.ID != "":
 		v.code, v.Reason = "PET_EQUIPPED", "请先卸下宠物装备"
@@ -108,7 +112,17 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 		r := role(p.Kind)
 		rate, pity := rates(p.Kind)
 		actor := combat.Companion{Pet: e, Race: Race(p.Kind), GearPower: GearBonus(p) + PowerBonus(e)}
-		list[i] = rosterEntry{Attributes: actor.Attributes(), Innate: combat.Innate(actor.Race, p.Level),
+		base := species[p.Kind].level
+		state := "正常"
+		switch {
+		case p.Petrified:
+			state = "石化"
+		case !p.Alive() && p.Origin == "":
+			state = "待复活"
+		case !p.Alive():
+			state = "战死"
+		}
+		list[i] = rosterEntry{Race: actor.Race, BaseLevel: base, NormalLimit: min(200, base+25), State: state, Attributes: actor.Attributes(), Innate: combat.Innate(actor.Race, p.Level),
 			Role: r.role, Affinity: r.affinity, PowerBonus: PowerBonus(e), CoreRate: rate, CorePity: pity, Pet: p, EffectiveLevel: e.Level, EffectiveHP: e.HP, EffectiveMP: e.MP,
 			EffectiveMaxHP: e.MaxHP, EffectiveMaxMP: e.MaxMP, NextXP: growth.PetNextXP(p.Level, combat.NextXP)}
 	}

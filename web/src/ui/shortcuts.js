@@ -84,7 +84,7 @@ function activate(game,choice){
   net.game('use',{target:choice.item.id});
  }else{
   const pet=game.pets.selected();
-  if(!pet||!(pet.hp>0))return '请先选择一只存活的宠物。';
+  if(!pet||pet.petrified||!(pet.hp>0))return '请先选择一只存活的宠物。';
   if(['hp','mp'].includes(choice.key)){
    const kind=choice.key==='hp'?8344:8345;
    if(!(w.game.bag||[]).some(i=>i.kind===kind&&i.qty>0))return '请先补充'+potions[kind]+'。';

@@ -57,7 +57,7 @@ func TestCoreAssetBoundaryPartyPity(t *testing.T) {
 		}
 	}
 	for range 20 {
-		if !pets.Pickup(&first.assets, 2) {
+		if !pets.PickupCore(&first.assets, 2) {
 			t.Fatal("fill pocket")
 		}
 	}
@@ -72,7 +72,7 @@ func TestCoreAssetBoundaryPartyPity(t *testing.T) {
 	}
 
 	// Free one middle pocket slot by deploying a live pet. The equipment bag stays full.
-	first.assets.Pets[7].HP = 1
+	first.assets.Pets[7].Petrified = false
 	move := first.change(6200, "pet_team")
 	if code := pets.Apply(s.atlas, &move, pets.Command{Action: "pet_team", Target: first.assets.Pets[7].ID, Slot: 0}, nil); code != "" {
 		t.Fatal(code)
@@ -87,7 +87,7 @@ func TestCoreAssetBoundaryPartyPity(t *testing.T) {
 		t.Fatal("core blocked by item bag", code)
 	}
 	got := ch.Assets.Pets[20]
-	if got.Slot != 7 || got.Kind != 194 || got.Place != "pocket" || got.HP != 0 || got.MP != 0 || got.ID == "" || !ch.Assets.PetDex[194] || first.assets.PetDex[194] {
+	if got.Slot != 7 || got.Kind != 194 || got.Place != "pocket" || !got.Petrified || got.HP != got.MaxHP || got.MP != got.MaxMP || got.ID == "" || !ch.Assets.PetDex[194] || first.assets.PetDex[194] {
 		t.Fatal("unexpected core or leaked candidate", got)
 	}
 	first.acceptGame(ch)

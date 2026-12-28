@@ -14,7 +14,7 @@ func TestPetReviveAfterPriceChange(t *testing.T) {
 	l := contactFixture(t)
 	l.actor.Gold, l.actor.Level = "1000", 1
 	l.assets.BoundGold = 1000
-	if !pets.Pickup(&l.assets, 2) {
+	if !pets.PickupCore(&l.assets, 2) {
 		t.Fatal("missing core")
 	}
 	n := openService(t, l, "pet", "pet")
@@ -79,7 +79,7 @@ func TestControlledMixAndPity(t *testing.T) {
 	// Isolated store fixture, never used by the browser or a running service.
 	fixture := l.change(s.now().UnixMilli(), "controlled_core")
 	fixture.Op.RequestID, fixture.Op.Digest = nonce(), digest("/api/game", req("controlled", "85"))
-	if !pets.Pickup(&fixture.Assets, 85) {
+	if !pets.PickupCore(&fixture.Assets, 85) {
 		t.Fatal("core fixture")
 	}
 	miss := func(n int) int { return n - 1 }
@@ -115,7 +115,7 @@ func TestControlledMixAndPity(t *testing.T) {
 		stale := req("pet_revive", y)
 		stale.Price = price
 		check(t, play(stale), 409, "PRICE_CHANGED")
-		if l.actor.Gold != "1000" || l.assets.Version != saved.Version || l.assets.Pets[1].HP != 0 {
+		if l.actor.Gold != "1000" || l.assets.Version != saved.Version || !l.assets.Pets[1].Petrified || l.assets.Pets[1] != saved.Pets[1] {
 			t.Fatal("stale revival changed assets")
 		}
 	}

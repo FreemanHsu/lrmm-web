@@ -80,8 +80,10 @@ func TestPetCommit(t *testing.T) {
 	c = nextChange(c)
 	c.Pickup = d.ID
 	q := samplePet(85, "pocket", 0)
+	q.Origin, q.Focus, q.Sex, q.Petrified = "核心", "力", "雄", true
+	q.HP, q.MP = q.MaxHP, q.MaxMP
 	live := q
-	live.HP = 1
+	live.Petrified = false
 	for _, pets := range [][]Pet{{p}, {p, live}, {p, samplePet(2, "pocket", 0)}, {p, samplePet(85, "vault", 0)}, {q, samplePet(85, "pocket", 1)}, {p, q, samplePet(85, "pocket", 1)}} {
 		c.Assets.Pets = pets
 		wantCode(t, commit(c), "INVALID_ASSETS")
@@ -127,7 +129,7 @@ func TestPetCommit(t *testing.T) {
 	check(t, s.pool.QueryRow(ctx, `SELECT
 		(SELECT count(*)=3 AND count(prior)=2 AND count(current_state)=1 FROM pet_ledger WHERE character_id::text=$1 AND version=5)
 		AND EXISTS(SELECT FROM pet_ledger t JOIN pickups x ON t.character_id=x.picked_by AND t.version=x.version
-			WHERE x.drop_id=$2 AND t.pet_id=$3 AND t.prior IS NULL AND t.current_state->>'kind'='85' AND t.current_state->>'hp'='0')
+			WHERE x.drop_id=$2 AND t.pet_id=$3 AND t.prior IS NULL AND t.current_state->>'kind'='85' AND t.current_state->>'hp'='30' AND t.current_state->>'petrified'='true')
 		AND EXISTS(SELECT FROM item_ledger WHERE item_id=$4 AND version=4 AND prior->>'place'='bag' AND current_state->>'place'=$5)
 		AND EXISTS(SELECT FROM item_ledger WHERE item_id=$4 AND version=5 AND prior->>'place'=$5 AND current_state->>'place'='bag')
 		AND EXISTS(SELECT FROM pet_progress_ledger WHERE character_id::text=$1 AND version=2 AND pity_before->>'85'='9' AND pity_after->>'85'='0')
@@ -157,4 +159,30 @@ func TestConcurrentPetOrigin(t *testing.T) {
 		changes[i].Assets.Pets = []Pet{p}
 	}
 	concurrent(t, "INVALID_ASSETS", func(i int) error { return s.CommitGame(ctx, changes[i:i+1]) })
+}
+
+func TestPetIdentityCannotBeRewritten(t *testing.T) {
+	p := samplePet(1, "pocket", 0)
+	p.HP, p.MP, p.Origin, p.Focus, p.Sex, p.Petrified = p.MaxHP, p.MaxMP, "核心", "敏", "雄", true
+	if !p.ValidIdentity() || !pickedCore(nil, []Pet{p}, 1) {
+		t.Fatal(p)
+	}
+	for _, rewrite := range []func(*Pet){
+		func(x *Pet) { x.Focus = "力" }, func(x *Pet) { x.Sex = "雌" }, func(x *Pet) { x.Origin = "合成" },
+	} {
+		q := p
+		rewrite(&q)
+		if immutablePet(p, q) {
+			t.Fatal(q)
+		}
+	}
+	q := p
+	q.Petrified = false
+	if !immutablePet(p, q) || immutablePet(q, p) || pickedCore(nil, []Pet{q}, 1) {
+		t.Fatal(q)
+	}
+	p.Place = "team"
+	if p.ValidIdentity() {
+		t.Fatal("petrified pet in team")
+	}
 }

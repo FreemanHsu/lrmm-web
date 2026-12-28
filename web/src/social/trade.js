@@ -54,7 +54,7 @@ global.RemakeTrade=function(node,send){
  }
  function petText(p){
   const name=game.pets?.names?.[p.kind]||trade?.pet_names?.[p.kind]||'宠物 #'+p.kind;
-  return (p.hp===0?'核心 · ':'')+name+' Lv.'+p.level+' · HP '+p.hp+'/'+p.max_hp+
+  return (p.petrified?'石化核心 · ':p.hp===0?'待复活 · ':'')+(p.focus?'['+p.focus+'] '+p.sex+' ':'')+name+' Lv.'+p.level+' · HP '+p.hp+'/'+p.max_hp+
    ' · MP '+p.mp+'/'+p.max_mp+' · 经验 '+p.xp+' · 加成 '+p.bonus+' · 成长 '+(p.iv||0)+'%';
  }
  function quote(sides,receipt=false){

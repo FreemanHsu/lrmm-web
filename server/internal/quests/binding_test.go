@@ -18,7 +18,7 @@ func TestPersonalRewardBinding(t *testing.T) {
 	}
 	f.visit(139)
 	f.act(139, "start", "")
-	if !economy.Add(a, 4418, 10) || !pets.Pickup(a, 101) {
+	if !economy.Add(a, 4418, 10) || !pets.PickupCore(a, 101) {
 		t.Fatal("missing fixtures")
 	}
 	f.act(139, "finish", "")

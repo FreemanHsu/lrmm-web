@@ -96,7 +96,7 @@ def submit(g,n,lose=False):
     if step and n==139:
         expected[8]-=10
         fresh=[v for v in pets.roster(p) if v['id'] not in roster]
-        assert len(fresh)==1 and fresh[0]['kind']=='101' and fresh[0]['hp']=='0'
+        assert len(fresh)==1 and fresh[0]['kind']=='101' and fresh[0]['state']=='石化'
         g.reward_bird=fresh[0]['id']
         assert '绑定' in p.locator(f'#pet-list option[value="{g.reward_bird}"]').text_content()
     assert expected==items() and market.gold(p)==gp
@@ -196,7 +196,7 @@ def field(g):
     assert market.gold(a)==before-sum(PRICE[k]*v for k,v in order.items())
     g.mark('field supplies',budget=before,order=order,remaining=market.gold(a))
     g.cmd('pet-grant-2')
-    g.starter=next(v['id'] for v in pets.roster(a) if v['kind']=='2' and int(v['hp']))
+    g.starter=next(v['id'] for v in pets.roster(a) if v['kind']=='2' and v['state']=='正常')
     g.mark('starter claimed')
     pets.pet(a,g.starter,'team',0)
     pets.pet(a,g.starter,'equip')
@@ -211,7 +211,7 @@ def field(g):
     pets.pet(a,g.starter,'follow')
     g.mark('independent pet fight')
     def find(kind):
-        return next((r['id'] for r in pets.roster(a) if int(r['kind'])==kind and r['hp']=='0'),None)
+        return next((r['id'] for r in pets.roster(a) if int(r['kind'])==kind and r['state']=='石化'),None)
     for kind,slot in [(85,1),(2,2)]:
         farm(g,kind,lambda:find(kind),15)
         uid=find(kind)

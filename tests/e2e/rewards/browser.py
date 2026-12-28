@@ -152,7 +152,7 @@ def verify(ids, group, observed, ledger, deaths):
         for item in r['state']['bag']:
             actual[item['kind']] += item['qty']
         for pet in r['state']['pets']:
-            assert pet['place'] == 'pocket' and pet['hp'] == 0
+            assert pet['place'] == 'pocket' and pet['petrified'] and pet['hp'] == pet['max_hp']
             actual[100000 + pet['kind']] += 1
         assert actual == by_owner[i], (actual, by_owner[i])
     assert not ledger[ids[2]]['state']['pity'] and not by_owner[ids[2]]

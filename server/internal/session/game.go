@@ -223,7 +223,7 @@ func (s *Service) pickup(ch *store.Change, id string, automatic bool) string {
 		return "MATERIAL_LIMIT"
 	}
 	if d.Kind > coreBase {
-		if d.Qty != 1 || !pets.Pickup(&ch.Assets, d.Kind-coreBase) {
+		if d.Qty != 1 || !pets.PickupCore(&ch.Assets, d.Kind-coreBase) {
 			return "POCKET_FULL"
 		}
 	} else if store.SharedMaterial(d.Kind) && d.Protected == d.Expires {

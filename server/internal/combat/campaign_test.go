@@ -250,7 +250,7 @@ func (s *campaign) award(r *stageSample, o combat.Outcome) {
 	if pets.Roll(&s.Assets, o.Kind, s.rng.IntN) {
 		r.cores++
 		if len(s.Assets.Pets) < s.team {
-			if !pets.Pickup(&s.Assets, o.Kind) {
+			if !pets.PickupCore(&s.Assets, o.Kind) {
 				s.Fatal("pickup")
 			}
 			i := len(s.Assets.Pets) - 1
@@ -442,7 +442,7 @@ func TestCampaignFusion(t *testing.T) {
 					break
 				}
 			}
-			if !pets.Pickup(&s.Assets, k) {
+			if !pets.PickupCore(&s.Assets, k) {
 				t.Fatal(k)
 			}
 			s.pet(pets.Command{Action: "pet_revive", Target: s.Assets.Pets[len(s.Assets.Pets)-1].ID})

@@ -121,7 +121,7 @@ func TestHabitatDropRaceAndRecovery(t *testing.T) {
 	attempt(l.actor.ID, l.actor.Cell, 6000, core, false, "TOO_FAR")
 	attempt(l.actor.ID, maps.Cell{26, 182}, 6000, core, false, "")
 	picked := attempt(l.actor.ID, l.actor.Cell, 6000, core, true, "")
-	if len(l.assets.Pets) != 0 || len(picked.Assets.Pets) != 1 || picked.Assets.Pets[0].Kind != 1 || picked.Assets.Pets[0].HP != 0 {
+	if len(l.assets.Pets) != 0 || len(picked.Assets.Pets) != 1 || picked.Assets.Pets[0].Kind != 1 || !picked.Assets.Pets[0].Petrified || picked.Assets.Pets[0].Alive() {
 		t.Fatal("core ownership", picked.Assets.Pets)
 	}
 	l.acceptGame(picked)

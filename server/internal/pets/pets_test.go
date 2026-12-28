@@ -96,21 +96,21 @@ func TestPickupAndGrant(t *testing.T) {
 	f := setup(t)
 	a := &f.Assets
 	f.check(Command{Action: "pet_grant", Target: "101"}, "INVALID_TARGET")
-	if Pickup(a, 99999) || Pickup(a, 99998) {
+	if PickupCore(a, 99999) || PickupCore(a, 99998) {
 		t.Fatal("unpublished")
 	}
 	seen := map[string]bool{}
 	for i := range 20 {
-		if !Pickup(a, 101) {
+		if !PickupCore(a, 101) {
 			t.Fatal(i)
 		}
 		p := a.Pets[i]
-		if p.HP != 0 || p.MP != 0 || p.Level != 18 || p.Place != "pocket" || p.Slot != i || p.ID == "" || seen[p.ID] {
+		if !p.Petrified || p.HP != p.MaxHP || p.MP != p.MaxMP || p.Level != 18 || p.Place != "pocket" || p.Slot != i || p.ID == "" || seen[p.ID] {
 			t.Fatal(p)
 		}
 		seen[p.ID] = true
 	}
-	if Pickup(a, 2) {
+	if PickupCore(a, 2) {
 		t.Fatal("over capacity")
 	}
 	f.check(Command{Action: "pet_grant", Target: "2"}, "POCKET_FULL")
@@ -132,7 +132,7 @@ func TestSwapRevive(t *testing.T) {
 	f := setup(t)
 	a := &f.Assets
 	f.check(Command{Action: "pet_grant", Target: "2"}, "")
-	Pickup(a, 197)
+	PickupCore(a, 197)
 	first, second := a.Pets[0].ID, a.Pets[1].ID
 	f.check(Command{Action: "pet_team", Target: first, Slot: 3}, "INVALID_SLOT")
 	f.check(Command{Action: "pet_team", Target: first, Slot: 2}, "")

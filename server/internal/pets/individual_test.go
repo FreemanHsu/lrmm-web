@@ -36,7 +36,7 @@ func TestV010PetAllCurves(t *testing.T) {
 
 func TestV010PetGrowthAndStorage(t *testing.T) {
 	f := setup(t)
-	if !Pickup(&f.Assets, 2) {
+	if !PickupCore(&f.Assets, 2) {
 		t.Fatal("pickup")
 	}
 	p := &f.Assets.Pets[0]
@@ -162,7 +162,7 @@ func TestV010PetFullCollection(t *testing.T) {
 	f := setup(t)
 	for k, d := range species {
 		if d.enabled {
-			if !Pickup(&f.Assets, k) {
+			if !PickupCore(&f.Assets, k) {
 				t.Fatal(k)
 			}
 			f.Assets.Pets = nil

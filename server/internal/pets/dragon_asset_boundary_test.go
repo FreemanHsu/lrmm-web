@@ -15,7 +15,7 @@ func TestDragonAssetBoundaryTrade(t *testing.T) {
 		if bound {
 			// Only the first sub-parent uses a bound scroll. Both mixes and
 			// all other revivals spend unrestricted GP.
-			if !Pickup(&f.Assets, 213) || !economy.AddBound(&f.Assets, 434, 1) {
+			if !PickupCore(&f.Assets, 213) || !economy.AddBound(&f.Assets, 434, 1) {
 				t.Fatal("bound revival fixture")
 			}
 			f.check(Command{Action: "pet_scroll", Target: f.Assets.Pets[1].ID}, "")

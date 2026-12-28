@@ -4,7 +4,7 @@
 'use strict';
 const places={team:'出战',pocket:'口袋',vault:'仓库'};
 const capacity={team:3,pocket:20,vault:80};
-const life=p=>p.hp>0;
+const life=p=>!p.petrified&&p.hp>0;
 const petName=(data,kind)=>data.names?.[kind]||'宠物 #'+kind;
 function battle(p){
  return {level:p.effective_level??p.level,hp:p.effective_hp??p.hp,maxHP:p.effective_max_hp??p.max_hp,
@@ -73,7 +73,7 @@ class PetSlots {
       if(e.detail===2&&place!=='vault'&&start.selected===start.id){
        const to=place==='team'?'pocket':'team';
        const pet=this.at(place,slot);
-       if(to==='team'&&!life(pet))return this.setNote('死亡宠物无法出战，请先复活。');
+       if(to==='team'&&!life(pet))return this.setNote('这只宠物无法出战，请先复活。');
        const dest=destination(pets.data.list,pet,to,{validity:{},value:''},false);
        if(!dest)return this.setNote(places[to]+'已满，请先腾出空格。');
        return this.transfer(start,to,dest.slot);
@@ -148,7 +148,7 @@ class PetSlots {
   const dest=destination(pets.data.list,p,place,{validity:{},value:String(slot+1),valueAsNumber:slot+1},pets.vaultReady());
   if(!dest){
    this.setNote(!pets.vaultReady()&&(place==='vault'||p.place==='vault')?'请先到马吉利塔与仓库管理员交谈。':
-    place==='team'&&!life(p)||p.place==='team'&&this.at(place,slot)?.hp===0?'死亡宠物无法出战，请先复活。':'目标格不可用，请重选。');
+    place==='team'&&!life(p)||p.place==='team'&&this.at(place,slot)?.hp===0?'这只宠物无法出战，请先复活。':'目标格不可用，请重选。');
    return;
   }
   pets.list.value=p.id;pets.list.onchange();
@@ -323,7 +323,7 @@ class RemakePets {
     const choices=select===this.list?rows:rows.filter(p=>p.place==='pocket');
     const options=choices.map(p=>{
      const o=make('option','',this.label(p));o.value=p.id;
-     Object.assign(o.dataset,{id:p.id,kind:p.kind,place:p.place,slot:p.slot,hp:p.hp,mp:p.mp,
+     Object.assign(o.dataset,{id:p.id,state:p.state,focus:p.focus||"",sex:p.sex||"",origin:p.origin||"",kind:p.kind,place:p.place,slot:p.slot,hp:p.hp,mp:p.mp,
       maxHp:p.max_hp,maxMp:p.max_mp,level:p.level,xp:p.xp,nextXp:p.next_xp??'',
       effectiveLevel:p.effective_level??p.level,effectiveHp:p.effective_hp??p.hp,effectiveMp:p.effective_mp??p.mp,bonus:p.bonus,iv:p.iv||0,gear:p.gear?.kind||0,gearId:p.gear?.id||''});
      return o;
@@ -538,7 +538,7 @@ class RemakePets {
   allow('scroll',active&&!life(p)&&qty(434));
   allow('hp',active&&life(p)&&e.hp<e.maxHP&&qty(8344));
   allow('mp',active&&life(p)&&e.mp<e.maxMP&&qty(8345));
-  allow('equip',active&&!p.gear?.kind&&qty(1330));allow('unequip',active&&p.gear?.kind);
+  allow('equip',active&&!p.petrified&&!p.gear?.kind&&qty(1330));allow('unequip',active&&p.gear?.kind);
   set(el('pet-stock'),'背包 · 复活卷 ×'+qty(434)+'　HP 药 ×'+qty(8344)+'　MP 药 ×'+qty(8345)+'　腰带 ×'+qty(1330));
   set(el('pet-skill'),'定向合成 · 技巧 '+data.mix_skill+'/10');
   const starter=data.dex?.recipes.find(r=>r.main===2&&r.sub===85);

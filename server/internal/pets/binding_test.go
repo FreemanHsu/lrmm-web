@@ -16,7 +16,7 @@ func TestStarterRevivalAndEquipmentBinding(t *testing.T) {
 		t.Fatal("unbound starter")
 	}
 	for i := 1; i <= 4; i++ {
-		if !Pickup(a, 2) || a.Pets[i].Bound {
+		if !PickupCore(a, 2) || a.Pets[i].Bound {
 			t.Fatal("wild core", i)
 		}
 		cmd := revive(a.Pets[i].ID)

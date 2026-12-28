@@ -21,7 +21,7 @@ func TestFullRosterExchangeRetainsInstances(t *testing.T) {
 		}
 	}
 	list := f.Assets.Pets
-	if Pickup(&f.Assets, 85) {
+	if PickupCore(&f.Assets, 85) {
 		t.Fatal("unexpected pickup")
 	}
 	first, last := list[2], list[len(list)-1]

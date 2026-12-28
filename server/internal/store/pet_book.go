@@ -113,7 +113,7 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 			kept[p.ID] = p
 		}
 	}
-	if main.Place != "pocket" || sub.Place != "pocket" || main.HP <= 0 || sub.HP <= 0 || main.Gear.ID != "" || sub.Gear.ID != "" {
+	if main.Place != "pocket" || sub.Place != "pocket" || !main.Alive() || !sub.Alive() || main.Gear.ID != "" || sub.Gear.ID != "" {
 		return false
 	}
 	kinds := [2]int{main.Kind, sub.Kind}
@@ -153,5 +153,5 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 }
 
 func immutablePet(prior, pet Pet) bool {
-	return prior.Kind == pet.Kind && prior.IV == pet.IV && prior.Bonus == pet.Bonus && (!prior.Bound || pet.Bound)
+	return prior.Origin == pet.Origin && prior.Sex == pet.Sex && prior.Focus == pet.Focus && (!pet.Petrified || prior.Petrified) && prior.Kind == pet.Kind && prior.IV == pet.IV && prior.Bonus == pet.Bonus && (!prior.Bound || pet.Bound)
 }

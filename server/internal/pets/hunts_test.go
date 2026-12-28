@@ -48,7 +48,7 @@ func TestHuntCoreSources(t *testing.T) {
 			t.Fatal("missing source", kind)
 		}
 		var a store.Assets
-		if !Pickup(&a, kind) || a.Pets[0].HP != 0 || a.Pets[0].Level != species[kind].level {
+		if !PickupCore(&a, kind) || !a.Pets[0].Petrified || a.Pets[0].HP != a.Pets[0].MaxHP || a.Pets[0].Level != species[kind].level {
 			t.Fatal(kind)
 		}
 		for i := 1; i < odds[1]; i++ {
@@ -78,7 +78,7 @@ func (f *fixture) huntParent(kind int) {
 		}
 		return
 	}
-	if rate, _ := CoreOdds(kind); rate <= 0 || !Pickup(&f.Assets, kind) {
+	if rate, _ := CoreOdds(kind); rate <= 0 || !PickupCore(&f.Assets, kind) {
 		f.Fatal("no core source", kind)
 	}
 	f.check(revive(f.Assets.Pets[len(f.Assets.Pets)-1].ID), "")

@@ -97,20 +97,25 @@ func normalizeName(input string) (string, string, error) {
 }
 
 type Pet struct {
-	IV    int    `json:"iv,omitempty"`
-	Bound bool   `json:"bound,omitempty"`
-	ID    string `json:"id"`
-	Kind  int    `json:"kind"`
-	Place string `json:"place"`
-	Slot  int    `json:"slot"`
-	Level int    `json:"level"`
-	XP    int    `json:"xp"`
-	HP    int    `json:"hp"`
-	MP    int    `json:"mp"`
-	MaxHP int    `json:"max_hp"`
-	MaxMP int    `json:"max_mp"`
-	Bonus int    `json:"bonus"`
-	Gear  Item   `json:"gear"`
+	// Empty identity fields belong to an unmodified pre-individual save.
+	Origin    string `json:"origin,omitempty"`
+	Sex       string `json:"sex,omitempty"`
+	Focus     string `json:"focus,omitempty"`
+	Petrified bool   `json:"petrified,omitempty"`
+	IV        int    `json:"iv,omitempty"`
+	Bound     bool   `json:"bound,omitempty"`
+	ID        string `json:"id"`
+	Kind      int    `json:"kind"`
+	Place     string `json:"place"`
+	Slot      int    `json:"slot"`
+	Level     int    `json:"level"`
+	XP        int    `json:"xp"`
+	HP        int    `json:"hp"`
+	MP        int    `json:"mp"`
+	MaxHP     int    `json:"max_hp"`
+	MaxMP     int    `json:"max_mp"`
+	Bonus     int    `json:"bonus"`
+	Gear      Item   `json:"gear"`
 }
 
 type Assets struct {

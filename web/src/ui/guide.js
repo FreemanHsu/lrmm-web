@@ -8,7 +8,7 @@ const areas={2:'城门外或湖边（47,210）一带',85:'（74,43）附近'};
 const code=(step,hint,window,control,map)=>({step,hint,window,control,map});
 const roster=(w,k)=>w.game.pets.list.filter(p=>p.kind===k);
 function best(rows){
- const score=p=>(p.place!=='vault'?8:0)+(p.hp>0?4:0)+(!p.gear?.kind?2:0)+(p.place==='pocket'?1:0);
+ const score=p=>(p.place!=='vault'?8:0)+(!p.petrified&&p.hp>0?4:0)+(!p.gear?.kind?2:0)+(p.place==='pocket'?1:0);
  return rows.reduce((best,p)=>!best||score(p)>score(best)?p:best,null);
 }
 function task(w,map){
@@ -38,7 +38,7 @@ function next(w){
  const drop=w.drops?.find(d=>d.mine&&missing.includes(d.kind-100000));
  if(drop)return code('pickup','点地上的'+drop.name+'会走近拾取。按 Z 拾取最近一件。','battle','drop-list');
  if(!missing.length){
-  const dead=pair.find(p=>p.hp<=0&&p.place!=='vault');
+  const dead=pair.find(p=>(p.petrified||p.hp<=0)&&p.place!=='vault');
   if(dead)return revive(dead);
   const stored=pair.find(p=>p.place==='vault');
   if(stored)return code('retrieve','去 057 找仓库管理员，把'+place(stored)+'取回口袋。','bag','storage-open');
@@ -58,12 +58,12 @@ function next(w){
   if(!quote.allowed)return action('blocked',misses+text+(quote.reason||'请确认合成条件。'),'main');
   return action('mix','先和修灯人阿澜交谈。'+misses+text+quote.cost+' GP，成功率 '+quote.chance+'%。失败仍扣费，双宠保留。','main');
  }
- const living=book.list.find(p=>p.hp>0&&p.place!=='vault');
+ const living=book.list.find(p=>!p.petrified&&p.hp>0&&p.place!=='vault');
  if(!living){
   const fallen=book.list.find(p=>p.place!=='vault');
   if(fallen)return revive(fallen);
   if(book.list.length)return code('retrieve','去 057 找仓库管理员，从仓库取回宠物。','bag','storage-open');
- }else if(!book.list.some(p=>p.hp>0&&p.place==='team')){
+ }else if(!book.list.some(p=>!p.petrified&&p.hp>0&&p.place==='team')){
   return action('deploy','「宠物」选中'+place(living)+'，点「出战」。目标格可留空。','team');
  }
  const where=missing.map(k=>'到'+areas[k]+'找'+name(k)+'。').join('');

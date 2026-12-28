@@ -56,11 +56,11 @@ def return_to_town(p, ids):
     pets.home(p)
     assistant(p)
     for uid in ids:
-        assert pets.byid(p, uid)['hp'] == '0'
+        assert pets.byid(p, uid)['state'] == '石化'
         p.locator('#pet-list').select_option(uid)
         before = market.gold(p)
         command(p, 'pet-revive')
-        assert before - market.gold(p) == 30 and int(pets.byid(p, uid)['hp']) > 0
+        assert before - market.gold(p) == 30 and pets.byid(p, uid)['state']=='正常' and int(pets.byid(p, uid)['hp']) > 0
         record('revive', pet=uid, gp=market.gold(p))
 
 
@@ -138,7 +138,7 @@ def hunt(p, kind, starter):
         p.locator('#drop-list').select_option(key)
         command(p, 'drop-pickup')
         core, = [r for r in pets.roster(p) if int(r['kind']) == kind]
-        assert core['place'] == 'pocket' and core['hp'] == core['mp'] == '0'
+        assert core['place'] == 'pocket' and core['state']=='石化' and core['hp']==core['maxHp'] and core['mp']==core['maxMp']
         assert not p.locator(f'#drop-list option[value="{key}"]').count()
         record('pocket', core=core, kills=n, elapsed=round(time.monotonic()-start,2))
         return core['id']
