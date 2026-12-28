@@ -27,4 +27,8 @@ Go 包内测试和依赖 Go `internal` 的辅助程序留在 [server](../server/
 
 [湖边双核](e2e/pets/individual.py) 用 `server/s1 s16` 在全新 e2e 账号正常收集两枚泡泡龙核心。校验 1024×768 和 1360×920 的格位、满血石化、单次付费、双击、存取、头像、升级及重启。产物在 `var/individual/browser`。独占运行，完成后使用 `server/s1 stop e2e`。
 
+[技艺窗口](e2e/pets/journal.py) 用 `server/s1 s16c` 独占 e2e。覆盖双页、种族筛选、七卷书和 1024×768 费用可见性，截图见 `var/journal/browser`。完成后使用 `server/s1 stop e2e`。
+
+[博士鹰双线](e2e/pets/branches.py) 用 `server/s1 s16d` 独占 e2e。两名新角色分别走恶灵和大象露比，读取七卷、比较同一对亲宠培养前后、逐笔重放合成请求。两人完成后共同重启，核对地面、入袋、消费、谱系与分档经验。产物在 `var/branches/browser`。完成后使用 `server/s1 stop e2e`。
+
 [连续合成](e2e/pets/chain.py)使用 `server/s1 s15` 启动，独占 e2e。新建角色按实际巡逻和自然掉率收集，分别记录地面核心、宠物实例、培养、付费和两次合成。重启会使原登录失效，重登后按 `var/chain/browser` 中的前后快照核账。与 [S5](e2e/pets/browser.py) 和多人交易依次执行。

@@ -87,9 +87,9 @@ buy、sell 传 npc、quote、十进制字符串总价 price，lines 每行有 sl
 
 ## S5 扩展 · Schema 5
 
-world.game.pets 是本人宠物快照，list 含持久 ID、种类、位置、槽、等级、经验、HP/MP 与上限、继承和腰带。可选 origin、sex、focus、petrified 为个体数据。state 区分正常、石化、战死与旧档待复活。base_level 和 normal_limit 是参考区间。attributes 使用当前主人下的战斗值，cooldown_ms 表示攻击间隔。pity 按种类记录未掉次数，mix_skill 记录技巧，previews 仅列口袋内有向组合。world.pets 和 entities 各自的 pets 仅投影视野内的出战实例、类型、位置、阵位、等级、HP 条、动作和目标。独战不播主人攻击动作。商店增加 4、5 号货位。
+world.game.pets 是本人宠物快照，list 含持久 ID、种类、位置、槽、等级、经验、HP/MP 与上限、继承和腰带。可选 origin、sex、focus、petrified 为个体数据。state 区分正常、石化、战死与旧档待复活。base_level 和 normal_limit 是参考区间。attributes 使用当前主人下的战斗值，cooldown_ms 表示攻击间隔。pity 按种类记录未掉次数，mix_skill 记录旧成就，techniques 按档记录经验和基础万分率。previews 仅列口袋内已知的有向组合。world.pets 和 entities 各自的 pets 仅投影视野内的出战实例、类型、位置、阵位、等级、HP 条、动作和目标。独战不播主人攻击动作。商店增加 4、5 号货位。
 
-沿用 /api/game。pet_grant 的 target 为 "2" 或 "85"，pet_read 使用配方书编号，其他单宠操作以持久实例号为 target。pet_team、pet_pocket、pet_vault 用 0 起 slot，已占时双向核验后交换。pet_revive 使用阿澜或合成助手的服务，price 必须与界面显示的 world.game.pets.revive_cost 一致，格式为十进制整数字符串。缺价或变价时返回 PRICE_CHANGED，不扣费，已提交的旧单仍按原号和原文查回执。pet_scroll 用 434。pet_hp、pet_mp 使用对应药水。pet_equip、pet_unequip 操作 1330。pet_mix 指定主宠和 other 副宠，提交带 confirm，随机结果和扣款同回执。pet_attack 的 other 是怪物实例，pet_follow 回到跟随。/api/move 增加 pet_move，以 target、x、y 指挥一只宠物，沿用入图和输入序号。新图重新跟随，不保存单独行走路径。参见[规则](../internal/pets/README.md)。
+沿用 /api/game。pet_grant 的 target 为 "2" 或 "85"，pet_read 使用配方书编号，其他单宠操作以持久实例号为 target。pet_team、pet_pocket、pet_vault 用 0 起 slot，已占时双向核验后交换。pet_revive 使用阿澜或合成助手的服务，price 必须与界面显示的 world.game.pets.revive_cost 一致，格式为十进制整数字符串。缺价或变价时返回 PRICE_CHANGED，不扣费，已提交的旧单仍按原号和原文查回执。pet_scroll 用 434。pet_hp、pet_mp 使用对应药水。pet_equip、pet_unequip 操作 1330。pet_mix 指定主宠和 other 副宠，提交带 confirm=true、price=String(cost)、amount=rate_bp，随机结果、经验和扣款同回执。pet_attack 的 other 是怪物实例，pet_follow 回到跟随。/api/move 增加 pet_move，以 target、x、y 指挥一只宠物，沿用入图和输入序号。新图重新跟随，不保存单独行走路径。参见[规则](../internal/pets/README.md)。
 
 ### 当前 015 宠物补充
 

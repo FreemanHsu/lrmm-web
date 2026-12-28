@@ -31,6 +31,8 @@ server/s1 s3
 server/s1 s5
 server/s1 s15
 server/s1 s16
+server/s1 s16c
+server/s1 s16d
 server/s1 stop e2e
 ```
 
@@ -50,6 +52,8 @@ server/s1 stop e2e
 |`server/s1 s6-smoke`|先定位再点德比，逐步回答，任务缺材料拒交，学习并使用技能并通过旅行站往返|
 |`server/s1 s15`|新号读章、来源、天赋与组合普攻、006 三种自然掉核、两次合成与重启核账，见 var/chain/browser|
 |`server/s1 s16`|003 双核、原尺寸窗口点位、对比交换与复活、存取和双击、升级、重启核账，见 var/individual/browser|
+|`server/s1 s16c`|J 十档、七卷书、分族过滤、1024×768 双窗与来源跳转，见 var/journal/browser|
+|`server/s1 s16d`|两名新角色在同一验收服分走博士鹰两条路线，验证双亲实际培养、继承、原请求重放、技艺经验、收费和重启，见 var/branches/browser|
 |`server/s1 s7d`|玩家面对面改价、锁定、确认、重放，第三人看不到报价|
 
 `tests/e2e/windows.py` 把格点换算为页面中画布的 CSS 坐标。起点、菜单、量价和回执取自可见界面及响应。对话前、切换角色后和走离时的拒绝路径见 `tests/js/test_npc_dialog.js` 及 `server/internal/session/npc_test.go`。旧安装包的指纹校验独立保留，不能用旧版安装记录代替这里的新回归。
