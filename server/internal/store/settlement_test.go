@@ -129,3 +129,23 @@ func TestSettlementCapacity(t *testing.T) {
 		wantCode(t, validateSettlementBalance(c, rows, math.MaxUint64-2, 0, nil), "INVALID_SETTLEMENT")
 	}
 }
+
+func TestSettlementVerifiesTrainingPerInstance(t *testing.T) {
+	r := Settlement{Kill: "practice", Killer: "1", Kind: 208, Mode: "round", Members: []string{"1"},
+		BaseXP: 8, HeroXP: 6, PetXP: map[string]int{"dragon": 182, "ally": 182}}
+	c := Change{Now: 10, Hero: Character{ID: "1"}, Assets: Assets{Pets: []Pet{
+		{ID: "ally", Place: "team", Slot: 2}, {ID: "dragon", Place: "team", Slot: 0},
+	}}}
+	add := func(row Settlement) error {
+		d := death{r, c.Now, map[string]bool{}}
+		return d.add(row, c, map[string]bool{})
+	}
+	check(t, add(r))
+	for _, delta := range []int{-181, -1, 1, 181} {
+		row := r
+		row.PetXP = map[string]int{"dragon": 182 + delta, "ally": 182 - delta}
+		wantCode(t, add(row), "INVALID_SETTLEMENT")
+	}
+	r.HeroXP++
+	wantCode(t, add(r), "INVALID_SETTLEMENT")
+}

@@ -153,3 +153,12 @@ func TestMixedPartyApproachAndIndependentReady(t *testing.T) {
 		t.Fatal("chased outside owner leash")
 	}
 }
+
+func TestCadenceLimits(t *testing.T) {
+	for kind, want := range map[int]int{2032: 350, 208: 400, 213: 450, 257: 450} {
+		c := Companion{Pet: store.Pet{Kind: kind, Level: 200, Focus: "敏"}}
+		if got := c.Attributes().CooldownMS; got != want {
+			t.Fatal(kind, got, want)
+		}
+	}
+}

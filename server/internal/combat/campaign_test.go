@@ -154,7 +154,8 @@ func (s *campaign) fight(r *stageSample, m combat.Encounter) {
 	h.Map, h.Cell, h.EntryLayer = m.Zone, m.Cell, m.Layer
 	p := combat.Player{Hero: economy.Effective(*h, *b), Target: s.arena.CampaignTarget(m)}
 	for _, pet := range b.Pets {
-		p.Team = append(p.Team, combat.Companion{Pet: pets.Effective(pet, h.Level), Cell: m.Cell, Race: pets.Race(pet.Kind)})
+		e := pets.Effective(pet, h.Level)
+		p.Team = append(p.Team, combat.Companion{Pet: e, Cell: m.Cell, Race: pets.Race(pet.Kind), GearPower: pets.GearBonus(pet) + pets.PowerBonus(e)})
 	}
 	key := store.CareerKey(h.Type)
 	if b.Skills[key] > 0 && (m.Boss || r.kills%4 == 0) {

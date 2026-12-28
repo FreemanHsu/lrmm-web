@@ -219,7 +219,7 @@ def projected_traits(pet, level):
                                     dex=dex, aim=5 + level // 3 + (n if focus=='准' else 0),
                                     luck=3 + level // 4 + (n if focus=='运' else 0), armor=level // 6,
                                     base=power + (1 + level//16 if focus=='力' else 0), spread=2,
-                                    reach=reach, cooldown_ms=max(350, ms - (dex-4)*50))
+                                    reach=reach, cooldown_ms=max(350 + 50*((ms-700)//500), ms - (dex-4)*50))
     return traits
 
 

@@ -52,8 +52,10 @@ func (p Companion) interval(dex int) int {
 	if ms == 0 {
 		return cooldown(dex)
 	}
-	// 50ms ticks. Preserve the eleven speed bands at equal dexterity.
-	return max(7, ms*second/1000-max(0, dex-4))
+	// 50 ms ticks. DEX can shorten all eleven base intervals, but the
+	// fastest attainable interval still differs at high effective levels.
+	floor := 7 + (ms-700)/500
+	return max(floor, ms*second/1000-max(0, dex-4))
 }
 
 func (p Player) reach() int {
