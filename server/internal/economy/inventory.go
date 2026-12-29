@@ -15,17 +15,20 @@ import (
 const capacity = 80
 
 type Command struct {
-	Action  string `json:"action"`
-	Target  string `json:"target"`
-	NPC     string `json:"npc"`
-	Quote   string `json:"quote"`
-	Price   string `json:"price"`
-	Amount  int    `json:"amount"`
-	Slot    int    `json:"slot"`
-	Confirm bool   `json:"confirm"`
-	Lines   []Line `json:"lines"`
+	ContactRevision int64  `json:"contact_revision,omitempty"`
+	Action          string `json:"action"`
+	Target          string `json:"target"`
+	NPC             string `json:"npc"`
+	Quote           string `json:"quote"`
+	Price           string `json:"price"`
+	Amount          int    `json:"amount"`
+	Slot            int    `json:"slot"`
+	Confirm         bool   `json:"confirm"`
+	Lines           []Line `json:"lines"`
 }
 type Line struct {
+	// Required for an original merchant. Keep older receipt digests intact.
+	Kind  int    `json:"kind,omitempty"`
 	ID    string `json:"id"`
 	Slot  int    `json:"slot"`
 	Qty   int    `json:"qty"`

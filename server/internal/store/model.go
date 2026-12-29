@@ -121,6 +121,8 @@ type Pet struct {
 }
 
 type Assets struct {
+	// The empty value is the original 057 checkpoint, including legacy saves.
+	Home         string          `json:"home,omitempty"`
 	PetDex       map[int]bool    `json:"pet_dex,omitempty"`
 	RecipeDex    map[string]bool `json:"recipe_dex,omitempty"`
 	MixMiss      map[string]int  `json:"mix_miss,omitempty"`
@@ -175,6 +177,8 @@ type Drop struct {
 
 // Change describes one character's post-step state with its pre-step asset version.
 type Change struct {
+	TownTarget string `json:"-"` // resolved guide or checkpoint attendant
+	TownPass   string `json:"-"` // exact instance presented, never consumed
 	// Resolved instance proved to the NPC. No client-selected expiry or charge.
 	PassageID    string `json:"-"`
 	ScrollTarget string `json:"-"`

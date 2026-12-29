@@ -210,7 +210,7 @@ func validLine(raw json.RawMessage) bool {
 	for d.More() {
 		token, err := d.Token()
 		key, ok := token.(string)
-		if err != nil || !ok || seen[key] || !slices.Contains([]string{"id", "slot", "qty", "price"}, key) {
+		if err != nil || !ok || seen[key] || !slices.Contains([]string{"id", "slot", "qty", "price", "kind"}, key) {
 			return false
 		}
 		seen[key] = true
