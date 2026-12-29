@@ -11,6 +11,7 @@ from tests.integration import audit
 from tests.e2e.pets import browser as pets
 from tests.e2e.social.browser import battle, player, probe, ui, view, world
 from tests.e2e.party.browser import close
+from tests.e2e.trade import stock
 from tests.e2e.windows import counter, dismiss, walk_to
 
 ART = ROOT / 'var/s7/trade'
@@ -142,6 +143,26 @@ def denied(p, current, action, codes, **kwargs):
     assert result['code'] in codes, result['code']
 
 
+def store_hunt(p, extra):
+    stored = []
+    if extra:
+        counter(p, 'storage')
+        for item in extra:
+            prior = state(p)['world']
+            tile = p.locator(f'#vault-right button[data-id="{item["id"]}"]')
+            assert int(tile.get_attribute('data-qty')) == item['qty']
+            with p.expect_response(ui.BASE + '/api/game') as reply:
+                pets.market.quantity(p, tile, item['qty'], transfer=True)
+            response = reply.value
+            assert response.status == 200
+            move = stock.deposited(prior, state(p)['world'], item,
+                                   response.request.post_data_json, response.json())
+            stored.append(move)
+            world.record('wild medicine moved to vault', **move)
+        pets.market.panel(p, False)
+    return stored
+
+
 def prepare(a, b):
     for p in (a, b):
         battle.command(p, 'grant-gold')
@@ -166,11 +187,18 @@ def prepare(a, b):
         pets.find_patrol(a, 85, pets.PATROLS[85][:])
         battle.victory(a, battle.attack(a, 85))
         kills += 1
+    a.locator('#drop-list option[data-mine=true]').first.wait_for(state='detached', timeout=5000)
+    hunt = dict(kills=kills, stored=[])
     offers = []
     for slot, p in enumerate((a, b)):
         earned = 14 * (kills if slot == 0 else 2)
         assert pets.market.gold(p) == 1000 + earned
+        extra = stock.wild_stacks(state(p)['world']['game'], kills if slot == 0 else 2, auto=p is a)
         pets.home(p)
+        if p is a:
+            hunt['stored'] = store_hunt(p, extra)
+            world.record('rabbit hunt before purchase', kills=kills,
+                         stored_units=sum(x['qty'] for x in extra))
         counter(p)
         pets.market.basket(p, slot, 1)
         battle.command(p, 'buy-submit')
@@ -182,7 +210,7 @@ def prepare(a, b):
         stacks = [v for v in snap['game']['bag'] if v['kind'] == 8344 + slot]
         assert sorted((v.get('bound', False), v['qty']) for v in stacks) == [(False, 1), (True, 10)]
         offers.append(next(v['id'] for v in stacks if not v.get('bound')))
-    return offers[0], offers[1], rabbit
+    return offers[0], offers[1], rabbit, hunt
 
 
 def isolated(c, private):
@@ -196,14 +224,17 @@ def isolated(c, private):
 
 
 def run(browser):
+    from tests.e2e.rewards.browser import settlements
+
     ART.mkdir(parents=True, exist_ok=True)
     ui.ART = ART
     pairs = [player(browser, i) for i in range(3)]
     a, b, c = pages = [p for p, _ in pairs]
     ids = [cid for _, cid in pairs]
     assert len(set(ids)) == len({p.context for p in pages}) == 3
-    left, right, rabbit = prepare(a, b)
+    left, right, rabbit, hunt = prepare(a, b)
     private = {left, right}
+    private.update(move['item']['id'] for move in hunt['stored'])
     frames = 0
     leaked = []
 
@@ -270,11 +301,15 @@ def run(browser):
         assert s['version'] == before[i]['game']['version'] + int(i < 2)
         assert {v['id'] for v in s['bag'] if not v.get('bound')} == [{right}, {left}, set()][i]
         old = before[i]['game']
+        assert s['vault'] == old['economy']['vault']
         assert [v for v in s['bag'] if v.get('bound')] == [v for v in old['bag'] if v.get('bound')]
         assert [v for v in s['pets'] if v.get('bound')] == [v for v in old['pets']['list'] if v.get('bound')]
         assert {v['id'] for v in s['pets'] if not v.get('bound')} == (
             set() if i != 1 else set(cores) | {v['id'] for v in before[1]['game']['pets']['list'] if not v.get('bound')})
     ledger = audit.reconcile(saved, ART / 'ledger.json')
+    deaths = settlements(ids)
+    (ART / 'hunt.json').write_text(json.dumps(dict(hunt=hunt, deaths=deaths), indent=2) + '\n')
+    stock.verify_stock(ids, hunt, cores, ledger, deaths)
     for i, cid in enumerate(ids):
         rows = [g for g in ledger[cid]['gp'] if g['reason'] == 'trade']
         assert [g['delta'] for g in rows] == [[-2], [2], []][i]
