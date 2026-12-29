@@ -167,6 +167,9 @@ func buildFields() fieldIndex {
 		}
 		i = end
 	}
+	for i := range f.sites {
+		fieldSupplies(&f.sites[i])
+	}
 	f.bySpawn = make(map[*spawn]int, len(ruleIDs))
 	for i, id := range ruleIDs {
 		f.bySpawn[&f.sites[start+i]] = id

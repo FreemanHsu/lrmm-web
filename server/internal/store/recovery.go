@@ -19,7 +19,7 @@ func validMaterialMiss(m map[int]int) bool {
 			return false
 		}
 		switch k {
-		case 178, 179, 180, 354, 355, 356, 357, 4418, 8624, 8627, 8630, 8633:
+		case 178, 179, 180, 354, 355, 356, 357, 358, 359, 360, 362, 4418, 8624, 8627, 8630, 8633:
 		default:
 			if !SharedMaterial(k) {
 				return false
