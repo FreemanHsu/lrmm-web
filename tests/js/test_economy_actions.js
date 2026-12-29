@@ -32,6 +32,17 @@ function fixture(){
  ui.images=[0,1].map(()=>({removeAttribute(){delete this.src}}));
  return {ui,w,bag,p,core,e,net,nodes,calls,notes};
 }
+test('medicine details show a single target and dose, keeping cooldown, cost and ownership visible',()=>{
+ const potion={description:'恢复 240 HP · 主人或出战宠物，满值确认后仍消耗',limit:999,sell:'12',
+  medicine:{stat:'hp',amount:240,delay_ms:441}};
+ assert.equal(itemInfo({kind:4370,bound:true},potion,0),
+  '主人或出战宠 · HP +240 · 同号共用间隔 441 毫秒 · 满值确认后仍消耗 · 堆叠上限 999 · 回收 12 GP · 绑定');
+ const instant={...potion,description:'恢复 65535 MP · 主人或出战宠物，满值确认后仍消耗',sell:'0',no_trade:true,
+  medicine:{stat:'mp',amount:65535,delay_ms:0}};
+ assert.equal(itemInfo({kind:3705},instant,0),
+  '主人或出战宠 · MP +65535 · 无冷却 · 满值确认后仍消耗 · 堆叠上限 999 · 不可出售 · 禁止交易');
+ assert.equal(itemInfo({kind:8344},{description:'恢复 60 HP',sell:'5',limit:999},0),'恢复 60 HP · 堆叠上限 999 · 回收 5 GP');
+});
 test('bag use spends the selected stack on one particular living companion, respecting projected caps',()=>{
  const {ui,w,bag,calls,nodes}=fixture();
  assert.deepEqual(targets(w,bag[0]).map(r=>r.id),['hero','first','second']);

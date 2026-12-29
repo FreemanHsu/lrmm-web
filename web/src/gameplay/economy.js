@@ -41,7 +41,8 @@ function itemInfo(i,d,now){
  const resale=d.sell!=='0'&&!(i.bound&&d.bound_no_sale)?'回收 '+d.sell+' GP':'不可出售';
  const attributes=d.stats?.map((n,k)=>n?['力量','敏捷','准确','幸运','HP','MP'][k]+' +'+n:'').filter(Boolean).join('　');
  const text=supplyText(i,d);
- return [d.description&&!text.includes(d.description)?d.description:'',text,attributes&&!text.includes(attributes)?'基础 '+attributes:'',appearanceText(d,i.kind),
+ const description=!d.medicine&&d.description&&!text.includes(d.description)?d.description:'';
+ return [description,text,d.medicine?'满值确认后仍消耗':'',attributes&&!text.includes(attributes)?'基础 '+attributes:'',appearanceText(d,i.kind),
   d.level?'Lv.'+d.level:'',d.limit>1?'堆叠上限 '+d.limit:'',ticketText(i,now),resale,
   i.bound?'绑定':d.no_trade?'禁止交易':''].filter(Boolean).join(' · ');
 }
