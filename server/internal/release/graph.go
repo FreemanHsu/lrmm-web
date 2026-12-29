@@ -64,6 +64,23 @@ func validateGraph(a *maps.Atlas, encounters []combat.Encounter, companions map[
 		}
 		return nil
 	}
+	for _, zone := range a.Zones() {
+		id := zone["map"]
+		if p, ok := a.Passage(id); ok {
+			if err := verify(id, p.Point); err != nil {
+				return err
+			}
+			for _, dest := range p.Choices {
+				item, fee, ok := maps.PassageTerms(id, dest.Position)
+				if !ok || item != p.Item || fee != p.Cost {
+					return fmt.Errorf("invalid trip %s/%d", id, dest.Choice)
+				}
+				if err := verify(dest.Map, dest.Cell); err != nil {
+					return err
+				}
+			}
+		}
+	}
 	wild, items, used := map[int]bool{}, map[int]bool{}, map[int]bool{}
 	for _, r := range encounters {
 		if err := verify(r.Zone, r.Cell); err != nil {

@@ -42,11 +42,15 @@ func Compile() (*Build, error) {
 	}
 	zones := a.Zones()
 	travel := map[string][]maps.Position{}
+	passages := map[string]maps.Passage{}
 	gates := map[string][]maps.Gate{}
 	edges := map[string][]string{}
 	total := 0
 	for _, z := range zones {
 		id := z["map"]
+		if p, ok := a.Passage(id); ok {
+			passages[id] = p
+		}
 		gates[id], travel[id] = a.Gates(id), a.Travel(id)
 		for _, g := range gates[id] {
 			edges[id] = append(edges[id], g.To)
@@ -112,7 +116,7 @@ func Compile() (*Build, error) {
 	if err := validateGraph(a, encounters, companions, missions); err != nil {
 		return nil, err
 	}
-	cat := map[string]any{"pace": combat.PacePublication(), "extension": content.Current, "maps": zones, "atlas": maps.Digest(), "travel": travel, "gates": gates, "resources": a.MapAssets(),
+	cat := map[string]any{"pace": combat.PacePublication(), "extension": content.Current, "maps": zones, "atlas": maps.Digest(), "travel": travel, "passages": passages, "gates": gates, "resources": a.MapAssets(),
 		"encounters": encounters, "market": market, "companions": companions, "skills": abilities, "quests": missions}
 	raw, err := json.Marshal(cat)
 	if err != nil {
