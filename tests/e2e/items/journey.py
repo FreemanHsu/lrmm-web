@@ -53,6 +53,15 @@ def sources(catalog):
 
 
 def find(p, sites, seen, kind, *, free=0):
+    # The town itinerary also hunts on this exact field table. Keep the
+    # offline catalogue helpers importable without opening a browser.
+    from tests.e2e.items import field
+    from tests.e2e.items.browser import strength
+    from tests.e2e.items.controls import (
+        available, bag, battle, cash, event, petmap, stack, state, world,
+    )
+    from tests.e2e.windows import dismiss
+
     zone, _, _, _, gp, _, wanted, limit = ROUTES[kind]
     item = None
     for n in range(1,limit+1):
