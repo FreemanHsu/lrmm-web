@@ -29,6 +29,10 @@ def checked(root, name):
 
 
 def verify(root):
+    classic = json.loads((ROOT/'server/internal/httpapi/classic.json').read_text())
+    for name, expected in classic.items():
+        if FILES.get(name) != expected:
+            raise ValueError(f'Publication and server disagree on {name}')
     for name, expected in FILES.items():
         path = checked(root, name)
         if not path.is_file() or digest(path) != expected:
