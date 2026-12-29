@@ -570,7 +570,7 @@ func (l *lease) acceptGame(ch store.Change) {
 		delete(l.wear, id)
 	}
 	l.settlementEffects(ch)
-	if ch.Reason == "revival" || position(l.actor) != position(ch.Hero) || ch.Hero.Stats.HP <= 0 {
+	if ch.Reason == "revival" || ch.Reason == "set_home" || position(l.actor) != position(ch.Hero) || ch.Hero.Stats.HP <= 0 {
 		l.clearContact()
 	}
 	l.endTrade()
