@@ -86,3 +86,27 @@ test('the synthesis assistant has a separate contact and offers only pet care',(
  game.w.map='003';
  assert.equal(roster(game.w).some(a=>a.key==='assistant'),false);
 });
+
+test('original travel NPCs show only their own directed destinations and require a current bag instance',()=>{
+ const {passageOffer}=require('../../web/src/gameplay/npc.js');
+ const {w}=scene(),p=w.game.passage={id:229,target:'passage:229',foot:[162,96],point:[162,94],item:170,cost:500,
+  choices:[{map:'060',label:'贝赫鲁',choice:2},{map:'014',label:'伊斯拉布湿地',choice:7}]};
+ w.player.gold='499';w.game.bag=[];w.game.economy.vault=[{kind:170,qty:1}];
+ const actor=roster(w).find(v=>v.key===p.target);
+ assert.equal(actor.resource,229);assert.deepEqual(actor.cell,p.foot);
+ assert.deepEqual(actor.services[0].point,p.point);
+ assert.deepEqual(lines(actor,w).map(d=>d.branch),['to:060','to:014']);
+ assert.equal(passageOffer(w,'to:070',1),null);
+ const denied=passageOffer(w,'to:014',1);
+ assert.equal(denied.order,undefined);assert.match(denied.text,/仓库/);assert.match(denied.text,/还差 1 GP/);
+ w.player.gold='500';w.game.bag=[{kind:170,id:'ring',qty:1,slot:2}];
+ const quote=passageOffer(w,'to:014',1);
+ assert.deepEqual(quote.order,{npc:p.target,target:'014',key:'ring',confirm:true,price:'500'});
+ w.game.bag[0].id='new';
+ assert.notEqual(passageOffer(w,'to:014',1).stamp,quote.stamp);
+ Object.assign(p,{id:300,item:8178,cost:0,target:'passage:300',choices:[{map:'116',label:'希南遗址入口',choice:22}]});
+ w.game.bag=[{kind:8178,id:'dead',qty:1,slot:0,expires_at:2},{kind:8178,id:'valid',qty:1,slot:1,expires_at:3}];
+ assert.equal(passageOffer(w,'to:116',2).order.key,'valid');
+ assert.equal(passageOffer(w,'to:116',3).order,undefined);
+ assert.equal(passageOffer(w,'to:117',2),null);
+});

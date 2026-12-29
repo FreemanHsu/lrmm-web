@@ -26,6 +26,8 @@ const errors={
  CONFIRM_FULL:'已经补满。如仍要消耗一瓶，请先确认。', ITEM_COOLDOWN:'该药还在冷却，主人与出战宠物共用同种药的间隔。',
  CONFIRM_RETURN:'请先确认回城地点与卷轴。', CONFIRM_DYE:'请先核对发色与消耗。', CONFIRM_EXPIRE:'请先确认清除过期物品。',
  PASS_HELD:'背包或仓库中已有有效的废墟通行证。',
+ PASS_EXPIRED:'废墟通行证已过期，请核对背包。', PASS_REQUIRED:'请将有效的废墟通行证放在背包中。',
+ RING_REQUIRED:'背包中缺少传送戒指。', CONFIRM_PASSAGE:'请先向传送人确认目的地。',
  NOT_EXPIRED:'物品仍在有效期内。', MIX_BOOK_UNAVAILABLE:'仅首次合成且成功率未达 100% 时可用合成之书。',
  PET_NOT_TEAM:'请选择一只存活的出战宠物。', NOT_PETRIFIED:'请选择口袋里的石化宠物。',
  CONFIRM_RARE:'出售稀有或强化物品须再次确认。', INSUFFICIENT_GOLD:'金币不足。', GOLD_OVERFLOW:'余额将超出上限。',
@@ -204,7 +206,7 @@ function combatFeedback(previous,next){
 }
 // A branch is selected explicitly. Opening a panel or receiving a quote
 // never sends an order or grants permission to write.
-function serviceFor(action,target,g,contact){
+function serviceFor(action,target,g,contact,npc){
  switch(action){
   case 'buy': case 'sell':return ['shop',action];
   case 'craft': case 'enhance':return ['shop','workshop'];
@@ -215,9 +217,11 @@ function serviceFor(action,target,g,contact){
   case 'pet_mix': case 'pet_revive': case 'pet_read':return [contact?.target==='assistant'?'assistant':'pet','pet'];
   case 'quest_start': case 'quest_finish':return ['quest:'+target,'quest'];
   case 'travel':return ['travel','travel'];
+  case 'passage':return [npc,'to:'+target];
  }
 }
 function contactNear(w,target){
+ if(target.startsWith('passage:'))return w.game.passage?.target===target&&w.game.passage.near;
  if(target==='pet'||target==='assistant')return w.game.pets?.near;
  if(target==='travel')return w.travel?.near;
  if(target.startsWith('quest:'))return w.game.quests?.rows?.find(q=>'quest:'+q.id===target)?.near;
@@ -441,7 +445,7 @@ class RemakeConnection {
   const {epoch,version,entry_generation}=s,request_id=crypto.randomUUID();
   const body={...fields,epoch,version,entry_generation,asset_version:s.world.game.version,request_id,action};
   delete body.contact_revision;
-  const service=serviceFor(action,fields.target,s.world.game,this.contact);
+  const service=serviceFor(action,fields.target,s.world.game,this.contact,fields.npc);
   if(service){
    const n=this.contact;
    if(!n||n.target!==service[0]||n.branch!==service[1])return this.gameNote(errors.NPC_REQUIRED);

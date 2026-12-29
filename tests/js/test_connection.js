@@ -389,3 +389,25 @@ test('private pet protection and optional training milestones are typed before r
  for(const invalid of [null,{},{...training,next_rank:null},{...training,mp:-1},{...training,rank:8},
   {...training,next_level:{...steps,both:200}}])assert.ok(!check(false,invalid));
 });
+
+test('a passage is scoped to its actor, selected destination and latest approach',async t=>{
+ const {c,state,requests}=serviceTab(t);
+ const publish=near=>{
+  const s=state(true);s.world.game.passage={target:'passage:229',near};c.publish(s);
+ };
+ const fields={target:'060',npc:'passage:229',price:'500',key:'ring',confirm:true,contact_revision:800};
+ publish(true);
+ await c.npc('open',fields.npc);
+ const n=await c.npc('choose',fields.npc,'to:060');
+ await c.game('travel',fields);
+ await c.game('passage',{...fields,target:'014'});
+ await c.game('passage',{...fields,npc:'passage:230'});
+ assert.equal(requests.length,2);
+ await c.game('passage',fields);
+ assert.equal(requests.length,3);
+ assert.equal(requests.at(-1).body.contact_revision,n.revision);
+ publish(false);
+ assert.equal(c.contact,null);
+ await c.game('passage',fields);
+ assert.equal(requests.length,3);
+});

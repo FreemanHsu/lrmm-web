@@ -7,6 +7,7 @@ func TestPassageFeeReplay(t *testing.T) {
 	s := New(testPool(t))
 	check(t, Migrate(ctx, s.pool))
 	c := newChange(t, s)
+	c.Reason = "fixture"
 	c.Hero.Gold = "999"
 	c.Assets.BoundGold = 500
 	ring := Item{ID: unique(), Kind: 170, Qty: 1}

@@ -24,6 +24,8 @@ function roster(w){
  if(town)add('pet','修灯人阿澜',[91,108],2,0,[91,110]);
  if(town)add('assistant','合成助手',[119,108],3,28,[119,110]);
  if(w.travel)add('travel','旅行站',town?[91,108]:w.travel.cell,24,0,w.travel.cell);
+ const p=w.game.passage;
+ if(p)add(p.target,p.item===170?'莫纳斯':'卡勒尼',p.foot,p.item===170?28:73,p.id,p.point);
  for(const q of w.game.quests?.rows||[]){
   if(q.map!==w.map)continue;
   const id=town?({1:210,138:250,139:250}[q.id]||0):0;
@@ -54,6 +56,9 @@ function lines(person,w){
    add('pet','复活、合成与阅读配方');
   }else if(key==='travel'){
    add('travel','选择旅行目的地');
+  }else if(key===w.game.passage?.target){
+   for(const d of w.game.passage.choices)
+    add('to:'+d.map,d.choice===22?'是的，我想前往希南遗址。':'传送至 '+d.label+' ('+d.map+')');
   }else{
    const q=w.game.quests.rows.find(row=>'quest:'+row.id===key);
    if(q?.id===1&&q.state===0)add('intro2','我来帮你！');
@@ -69,6 +74,10 @@ function greeting(p,w){
  if(p.key==='pet')return '欢迎来到马吉利塔！\n我在这里照看宠物，也可以帮你安排旅程。\n\n服务点 (91,110)';
  if(p.key==='assistant')return '带回的核心可以在这里复活。合成时，先把两只宠物收入口袋，再分清主副。\n\n想试连续合成？先读两章免费的配方书，到 006 找材料。';
  if(p.key==='travel')return '要去哪里？请先选好目的地，核对费用后再出发。';
+ if(p.key===w.game.passage?.target){
+  if(w.game.passage.item===8178)return '最后一战。这个地方是很危险的，你确定你想要去那里？\n\n请把有效的废墟通行证放在背包里。';
+  return w.player.name+'，你好！我是莫纳斯。\n带上传送戒指，每次支付 '+w.game.passage.cost+' GP，我就能送你去下面的地方。\n\n共 '+w.game.passage.choices.length+' 处，向下滚动查看更多。';
+ }
  const task=w.game.quests?.rows.find(q=>'quest:'+q.id===p.key);
  if(task)return task.id===1&&task.state===0?'怪物们通过生命之树的能量使它们的种族日益壮大。如果我们不去阻止，那后果将不堪设想，你们谁能解决这个问题吗？':task.dialog;
  return ({
@@ -77,6 +86,26 @@ function greeting(p,w){
   243:'米内废墟探险暂未开放。\n若要前往其他城镇，请找旅行站。',
   57:'我负责特殊道具。\n要购买普通补给，请找我身旁穿粉裙的普通道具商人。'
  })[p.resource]||p.name+'\n\n这里暂时没有可办理的业务。';
+}
+function passageOffer(w,branch,now){
+ const p=w.game.passage,d=p?.choices.find(d=>'to:'+d.map===branch);
+ if(!d)return null;
+ const ticket=p.item===8178;
+ const held=w.game.bag.filter(i=>i.kind===p.item&&i.qty===1);
+ const item=held.filter(i=>!ticket||i.expires_at>now).sort((a,b)=>a.slot-b.slot)[0];
+ const shortage=p.cost-Number(w.player.gold);
+ const missing=[];
+ if(!item)missing.push(ticket?(held.length?'通行证已过期。':'背包里没有废墟通行证。'):'背包里没有传送戒指。');
+ if(shortage>0)missing.push('还差 '+shortage+' GP。');
+ if(missing.length){
+  if(!item)missing.push(w.game.economy.vault?.some(i=>i.kind===p.item&&(!ticket||i.expires_at>now))?
+   '仓库中有一件，请先取出。':ticket?'可在 006 或 023 打怪取得。':'可在 023 狩猎获得。');
+  return {text:missing.join('\n')};
+ }
+ const text=(ticket?'出发后请小心！':'准备好了吗？')+'\n'+d.label+' ('+d.map+')\n背包第 '+(item.slot+1)+' 格 · '+
+  (ticket?'废墟通行证\n不收费，保留通行证。':'传送戒指\n支付 '+p.cost+' GP，保留戒指。');
+ return {text,order:{target:d.map,npc:p.target,key:item.id,price:String(p.cost),confirm:true},
+  stamp:JSON.stringify([w.player.id,w.map,w.game.version,p.target,d.map,item.id,item.slot,item.expires_at,p.cost])};
 }
 class Conversations {
  constructor(game){this.game=game;this.serial=0}
@@ -159,7 +188,7 @@ class Conversations {
   }
   const c=net.contact;
   const target=c?.target;
-  const anchor=target==='shop'||target==='storage'||target==='assistant'?this.person.cell:
+  const anchor=target==='shop'||target==='storage'||target==='assistant'||target?.startsWith('passage:')?this.person.cell:
    this.person.services?.find(s=>s.key===target)?.point;
   if(this.map!==w.map||this.revision&&anchor&&distance(w.player.cell,anchor)>16||
     this.revision&&(!c||c.revision!==this.revision||c.expires<=Date.now()+clockOffset)){
@@ -212,6 +241,29 @@ class Conversations {
   b.type='button';b.textContent=b.title=label;b.onclick=fn;
   this.options.append(b);return b;
  }
+ confirmTrip(person,key,branch){
+  const g=this.game,revision=this.revision,quote=()=>passageOffer(g.w,branch,Date.now()+g.clockOffset);
+  const offer=quote();
+  if(!offer)return this.end();
+  const current=()=>this.person===person&&this.revision===revision&&this.owner==='npc';
+  this.text.textContent=offer.text;
+  this.options.replaceChildren();
+  if(!g.net.contact?.near)this.option('走近交谈',()=>{if(current())this.locate(key)});
+  else if(offer.order){
+   const depart=this.option('立即出发',()=>{
+    if(!current()||g.net.gameOp?.id||depart.disabled)return;
+    if(!this.authorized(key,branch)||quote()?.stamp!==offer.stamp){
+     this.end();this.tell('人、物品或费用已变动，请重新交谈。');return;
+    }
+    depart.disabled=true;
+    g.net.game('passage',offer.order).finally(()=>{if(current())depart.disabled=false});
+   });
+   depart.id='passage-submit';
+  }
+  this.option('重新选择',()=>{if(current())this.talk(person)});
+  this.option('取消行程',()=>{if(current())this.end()}).id='passage-cancel';
+  this.text.scrollTop=this.options.scrollTop=0;
+ }
  async choose(person,{key,branch}){
   if(this.person!==person||this.owner!=='npc'||!this.revision)return;
   const {game:g,desk}=this;
@@ -222,6 +274,7 @@ class Conversations {
    if(this.person===person&&this.owner==='npc'){this.end();this.tell(error.message)}
    return;
   }
+  if(key.startsWith('passage:'))return this.confirmTrip(person,key,branch);
   if(key==='quest:1'&&derby[branch]){
    const [text,next,label]=derby[branch];
    this.text.textContent=text;
@@ -241,6 +294,6 @@ class Conversations {
   this.refresh();
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={roster,lines,Conversations};
+if(typeof module==='object'&&module.exports)module.exports={roster,lines,Conversations,passageOffer};
 else root.RemakeConversations=Conversations;
 })(globalThis);
