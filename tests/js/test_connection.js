@@ -6,6 +6,13 @@ const {advance,checkState,RemakeConnection}=require('../../web/src/core/connecti
 const first={epoch:3,version:1,last_event_id:1,selection_id:1,entry_generation:0,
  phase:'selecting',ready:false,characters:[],features:['characters','enter057'],receipts:[]};
 const second={...first,selection_id:2,version:2,last_event_id:2};
+
+test('trade lock with full bags explains capacity without changing character slot rejections',async t=>{
+ const c=new RemakeConnection({});
+ t.mock.method(global,'fetch',async()=>({ok:false,status:409,json:async()=>({code:'FULL'})}));
+ await assert.rejects(c.request('trade',{action:'lock'}),{code:'FULL',status:409,message:/背包已满.*调整双方报价/});
+ await assert.rejects(c.request('characters',{action:'create'}),{code:'FULL',status:409,message:/角色槽已满/});
+});
 function event(state,overrides={}){
  const e={id:state.last_event_id,type:'character_selection',epoch:state.epoch,
   version:state.version,entry_generation:state.entry_generation,state,...overrides};

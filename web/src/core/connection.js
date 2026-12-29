@@ -249,7 +249,10 @@ class RemakeConnection {
    }
   }
   const data=await response.json();
-  if(!response.ok)throw Object.assign(Error(errors[data.code]||'请求未完成，请核对状态。'),{status:response.status,code:data.code});
+  if(!response.ok){
+   const note=path==='trade'&&data.code==='FULL'?'一方背包已满，请腾出空格或调整双方报价。':errors[data.code];
+   throw Object.assign(Error(note||'请求未完成，请核对状态。'),{status:response.status,code:data.code});
+  }
   return data;
  }
  stop(){
@@ -466,7 +469,8 @@ class RemakeConnection {
      if((error.code==='STALE_NPC'||error.code==='NPC_REQUIRED')&&this.contact?.revision===body.contact_revision)this.contact=null;
      const message=error.code==='TOO_FAR'&&(body.npc||body.action.startsWith('pet_')||body.action.startsWith('quest_')||body.action==='travel')?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':
       error.code==='TOO_FAR'&&body.action==='pickup'?'请走到掉落物旁再拾取。':
-      error.code==='INVALID_TARGET'&&['attack','hero_attack','pet_attack','group_attack'].includes(body.action)?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
+      error.code==='INVALID_TARGET'&&(body.action==='pet_attack'||body.action==='group_attack'&&body.members?.[0]!=='hero')?'目标太远、有遮挡或已失效。按 T 核对首位宠物的射程，靠近后再试或重选目标。':
+      error.code==='INVALID_TARGET'&&['attack','hero_attack','group_attack'].includes(body.action)?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
       error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
      this.finishGame(message);
      return;
