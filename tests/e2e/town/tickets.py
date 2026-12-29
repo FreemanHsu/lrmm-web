@@ -23,7 +23,7 @@ TO_TOWER = (283, '057', '103', CELLS[0])
 TO_COURT = (283, '057', '096', (94, 55))
 RETURN = (1150, '096', '035', (133, 192))
 ENTER = (1149, '035', '096', (94, 55))
-ROUTE = [TO_TOWER, TO_TOWER, *CYCLE, TO_COURT, RETURN, ENTER]
+ROUTE = [TO_TOWER, TO_COURT, RETURN, TO_TOWER, *CYCLE, TO_COURT, RETURN, ENTER]
 
 
 def pass_required(n):
@@ -103,6 +103,26 @@ def no_departure(p, uid, deadline):
     journey.cancel(p, n, rev)
 
 
+def refused_at_gate(p, uid, deadline):
+    target = 'guide:1149'
+    opened = scene.menu(p, target)
+    rev = opened['revision']
+    assert_ticket(state(p), uid, deadline, True)
+    with preview(p, 'the sentry cannot accept a stored pass'):
+        with scene.contact(p, 'close', target) as close, scene.contact(p, 'choose', target) as choice:
+            scene.option(p, target, 'to:096').click()
+        assert choice.value.status == 409 and choice.value.json()['code'] == 'PASS_REQUIRED'
+        assert choice.value.request.post_data_json['contact_revision'] == rev
+        assert close.value.status == 200 and close.value.request.post_data_json['contact_revision'] == rev
+        assert close.value.json()['closed']
+        p.locator('#window-npc').wait_for(state='hidden')
+        p.locator('#npc-notice').filter(has_text='通行证').wait_for()
+        scene.ended(p, rev)
+        ui.shot(p, 'sentry-refusal')
+    reject(p, 'STALE_NPC', npc=target, action='journey', key=uid, contact_revision=rev,
+           target='096', price='0', confirm=True)
+
+
 def tower(p, uid, deadline):
     scene.visit(p, 'storage', 'storage')
     counter.store(p, uid)
@@ -110,6 +130,10 @@ def tower(p, uid, deadline):
     dismiss(p)
     transfer(p, TO_TOWER, uid, deadline, stored=True)
     no_departure(p, uid, deadline)
+    medicine.home(p)
+    transfer(p, TO_COURT, uid, deadline, stored=True)
+    transfer(p, RETURN, uid, deadline, stored=True)
+    refused_at_gate(p, uid, deadline)
     medicine.home(p)
     scene.visit(p, 'storage', 'storage')
     counter.store(p, uid, take=True)
@@ -135,7 +159,7 @@ def verify(events, ledger, deaths, uid, deadline):
     (cid, row), = ledger.items()
     counts = checks.verify_contacts(events, ledger)
     trips = [e for e in events if e['action'] == 'write' and e['operation'] == 'journey']
-    assert len(trips) == len(ROUTE) == 13
+    assert len(trips) == len(ROUTE) == 15
     assert sum(bool(t['ticket']) for t in trips) == 9
     log = [a for a in row['adventure'] if a['reason'] == 'journey']
     assert len(log) == len(trips) and not any(a['reason'] in ('passage','travel') for a in row['adventure'])
@@ -221,7 +245,7 @@ def run(browser):
     deadline = bag(state(p))[uid]['expires_at']
     medicine.home(p)
     tower(p, uid, deadline)
-    assert count(state(p), 8593, True) == 96
+    assert count(state(p), 8593, True) == 95
     deliver(p, uid, deadline)
 
 

@@ -64,13 +64,11 @@ function show(dialog,person,key,branch){
     dialog.tell('交谈、位置或随身物品有变，请重新确认。');
     return;
    }
+   // A receipt can precede the scene change. Never re-arm this offer in
+   // that interval. Reselecting opens a fresh revision after a refusal.
    confirm.disabled=true;
-   try{
-    await g.net.game(preview.action,preview.order);
-    if(current()&&home&&g.w?.game.home.map===preview.order.target)dialog.end();
-   }finally{
-    if(current())confirm.disabled=false;
-   }
+   await g.net.game(preview.action,preview.order);
+   if(current()&&home&&g.w?.game.home.map===preview.order.target)dialog.end();
   });
   confirm.id=home?'set-home-submit':'journey-submit';
  }

@@ -79,6 +79,24 @@ test('a late, expired, replaced or cancelled offer cannot be used to depart',asy
   if(why==='late')dialog.revision++;
   if(why==='busy')net.gameOp={id:'waiting'};
   await Promise.all([submit.onclick(),submit.onclick()]);
+  await submit.onclick(); // same stale scene after the HTTP acknowledgement
   assert.equal(orders.length,why==='valid'?1:0,why);
  }
+});
+test('a set-home receipt cannot reactivate the same question before the stream updates',async t=>{
+ const initial=globalThis.NPC_ASSETS;
+ t.after(()=>{if(initial===undefined)delete globalThis.NPC_ASSETS;else globalThis.NPC_ASSETS=initial});
+ globalThis.NPC_ASSETS={town};
+ const person={},buttons=[],orders=[],key='home:4';
+ const net={contact:{near:true},game:async(...v)=>orders.push(v)};
+ const dialog={owner:'npc',revision:3,person,game:{w:world(town[key]),clockOffset:0,net},
+  text:{},options:{replaceChildren(){}},option(label,onclick){const b={label,onclick};buttons.push(b);return b},
+  authorized:()=>true};
+ show(dialog,person,key,'home');
+ const button=buttons.find(b=>b.id==='set-home-submit');
+ await button.onclick();
+ assert.equal(button.disabled,true);
+ await button.onclick();
+ assert.deepEqual(orders,[['set_home',{npc:key,target:'059',confirm:true}]]);
+ assert.ok(buttons.some(b=>b.id==='town-cancel'));
 });
