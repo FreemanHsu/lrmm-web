@@ -129,11 +129,14 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	var zone string
 	var cell [2]int
 	var layer, content, template, head int
-	err = tx.QueryRow(ctx, `SELECT c.id,a.state,g.gold,p.position_revision,p.zone,p.x,p.y,p.entry_layer,p.content_version,c.hero_type,c.head
+	var saved Character
+	err = tx.QueryRow(ctx, `SELECT c.id,a.state,g.gold,p.position_revision,p.zone,p.x,p.y,p.entry_layer,p.content_version,c.hero_type,c.head,
+ g.level,g.experience::text,g.str,g.dex,g.aim,g.luck,g.hp,g.mp
  FROM characters c JOIN character_assets a ON a.character_id=c.id
  JOIN progress g ON g.character_id=c.id JOIN positions p ON p.character_id=c.id
  WHERE c.account=$1 AND c.slot=$2 AND c.id::text=$3 FOR UPDATE OF a,g,p,c`, c.Account, h.Slot, h.ID).
-		Scan(&id, &old, &previous, &revision, &zone, &cell[0], &cell[1], &layer, &content, &template, &head)
+		Scan(&id, &old, &previous, &revision, &zone, &cell[0], &cell[1], &layer, &content, &template, &head,
+			&saved.Level, &saved.Experience, &saved.Stats.Str, &saved.Stats.Dex, &saved.Stats.Aim, &saved.Stats.Luck, &saved.Stats.HP, &saved.Stats.MP)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return rejection("NOT_OWNED")
 	}
@@ -145,6 +148,10 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	}
 	if old.Version != a.Version {
 		return rejection("STALE_ASSETS")
+	}
+	if (c.Reason == "journey" || c.Reason == "set_home") &&
+		(h.Level != saved.Level || h.Experience != saved.Experience || h.Stats != saved.Stats || h.Head != head) {
+		return rejection("INVALID_ASSETS")
 	}
 	if err := validatePetProtection(old.Pets, c); err != nil {
 		return err

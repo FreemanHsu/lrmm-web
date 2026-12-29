@@ -89,6 +89,10 @@ func TestTownTravelPostgres(t *testing.T) {
 		func(r *Change) { r.Assets.Pity = map[int]int{1: 1} },
 		func(r *Change) { r.Assets.PetDex = map[int]bool{300: true} },
 		func(r *Change) { r.Assets.PetCursor++ },
+		func(r *Change) { r.Hero.Stats.HP-- },
+		func(r *Change) { r.Hero.Stats.Aim++ },
+		func(r *Change) { r.Hero.Experience = "1" },
+		func(r *Change) { r.Hero.Level++ },
 		func(r *Change) { r.Assets.Home = "111" },
 		func(r *Change) { r.Hero.PositionRevision-- },
 	} {
