@@ -70,6 +70,7 @@ def verify(saved, ids, ledger, deaths, fees, phase):
         assert fee['cid'] == cid and not row['kills'] and not row['picks'] and int(row['experience']) == 0
         death, = [e for e in events if e['action'] == 'defeat']
         checks.verify_revival(fee, row, death)
+        checks.verify_route(row, orders, phase)
         assert saved[0]['home'] == (checks.SNOW if phase == 'snow' else checks.DEFAULT)
         trips = [(e['speaker'], e['destination']) for e in orders if e['operation'] == 'journey']
         homes = [e['speaker'] for e in orders if e['operation'] == 'set_home']

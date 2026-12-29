@@ -142,6 +142,10 @@ def choose(p, target, branch, *, near=True):
     if window != 'npc':
         p.locator('#window-npc').wait_for(state='hidden')
     p.locator('#window-' + window).wait_for()
+    if branch == 'home' or branch.startswith('to:'):
+        # The first level already has a visible window. Wait for the actual
+        # confirmation controls even if the HTTP response arrived before SSE.
+        p.locator('#town-cancel').wait_for()
     if window in ('shop', 'storage') and target in people():
         p.locator(f'#window-{window}[data-target="{target}"]').wait_for()
     return selected(p, target, branch, near=near, revision=c['revision'])

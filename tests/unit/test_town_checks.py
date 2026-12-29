@@ -30,6 +30,26 @@ class TownReceiptChecks(unittest.TestCase):
             with self.assertRaises((AssertionError, KeyError)):
                 check([desk, extra, order], ledger)
 
+    def test_guide_is_not_a_station_or_home(self):
+        route = [('journey', '057', '111', 131, 114), ('travel', '111', '057', 91, 110),
+                 ('travel', '057', '091', 135, 130), ('travel', '091', '238', 93, 99)]
+        trips = [dict(operation=op, destination=dst, version=i)
+                 for i, (op, src, dst, x, y) in enumerate(route, 3)]
+        rows = [dict(reason=op, origin=src, destination=dst, version=i, cell_x=x, cell_y=y,
+                     prior={}, current_state={}, xp='0') for i, (op, src, dst, x, y) in enumerate(route, 3)]
+        ledger = dict(gp=[dict(version=5, delta=-40)], items=[], pets=[], adventure=rows)
+        checks.verify_route(ledger, trips, 'snow')
+        for change in [dict(reason='set_home'), dict(reason='travel'), dict(cell_y=112),
+                       dict(origin='091'), dict(version=4), dict(xp=1), dict(current_state={'a': 1})]:
+            bad = [dict(rows[0], **change), *rows[1:]]
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                checks.verify_route(dict(ledger, adventure=bad), trips, 'snow')
+        for change in [dict(gp=[]), dict(gp=ledger['gp'] + [dict(version=3, delta=-40)]),
+                       dict(adventure=rows[1:]), dict(adventure=rows + [rows[0]]),
+                       dict(items=[dict(version=3)]), dict(pets=[dict(version=3)])]:
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                checks.verify_route(dict(ledger, **change), trips, 'snow')
+
     def test_same_coin_different_shop_and_kind(self):
         self.assertEqual(checks.price('58', 5, 1330), checks.price('merchant:58', 5, 808))
         self.assertEqual(checks.price('57', 66, 4368), checks.price('merchant:90', 5, 4368))

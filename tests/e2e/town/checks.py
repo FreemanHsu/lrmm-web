@@ -45,6 +45,29 @@ def changes(rows, version):
     return [r for r in rows if r['version'] == version]
 
 
+def verify_route(row, orders, phase):
+    """Match each UI trip to exactly one move. A home change itself never moves."""
+    assert phase in ('snow', 'route')
+    route = [
+        ('journey', '057', '111', [131, 114]), ('travel', '111', '057', [91, 110]),
+        ('travel', '057', '091', [135, 130]), ('travel', '091', '238', [93, 99]),
+    ]
+    if phase == 'route':
+        route.extend([('travel', '111', '057', [91, 110]), ('journey', '057', '091', [135, 130]),
+                      ('journey', '091', '067', [137, 104])])
+    trips = [e for e in orders if e['operation'] in ('journey', 'travel')]
+    assert len(trips) == len(route) == len(row['adventure'])
+    for e, record, (op, src, dst, cell) in zip(trips, row['adventure'], route):
+        assert e['version'] == record['version']
+        assert e['operation'] == record['reason'] == op
+        assert record['origin'] == src and record['destination'] == e['destination'] == dst
+        assert [record['cell_x'], record['cell_y']] == cell
+        assert int(record['xp']) == 0 and record['prior'] == record['current_state']
+        assert not changes(row['items'], e['version']) and not changes(row['pets'], e['version'])
+        charges = changes(row['gp'], e['version'])
+        assert [c['delta'] for c in charges] == ([-40] if op == 'travel' and src == '057' else [])
+
+
 def line_delta(rows, version):
     """Net quantities by location, kind and binding. Retain instance checks separately."""
     delta = Counter()
