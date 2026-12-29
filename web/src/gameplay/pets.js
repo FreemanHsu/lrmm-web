@@ -56,7 +56,7 @@ function mixSummary(data,r){
  return lines.join('\n');
 }
 const life=p=>!p.petrified&&p.hp>0;
-const petName=(data,kind)=>data.names?.[kind]||'宠物 #'+kind;
+const petName=(data,kind)=>data?.names?.[kind]||'宠物 #'+kind;
 const {glassesKind,glassesLeft,glassesTime}=typeof module==='object'&&module.exports?require('./collection.js'):root.RemakeCollection;
 const beltName='宠物腰带';
 function gearLabel(p){
@@ -476,6 +476,12 @@ class RemakePets {
   delete this.game.world.canvas.dataset.petMove;
  }
  name(kind){return petName(this.data,kind)}
+ tag(m){
+  const owner=m.mine?'宠'+(m.slot+1):m.owner+'的宠物';
+  if(!m.hp)return owner+' · 待复活';
+  const species=this.data?.names?.[m.kind]||(!m.mine&&this.dex.publicNames?.get(m.kind));
+  return owner+' · '+(species||this.name(m.kind));
+ }
  title(p){return (p.focus?'['+p.focus+']':'')+this.name(p.kind)}
  gear(p){
   const time=glassesTime(p?.gear);

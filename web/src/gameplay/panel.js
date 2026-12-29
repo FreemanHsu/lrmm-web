@@ -233,6 +233,7 @@ class RemakeGame {
    });
   }
   this.npcs.sync();this.economy.sync(w);this.pets.sync(w);this.adventure.sync(w);
+  this.pets.dex.observe(pets);
   if(w.game.message&&(w.game.message!==before?.game.message||w.game.version!==before?.game.version)){
    const log=el('combat-log');
    log.prepend(make('div','',w.game.message));
@@ -429,7 +430,7 @@ class RemakeGame {
     const anchor=Math.min(y-32,top);
     if(pet){
      const color=m.mine?'#8ef9b6':'#90dcff';
-     const name=(m.mine?'宠'+(m.slot+1):m.owner+'的宠物')+' · '+(m.hp?this.pets.name(m.kind):'待复活');
+     const name=this.pets.tag(m);
      this.tags.push({m,x,top:anchor,name,color,bar:color});
      return;
     }

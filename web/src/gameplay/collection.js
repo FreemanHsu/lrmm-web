@@ -377,6 +377,7 @@ class Collection {
  clear(){
   this.follow?.replaceChildren();this.nextKey=null;
   this.journal.reset();this.focusKey=this.guide=this.loading=null;this.lineage.textContent='';
+  this.publicNames=null;this.observed=false;
   this.panel.open=false;this.filter.value='';this.data=null;this.list.replaceChildren();
   this.volumes.replaceChildren();this.hint.textContent='';this.title.textContent='宠物与合成图鉴';
   this.read.disabled=true;this.key=null;this.progress.textContent='';
@@ -403,19 +404,28 @@ class Collection {
   this.draw();
   this.panel.scrollIntoView({block:'start'});
  }
+ // Other players show a public species, never their research or inventory.
+ // One background attempt per character shares the ordinary guide request.
+ observe(pets){
+  if(!this.data||this.guide||this.loading||this.observed)return;
+  if(pets.some(m=>!m.mine&&m.hp&&!this.data.names?.[m.kind]))return this.load();
+ }
  async load(){
+  this.observed=true;
   const request=this.loading=this.game.net.request('pet-guide');
   try{
    const result=await request;
    if(this.loading!==request)return;
+   this.publicNames=new Map(result.pets.map(p=>[p.kind,p.name]));
    this.guide=result.pets;
   }catch{
    if(this.loading!==request)return;
-   this.list.replaceChildren(this.ui.make('li','','读取失败，请重新打开图鉴。'));
+   if(this.panel?.open&&this.kind.value==='sources')
+    this.list.replaceChildren(this.ui.make('li','','读取失败，请重新打开图鉴。'));
   }finally{
    if(this.loading===request)this.loading=null;
   }
-  if(this.guide)this.draw();
+  if(this.guide&&this.panel?.open&&this.kind.value==='sources')this.draw();
  }
  allow(){
   const p=this.data?.books.find(b=>String(b.quest)===this.volumes.value);
