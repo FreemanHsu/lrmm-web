@@ -243,7 +243,7 @@ function serviceFor(action,target,g,contact,npc){
 // The HTTP reply selects a revision. A stream snapshot can invalidate it,
 // but never opens a window on its own, even for the very same actor/branch.
 function activeContact(w,n){
- if(!n||n.expires<=w.clock?.server_tick||w.player.stats?.hp===0)return null;
+ if(!n||n.expires<=w.clock?.server_tick||w.player?.stats?.hp===0)return null;
  const projected=w.game?.contact;
  if(w.game?.contact_seq!==undefined){
   if(projected?.revision!==n.revision||projected.target!==n.target||

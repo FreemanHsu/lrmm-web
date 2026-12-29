@@ -429,6 +429,7 @@ class Collection {
  }
  allow(){
   const p=this.data?.books.find(b=>String(b.quest)===this.volumes.value);
+  this.read.hidden=this.game.net.contact?.target==='mixer:42';
   this.read.disabled=!(p?.ready&&!p.read&&this.data.near&&this.game.npcs.authorized('pet','pet')&&this.game.net.connected&&!this.game.net.gameOp?.id);
  }
  update(data){

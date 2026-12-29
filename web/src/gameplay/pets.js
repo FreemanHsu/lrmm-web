@@ -382,7 +382,11 @@ class RemakePets {
   this.slot.oninput=()=>this.paint();
   const action=(key,title)=>button('pet-'+key,title,()=>this.act(key));
   const grant=kind=>button('pet-grant-'+kind,'',()=>game.net.game('pet_grant',{target:String(kind)}));
-  const service=button('pet-approach','',()=>game.npcs.locate('pet'));
+  const service=button('pet-approach','',()=>{
+   const key=game.net.contact?.target;
+   if(key?.startsWith('mixer:'))game.npcs.approach(key);
+   else game.npcs.locate('pet');
+  });
   this.panel=make('div','pet-panel');
   this.slots=new PetSlots(this);
   this.open=button('pet-open','宠物',()=>{game.panel.scrollTop=this.panel.offsetTop-54});
@@ -699,7 +703,7 @@ class RemakePets {
  // A paid revival and an unlock stay tied to the selected instance, not
  // merely the visible pocket cell. Neither gesture changes the pairing.
  openCare(p){
-  if(!this.data.near||!this.game.npcs?.authorized('pet','pet')||p!==this.selected()||life(p)||p.place==='vault')return false;
+  if(!this.data.near||!this.game.npcs?.authorized('pet','pet','pet_revive')||p!==this.selected()||life(p)||p.place==='vault')return false;
   const start=this.slots.capture(p.place,p.slot);
   if(!start||start.id!==p.id)return false;
   this.cancel();
@@ -713,7 +717,7 @@ class RemakePets {
  careCurrent(){
   const c=this.care;
   return c&&this.slots.current(c.start)&&c.fee===this.data.revive_cost&&c.contact===this.game.net.contact?.revision&&
-   this.data.near&&this.game.npcs.authorized('pet','pet')&&!life(this.selected());
+   this.data.near&&this.game.npcs.authorized('pet','pet','pet_revive')&&!life(this.selected());
  }
  protect(confirmed){
   const p=this.selected(),start=p&&this.slots.capture(p.place,p.slot);
@@ -739,7 +743,7 @@ class RemakePets {
    fields.other=item.id;
   }
   if(key==='revive'){
-   if(!this.data.near||!game.npcs.authorized('pet','pet')||life(p)||p.place==='vault')return;
+   if(!this.data.near||!game.npcs.authorized('pet','pet','pet_revive')||life(p)||p.place==='vault')return;
    fields.price=String(this.data.revive_cost);
   }
   if(places[key]){
@@ -851,9 +855,13 @@ class RemakePets {
    c.xp.hidden=!r.next_xp;
    if(r.next_xp)root.BattleHUD.meter(c.xp,'实际 Lv.'+r.level,r.xp,r.next_xp);
   }
-  const care=game.npcs.authorized('pet','pet');
-  set(el('pet-location'),(care?'复活、合成与阅读已开启':'复活、合成可找 057 合成助手 (119,108) 或阿澜')+' · '+(this.vaultReady()?'仓库已开启':'存取请找仓库管理员'));
-  set(el('pet-approach'),w.map==='057'?'寻找修灯人阿澜':'前往 057');
+  const care=game.npcs.authorized('pet','pet','pet_revive');
+  const key=game.net.contact?.target,recovery=key==='mixer:42';
+  const mixer=key?.startsWith('mixer:')&&game.net.contact.branch==='pet';
+  const message=care?(recovery?'这里仅可恢复宠物':'复活、合成与阅读已开启'):
+   mixer?'走近后停稳，即可'+(recovery?'恢复宠物':'办理宠物服务'):'复活、合成可找 057 合成助手 (119,108) 或阿澜';
+  set(el('pet-location'),message+' · '+(this.vaultReady()?'仓库已开启':'存取请找仓库管理员'));
+  set(el('pet-approach'),mixer?'靠近'+(game.npcs.person?.name||'宠物服务员'):w.map==='057'?'寻找修灯人阿澜':'前往 057');
   el('pet-approach').disabled=care;
   el('pet-assistant').disabled=care;
   set(el('pet-starter'),data.granted?'新手宠物已领':'新手宠物 · 限选一只，领取后进入口袋');
@@ -925,13 +933,15 @@ class RemakePets {
   if(this.book)this.syncBooks(w.game.bag||[],base);
   const r=this.quote(base);
   const token=signature(data,r,this.version,game.net);
-  if(this.pending&&(!care||this.pending!==token||op?.id))this.cancel();
+  const mix=care&&!recovery;
+  if(this.pending&&(!mix||this.pending!==token||op?.id))this.cancel();
   const required=r?.main_required_level&&r?.sub_required_level?
    '主宠需 Lv.'+r.main_required_level+' · 副宠需 Lv.'+r.sub_required_level+'（按实际等级）\n':'';
-  set(el('pet-preview'),r?required+'→ '+this.name(r.kind)+' '+levels(r,true)+' · 额外力量 +'+r.bonus+
+  set(el('pet-preview'),recovery?'这里可以恢复宠物。合成或阅读配方请找合成助手。':r?required+'→ '+this.name(r.kind)+' '+levels(r,true)+' · 额外力量 +'+r.bonus+
    '\n'+mixSummary(data,r)+'\n'+(r.reason||(!care?'请先和合成助手或阿澜交谈。':'双亲符合条件。成功后个体成长另定。')):
    !this.main.value||!this.sub.value?'先选主宠，再选副宠。':this.main.value===this.sub.value?'请选择两只不同的宠物。':'此方向暂无可用配方。');
-  allow('mix',care&&token&&!this.pending);
+  el('pet-mix').hidden=recovery;
+  allow('mix',mix&&token&&!this.pending);
   const state=op?.id&&op.body?.action==='pet_mix'?'合成待核对，请勿重复提交。':'';
   set(el('pet-status'),w.player.gold+' GP · '+state+(op?.note||'等待操作'));
  }

@@ -4,17 +4,21 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const distance=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
-const deskFor={shop:'shop',storage:'storage',pet:'pets',assistant:'pets',travel:'map',quest:'quest'};
-function roster(w){
+const deskFor={shop:'shop',storage:'storage',pet:'pets',assistant:'pets',travel:'map',quest:'quest',
+ merchant:'shop',maker:'shop',clerk:'storage',mixer:'pets'};
+function roster(w,pack=root.NPC_ASSETS){
  const people=new Map(),town=w.map==='057';
- function add(key,name,cell,sprite,resource,point=cell){
-  const group=cell.join(',');
+ function add(key,name,cell,sprite,resource,point=cell,station){
+  // Preserve the existing shared service areas. A second original ID alone
+  // never inherits the first actor's permissions, even on the same tile.
+  let group=cell.join(',');
+  if(resource&&people.has(group)&&people.get(group).resource!==resource)group+='#'+resource;
   let p=people.get(group);
   if(!p){
    p={key,name,cell,sprite,resource,services:[]};
    people.set(group,p);
   }
-  p.services.push({key,point,name});
+  p.services.push(station?{key,point,name,station}:{key,point,name});
  }
  const {shop,storage}=w.game.economy||{};
  if(shop?.map===w.map)add('shop',shop.name,shop.cell,44,town?90:0,town?[100,105]:shop.cell);
@@ -32,6 +36,11 @@ function roster(w){
   add('quest:'+q.id,q.npc,town&&q.id===401?[91,108]:q.cell,
    id===210?5:id===250?24:1,id,q.cell);
  }
+ for(const [key,n] of Object.entries(pack?.town||{})){
+  if(n.map!==w.map)continue;
+  const person=pack.people[n.id];
+  if(person)add(key,person.name||n.name,n.foot,person.sprite,n.id,n.stand,n);
+ }
  return [...people.values()];
 }
 // The five prompts follow T558 choices 2–6. The intervening narration
@@ -44,9 +53,27 @@ const derby={
 };
 function lines(person,w){
  const options=[];
- for(const {key} of person.services||[]){
+ for(const {key,station} of person.services||[]){
   const add=(branch,label)=>options.push({key,branch,label});
-  if(key==='shop'){
+  if(station){
+   const {id,branches,choices}=station,kind=key.split(':')[0];
+   if(kind==='guide'){
+    for(const d of choices||[])if(branches.includes('to:'+d.map))add('to:'+d.map,d.label+' ('+d.map+')');
+   }else if(kind==='merchant'){
+    const sky=id>=1188&&id<=1195,prefix=id===90?'原柜 · ':'';
+    const stock=station.lines||[],local=stock.some(l=>l.local);
+    const buying=local?'本服商品与原目录':stock.some(l=>l.price>0)?(sky?'购买':'买'):'查看原目录';
+    if(branches.includes('buy'))add('buy',prefix+buying);
+    if(branches.includes('sell'))add('sell',prefix+(sky?'出卖':'卖'));
+    if(branches.includes('workshop'))add('workshop','本服工坊 · 制作与强化');
+   }else{
+    const option={
+     clerk:['storage','开启仓库'],maker:['workshop','本服工坊 · 制作装备'],
+     mixer:['pet',id===42?'恢复宠物':'复活、合成与阅读配方'],home:['home','设置复活位置']
+    }[kind];
+    if(option&&branches.includes(option[0]))add(...option);
+   }
+  }else if(key==='shop'){
    add('buy','买');add('sell','卖');add('workshop','工坊 · 制作与强化');
   }else if(key==='storage'){
    add('storage','开启仓库');
@@ -68,7 +95,14 @@ function lines(person,w){
  }
  return options;
 }
-function greeting(p,w){
+function greeting(p,w,index=0){
+ const task=w.game.quests?.rows?.find(q=>'quest:'+q.id===p.key);
+ const speech=root.NPC_ASSETS?.speech?.[p.resource];
+ if(task){
+  if(task.id===1&&task.state===0)return speech?.[0]||'怪物们通过生命之树的能量使它们的种族日益壮大。如果我们不去阻止，那后果将不堪设想，你们谁能解决这个问题吗？';
+  return task.dialog;
+ }
+ if(speech?.length)return speech[(index+(p.resource===90?1:0))%speech.length];
  if(p.key==='shop')return '如果有没用的东西就给我吧！给你丰厚的价格。';
  if(p.key==='storage')return '你好！我是仓库管理员。\n这里是保管宠物和道具的地方。';
  if(p.key==='pet')return '欢迎来到马吉利塔！\n我在这里照看宠物，也可以帮你安排旅程。\n\n服务点 (91,110)';
@@ -78,8 +112,19 @@ function greeting(p,w){
   if(w.game.passage.item===8178)return '最后一战。这个地方是很危险的，你确定你想要去那里？\n\n请把有效的废墟通行证放在背包里。';
   return w.player.name+'，你好！我是莫纳斯。\n带上传送戒指，每次支付 '+w.game.passage.cost+' GP，我就能送你去下面的地方。\n\n共 '+w.game.passage.choices.length+' 处，向下滚动查看更多。';
  }
- const task=w.game.quests?.rows.find(q=>'quest:'+q.id===p.key);
- if(task)return task.id===1&&task.state===0?'怪物们通过生命之树的能量使它们的种族日益壮大。如果我们不去阻止，那后果将不堪设想，你们谁能解决这个问题吗？':task.dialog;
+ const station=p.services?.find(s=>s.station)?.station;
+ if(station){
+  const kind=p.key.split(':')[0];
+  const note={
+   merchant:'选中货品查看售价。灰色格可看说明，不能购入。',
+   clerk:'道具、宠物和金币可在这里存取。\n各城仓库共用。',
+   mixer:p.resource===42?'这里可以帮你复活宠物。':'在这里可以复活宠物、合成和阅读配方。',
+   maker:'带齐材料和金币，再来选要制作的装备。',
+   home:'可以把这里设为你的复活位置。\n请先核对返回地点。',
+   guide:'选好目的地后再确认出发。'+(station.item===8178?'\n请带上有效的废墟通行证。':'')
+  }[kind];
+  if(note)return p.name+'\n'+note;
+ }
  return ({
   43:'这里办理包裹预订和领取。\n目前没有开放快递业务。',
   290:'体验道具暂未开放领取。',
@@ -108,11 +153,19 @@ function passageOffer(w,branch,now){
   stamp:JSON.stringify([w.player.id,w.map,w.game.version,p.target,d.map,item.id,item.slot,item.expires_at,p.cost])};
 }
 class Conversations {
- constructor(game){this.game=game;this.serial=0}
+ constructor(game){this.game=game;this.serial=0;this.visits=new Map()}
  mount(desk){
   this.desk=desk;
   this.text=document.createElement('div');this.text.id='npc-text';
   this.options=document.createElement('div');this.options.id='npc-options';
+  this.options.onkeydown=e=>{
+   if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+   const all=[...this.options.children],i=all.indexOf(e.target);
+   if(i<0)return;
+   e.stopPropagation();e.preventDefault();
+   const next=e.key==='Home'?0:e.key==='End'?all.length-1:i+(e.key==='ArrowDown'?1:-1);
+   all[(next+all.length)%all.length].focus();
+  };
   this.row=desk.add('npc','NPC',[this.text,this.options],false,show=>{if(!show)this.closed('npc')});
   // The canvas may be cropped above its logical y=43 on wide displays.
   this.tag=document.createElement('div');this.tag.id='npc-name';
@@ -134,19 +187,23 @@ class Conversations {
   const w=this.game.w;
   return w&&roster(w).find(p=>p.services.some(s=>s.key===key));
  }
+ approach(key){
+  const s=this.person?.services?.find(s=>s.key===key),c=this.game.net.contact;
+  if(s&&c?.target===key&&c.revision===this.revision&&!c.near)this.game.approach({cell:s.point});
+ }
  locate(key){
   const {game:g}=this,w=g.w;
   if(!w||g.net.busy)return;
   const p=this.provider(key);
-  const dest=key==='pet'||key==='assistant'?'057':w.game.economy[key]?.map;
+  const dest=key==='pet'||key==='assistant'?'057':root.NPC_ASSETS?.town?.[key]?.map||w.game.economy[key]?.map;
   if(!p){
    if(dest&&dest!==w.map)g.world.move('navigate',{destination:dest});
    return;
   }
   this.end();
   this.selected=p.key;this.map=w.map;
-  const point=p.services.find(s=>s.key===key).point;
-  if(distance(point,w.player.cell)>1)g.approach({cell:point});
+  const {point,station}=p.services.find(s=>s.key===key);
+  if(distance(point,w.player.cell)>(station?0:1))g.approach({cell:point});
   this.tell('请点击'+p.name+' ('+p.cell+') 交谈');
  }
  tell(message){
@@ -155,9 +212,13 @@ class Conversations {
   clearTimeout(this.timer);
   if(message)this.timer=setTimeout(()=>{this.note.textContent=''},4800);
  }
- authorized(target,branch){
+ authorized(target,branch,action){
   const {net,w,clockOffset}=this.game,c=net.contact;
-  if(target==='pet'&&branch==='pet'&&c?.target==='assistant')target='assistant';
+  if(target==='pet'&&branch==='pet'&&(c?.target==='assistant'||c?.target?.startsWith('mixer:'))){
+   if(c.target==='mixer:42'&&action!=='pet_revive')return false;
+   target=c.target;
+  }
+  if(target==='storage'&&branch==='storage'&&c?.target?.startsWith('clerk:'))target=c.target;
   return !!(w&&this.owner&&c&&c.revision===this.revision&&c.target===target&&c.branch===branch&&
    c.expires>Date.now()+clockOffset&&c.near&&!w.motion?.moving&&net.connected);
  }
@@ -177,6 +238,7 @@ class Conversations {
   this.options?.replaceChildren();
   this.identify('');this.tell('');
   this.game.economy.cancelAmount?.();
+  if(active==='shop'||active==='storage')this.game.economy.leave?.();
   if(row&&close)this.desk.close(row);
   const {net}=this.game,c=net.contact;
   if(c)net.npc('close',c.target,'',c.revision).catch(()=>{});
@@ -190,8 +252,9 @@ class Conversations {
   }
   const c=net.contact;
   const target=c?.target;
-  const anchor=target==='shop'||target==='storage'||target==='assistant'||target?.startsWith('passage:')?this.person.cell:
-   this.person.services?.find(s=>s.key===target)?.point;
+  const entry=this.person.services?.find(s=>s.key===target);
+  const anchor=target==='shop'||target==='storage'||target==='assistant'||target?.startsWith('passage:')||entry?.station?
+   this.person.cell:entry?.point;
   if(this.map!==w.map||this.revision&&anchor&&distance(w.player.cell,anchor)>16||
     this.revision&&(!c||c.revision!==this.revision||c.expires<=Date.now()+clockOffset)){
    this.end();this.tell('交谈已结束，请重新点击人物。');
@@ -200,7 +263,12 @@ class Conversations {
  async request(action,target,branch){
   const serial=++this.serial,{net}=this.game;
   this.revision=null;
-  const c=await net.npc(action,target,branch);
+  let c;
+  try{c=await net.npc(action,target,branch)}
+  catch(error){
+   if(this.serial!==serial)return false;
+   throw error;
+  }
   if(this.serial!==serial){
    if(net.contact?.revision===c.revision)net.npc('close',target,'',c.revision).catch(()=>{});
    return false;
@@ -214,7 +282,10 @@ class Conversations {
   this.end();
   this.person=person;this.selected=person.key;this.map=g.w.map;
   this.owner='npc';
-  this.text.textContent=greeting(person,g.w);
+  const visit=this.visits.get(person.resource)||0;
+  this.text.textContent=greeting(person,g.w,visit);
+  if(person.resource)this.visits.set(person.resource,visit+1);
+  this.text.scrollTop=this.options.scrollTop=0;
   this.options.replaceChildren();
   desk.open(this.row,g.world.canvas);
   if(this.row.shell.hidden)return this.end();
@@ -240,7 +311,9 @@ class Conversations {
  }
  option(label,fn){
   const b=document.createElement('button');
-  b.type='button';b.textContent=b.title=label;b.onclick=fn;
+  const serial=this.serial;
+  b.type='button';b.textContent=b.title=label;
+  b.onclick=()=>{if(this.serial===serial&&this.owner==='npc')return fn()};
   this.options.append(b);return b;
  }
  confirmTrip(person,key,branch){
@@ -277,6 +350,7 @@ class Conversations {
    return;
   }
   if(key.startsWith('passage:'))return this.confirmTrip(person,key,branch);
+  if(key.startsWith('home:')||key.startsWith('guide:'))return root.RemakeItinerary.show(this,person,key,branch);
   if(key==='quest:1'&&derby[branch]){
    const [text,next,label]=derby[branch];
    this.text.textContent=text;
@@ -285,7 +359,7 @@ class Conversations {
   }
   this.owner=deskFor[key.split(':')[0]];
   desk.close(this.row);
-  if(['shop','storage'].includes(key))g.economy.visit(key,branch);
+  if(this.owner==='shop'||this.owner==='storage')g.economy.visit(key,branch);
   else{
    if(branch==='quest')g.adventure.quest.value=key.split(':')[1];
    const row=desk.all.get(this.owner);
@@ -296,6 +370,6 @@ class Conversations {
   this.refresh();
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={roster,lines,Conversations,passageOffer};
+if(typeof module==='object'&&module.exports)module.exports={roster,lines,greeting,Conversations,passageOffer};
 else root.RemakeConversations=Conversations;
 })(globalThis);
