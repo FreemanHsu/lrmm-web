@@ -122,7 +122,7 @@ func TestGlassesPostgres(t *testing.T) {
 	call := func(action, target, other string) Request {
 		t.Helper()
 		v := l.assets.Version
-		r := Request{Action: action, Target: target, Other: other, Version: 4, EntryGeneration: 1, Epoch: 1, AssetVersion: &v, RequestID: nonce()}
+		r := Request{Action: action, Target: target, Other: other, Version: l.state.Version, EntryGeneration: l.state.EntryGeneration, Epoch: l.state.Epoch, AssetVersion: &v, RequestID: nonce()}
 		if action == "pet_team" || action == "pet_pocket" {
 			slot := 0
 			r.Slot = &slot
@@ -167,6 +167,7 @@ func TestGlassesPostgres(t *testing.T) {
 	if read().Bag[0] != x {
 		t.Fatal("item changed on return")
 	}
+	vaultTradeLens(t, s, token, x)
 	call("pet_glasses", p.ID, x.ID)
 	call("pet_team", p.ID, "")
 	for range 7 {
@@ -192,5 +193,80 @@ func TestGlassesPostgres(t *testing.T) {
 	after := read()
 	if after.Pets[0].Gear != (store.Item{}) || len(after.Bag) != 0 || after.Pets[0].HP != p.HP || after.Pets[0].MP != p.MP {
 		t.Fatal("expiry", after.Pets)
+	}
+}
+
+// Send the same partially used item through storage and two real trades
+// before re-equipping it. A fresh replacement with a matching kind fails.
+func vaultTradeLens(t *testing.T, s *Service, token string, item store.Item) {
+	t.Helper()
+	ctx := t.Context()
+	l := s.leases[token]
+	walkToService(t, s, token, [2]int{73, 84})
+	rev := chooseService(t, s, token, "storage", "storage")
+	in := func(owner *lease) store.Assets {
+		t.Helper()
+		a, err := s.db.Assets(ctx, owner.actor.ID)
+		if err != nil || a.Version != owner.assets.Version {
+			t.Fatal("durable version", err)
+		}
+		return a
+	}
+	for _, action := range []string{"deposit", "withdraw"} {
+		v := l.assets.Version
+		counter := l.gameView()["economy"].(map[string]any)["storage"].(map[string]any)
+		r := Request{Epoch: l.state.Epoch, EntryGeneration: l.state.EntryGeneration, Version: l.state.Version,
+			RequestID: nonce(), AssetVersion: &v, Action: action, Target: item.ID, Amount: 1,
+			NPC: "84", Quote: counter["quote"].(string), ContactRevision: rev}
+		check(t, s.Action(ctx, token, "/api/game", r), 200, "")
+		if !s.Action(ctx, token, "/api/game", r).Replayed() {
+			t.Fatal("lost storage receipt", action)
+		}
+		assets := in(l)
+		before, after := assets.Bag, assets.Vault
+		if action == "withdraw" {
+			before, after = after, before
+		}
+		if len(before) != 0 || len(after) != 1 || after[0] != item {
+			t.Fatal("storage changed timed item", action, before, after)
+		}
+	}
+	peer, _, closePeer := activePlayer(t, s, s.db)
+	defer closePeer()
+	walkToService(t, s, peer, [2]int{72, 85})
+	for _, pair := range [][2]string{{token, peer}, {peer, token}} {
+		sender, receiver := s.leases[pair[0]], s.leases[pair[1]]
+		for _, step := range []struct {
+			side   int
+			action string
+		}{{0, "invite"}, {1, "accept"}, {0, "offer"}, {0, "lock"}, {1, "lock"}, {0, "confirm"}, {1, "confirm"}} {
+			tok := pair[step.side]
+			owner := s.leases[tok]
+			r := Request{Epoch: owner.state.Epoch, EntryGeneration: owner.state.EntryGeneration, Action: step.action, RequestID: nonce()}
+			if r.Action == "invite" {
+				r.Target = receiver.actor.ID
+			} else {
+				r.Key, r.TradeVersion = owner.trade.terms.ID, owner.trade.terms.Revision
+			}
+			if r.Action == "offer" {
+				r.Offer = &store.TradeOffer{Items: []store.TradeLine{{ID: item.ID, Qty: 1}}}
+			}
+			check(t, s.Action(ctx, tok, "/api/trade", r), 200, "")
+			if r.Action == "confirm" && step.side == 1 {
+				if !s.Action(ctx, tok, "/api/trade", r).Replayed() {
+					t.Fatal("lost confirmation receipt")
+				}
+				for _, participant := range []*lease{sender, receiver} {
+					history, err := s.db.TradeHistory(ctx, participant.actor.ID, r.Key)
+					if err != nil || len(history) != 1 || len(history[0].Sides[0].Items) != 1 || history[0].Sides[0].Items[0] != item {
+						t.Fatal("incorrect trade history", err, history)
+					}
+				}
+			}
+		}
+		dst := in(receiver)
+		if len(in(sender).Bag) != 0 || len(dst.Bag) != 1 || dst.Bag[0] != item {
+			t.Fatal("ownership or lifetime changed on trade", dst.Bag)
+		}
 	}
 }
