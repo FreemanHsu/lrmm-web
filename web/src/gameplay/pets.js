@@ -29,6 +29,23 @@ function trainingSummary(r,mainRoom=200,subRoom=200){
  else lines.push('升阶需合成后再练至 Lv.'+t.rank*15+'。');
  return lines;
 }
+// A book is consumed on this attempt, including a failed roll. The
+// authoritative preview already accounts for the technique and rate cap.
+function bookRate(r){
+ return r?.allowed&&r.misses===0&&!r.guaranteed&&Number.isInteger(r.book_rate_bp)&&
+  r.book_rate_bp>r.rate_bp&&r.book_rate_bp<=10000?r.book_rate_bp:0;
+}
+function bookQuote(recipe,id,bag){
+ if(!id)return recipe;
+ const book=bag?.find(i=>i.id===id&&i.kind===3316&&i.qty===1);
+ if(!book||!bookRate(recipe))return null;
+ return {...recipe,book:{id,slot:book.slot,bound:!!book.bound},bound:!!(recipe.bound||book.bound),
+  base_rate_bp:recipe.rate_bp,rate_bp:recipe.book_rate_bp};
+}
+function bookNotice(r){
+ return '格 '+(r.book.slot+1)+' · 合成之书 ×1'+(r.book.bound?'（绑定）':'')+
+  ' · 原成功率 '+r.base_rate_bp/100+'%\n成功或失败均消耗书。'+(r.book.bound?'失败重试仍继承绑定。':'');
+}
 function mixSummary(data,r){
  const h=r.heritage,t=data.techniques[r.tier-1];
  const room=id=>Math.max(0,200-(data.list?.find(p=>p.id===id)?.level??0));
@@ -43,6 +60,7 @@ function mixSummary(data,r){
  const next=data.dex.recipes.filter(q=>q.main===r.kind||q.sub===r.kind);
  const lines=[
   '技艺 '+r.tier+' · 经验 '+t.xp+' · '+(t.boost?'前档加成 · ':'')+'成功率 '+r.rate_bp/100+'%',
+  ...(r.book?[bookNotice(r)]:[]),
   '本次 '+r.cost+' GP · '+(r.guaranteed?'两次失败，本次必成':'已失败 '+r.misses+' 次，第三次必成'),
   '均级 '+h.average+' + 培养 '+h.training+' = '+(h.average+h.training)+' · 基础补足 '+h.support+'（上限 '+h.limit+'）',
   '培养进度　主 '+h.main_percent+'%　副 '+h.sub_percent+'%',
@@ -346,6 +364,8 @@ class RemakePets {
    this.cancel();this.paint();
   };
   this.main=select('main','合成主宠');this.sub=select('sub','合成副宠');
+  this.book=select('book','首试使用合成之书');
+  this.bookRow=line('用书',this.book);
   this.glasses=select('glasses-list','背包中的精确护镜，按格位选择');
   this.slot=make('input','pet-slot');
   Object.assign(this.slot,{type:'number',min:1,max:80,placeholder:'首空'});
@@ -411,7 +431,7 @@ class RemakePets {
    make('small','pet-stock'),make('strong','pet-skill'),make('small','pet-route'),
    line(button('pet-as-main','选中宠作主',()=>this.asParent(this.main)),
     button('pet-as-sub','选中宠作副',()=>this.asParent(this.sub)),button('pet-reverse','对调主副',()=>this.reverse())),
-   line('主',this.main),line('副',this.sub),make('div','pet-preview'),
+   line('主',this.main),line('副',this.sub),this.bookRow,make('div','pet-preview'),
    button('pet-mix','核对合成',()=>this.mix(false)),dialog,this.unlockReview,status);
   const group=make('details','pet-groups');
   this.groupMove=button('pet-group-move','编组移动',()=>this.groupWalk());
@@ -451,7 +471,8 @@ class RemakePets {
   this.reference=null;this.data=this.version=null;this.cancel();this.dex.clear();this.slots.clear();
   this.members.clear();this.groups={};this.groupNote.textContent='';this.groupCount.textContent='出战编组';
   this.open.hidden=this.panel.hidden=true;
-  for(const select of [this.list,this.main,this.sub,this.glasses])select.replaceChildren();
+  for(const select of [this.list,this.main,this.sub,this.glasses,this.book])select.replaceChildren();
+  this.bookStamp=null;this.bookRow.hidden=true;
   this.glassesStamp=null;el('pet-gear-note').textContent='';
   this.slot.value='';
   for(const key of ['starter','count','vitals','talent','preview','skill','stock','pity','status','transfer','orders','location','route','grant-2','grant-85','revive'])el('pet-'+key).replaceChildren();
@@ -507,6 +528,27 @@ class RemakePets {
   this.glasses.value=items.some(i=>i.id===old)?old:first&&items.length===1?items[0].id:'';
  }
  selectedGlasses(){return this.game.w?.game.bag?.find(i=>i.id===this.glasses?.value)}
+ syncBooks(bag,recipe){
+  const books=bag.filter(i=>i.kind===3316&&i.qty===1&&i.id).sort((a,b)=>a.slot-b.slot);
+  this.bookRow.hidden=!books.length;
+  const rate=bookRate(recipe);
+  const pair=[this.main.value,this.sub.value].join('/');
+  const stamp=JSON.stringify([pair,rate,books]);
+  if(stamp===this.bookStamp)return;
+  const old=this.bookPair===pair?this.book.value:'';
+  this.bookStamp=stamp;this.bookPair=pair;
+  this.book.disabled=!rate;
+  const prompt=rate?'不用书 · 首试可提升至 '+rate/100+'%':recipe?'仅首次且未满 100% 可用':'先选择合成双亲';
+  const options=books.map(i=>{
+   const o=this.ui.make('option','','格 '+(i.slot+1)+' · 合成之书 1.3 倍'+(i.bound?' · 绑定':''));
+   o.value=i.id;return o;
+  });
+  this.book.replaceChildren(new Option(prompt,''),...options);
+  this.book.value=rate&&books.some(i=>i.id===old)?old:'';
+ }
+ quote(recipe){
+  return bookQuote(recipe,this.book?.value,this.game.w?.game.bag);
+ }
  ownerRequired(p){return ownerRequired(p)}
  odds(p,enemy){return combatOdds(p,enemy)}
  comparison(p,ref,enemy){return comparison(this.data,p,ref,enemy)}
@@ -716,13 +758,17 @@ class RemakePets {
   this.paint();
  }
  mix(confirmed){
-  const {el}=this.ui,recipe=preview(this.data,this.main.value,this.sub.value);
+  const {el}=this.ui,recipe=this.quote(preview(this.data,this.main.value,this.sub.value));
   const token=signature(this.data,recipe,this.version,this.game.net);
   if(!token||this.game.net.gameOp?.id)return this.cancel();
   if(confirmed){
    const current=token===this.pending;
    this.cancel();
-   if(current&&this.game.npcs.authorized('pet','pet'))this.game.net.game('pet_mix',{target:recipe.main,other:recipe.sub,price:String(recipe.cost),amount:recipe.rate_bp,confirm:true});
+   if(current&&this.game.npcs.authorized('pet','pet')){
+    const fields={target:recipe.main,other:recipe.sub,price:String(recipe.cost),amount:recipe.rate_bp,confirm:true};
+    if(recipe.book)fields.key=recipe.book.id;
+    this.game.net.game('pet_mix',fields);
+   }
    return;
   }
   this.cancel();this.pending=token;this.paint();
@@ -735,6 +781,7 @@ class RemakePets {
     '→ '+this.name(recipe.kind)+' · '+levels(recipe,true)+(recipe.bound?' · 产物绑定':''),
     '主系合成 '+recipe.mix_count+' 次 · 额外力量 +'+recipe.bonus+' · 个体成长另定',
     '技艺 '+recipe.tier+' · 本次扣除 '+recipe.cost+' GP · 成功率 '+recipe.rate_bp/100+'%',
+    ...(recipe.book?[bookNotice(recipe)]:[]),
     recipe.guaranteed?'本次必成。':'失败后同方向重试 '+recipe.retry_cost+' GP，第三次必成。',
     '成功消耗双亲，产物进入主格。随机失败保留双亲，费用照扣。',
     ...trainingSummary(recipe).slice(0,1)].join('\n');
@@ -831,7 +878,9 @@ class RemakePets {
    }
   }
   allow('reverse',this.main.value&&this.sub.value);
-  const r=preview(data,this.main.value,this.sub.value);
+  const base=preview(data,this.main.value,this.sub.value);
+  if(this.book)this.syncBooks(w.game.bag||[],base);
+  const r=this.quote(base);
   const token=signature(data,r,this.version,game.net);
   if(this.pending&&(!care||this.pending!==token||op?.id))this.cancel();
   const required=r?.main_required_level&&r?.sub_required_level?
@@ -844,7 +893,7 @@ class RemakePets {
   set(el('pet-status'),w.player.gold+' GP · '+state+(op?.note||'等待操作'));
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={mixSummary,trainingSummary,combatOdds,comparison,
+if(typeof module==='object'&&module.exports)module.exports={mixSummary,trainingSummary,combatOdds,comparison,bookQuote,
  glassesLeft,glassesTime,glassesReason,gearNote,RemakePets,PetSlots,destination,preview,signature};
 else root.RemakePets=RemakePets;
 })(globalThis);

@@ -55,6 +55,46 @@ test('review shows exact slots and price, reversed and consumed pairs never subm
  assert.deepEqual(calls,[['pet_mix',{target:'a',other:'b',amount:1500,price:'800',confirm:true}]]);
 });
 
+function withBook(){
+ const f=sample(),{ui,net}=f;
+ ui.game.w=net.state.world;
+ ui.game.w.game.bag=[{kind:3316,id:'first',slot:1,qty:1},{kind:3316,id:'second',slot:8,qty:1,bound:true}];
+ ui.book={value:'second'};
+ const recipe=ui.data.previews[0];
+ Object.assign(recipe,{book_rate_bp:1950,bound:false});
+ return {...f,recipe,bag:ui.game.w.game.bag};
+}
+test('mix book review binds one instance, the actual chance and inherited protection against trading',()=>{
+ const {ui,recipe,calls}=withBook();
+ assert.match(mixSummary(ui.data,ui.quote(recipe)),/成功率 19\.5%[\s\S]*产物绑定/);
+ ui.mix(false);
+ assert.match(ui.review.textContent,/产物绑定[\s\S]*19\.5%[\s\S]*格 9[\s\S]*失败重试仍继承绑定/);
+ ui.mix(true);ui.mix(true);
+ assert.deepEqual(calls,[['pet_mix',{target:'a',other:'b',price:'800',amount:1950,confirm:true,key:'second'}]]);
+ assert.equal(recipe.bound,false);
+ assert.equal(recipe.rate_bp,1500);
+});
+test('misses, capped rates and changed book selections cannot spend a book or fall back to a regular mix',()=>{
+ for(const edit of [f=>f.ui.book.value='first',f=>f.ui.book.value='',f=>f.bag.pop(),
+     f=>f.bag[1].kind=8115,f=>f.bag[1].slot=17,f=>f.bag[1].bound=false,
+     f=>f.recipe.misses=1,f=>f.recipe.guaranteed=true,f=>f.recipe.book_rate_bp=0,
+     f=>f.recipe.rate_bp=10000,f=>f.recipe.book_rate_bp=10001]){
+  const f=withBook();
+  f.ui.mix(false);edit(f);f.ui.mix(true);
+  assert.deepEqual(f.calls,[]);
+ }
+ const {ui,recipe,calls}=withBook();
+ Object.assign(recipe,{rate_bp:8100,book_rate_bp:10000});
+ ui.mix(false);ui.mix(true);
+ assert.equal(calls[0][1].amount,10000);
+});
+test('an owned book never changes the ordinary path without a selection',()=>{
+ const {ui,calls}=withBook();
+ ui.book.value='';
+ ui.mix(false);ui.mix(true);
+ assert.deepEqual(calls,[['pet_mix',{target:'a',other:'b',price:'800',amount:1500,confirm:true}]]);
+});
+
 test('a dialog cannot confirm across a reconnect, entry, character or ledger revision',()=>{
  for(const invalidate of [n=>n.generation=5,n=>n.contact={revision:4},n=>n.connected=false,n=>n.busy=true,n=>n.state.epoch++,
     n=>n.state.entry_generation++,n=>n.state.world.player.id='6',n=>n.state.world.game.version++]){
