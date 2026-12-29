@@ -117,7 +117,7 @@ def selected(p, target, branch, *, near=True, revision=None):
         counter = e['counter']
         assert counter['npc'] == target and counter['map'] == w['map']
         assert counter['near'] is near and counter['revision'] == c['revision']
-        assert bool(counter['quote']) is near
+        assert bool(counter['quote']) == (near and (branch != 'buy' or bool(counter['lines'])))
         expected = [(i['slot'], i['kind'], str(i['price']))
                     for i in people()[target].get('lines', []) if i.get('price', 0) > 0]
         assert [(i['slot'], i['kind'], i['price']) for i in counter['lines']] == expected
