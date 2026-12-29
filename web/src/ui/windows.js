@@ -26,7 +26,7 @@ function idleKey(e,world){
 }
 // Coordinates are CSS pixels. The right column leaves the ten slots clear.
 // Paired detail panels keep their own side, including after Window Reset.
-function origin(id,right,w,h,width,height,shopping=false){
+function origin(id,right,w,h,width,height,shopping=false,limit=height-55){
  const left=width-w-48;
  const anchors={
   npc:[2,169],storage:[2,121],shop:[left,75],bag:[shopping?2:left,5],role:[left,115],pets:[left,39],
@@ -34,7 +34,7 @@ function origin(id,right,w,h,width,height,shopping=false){
   map:[4,82],equipment:[4,100],collection:[4,90],minimap:[4,176]
  };
  const [x,y]=anchors[id]||[right?left:8,92];
- return [Math.max(0,Math.min(x,width-w-4)),Math.max(0,Math.min(y,height-h-55))];
+ return [Math.max(0,Math.min(x,width-w-4)),Math.max(0,Math.min(y,limit-h))];
 }
 // On macOS Option changes e.key to a symbol; use the physical number row.
 function petGroup(e){
@@ -239,9 +239,20 @@ class Windows{
  }
  place(row){
   if(row.shell.hidden)return;
+  // The pinned command bar moves and zooms on small viewports. Keep the
+  // expanded hero spell list scrollable above it, including after a resize.
+  let limit=innerHeight-55;
+  if(row.id==='skills'){
+   const top=el('combat-actions')?.getBoundingClientRect().top;
+   if(top>0)limit=Math.min(limit,Math.max(150,Math.floor(top)-6));
+   // Start at the usual 115px when possible. On a short screen give
+   // the first row of commands precedence over the top margin.
+   const margin=Math.min(115,Math.max(6,limit-190));
+   row.shell.style.maxHeight=(limit-margin)+'px';
+  }
   const {offsetWidth:w,offsetHeight:h}=row.shell;
-  const [left,top]=row.xy?constrain(row.xy,w,h,innerWidth,innerHeight):
-   origin(row.id,row.right,w,h,innerWidth,innerHeight,this.all.get('shop')?.shell.hidden===false);
+  const [left,top]=row.xy?constrain(row.xy,w,h,innerWidth,row.id==='skills'?limit+6:innerHeight):
+   origin(row.id,row.right,w,h,innerWidth,innerHeight,this.all.get('shop')?.shell.hidden===false,limit);
   Object.assign(row.shell.style,{left:left+'px',top:top+'px'});
  }
  fit(){for(const row of this.order)this.place(row)}

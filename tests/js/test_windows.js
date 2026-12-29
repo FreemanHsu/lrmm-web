@@ -28,6 +28,8 @@ test('native anchors adapt to the viewport and default bag moves aside for the c
  assert.deepEqual(origin('role',false,329,334,1024,768),[647,115]);
  assert.deepEqual(origin('pets',false,304,597,1024,768),[672,39]);
  assert.deepEqual(origin('skills',false,261,417,1024,768),[715,115]);
+ assert.deepEqual(origin('skills',false,261,609,1024,768,false,659),[715,50]);
+ assert.deepEqual(origin('skills',false,261,417,1024,768,false,659),[715,115]);
  for(const [width,height] of [[1280,720],[1366,768],[1440,900],[1920,1080],[1024,576],[320,420]]){
   const w=Math.min(356,width-12),h=Math.min(597,height-60);
   for(const id of ['npc','storage','shop','role','pets','skills','quest','bag']){
