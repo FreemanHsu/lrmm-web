@@ -17,10 +17,10 @@ const isExpired=(i,now)=>i?.kind===8178&&valid(i.expires_at)&&i.expires_at<=now;
 const readyIn=(e,kind,now)=>Math.max(0,Math.ceil((e.medicine_ready?.[kind]||0)-now));
 const stockName=(i,d)=>d.name+(d.medicine||oldPotions.includes(i.kind)||[431,8593,434,8115].includes(i.kind)?' #'+i.kind:'');
 const itemText={
- 170:'放在背包，向莫纳斯支付 500 GP 传送。保留戒指。',
- 8178:'背包内有效时可向卡勒尼申请通行。入库和离线仍计时。',
- 3316:'本服体验 · T 窗核对合成时选择。仅首试，成功率 ×1.3，至多 100%。失败也耗书。',
- 8115:'只可对口袋中的石化宠使用。使用绑定卷轴，宠物也将绑定。',
+ 170:'放在背包，向莫纳斯支付 500 GP 传送。保留戒指。背包或仓库已有时，额外的戒指需手动拾取',
+ 8178:'拾取后 24 小时内，带在背包可向卡勒尼申请通行。入库和离线仍计时。',
+ 3316:'本服体验 · 在合成助手处用 T 窗选择。仅首试，成功率 ×1.3，至多 100%。失败也耗书。',
+ 8115:'解除口袋宠物的石化，补满 HP 和 MP。使用绑定卷轴，宠物也将绑定。',
  8593:'返回 057（91,110），同村也可返回。'
 };
 function ticketText(i,now){
@@ -41,8 +41,7 @@ function itemInfo(i,d,now){
  const resale=d.sell!=='0'&&!(i.bound&&d.bound_no_sale)?'回收 '+d.sell+' GP':'不可出售';
  const attributes=d.stats?.map((n,k)=>n?['力量','敏捷','准确','幸运','HP','MP'][k]+' +'+n:'').filter(Boolean).join('　');
  const text=supplyText(i,d);
- const description=!d.medicine&&d.description&&!text.includes(d.description)?d.description:'';
- return [description,text,d.medicine?'满值确认后仍消耗':'',attributes&&!text.includes(attributes)?'基础 '+attributes:'',appearanceText(d,i.kind),
+ return [text,d.medicine?'满值确认后仍消耗':'',attributes&&!text.includes(attributes)?'基础 '+attributes:'',appearanceText(d,i.kind),
   d.level?'Lv.'+d.level:'',d.limit>1?'堆叠上限 '+d.limit:'',ticketText(i,now),resale,
   i.bound?'绑定':d.no_trade?'禁止交易':''].filter(Boolean).join(' · ');
 }

@@ -8,6 +8,38 @@ import (
 	"time"
 )
 
+func TestSpareRingRequiresManualPickup(t *testing.T) {
+	s := New(nil, world, time.Now, time.Minute)
+	defer s.Close()
+	c := store.Character{Map: "023", Cell: maps.Cell{222, 64}, ID: "1"}
+	ground := store.Drop{Kind: 170, ID: "first", Owner: "1", Cell: c.Cell, Map: c.Map, Qty: 1, Protected: 30000, Expires: 120000}
+	s.drops[ground.ID] = ground
+	ch := store.Change{Hero: c}
+	if got := s.pickup(&ch, ground.ID, true); got != "" || len(ch.Assets.Bag) != 1 {
+		t.Fatal("first ring", got)
+	}
+	kept := ch.Assets.Bag[0]
+	ground.ID = "second"
+	s.drops[ground.ID] = ground
+	for _, inVault := range []bool{false, true} {
+		ch = store.Change{Hero: c}
+		if inVault {
+			ch.Assets.Vault = []store.Item{kept}
+		} else {
+			ch.Assets.Bag = []store.Item{kept}
+		}
+		before := copyAssets(ch.Assets)
+		ch.Assets = copyAssets(ch.Assets)
+		if got := s.pickup(&ch, ground.ID, true); got != "RING_HELD" || ch.Pickup != "" || !reflect.DeepEqual(before, ch.Assets) {
+			t.Fatal("took a duplicate automatically", got)
+		}
+		if got := s.pickup(&ch, ground.ID, false); got != "" || ch.Pickup != ground.ID ||
+			len(ch.Assets.Bag)+len(ch.Assets.Vault) != 2 || ch.Assets.Bag[len(ch.Assets.Bag)-1].ID == kept.ID {
+			t.Fatal("intended spare", got)
+		}
+	}
+}
+
 func TestRingContactScope(t *testing.T) {
 	l := contactFixture(t)
 	stand := func(cell maps.Cell) { l.actor.Cell = cell; l.motion.Pos = position(l.actor); l.refreshContact() }

@@ -53,6 +53,21 @@ test('approach never commits, walking out of range or changing maps retires the 
  contact(f,'pet','pet');w.player.cell=[91,93];convo.sync();assert.equal(convo.owner,null);
 });
 
+test('logout and map changes retire the greeting and buttons capturing an old quote',()=>{
+ for(const leave of ['logout','zone']){
+  const f=scene(),{convo,w}=f;
+  contact(f,'shop','buy');
+  convo.text={textContent:'旧猎人，出发前核对格位'};
+  convo.options={buttons:['立即出发','取消行程'],replaceChildren(){this.buttons=[]}};
+  if(leave==='zone'){w.map='003';convo.sync()}
+  else convo.end();
+  assert.equal(convo.text.textContent,'');
+  assert.deepEqual(convo.options.buttons,[]);
+  assert.equal(convo.person,null);
+  assert.equal(convo.revision,null);
+ }
+});
+
 test('an abandoned response cannot authorize a window or revoke a newer contact',async()=>{
  for(const replacement of [true,false]){
   const f=scene(),{convo,game,calls}=f;

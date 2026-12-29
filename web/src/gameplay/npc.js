@@ -173,6 +173,8 @@ class Conversations {
   const active=this.owner;
   const row=this.desk?.all.get(this.owner);
   this.owner=this.selected=this.person=this.revision=null;
+  if(this.text)this.text.textContent='';
+  this.options?.replaceChildren();
   this.identify('');this.tell('');
   this.game.economy.cancelAmount?.();
   if(row&&close)this.desk.close(row);

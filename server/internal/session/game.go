@@ -243,6 +243,14 @@ func (s *Service) pickup(ch *store.Change, id string, automatic bool) string {
 	if !needsMaterial(ch.Assets, d.Kind) {
 		return "MATERIAL_LIMIT"
 	}
+	// The travel ring is reusable, takes a whole slot and cannot be sold.
+	// Leave extra rings on the ground for manual pickup or another hunter.
+	if automatic && d.Kind == 170 {
+		ring := func(x store.Item) bool { return x.Kind == d.Kind }
+		if slices.ContainsFunc(ch.Assets.Bag, ring) || slices.ContainsFunc(ch.Assets.Vault, ring) {
+			return "RING_HELD"
+		}
+	}
 	if d.Kind == store.PassKind {
 		if store.HasValidPass(ch.Assets, ch.Now) {
 			return "PASS_HELD"

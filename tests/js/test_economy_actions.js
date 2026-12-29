@@ -33,6 +33,8 @@ function fixture(){
  return {ui,w,bag,p,core,e,net,nodes,calls,notes};
 }
 test('medicine details show a single target and dose, keeping cooldown, cost and ownership visible',()=>{
+ assert.equal(itemInfo({kind:170},{description:'放在背包中向莫纳斯办理传送，每次 500 GP，保留戒指',limit:1,sell:'0'},0),
+  '放在背包，向莫纳斯支付 500 GP 传送。保留戒指。背包或仓库已有时，额外的戒指需手动拾取 · 不可出售');
  const potion={description:'恢复 240 HP · 主人或出战宠物，满值确认后仍消耗',limit:999,sell:'12',
   medicine:{stat:'hp',amount:240,delay_ms:441}};
  assert.equal(itemInfo({kind:4370,bound:true},potion,0),
