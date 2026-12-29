@@ -140,7 +140,8 @@ type Service struct {
 
 type lease struct {
 	contact         *npcContact
-	contactSeq      int64 // Last published selection or invalidation, private to this lease.
+	contactSeq      int64    // Last published selection or invalidation, private to this lease.
+	townPasses      []string // Tickets seen at #1149's question, never part of a projection.
 	effects         []combat.Effect
 	autoPotionAt    int64
 	edition         int64

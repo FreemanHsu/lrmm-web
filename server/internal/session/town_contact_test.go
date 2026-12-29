@@ -52,6 +52,9 @@ func TestTownPublishedChoices(t *testing.T) {
 			} else if !strings.HasPrefix(branch, "to:") {
 				continue
 			}
+			if n.Item == store.PassKind {
+				r.Key = l.assets.Bag[0].ID
+			}
 			if code := l.checkService(r); code != "" {
 				t.Fatal(n.Target, r.Action, code)
 			}

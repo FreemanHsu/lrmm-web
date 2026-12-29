@@ -1,6 +1,7 @@
 package session
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -95,6 +96,7 @@ func (l *lease) branchAllowed(branch string) bool {
 // The HTTP result and the scene stream can arrive in either order. Keep a
 // tombstone even after close, so a late response cannot reopen the old page.
 func (l *lease) replaceContact(next *npcContact) {
+	l.townPasses = nil
 	l.contactSeq = l.service.contactSeq.Add(1)
 	if next != nil {
 		next.Revision = l.contactSeq
@@ -144,6 +146,7 @@ func (l *lease) npc(r Request) Result {
 		return failure(409, "INVALID_STATE")
 	}
 	var next npcContact
+	var shown []string
 	switch r.Action {
 	case "open":
 		if r.Branch != "" || r.ContactRevision != 0 {
@@ -176,12 +179,27 @@ func (l *lease) npc(r Request) Result {
 		if code := l.townChoice(r.Target, r.Branch); code != "" {
 			return failure(409, code)
 		}
+		if r.Target == "guide:1149" && r.Branch == "to:096" {
+			// D006 asks about tickets before confirmation. A later pickup
+			// or withdrawal needs a fresh choice, even at the same tile.
+			bag, now := l.assets.Bag, l.service.now().UnixMilli()
+			for i := range bag {
+				if checkTownPass(bag[i:i+1], now, "") == "" {
+					shown = append(shown, bag[i].ID)
+				}
+			}
+			if len(shown) == 0 {
+				// The last ticket may have expired while the menu was built.
+				return failure(409, checkTownPass(bag, now, ""))
+			}
+		}
 		next = *l.contact
 		next.Branch = r.Branch
 	default:
 		return failure(422, "INVALID_ACTION")
 	}
 	l.replaceContact(&next)
+	l.townPasses = shown
 	// Return a copy. HTTP encoding happens after releasing the lease lock.
 	return Result{200, next}
 }
@@ -280,7 +298,12 @@ func (l *lease) checkService(r Request) string {
 		if !strings.HasPrefix(r.NPC, "guide:") {
 			return "NPC_REQUIRED"
 		}
-		return l.requireContact(r.NPC, "to:"+r.Target, r.ContactRevision)
+		if code := l.requireContact(r.NPC, "to:"+r.Target, r.ContactRevision); code != "" {
+			return code
+		}
+		if r.NPC == "guide:1149" && r.Target == "096" && !slices.Contains(l.townPasses, r.Key) {
+			return "PASS_REQUIRED"
+		}
 	case "passage":
 		if !strings.HasPrefix(r.NPC, "passage:") {
 			return "NPC_REQUIRED"
