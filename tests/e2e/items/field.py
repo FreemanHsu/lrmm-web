@@ -4,7 +4,7 @@ import time
 
 from tests.e2e.items import checks
 from tests.e2e.items.controls import (
-    bag, battle, cash, count, event, market, petmap, rendered, select_item, state,
+    bag, battle, cash, count, event, petmap, rendered, select_item, state,
     submit, ui, world,
 )
 from tests.e2e.pets.field_order import field_order
