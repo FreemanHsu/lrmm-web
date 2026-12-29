@@ -17,6 +17,8 @@ func TestCompanionRoutes(t *testing.T) {
 		{207, 212, 302, 1, 0, 830}, // mix:6912
 		{105, 277, 312, 0, 1, 870}, // mix:7632
 		{270, 81, 315, 1, 1, 1150}, // mix:7968
+		{208, 21, 269, 0, 0, 260},  // mix:5208
+		{257, 216, 259, 0, 0, 300}, // mix:4308
 	} {
 		if !slices.Contains(Current.Recipes, r) || RecipeProduct([2]int{r[0], r[1]}) != r[2] {
 			t.Fatal("missing reviewed direction", r)
@@ -24,6 +26,9 @@ func TestCompanionRoutes(t *testing.T) {
 	}
 	if RecipeProduct([2]int{197, 193}) != 137 || RecipeProduct([2]int{193, 197}) != 0 {
 		t.Fatal("owl direction changed")
+	}
+	if RecipeProduct([2]int{21, 208}) != 0 || RecipeProduct([2]int{216, 257}) != 0 {
+		t.Fatal("unreviewed reverse direction")
 	}
 	for _, want := range []Pet{
 		{ID: 302, Name: "超级变异肥肥", Race: 0, Level: 78},

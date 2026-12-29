@@ -6,7 +6,22 @@ const parts={weapon:'武器',armor:'防具',gloves:'手套',helmet:'头盔',boot
 const qualities=['','普通','优秀','稀有','史诗','传说'];
 const stats=values=>(values||[]).map((n,i)=>n?['力','敏','准','幸','HP','MP'][i]+' +'+n:'').filter(Boolean).join('  ');
 const why={UPGRADE_MAX:'已达到 +10',MATERIAL_REQUIRED:'材料不足，绑定的任务补发不能用于加工',INSUFFICIENT_GOLD:'随身金币不足',FULL:'背包已满，请先腾出空格'};
-const detail=i=>(i.upgrade?' +'+i.upgrade:'')+(i.misses?' · 连败 '+i.misses:'');
+const glassesKind=3306,glassesLife=54_000_000;
+// Worn time comes from the inventory snapshot. Paused, offline and stored
+// pets never spend duration just because this window remains open.
+function glassesLeft(item){
+ const used=item?.worn_ms??0;
+ if(item?.kind!==glassesKind||!Number.isSafeInteger(used)||used<0)return null;
+ return Math.max(0,glassesLife-used);
+}
+function glassesTime(item){
+ const left=glassesLeft(item);
+ if(left==null)return '';
+ const s=Math.ceil(left/1000);
+ return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+const timedDetail=i=>i.kind===glassesKind?' · 剩余 '+(glassesTime(i)||'未知'):'';
+const detail=i=>(i.upgrade?' +'+i.upgrade:'')+(i.misses?' · 连败 '+i.misses:'')+timedDetail(i);
 function current(q,game){
  const w=game.w;
  return !!(q?.quote&&q.near&&w?.game?.version===q.version&&w.game.economy?.shop?.near&&
@@ -355,7 +370,7 @@ class Collection {
   this.shelf=make('strong','','配方书架 · 057 合成助手或阿澜');
   this.progress=make('small','dex-skill');
   panel.append(this.title,this.progress,line(kind,filter),this.lineage,this.tools,this.follow,this.list,this.shelf,
-   make('small','','可免费读寻龙记、森林手记和年兽后篇。点选已知配方查双亲来源。'),line(volumes,this.read),this.hint);
+   make('small','','寻龙记、森林手记、年兽后篇和林海拾遗可免费读。选配方查双亲来源。'),line(volumes,this.read),this.hint);
   parent.append(panel);
  }
  clear(){
@@ -463,7 +478,7 @@ class Collection {
   if(!lines.length)this.list.append(this.ui.make('li','','暂无符合条件的记录。'));
  }
 }
-const api={eligiblePair,directions,tierNote,races,Workshop,Collection,detail,parts,command,current,bookRows,lineage,sources,sourceDetail,recipeDetail};
+const api={glassesKind,glassesTime,glassesLeft,timedDetail,eligiblePair,directions,tierNote,races,Workshop,Collection,detail,parts,command,current,bookRows,lineage,sources,sourceDetail,recipeDetail};
 if(typeof module==='object'&&module.exports)module.exports=api;
 else root.RemakeCollection=api;
 })(globalThis);

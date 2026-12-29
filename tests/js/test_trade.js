@@ -42,7 +42,7 @@ function world(id='1'){
 }
 function fixture(initial=trade(),w=world()){
  const doc={createElement:tag=>new Node(doc,tag)},root=doc.createElement('div'),calls=[],dialogs=[];
- const ctx={confirm:q=>{dialogs.push(q);return true}};
+ const ctx={RemakeCollection:require('../../web/src/gameplay/collection.js'),confirm:q=>{dialogs.push(q);return true}};
  vm.runInNewContext(source,ctx);
  const ui=ctx.RemakeTrade(root,body=>new Promise((resolve,reject)=>calls.push({body:JSON.parse(JSON.stringify(body)),resolve,reject})));
  const show=(t,scene=w)=>ui.show(t&&{trade:t,world:scene,nearby:[{id:'2',name:'玩家2'},{id:'3',name:'玩家3'}]});
@@ -127,6 +127,25 @@ test('capacity is computed after whole transfers, not partial stacks or presumed
  assert.equal(f.get('lock').disabled,false);assert.match(f.text(),/剩 0 个背包格、0 个口袋格/);
  w.player.gold='4294967295';f.show(trade({revision:5,sides:[side('1'),side('2',{gp:1})]}));
  assert.ok(f.get('lock').disabled);assert.match(f.text(),/容量不足/);
+});
+
+test('timed item identity and remaining life are visible in the offer, confirmation and receipt',async()=>{
+ const w=world();
+ w.game.economy.items[3306]={name:'精确护镜(1阶)',description:'准确 +7'};
+ const fresh=item('fresh',4,{kind:3306,qty:1});
+ const used=item('used',7,{kind:3306,qty:1,worn_ms:53999900});
+ w.game.bag.push(fresh,{...fresh,id:'bound-lens',slot:6,bound:true});
+ const sides=[side('1',{locked:true,items:[fresh]}),side('2',{locked:true,items:[used]})];
+ const f=fixture(trade({sides}),w);
+ const check=text=>{
+  assert.match(text,/精确护镜\(1阶\) · 剩余 15:00:00/);
+  assert.match(text,/精确护镜\(1阶\) · 剩余 00:00:01/);
+ };
+ check(f.text());assert.ok(f.input('bound-lens').disabled);
+ const sent=f.click('confirm');
+ check(f.dialogs[0]);f.calls[0].resolve();await sent;
+ f.show(idle({history:[{id:'deal-1',revision:5,at:1000,sides}]}));
+ check(f.text());
 });
 
 test('private receipts, old requests, closed trades and character switches stay isolated',async()=>{

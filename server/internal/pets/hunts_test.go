@@ -17,7 +17,7 @@ func TestHuntCoreSources(t *testing.T) {
 	}
 	active := p["pets"].(map[int]any)
 	cores := p["cores"].(map[int][2]int)
-	if len(active) != 298 || len(cores) != 293 || len(bossCores) != 15 || len(costs) != 128 || len(recipes) != 714 {
+	if len(active) != 298 || len(cores) != 293 || len(bossCores) != 15 || len(costs) != 130 || len(recipes) != 714 {
 		t.Fatal("counts")
 	}
 	for _, kind := range []int{53, 137, 302, 312, 315} {

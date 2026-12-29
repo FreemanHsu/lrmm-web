@@ -454,7 +454,7 @@ class RemakeEconomy {
    const cells=Array.from({length:Math.max(20,...items.map(i=>i.slot+1))},()=>this.ui.make('span'));
    for(const i of items){
     const name=pets?this.game.pets.name(i.kind)+' Lv.'+i.level:e.items[i.kind].name;
-    const text=(action==='deposit'?'存入':'取出')+name+(pets?'':' ×'+i.qty);
+    const text=(action==='deposit'?'存入':'取出')+name+(pets?collection.timedDetail(i.gear||{}):collection.timedDetail(i)+' ×'+i.qty);
     const b=cells[i.slot]=this.tile(i,text,()=>{
      if(!this.ready('storage'))return;
      if(pets){

@@ -50,7 +50,7 @@ global.RemakeTrade=function(node,send){
  }
  function itemText(i){
   const d=game.economy?.items?.[i.kind]||trade?.catalog?.[i.kind];
-  return (d?.rare?'★ ':'')+(d?.name||i.name||'物品 #'+i.kind)+(i.upgrade?' +'+i.upgrade:'')+(i.misses?' · 连败 '+i.misses:'')+' ×'+i.qty+(d?.description?' · '+d.description:'');
+  return (d?.rare?'★ ':'')+(d?.name||i.name||'物品 #'+i.kind)+global.RemakeCollection.detail(i)+' ×'+i.qty+(d?.description?' · '+d.description:'');
  }
  function petText(p){
   const name=game.pets?.names?.[p.kind]||trade?.pet_names?.[p.kind]||'宠物 #'+p.kind;

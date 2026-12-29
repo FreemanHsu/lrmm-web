@@ -42,20 +42,7 @@ function mixSummary(data,r){
 }
 const life=p=>!p.petrified&&p.hp>0;
 const petName=(data,kind)=>data.names?.[kind]||'宠物 #'+kind;
-const glassesKind=3306,glassesLife=54_000_000;
-// Worn time comes from the inventory snapshot. Paused, offline and stored
-// pets never spend duration just because this window remains open.
-function glassesLeft(item){
- const used=item?.worn_ms??0;
- if(item?.kind!==glassesKind||!Number.isSafeInteger(used)||used<0)return null;
- return Math.max(0,glassesLife-used);
-}
-function glassesTime(item){
- const left=glassesLeft(item);
- if(left==null)return '';
- const s=Math.ceil(left/1000);
- return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');
-}
+const {glassesKind,glassesLeft,glassesTime}=typeof module==='object'&&module.exports?require('./collection.js'):root.RemakeCollection;
 function gearLabel(p){
  if(p?.gear?.kind===glassesKind)return '精确护镜(1阶) · 准确 +7 · 剩余 '+glassesTime(p.gear);
  return p?.gear?.kind===1330?'宠物腰带 +3 力量':'未穿腰带';
@@ -551,6 +538,7 @@ class RemakePets {
   for(const o of this.list.options){
    if(!o.value)continue;
    if(o.dataset.place!=='team')continue;
+   if(o.dataset.gear===String(glassesKind))put(o,'wornMs',data.list.find(p=>p.id===o.value)?.gear?.worn_ms||0);
    const actor=w.pets?.find(p=>p.id===o.value);
    put(o,'cell',actor?.cell||'');put(o,'target',actor?.target||'');
   }
