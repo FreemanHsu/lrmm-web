@@ -113,6 +113,11 @@ func (l *lease) observe(now int64) {
 		l.contact = nil
 		l.dirty = true
 	}
+	// Expiration and the strict same-kind medicine interval are absolute.
+	// An idle player receives exactly one fresh projection at each boundary.
+	if !l.dirty && supplyChanged(l.assets, l.projectedAt, now) {
+		l.dirty = true
+	}
 	// Issue fresh quotes before even an idle visitor’s last catalog expires.
 	if economy.HasShop(c.Map) && now-l.projectedAt >= 60000 {
 		l.dirty = true
@@ -143,6 +148,22 @@ func (l *lease) observe(now int64) {
 	}
 }
 
+func supplyChanged(a store.Assets, since, now int64) bool {
+	for _, at := range a.MedicineReady {
+		if since < at && at <= now {
+			return true
+		}
+	}
+	for _, items := range [][]store.Item{a.Bag, a.Vault} {
+		for i := range items {
+			if at := items[i].ExpiresAt; at > 0 && since < at && at <= now {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func copyAssets(a store.Assets) store.Assets {
 	a.Quests = stdmaps.Clone(a.Quests)
 	a.Skills = stdmaps.Clone(a.Skills)
@@ -152,6 +173,7 @@ func copyAssets(a store.Assets) store.Assets {
 	a.ClonePetBook()
 	pets.Discover(&a)
 	a.MaterialMiss = stdmaps.Clone(a.MaterialMiss)
+	a.MedicineReady = stdmaps.Clone(a.MedicineReady)
 	a.Bag = slices.Clone(a.Bag)
 	a.Vault = slices.Clone(a.Vault)
 	a.Gear = stdmaps.Clone(a.Gear)
@@ -220,7 +242,14 @@ func (s *Service) pickup(ch *store.Change, id string, automatic bool) string {
 	if !needsMaterial(ch.Assets, d.Kind) {
 		return "MATERIAL_LIMIT"
 	}
-	if d.Kind > coreBase {
+	if d.Kind == store.PassKind {
+		if store.HasValidPass(ch.Assets, ch.Now) {
+			return "PASS_HELD"
+		}
+		if d.Qty != 1 || !economy.AddPass(&ch.Assets, ch.Now) {
+			return "FULL"
+		}
+	} else if d.Kind > coreBase {
 		if d.Qty != 1 || !pets.PickupCore(&ch.Assets, d.Kind-coreBase) {
 			return "POCKET_FULL"
 		}
@@ -685,6 +714,9 @@ func (s *Service) battle(active []*lease, now int64) {
 }
 
 func (l *lease) economy(ch *store.Change, r Request) string {
+	if r.Action == "use" && r.Other != "" {
+		return "INVALID_TARGET"
+	}
 	slot := -1
 	if r.Slot != nil {
 		slot = *r.Slot

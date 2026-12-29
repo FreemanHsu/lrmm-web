@@ -172,6 +172,12 @@ func (l *lease) checkService(r Request) string {
 		return l.requireContact("shop", r.Action, r.ContactRevision)
 	case "craft", "enhance":
 		return l.requireContact("shop", "workshop", r.ContactRevision)
+	case "expire_item":
+		for _, x := range l.assets.Vault {
+			if x.ID == r.Target {
+				return l.requireContact("storage", "storage", r.ContactRevision)
+			}
+		}
 	case "deposit", "withdraw", "bank_in", "bank_out", "pet_vault":
 		return l.requireContact("storage", "storage", r.ContactRevision)
 	case "pet_pocket", "pet_team":

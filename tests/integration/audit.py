@@ -237,6 +237,8 @@ def reconcile(summaries, path, *, read_accounts=accounts):
             assert r[field]==s['hero'][field],field
         for field in ('version','gear','bank','vault','grants','points','auto'):
             assert r['state'][field]==s[field],field
+        if 'medicine_ready' in s:
+            assert r['state'].get('medicine_ready',{})==s['medicine_ready']
         if 'techniques' in s:
             xp={}
             for step in r['techniques']:
@@ -263,6 +265,6 @@ def reconcile(summaries, path, *, read_accounts=accounts):
         for field in ('pity','mix_skill','skills','flags','quests'):
             if field in s:
                 assert r['state'][field]==s[field],field
-        assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot','bound','worn_ms')} for item in s['bag']]
+        assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot','bound','worn_ms','expires_at','upgrade','misses')} for item in s['bag']]
     path.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
     return rows

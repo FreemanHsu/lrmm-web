@@ -42,3 +42,37 @@ func TestFruitAndHarmonicaOutstanding(t *testing.T) {
 		}
 	}
 }
+
+func TestTicketStartsOnPickup(t *testing.T) {
+	s, ch := materialFixture(t)
+	ch.Now = 160000
+	drop := store.Drop{ID: "pass", Owner: ch.Hero.ID, Map: ch.Hero.Map, Cell: ch.Hero.Cell, Kind: store.PassKind, Qty: 1, Expires: ch.Now + 1, Protected: ch.Now - 1}
+	s.drops[drop.ID] = drop
+	for i := range 80 {
+		ch.Assets.Bag = append(ch.Assets.Bag, store.Item{Slot: i, Kind: 170, Qty: 1})
+	}
+	if code := s.pickup(&ch, drop.ID, false); code != "FULL" || ch.Pickup != "" {
+		t.Fatal(code)
+	}
+	ch.Assets.Bag = nil
+	if code := s.pickup(&ch, drop.ID, false); code != "" {
+		t.Fatal(code)
+	}
+	x := ch.Assets.Bag[0]
+	if x.ExpiresAt != ch.Now+86400000 || !x.Bound {
+		t.Fatal(x)
+	}
+	ch.Assets.Vault, ch.Assets.Bag = ch.Assets.Bag, nil
+	if code := s.pickup(&ch, drop.ID, true); code != "PASS_HELD" {
+		t.Fatal(code)
+	}
+	if !supplyChanged(ch.Assets, x.ExpiresAt-1, x.ExpiresAt) || supplyChanged(ch.Assets, x.ExpiresAt, x.ExpiresAt+1) {
+		t.Fatal("idle expiry")
+	}
+	ch.Assets.MedicineReady = map[int]int64{4368: ch.Now + 316}
+	clone := copyAssets(ch.Assets)
+	clone.MedicineReady[4368]++
+	if !supplyChanged(ch.Assets, ch.Now, ch.Now+316) || supplyChanged(clone, ch.Now, ch.Now+316) {
+		t.Fatal("crossed dose clock")
+	}
+}

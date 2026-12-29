@@ -25,6 +25,7 @@ const errors={
  ALREADY_HOME:'已在回城地点，无需使用回城卷。', STALE_QUOTE:'报价已过期，请重新查看。', PRICE_CHANGED:'单价或总价已变，请重新核对。',
  CONFIRM_FULL:'已经补满。如仍要消耗一瓶，请先确认。', ITEM_COOLDOWN:'该药还在冷却，主人与出战宠物共用同种药的间隔。',
  CONFIRM_RETURN:'请先确认回城地点与卷轴。', CONFIRM_DYE:'请先核对发色与消耗。', CONFIRM_EXPIRE:'请先确认清除过期物品。',
+ PASS_HELD:'背包或仓库中已有有效的废墟通行证。',
  NOT_EXPIRED:'物品仍在有效期内。', MIX_BOOK_UNAVAILABLE:'仅首次合成且成功率未达 100% 时可用合成之书。',
  PET_NOT_TEAM:'请选择一只存活的出战宠物。', NOT_PETRIFIED:'请选择口袋里的石化宠物。',
  CONFIRM_RARE:'出售稀有或强化物品须再次确认。', INSUFFICIENT_GOLD:'金币不足。', GOLD_OVERFLOW:'余额将超出上限。',
