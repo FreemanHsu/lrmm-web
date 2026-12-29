@@ -53,6 +53,18 @@ test('never resends unresolved requests and yields to manual casts',t=>{
  assert.deepEqual(sent,[]);
 });
 
+test('automatic healing leaves new medicines alone and waits while a target or confirmation is open',t=>{
+ const {game,g,assist,player,sent}=setup(t);
+ assist.med.checked=true;assist.arm();player.stats.hp=9;
+ game.npcs={desk:{modal:{}}};
+ assist.send();assert.deepEqual(sent,[]);
+ game.npcs.desk.modal=null;
+ g.bag=[4368,8620,3704,4376,8115].map(kind=>({id:String(kind),kind,qty:2}));
+ assist.send();assert.deepEqual(sent,[]);
+ g.bag.push({kind:8344,id:'classic',qty:1});assist.send();
+ assert.deepEqual(sent,[['use',{target:'classic',mode:'auto'}]]);
+});
+
 test('stop conditions disarm without reopening another target',t=>{
  const {assist,game,net,pet,g,arm,sent}=setup(t);
  for(const [obj,key,value] of [[net,'connected',false],[net,'generation',8],[g,'target','b'],[g,'target',''],

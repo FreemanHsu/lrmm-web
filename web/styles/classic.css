@@ -483,7 +483,8 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
  background:#f3ecd8;border:1px solid #938367;border-radius:2px;
 }
 .classic #battle-panel #window-pets #pet-preview{font:12px/17px sans-serif;padding:5px 6px}
-.classic #battle-panel #window-pets #pet-book{flex:1;min-width:0;font-size:12px}
+.classic #battle-panel #window-pets :is(#pet-book,#pet-supply){flex:1;min-width:0;font-size:12px}
+.classic #battle-panel #window-pets #pet-administer{flex:none}
 #pet-comparison{
  width:100%;margin:0 0 12px;table-layout:fixed;border-collapse:collapse;
  font:12px/18px sans-serif;font-variant-numeric:tabular-nums;text-align:center;

@@ -125,6 +125,33 @@ test('the classic XP readback stays contiguous when showing binding alongside eq
  assert.match(nodes['pet-preview'].textContent,/升级还需经验.*副 16/);
 });
 
+test('T care resolves a chosen stack and pet, resetting choices when the patient changes',()=>{
+ const {ui}=sample(),uses=[];
+ const [p,q]=ui.data.list;
+ p.place='team';p.protected=true;
+ const items={4368:{name:'HP药',medicine:{stat:'hp',amount:60}},8115:{name:'复活卷'}};
+ const bag=[4368,4368,8344,434,8115].map((kind,slot)=>({id:'item'+slot,kind,qty:1,slot}));
+ ui.game.w={game:{bag,economy:{items}}};
+ ui.game.economy={useItem:(...args)=>uses.push(args)};
+ ui.supply={value:'',replaceChildren(...options){this.options=options}};
+ ui.ui.make=()=>({dataset:{}});
+ ui.supplyRow={};
+ const select=pet=>{ui.list.value=pet.id;ui.syncSupplies(ui.game.w.game,pet)};
+ select(p);
+ assert.deepEqual(ui.supply.options.map(o=>o.value),['','item0','item1']);
+ ui.supply.value='item1';ui.administer();
+ assert.deepEqual(uses,[['item1',p.id]]);
+ ui.list.value=q.id;ui.administer();assert.equal(uses.length,1);
+ select(q);assert.ok(ui.supplyRow.hidden);
+ q.petrified=true;select(q);
+ assert.deepEqual(ui.supply.options.map(o=>o.value),['','item4']);
+ assert.equal(ui.supply.value,'');
+ ui.supply.value='item4';ui.administer();
+ assert.deepEqual(uses[1],['item4',q.id]);
+ q.place='vault';ui.administer();assert.equal(uses.length,2);
+ q.place='pocket';bag.pop();ui.administer();assert.equal(uses.length,2);
+});
+
 test('a paid revival sends the displayed fee and needs the caretaker branch',()=>{
  const {ui,calls}=sample();
  const p=ui.selected();

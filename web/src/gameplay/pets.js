@@ -74,6 +74,13 @@ function mixSummary(data,r){
  return lines.join('\n');
 }
 const life=p=>!p.petrified&&p.hp>0;
+function careSupplies(g,p){
+ const scroll=p?.place==='pocket'&&p.petrified;
+ const living=p?.place==='team'&&life(p)&&(p.effective_hp??p.hp)>0;
+ if(!living&&!scroll)return [];
+ return (g.bag||[]).filter(i=>i.id&&i.qty>0&&(scroll?i.kind===8115:g.economy?.items?.[i.kind]?.medicine))
+  .sort((a,b)=>a.slot-b.slot);
+}
 const petName=(data,kind)=>data?.names?.[kind]||'宠物 #'+kind;
 const {glassesKind,glassesLeft,glassesTime}=typeof module==='object'&&module.exports?require('./collection.js'):root.RemakeCollection;
 const beltName='宠物腰带';
@@ -366,6 +373,8 @@ class RemakePets {
   this.main=select('main','合成主宠');this.sub=select('sub','合成副宠');
   this.book=select('book','首试使用合成之书');
   this.bookRow=line('用书',this.book);
+  this.supply=select('supply','选择背包药水或石化宠物复活卷，按格位指定');
+  this.supplyRow=line(this.supply,button('pet-administer','使用',()=>this.administer()));
   this.glasses=select('glasses-list','背包中的精确护镜，按格位选择');
   this.slot=make('input','pet-slot');
   Object.assign(this.slot,{type:'number',min:1,max:80,placeholder:'首空'});
@@ -423,7 +432,7 @@ class RemakePets {
    make('small','pet-pity'),make('strong','pet-count'),this.slots.node,line(this.list),
    // Keep the main actions above the variable-height selection details.
    line('目标格',this.slot,action('team','出战'),action('pocket','口袋'),action('vault','仓库')),
-   make('small','pet-transfer'),this.careNote,line(action('revive',''),action('scroll','复活卷'),this.careCancel),
+   make('small','pet-transfer'),this.careNote,line(action('revive',''),action('scroll','复活卷'),this.careCancel),this.supplyRow,
    line(action('attack','单宠攻击'),action('move','单宠移动'),action('follow','归队')),
    make('small','pet-orders'),make('div','pet-vitals'),make('small','pet-talent'),
    make('small','pet-gear-note'),line(this.glasses,action('glasses','穿护镜')),
@@ -471,7 +480,8 @@ class RemakePets {
   this.reference=null;this.data=this.version=null;this.cancel();this.dex.clear();this.slots.clear();
   this.members.clear();this.groups={};this.groupNote.textContent='';this.groupCount.textContent='出战编组';
   this.open.hidden=this.panel.hidden=true;
-  for(const select of [this.list,this.main,this.sub,this.glasses,this.book])select.replaceChildren();
+  for(const select of [this.list,this.main,this.sub,this.glasses,this.book,this.supply])select.replaceChildren();
+  this.supplyStamp=this.supplyFor=null;this.supplyRow.hidden=true;
   this.bookStamp=null;this.bookRow.hidden=true;
   this.glassesStamp=null;el('pet-gear-note').textContent='';
   this.slot.value='';
@@ -528,6 +538,33 @@ class RemakePets {
   this.glasses.value=items.some(i=>i.id===old)?old:first&&items.length===1?items[0].id:'';
  }
  selectedGlasses(){return this.game.w?.game.bag?.find(i=>i.id===this.glasses?.value)}
+ syncSupplies(g,p){
+  const items=careSupplies(g,p);
+  this.supplyRow.hidden=!items.length;
+  const owner=p&&[p.id,p.place,p.slot].join('/');
+  const stamp=JSON.stringify([owner,items]);
+  if(stamp===this.supplyStamp)return;
+  const old=this.supplyFor===owner?this.supply.value:'';
+  this.supplyFor=owner;this.supplyStamp=stamp;
+  const prompt=this.ui.make('option','',p?.petrified?'选择石化复活卷':'选择分级药水');
+  prompt.value='';
+  this.supply.replaceChildren(prompt,...items.map(i=>{
+   const d=g.economy.items[i.kind],m=d.medicine;
+   const label=m?m.stat.toUpperCase()+' +'+m.amount:d.name;
+   const o=this.ui.make('option','','格 '+(i.slot+1)+' · '+label+' ×'+i.qty+(i.bound?' · 绑定':''));
+   o.value=i.id;o.title=d.name+' #'+i.kind;
+   Object.assign(o.dataset,{kind:i.kind,slot:i.slot,qty:i.qty});
+   return o;
+  }));
+  this.supply.value=items.some(i=>i.id===old)?old:'';
+ }
+ administer(){
+  const p=this.selected(),id=this.supply.value;
+  if(!p||!id||this.game.net.gameOp?.id||this.supplyFor!==[p.id,p.place,p.slot].join('/'))return;
+  if(!careSupplies(this.game.w.game,p).some(i=>i.id===id))return;
+  this.cancel();
+  this.game.economy.useItem(id,p.id);
+ }
  syncBooks(bag,recipe){
   const books=bag.filter(i=>i.kind===3316&&i.qty===1&&i.id).sort((a,b)=>a.slot-b.slot);
   this.bookRow.hidden=!books.length;
@@ -847,6 +884,11 @@ class RemakePets {
   }
   set(el('pet-transfer'),swaps.length?'目标已占，操作将交换 · '+swaps.join('、'):'留空选首个空格。指定已占格可交换。');
   set(el('pet-revive'),'复活 '+data.revive_cost+' GP');
+  if(this.supply){
+   this.syncSupplies(w.game,p);
+   allow('administer',!!this.supply.value);
+   set(el('pet-administer'),p?.petrified?'用卷':'喂药');
+  }
   allow('revive',care&&active&&!life(p)&&data.near&&BigInt(w.player.gold)>=BigInt(data.revive_cost));
   allow('scroll',active&&!life(p)&&qty(434));
   allow('hp',active&&life(p)&&e.hp<e.maxHP&&qty(8344));
@@ -856,7 +898,8 @@ class RemakePets {
   set(el('pet-gear-note'),gearNote(p,glasses));
   set(el('pet-unequip'),p?.gear?.kind===glassesKind?'卸护镜':'卸腰带');
   allow('glasses',!glassesReason(p,glasses));
-  set(el('pet-stock'),'背包 · 复活卷 ×'+qty(434)+'　HP 药 ×'+qty(8344)+'　MP 药 ×'+qty(8345)+'　腰带 ×'+qty(1330)+'　护镜 ×'+qty(glassesKind));
+  set(el('pet-stock'),'背包 · 复活卷 ×'+qty(434)+'　HP 药 ×'+qty(8344)+'　MP 药 ×'+qty(8345)+'　腰带 ×'+qty(1330)+'　护镜 ×'+qty(glassesKind)+
+   (qty(8115)?'　石化复活卷 ×'+qty(8115):''));
   set(el('pet-skill'),'定向合成 · 按 J 查看技艺与现状');
   const starter=data.dex?.recipes.find(r=>r.main===2&&r.sub===85);
   set(el('pet-route'),'先将两只存活且已卸装的宠物收入口袋。'+(starter?
@@ -894,6 +937,6 @@ class RemakePets {
  }
 }
 if(typeof module==='object'&&module.exports)module.exports={mixSummary,trainingSummary,combatOdds,comparison,bookQuote,
- glassesLeft,glassesTime,glassesReason,gearNote,RemakePets,PetSlots,destination,preview,signature};
+ glassesLeft,glassesTime,glassesReason,gearNote,RemakePets,PetSlots,destination,preview,signature,careSupplies};
 else root.RemakePets=RemakePets;
 })(globalThis);

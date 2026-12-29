@@ -109,7 +109,7 @@ class Assist {
  send(){
   if(!this.matches())return this.clear();
   const {net,w,pets}=this.game,g=w.game;
-  if(net.busy||net.gameOp.id||performance.now()<this.until||!Number.isSafeInteger(g.version)||
+  if(net.busy||net.gameOp.id||this.game.npcs?.desk?.modal||performance.now()<this.until||!Number.isSafeInteger(g.version)||
      g.version===this.last||net.state.world?.game?.version!==g.version||net.state.world.game.target!==this.lock.target)return;
   const command=order(w,pets.selected(),this.lock.skill,this.med.checked);
   if(!command)return;
