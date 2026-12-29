@@ -1,6 +1,7 @@
 """Follow the published gates on foot. The island station is a paid UI action."""
 import re
 from collections import deque
+from importlib import reload
 from tests.e2e.campaign.itinerary import MAPS, GATES
 from tests.e2e.campaign.maps import ROUTES, ZONES
 from tests.e2e.campaign.campaign import PATROLS, battle, fight, market, ui, world
@@ -13,6 +14,10 @@ def zone(p):
 
 def version(p):
     return int(p.locator('#battle-panel').get_attribute('data-version'))
+
+def navigation():
+    from tests.e2e.campaign import safe_walk
+    return safe_walk
 
 def retrace(start,destination):
     queue=deque([(start,[])])
@@ -59,9 +64,9 @@ def record_revival(g,p,src,dest):
 def rejoin(g,ps,src,dest):
     # Capture both copies of the combat log before either player pays to
     # return. A trip can be retried only after a visible server revival.
-    if '057' in (src,dest):return
+    if src=='057':return
     if not hasattr(g,'pending_routes'):g.pending_routes={}
-    home=[p for p in ps if zone(p)=='057']
+    home=[p for p in ps if zone(p)=='057' and world.state(p)['cell']=='91,110']
     if home:
         # Inspecting a failed route is not play time.
         pause=g.clock.pause
@@ -77,9 +82,15 @@ def rejoin(g,ps,src,dest):
         row=g.pending_routes.get(p)
         if not row:continue
         assert (row['origin'],row['dest'])==(src,dest)
-        if ZONES[src]['walk']=='111' and 'fare_version' not in row:
-            assert zone(p)=='057' and version(p)==row['version']
-            g.travel('111',p)
+        hub=ZONES[src]['walk']
+        if hub!='057' and 'fare_version' not in row:
+            if zone(p)=='057':
+                assert version(p)==row['version']
+                g.travel(hub,p)
+            # The departure can commit even when the local wait failed.
+            # Demand the exact post-travel map, station, version and fee.
+            assert zone(p)==hub
+            g.arrive(p,hub,ZONES[hub]['stop']['cell'])
             assert market.gold(p)==row['gold']-40 and version(p)==row['version']+1
             row['fare_version']=version(p)
             g.mark('island reentry',seat=row['seat'],revival=row['version'],version=version(p),cost=40)
@@ -95,7 +106,7 @@ def rejoin(g,ps,src,dest):
         del g.pending_routes[p]
 
 def arrival(g,p,src,dest,cell):
-    if '057' not in (src,dest):
+    if src!='057' and not (dest=='057' and tuple(cell)==(91,110)):
         stop=f'#world[data-map="{dest}"][data-moving=false][data-cell="{cell[0]},{cell[1]}"]'
         p.locator(stop+',#world[data-map="057"][data-cell="91,110"]').wait_for(timeout=300000)
         if zone(p)=='057':raise AssertionError(('field revival',src,dest,g.pages.index(p)))
@@ -132,10 +143,28 @@ def portal(g,p,gate):
     assert r.value.status==200,(gate['to'],r.value.json())
 
 def approach_gate(g,p,src,gate):
-    from tests.e2e.campaign import safe_walk
     assert zone(p)==src,(zone(p),src,gate['to'])
-    safe_walk.approach(g,p,src,tuple(gate['exit']))
+    navigation().approach(g,p,src,tuple(gate['exit']))
     assert zone(p)==src,(zone(p),src,gate['to'])
+
+def checkpoint(g,ps,zone_id,cell):
+    rejoin(g,ps,zone_id,zone_id)
+    target=f'{cell[0]},{cell[1]}'
+    remaining=[p for p in ps if world.state(p)['cell']!=target]
+    if not remaining:return
+    if zone_id=='031' and cell==(38,150):
+        navigation().simultaneous(g,remaining,zone_id,cell)
+        return
+    for p in remaining:
+        assert zone(p)==zone_id
+        navigation().approach(g,p,zone_id,cell,landing=True)
+        assert zone(p)==zone_id
+        if world.state(p)['cell']==target:continue
+        market.fill(p,'path-x',cell[0])
+        market.fill(p,'path-y',cell[1])
+        with p.expect_response(ui.BASE+'/api/move') as move:
+            p.locator('#path-go').click()
+        assert move.value.status==200,(zone_id,cell,move.value.json())
 
 def normal(g,component,mode=0,both=False):
     legs=circuit(component,mode%2==1)
@@ -178,7 +207,10 @@ def tour(g,name,both=True):
         if key in g.toured:continue
         ps=g.pages if both else [g.a]
         src=ROUTES[name][i-1][1] if i else '057'
-        if action=='navigate':rejoin(g,ps,src,dest)
+        if action=='navigate':
+            rejoin(g,ps,src,dest)
+            if (src,dest)==('031','067'):navigation().leave_landing(g,ps)
+        if action=='move':checkpoint(g,ps,dest,(x,y))
         for p in ps:
             if action=='navigate':
                 if zone(p)!=dest:
@@ -187,8 +219,6 @@ def tour(g,name,both=True):
                     world.nav(p,dest)
             elif action=='travel':
                 if zone(p)!=dest:g.travel(dest,p)
-            elif action=='move':
-                g.move(x,y,p)
         for p in ps:arrival(g,p,src,dest,(x,y))
         if both:
             world.wait(g.a,peers=1)
@@ -218,6 +248,7 @@ def island_crossings(g):
     g.island_gates=True
 
 def run(g):
+    if 'explore' in g.failures:reload(navigation())
     if not hasattr(g,'toured'):
         g.toured=set()
         g.crossed=set()

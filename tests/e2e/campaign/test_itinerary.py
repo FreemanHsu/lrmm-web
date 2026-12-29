@@ -32,12 +32,13 @@ class CampaignScope(unittest.TestCase):
     def test_interrupt_after_paid_reentry_does_not_pay_again(self):
         from tests.e2e.campaign import explore
         p=object()
-        g=SimpleNamespace(pages=[p],travel=Mock(),mark=Mock(),clock=SimpleNamespace(pause=False,prev={}))
+        g=SimpleNamespace(pages=[p],travel=Mock(),arrive=Mock(),mark=Mock(),clock=SimpleNamespace(pause=False,prev={}))
         before=dict(seat=0,version=15,origin='113',dest='114',gold=890,xp=0)
         def inspect(*args):
             self.assertTrue(g.clock.pause)
             return before
-        with patch.object(explore,'zone',side_effect=['057','057','111']), \
+        with patch.object(explore.world,'state',return_value={'cell':'91,110'}), \
+                patch.object(explore,'zone',side_effect=['057','057','111','111']), \
                 patch.object(explore,'record_revival',side_effect=inspect), \
                 patch.object(explore,'version',side_effect=[15,16,16,16]), \
                 patch.object(explore.market,'gold',return_value=850), \
@@ -52,6 +53,44 @@ class CampaignScope(unittest.TestCase):
             explore.rejoin(g,[p],'113','114')
         g.travel.assert_called_once_with('111',p)
         self.assertEqual(g.pending_routes,{})
+
+    def test_trip_accepted_before_wait_failure_is_recognized(self):
+        from tests.e2e.campaign import explore
+        p=object()
+        recovery=dict(seat=0,version=12,origin='111',dest='113',gold=890,xp=0)
+        g=SimpleNamespace(pages=[p],travel=Mock(),arrive=Mock(),mark=Mock(),pending_routes={p:recovery})
+        with patch.object(explore,'zone',return_value='111'),patch.object(explore,'version',return_value=13), \
+                patch.object(explore.market,'gold',return_value=850),patch.object(explore.battle,'xp',return_value=0):
+            explore.rejoin(g,[p],'111','113')
+        g.travel.assert_not_called()
+        g.arrive.assert_called_once_with(p,'111',[131,114])
+        self.assertEqual(recovery['fare_version'],13)
+        self.assertEqual(g.pending_routes,{})
+
+    def test_reentry_receipts_ordered_per_passenger(self):
+        from tests.e2e.campaign.travel_audit import verify_reentry_events
+        events=[dict(event='island reentry',seat=i,revival=v,version=v+1,cost=40)
+                for i,v in [(0,9),(0,14),(1,9)]]
+        observed=[dict(seat=i,version=v,fare_version=v+1) for i,v in [(0,9),(1,9),(0,14)]]
+        verify_reentry_events(observed,events)
+        for wrong in (events[::-1],events[:-1],events+[events[0]]):
+            with self.assertRaises(AssertionError):verify_reentry_events(observed,wrong)
+
+    def test_landing_meets_before_pair_retreats(self):
+        from tests.e2e.campaign import explore
+        steps=[('move','031',58,122),('move','031',38,150),('navigate','067',31,175)]
+        g=SimpleNamespace(pages=['A','B'],a='A',b='B',toured={('test',0)},mark=Mock())
+        driver=Mock()
+        with patch.dict(explore.ROUTES,test=steps),patch.object(explore,'zone',return_value='031'), \
+                patch.object(explore,'approach_gate'),patch.object(explore,'arrival') as arrive, \
+                patch.object(explore.world,'wait'),patch.object(explore.world,'nav'),patch.object(explore.ui,'shot'), \
+                patch.object(explore.world,'state',return_value=dict(cell='58,122')), \
+                patch.object(explore,'navigation',return_value=driver):
+            explore.tour(g,'test')
+        driver.simultaneous.assert_called_once_with(g,['A','B'],'031',(38,150))
+        driver.leave_landing.assert_called_once_with(g,['A','B'])
+        self.assertEqual(arrive.call_count,4)
+        self.assertEqual(len(g.toured),3)
 
     def test_approach_and_cross_before_the_next_player_follows(self):
         from tests.e2e.campaign import explore

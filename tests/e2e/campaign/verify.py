@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 from tests.e2e.campaign.itinerary import MAPS, GATES
 from tests.e2e.campaign.maps import ROUTES,ZONES
-from tests.e2e.campaign.travel_audit import verify_travel
+from tests.e2e.campaign.travel_audit import verify_reentry_events, verify_travel
 from tests.e2e.campaign.revivals import verify_revivals
 from tests.integration import audit
 
@@ -120,8 +120,7 @@ def check(folder):
     for row,event in zip(revivals,observations):
         assert all(event[k]==value for k,value in row.items() if k!='fare_version')
     assert all(r['seat'] in (0,1) for r in revivals)
-    rides=[(r['seat'],r['version'],r['fare_version'],40) for r in revivals if 'fare_version' in r]
-    assert rides==[(e['seat'],e['revival'],e['version'],e['cost']) for e in events if e['event']=='island reentry']
+    verify_reentry_events(revivals,events)
     for i,uid in enumerate(ids):
         observed=[r for r in revivals if r['seat']==i]
         verify_revivals(ledger[uid],observed,books[uid])
