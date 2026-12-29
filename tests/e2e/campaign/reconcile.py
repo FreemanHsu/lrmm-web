@@ -5,6 +5,7 @@ import subprocess
 from importlib import reload
 from pathlib import Path
 from tests.integration import audit
+from tests.e2e.campaign.revivals import read as read_revivals, verify_revivals
 from tests.e2e.campaign.travel_audit import verify_travel
 from tests.e2e.pets import browser as pets
 
@@ -45,10 +46,14 @@ def verify_mix(r):
     assert tier==3 and payments==expected,(payments,expected)
     assert r['state']['mix_skill']==2 and r['state']['mix_xp']==xp
 
-def verify(rows,ids,revivals):
+def verify(rows,ids,revivals,books):
+    assert set(rows)==set(books)==set(ids)
+    assert all(row['seat'] in (0,1) for row in revivals)
     for idx,uid in enumerate(ids):
         r=rows[uid]
-        verify_travel(r,idx==0,[death for death in revivals if death['seat']==idx])
+        observed=[death for death in revivals if death['seat']==idx]
+        verify_revivals(r,observed,books[uid])
+        verify_travel(r,idx==0,observed)
         s=r['state']
         if idx==0:
             assert set(s['quests'])=={'1','2','104','105','106','138','139'}
@@ -73,8 +78,12 @@ def run(g):
         g.pre_restart=[summary(p) for p in g.pages]
         save(art/'before.json',g.pre_restart)
     saved=g.pre_restart
+    revivals=getattr(g,'road_revivals',[])
     if not getattr(g,'did_restart',False):
         g.initial=audit.reconcile(saved,art/'ledger-before.json')
+        g.initial_revivals=read_revivals(g.ids)
+        save(art/'revival-before.json',g.initial_revivals)
+        verify(g.initial,g.ids,revivals,g.initial_revivals)
         assert ui.paths['/api/login']==g.logins
         pid=lambda name:(Path('var/s1/e2e')/name).read_text().splitlines()[0]
         pids=lambda:[pid('server.pid'),pid('data/postmaster.pid')]
@@ -102,8 +111,10 @@ def run(g):
     assert not ui.errors
     rows=audit.reconcile(g.restored,art/'ledger-after.json')
     assert rows==g.initial
-    revivals=getattr(g,'road_revivals',[])
-    verify(rows,g.ids,revivals)
+    books=read_revivals(g.ids)
+    save(art/'revival-after.json',books)
+    assert books==g.initial_revivals
+    verify(rows,g.ids,revivals,books)
     for p in g.pages:ui.logout(p)
     g.mark('balanced',versions=[v['version'] for v in saved],kills=[v['kills'] for v in rows.values()])
     save(art/'report.json',dict(saved=saved,visited=sorted(g.visited),exits=sorted(g.gates),

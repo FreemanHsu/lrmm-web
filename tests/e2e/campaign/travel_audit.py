@@ -12,9 +12,9 @@ def verify_travel(r,lead,revivals=()):
         result,=[text for version,text in r['operations'] if version==v]
         fee=death['fee']
         assert result==death['result'] and f'已在马吉利塔复活，支付 {fee} GP' in result
-        gp,=[row for row in r['gp'] if row['version']==v]
-        assert gp['reason']=='revival' and gp['delta']==-fee
-        assert fee==min(30,gp['balance_before']//2) and death['gold']==gp['balance_after']
+        # The separate fee ledger includes zero fees and simultaneous
+        # kill credits. verify_revivals checks the net change independently.
+        assert fee==min(30,(death['gold']+fee)//2)
         if death['origin'] in ('111','112','113','114'):
             ride=death['fare_version']
             assert ride==v+1 and ride not in extra
@@ -23,6 +23,8 @@ def verify_travel(r,lead,revivals=()):
             fare,=[row for row in r['gp'] if row['version']==ride]
             assert fare['reason']=='travel' and fare['delta']==-40 and fare['balance_before']==death['gold']
             extra.add(ride)
+        else:
+            assert 'fare_version' not in death
     actual=[]
     for e in r['adventure']:
         if e['reason']!='travel':continue

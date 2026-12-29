@@ -8,6 +8,7 @@ sys.path.insert(0,str(ROOT))
 from tests.e2e.campaign.itinerary import MAPS, GATES
 from tests.e2e.campaign.maps import ROUTES,ZONES
 from tests.e2e.campaign.travel_audit import verify_travel
+from tests.e2e.campaign.revivals import verify_revivals
 from tests.integration import audit
 
 def routes(events):
@@ -111,17 +112,20 @@ def check(folder):
     ledger=read('ledger-after')
     assert ledger==read('ledger-before')
     audit.check(ledger)
-    if 'road_revivals' in summary:
-        revivals=summary['road_revivals']
-        observations=[e for e in events if e['event']=='field revival']
-        assert len(revivals)==len(observations)
-        for row,event in zip(revivals,observations):
-            assert all(event[k]==value for k,value in row.items() if k!='fare_version')
-        assert all(r['seat'] in (0,1) for r in revivals)
-        rides=[(r['seat'],r['version'],r['fare_version'],40) for r in revivals if 'fare_version' in r]
-        assert rides==[(e['seat'],e['revival'],e['version'],e['cost']) for e in events if e['event']=='island reentry']
-        for i,uid in enumerate(ids):
-            verify_travel(ledger[uid],i==0,[r for r in revivals if r['seat']==i])
+    books=read('revival-after')
+    assert books==read('revival-before') and set(books)==set(ledger)==set(ids)
+    revivals=summary['road_revivals']
+    observations=[e for e in events if e['event']=='field revival']
+    assert len(revivals)==len(observations)
+    for row,event in zip(revivals,observations):
+        assert all(event[k]==value for k,value in row.items() if k!='fare_version')
+    assert all(r['seat'] in (0,1) for r in revivals)
+    rides=[(r['seat'],r['version'],r['fare_version'],40) for r in revivals if 'fare_version' in r]
+    assert rides==[(e['seat'],e['revival'],e['version'],e['cost']) for e in events if e['event']=='island reentry']
+    for i,uid in enumerate(ids):
+        observed=[r for r in revivals if r['seat']==i]
+        verify_revivals(ledger[uid],observed,books[uid])
+        verify_travel(ledger[uid],i==0,observed)
     walks(folder,visits,paths)
     print(json.dumps(dict(active=round(active,3),wall=timing['wall'],documents=len(docs),gates=len(paths),
         maps=len(MAPS),atlas_maps=len(ZONES),accounts=len(ledger),receipts=[r['receipts'] for r in ledger.values()],paused=summary['paused'])))
