@@ -108,7 +108,7 @@ def hatch(p):
     else:
         raise AssertionError('missing credited starter core at pity')
     chain.return_to_town(p, [ball])
-    child = chain.mix(p, ball, rabbit['id'], 53, 100)
+    child = pets.byid(p, chain.mix(p, ball, rabbit['id'], 53, 100))
     assert child['origin'] == '合成' and child['place'] == 'pocket'
     pets.pet(p, child['id'], 'team', 0)
     return child['id']
@@ -483,8 +483,14 @@ def reconcile(cid, child, uid, trained, saved):
     assert wear==sorted(wear) and 0<wear[-1]==off['worn_ms']<LIFE_MS
     assert wear[-1]==events('cold restart')[0]['worn_ms']==events('recalled')[0]['worn_ms']
     assert 1<=len(events('fusion'))==len(ledger['techniques'])<=3
+    revivals = [e for e in ledger['pets'] if (e['prior'] or {}).get('petrified') and
+                e['current_state'] and not e['current_state'].get('petrified')]
+    assert len(revivals)==3 and [e['pet_id'] for e in revivals]==[v['pet'] for v in events('revive')]
+    for e, displayed in zip(revivals,events('revive')):
+        entry, = [r for r in ledger['gp'] if r['version']==e['version']]
+        assert entry['delta']==-30 and entry['balance_after']==displayed['gp']
     fees = dict(fusion=sum(v['before']-v['after'] for v in events('fusion')),
-                revive=sum(v['gp'] for v in events('revive')), shop=sum(v['fee'] for v in events('shop')),
+                revive=30*len(revivals), shop=sum(v['fee'] for v in events('shop')),
                 learn=sum(v['fee'] for v in events('learn')))
     income = sum(r['gp'] for r in rows)
     assert int(ledger['wallet'])==int(saved['hero']['gold'])==1000+income-sum(fees.values())
