@@ -26,7 +26,8 @@ test('duration uses server milliseconds, no client countdown, one second still s
  assert.equal(glassesLeft(item),54_000_000);
  assert.equal(glassesTime(item),'15:00:00');
  assert.equal(glassesTime({...item,worn_ms:3_660_000}),'13:59:00');
- assert.equal(glassesTime({...item,worn_ms:53_999_999}),'00:00:01');
+ assert.equal(glassesTime({...item,worn_ms:53_999_000}),'00:00:01');
+ assert.equal(glassesTime({...item,worn_ms:53_999_999}),'1 毫秒');
  assert.equal(glassesTime({...item,worn_ms:54_000_000}),'00:00:00');
  for(const bad of [{kind:1330},{...item,worn_ms:-1},{...item,worn_ms:'1'}])assert.equal(glassesLeft(bad),null);
 });

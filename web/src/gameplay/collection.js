@@ -17,6 +17,7 @@ function glassesLeft(item){
 function glassesTime(item){
  const left=glassesLeft(item);
  if(left==null)return '';
+ if(left>0&&left<1000)return left+' 毫秒';
  const s=Math.ceil(left/1000);
  return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');
 }

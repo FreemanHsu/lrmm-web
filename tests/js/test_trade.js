@@ -139,7 +139,8 @@ test('timed item identity and remaining life are visible in the offer, confirmat
  const f=fixture(trade({sides}),w);
  const check=text=>{
   assert.match(text,/精确护镜\(1阶\) · 剩余 15:00:00/);
-  assert.match(text,/精确护镜\(1阶\) · 剩余 00:00:01/);
+  assert.match(text,/精确护镜\(1阶\) · 剩余 100 毫秒/);
+  assert.doesNotMatch(text,/剩余 00:00:01/);
  };
  check(f.text());assert.ok(f.input('bound-lens').disabled);
  const sent=f.click('confirm');

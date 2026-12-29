@@ -292,6 +292,9 @@ func (b *Build) CheckSave(ctx context.Context, conn *pgxpool.Conn) error {
 }
 
 func (ix *saveIndex) drop(kind, qty int) bool {
+	if kind == store.Glasses && ix.timedGear[kind] != store.GlassesLifeMS {
+		return false
+	}
 	if kind > 100000 {
 		return qty == 1 && ix.pets[kind-100000] != nil
 	}
