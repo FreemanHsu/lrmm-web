@@ -1,5 +1,5 @@
 """Seven-stage journal, representative casts and ordinary fusion."""
-from tests.e2e.windows import expose, walk_to
+from tests.e2e.windows import dismiss, expose, walk_to
 from tests.e2e.campaign.campaign import (
     PATROLS, battle, farm, fight, level, mana, market, patrol, pets, quest, skill, submit, train, ui, use, world,
 )
@@ -52,6 +52,7 @@ def level_in_field(g,goal,limit):
     g.mark('field training',goal=goal,fights=trial['fights'],limit=limit,xp=battle.xp(a))
 
 def spell_target(p,kind):
+    dismiss(p,only=('skills','pets'))
     patrol(p,kind)
     uid=battle.choose(p,kind)
     distance=next(d for d,_,key in nearby(p,(kind,)) if key==uid)
@@ -122,10 +123,16 @@ def rites(g):
     a.locator('#skill-list').select_option('focus')
     before=mana(a)[0]
     g.cmd('skill-cast')
+    # The skill window sits on top of the battle HUD. Close it just as
+    # a player would before interrupting the active 600 ms cast.
+    assert a.locator('[data-casting="focus"]').count()
+    dismiss(a,only=('skills',))
     g.cmd('battle-stop')
+    assert not a.locator('[data-casting="focus"]').count()
     assert mana(a)[0]==before-7
     # A Playwright click would wait until enabled and cast again. Verify the
     # visible lockout here. The combat tests separately assert server denial.
+    expose(a,'#skill-cast')
     cast_button=a.locator('#skill-cast')
     remaining=int(skill(a,'focus')['remaining'])
     assert remaining>0 and cast_button.is_disabled() and '冷却' in cast_button.inner_text()
