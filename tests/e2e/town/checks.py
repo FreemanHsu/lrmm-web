@@ -29,7 +29,7 @@ DEFAULT = dict(map='057', cell=[91, 110], layer=254)
 SNOW = dict(map='111', cell=[131, 112], layer=254)
 BRANCH = {
     'buy': 'buy', 'sell': 'sell', 'deposit': 'storage', 'withdraw': 'storage',
-    'bank_in': 'storage', 'bank_out': 'storage', 'pet_vault': 'storage',
+    'bank_in': 'storage', 'bank_out': 'storage', 'pet_vault': 'storage', 'pet_pocket': 'storage',
     'pet_revive': 'pet', 'pet_mix': 'pet', 'pet_read': 'pet', 'craft': 'workshop',
     'quest_start': 'quest', 'quest_finish': 'quest', 'travel': 'travel', 'set_home': 'home',
 }
@@ -154,6 +154,12 @@ def verify_contacts(events, ledger):
             verify_market(row, e)
         elif op in ('deposit', 'withdraw', 'bank_in', 'bank_out'):
             verify_storage(row, e)
+        elif op in ('pet_vault', 'pet_pocket'):
+            move, = changes(row['pets'], v)
+            dest = 'vault' if op == 'pet_vault' else 'pocket'
+            assert move['pet_id'] == e['item'] and move['prior']['place'] != dest
+            assert move['current_state'] == dict(move['prior'], place=dest, slot=0)
+            assert not changes(row['items'], v) and not changes(row['gp'], v)
         counts[op] += 1
     return dict(counts)
 
