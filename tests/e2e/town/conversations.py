@@ -1,4 +1,6 @@
 """Two real customers. Exercise stale responses, sharing a foot and losing the stream."""
+import re
+
 from tests.e2e.items.controls import (
     bag, cash, event, market, preview, reject, stable, stack, state, ui, world,
 )
@@ -81,9 +83,23 @@ def detail(p):
             tile = p.locator(f'#shop-buy button[data-slot="{slot}"][data-kind="{kind}"]')
             tile.click(button='right')
             detail = p.locator('#shop-detail')
-            detail.wait_for()
-            text = detail.inner_text()
-            assert text
+            try:
+                detail.wait_for()
+                text = detail.inner_text()
+                assert text
+                assert f'第 {slot+1} 格' in text and re.search(rf'#{kind}(?![0-9])', text), (slot, kind)
+            except Exception:
+                # Preserve the original right click and its implicit scroll.
+                # Capture only public shop geometry and labels after failure.
+                info = tile.evaluate("""el=>{
+                    const box=document.getElementById('shop-detail'),grid=document.getElementById('shop-buy');
+                    const r=el.getBoundingClientRect(),mid=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+                    return {rect:[r.x,r.y,r.width,r.height],hit:el.contains(mid),top:grid.scrollTop,
+                        hidden:box.hidden,label:box.textContent.slice(0,100)};
+                }""")
+                event('detail failed', slot=slot, kind=kind, **info)
+                raise
+            event('detail visible', slot=slot, kind=kind, label=text.splitlines()[0][:100])
             if slot == 5:
                 assert '35' in text and '60' in text
                 ui.shot(p, 'sixth-original-position')

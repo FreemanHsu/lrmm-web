@@ -103,8 +103,19 @@ def menu(p, target, stand=None):
     return first
 
 
-def selected(p, target, branch, *, near=True, revision=None):
+def projected(p, expected, *, closed=False):
+    """Read immediately after the HTTP reply. An obsolete first frame must fail."""
     w = state(p)
+    g = w['game']
+    c, counter = g['contact'] or {}, g['economy'].get('counter') or {}
+    event('contact projection', expected=expected, closed=closed, seq=g['contact_seq'],
+          revision=c.get('revision'), target=c.get('target'), branch=c.get('branch'),
+          near=c.get('near'), counter=counter.get('npc'), counter_revision=counter.get('revision'))
+    return w
+
+
+def selected(p, target, branch, *, near=True, revision=None):
+    w = projected(p, revision)
     g = w['game']
     c = g['contact']
     assert c and c['target'] == target and c['branch'] == branch
@@ -157,7 +168,7 @@ def visit(p, target, branch, *, stand=None, near=True):
 
 
 def ended(p, revision):
-    w = state(p)
+    w = projected(p, revision, closed=True)
     g = w['game']
     assert g['contact'] is None and not g['economy'].get('counter')
     assert g['contact_seq'] > revision
