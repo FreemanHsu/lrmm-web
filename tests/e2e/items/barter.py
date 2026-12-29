@@ -8,8 +8,10 @@ from tests.e2e.trade import browser as trade
 from tests.e2e.windows import dismiss, walk_to
 
 
-def valid_pass(p, uid):
+def valid_pass(p, uid, *, stage):
     w = state(p)
+    zone = {'caught':'023', 'before':'057', 'restored':'057'}[stage]
+    assert w['map'] == w['player']['map'] == zone
     item = stack(w,8178,True)
     assert item['id'] == uid and item['qty'] == 1 and not stacks(w,8178,vault=True)
     assert w['game']['economy']['items']['8178']['no_trade']
@@ -19,7 +21,9 @@ def valid_pass(p, uid):
     assert '剩余' in text and '到期' in text and '不可出售' in text
     assert p.locator('#item-expire').is_hidden()
     reject(p,'NOT_EXPIRED',action='expire_item',target=uid,confirm=True)
-    ui.shot(p,'ticket-'+w['map'])
+    ui.shot(p,f'ticket-{zone}-{stage}')
+    event('ticket inspected', stage=stage, zone=zone, uid=uid,
+          expires=end, now=w['game']['economy']['now_ms'])
     dismiss(p)
     return end
 
@@ -156,7 +160,7 @@ def exchange_items(pages, owner, ticket, natural):
 
 
 def park_ticket(p, ticket, expires):
-    assert valid_pass(p,ticket) == expires
+    assert valid_pass(p,ticket,stage='before') == expires
     with p.expect_response(lambda r:r.url == ui.BASE+'/api/npc'
                            and r.request.post_data_json['action']=='choose') as contact:
         exchange.warehouse(p)
@@ -185,5 +189,9 @@ def recover(pages, owner, ticket, expires, receipt):
     exchange.warehouse(owner)
     assert exchange.store(owner,ticket,1,take=True) == ticket
     dismiss(owner)
-    assert valid_pass(owner,ticket) == expires
+    assert valid_pass(owner,ticket,stage='restored') == expires
+    stages = [e for e in world.events if e['action']=='ticket inspected']
+    assert [e['stage'] for e in stages] == ['caught','before','restored']
+    assert all(e['uid']==ticket and e['expires']==expires for e in stages)
+    assert stages[0]['now'] < stages[1]['now'] < parked['now'] < stages[2]['now']
     event('same pass after restart', uid=ticket, expires=expires)

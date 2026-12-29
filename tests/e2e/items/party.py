@@ -208,7 +208,7 @@ def run(browser):
     owner, ticket = tickets(pages,route)
     for observer in observers.values():
         observer.close()
-    expires = barter.valid_pass(owner,ticket)
+    expires = barter.valid_pass(owner,ticket,stage='caught')
     for p in pages:
         medicine.home(p)
     receipt = barter.exchange_items(pages,owner,ticket,natural)
