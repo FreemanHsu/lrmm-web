@@ -16,6 +16,43 @@ class FieldSupplies(unittest.TestCase):
 
 
 class CampaignScope(unittest.TestCase):
+    def test_travel_keeps_every_paid_and_free_leg_after_replay(self):
+        from tests.e2e.campaign.reconcile import verify_travel
+        rows=[dict(reason='travel',origin=a,destination=b) for dest in ['130','111','111','130']
+              for a,b in [('057',dest),(dest,'057')]]
+        verify_travel({'adventure':rows},True)
+        verify_travel({'adventure':rows[:-2]},False)
+        for broken in (rows[:-1],rows+[rows[-2]],rows[:-4]+rows[-2:]):
+            with self.assertRaises(AssertionError):
+                verify_travel({'adventure':broken},True)
+
+    def test_tier_fees_and_rolls_are_independently_reconciled(self):
+        from tests.e2e.campaign.reconcile import verify_mix
+        def ledger(first,second):
+            xp={}
+            r=dict(gp=[],techniques=[],state={'mix_skill':2,'mix_xp':xp})
+            for key,count,price in [('1',first,100),('2',second,200)]:
+                for i in range(count):
+                    v=3*(1+len(r['gp']))
+                    prior=xp.copy()
+                    xp[key]=xp.get(key,0)+(2 if i==count-1 else 1)
+                    r['gp'].append(dict(version=v,reason='pet_mix',delta=-(price if not i else price//4)))
+                    r['techniques'].append(dict(version=v,before=prior,after=xp.copy()))
+            return r
+        for a in (1,2,3):
+            for b in (1,2,3):
+                verify_mix(ledger(a,b))
+        for bad in (ledger(4,1),ledger(1,4),ledger(1,0)):
+            with self.assertRaises(AssertionError):verify_mix(bad)
+        overpaid=ledger(1,2)
+        overpaid['gp'][-1]['delta']=-200
+        dropped=ledger(3,1)
+        dropped['gp'].pop()
+        swapped=ledger(2,2)
+        swapped['techniques'][1]['after']['2']=1
+        for bad in (overpaid,dropped,swapped):
+            with self.assertRaises(AssertionError):verify_mix(bad)
+
     def test_hunt_limits_survive_a_resume_and_remain_distinct(self):
         g=SimpleNamespace()
         for _ in range(60):reserve_hunt(g,197,60)

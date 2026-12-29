@@ -16,6 +16,7 @@ def summary(p):
     for k in ('gear','bank','vault','effective'):result[k]=game['economy'][k]
     for k in ('weapon','armor'):result[k]=game[k]
     result.update(pets=game['pets']['list'],pity=game['pets']['pity'],mix_skill=game['pets']['mix_skill'],
+        techniques=game['pets']['techniques'],
         skills=game['skills']['levels'],skill_points=game['skills']['points'],
         quests=game['quests']['states'],flags=game['quests']['flags'])
     return result
@@ -23,14 +24,45 @@ def summary(p):
 def save(path,data):
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
 
-def verify(rows):
-    for idx,r in enumerate(rows.values()):
+def verify_mix(r):
+    # The two recipes belong to different tiers. Each rejection by the
+    # random roll keeps both parents, adds one XP and discounts the next fee.
+    payments=[(g['version'],-g['delta']) for g in r['gp'] if g['reason']=='pet_mix']
+    expected=[]
+    xp={}
+    tier=1
+    for step in r['techniques']:
+        assert tier<=2 and (step['before'] or {})==xp
+        key=str(tier)
+        previous=xp.get(key,0)
+        gain=step['after'][key]-previous
+        assert gain in (1,2) and (previous<2 or gain==2)
+        expected.append((step['version'],(25 if previous else 100)*tier))
+        xp[key]=previous+gain
+        assert step['after']==xp
+        if gain==2:tier+=1
+    assert tier==3 and payments==expected,(payments,expected)
+    assert r['state']['mix_skill']==2 and r['state']['mix_xp']==xp
+
+def verify_travel(r,lead):
+    # Both players first take the two tours and then repeat the island
+    # crossing for its gates. Only the lead tests a lost fare receipt.
+    destinations=['130','111','111']+(['130'] if lead else [])
+    expected=[leg for z in destinations for leg in [('057',z),(z,'057')]]
+    actual=[(e['origin'],e['destination']) for e in r['adventure'] if e['reason']=='travel']
+    assert actual==expected,(actual,expected)
+
+def verify(rows,ids):
+    for idx,uid in enumerate(ids):
+        r=rows[uid]
+        verify_travel(r,idx==0)
         s=r['state']
         if idx==0:
             assert set(s['quests'])=={'1','2','104','105','106','138','139'}
             assert all(v==2 for v in s['quests'].values())
             assert len(s['skills'])==8 and all(v==3 for v in s['skills'].values())
             assert s['mix_skill']>=1
+            verify_mix(r)
             assert len([v for v in s['pets'] if v['place']=='team'])==3
         xp=0
         for version,result in r['operations']:
@@ -77,7 +109,7 @@ def run(g):
     assert not ui.errors
     rows=audit.reconcile(g.restored,art/'ledger-after.json')
     assert rows==g.initial
-    verify(rows)
+    verify(rows,g.ids)
     for p in g.pages:ui.logout(p)
     g.mark('balanced',versions=[v['version'] for v in saved],kills=[v['kills'] for v in rows.values()])
     save(art/'report.json',dict(saved=saved,visited=sorted(g.visited),exits=sorted(g.gates),
