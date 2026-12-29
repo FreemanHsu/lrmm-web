@@ -33,6 +33,46 @@ def meter(w, target, stat):
     return pet['effective_'+stat], pet['effective_max_'+stat]
 
 
+def target_layout(p):
+    """Measure real glyph and hit rectangles inside the open native dialog."""
+    size = p.viewport_size
+    for width,height in [(1024,768),(320,720),(1360,920)]:
+        p.set_viewport_size(dict(width=width,height=height))
+        p.wait_for_timeout(180)
+        box = p.locator('#medicine-targets').evaluate("""dlg=>{
+            const bounds=dlg.getBoundingClientRect();
+            const within=(a,b)=>a.left>=b.left-1 && a.top>=b.top-1 &&
+               a.right<=b.right+1 && a.bottom<=b.bottom+1;
+            const rows=Array.from(dlg.querySelectorAll('#medicine-roster button')).map(btn=>{
+                const b=btn.getBoundingClientRect(),label=btn.lastElementChild;
+                const text=label.getBoundingClientRect(),css=getComputedStyle(label);
+                const range=document.createRange();
+                range.selectNodeContents(label);
+                const lines=Array.from(range.getClientRects()).filter(r=>r.width);
+                return {top:b.top,width:b.width,lines:new Set(lines.map(r=>Math.round(r.top))).size,
+                    wrap:css.whiteSpace!=='nowrap',
+                    fits:label.scrollWidth<=label.clientWidth && label.scrollHeight<=label.clientHeight &&
+                         within(text,b) && within(b,bounds) && lines.every(r=>within(r,b)),
+                    hit:btn.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))};
+            });
+            return {width:innerWidth,rows,inside:bounds.left>=0 && bounds.top>=0 &&
+               bounds.right<=innerWidth && bounds.bottom<=innerHeight &&
+               dlg.scrollWidth<=dlg.clientWidth && dlg.scrollHeight<=dlg.clientHeight};
+        }""")
+        ui.shot(p,'hotbar-targets-'+str(width))
+        event('medicine layout',**box)
+        assert box['width'] == width and box['inside'] and len(box['rows']) == 2
+        hero, pet = box['rows']
+        for row in box['rows']:
+            assert row['fits'] and row['hit'] and row['wrap'] and row['lines'] >= 1, (width,row)
+        if width == 320:
+            assert pet['top'] > hero['top']
+        else:
+            assert pet['top'] == hero['top'] and pet['lines'] >= 2
+    if p.viewport_size != size:
+        p.set_viewport_size(size)
+
+
 def same_kind_denial(p, pet, other):
     """Probe between the real click and display of the response.
 
@@ -76,11 +116,13 @@ def dose(p, uid, target, *, full=False, shared=None, replay=False, care=False):
         assert target != 'hero' and not full
         dismiss(p)
         expose(p,'#pet-list')
+        p.locator('#pet-link-care').click()
         p.locator('#pet-list').select_option(target)
         p.locator('#pet-supply').select_option(uid)
         selected = p.locator('#pet-supply option:checked').evaluate('n=>({...n.dataset})')
         assert all(int(selected[k]) == item[k] for k in ('kind','slot','qty'))
         button = 'pet-administer'
+        p.locator('#pet-administer').scroll_into_view_if_needed()
     if full:
         reject(p,'CONFIRM_FULL',**fields)
         review(p,item,'已满',cancel=True)
@@ -174,6 +216,7 @@ def prepare_mana(p, rabbit):
         actors = p.locator('#medicine-roster button')
         assert actors.evaluate_all('xs=>xs.map(x=>x.dataset.id)') == ['hero',rabbit]
         ui.shot(p,'hotbar-targets')
+        target_layout(p)
         p.locator('#medicine-cancel').click()
         hot.click()
         p.locator(f'#medicine-roster button[data-id="{rabbit}"]').click()
