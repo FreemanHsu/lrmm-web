@@ -50,7 +50,11 @@
 }
 .classic #battle-panel #window-shop:not([data-branch=workshop])>.window-body{width:261px;height:477px}
 .classic #battle-panel #window-npc>.window-body{width:304px;height:316px}
-.classic #battle-panel #window-storage>.window-body{width:515px;height:350px}
+/* Right-aligned balances belong to the 515px artwork, even when the
+   outer window only shows one of the two columns at a time. */
+.classic #battle-panel #window-storage[data-window]>.window-body{
+ position:relative;width:515px;height:350px;
+}
 .classic #battle-panel :is(#window-npc,#window-shop:not([data-branch=workshop]),#window-storage)>header{
  position:absolute;top:17px;left:3px;width:277px;height:33px;background:none;border:none;
  padding:0;margin:0;z-index:1;
