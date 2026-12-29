@@ -93,9 +93,19 @@ function validEconomy(g){
  if(new Set(owned.map(i=>i.id)).size!==owned.length)return false;
  const counter=n=>cell(n?.cell)&&typeof n.npc==='string'&&typeof n.near==='boolean'&&
   typeof n.quote==='string'&&natural(n.expires);
- return counter(e.storage)&&counter(e.shop)&&Array.isArray(e.shop.lines)&&
-  e.shop.lines.every(i=>natural(i.slot)&&e.items[i.kind]&&decimal(i.price))&&
-  new Set(e.shop.lines.map(i=>i.slot)).size===e.shop.lines.length;
+ const shelf=n=>Array.isArray(n.lines)&&n.lines.every(i=>natural(i?.slot)&&natural(i.kind)&&
+  e.items[i.kind]&&decimal(i.price)&&i.price!=='0')&&new Set(n.lines.map(i=>i.slot)).size===n.lines.length;
+ const t=e.counter;
+ return counter(e.storage)&&counter(e.shop)&&shelf(e.shop)&&
+  (t==null||counter(t)&&/^(merchant|clerk|maker):[1-9]\d*$/.test(t.npc)&&shelf(t)&&
+   t.npc===g.contact?.target&&t.revision===g.contact.revision&&t.near===g.contact.near);
+}
+function validContact(g){
+ const n=g.contact;
+ if(g.contact_seq===undefined)return n==null;
+ return natural(g.contact_seq)&&(n==null||
+  n.revision===g.contact_seq&&n.revision>0&&typeof n.target==='string'&&!!n.target&&
+  typeof n.branch==='string'&&typeof n.near==='boolean'&&natural(n.expires));
 }
 function validTraining(v){
  const steps=s=>['main','sub','both'].every(k=>natural(s?.[k])&&s[k]<200);
@@ -133,7 +143,7 @@ function validPets({game:g,pets=[],entities}){
 function validGame({game:g,player:p,monsters,drops}){
  const list=(items,valid)=>Array.isArray(items)&&new Set(items.map(i=>i.id)).size===items.length&&
   items.every(i=>typeof i.id==='string'&&i.id&&natural(i.kind)&&valid(i));
- return g&&natural(g.version)&&natural(g.points)&&decimal(p.gold)&&decimal(p.experience)&&
+ return g&&validContact(g)&&natural(g.version)&&natural(g.points)&&decimal(p.gold)&&decimal(p.experience)&&
   natural(p.stats?.hp)&&natural(p.stats.mp)&&natural(g.max_hp)&&natural(g.max_mp)&&
   list(g.bag??[],i=>natural(i.slot)&&natural(i.qty)&&i.qty>0)&&validEconomy(g)&&
   list(monsters??[],i=>cell(i.cell)&&natural(i.hp)&&natural(i.max_hp))&&
@@ -166,7 +176,8 @@ function advance(s,message){
  if(s.ready&&e.state.ready&&s.world.game&&!(e.state.world?.game?.version>=s.world.game.version))throw Error('assets');
  if(s.ready&&e.state.ready&&s.entry_generation===e.entry_generation&&
     (e.state.world?.map!==s.world.map||e.state.world.player?.id!==s.world.player.id||
-     e.state.world.motion?.input_seq<s.world.motion?.input_seq))throw Error('entry');
+     e.state.world.motion?.input_seq<s.world.motion?.input_seq||
+     e.state.world.game?.contact_seq<s.world.game?.contact_seq))throw Error('entry');
  return checkState(e.state);
 }
 // Acknowledgement, applied effects and durable assets advance independently.
@@ -207,18 +218,41 @@ function combatFeedback(previous,next){
 // A branch is selected explicitly. Opening a panel or receiving a quote
 // never sends an order or grants permission to write.
 function serviceFor(action,target,g,contact,npc){
+ const selected=contact?.target;
+ const vault=[selected?.startsWith('clerk:')?selected:'storage','storage'];
  switch(action){
-  case 'buy': case 'sell':return ['shop',action];
-  case 'craft': case 'enhance':return ['shop','workshop'];
-  case 'expire_item':return g.economy?.vault?.some(i=>i.id===target)?['storage','storage']:null;
+  case 'buy': case 'sell':return [/^merchant:/.test(npc)?npc:'shop',action];
+  case 'craft': case 'enhance':
+   return [/^merchant:/.test(npc)||action==='craft'&&/^maker:/.test(npc)?npc:'shop','workshop'];
+  case 'expire_item':return g.economy?.vault?.some(i=>i.id===target)?vault:null;
   case 'pet_pocket': case 'pet_team':
-   return g.pets?.list?.some(p=>p.id===target&&p.place==='vault')?['storage','storage']:null;
-  case 'deposit': case 'withdraw': case 'bank_in': case 'bank_out': case 'pet_vault':return ['storage','storage'];
-  case 'pet_mix': case 'pet_revive': case 'pet_read':return [contact?.target==='assistant'?'assistant':'pet','pet'];
+   return g.pets?.list?.some(p=>p.id===target&&p.place==='vault')?vault:null;
+  case 'pet_vault':return vault;
+  case 'deposit': case 'withdraw': case 'bank_in': case 'bank_out':
+   return [/^clerk:/.test(npc)?npc:'storage','storage'];
+  case 'pet_mix': case 'pet_revive': case 'pet_read':
+   if(selected?.startsWith('mixer:')&&(selected!=='mixer:42'||action==='pet_revive'))return [selected,'pet'];
+   return [selected==='assistant'?'assistant':'pet','pet'];
   case 'quest_start': case 'quest_finish':return ['quest:'+target,'quest'];
   case 'travel':return ['travel','travel'];
-  case 'passage':return [npc,'to:'+target];
+  case 'passage':return [/^passage:/.test(npc)?npc:null,'to:'+target];
+  case 'journey':return [/^guide:/.test(npc)?npc:null,'to:'+target];
+  case 'set_home':return [/^home:/.test(npc)?npc:null,'home'];
  }
+}
+// The HTTP reply selects a revision. A stream snapshot can invalidate it,
+// but never opens a window on its own, even for the very same actor/branch.
+function activeContact(w,n){
+ if(!n||n.expires<=w.clock?.server_tick||w.player.stats?.hp===0)return null;
+ const projected=w.game?.contact;
+ if(w.game?.contact_seq!==undefined){
+  if(projected?.revision!==n.revision||projected.target!==n.target||
+     projected.branch!==n.branch||projected.expires!==n.expires)return null;
+  return n.near&&!projected.near?null:projected;
+ }
+ const near=contactNear(w,n.target);
+ if(n.near&&near===false)return null;
+ return near&&!n.near?{...n,near:true}:n;
 }
 function contactNear(w,target){
  if(target.startsWith('passage:'))return w.game.passage?.target===target&&w.game.passage.near;
@@ -282,6 +316,7 @@ class RemakeConnection {
  stop(){
   this.generation++;
   this.npcSequence++;
+  this.waitingContact?.finish();
   this.contact=null;
   try{root.CombatFeedback?.reset?.()}catch{}
   this.gameOp=null;
@@ -369,13 +404,12 @@ class RemakeConnection {
    this.npcSequence++;
    this.contact=null;
   }else if(this.contact){
-   const n=this.contact,near=contactNear(next.world,n.target);
-   if(n.expires<=next.world.clock?.server_tick||n.near&&near===false||next.world.player.stats?.hp===0){
-    this.npcSequence++;
-    this.contact=null;
-   }else if(near&&!n.near)this.contact={...n,near:true};
+   this.contact=activeContact(next.world,this.contact);
+   if(!this.contact)this.npcSequence++;
   }
   this.state=next;
+  const wait=this.waitingContact;
+  if(wait&&(wait.sequence!==this.npcSequence||next.world?.game?.contact_seq>=wait.revision))wait.finish();
   if(this.pending&&!this.busy){
    const found=next.receipts?.some(r=>r.request_id===this.pending);
    note=found?'已核对操作回执。':'未找到操作回执，请先核对当前角色列表。';
@@ -413,6 +447,7 @@ class RemakeConnection {
   if(!this.connected||!s?.ready||this.busy)throw stale();
   if(action!=='open'&&(!this.contact||this.contact.target!==target||this.contact.revision!==revision))throw stale();
   const {epoch,entry_generation}=s,sequence=++this.npcSequence;
+  this.waitingContact?.finish();
   const contact_revision=action==='open'?0:revision;
   // Retire the old selection immediately, even when the response is lost.
   this.contact=null;
@@ -432,10 +467,19 @@ class RemakeConnection {
   }
   if(!n||n.target!==target||n.branch!==branch||!natural(n.revision)||n.revision<=contact_revision||
      !natural(n.expires)||n.expires<=this.state.world.clock?.server_tick||typeof n.near!=='boolean')throw stale();
-  // The final walking frame can arrive before the HTTP selection reply.
-  if(!n.near&&this.state!==s&&contactNear(this.state.world,target))n={...n,near:true};
-  this.contact=n;
-  return n;
+  // Wait for the corresponding stream publication (including a counter's
+  // actual lines). A newer selection or expiry may skip this revision.
+  if(this.state.world.game?.contact_seq<n.revision){
+   await new Promise(resolve=>{
+    const finish=()=>{clearTimeout(timer);this.waitingContact=null;resolve()};
+    const timer=setTimeout(finish,12000);
+    this.waitingContact={revision:n.revision,sequence,finish};
+   });
+  }
+  if(sequence!==this.npcSequence)throw stale();
+  this.contact=activeContact(this.state.world,n);
+  if(!this.contact)throw stale();
+  return this.contact;
  }
  // sessionStorage is scoped to this origin and tab. Keep only a credential-free
  // action for this character. On reload always query before offering a retry.
@@ -448,7 +492,7 @@ class RemakeConnection {
   const service=serviceFor(action,fields.target,s.world.game,this.contact,fields.npc);
   if(service){
    const n=this.contact;
-   if(!n||n.target!==service[0]||n.branch!==service[1])return this.gameNote(errors.NPC_REQUIRED);
+   if(!activeContact(s.world,n)||n.target!==service[0]||n.branch!==service[1])return this.gameNote(errors.NPC_REQUIRED);
    if(!n.near||s.world.motion?.moving)return this.gameNote('请靠近至 NPC 3 格内，并停稳后再试。');
    body.contact_revision=n.revision;
   }
