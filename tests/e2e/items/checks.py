@@ -63,6 +63,40 @@ def portion(total, roster, cursor, cid):
     return n + ((roster.index(cid)-cursor) % len(roster) < extra)
 
 
+def verify_strikes(fight):
+    """Both 023 observers start at one full target and have no companions deployed."""
+    kind = fight['kind']
+    assert fight['zone']=='023' and kind in (197,125)
+    assert bool(fight['group']) == (kind==125)
+    possible_hp = {197:{52,53,54,56,57,59,60,61,62,63,64},
+                   125:{41,42,44,45,46,47,48}}
+    initial,hits,orders = fight['initial'],fight['hits'],fight['orders']
+    assert set(initial)==set(hits)==set(fight['changes']) and len(hits)==2
+    assert len(set(initial.values()))==1
+    hp = next(iter(initial.values()))
+    assert hp in possible_hp[kind]
+    assert set(orders) <= set(hits) and all(not d['pet'] for d in fight['changes'].values())
+    total = 0
+    for cid, series in hits.items():
+        if not series:
+            continue
+        assert cid in orders
+        previous = orders[cid]
+        for ver, amount in series:
+            assert type(ver) is int and ver>previous and type(amount) is int and amount>0
+            total += amount
+            previous = ver
+    assert total==hp, ('incomplete hit sum',kind,total,hp)
+    credited = {cid for cid,d in fight['changes'].items() if d['gp'] or d['xp']}
+    positive = {cid for cid,rows in hits.items() if rows}
+    assert credited == set(fight['eligible']) and credited <= positive
+    if kind==197:
+        assert len(credited)==1 and len(orders)==2
+    else:
+        assert credited==positive
+        assert len(orders)==(1 if fight['n']==1 else 2)
+
+
 def verify_shares(fight, death):
     """The killer, eligible owners, loot owner and final picker are separate."""
     shares = death['shares']

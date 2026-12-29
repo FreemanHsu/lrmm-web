@@ -79,6 +79,44 @@ class ItemReceipts(unittest.TestCase):
             self.assertEqual(checks.base_xp(z,k,l), v)
         self.assertEqual(checks.portion(51,['1','2'],7,'2'), 26)
 
+    def test_field_strikes_match_both_hp_observations(self):
+        f = proof()[0][0]
+        f.update(n=2,initial={'1':41,'2':41},eligible=['1','2'],orders={'1':4,'2':3},
+                 hits={'1':[(5,12),(7,10)],'2':[(4,9),(6,10)]})
+        checks.verify_strikes(f)
+        for why in ('overcount','missing','stale','repeated','zero','wrong_hp','no_order','bad_credit'):
+            bad = deepcopy(f)
+            if why=='overcount':
+                bad['hits']['1'][1] = (7,11)
+            elif why=='missing':
+                bad['hits']['1'].pop()
+            elif why=='stale':
+                bad['hits']['2'][0] = (3,9)
+            elif why=='repeated':
+                bad['hits']['1'][1] = (5,10)
+            elif why=='zero':
+                bad['hits']['1'] = [(5,0),(7,22)]
+            elif why=='wrong_hp':
+                bad['initial']['2'] = 42
+            elif why=='no_order':
+                del bad['orders']['2']
+            else:
+                bad['eligible'].pop()
+            with self.subTest(why=why), self.assertRaises(AssertionError):
+                checks.verify_strikes(bad)
+        f['changes']['2'].update(gp=0, xp=0)
+        f['eligible'] = ['1']
+        with self.assertRaises(AssertionError):
+            checks.verify_strikes(f)
+        f.update(n=1)
+        del f['orders']['2']
+        f['hits'] = {'1':[(5,15),(6,10),(8,16)],'2':[]}
+        checks.verify_strikes(f)
+        f.update(group='',kind=197,initial={'1':52,'2':52})
+        f['orders']['2'] = 3
+        f['hits']['2'] = [(4,11)]
+        checks.verify_strikes(f)
+
     def test_round_splits_and_exact_picked_unit(self):
         stats = checks.verify_run(*proof())
         self.assertEqual((stats['shared'],stats['picks'],stats['generated']), (1,1,{8178:1,4367:1}))

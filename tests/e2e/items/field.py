@@ -224,6 +224,16 @@ class Field:
         for w in before.values():
             assert w['map'] == zone and not w['game']['auto'] and not w['game']['rest']
             assert not {d['id'] for d in w['drops']}-self.seen
+        target_hp = {}
+        if zone=='023':
+            # Each observer sees a fresh, identical spawn before either order.
+            for p,w in before.items():
+                monster, = [r for r in w['monsters'] if r['id']==enemy]
+                assert monster['kind']==kind and monster['hp']==monster['max_hp']
+                shown = p.locator(f'#monster-list option[value="{enemy}"]').get_attribute('data-hp')
+                assert int(shown)==monster['hp']
+                target_hp[w['player']['id']] = monster['hp']
+            assert len(target_hp)==2 and len(set(target_hp.values()))==1
         orders = {before[p]['player']['id']:attack(p,kind,enemy,actor) for p in attackers}
         watch(pages,kind,enemy,zone,actor,attackers)
         after = {p:state(p) for p in pages}
@@ -253,8 +263,11 @@ class Field:
                 assert set(eligible) == {i for i,rows in hits.items() if rows}
         ground = new_drops(pages,after,self.seen)
         event('quarry',zone=zone,kind=kind,n=n,kill=enemy,orders=orders,ground=ground,
-              changes=changes,hits=hits,eligible=eligible,group=party['id'] if party else '',
+              changes=changes,hits=hits,eligible=eligible,initial=target_hp,
+              group=party['id'] if party else '',
               revision=party['version'] if party else 0, mode=party['mode'] if party else 'round')
+        if zone=='023':
+            checks.verify_strikes(world.events[-1])
         return world.events[-1]
 
 
