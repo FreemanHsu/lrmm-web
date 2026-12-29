@@ -419,6 +419,9 @@ class RemakeEconomy {
   const desk=this.game.npcs?.desk;
   if(desk?.modal===this.review)desk.modal=null;
   if(this.review.open)this.review.close();
+  // The preview contains the character name. Retire it along with the
+  // portraits so it cannot survive a logout in a hidden dialog.
+  for(const id of ['item-review-title','item-review-detail','item-review-warning'])this.ui.set(this.ui.el(id),'');
   for(const image of this.images){
    image.onload=image.onerror=null;
    image.removeAttribute('src');

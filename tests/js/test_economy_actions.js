@@ -118,13 +118,17 @@ test('dye preview needs both decoded portraits, displays the current hue and nev
  assert.match(nodes['item-review-detail'].textContent,/发色相同，仍会消耗一瓶/);
  ui.confirmItem();assert.deepEqual(calls,[]);
  const late=ui.images[0].onload;
- ui.closeReview();ui.useItem('item8','hero');
+ ui.closeReview();
+ assert.equal(nodes['item-review-detail'].textContent,'');
+ assert.ok(ui.images.every(x=>!x.src));
+ ui.useItem('item8','hero');
  assert.match(ui.images[0].src,/type0-head8569-rgb565/);
  assert.match(ui.images[1].src,/type0-head23017-rgb565/);
  const decode=image=>{image.complete=true;image.naturalWidth=41;image.onload()};
  decode(ui.images[0]);late();ui.confirmItem();
  assert.deepEqual(calls,[]);
  decode(ui.images[1]);ui.confirmItem();
+ assert.equal(nodes['item-review-detail'].textContent,'');
  assert.deepEqual(calls,[['use',{target:'item8',confirm:true}]]);
  assert.equal(w.player.head,8569);
 });
