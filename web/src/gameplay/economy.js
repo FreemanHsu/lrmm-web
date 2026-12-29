@@ -8,6 +8,7 @@ const {parts,detail}=collection;
 const gp=value=>BigInt(value||0).toLocaleString('en-US');
 const bySlot=(a,b)=>a.slot-b.slot;
 const valid=n=>Number.isSafeInteger(n)&&n>0;
+const canMerge=(def,qty,amount)=>def?.limit>1&&valid(amount)&&amount<=qty;
 function appearanceText(def,kind){
  if(def.part==='weapon'&&root.GEAR_MOTION?.weapons?.[kind]?.[1]>1)return '按职业武器图组显示';
  return def.level>=20&&['armor','weapon'].includes(def.part)?'沿用职业基础造型':'';
@@ -379,7 +380,7 @@ class RemakeEconomy {
   const destination=!selected||!valid(slot)||slot>80||slot===selected.slot+1;
   disable('item-sort');disable('item-move',destination);
   disable('item-split',destination||!valid(amount)||amount>=selected.qty);
-  disable('item-merge',destination||!valid(amount)||amount>selected.qty);
+  disable('item-merge',destination||!canMerge(def,selected.qty,amount));
   disable('item-equip',!def?.part);disable('item-use',!def?.usable);
   set(el('item-use'),selected?.kind===431?'回城':'使用');
   set(el('economy-status'),player.gold+' GP · 其中绑定 '+(e.bound_gold||0)+' GP · '+(op?.note||'请核对数量后操作'));
@@ -477,6 +478,6 @@ class RemakeEconomy {
   }
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={RemakeEconomy,order,available,displayedOffer,appearanceText};
+if(typeof module==='object'&&module.exports)module.exports={RemakeEconomy,order,available,displayedOffer,appearanceText,canMerge};
 else root.RemakeEconomy=RemakeEconomy;
 })(globalThis);
