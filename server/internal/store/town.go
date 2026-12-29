@@ -19,10 +19,11 @@ func validTownChange(saved maps.Position, rev, before, after int64, old Assets, 
 	}
 	from := c.TownOrigin
 	n, found := maps.Town(c.TownTarget)
-	// A pre-book roster may first be indexed by this operation. Accept only
-	// the saved discoveries or the exact result of that deterministic update.
+	// A first town action may index a pre-book roster and earned recipes.
+	// Recompute from the locked prior state, never from submitted progress.
 	if !stdmaps.Equal(old.PetDex, a.PetDex) || !stdmaps.Equal(old.RecipeDex, a.RecipeDex) {
 		old.ClonePetBook()
+		old.RememberProgressRecipes()
 		if !stdmaps.Equal(old.PetDex, a.PetDex) || !stdmaps.Equal(old.RecipeDex, a.RecipeDex) {
 			return false
 		}

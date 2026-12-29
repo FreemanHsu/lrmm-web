@@ -42,6 +42,27 @@ func (a *Assets) RememberRoster() {
 	}
 }
 
+// Progress can predate the recipe index. Derive these two unlocks from the
+// saved character, without granting either parent or changing trade discovery.
+func (a *Assets) RememberProgressRecipes() {
+	remember := func(pair [2]int) {
+		key, ok := content.RecipeDirections[pair]
+		if !ok || content.RecipePrice(pair) == 0 || a.RecipeDex[key] {
+			return
+		}
+		if a.RecipeDex == nil {
+			a.RecipeDex = map[string]bool{}
+		}
+		a.RecipeDex[key] = true
+	}
+	if a.MixSkill > 0 {
+		remember([2]int{25, 121})
+	}
+	if a.Grants["quest:2"] {
+		remember([2]int{193, 177})
+	}
+}
+
 func direction(key string) bool {
 	left, right, ok := strings.Cut(key, "+")
 	if !ok {
