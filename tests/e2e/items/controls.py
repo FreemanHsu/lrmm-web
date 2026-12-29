@@ -195,8 +195,16 @@ def consumed(w, after, uid, receipt):
           kind=row['kind'], prior=row['qty'])
 
 
-def player(browser, index, *, rabbit):
-    p, cid = social.player(browser, index)
+def player(browser, index, *, rabbit, observers=None):
+    if observers is None:
+        p, cid = social.player(browser, index)
+    else:
+        p = world.page(browser)
+        p.on('dialog', lambda d:d.accept())
+        observers[p] = Damage(p)
+        assert ui.login(p,'AB'[index]) == []
+        cid = ui.create(p,index)
+        world.enter(p,ui.NAMES[index],cid)
     market.starter(p, index)
     submit(p, 'game-auto', action='auto')
     w = state(p)
@@ -222,6 +230,25 @@ def player(browser, index, *, rabbit):
         dismiss(p)
     event('new hero', cid=cid, rabbit=rabbit, expedition=expected)
     return p
+
+
+class Damage:
+    """Observe only the hero's private positive-hit facts for shared fights."""
+    def __init__(self, p):
+        self.hits = {}
+        self.cdp = p.context.new_cdp_session(p)
+        self.cdp.on('Network.eventSourceMessageReceived',self.receive)
+        self.cdp.send('Network.enable')
+
+    def receive(self, packet):
+        w = json.loads(packet['data'])['state'].get('world') or {}
+        for e in (w.get('game') or {}).get('combat_events') or []:
+            if (e['kind'] == 'hit' and e['source'] == w['player']['id']
+                    and e['target_kind'] == 'monster' and e['amount'] > 0):
+                self.hits.setdefault(e['target'],{})[e['id']] = (e['version'],e['amount'])
+
+    def close(self):
+        self.cdp.detach()
 
 
 def checkpoint(p):
