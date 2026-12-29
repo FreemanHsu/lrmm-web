@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"lrmm/internal/maps"
 	"lrmm/internal/store"
 )
 
@@ -107,4 +108,50 @@ func AddPass(b *store.Assets, now int64) bool {
 	}
 	x := store.Item{ID: newID(), Kind: store.PassKind, Qty: 1, Bound: true, ExpiresAt: now + store.PassLifetimeMS}
 	return insertItem(&b.Bag, x, 1)
+}
+
+// Expiration disables passage. Only a confirmed cleanup removes the named
+// pass. The session also authenticates the storage contact for vault access.
+func expireItem(atlas *maps.Atlas, ch *store.Change, cmd Command) string {
+	container := &ch.Assets.Bag
+	i := byID(*container, cmd.Target)
+	if i < 0 {
+		container = &ch.Assets.Vault
+		i = byID(*container, cmd.Target)
+		if i < 0 {
+			return "INVALID_TARGET"
+		}
+		if !NearVault(atlas, ch.Hero) {
+			return "TOO_FAR"
+		}
+	}
+	x := (*container)[i]
+	if x.Kind != store.PassKind || x.Qty != 1 || !x.Bound || x.ExpiresAt <= 0 {
+		return "INVALID_TARGET"
+	}
+	if ch.Now < x.ExpiresAt {
+		return "NOT_EXPIRED"
+	}
+	if !cmd.Confirm {
+		return "CONFIRM_EXPIRE"
+	}
+	take(container, i, 1)
+	ch.Op.Result = "已清理过期的" + Name(x.Kind)
+	return ""
+}
+
+// TakeRevivalScroll keeps the original lowest-slot selection for an omitted
+// ID. A selected 8115 must come from that exact bag stack, including binding.
+func TakeRevivalScroll(b *store.Assets, id string) (store.Item, bool) {
+	if id == "" {
+		return TakeOne(b, 434)
+	}
+	i := byID(b.Bag, id)
+	if i < 0 || b.Bag[i].Kind != 8115 || b.Bag[i].Qty < 1 {
+		return store.Item{}, false
+	}
+	item := b.Bag[i]
+	take(&b.Bag, i, 1)
+	item.ID, item.Slot, item.Qty = "", -1, 1
+	return item, true
 }

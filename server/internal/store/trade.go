@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -135,6 +136,7 @@ func planTrade(order TradeOrder, before [2]TradeState) (tradePlan, error) {
 		c.Gold = strconv.Itoa(int(balance) - offer.GP)
 		a.Bag = slices.Clone(a.Bag)
 		a.Pets = slices.Clone(a.Pets)
+		a.MedicineReady = maps.Clone(a.MedicineReady)
 		a.ClonePetBook()
 		sent := TradeParticipant{CharacterID: c.ID, Name: c.Name, GP: offer.GP, Items: []Item{}, Pets: []Pet{}}
 		used := map[string]bool{}

@@ -216,6 +216,8 @@ func apply(a *maps.Atlas, ch *store.Change, cmd Command) string {
 		return equip(ch, cmd)
 	case "use":
 		return use(a, ch, cmd)
+	case "expire_item":
+		return expireItem(a, ch, cmd)
 	case "buy", "sell", "deposit", "withdraw", "bank_in", "bank_out":
 		return trade(a, ch, cmd)
 	default:
@@ -328,7 +330,7 @@ func equip(ch *store.Change, cmd Command) string {
 func use(a *maps.Atlas, ch *store.Change, cmd Command) string {
 	b, c := &ch.Assets, &ch.Hero
 	i := byID(b.Bag, cmd.Target)
-	if i < 0 || c.Stats.HP <= 0 {
+	if i < 0 || b.Bag[i].Qty <= 0 || c.Stats.HP <= 0 {
 		return "INVALID_TARGET"
 	}
 	kind := b.Bag[i].Kind
@@ -357,10 +359,22 @@ func use(a *maps.Atlas, ch *store.Change, cmd Command) string {
 		n := min(limit-*value, items[kind].restore)
 		*value += n
 		ch.Op.Result = fmt.Sprintf("恢复 %d %s", n, label)
-	case 431:
+	case 806, 807, 808:
+		if b.Bag[i].Qty != 1 {
+			return "INVALID_TARGET"
+		}
+		if !cmd.Confirm {
+			return "CONFIRM_DYE"
+		}
+		c.Head = store.DyeColor(kind)
+		ch.Op.Result = "已使用" + Name(kind)
+	case 431, 8593:
 		home := maps.Position{Map: "057", Cell: maps.Cell{91, 110}, Layer: 254}
-		if c.Map == home.Map {
+		if c.Map == home.Map && (kind == 431 || c.Cell == home.Cell) {
 			return "ALREADY_HOME"
+		}
+		if kind == 8593 && !cmd.Confirm {
+			return "CONFIRM_RETURN"
 		}
 		if !a.Valid(home) {
 			return "INVALID_TARGET"

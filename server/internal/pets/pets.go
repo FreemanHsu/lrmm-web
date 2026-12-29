@@ -282,12 +282,18 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 			p.Bound = p.Bound || bound
 			ch.Op.Result = fmt.Sprintf("复活%s，-%d GP", name, fee)
 		} else {
-			scroll, ok := economy.TakeOne(a, 434)
+			if cmd.Other != "" && (p.Place != "pocket" || !p.Petrified) {
+				return "NOT_PETRIFIED"
+			}
+			scroll, ok := economy.TakeRevivalScroll(a, cmd.Other)
 			if !ok {
 				return "NO_ITEM"
 			}
 			p.Bound = p.Bound || scroll.Bound
 			ch.Op.Result = "使用卷轴复活" + name
+			if scroll.Kind == 8115 {
+				ch.Op.Result = "使用宠物复活卷轴解除" + name + "的石化"
+			}
 		}
 		p.Petrified = false
 		p.HP, p.MP = p.MaxHP, p.MaxMP

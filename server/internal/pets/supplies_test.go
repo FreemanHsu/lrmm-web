@@ -158,3 +158,71 @@ func TestConfirmedFullPreservesAHiddenWound(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestSelectedRevivalScrollRequiresPetrifiedPocketPet(t *testing.T) {
+	f := setup(t)
+	f.Hero.Stats.HP = 100
+	a := &f.Assets
+	if !PickupCore(a, 197) || !economy.Add(a, 434, 1) || !economy.Add(a, 8115, 2) || !economy.AddBound(a, 8115, 3) {
+		t.Fatal("setup")
+	}
+	a.Pets[0].Protected = true
+	before := a.Pets[0]
+	if before.Alive() || !before.Petrified || before.HP != before.MaxHP || before.MP != before.MaxMP {
+		t.Fatal(before)
+	}
+	cmd := Command{Action: "pet_scroll", Target: before.ID, Other: a.Bag[2].ID}
+	a.Pets[0].Place = "vault"
+	f.check(cmd, "PET_STORED")
+	a.Pets[0].Place = "pocket"
+	a.Pets[0].Petrified = false
+	f.check(cmd, "PET_ALIVE")
+	a.Pets[0].HP = 0
+	f.check(cmd, "NOT_PETRIFIED")
+	a.Pets[0].Place = "team"
+	f.check(cmd, "NOT_PETRIFIED")
+	a.Pets[0] = before
+	wrong := cmd
+	wrong.Other = "missing"
+	f.check(wrong, "NO_ITEM")
+	wrong.Other = a.Bag[0].ID
+	f.check(wrong, "NO_ITEM")
+	f.Hero.Map = "006"
+	f.check(cmd, "")
+	before.Petrified, before.Bound = false, true
+	if a.Pets[0] != before || a.Bag[2].Qty != 2 || a.Bag[1].Qty != 2 || a.Bag[0].Qty != 1 || f.Hero.Gold != "1000" || !store.CompatibleInventory(*a) {
+		t.Fatal(f.Change)
+	}
+	f.check(cmd, "PET_ALIVE")
+	// An omitted source still uses 434 for a non-petrified fallen pet.
+	a.Pets[0].HP, a.Pets[0].MP = 0, 0
+	cmd.Other = ""
+	f.check(cmd, "")
+	if a.Pets[0] != before || len(a.Bag) != 2 || a.Bag[0].Kind != 8115 || a.Bag[1].ID == "" {
+		t.Fatal(f.Change)
+	}
+	a.Pets[0].HP = 0
+	f.check(cmd, "NO_ITEM")
+}
+
+func TestSelectedScrollNeverUnbindsOrSubstitutes(t *testing.T) {
+	f := setup(t)
+	a := &f.Assets
+	if !PickupCore(a, 2) || !PickupCore(a, 85) || !economy.Add(a, 8115, 2) {
+		t.Fatal("setup")
+	}
+	a.Pets[0].Bound = true
+	id := a.Bag[0].ID
+	for i := range 2 {
+		before := a.Pets[i]
+		cmd := Command{Action: "pet_scroll", Target: before.ID, Other: id}
+		f.check(cmd, "")
+		before.Petrified = false
+		if a.Pets[i] != before || !a.Pets[i].Alive() || a.Pets[i].Bound != (i == 0) {
+			t.Fatal(f.Change)
+		}
+	}
+	if len(a.Bag) != 0 || !store.CompatibleInventory(*a) {
+		t.Fatal(f.Change)
+	}
+}

@@ -70,6 +70,11 @@ func TestSupplyTradePreservesOwnersClock(t *testing.T) {
 		after[1].Assets.Bag[0].Kind != 4368 {
 		t.Fatal("stack split moved the clock", err)
 	}
+	after[0].Assets.MedicineReady[4368]++
+	after[1].Assets.MedicineReady[4368]++
+	if before[0].Assets.MedicineReady[4368] != 1550 || before[1].Assets.MedicineReady[4368] != 1298 {
+		t.Fatal("trade result mutates prior clocks")
+	}
 	for _, kind := range []int{358, 359, 360, 362, 3704, 3705, 8115, 3316, PassKind} {
 		x := &before[0].Assets.Bag[0]
 		x.Kind = kind
