@@ -32,3 +32,25 @@ func TestGroupMoveShape(t *testing.T) {
 		}
 	}
 }
+
+func TestGroupActionsHaveDistinctShapes(t *testing.T) {
+	for _, tc := range []struct {
+		path, body string
+		ok         bool
+	}{
+		{"move", `{"action":"group_move","x":100,"y":120,"members":["hero","a"]}`, true},
+		{"game", `{"action":"group_attack","target":"m","members":["a","b"]}`, true},
+		{"game", `{"action":"group_attack","target":"m","members":["hero","a","b"]}`, true},
+		{"move", `{"action":"group_attack","target":"m","members":["a","b"]}`, false},
+		{"game", `{"action":"group_move","members":["hero","a"]}`, false},
+		{"game", `{"action":"attack","members":["hero","a"]}`, false},
+		{"game", `{"action":"group_attack","target":"m","members":["a","hero"]}`, false},
+		{"game", `{"action":"group_attack","target":"m","members":["a","a"]}`, false},
+		{"game", `{"action":"group_attack","target":"m","members":["a"]}`, false},
+		{"game", `{"action":"group_attack","target":"m"}`, false},
+	} {
+		if decode([]byte(tc.body), fields["/api/"+tc.path], &session.Request{}) != tc.ok {
+			t.Fatal(tc)
+		}
+	}
+}

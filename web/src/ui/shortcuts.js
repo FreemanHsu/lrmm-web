@@ -32,6 +32,11 @@ function choices(w){
   const label={hp:'使用小红',mp:'使用小蓝',attack:'攻击当前怪物',move:'选择落点',follow:'返回主人身边'}[key];
   options.set('pet/'+key,{kind:'pet',name,key,detail:'当前所选宠物 · '+label});
  }
+ for(let slot=0;slot<3;slot++){
+  const pet=w.game.pets?.list?.find(p=>p.place==='team'&&p.slot===slot);
+  const r=pet?.innate,name='宠 '+(slot+1);
+  options.set('innate/'+slot,{kind:'innate',name,slot,pet,detail:name+' · '+(r?r.name+' Lv.'+r.level+' · '+r.mp+' MP':'出战位天赋')});
+ }
  return options;
 }
 function classic(options){
@@ -63,6 +68,14 @@ function activate(game,choice){
   if(s.remaining||s.remaining_ms)return s.name+'冷却中。';
   if(s.enemy&&!game.enemy())return '请先选择当前地图上的怪物。';
   game.adventure.cast(s);
+ }else if(choice.kind==='innate'){
+  const pet=w.game.pets?.list?.find(p=>p.place==='team'&&p.slot===choice.slot);
+  if(!pet?.innate||pet.id!==choice.pet?.id||!pet.hp)return '请先核对出战位和宠物状态。';
+  if(w.game.skills.casting)return '正在施法，请稍候。';
+  if(w.game.skills.innate_ms?.[pet.id])return pet.innate.name+'冷却中。';
+  if((pet.effective_mp??pet.mp)<pet.innate.mp)return '宠物 MP 不足。';
+  if(pet.innate.enemy&&!game.enemy())return '请先选择当前地图上的怪物。';
+  game.adventure.castInnate(pet);
  }else if(choice.kind==='use'){
   if(!choice.item)return '背包没有'+choice.name+'，请先补给。';
   const hp=[8344,4338].includes(choice.item.kind);
@@ -71,7 +84,7 @@ function activate(game,choice){
   net.game('use',{target:choice.item.id});
  }else{
   const pet=game.pets.selected();
-  if(!pet||!(pet.hp>0))return '请先选择一只存活的宠物。';
+  if(!pet||pet.petrified||!(pet.hp>0))return '请先选择一只存活的宠物。';
   if(['hp','mp'].includes(choice.key)){
    const kind=choice.key==='hp'?8344:8345;
    if(!(w.game.bag||[]).some(i=>i.kind===kind&&i.qty>0))return '请先补充'+potions[kind]+'。';
@@ -95,7 +108,7 @@ function fieldKey(e,memberKeys){
  if(modified(e))return;
  if(e.key.toLowerCase()==='z')return 'pick';
  if(e.code==='Backquote'||e.key==='`')return -1;
- if(memberKeys&&/^Digit[12348]$/.test(e.code))return e.code==='Digit8'?-1:Number(e.code.slice(-1))-1;
+ if(memberKeys&&/^Digit[1-8]$/.test(e.code))return e.code==='Digit8'?-1:Number(e.code.slice(-1))-1;
 }
 if(typeof module==='object'&&module.exports){module.exports={choices,classic,restore,assign,activate,numberKey,fieldKey};return}
 const make=(tag,textContent='')=>Object.assign(document.createElement(tag),{textContent});
@@ -105,7 +118,7 @@ class Shortcuts{
   this.desk=desk;
   this.members=make('input');this.members.type='checkbox';this.members.id='field-keys';
   const label=make('label');
-  label.append(this.members,' 数字选成员（1 主人，2–4 宠物，8 全队）。关闭后数字使用快捷格。');
+  label.append(this.members,' 数字选成员（1 主人，2–4 宠物，5–7 组合，8 全队）。关闭后数字使用快捷格。');
   document.getElementById('field-orders').after(label);
   this.members.onchange=()=>{
    if(this.storage)try{localStorage.setItem(this.storage+'.members',String(this.members.checked))}catch{}
@@ -233,7 +246,8 @@ class Shortcuts{
   }
   if(!session)return;
   const g=this.desk.world.game.w.game;
-  const stamp=[g.version,...g.skills.rows.map(r=>r.remaining||0)].join('/');
+  const stamp=[g.version,...g.skills.rows.map(r=>r.remaining||0),
+   ...Object.values(g.skills.innate_ms||{}).map(ms=>Math.ceil(ms/1000))].join('/');
   if(stamp!==this.stamp){this.stamp=stamp;this.paint()}
  }
  save(){
@@ -250,18 +264,21 @@ class Shortcuts{
   this.turn.dataset.page=String(this.page+1);
   this.slots.forEach((b,i)=>{
    const key=this.keys[this.page*slots+i],c=options.get(key),hotkey='F'+(i+1);
-   const digit=i<9&&(!this.members.checked||![0,1,2,3,7].includes(i));
+   const digit=i<9&&(!this.members.checked||i===8);
    b.setAttribute('aria-keyshortcuts',hotkey+(digit?' '+(i+1):''));
    const art=make('span');
    if(c?.kind==='use'){
     art.className='item-icon';art.dataset.kind=key.slice(4);
+   }else if(c?.kind==='innate'&&c.pet?.innate){
+    art.className='skill-icon';art.style.backgroundPosition=-30*(c.pet.innate.id-1)+'px 0';
    }else if(c&&!icon(art,c.skill?.key))art.textContent=c.name;
    b.replaceChildren(make('small',hotkey),art);
-   if(c?.skill?.remaining||c?.kind==='use')b.append(make('b',c.skill?.remaining?c.skill.remaining+'s':String(c.qty)));
+   const remaining=c?.kind==='innate'?Math.ceil((this.desk.world.game.w.game.skills.innate_ms?.[c.pet?.id]||0)/1000):c?.skill?.remaining;
+   if(remaining||c?.kind==='use')b.append(make('b',remaining?remaining+'s':String(c.qty)));
    const name=hotkey+' '+(c?.detail||'未绑定')+(c?.skill&&!c.skill.level?' · 未学习':'');
    b.setAttribute('aria-label',name);
    b.title=name+(c?' · 右键清除，拖动换位，Shift+右键调整':' · 右键设置或拖入药水、技能');
-   b.dataset.inactive=String(!c||!!c.skill&&(!c.skill.level||!!c.skill.remaining)||c.qty===0);
+   b.dataset.inactive=String(!c||!!remaining||!!c.skill&&!c.skill.level||c.qty===0||c.kind==='innate'&&!c.pet?.hp);
   });
  }
  invoke(i){

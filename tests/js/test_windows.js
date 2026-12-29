@@ -55,7 +55,7 @@ test('composition, focus, held and modified keys never toggle a window',()=>{
  const event={target:{},key:'P'};
  assert.equal(shortcut(event),'pets');
  assert.equal(shortcut({...event,key:'b'}),'bag');
- for(const [key,id] of Object.entries({y:'role',t:'pets',u:'bag',i:'skills',q:'quest',o:'chat',r:'guild',m:'map',n:'radar'})){
+ for(const [key,id] of Object.entries({y:'role',t:'pets',u:'bag',i:'skills',j:'collection',q:'quest',o:'chat',r:'guild',m:'map',n:'radar'})){
   assert.equal(shortcut({...event,key}),id);
   assert.equal(shortcut({...event,key,isComposing:true}),undefined);
  }

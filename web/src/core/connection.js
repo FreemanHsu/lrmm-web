@@ -86,10 +86,12 @@ function validPets({game:g,pets=[],entities}){
  for(const p of d.list){
   const slot=p.place+'-'+p.slot;
   if(!p.id||typeof p.id!=='string'||ids.has(p.id)||slots.has(slot)||!natural(p.slot)||!(p.slot<capacity[p.place])||
-     !natural(p.kind)||!natural(p.level)||!natural(p.xp)||!natural(p.bonus)||!natural(p.hp)||!natural(p.mp)||
+     !natural(p.mix_count??0)||(p.mix_count??0)>65535||!natural(p.kind)||!natural(p.level)||!natural(p.xp)||!natural(p.bonus)||!natural(p.hp)||!natural(p.mp)||
      !Number.isInteger(p.iv??0)||Math.abs(p.iv??0)>8||!natural(p.max_hp)||!natural(p.max_mp)||p.hp>p.max_hp||p.mp>p.max_mp||!p.max_hp)return false;
   ids.add(p.id);slots.add(slot);
  }
+ if(d.techniques&&(!Array.isArray(d.techniques)||d.techniques.length!==10||
+    !d.techniques.every((t,i)=>t.tier===i+1&&natural(t.xp)&&t.xp<=9999&&natural(t.rate_bp)&&t.rate_bp<=10000)))return false;
  const fields=new Set();
  const visible=rows=>Array.isArray(rows)&&rows.length<=3&&rows.every(p=>{
   if(!p.id||typeof p.id!=='string'||fields.has(p.id)||!cell(p.cell)||!natural(p.slot)||p.slot>=3||
@@ -98,7 +100,9 @@ function validPets({game:g,pets=[],entities}){
  });
  return visible(pets)&&pets.every(p=>d.list.some(q=>q.id===p.id&&q.place==='team'&&q.slot===p.slot&&q.kind===p.kind))&&
   Object.values(entities||{}).every(peer=>visible(peer.pets||[]))&&
-  d.previews.every(r=>ids.has(r.main)&&ids.has(r.sub)&&r.main!==r.sub&&natural(r.cost)&&natural(r.chance)&&r.chance<=100&&typeof r.allowed==='boolean');
+  d.previews.every(r=>ids.has(r.main)&&ids.has(r.sub)&&r.main!==r.sub&&natural(r.cost)&&natural(r.chance)&&r.chance<=100&&
+   (!d.techniques||natural(r.rate_bp)&&r.rate_bp<=10000&&Math.floor(r.rate_bp/100)===r.chance&&
+    Number.isInteger(r.tier)&&r.tier>=1&&r.tier<=10&&r.heritage?.level===r.level)&&typeof r.allowed==='boolean');
 }
 function validGame({game:g,player:p,monsters,drops}){
  const list=(items,valid)=>Array.isArray(items)&&new Set(items.map(i=>i.id)).size===items.length&&
@@ -176,20 +180,20 @@ function combatFeedback(previous,next){
 }
 // A branch is selected explicitly. Opening a panel or receiving a quote
 // never sends an order or grants permission to write.
-function serviceFor(action,target,g){
+function serviceFor(action,target,g,contact){
  switch(action){
   case 'buy': case 'sell':return ['shop',action];
   case 'craft': case 'enhance':return ['shop','workshop'];
   case 'pet_pocket': case 'pet_team':
    return g.pets?.list?.some(p=>p.id===target&&p.place==='vault')?['storage','storage']:null;
   case 'deposit': case 'withdraw': case 'bank_in': case 'bank_out': case 'pet_vault':return ['storage','storage'];
-  case 'pet_mix': case 'pet_revive': case 'pet_read':return ['pet','pet'];
+  case 'pet_mix': case 'pet_revive': case 'pet_read':return [contact?.target==='assistant'?'assistant':'pet','pet'];
   case 'quest_start': case 'quest_finish':return ['quest:'+target,'quest'];
   case 'travel':return ['travel','travel'];
  }
 }
 function contactNear(w,target){
- if(target==='pet')return w.game.pets?.near;
+ if(target==='pet'||target==='assistant')return w.game.pets?.near;
  if(target==='travel')return w.travel?.near;
  if(target.startsWith('quest:'))return w.game.quests?.rows?.find(q=>'quest:'+q.id===target)?.near;
  return w.game.economy?.[target]?.near;
@@ -409,7 +413,7 @@ class RemakeConnection {
   const {epoch,version,entry_generation}=s,request_id=crypto.randomUUID();
   const body={...fields,epoch,version,entry_generation,asset_version:s.world.game.version,request_id,action};
   delete body.contact_revision;
-  const service=serviceFor(action,fields.target,s.world.game);
+  const service=serviceFor(action,fields.target,s.world.game,this.contact);
   if(service){
    const n=this.contact;
    if(!n||n.target!==service[0]||n.branch!==service[1])return this.gameNote(errors.NPC_REQUIRED);
@@ -457,7 +461,7 @@ class RemakeConnection {
      if((error.code==='STALE_NPC'||error.code==='NPC_REQUIRED')&&this.contact?.revision===body.contact_revision)this.contact=null;
      const message=error.code==='TOO_FAR'&&(body.npc||body.action.startsWith('pet_')||body.action.startsWith('quest_')||body.action==='travel')?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':
       error.code==='TOO_FAR'&&body.action==='pickup'?'请走到掉落物旁再拾取。':
-      error.code==='INVALID_TARGET'&&['attack','hero_attack','pet_attack'].includes(body.action)?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
+      error.code==='INVALID_TARGET'&&['attack','hero_attack','pet_attack','group_attack'].includes(body.action)?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
       error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
      this.finishGame(message);
      return;

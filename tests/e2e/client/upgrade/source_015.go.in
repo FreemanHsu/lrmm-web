@@ -46,21 +46,50 @@ func TestSourceUpgrade015(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The only additions to the durable index are the same 45 new
-	// species and their core rules. Preserve every existing definition.
-	if len(after.pets)-len(before.pets) != 45 || len(after.cores)-len(before.cores) != 45 {
+	// Prove the previous index survives unchanged after removing the
+	// new directions, three fusion-only species and 45 field additions.
+	for _, key := range []string{"194+213", "208+213", "69+137", "219+113", "222+137", "207+212", "105+277", "270+81"} {
+		if !after.directions[key] || before.directions[key] {
+			t.Fatal("direction delta", key)
+		}
+		delete(after.directions, key)
+	}
+	if len(after.pets)-len(before.pets) != 48 || len(after.cores)-len(before.cores) != 45 {
 		t.Fatal("unexpected species delta")
 	}
 	for id := range after.pets {
 		if _, old := before.pets[id]; old {
 			continue
 		}
-		if _, ok := after.cores[id]; !ok {
+		if _, ok := after.cores[id]; ok == (id == 302 || id == 312 || id == 315) {
 			t.Fatalf("missing new core %d", id)
 		}
 		delete(after.cores, id)
 		delete(after.pets, id)
 	}
+	// The lakeside roll changes, not the pity threshold or saved counter.
+	if before.cores[1] != [2]int{40, 25} || after.cores[1] != [2]int{160, 25} {
+		t.Fatal("unexpected lakeside roll or pity change")
+	}
+	after.cores[1] = before.cores[1]
+	if before.techniques || !after.techniques {
+		t.Fatal("unexpected synthesis support")
+	}
+	saved := store.Assets{MixSkill: 5, Pets: []store.Pet{{ID: "old", Kind: 1, Level: 1, Place: "pocket", MaxHP: 17, HP: 17, MaxMP: 12, MP: 12}}}
+	if before.canRead(saved) != nil || after.canRead(saved) != nil {
+		t.Fatal("legacy milestone lost")
+	}
+	saved.MixXP = map[int]int{2: 1}
+	if before.canRead(saved) == nil || after.canRead(saved) != nil {
+		t.Fatal("lost technique experience on downgrade")
+	}
+	saved.MixXP = nil
+	saved.Pets[0].MixCount = 1
+	saved.Pets[0].Origin, saved.Pets[0].Sex, saved.Pets[0].Focus = "合成", "雄", "敏"
+	if before.canRead(saved) == nil || after.canRead(saved) != nil {
+		t.Fatal("lost main lineage on downgrade")
+	}
+	after.techniques = false
 	if !reflect.DeepEqual(before, after) {
 		t.Fatal("review save compatibility before accepting this publication")
 	}

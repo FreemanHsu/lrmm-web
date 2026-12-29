@@ -26,6 +26,7 @@ type Player struct {
 	PartyVersion           int64  `json:"-"`
 	Team                   []Companion
 	Solo                   string
+	Members                []string // explicit group, with Solo as its range and retaliation anchor
 	Hero                   store.Character
 	Target                 string
 	Rest                   bool
@@ -225,6 +226,23 @@ func (a *Arena) inRange(c store.Character, id string, reach int) *Monster {
 	}
 	return nil
 }
+func (a *Arena) CanStrike(c store.Character, id string, reach int) bool {
+	return a.inRange(c, id, reach) != nil
+}
+
+// Follow only a live, reachable target inside the owner's command leash.
+// Stop walking at the first clear firing cell, even for a mixed-range party.
+func (a *Arena) Approach(owner store.Character, from maps.Cell, id string, kind int) (maps.Cell, bool) {
+	m := a.inRange(owner, id, 12)
+	if m == nil {
+		return from, false
+	}
+	if distance(from, m.Cell) <= PetReach(kind) && a.line(owner.Map, from, m.Cell) {
+		return from, true
+	}
+	return m.Cell, true
+}
+
 func (a *Arena) CanAttack(c store.Character, id string) bool { return a.target(c, id) != nil }
 
 func (o *Outcome) say(text string) { o.Message = strings.TrimSpace(o.Message + " " + text) }
@@ -280,7 +298,9 @@ func (a *Arena) Step(players []Player) []Outcome {
 			if p.Target == "" {
 				continue
 			}
-			m = a.target(p.origin(), p.Target)
+			reach := p.reach()
+			pursuit = max(pursuit, reach)
+			m = a.inRange(p.origin(), p.Target, reach)
 			if m == nil || !p.present(m) {
 				o.Stop = true
 				o.say("目标无效或超出射程")

@@ -314,7 +314,7 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 			return "FULL"
 		}
 		if q.core != 0 {
-			if !pets.Pickup(a, q.core) {
+			if !pets.PickupCore(a, q.core) {
 				return "POCKET_FULL"
 			}
 			a.Pets[len(a.Pets)-1].Bound = true

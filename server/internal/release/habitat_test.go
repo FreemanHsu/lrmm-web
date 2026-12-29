@@ -47,11 +47,11 @@ func TestHabitatCoreCompatibility(t *testing.T) {
 		a := reload(previous)
 		a.Pity[kind] = rates[1] - 1
 		a = reload(a)
-		if !pets.Roll(&a, kind, func(n int) int { return n - 1 }) || a.Pity[kind] != 0 || !pets.Pickup(&a, kind) {
+		if !pets.Roll(&a, kind, func(n int) int { return n - 1 }) || a.Pity[kind] != 0 || !pets.PickupCore(&a, kind) {
 			t.Fatal("core not obtainable through personal pity", kind)
 		}
 		after := reload(a)
-		if len(after.Pets) != 1 || after.Pets[0] != a.Pets[0] || after.Pets[0].HP != 0 || after.Pets[0].Place != "pocket" || !after.PetDex[kind] {
+		if len(after.Pets) != 1 || after.Pets[0] != a.Pets[0] || !after.Pets[0].Petrified || after.Pets[0].HP != after.Pets[0].MaxHP || after.Pets[0].Place != "pocket" || !after.PetDex[kind] {
 			t.Fatal("lost acquired core", kind)
 		}
 		all.PetDex[kind] = true
@@ -78,7 +78,7 @@ func TestHabitatCoreCompatibility(t *testing.T) {
 		t.Fatal("rollback strands a core counter")
 	}
 	delete(a.Pity, 1)
-	if !pets.Pickup(&a, 1) || old.canRead(reload(a)) == nil {
+	if !pets.PickupCore(&a, 1) || old.canRead(reload(a)) == nil {
 		t.Fatal("rollback strands a companion")
 	}
 	a.Pets = nil

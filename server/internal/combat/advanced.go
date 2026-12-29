@@ -39,7 +39,7 @@ func (a *Arena) reduce(owner, pet string, damage int) int {
 		return damage
 	}
 	pct, flat := 0, 0
-	for _, key := range [...]string{"guard", "pet_shell", "sanctuary", "barrier"} {
+	for _, key := range [...]string{"guard", "pet_shell", "sanctuary", "barrier", innateShield} {
 		k := wardKey{owner, pet, key}
 		if w, ok := a.wards[k]; ok && w.until > a.tick {
 			pct = max(pct, w.percent)

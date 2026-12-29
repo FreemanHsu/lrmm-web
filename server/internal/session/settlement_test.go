@@ -60,3 +60,29 @@ func TestCappedHeroStillReceivesLootAndPartyRewards(t *testing.T) {
 		t.Fatal(ch.Hero)
 	}
 }
+
+func TestDragonTrainingUsesIndependentAwards(t *testing.T) {
+	a := store.Assets{Pets: []store.Pet{
+		{ID: "dragon", Kind: 29, Place: "team", Slot: 1, Level: 20, HP: 1, MaxHP: 164, MaxMP: 58},
+		{ID: "ally", Kind: 85, Place: "team", Slot: 0, Level: 5, HP: 2, MaxHP: 74, MaxMP: 28},
+		{ID: "dead", Kind: 2, Place: "team", Slot: 2, Level: 1, MaxHP: 50, MaxMP: 20},
+	}}
+	for n := 1; n <= 12; n++ {
+		r := store.Settlement{HeroXP: 8, Kind: 208}
+		note := divideXP(&a, "", &r)
+		if len(r.PetXP) != 2 || r.HeroXP != 6 || r.PetXP["dragon"] != 182 || r.PetXP["ally"] != 182 {
+			t.Fatal(r)
+		}
+		if n == 12 {
+			t.Log(note)
+		}
+	}
+	if d := a.Pets[0]; d.Level != 21 || d.XP != 107 || d.HP != d.MaxHP || d.MP != d.MaxMP {
+		t.Fatal(d)
+	}
+	r := store.Settlement{HeroXP: 2, Kind: 1}
+	divideXP(&a, "ally", &r)
+	if len(r.PetXP) != 1 || r.PetXP["ally"] != 2 || r.HeroXP != 2 || a.Pets[0].XP != 107 {
+		t.Fatal(r, a)
+	}
+}

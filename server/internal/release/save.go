@@ -27,6 +27,7 @@ type saveIndex struct {
 	directions  map[string]bool
 	iv          int
 	enhancement bool
+	techniques  bool
 	items       map[int]struct {
 		Limit          int
 		Part, Template string
@@ -63,10 +64,11 @@ func (b *Build) index() (*saveIndex, error) {
 			}
 		}
 		Companions struct {
-			Cores   map[int][2]int
-			Pets    map[int]json.RawMessage
-			Recipes [][6]int
-			IV      int `json:"iv_bound"`
+			Techniques []growth.MixBand
+			Cores      map[int][2]int
+			Pets       map[int]json.RawMessage
+			Recipes    [][6]int
+			IV         int `json:"iv_bound"`
 		}
 		Quests []savedObjective
 		Skills []struct{ Key string }
@@ -82,7 +84,7 @@ func (b *Build) index() (*saveIndex, error) {
 	if err != nil {
 		return nil, err
 	}
-	ix := &saveIndex{atlas: a, items: c.Market.Items, pets: c.Companions.Pets, cores: c.Companions.Cores, quests: map[int]savedObjective{}, skills: map[string]bool{}, directions: map[string]bool{}, iv: c.Companions.IV, enhancement: len(c.Market.Enhancement) > 0}
+	ix := &saveIndex{techniques: len(c.Companions.Techniques) == 10, atlas: a, items: c.Market.Items, pets: c.Companions.Pets, cores: c.Companions.Cores, quests: map[int]savedObjective{}, skills: map[string]bool{}, directions: map[string]bool{}, iv: c.Companions.IV, enhancement: len(c.Market.Enhancement) > 0}
 	for _, r := range c.Companions.Recipes {
 		ix.directions[fmt.Sprintf("%d+%d", r[0], r[1])] = true
 	}
@@ -95,6 +97,9 @@ func (b *Build) index() (*saveIndex, error) {
 	return ix, nil
 }
 func (ix *saveIndex) canRead(a store.Assets) error {
+	if !ix.techniques && len(a.MixXP) > 0 {
+		return errors.New("target lacks synthesis techniques")
+	}
 	if !store.CompatibleInventory(a) || a.MixSkill > 10 {
 		return errors.New("incompatible inventory or roster")
 	}
@@ -115,7 +120,7 @@ func (ix *saveIndex) canRead(a store.Assets) error {
 		}
 	}
 	for _, p := range a.Pets {
-		if p.IV < -ix.iv || p.IV > ix.iv || ix.pets[p.Kind] == nil || p.Gear != (store.Item{}) && (p.Gear.Kind != 1330 || p.Gear.ID == "" || p.Gear.Slot != -1 || !valid(p.Gear, "")) {
+		if (!ix.techniques && p.MixCount != 0) || !p.ValidIdentity() || p.IV < -ix.iv || p.IV > ix.iv || ix.pets[p.Kind] == nil || p.Gear != (store.Item{}) && (p.Gear.Kind != 1330 || p.Gear.ID == "" || p.Gear.Slot != -1 || !valid(p.Gear, "")) {
 			return fmt.Errorf("incompatible companion %d", p.Kind)
 		}
 	}

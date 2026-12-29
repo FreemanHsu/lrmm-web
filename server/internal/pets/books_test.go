@@ -15,7 +15,7 @@ func TestBookSources(t *testing.T) {
 	ch := store.Change{Hero: store.Character{Map: "057", EntryLayer: 254, Cell: [2]int{91, 110}}, Assets: store.Assets{Grants: map[string]bool{}}}
 	for i, v := range volumes {
 		cmd := Command{Action: "pet_read", Target: strconv.Itoa(v.Quest)}
-		if v.Quest != 0 {
+		if v.Quest > 0 {
 			if Apply(atlas, &ch, cmd, nil) != "QUEST_STATE" || len(ch.Assets.RecipeDex) != i {
 				t.Fatal(v)
 			}

@@ -67,7 +67,7 @@ func (l *lease) publicPets() []publicPet {
 			continue
 		}
 		target := l.target
-		if v.HP == 0 || (l.solo != "" && l.solo != v.ID) {
+		if v.HP == 0 || (l.solo != "" && l.solo != v.ID && !slices.Contains(l.members, v.ID)) {
 			target = ""
 		}
 		out = append(out, publicPet{v.ID, v.Kind, v.Slot, v.Level, v.HP, v.MaxHP, v.Cell, target, m.Moving})
@@ -90,15 +90,32 @@ func (l *lease) resetTeam() {
 			m.Stop()
 			m.alone = false
 			if l.solo == v.ID {
-				l.solo, l.target = "", ""
+				l.solo, l.target, l.members = "", "", nil
 			}
 		}
 		next[v.ID] = m
 	}
 	l.trails = next
-	if l.solo != "" && l.solo != combat.HeroOnly && next[l.solo] == nil {
-		l.solo, l.target = "", ""
+	if len(l.members) > 0 {
+		if _, ok := l.groupOrigin(l.members); !ok {
+			l.solo, l.target, l.members = "", "", nil
+		}
 	}
+	if l.solo != "" && l.solo != combat.HeroOnly && next[l.solo] == nil {
+		l.solo, l.target, l.members = "", "", nil
+	}
+}
+
+func (l *lease) attackReach(id string) int {
+	if id != "" && id != combat.HeroOnly {
+		for _, p := range l.assets.Pets {
+			if p.ID == id && p.Place == "team" && p.Alive() {
+				return combat.PetReach(p.Kind)
+			}
+		}
+		return 0
+	}
+	return combat.Reach
 }
 
 func (l *lease) pet(id string) *petMotion {
@@ -135,8 +152,8 @@ func (l *lease) directPets(ids []string, dst maps.Cell) error {
 	}
 	for i, id := range ids {
 		*l.trails[id] = plans[i]
-		if l.solo == id {
-			l.solo, l.target = "", ""
+		if l.solo == id || slices.Contains(l.members, id) {
+			l.solo, l.target, l.members = "", "", nil
 		}
 	}
 	return nil
@@ -162,12 +179,16 @@ func (l *lease) leash() {
 		m.alone = false
 		m.Stop()
 	}
-	l.solo = ""
+	l.solo, l.members = "", nil
 }
 
 // Followers use the same graph, gates, speed and movement credit as the hero.
 // On a committed zone change each starts again at the validated arrival.
 func (l *lease) follow() {
+	if l.target != "" {
+		l.service.gameMu.Lock()
+		defer l.service.gameMu.Unlock()
+	}
 	a := l.service.atlas
 	for _, v := range l.assets.Pets {
 		if v.Place != "team" || v.HP <= 0 {
@@ -180,6 +201,17 @@ func (l *lease) follow() {
 		}
 		if m.alone && !sim.Visible(position(l.actor), m.Pos) {
 			m.alone = false
+		}
+		if l.target != "" && (l.solo == "" || slices.Contains(l.members, v.ID)) && l.service.arena != nil {
+			if dst, ok := l.service.arena.Approach(l.actor, m.Pos.Cell, l.target, v.Kind); ok {
+				if m.Target != dst && m.Move(a, dst) == nil {
+					l.dirty = true
+				}
+				if m.Step(a) {
+					l.dirty = true
+				}
+				continue
+			}
 		}
 		if !m.alone {
 			dst := l.actor.Cell
@@ -205,7 +237,7 @@ func (l *lease) petCommand(ch *store.Change, r Request) string {
 	if r.Slot != nil {
 		slot = *r.Slot
 	}
-	return pets.Apply(l.service.atlas, ch, pets.Command{Action: r.Action, Target: r.Target, Other: r.Other, Slot: slot, Confirm: r.Confirm, Terms: &pets.MixTerms{Price: r.Price, Chance: r.Amount}}, l.service.roll)
+	return pets.Apply(l.service.atlas, ch, pets.Command{Action: r.Action, Target: r.Target, Other: r.Other, Slot: slot, Confirm: r.Confirm, Terms: &pets.MixTerms{Price: r.Price, RateBP: r.Amount}}, l.service.roll)
 }
 
 // Cast against effective mana without ever replacing the persistent pet.
@@ -222,7 +254,7 @@ func (l *lease) castSpell(a *combat.Arena, ch *store.Change, r Request) string {
 			}
 			origin.Cell = m.Pos.Cell
 		}
-		if !a.CanAttack(origin, l.target) {
+		if !a.CanStrike(origin, l.target, l.attackReach(l.solo)) {
 			return "INVALID_TARGET"
 		}
 	}
@@ -234,6 +266,8 @@ func (l *lease) castSpell(a *combat.Arena, ch *store.Change, r Request) string {
 			continue
 		}
 		visible := pets.Effective(p, l.actor.Level)
+		// Rank follows actual level. Damage and MP use the effective companion.
+		visible.Level = p.Level
 		ch.Assets.Pets[i] = visible
 		code := a.Cast(ch, l.combatant(), r.Key, r.Target, r.Other)
 		p.MP = growth.Restore(p.MP, p.MaxMP, visible.MaxMP, ch.Assets.Pets[i].MP)
@@ -241,4 +275,26 @@ func (l *lease) castSpell(a *combat.Arena, ch *store.Change, r Request) string {
 		return code
 	}
 	return "INVALID_PET"
+}
+
+// A group follows its first member's reach. Validate every instance before
+// changing any motion. Slot occupants can change during an in-flight order.
+func (l *lease) groupOrigin(ids []string) (store.Character, bool) {
+	origin := l.actor
+	if len(ids) < 2 || len(ids) > 4 {
+		return origin, false
+	}
+	for i, id := range ids {
+		if i == 0 && id == combat.HeroOnly {
+			continue
+		}
+		m := l.pet(id)
+		if id == "" || id == combat.HeroOnly || m == nil || slices.Contains(ids[:i], id) || m.Pos.Map != l.actor.Map || m.Pos.Layer != l.actor.EntryLayer {
+			return origin, false
+		}
+		if i == 0 {
+			origin.Cell = m.Pos.Cell
+		}
+	}
+	return origin, true
 }

@@ -126,7 +126,7 @@ func TestSevenStages(t *testing.T) {
 	if !slices.ContainsFunc(a.Bag, func(v store.Item) bool { return v.ID == retained && v.Qty == 2 }) {
 		f.Fatal("lost partial stack identity", a.Bag)
 	}
-	if count(*a, 4418) != 2 || len(a.Pets) != 1 || a.Pets[0].Kind != 101 || a.Pets[0].Level != 18 || a.Pets[0].HP != 0 || a.Pets[0].Place != "pocket" || f.ch.Hero.Experience != "26357" || f.ch.Hero.Level != 16 || a.Points != 3 {
+	if count(*a, 4418) != 2 || len(a.Pets) != 1 || a.Pets[0].Kind != 101 || a.Pets[0].Level != 18 || !a.Pets[0].Petrified || a.Pets[0].HP != a.Pets[0].MaxHP || a.Pets[0].Place != "pocket" || f.ch.Hero.Experience != "26357" || f.ch.Hero.Level != 16 || a.Points != 3 {
 		f.Fatal(f.ch)
 	}
 	for id := 104; id <= 106; id++ {

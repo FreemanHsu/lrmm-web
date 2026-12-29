@@ -17,7 +17,7 @@ def owls(g):
     main,sub=find(197),find(193)
     pets.home(a)
     for row in (main,sub):
-        if row['hp']=='0':pets.pet(a,row['id'],'revive')
+        if row['state']!='正常':pets.pet(a,row['id'],'revive')
     pets.caretaker(a)
     a.locator('#pet-main').select_option(sub['id'])
     a.locator('#pet-sub').select_option(main['id'])

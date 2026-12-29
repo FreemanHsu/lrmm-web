@@ -11,7 +11,8 @@ function sample(){
  ui.version=6;ui.list={value:'a'};ui.main={value:''};ui.sub={value:''};ui.review={};
  ui.data={names:{268:'苏夫来克',264:'黑暗守护犬',281:'伊夫来克',195:'隐藏条目'},list:pets,near:true,
   dex:{pets:[{kind:268,core_pity:35}],recipes:[{main:268,sub:264,kind:281}]},
-  previews:[{main:'a',sub:'b',kind:281,level:80,allowed:true,cost:800,chance:80,bound:true}]};
+  techniques:[{},{},{},{xp:0}],previews:[{main:'a',sub:'b',kind:281,level:80,allowed:true,cost:800,chance:15,rate_bp:1500,tier:4,retry_cost:200,bound:true,misses:0,bonus:1,mix_count:1,
+   heritage:{average:70,main_percent:75,sub_percent:75,training:7,support:3,limit:105},train_main:81,train_sub:81,train_both:81}]};
  const net={connected:true,state:{ready:true,world:{game:{version:6},player:{id:'5'}},epoch:1,entry_generation:2},
   game:(...args)=>calls.push(args)};
  ui.game={net,npcs:{authorized:()=>true},world:{canvas:{dataset:{}}}};
@@ -25,13 +26,13 @@ test('review shows exact slots and price, reversed and consumed pairs never subm
  const {ui,calls}=sample();
  ui.reverse();ui.mix(false);ui.mix(true);assert.deepEqual(calls,[]);
  ui.reverse();ui.mix(false);
- assert.match(ui.review.textContent,/主 · 口袋5 · 苏夫来克.*-2%\n副 · 口袋16 · 黑暗守护犬.*5%\n→ 伊夫来克.*绑定\n.*800 GP.*80%/);
+ assert.match(ui.review.textContent,/主 · 口袋5 · 苏夫来克.*-2%\n副 · 口袋16 · 黑暗守护犬.*5%\n→ 伊夫来克.*绑定\n主系合成 1 次.*\n技艺 4.*800 GP.*15%\n.*200 GP/);
  ui.mix(true);ui.mix(true);
- assert.deepEqual(calls,[['pet_mix',{target:'a',other:'b',amount:80,price:'800',confirm:true}]]);
+ assert.deepEqual(calls,[['pet_mix',{target:'a',other:'b',amount:1500,price:'800',confirm:true}]]);
 });
 
 test('a dialog cannot confirm across a reconnect, entry, character or ledger revision',()=>{
- for(const invalidate of [n=>n.generation=5,n=>n.connected=false,n=>n.busy=true,n=>n.state.epoch++,
+ for(const invalidate of [n=>n.generation=5,n=>n.contact={revision:4},n=>n.connected=false,n=>n.busy=true,n=>n.state.epoch++,
     n=>n.state.entry_generation++,n=>n.state.world.player.id='6',n=>n.state.world.game.version++]){
   const {ui,net,calls}=sample();
   ui.mix(false);invalidate(net);ui.mix(true);
@@ -56,6 +57,8 @@ test('the classic XP readback stays contiguous when showing binding alongside eq
  RemakePets.prototype.paint.call(ui);
  assert.match(nodes['pet-vitals'].textContent,/实际 Lv.71 · 经验 82\/98\n有效 Lv.71/);
  assert.match(nodes['pet-vitals'].textContent,/未穿腰带 · 绑定/);
+ assert.match(nodes['pet-preview'].textContent,/均级 70 \+ 培养 7 = 77 · 基础补足 3/);
+ assert.match(nodes['pet-preview'].textContent,/升级还需经验.*副 16/);
 });
 
 test('a paid revival sends the displayed fee and needs the caretaker branch',()=>{
@@ -69,4 +72,11 @@ test('a paid revival sends the displayed fee and needs the caretaker branch',()=
  ui.data.near=false;ui.act('revive');
  ui.data.near=true;ui.act('revive');
  assert.deepEqual(calls,[['pet_revive',{target:'b',price:'30'}]]);
+});
+
+test('active service and exact projected training remain required through confirmation',()=>{
+ const {ui,calls}=sample();
+ ui.mix(false);ui.data.previews[0].train_both++;ui.mix(true);
+ ui.mix(false);ui.game.npcs.authorized=()=>false;ui.mix(true);
+ assert.deepEqual(calls,[]);
 });

@@ -50,6 +50,8 @@ func CoreOdds(kind int) (int, int) {
 		return 15, 45
 	}
 	switch kind {
+	case 1:
+		return 160, 25
 	case 2, 85, 149, 201, 252:
 		return 80, 15
 	case 193, 197, 216, 101:
@@ -118,8 +120,20 @@ func create(kind, slot, level, bonus int) store.Pet {
 	return p
 }
 
-// Pickup places a dead core into the first empty pocket slot.
+// Pickup preserves the pre-individual entry point for pinned synthetic
+// character builders. Live drops and quest rewards use PickupCore.
 func Pickup(a *store.Assets, kind int) bool {
+	if !PickupCore(a, kind) {
+		return false
+	}
+	p := &a.Pets[len(a.Pets)-1]
+	p.Origin, p.Focus, p.Sex, p.Petrified = "", "", "", false
+	p.HP, p.MP = 0, 0
+	return true
+}
+
+// PickupCore places a petrified core into the first empty pocket slot.
+func PickupCore(a *store.Assets, kind int) bool {
 	if !species[kind].enabled {
 		return false
 	}
@@ -137,7 +151,7 @@ func Pickup(a *store.Assets, kind int) bool {
 			continue
 		}
 		p := newborn(kind, slot, species[kind].level, 0)
-		p.HP, p.MP = 0, 0
+		p.Origin, p.Petrified = "核心", true
 		a.Pets = append(a.Pets, p)
 		Discover(a)
 		return true
@@ -145,9 +159,10 @@ func Pickup(a *store.Assets, kind int) bool {
 	return false
 }
 
-// Gain preserves missing HP and MP, even across multiple level gains.
+// Natural level-ups refill living team members. A progress-only award,
+// projection, trade or roster move never grants free recovery.
 func Gain(p *store.Pet, xp int) {
-	if p.Place != "team" || p.HP <= 0 {
+	if p.Place != "team" || !p.Alive() {
 		return
 	}
 	old := p.Level
@@ -157,9 +172,8 @@ func Gain(p *store.Pet, xp int) {
 		prevHP, prevMP := limits(p.Kind, old, p.IV)
 		hp, mp = hp-prevHP, mp-prevMP
 		p.MaxHP += hp
-		p.HP += hp
 		p.MaxMP += mp
-		p.MP += mp
+		p.HP, p.MP = p.MaxHP, p.MaxMP
 	}
 }
 
@@ -167,7 +181,7 @@ func Gain(p *store.Pet, xp int) {
 // A paid revival always needs the displayed GP amount.
 type MixTerms struct {
 	Price  string
-	Chance int
+	RateBP int
 }
 
 type Command struct {
@@ -204,11 +218,12 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 			return "INVALID_TARGET"
 		}
 		kind, _ := strconv.Atoi(cmd.Target)
-		if !Pickup(a, kind) {
+		if !PickupCore(a, kind) {
 			return "POCKET_FULL"
 		}
 		p := &a.Pets[len(a.Pets)-1]
 		p.Bound = true
+		p.Origin, p.Petrified = "初宠", false
 		p.HP, p.MP = p.MaxHP, p.MaxMP
 		if a.Grants == nil {
 			a.Grants = map[string]bool{}
@@ -222,7 +237,7 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 		return "INVALID_TARGET"
 	}
 	p := &a.Pets[i]
-	near := economy.NearHome(atlas, ch.Hero)
+	near := economy.NearPetService(atlas, ch.Hero)
 	switch cmd.Action {
 	case "pet_team", "pet_vault", "pet_pocket":
 		return move(ch, p, cmd, economy.NearVault(atlas, ch.Hero))
@@ -235,7 +250,7 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 	name := Name(p.Kind)
 	switch cmd.Action {
 	case "pet_revive", "pet_scroll":
-		if p.HP > 0 {
+		if p.Alive() {
 			return "PET_ALIVE"
 		}
 		if cmd.Action == "pet_revive" {
@@ -260,9 +275,10 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 			p.Bound = p.Bound || scroll.Bound
 			ch.Op.Result = "使用卷轴复活" + name
 		}
+		p.Petrified = false
 		p.HP, p.MP = p.MaxHP, p.MaxMP
 	case "pet_hp", "pet_mp":
-		if p.HP == 0 {
+		if !p.Alive() {
 			return "PET_DEAD"
 		}
 		e := Effective(*p, ch.Hero.Level)
@@ -282,6 +298,9 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 		*stored = growth.Restore(*stored, maximum, limit, value+n)
 		ch.Op.Result = fmt.Sprintf("%s恢复 %d %s", name, n, label)
 	case "pet_equip":
+		if p.Petrified {
+			return "PET_DEAD"
+		}
 		if p.Gear.ID != "" {
 			return "PET_EQUIPPED"
 		}
@@ -320,13 +339,13 @@ func move(ch *store.Change, p *store.Pet, cmd Command, near bool) string {
 	if cmd.Slot < 0 || cmd.Slot >= capacity || (place == p.Place && cmd.Slot == p.Slot) {
 		return "INVALID_SLOT"
 	}
-	if place == "team" && p.HP == 0 {
+	if place == "team" && !p.Alive() {
 		return "PET_DEAD"
 	}
 	for i := range ch.Assets.Pets {
 		other := &ch.Assets.Pets[i]
 		if other.Place == place && other.Slot == cmd.Slot {
-			if p.Place == "team" && other.HP == 0 {
+			if p.Place == "team" && !other.Alive() {
 				return "PET_DEAD"
 			}
 			other.Place, other.Slot = p.Place, p.Slot

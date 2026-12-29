@@ -1,4 +1,10 @@
 """Check the durable allocation against three independent UI balances."""
+import json
+from pathlib import Path
+
+COMBAT = json.loads((Path(__file__).resolve().parents[3]/'server/content/v010.json').read_bytes())['catalog']['companions']['combat']
+
+
 def verify(death, kind, ids, before, after, eligible, group, rare=0):
     assert death['killer'] in eligible
     shares = death['shares']
@@ -6,7 +12,9 @@ def verify(death, kind, ids, before, after, eligible, group, rare=0):
     assert {str(s['character_id']) for s in shares} == eligible
     assert len({s['settled_at'] for s in shares}) == 1
     assert len({(s['base_xp'],s['base_gp'],s['team_version']) for s in shares}) == 1
-    total = 0
+    total = shares[0]['base_xp'] * (150 if len(eligible)==2 else 100)//100
+    amount, extra = divmod(total, len(eligible))
+    lower = upper = 0
     for row in shares:
         actor = str(row['character_id'])
         assert row['kill_id'] == death['id'] and row['species'] == kind
@@ -16,12 +24,19 @@ def verify(death, kind, ids, before, after, eligible, group, rare=0):
         dx, dg = [a-b for a,b in zip(after[i],before[i])]
         assert (dx,dg) == (row['hero_xp'],row['gp'])
         pets = row['pet_xp'] or {}
-        pool = sum(pets.values())
-        if pets:
-            assert len(pets)==3 and pool==(dx+pool)//4
-            assert max(pets.values()) - min(pets.values()) <= 1
-        total += dx+pool
-    assert total == shares[0]['base_xp'] * (150 if len(eligible)==2 else 100)//100
+        # The hero debit still funds the original quarter. Practice is separate.
+        assert not pets or len(pets) == 3
+        floor = COMBAT.get(str(kind), (0,0,0))[2]
+        matches = []
+        for part in range(amount, amount+bool(extra)+1):
+            pool = part//4 if pets else 0
+            expected = sorted(max(floor if part else 0, (pool+j)//3) for j in range(len(pets)))
+            if dx == part-pool and sorted(pets.values()) == expected:
+                matches.append(part)
+        assert matches, 'wrong XP split or companion practice'
+        lower += min(matches)
+        upper += max(matches)
+    assert lower <= total <= upper
     assert sum(s['gp'] for s in shares)==shares[0]['base_gp']
     for i,cid in enumerate(ids):
         if cid not in eligible:

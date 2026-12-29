@@ -138,6 +138,11 @@ func (s *Service) move(token string, r Request) Result {
 	var err error
 	petsOnly := r.Action == "pet_move" || r.Action == "pet_group_move"
 	switch {
+	case r.Action == "group_move" && r.X != nil && r.Y != nil && r.Destination == "" && r.Target == "":
+		if _, ok := l.groupOrigin(r.Members); !ok || r.Members[0] != combat.HeroOnly {
+			return failure(422, "INVALID_INPUT")
+		}
+		err = l.motion.Move(s.atlas, maps.Cell{*r.X, *r.Y})
 	case len(r.Members) > 0 && r.Action != "pet_group_move":
 		return failure(422, "INVALID_INPUT")
 	case r.Action == "pet_group_move" && r.X != nil && r.Y != nil && r.Destination == "" && r.Target == "":
@@ -167,12 +172,17 @@ func (s *Service) move(token string, r Request) Result {
 		l.interrupt()
 	}
 	if !petsOnly && l.motion.Moving {
-		if r.Action == "hero_move" {
+		if r.Action == "group_move" {
+			l.holdPets()
+			for _, id := range r.Members[1:] {
+				l.trails[id].alone = false
+			}
+		} else if r.Action == "hero_move" {
 			l.holdPets()
 		} else {
 			l.leash()
 		}
-		l.solo = ""
+		l.solo, l.members = "", nil
 		l.resting = false
 		l.target = ""
 	}
@@ -416,7 +426,7 @@ func (l *lease) finish(wait bool) bool {
 	if p.motion.Pos.Map != l.actor.Map {
 		l.interrupt()
 		l.state.EntryGeneration++
-		l.solo = ""
+		l.solo, l.members = "", nil
 		l.target = ""
 		l.resting = false
 		l.monsters = nil

@@ -16,7 +16,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / 'var' / 's1'
 BINARY = HOME / 'lrmm'
-PORTS = {'play': 19041, 'e2e': 19040, 'test': 19043, 'v03': 19044}
+PORTS = {'play': 19261, 'e2e': 19260, 'test': 19263, 'v03': 19264}
 PG_PORT = '55447'
 os.chdir(ROOT)
 os.umask(0o077)
@@ -180,6 +180,10 @@ BROWSER_SUITES = {
     's3': ('tests/e2e/combat/browser.py', 'AB'),
     's4': ('tests/e2e/market/browser.py', 'ABCD'),
     's5': ('tests/e2e/pets/browser.py', 'AB'),
+    's16c': ('tests/e2e/pets/journal.py', 'A'),
+    's16d': ('tests/e2e/pets/branches.py', 'AB'),
+    's16': ('tests/e2e/pets/individual.py', 'A'),
+    's15': ('tests/e2e/pets/chain.py', 'A'),
     's6': ('tests/e2e/campaign/browser.py', 'AB'),
     's6-smoke': ('tests/e2e/campaign/smoke.py', 'AB'),
     's7a': ('tests/e2e/social/browser.py', 'ABC'),
@@ -251,7 +255,7 @@ def main():
         if cmd in ('demo', 'start', 'restart', 'browser') and not local.running():
             check_listener(socket.AF_INET6, '::1', local.port)
             if cmd == 'browser' and not players:
-                check_listener(socket.AF_INET, '127.0.0.1', 19045)
+                check_listener(socket.AF_INET, '127.0.0.1', 19265)
         if cmd != 'test':
             build()
         local.postgres()

@@ -154,7 +154,8 @@ func (s *campaign) fight(r *stageSample, m combat.Encounter) {
 	h.Map, h.Cell, h.EntryLayer = m.Zone, m.Cell, m.Layer
 	p := combat.Player{Hero: economy.Effective(*h, *b), Target: s.arena.CampaignTarget(m)}
 	for _, pet := range b.Pets {
-		p.Team = append(p.Team, combat.Companion{Pet: pets.Effective(pet, h.Level), Cell: m.Cell, Race: pets.Race(pet.Kind)})
+		e := pets.Effective(pet, h.Level)
+		p.Team = append(p.Team, combat.Companion{Pet: e, Cell: m.Cell, Race: pets.Race(pet.Kind), GearPower: pets.GearBonus(pet) + pets.PowerBonus(e)})
 	}
 	key := store.CareerKey(h.Type)
 	if b.Skills[key] > 0 && (m.Boss || r.kills%4 == 0) {
@@ -233,7 +234,7 @@ func (s *campaign) award(r *stageSample, o combat.Outcome) {
 			eligible = append(eligible, i)
 		}
 	}
-	owner, shares := growth.SplitXP(o.XP, len(eligible), s.Assets.PetCursor)
+	owner, shares := growth.KillXP(o.Kind, o.XP, len(eligible), s.Assets.PetCursor)
 	if o.XP > owner {
 		s.Assets.PetCursor++
 	}
@@ -250,7 +251,7 @@ func (s *campaign) award(r *stageSample, o combat.Outcome) {
 	if pets.Roll(&s.Assets, o.Kind, s.rng.IntN) {
 		r.cores++
 		if len(s.Assets.Pets) < s.team {
-			if !pets.Pickup(&s.Assets, o.Kind) {
+			if !pets.PickupCore(&s.Assets, o.Kind) {
 				s.Fatal("pickup")
 			}
 			i := len(s.Assets.Pets) - 1
@@ -428,6 +429,38 @@ func TestCampaignFusion(t *testing.T) {
 		before := s.coins()
 		pulls, attempts, xp := 0, 0, 0
 		s.Hero.Level = st.Max
+		hunt := func(k int) {
+			t.Helper()
+			if !available[k] {
+				t.Fatal("missing wild ingredient", k)
+			}
+			for {
+				pulls++
+				if pulls > 10000 {
+					t.Fatal("unobtainable", k)
+				}
+				if pets.Roll(&s.Assets, k, s.rng.IntN) {
+					break
+				}
+			}
+			if !pets.PickupCore(&s.Assets, k) {
+				t.Fatal(k)
+			}
+			s.pet(pets.Command{Action: "pet_revive", Target: s.Assets.Pets[len(s.Assets.Pets)-1].ID})
+		}
+		fuse := func(slot, expected int) {
+			t.Helper()
+			for len(s.Assets.Pets) > slot+1 {
+				attempts++
+				if attempts > 1000 {
+					t.Fatal("mix stalled")
+				}
+				s.pet(pets.Command{Action: "pet_mix", Target: s.Assets.Pets[slot].ID, Other: s.Assets.Pets[slot+1].ID, Confirm: true})
+			}
+			if s.Assets.Pets[slot].Kind != expected || s.Assets.Pets[slot].Bound {
+				t.Fatal("unexpected fusion result", expected)
+			}
+		}
 		for _, key := range st.Recipes {
 			row, ok := active[key]
 			if !ok {
@@ -436,23 +469,16 @@ func TestCampaignFusion(t *testing.T) {
 			delete(active, key)
 			s.Assets.Pets = nil
 			for slot, k := range key {
-				if !available[k] {
-					t.Fatal("missing wild ingredient", key, k)
-				}
-				for {
-					pulls++
-					if pulls > 10000 {
-						t.Fatal("unobtainable", key)
-					}
-					if pets.Roll(&s.Assets, k, s.rng.IntN) {
-						break
-					}
-				}
-				if !pets.Pickup(&s.Assets, k) {
-					t.Fatal(k)
+				if k == 137 {
+					// The owl in map 025 has no core. Include both hunts, revivals
+					// and any failed attempts in the cost of this ingredient.
+					hunt(197)
+					hunt(193)
+					fuse(slot, k)
+				} else {
+					hunt(k)
 				}
 				id := s.Assets.Pets[slot].ID
-				s.pet(pets.Command{Action: "pet_revive", Target: id})
 				s.pet(pets.Command{Action: "pet_team", Target: id, Slot: slot})
 				for range 2 * row[3+slot] {
 					p := &s.Assets.Pets[slot]
@@ -462,16 +488,7 @@ func TestCampaignFusion(t *testing.T) {
 				}
 				s.pet(pets.Command{Action: "pet_pocket", Target: id, Slot: slot})
 			}
-			for len(s.Assets.Pets) > 1 {
-				attempts++
-				if attempts > 1000 {
-					t.Fatal("mix stalled")
-				}
-				s.pet(pets.Command{Action: "pet_mix", Target: s.Assets.Pets[0].ID, Other: s.Assets.Pets[1].ID, Confirm: true})
-			}
-			if s.Assets.Pets[0].Kind != row[2] || s.Assets.Pets[0].Bound {
-				t.Fatal(key)
-			}
+			fuse(0, row[2])
 		}
 		t.Logf("fusion=%d directions=%d pulls=%d trainingXP=%d attempts=%d gpCost=%d skill=%d", st.Max, len(st.Recipes), pulls, xp, attempts, before-s.coins(), s.Assets.MixSkill)
 	}

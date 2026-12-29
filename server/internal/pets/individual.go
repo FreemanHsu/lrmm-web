@@ -48,9 +48,27 @@ func randomIV() int {
 	}
 }
 
+func randomTraits() [2]byte {
+	var traits [2]byte
+	rand.Read(traits[:])
+	return traits
+}
+
 func newborn(kind, slot, level, bonus int) store.Pet {
 	p := create(kind, slot, level, bonus)
 	p.IV = drawIV()
+	// These draws are independent of IV. Neither sex nor origin modifies combat.
+	traits := drawTraits()
+	p.Focus = [...]string{"力", "敏", "准", "运"}[traits[0]%4]
+	p.Sex = [...]string{"雄", "雌"}[traits[1]%2]
+	// Single-sex rows in the local table. The polarity is a local convention.
+	switch kind {
+	case 387:
+		p.Sex = "雄"
+	case 388, 457:
+		p.Sex = "雌"
+	}
+	p.Origin = "合成"
 	p.MaxHP, p.MaxMP = limits(kind, level, p.IV)
 	p.HP, p.MP = p.MaxHP, p.MaxMP
 	return p

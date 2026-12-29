@@ -32,7 +32,7 @@ func (f *fixture) check(cmd Command, want string, dice ...int) {
 	before, _ := json.Marshal(f.Change)
 	rolls := 0
 	code := Apply(f.Atlas, &f.Change, cmd, func(bound int) int {
-		if bound != 100 || rolls >= len(dice) {
+		if bound != 10000 || rolls >= len(dice) {
 			f.Fatal("unexpected roll")
 		}
 		rolls++
@@ -96,21 +96,21 @@ func TestPickupAndGrant(t *testing.T) {
 	f := setup(t)
 	a := &f.Assets
 	f.check(Command{Action: "pet_grant", Target: "101"}, "INVALID_TARGET")
-	if Pickup(a, 99999) || Pickup(a, 99998) {
+	if PickupCore(a, 99999) || PickupCore(a, 99998) {
 		t.Fatal("unpublished")
 	}
 	seen := map[string]bool{}
 	for i := range 20 {
-		if !Pickup(a, 101) {
+		if !PickupCore(a, 101) {
 			t.Fatal(i)
 		}
 		p := a.Pets[i]
-		if p.HP != 0 || p.MP != 0 || p.Level != 18 || p.Place != "pocket" || p.Slot != i || p.ID == "" || seen[p.ID] {
+		if !p.Petrified || p.HP != p.MaxHP || p.MP != p.MaxMP || p.Level != 18 || p.Place != "pocket" || p.Slot != i || p.ID == "" || seen[p.ID] {
 			t.Fatal(p)
 		}
 		seen[p.ID] = true
 	}
-	if Pickup(a, 2) {
+	if PickupCore(a, 2) {
 		t.Fatal("over capacity")
 	}
 	f.check(Command{Action: "pet_grant", Target: "2"}, "POCKET_FULL")
@@ -132,7 +132,7 @@ func TestSwapRevive(t *testing.T) {
 	f := setup(t)
 	a := &f.Assets
 	f.check(Command{Action: "pet_grant", Target: "2"}, "")
-	Pickup(a, 197)
+	PickupCore(a, 197)
 	first, second := a.Pets[0].ID, a.Pets[1].ID
 	f.check(Command{Action: "pet_team", Target: first, Slot: 3}, "INVALID_SLOT")
 	f.check(Command{Action: "pet_team", Target: first, Slot: 2}, "")
@@ -206,7 +206,7 @@ func TestGain(t *testing.T) {
 	p.HP -= 11
 	p.MP -= 9
 	Gain(&p, 33)
-	if p.Level != 3 || p.XP != 3 || p.MaxHP-p.HP != 11 || p.MaxMP-p.MP != 9 {
+	if p.Level != 3 || p.XP != 3 || p.HP != p.MaxHP || p.MP != p.MaxMP {
 		t.Fatal(p)
 	}
 	p.HP = 0
@@ -255,16 +255,16 @@ func TestMix(t *testing.T) {
 	f.check(cmd, "INSUFFICIENT_GOLD")
 	f.Hero.Gold = "200"
 	previews := View(f.Atlas, f.Hero, *a)["previews"].([]preview)
-	if len(previews) != 1 || !previews[0].Allowed || previews[0].Kind != 53 || previews[0].Cost != 100 || previews[0].Chance != 80 || previews[0].Level != 5 || previews[0].Bonus != 1 {
+	if len(previews) != 1 || !previews[0].Allowed || previews[0].Kind != 53 || previews[0].Cost != 100 || previews[0].Chance != 40 || previews[0].Level != 5 || previews[0].Bonus != 1 {
 		t.Fatal(previews)
 	}
-	f.check(cmd, "", 80)
+	f.check(cmd, "", 4000)
 	if !slices.Equal(a.Pets, []store.Pet{sub, main}) || a.MixSkill != 0 || f.Hero.Gold != "100" || !strings.Contains(f.Op.Result, "失败") {
 		t.Fatal(f.Change)
 	}
-	f.check(cmd, "", 79)
+	f.check(cmd, "", 4199)
 	p := a.Pets[0]
-	if len(a.Pets) != 1 || a.MixSkill != 1 || f.Hero.Gold != "0" || p.Kind != 53 || p.Level != 5 || p.Bonus != 1 || p.ID == main.ID || p.ID == sub.ID || p.Slot != main.Slot || p.HP != p.MaxHP || p.MP != p.MaxMP || !strings.Contains(f.Op.Result, "成功") {
+	if len(a.Pets) != 1 || a.MixSkill != 1 || f.Hero.Gold != "75" || p.Kind != 53 || p.Level != 5 || p.Bonus != 1 || p.ID == main.ID || p.ID == sub.ID || p.Slot != main.Slot || p.HP != p.MaxHP || p.MP != p.MaxMP || !strings.Contains(f.Op.Result, "成功") {
 		t.Fatal(f.Change)
 	}
 	f.check(cmd, "INVALID_TARGET")
@@ -283,8 +283,8 @@ func TestSecondRoute(t *testing.T) {
 	if f.Hero.Gold != "800" || f.Assets.Pets[0].Kind != 137 {
 		t.Fatal(f.Change)
 	}
-	upgraded := inspect(create(2, 0, 14, 4), create(85, 1, 11, 1), true, 10, "100", 0)
-	if !upgraded.Allowed || upgraded.Level != 12 || upgraded.Bonus != 3 || upgraded.Chance != 90 {
+	upgraded := quoteMix(create(2, 0, 14, 4), create(85, 1, 11, 1), true, "100", store.Assets{MixXP: map[int]int{1: 30}})
+	if !upgraded.Allowed || upgraded.Level != 19 || upgraded.Bonus != 3 || upgraded.Chance != 90 {
 		t.Fatal(upgraded)
 	}
 }
@@ -349,12 +349,12 @@ func TestNewThresholdAndActualInheritance(t *testing.T) {
 	main, sub := create(2, 0, 115, 0), create(85, 1, 4, 0)
 	f.Assets.Pets = []store.Pet{main, sub}
 	r := View(f.Atlas, f.Hero, f.Assets)["previews"].([]preview)[0]
-	if !r.Allowed || r.Level != 59 || r.EffectiveLevel != 3 {
+	if !r.Allowed || r.Level != 30 || r.EffectiveLevel != 3 {
 		t.Fatal(r)
 	}
 	f.check(Command{Action: "pet_mix", Target: main.ID, Other: sub.ID, Confirm: true}, "", 0)
 	out := f.Assets.Pets[0]
-	if out.Level != 59 || out.XP != 0 || Effective(out, 1).Level != 3 || Effective(out, 57) != out {
+	if out.Level != 30 || out.XP != 0 || Effective(out, 1).Level != 3 || Effective(out, 57) != out {
 		t.Fatal(out)
 	}
 }

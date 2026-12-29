@@ -14,7 +14,7 @@ func TestPetReviveAfterPriceChange(t *testing.T) {
 	l := contactFixture(t)
 	l.actor.Gold, l.actor.Level = "1000", 1
 	l.assets.BoundGold = 1000
-	if !pets.Pickup(&l.assets, 2) {
+	if !pets.PickupCore(&l.assets, 2) {
 		t.Fatal("missing core")
 	}
 	n := openService(t, l, "pet", "pet")
@@ -79,7 +79,7 @@ func TestControlledMixAndPity(t *testing.T) {
 	// Isolated store fixture, never used by the browser or a running service.
 	fixture := l.change(s.now().UnixMilli(), "controlled_core")
 	fixture.Op.RequestID, fixture.Op.Digest = nonce(), digest("/api/game", req("controlled", "85"))
-	if !pets.Pickup(&fixture.Assets, 85) {
+	if !pets.PickupCore(&fixture.Assets, 85) {
 		t.Fatal("core fixture")
 	}
 	miss := func(n int) int { return n - 1 }
@@ -102,7 +102,7 @@ func TestControlledMixAndPity(t *testing.T) {
 		r.Other = y
 		r.Confirm = true
 		r.Price = "100"
-		r.Amount = 80
+		r.Amount = 4000
 		return r
 	}
 	check(t, play(attempt()), 409, "NPC_REQUIRED")
@@ -115,7 +115,7 @@ func TestControlledMixAndPity(t *testing.T) {
 		stale := req("pet_revive", y)
 		stale.Price = price
 		check(t, play(stale), 409, "PRICE_CHANGED")
-		if l.actor.Gold != "1000" || l.assets.Version != saved.Version || l.assets.Pets[1].HP != 0 {
+		if l.actor.Gold != "1000" || l.assets.Version != saved.Version || !l.assets.Pets[1].Petrified || l.assets.Pets[1] != saved.Pets[1] {
 			t.Fatal("stale revival changed assets")
 		}
 	}
@@ -152,7 +152,13 @@ func TestControlledMixAndPity(t *testing.T) {
 	if !play(failed).Replayed() || l.actor.Gold != "870" {
 		t.Fatal("redrawn on retry")
 	}
+	check(t, play(attempt()), 409, "STALE_QUOTE")
+	if !reflect.DeepEqual(l.assets.MixXP, map[int]int{1: 1}) {
+		t.Fatal("retry changed experience")
+	}
 	success := attempt()
+	success.Amount = 4200
+	success.Price = "25"
 	check(t, play(success), 200, "")
 	s.roll = func(n int) int { t.Fatal("randomness on recovery"); return 0 }
 	check(t, s.Operation(ctx, token, success.RequestID), 200, "")
@@ -160,7 +166,7 @@ func TestControlledMixAndPity(t *testing.T) {
 		t.Fatal("not recovered")
 	}
 	result, err := db.Assets(ctx, l.actor.ID)
-	if err != nil || !reflect.DeepEqual(result, l.assets) || len(result.Pets) != 1 || l.actor.Gold != "770" || result.MixSkill != 1 {
+	if err != nil || !reflect.DeepEqual(result, l.assets) || len(result.Pets) != 1 || l.actor.Gold != "845" || result.MixSkill != 1 || !reflect.DeepEqual(result.MixXP, map[int]int{1: 3}) {
 		t.Fatal("wrong assets", err, result)
 	}
 	p := result.Pets[0]

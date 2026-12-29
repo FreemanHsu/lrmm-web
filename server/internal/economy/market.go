@@ -382,3 +382,8 @@ func bank(ch *store.Change, cmd Command) string {
 func NearHome(a *maps.Atlas, c store.Character) bool {
 	return Near(a, c, "057", maps.Cell{91, 110})
 }
+
+// Pet care is also available from N0028 in the town square.
+func NearPetService(a *maps.Atlas, c store.Character) bool {
+	return NearHome(a, c) || Near(a, c, "057", maps.Cell{119, 108})
+}

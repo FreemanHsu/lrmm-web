@@ -52,3 +52,55 @@ test('every crafted weapon and armor uses its verified profession image, preserv
  }
  assert.equal(detail({upgrade:8,misses:3}),' +8 · 连败 3');
 });
+const {sources,sourceDetail,recipeDetail,Collection}=require('../../web/src/gameplay/collection.js');
+test('the field directory separates known pets, map sources and ordered recipe discoveries',()=>{
+ const pets=[{kind:194,name:'憨豆龙',race:0,level:8,core_rate:25,core_pity:40,sites:[{map:'006',cell:[7,9],count:2}]},
+  {kind:29,name:'飞天龙',race:0,level:9,sites:null}];
+ const data={names:{194:'憨豆龙',213:'皮皮',29:'飞天龙',208:'变异邦迪',33:'年兽'},
+  dex:{pets:[{kind:29}],recipes:[{main:194,sub:213,kind:29,main_level:8,sub_level:10,cost:200}]},
+  list:[{kind:194,place:'pocket',slot:0,hp:10,level:7}]};
+ for(const term of ['006','194','憨豆']){
+  const rows=sources(pets,data.dex,term);
+  assert.equal(rows.length,1);assert.match(rows[0][1],/未收录.*\n地图 006/);
+ }
+ assert.match(sources(pets,data.dex,'飞天')[0][1],/已收录.*\n无野外核心/);
+ assert.match(sourceDetail(pets[0],2),/25‰.*40.*2 次\n巡逻.*\n006  \(7, 9\) ×2/);
+ assert.doesNotMatch(recipeDetail(data,'194+213'),/年兽/);
+ data.dex.recipes.push({main:29,sub:208,kind:33});
+ assert.match(recipeDetail(data,'194+213'),/口袋1 Lv.7 待培养\n副 皮皮 Lv.10 · 未持有\n→ 飞天龙 · 200 GP\n下一步 · 主 飞天龙 .*年兽/);
+ assert.doesNotMatch(recipeDetail(data,'213+194'),/飞天龙/);
+});
+test('a late directory reply cannot replace a newer one',async()=>{
+ const dex=Object.create(Collection.prototype),replies=[];
+ dex.game={net:{request(path){assert.equal(path,'pet-guide');return new Promise(done=>replies.push(done))}}};
+ dex.draw=()=>{};
+ const old=dex.load(),newer=dex.load();
+ replies[1]({pets:[2]});await newer;
+ replies[0]({pets:[1]});await old;
+ assert.deepEqual(dex.guide,[2]);
+});
+
+test('the field guide distinguishes a companion interval from XP earned by hunting its species',()=>{
+ const row={kind:208,name:'变异邦迪',race:1,level:16,pet_reach:2,pet_interval_ms:1200,practice_xp:182,
+  core_rate:40,core_pity:25,sites:[{map:'006',cell:[58,41],count:10}]};
+ assert.match(sourceDetail(row,0),/作为宠物 · 普攻 2 格 · 基础间隔 1.2 秒[\s\S]*至少得 182 经验/);
+ assert.doesNotMatch(sourceDetail({...row,core_pity:0,sites:[]},0),/至少得/);
+});
+
+test('status filters never infer a recipe or suggest the same individual twice',()=>{
+ const {directions,eligiblePair,tierNote}=require('../../web/src/gameplay/collection.js');
+ const match={kind:137,race:3,main:197,sub:193,main_level:11,sub_level:11};
+ const p={kind:197,id:'a',level:11,place:'pocket',slot:2,hp:10};
+ const q={...p,id:'b',kind:193,slot:4};
+ const data={dex:{recipes:[match]},list:[p,q]};
+ assert.deepEqual(directions(data,3),[match]);
+ assert.deepEqual(directions(data,2),[]);
+ assert.deepEqual(eligiblePair(data,match),['a','b']);
+ assert.equal(eligiblePair(data,{...match,sub:197}),undefined);
+ for(const patch of [{petrified:true},{level:10},{gear:{kind:1330}},{hp:0},{place:'team'}]){
+  data.list=[p,{...q,...patch}];assert.deepEqual(directions(data,9),[]);
+ }
+ assert.match(tierNote([{master:30,xp:28},{master:55,xp:0,cap:80}],2),/21～40.*80%[\s\S]*前档还差 2 点/);
+ data.dex.recipes=[];
+ assert.deepEqual(directions(data,8),[]);
+});

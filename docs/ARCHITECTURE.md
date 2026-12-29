@@ -46,6 +46,12 @@ flowchart LR
 
 [战斗场景](../server/internal/combat/habitat.go) 按有人地图推进，休眠地图在恢复写入前分离副本。实例号随补位更新，服务端按角色附近的公开变化推送。客户端的[场景指令](../web/src/gameplay/field.js) 绑定本次入图、角色、出战成员和实例号，收到移动确认和匹配快照后再判断射程。最终攻击、拾取和经验由服务端判定。见[战斗规则](../server/internal/combat/README.md)。
 
+## 宠物实例与合成
+
+[宠物窗口](../web/src/gameplay/pets.js)按实例号操作，[合成技艺与图鉴](../web/src/gameplay/collection.js)只展示本人已知方向。公开猎场可以列出物种与核心来源，不提供未解锁的双亲组合。等级、经验和个体属性由服务端持有。战斗使用受主人等级限制的有效值，合成使用实际等级。
+
+[有向配方](../server/internal/pets/mix.go)为图鉴和实例预览提供相同的门槛与费用。十档基础率和出生等级由[成长包](../server/internal/growth/breeding.go)计算。服务端确认时重新核对接洽状态、资产版本、主副实例、价格与最终万分率。一次有效尝试的金币、实例变化、技艺经验、方向保护和回执同事务写入。重连后按原请求号找回结果。见[存档与对账](../server/internal/store/README.md#s5-宠物与合成对账)。
+
 ## 资源与发布
 
 [资源工具](../scripts/assets.py) 在临时目录构建，逐项校验文件与服务端地图后，再安装到 `web/assets/`。Go [静态服务](../server/internal/httpapi/assets.go) 根据首页和已发布的资源清单限制可访问的文件。未列入清单的配置、数据库和调试文件均不对浏览器开放。

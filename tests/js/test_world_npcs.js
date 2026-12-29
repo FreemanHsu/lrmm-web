@@ -226,7 +226,7 @@ test('every published service has one menu and its map loads all required sheets
    const key=id==='84'?'storage':'shop';
    economy[key]={name,map,cell};targets.push(key);
   }
-  if(map==='057')targets.push('pet');
+  if(map==='057')targets.push('pet','assistant');
   if(zone.stop)targets.push('travel');
   for(const q of catalog.quests)if(q.map===map)targets.push('quest:'+q.id);
   const world={map,travel:zone.stop,game:{quests:{rows:catalog.quests},economy}};
@@ -254,6 +254,7 @@ test('licensed NPC assets cover the published index with valid clips and tile an
  const pack=window.NPC_ASSETS;
  assert.equal(JSON.stringify(pack.maps),JSON.stringify(require('../../tools/npc-placements.json')));
  assert.equal(pack.people[84].sprite,4);
+ assert.equal(pack.people[28].sprite,3);
  assert.equal(pack.people[90].sprite,44);
  assert.equal(pack.people[210].sprite,5);
  assert.equal(pack.people[250].sprite,24);

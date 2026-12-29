@@ -37,7 +37,7 @@ function world(id='1'){
  return {player:{id,gold:'100',cell:[20,21]},entities:{2:{cell:[23,21]},3:{cell:[24,21]}},game:{
   economy:{bound_gold:40,items:{8344:{name:'药水',description:'恢复 HP'},5917:{name:'银铃手套',rare:true}}},
   bag:[item('pot'),item('bound',1,{bound:true}),item('quest',2,{kind:354}),item('glove',3,{qty:1,kind:5917})],
-  pets:{names:{2:'黑球球'},list:[pet('core',0,{hp:0}),pet('alive',1),pet('geared',2,{gear:{id:'belt'}}),
+  pets:{names:{2:'黑球球'},list:[pet('core',0,{petrified:true}),pet('alive',1),pet('geared',2,{gear:{id:'belt'}}),
    pet('starter',3,{bound:true}),pet('team',0,{place:'team'}),pet('stored',0,{place:'vault'})]}}};
 }
 function fixture(initial=trade(),w=world()){

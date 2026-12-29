@@ -171,7 +171,7 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 		if cfg.Profile != "e2e" && cfg.Profile != "candidate" {
 			return errors.New("operator interface is unavailable for this profile")
 		}
-		host := "127.0.0.1:19045"
+		host := "127.0.0.1:19265"
 		var archive admin.Archives
 		if cfg.Profile == "candidate" {
 			host = "127.0.0.1:18975"

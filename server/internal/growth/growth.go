@@ -87,6 +87,30 @@ func SplitXP(xp, petCount, cursor int) (hero int, pets []int) {
 	return xp - pool, pets
 }
 
+// Practice is a floor per eligible companion on a positive kill share.
+// It depends on the quarry, never on the trainee's level. Stop scaling at
+// the first fusion tier so the regular XP curve takes over at high levels.
+func Practice(kind int) int {
+	l := min(20, Species(kind).Base)
+	if l < 1 {
+		return 0
+	}
+	return 2 + 3*l*(l-1)/4
+}
+
+// KillXP preserves the hero's debited pool and the party's original split.
+// A separate training award tops up each participant to the practice floor.
+func KillXP(kind, xp, count, cursor int) (int, []int) {
+	hero, shares := SplitXP(xp, count, cursor)
+	if xp > 0 {
+		floor := Practice(kind)
+		for i := range shares {
+			shares[i] = max(shares[i], floor)
+		}
+	}
+	return hero, shares
+}
+
 type Share struct{ XP, GP int }
 
 // SplitParty applies the multiplier once to the eligible group's base XP.

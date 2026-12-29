@@ -4,7 +4,7 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const distance=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
-const deskFor={shop:'shop',storage:'storage',pet:'pets',travel:'map',quest:'quest'};
+const deskFor={shop:'shop',storage:'storage',pet:'pets',assistant:'pets',travel:'map',quest:'quest'};
 function roster(w){
  const people=new Map(),town=w.map==='057';
  function add(key,name,cell,sprite,resource,point=cell){
@@ -22,6 +22,7 @@ function roster(w){
  // The remake's guide is offset from the arrival square so a new player
  // doesn't hide her. Travel, pet care and quest 401 share this service area.
  if(town)add('pet','修灯人阿澜',[91,108],2,0,[91,110]);
+ if(town)add('assistant','合成助手',[119,108],3,28,[119,110]);
  if(w.travel)add('travel','旅行站',town?[91,108]:w.travel.cell,24,0,w.travel.cell);
  for(const q of w.game.quests?.rows||[]){
   if(q.map!==w.map)continue;
@@ -49,6 +50,8 @@ function lines(person,w){
    add('storage','开启仓库');
   }else if(key==='pet'){
    add('pet','宠物复活与合成');
+  }else if(key==='assistant'){
+   add('pet','复活、合成与阅读配方');
   }else if(key==='travel'){
    add('travel','选择旅行目的地');
   }else{
@@ -64,6 +67,7 @@ function greeting(p,w){
  if(p.key==='shop')return '如果有没用的东西就给我吧！给你丰厚的价格。';
  if(p.key==='storage')return '你好！我是仓库管理员。\n这里是保管宠物和道具的地方。';
  if(p.key==='pet')return '欢迎来到马吉利塔！\n我在这里照看宠物，也可以帮你安排旅程。\n\n服务点 (91,110)';
+ if(p.key==='assistant')return '带回的核心可以在这里复活。合成时，先把两只宠物收入口袋，再分清主副。\n\n想试连续合成？先读两章免费的配方书，到 006 找材料。';
  if(p.key==='travel')return '要去哪里？请先选好目的地，核对费用后再出发。';
  const task=w.game.quests?.rows.find(q=>'quest:'+q.id===p.key);
  if(task)return task.id===1&&task.state===0?'怪物们通过生命之树的能量使它们的种族日益壮大。如果我们不去阻止，那后果将不堪设想，你们谁能解决这个问题吗？':task.dialog;
@@ -105,7 +109,7 @@ class Conversations {
   const {game:g}=this,w=g.w;
   if(!w||g.net.busy)return;
   const p=this.provider(key);
-  const dest=key==='pet'?'057':w.game.economy[key]?.map;
+  const dest=key==='pet'||key==='assistant'?'057':w.game.economy[key]?.map;
   if(!p){
    if(dest&&dest!==w.map)g.world.move('navigate',{destination:dest});
    return;
@@ -124,6 +128,7 @@ class Conversations {
  }
  authorized(target,branch){
   const {net,w,clockOffset}=this.game,c=net.contact;
+  if(target==='pet'&&branch==='pet'&&c?.target==='assistant')target='assistant';
   return !!(w&&this.owner&&c&&c.revision===this.revision&&c.target===target&&c.branch===branch&&
    c.expires>Date.now()+clockOffset&&c.near&&!w.motion?.moving&&net.connected);
  }
@@ -154,7 +159,7 @@ class Conversations {
   }
   const c=net.contact;
   const target=c?.target;
-  const anchor=target==='shop'||target==='storage'?this.person.cell:
+  const anchor=target==='shop'||target==='storage'||target==='assistant'?this.person.cell:
    this.person.services?.find(s=>s.key===target)?.point;
   if(this.map!==w.map||this.revision&&anchor&&distance(w.player.cell,anchor)>16||
     this.revision&&(!c||c.revision!==this.revision||c.expires<=Date.now()+clockOffset)){

@@ -14,7 +14,7 @@ function editing(e){
 }
 function shortcut(e){
  if(e.defaultPrevented||editing(e)||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.repeat)return;
- return {b:'bag',u:'bag',p:'pets',t:'pets',y:'role',i:'skills',q:'quest',m:'map',
+ return {b:'bag',u:'bag',p:'pets',t:'pets',y:'role',i:'skills',j:'collection',q:'quest',m:'map',
   o:'chat',r:'guild',n:'radar'}[e.key.toLowerCase()];
 }
 function idleKey(e,world){
@@ -77,7 +77,8 @@ class Windows{
   const bag=this.add('bag','背包与补给',[el('game-bag'),el('economy-panel')],false,
     show=>world.game.economy.open(show));
   const pets=this.add('pets','宠物',[el('pet-panel')],true,show=>{
-   if(!show){world.game.pets.cancel();world.game.pets.paint()}
+   if(show)world.game.pets.overview?.();
+   else{world.game.pets.cancel();world.game.pets.paint()}
   });
   this.bind(bag,'jump-game-gold','U B');
   this.bind(pets,'jump-pet-panel','T P');
@@ -346,6 +347,15 @@ class Windows{
   const row=this.all.get(key);
   if(!row)return;
   e.preventDefault();e.stopPropagation();
+  if(key==='collection'){
+   const journal=this.world.game.pets.dex.journal;
+   if(row===top&&!row.body.hidden&&journal.page===1)this.close(row);
+   else{
+    const next=row===top&&!row.body.hidden&&journal.page===0?1:0;
+    this.open(row,row.buttons[0]);journal.show(next);
+   }
+   return;
+  }
   if(row===top&&!row.body.hidden)this.close(row);
   else this.open(row,row.buttons[0]);
  }

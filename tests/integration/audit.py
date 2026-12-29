@@ -1,4 +1,4 @@
-"""Read-only accounting for the isolated 19040 acceptance characters."""
+"""Read-only accounting for the isolated 19260 acceptance characters."""
 from functools import lru_cache
 import json
 import os
@@ -30,6 +30,9 @@ def accounts_sql(ids, *, recovered=False):
             FROM item_ledger e WHERE e.character_id=scope.id),'[]'),
         'pets',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version,pet_id)
             FROM pet_ledger e WHERE e.character_id=scope.id),'[]'),
+        'techniques',COALESCE((SELECT json_agg(json_build_object('version',version,'before',prior->'mix_xp',
+            'after',current_state->'mix_xp') ORDER BY version) FROM collection_ledger e
+            WHERE e.character_id=scope.id AND prior->'mix_xp' IS DISTINCT FROM current_state->'mix_xp'),'[]'),
         'pet_progress',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version)
             FROM pet_progress_ledger e WHERE e.character_id=scope.id),'[]'),
         'adventure',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version)
@@ -193,7 +196,7 @@ def projected_limits(pet, level):
 
 
 def projected_traits(pet, level):
-    # Default rules in the isolated acceptance world. These five values
+    # Default rules in the isolated acceptance world. These values
     # belong to rosterEntry, never to the durable store.Pet.
     rules = companion_rules()
     kind = str(pet['kind'])
@@ -201,8 +204,26 @@ def projected_traits(pet, level):
     rate, pity = rules['cores'].get(kind, (0, 0))
     iv = pet.get('iv', 0)
     magnitude = (3 + level // 2) * abs(iv) * weight // 10000
-    return dict(role=role, affinity=affinity, core_rate=rate, core_pity=pity,
-                power_bonus=-magnitude if iv < 0 else magnitude)
+    bonus = -magnitude if iv < 0 else magnitude
+    traits = dict(role=role, affinity=affinity, core_rate=rate, core_pity=pity, power_bonus=bonus)
+    if 'innate' in pet or 'attributes' in pet:
+        race = rules['pets'][kind][2]
+        traits['innate'] = rules['innate'][race][min(6, pet['level'] // 15)]
+        gear = 3 if pet.get('gear', {}).get('kind') == 1330 else 0
+        focus = pet.get('focus')
+        n = 2 + level // 8
+        base = rules['pets'][kind][1]
+        state = '石化' if pet.get('petrified') else '正常' if pet['hp'] else '战死' if focus else '待复活'
+        traits.update(race=race, state=state, base_level=base, normal_limit=min(200,base+25))
+        reach, ms, _ = rules['combat'][kind]
+        dex = 4 + level // 3 + (n if focus=='敏' else 0)
+        power = 3 + level // 2
+        traits['attributes'] = dict(power=power + pet.get('bonus', 0) + gear + bonus + (n if focus=='力' else 0),
+                                    dex=dex, aim=5 + level // 3 + (n if focus=='准' else 0),
+                                    luck=3 + level // 4 + (n if focus=='运' else 0), armor=level // 6,
+                                    base=power + (1 + level//16 if focus=='力' else 0), spread=2,
+                                    reach=reach, cooldown_ms=max(350 + 50*((ms-700)//500), ms - (dex-4)*50))
+    return traits
 
 
 def reconcile(summaries, path, *, read_accounts=accounts):
@@ -215,6 +236,13 @@ def reconcile(summaries, path, *, read_accounts=accounts):
             assert r[field]==s['hero'][field],field
         for field in ('version','gear','bank','vault','grants','points','auto'):
             assert r['state'][field]==s[field],field
+        if 'techniques' in s:
+            xp={}
+            for step in r['techniques']:
+                assert (step['before'] or {})==xp
+                xp=step['after']
+                assert any(g['version']==step['version'] and g['reason']=='pet_mix' for g in r['gp'])
+            assert xp==r['state'].get('mix_xp',{})=={str(t['tier']):t['xp'] for t in s['techniques'] if t['xp']}
         if 'pets' in s:
             derived={'effective_level','effective_hp','effective_mp','effective_max_hp','effective_max_mp','next_xp'}
             persisted=[]

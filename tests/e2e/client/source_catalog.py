@@ -6,7 +6,10 @@ import json
 from .lab import CONTENT, ROOT
 
 CATALOG = ROOT/'server/content/v010.json'
-HEAD_CONTENT = '81b85b12e8f5e88ae924b6ffd4d370671a4d8807a512c3f703e70a6d585238b1'
+HEAD_CONTENT = '2442f5ffd93d1dd0daf2b493aded5780f19a36db5badf27272c98f6d2a8d6808'
+PHASE_16_AB = '9b6b7a552fa8a33c5506d397fc8b9cdbee737dfc37ab90289b9f318e016183be'
+PHASE_15 = '2ab45d5647b2383ccc7d5f13995e83347e2747b5264a3595fbca6a5fa5129563'
+PHASE_14 = '81b85b12e8f5e88ae924b6ffd4d370671a4d8807a512c3f703e70a6d585238b1'
 PHASE_13 = 'eaa1b2cce72d3861b8fc75e536f005237dcde08ada09bcf79ae5b7e2374b6b80'
 
 
@@ -20,6 +23,38 @@ def prior_edition(publication):
     assert publication['id'] == fingerprint(publication['catalog'])
     prior = deepcopy(publication)
     catalog = prior['catalog']
+    companions = catalog['companions']
+    extension = catalog['extension']
+    assert [v['quest'] for v in companions['books'][-7:]] == list(range(-3,-10,-1))
+    del companions['books'][-7:]
+    assert len(companions.pop('techniques')) == 10
+    assert companions.pop('mix_max_xp') == 9999
+    assert companions.pop('mix_retry_percent') == 25
+    assert companions.pop('inheritance') == 'training-v1'
+    if publication['id'] == HEAD_CONTENT:
+        assert fingerprint(catalog) == PHASE_16_AB
+    assert companions['cores']['1'] == [160, 25]
+    companions['cores']['1'] = [40, 25]
+    rows = companions.pop('combat')
+    assert rows.keys() == companions['pets'].keys() and rows['257'] == [8, 1700, 119]
+    if publication['id'] == HEAD_CONTENT:
+        assert fingerprint(catalog) == PHASE_15
+    # Remove only the reviewed additions, even on the synthetic 232 overlays.
+    for kind in (302, 312, 315):
+        assert str(kind) not in companions['cores']
+        del companions['pets'][str(kind)], companions['growth'][str(kind)]
+        row, = [v for v in extension['Pets'] if v['ID'] == kind]
+        extension['Pets'].remove(row)
+    for pair in [(194,213), (208,213), (69,137), (219,113), (222,137),
+                 (207,212), (105,277), (270,81)]:
+        row, = [r for r in extension['Recipes'] if tuple(r[:2]) == pair]
+        extension['Recipes'].remove(row)
+        companions['recipes'].remove(row)
+    assert [v['quest'] for v in companions['books'][-2:]] == [-1, -2]
+    del companions['books'][-2:], companions['innate']
+    prior['counts']['recipes'] = len(companions['recipes'])
+    if publication['id'] == HEAD_CONTENT:
+        assert fingerprint(catalog) == PHASE_14
     baseline = json.loads((ROOT/'tests/e2e/client/upgrade/field_prior.json').read_bytes())
     for rows, id_key, route in ((catalog['quests'], 'id', 'route'),
                                 (catalog['extension']['Quests'], 'ID', 'Route')):
@@ -29,7 +64,6 @@ def prior_edition(publication):
                 old, new = baseline['routes'][key]
                 assert q[route] == new
                 q[route] = old
-    companions = catalog['companions']
     for key in ('pets', 'growth', 'cores'):
         for added in baseline['added']:
             del companions[key][added]

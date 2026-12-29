@@ -15,7 +15,7 @@ import (
 
 // Settlement is one character's share of one death. Members is the frozen
 // eligible order, including the killer. GP is the award before wallet limits.
-// PetXP includes zero shares so a cursor can be verified for small amounts.
+// PetXP includes training and zero shares so a cursor can be verified for small amounts.
 type Settlement struct {
 	Kill      string         `json:"kill"`
 	Killer    string         `json:"killer"`
@@ -81,7 +81,7 @@ func (d *death) add(r Settlement, c Change, dropIDs map[string]bool) error {
 	if i < 0 || i >= len(parts) || parts[i].GP != r.GP {
 		return rejection("INVALID_SETTLEMENT")
 	}
-	hero, shares := growth.SplitXP(parts[i].XP, len(r.PetXP), r.PetCursor)
+	hero, shares := growth.KillXP(r.Kind, parts[i].XP, len(r.PetXP), r.PetCursor)
 	if hero != r.HeroXP {
 		return rejection("INVALID_SETTLEMENT")
 	}

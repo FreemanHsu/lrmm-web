@@ -121,7 +121,7 @@ func TestHabitatDropRaceAndRecovery(t *testing.T) {
 	attempt(l.actor.ID, l.actor.Cell, 6000, core, false, "TOO_FAR")
 	attempt(l.actor.ID, maps.Cell{26, 182}, 6000, core, false, "")
 	picked := attempt(l.actor.ID, l.actor.Cell, 6000, core, true, "")
-	if len(l.assets.Pets) != 0 || len(picked.Assets.Pets) != 1 || picked.Assets.Pets[0].Kind != 1 || picked.Assets.Pets[0].HP != 0 {
+	if len(l.assets.Pets) != 0 || len(picked.Assets.Pets) != 1 || picked.Assets.Pets[0].Kind != 1 || !picked.Assets.Pets[0].Petrified || picked.Assets.Pets[0].Alive() {
 		t.Fatal("core ownership", picked.Assets.Pets)
 	}
 	l.acceptGame(picked)
@@ -144,5 +144,37 @@ func TestHabitatDropRaceAndRecovery(t *testing.T) {
 	var restored store.Assets
 	if err = json.Unmarshal(raw, &restored); err != nil || !store.CompatibleInventory(restored) || !restored.PetDex[1] || len(restored.Pets) != 1 || restored.Pets[0] != picked.Assets.Pets[0] {
 		t.Fatal("lost core on save round-trip", err, restored.Pets)
+	}
+}
+
+func TestGroupOrderByInstance(t *testing.T) {
+	l := contactFixture(t)
+	l.actor.Level = 1
+	for i, id := range []string{"a", "b", "c"} {
+		l.assets.Pets = append(l.assets.Pets, store.Pet{ID: id, Kind: 2, Level: 1, HP: 50, MaxHP: 50, MP: 20, MaxMP: 20, Place: "team", Slot: i})
+	}
+	l.resetTeam()
+	l.target, l.solo, l.members = "monster", "a", []string{"a", "c"}
+	if _, ok := l.groupOrigin(l.members); !ok {
+		t.Fatal("live group rejected")
+	}
+	for _, ids := range [][]string{{"a", "b", "b"}, {"hero", "x"}, {"a", "hero"}, {"a"}} {
+		if _, ok := l.groupOrigin(ids); ok {
+			t.Fatal("accepted", ids)
+		}
+	}
+	public := l.public()
+	if public.TargetID != "" || public.Pets[1].Target != "" || public.Pets[0].Target != "monster" || public.Pets[2].Target != "monster" {
+		t.Fatal(public)
+	}
+	row := store.Settlement{HeroXP: 120}
+	divideXP(&l.assets, l.solo, &row, l.members...)
+	if row.HeroXP != 90 || len(row.PetXP) != 2 || row.PetXP["a"] != 15 || row.PetXP["c"] != 15 {
+		t.Fatal(row)
+	}
+	l.assets.Pets[2].ID = "replacement"
+	l.resetTeam()
+	if l.target != "" || l.solo != "" || len(l.members) != 0 {
+		t.Fatal("replacement inherited attack")
 	}
 }

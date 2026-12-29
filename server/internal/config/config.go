@@ -19,7 +19,7 @@ type Config struct {
 }
 
 func Local(root, profile string) (Config, error) {
-	ports := map[string]string{"play": "19041", "e2e": "19040", "test": "19043", "v03": "19044", "candidate": "18974"}
+	ports := map[string]string{"play": "19261", "e2e": "19260", "test": "19263", "v03": "19264", "candidate": "18974"}
 	port, ok := ports[profile]
 	if !ok || !filepath.IsAbs(root) {
 		return Config{}, errors.New("invalid local S1 profile or root")

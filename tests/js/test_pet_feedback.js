@@ -67,7 +67,7 @@ test('drag, cancel, refusal, swap, move and stale gesture announcements survive 
  }
  drag();check(/拖动中/);
  cell(1).ondragend();check(/已取消/);
- click(0);cell(0,'team').onclick({detail:0});check(/死亡宠物无法出战/);
+ click(0);cell(0,'team').onclick({detail:0});check(/这只宠物无法出战，请先复活/);
  drag();cell(0).ondrop({preventDefault(){}});check(/交换至口袋1/);
  click(1);click(2);check(/移至口袋3/);
  click(0);cell(1).onpointerdown();pets.version++;cell(1).onclick({detail:1});
@@ -108,6 +108,18 @@ test('the last swap request belongs to both instances and cannot clear newer fee
   click(1);cell(0,'team').onclick({detail:0});
   pets.data.list=pets.data.list.filter(p=>p.slot!==0);
   slots.refresh();
-  assert.match(note(),/死亡宠物无法出战/);
+  assert.match(note(),/这只宠物无法出战，请先复活/);
  }
+});
+
+test('a full HP stone remains selectable but cannot be fielded or exchanged into a team',()=>{
+ const {a,click,slots,cell,calls,note}=fixture();
+ Object.assign(a,{hp:46,state:'石化',petrified:true,sex:'雄',focus:'敏'});
+ slots.refresh();click(0);
+ assert.match(cell(0).title,/\[敏\]小龙 雄 .*石化/);
+ cell(0).onpointerdown();cell(0).onclick({detail:2});
+ assert.match(note(),/复活/);
+ cell(0,'team').onclick({detail:0});
+ assert.match(note(),/复活/);
+ assert.deepEqual(calls,[]);
 });

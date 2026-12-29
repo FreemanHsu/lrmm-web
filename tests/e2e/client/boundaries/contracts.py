@@ -76,12 +76,15 @@ def contracts(root=ROOT, *, head=False):
     if head:
         assert 'solo = combat.HeroOnly' in section(game, attack, 'case "stop":')
         pet = section(game, 'case "pet_attack":', 'case "pet_follow":')
-        assert '!s.arena.InView(ch.Hero, r.Other) || !s.arena.CanAttack(pet, r.Other)' in pet
+        assert '!s.arena.InView(ch.Hero, r.Other) || !s.arena.CanStrike(pet, r.Other, l.attackReach(r.Target))' in pet
     combat = source('server/internal/combat/arena.go')
     target = section(combat, 'func (a *Arena) target(', 'func (o *Outcome) say(')
     roster = ('group := a.zone(c.Map)', 'for i := range group', 'm := &group[i]') if head else ('for i := range a.mobs',)
     assert all(k in target for k in ('return a.inRange(c, id, Reach)', *roster,
          'm.ID == id && m.HP > 0 && c.Map == m.zone', 'a.line(m.zone, c.Cell, m.Cell)', 'return a.target(c, id) != nil'))
+    if head:
+        assert 'return a.inRange(c, id, reach) != nil' in combat
+        assert '!s.arena.CanStrike(origin, r.Target, l.attackReach(r.Members[0]))' in game
     quest = source('server/internal/quests/quests.go')
     assert re.search(r'action != "quest_start" && action != "quest_finish"\) {\s*return "INVALID_TARGET"', quest)
     pets = source('server/internal/pets/pets.go')

@@ -79,29 +79,42 @@ func (s *Service) payouts(active []*lease, outcomes []combat.Outcome) (map[strin
 	return byActor, next
 }
 
-func divideXP(a *store.Assets, solo string, row *store.Settlement) {
+func divideXP(a *store.Assets, solo string, row *store.Settlement, members ...string) string {
+	var changes strings.Builder
 	var eligible []*store.Pet
 	for i, p := range a.Pets {
-		if p.Place == "team" && p.HP > 0 && p.Level < growth.MaxLevel && (solo == "" || p.ID == solo) {
+		if p.Place == "team" && p.HP > 0 && p.Level < growth.MaxLevel && (solo == "" || p.ID == solo || slices.Contains(members, p.ID)) {
 			eligible = append(eligible, &a.Pets[i])
 		}
 	}
 	slices.SortFunc(eligible, func(a, b *store.Pet) int { return cmp.Compare(a.Slot, b.Slot) })
-	hero, shares := growth.SplitXP(row.HeroXP, len(eligible), row.PetCursor)
+	hero, shares := growth.KillXP(row.Kind, row.HeroXP, len(eligible), row.PetCursor)
 	row.PetXP = map[string]int{}
 	for i, p := range eligible {
 		row.PetXP[p.ID] = shares[i]
+		before, hp, mp := p.Level, p.MaxHP, p.MaxMP
 		pets.Gain(p, shares[i])
+		if p.Level > before {
+			fmt.Fprintf(&changes, " · 宠%d %s Lv.%d→%d，HP +%d MP +%d，已回满", p.Slot+1, pets.Name(p.Kind), before, p.Level, p.MaxHP-hp, p.MaxMP-mp)
+			if p.Level/15 > before/15 && before < 90 {
+				changes.WriteString("，天赋升阶")
+			}
+		}
 	}
 	row.HeroXP = hero
+	return changes.String()
 }
 
-func (s *Service) applyShare(ch *store.Change, solo string, award payout) {
+func (s *Service) applyShare(ch *store.Change, solo string, award payout, members ...string) {
 	r := award.row
 	quests.Credit(&ch.Assets, ch.Hero.Map, r.Kind)
 	r.PetCursor = ch.Assets.PetCursor
 	pool := r.HeroXP
-	divideXP(&ch.Assets, solo, &r)
+	levels := divideXP(&ch.Assets, solo, &r, members...)
+	var trained int
+	for _, n := range r.PetXP {
+		trained += n
+	}
 	if pool > r.HeroXP {
 		ch.Assets.PetCursor = (r.PetCursor + 1) % 6
 	}
@@ -131,7 +144,11 @@ func (s *Service) applyShare(ch *store.Change, solo string, award payout) {
 			Cell: d.Cell, Protected: protected, Expires: ch.Now + 120000})
 	}
 	ch.Settlements = append(ch.Settlements, r)
-	ch.Op.Result += fmt.Sprintf(" · 获得 %d 经验，宠物合计 %d，%d GP", earned, pool-r.HeroXP, r.GP-r.ForfeitGP)
+	ch.Op.Result += fmt.Sprintf(" · 获得 %d 经验，宠物合计 %d，%d GP", earned, trained, r.GP-r.ForfeitGP)
+	if extra := trained - (pool - r.HeroXP); extra > 0 {
+		ch.Op.Result += fmt.Sprintf("（含练宠 %d）", extra)
+	}
+	ch.Op.Result += levels
 	if r.ForfeitXP > 0 {
 		ch.Op.Result += fmt.Sprintf("（经验已达上限，%d 未计入）", r.ForfeitXP)
 	}

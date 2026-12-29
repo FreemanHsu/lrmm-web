@@ -2,9 +2,11 @@ package pets
 
 import (
 	"fmt"
+	"slices"
+
 	"lrmm/content"
 	"lrmm/internal/combat"
-	"slices"
+	"lrmm/internal/growth"
 )
 
 func Publication() (map[string]any, error) {
@@ -30,7 +32,8 @@ func Publication() (map[string]any, error) {
 	directions := [][6]int{}
 	for k, cost := range costs {
 		r, ok := recipes[k]
-		if !ok || content.RecipeDirections[k] == "" || r.mainGrade < 0 || r.subGrade < 0 || species[k[0]].level+2*r.mainGrade > 200 || species[k[1]].level+2*r.subGrade > 200 || cost <= 0 || !species[r.result].enabled || !species[k[0]].enabled || !species[k[1]].enabled {
+		mainLevel, subLevel := r.requiredLevels(k)
+		if !ok || content.RecipeDirections[k] == "" || r.mainGrade < 0 || r.subGrade < 0 || mainLevel > growth.MaxLevel || subLevel > growth.MaxLevel || cost <= 0 || !species[r.result].enabled || !species[k[0]].enabled || !species[k[1]].enabled {
 			return nil, fmt.Errorf("invalid recipe %v", k)
 		}
 		directions = append(directions, [6]int{k[0], k[1], r.result, r.mainGrade, r.subGrade, cost})
@@ -56,16 +59,22 @@ func Publication() (map[string]any, error) {
 		if costs[[2]int{v.Main, v.Sub}] <= 0 {
 			return nil, fmt.Errorf("missing chapter direction %s", v.Title)
 		}
-		if v.Quest != 0 && !slices.ContainsFunc(content.Current.Quests, func(q content.Quest) bool { return q.ID == v.Quest }) {
+		if v.Quest > 0 && !slices.ContainsFunc(content.Current.Quests, func(q content.Quest) bool { return q.ID == v.Quest }) {
 			return nil, fmt.Errorf("missing chapter quest %d", v.Quest)
 		}
 	}
 	profiles := map[int]any{}
+	combatRows := map[int][3]int{}
 	for k := range entries {
+		p := growth.Species(k)
+		if p.Base != species[k].level || (p.Reach != 2 && p.Reach != 8) || p.IntervalMS < 700 || p.IntervalMS > 1700 || p.IntervalMS%100 != 0 {
+			return nil, fmt.Errorf("invalid companion profile %d", k)
+		}
+		combatRows[k] = [3]int{p.Reach, p.IntervalMS, growth.Practice(k)}
 		a := role(k)
 		profiles[k] = []any{a.role, a.affinity, a.hp, a.mp, a.power}
 	}
-	return map[string]any{"books": volumes, "growth": profiles, "iv_bound": 8, "mix_pity": 3, "pets": entries, "cores": cores, "grade_levels": 2, "recipes": directions}, nil
+	return map[string]any{"techniques": growth.MixBands(), "mix_max_xp": growth.MixMaxXP, "mix_retry_percent": retryPercent, "inheritance": "training-v1", "combat": combatRows, "books": volumes, "innate": combat.InnatePublication(), "growth": profiles, "iv_bound": 8, "mix_pity": guaranteedAttempt, "pets": entries, "cores": cores, "grade_levels": gradeLevels, "recipes": directions}, nil
 }
 
 var extensionErr error

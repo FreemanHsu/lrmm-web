@@ -101,7 +101,7 @@ def summary(p):
     for key in ('gear','vault','bank','effective'):
         data[key]=game['economy'][key]
     pets=game['pets']
-    data.update(pets=pets['list'],pity=pets['pity'],mix_skill=pets['mix_skill'])
+    data.update(pets=pets['list'],pity=pets['pity'],mix_skill=pets['mix_skill'],techniques=pets['techniques'])
     return data
 
 
@@ -139,7 +139,7 @@ def hunt(p,kind,limit=15):
         p.wait_for_timeout(300)
         for r in roster(p):
             if int(r['kind'])==kind and r['id'] not in prior:
-                assert r['place']=='pocket' and r['hp']=='0'
+                assert r['place']=='pocket' and r['state']=='石化' and r['hp']==r['maxHp']
                 record('wild core',species=kind,kills=n)
                 return r['id']
     raise AssertionError(('missing core after pity',roster(p)))
@@ -171,7 +171,7 @@ def mix(p,x,y,lose=False):
         p.wait_for_function("v=>Number(document.querySelector('#battle-panel').dataset.version)>=v",arg=receipt['version'])
     else:
         receipt=command(p,'pet-confirm')
-    assert market.gold(p)==balance-100
+    assert market.gold(p)==balance-(100 if lose else 25)
     after=roster(p)
     product=next((q for q in after if q['id'] not in {r['id'] for r in before}),None)
     if product:

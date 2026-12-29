@@ -118,7 +118,7 @@ def talk(page, target, foot, branch=None):
     assert selected.value.status == 200 and result['target'] == target and result['branch'] == branch, result
     assert result['near'] and result['revision'] > selected.value.request.post_data_json['contact_revision']
     dialog.wait_for(state='hidden')
-    window = {'travel': 'map', 'pet': 'pets'}.get(kind, kind)
+    window = {'travel': 'map', 'pet': 'pets', 'assistant': 'pets'}.get(kind, kind)
     page.locator('#window-' + window).wait_for()
 
 

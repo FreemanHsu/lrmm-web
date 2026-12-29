@@ -18,6 +18,7 @@ import (
 	"lrmm/internal/economy"
 	"lrmm/internal/maps"
 	"lrmm/internal/party"
+	"lrmm/internal/pets"
 	"lrmm/internal/store"
 	sim "lrmm/internal/world"
 )
@@ -105,6 +106,7 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
+	fieldGuide pets.FieldGuide
 	contactSeq atomic.Int64
 
 	transfers map[string]transfers
@@ -148,6 +150,7 @@ type lease struct {
 	skills          map[string]any
 	skillTime       int64
 	solo            string
+	members         []string // immutable attack roster, nil for single actor or full party
 	trails          map[string]*petMotion
 	assets          store.Assets
 	target, message string

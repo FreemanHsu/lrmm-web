@@ -29,14 +29,14 @@ func TestV010PetAllCurves(t *testing.T) {
 			}
 		}
 	}
-	if count != 295 {
+	if count != 298 {
 		t.Fatal(count)
 	}
 }
 
 func TestV010PetGrowthAndStorage(t *testing.T) {
 	f := setup(t)
-	if !Pickup(&f.Assets, 2) {
+	if !PickupCore(&f.Assets, 2) {
 		t.Fatal("pickup")
 	}
 	p := &f.Assets.Pets[0]
@@ -51,7 +51,7 @@ func TestV010PetGrowthAndStorage(t *testing.T) {
 	p.MP -= 3
 	Gain(p, math.MaxInt)
 	hp, mp := limits(p.Kind, 200, prior.IV)
-	if p.Level != 200 || p.IV != prior.IV || hp-p.HP != 5 || mp-p.MP != 3 {
+	if p.Level != 200 || p.IV != prior.IV || hp != p.HP || mp != p.MP {
 		t.Fatal(p)
 	}
 	e := Effective(*p, 1)
@@ -76,7 +76,7 @@ func TestV010PetDexPrivacyAndBackfill(t *testing.T) {
 		return raw["dex"].(guide), raw["names"].(map[int]string), raw["previews"].([]preview)
 	}
 	dex, names, rows := view()
-	if len(dex.Pets) != 0 || len(dex.Recipes) != 0 || dex.Total != 295 || dex.RecipesTotal != 120 || len(dex.Hints) != 5 || len(names) != 2 || len(rows) != 0 {
+	if len(dex.Pets) != 0 || len(dex.Recipes) != 0 || dex.Total != 298 || dex.RecipesTotal != 128 || len(dex.Hints) != 5 || len(names) != 2 || len(rows) != 0 {
 		t.Fatal(dex, names)
 	}
 	f.Assets.Pets = []store.Pet{create(2, 0, 1, 0), create(85, 1, 3, 0)}
@@ -108,14 +108,14 @@ func TestV010PetMixPityBoundAndRetry(t *testing.T) {
 	a.Pets[0].Bound = true
 	cmd := Command{Action: "pet_mix", Target: a.Pets[0].ID, Other: a.Pets[1].ID, Confirm: true}
 	first := slices.Clone(a.Pets)
-	f.check(cmd, "", 99)
+	f.check(cmd, "", 9999)
 	if !slices.Equal(a.Pets, first) || a.MixMiss["2+85"] != 1 || !a.MixBound["2+85"] || a.MixSkill != 0 {
 		t.Fatal(f.Change)
 	}
 	// Replacing both parents cannot launder prior bound protection.
 	a.Pets = []store.Pet{create(2, 0, 1, 12), create(85, 1, 3, 12)}
 	cmd.Target, cmd.Other = a.Pets[0].ID, a.Pets[1].ID
-	f.check(cmd, "", 99)
+	f.check(cmd, "", 9999)
 	data, err := json.Marshal(*a)
 	if err != nil {
 		t.Fatal(err)
@@ -132,7 +132,7 @@ func TestV010PetMixPityBoundAndRetry(t *testing.T) {
 	f.check(cmd, "CONFIRM_MIX")
 	cmd.Confirm = true
 	f.check(cmd, "")
-	if len(a.Pets) != 1 || a.Pets[0].Kind != 53 || !a.Pets[0].Bound || a.Pets[0].Bonus != 12 || len(a.MixMiss) != 0 || len(a.MixBound) != 0 || a.MixSkill != 1 || f.Hero.Gold != "700" || !a.PetDex[53] {
+	if len(a.Pets) != 1 || a.Pets[0].Kind != 53 || !a.Pets[0].Bound || a.Pets[0].Bonus != 12 || len(a.MixMiss) != 0 || len(a.MixBound) != 0 || a.MixSkill != 1 || f.Hero.Gold != "850" || !a.PetDex[53] {
 		t.Fatal(f.Change)
 	}
 	saved := a.Pets[0]
@@ -162,14 +162,14 @@ func TestV010PetFullCollection(t *testing.T) {
 	f := setup(t)
 	for k, d := range species {
 		if d.enabled {
-			if !Pickup(&f.Assets, k) {
+			if !PickupCore(&f.Assets, k) {
 				t.Fatal(k)
 			}
 			f.Assets.Pets = nil
 		}
 	}
 	dex := View(f.Atlas, f.Hero, f.Assets)["dex"].(guide)
-	if len(dex.Pets) != 295 || len(dex.Recipes) != 120 || len(dex.Hints) != 0 {
+	if len(dex.Pets) != 298 || len(dex.Recipes) != 128 || len(dex.Hints) != 0 {
 		t.Fatal(len(dex.Pets), len(dex.Recipes))
 	}
 	for i, r := range dex.Recipes {

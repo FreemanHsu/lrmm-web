@@ -208,7 +208,7 @@ func (s *simRun) accept(p *simActor, award payout) {
 	}
 	if p.r.Mode == "solo" {
 		for i, pet := range p.Assets.Pets {
-			if pet.Place != "pocket" || pet.HP > 0 || i >= 3 {
+			if pet.Place != "pocket" || pet.Alive() || i >= 3 {
 				continue
 			}
 			s.home(p)
