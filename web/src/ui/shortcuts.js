@@ -22,11 +22,18 @@ function choices(w){
  for(const skill of w.game.skills.rows){
   options.set('skill/'+skill.key,{kind:'skill',name:skill.name,detail:skill.name+' · '+skill.mp+' MP',skill});
  }
- for(const [key,name] of Object.entries(potions)){
+ // The published medicine list is independent of the current stock. A
+ // depleted stack must not invalidate a saved layout at the next login.
+ const defs=w.game.economy.items;
+ const supplies=Object.entries(potions).concat(Object.entries(defs).filter(([id,d])=>d.medicine&&!Object.hasOwn(potions,id))
+  .map(([id,d])=>[id,d.name]));
+ for(const [key,name] of supplies){
   const items=(w.game.bag||[]).filter(i=>i.kind===Number(key)&&i.qty>0).sort((a,b)=>a.slot-b.slot);
   const qty=items.reduce((sum,item)=>sum+item.qty,0);
-  const label=w.game.economy.items[key]?.name||name;
-  options.set('use/'+key,{kind:'use',name,detail:'主人 · '+label+' ×'+qty+' · 按背包格顺序使用',qty,item:items[0]});
+  const label=defs[key]?.name||name,m=defs[key]?.medicine;
+  const detail=m?label+' #'+key+' · '+m.stat.toUpperCase()+' +'+m.amount+' · 选主人或出战宠':'主人 · '+label;
+  options.set('use/'+key,{kind:'use',name,detail:detail+' ×'+qty+' · 按背包格顺序使用',qty,item:items[0],
+   medicine:m,readyAt:w.game.economy.medicine_ready?.[key]||0});
  }
  for(const [key,name] of Object.entries(orders)){
   const label={hp:'使用小红',mp:'使用小蓝',attack:'攻击当前怪物',move:'选择落点',follow:'返回主人身边'}[key];
@@ -56,7 +63,7 @@ function assign(keys,index,value){
  result[index]=value;
  return result;
 }
-function activate(game,choice){
+function activate(game,choice,pointer=false){
  const {net,w}=game;
  if(!net.connected||net.busy||!net.state?.ready||!w||net.state.world!==w)return '请等待重新同步。';
  if(net.gameOp?.id)return '正在等待确认，请勿重复提交。';
@@ -78,6 +85,20 @@ function activate(game,choice){
   game.adventure.castInnate(pet);
  }else if(choice.kind==='use'){
   if(!choice.item)return '背包没有'+choice.name+'，请先补给。';
+  if(choice.medicine){
+   const i=choice.item,e=game.economy,field=game.field;
+   const first=w.game.bag?.filter(x=>x.kind===i.kind&&x.qty>0).sort((a,b)=>a.slot-b.slot)[0];
+   if(!first||first.id!==i.id||first.slot!==i.slot)return '背包格已变化，请重新选择。';
+   const delay=(w.game.economy.medicine_ready?.[i.kind]||0)-e.now();
+   if(delay>0)return '同种药水冷却中，还需 '+delay+' 毫秒。';
+   // Clicking a potion always asks. A key may address exactly one explicit
+   // fighter. In a group, mode is merely the first member of the selection.
+   if(pointer||!field||field.group||['all','none'].includes(field.mode))return e.chooseMedicine(i.id);
+   if(field.mode!=='hero'&&!w.game.pets?.list?.some(p=>p.place==='team'&&p.id===field.mode&&p.hp>0&&!p.petrified))
+    return '出战成员已变化，请重新选择。';
+   e.useItem(i.id,field.mode);
+   return '';
+  }
   const hp=[8344,4338].includes(choice.item.kind);
   if(hp?w.player.stats.hp>=w.game.max_hp:w.player.stats.mp>=w.game.max_mp)return '主人'+(hp?'生命':'魔力')+'已满，无需用药。';
   game.adventure.assist.manual();
@@ -134,7 +155,7 @@ class Shortcuts{
   });
   fold.title=fold.textContent;fold.className='hotbar-fold';fold.setAttribute('aria-expanded','true');
   this.slots=Array.from({length:slots},(_,i)=>{
-   const n=button('',()=>this.invoke(i));
+   const n=button('',()=>this.invoke(i,true));
    n.id='hotbar-'+(i+1);n.draggable=true;
    n.setAttribute('aria-keyshortcuts','F'+(i+1)+(i<9?' '+(i+1):''));
    n.oncontextmenu=e=>{
@@ -211,7 +232,8 @@ class Shortcuts{
   },true);
  }
  source(button,key){
-  if(key.startsWith('use/')&&!Object.hasOwn(potions,key.slice(4)))return;
+  if(key.startsWith('use/')&&!Object.hasOwn(potions,key.slice(4))&&
+     !this.desk.world.game.w?.game.economy?.items?.[key.slice(4)]?.medicine)return;
   button.draggable=true;
   button.ondragstart=e=>{
    if(!this.session||this.desk.modal||this.desk.drag||!this.options().has(key))return e.preventDefault();
@@ -230,6 +252,7 @@ class Shortcuts{
  sync(){
   const {session,prefix}=this.desk;
   if(this.session!==session){
+   clearTimeout(this.readyTimer);
    this.box.close();this.cancelDrag();this.clearNote();
    this.session=session;this.page=0;this.keys=[];this.stamp='';
    for(const b of this.slots){b.textContent='';b.title='';b.removeAttribute('aria-label')}
@@ -260,6 +283,8 @@ class Shortcuts{
  }
  paint(){
   const options=this.options();
+  clearTimeout(this.readyTimer);
+  let next=Infinity;
   this.turn.textContent=(this.page+1)+'/2';
   this.turn.dataset.page=String(this.page+1);
   this.slots.forEach((b,i)=>{
@@ -273,18 +298,22 @@ class Shortcuts{
     art.className='skill-icon';art.style.backgroundPosition=-30*(c.pet.innate.id-1)+'px 0';
    }else if(c&&!icon(art,c.skill?.key))art.textContent=c.name;
    b.replaceChildren(make('small',hotkey),art);
-   const remaining=c?.kind==='innate'?Math.ceil((this.desk.world.game.w.game.skills.innate_ms?.[c.pet?.id]||0)/1000):c?.skill?.remaining;
+   const wait=c?.medicine?Math.max(0,c.readyAt-this.desk.world.game.economy.now()):0;
+   if(wait)next=Math.min(next,wait);
+   const remaining=c?.kind==='innate'?Math.ceil((this.desk.world.game.w.game.skills.innate_ms?.[c.pet?.id]||0)/1000):
+    wait?Math.ceil(wait/1000):c?.skill?.remaining;
    if(remaining||c?.kind==='use')b.append(make('b',remaining?remaining+'s':String(c.qty)));
    const name=hotkey+' '+(c?.detail||'未绑定')+(c?.skill&&!c.skill.level?' · 未学习':'');
    b.setAttribute('aria-label',name);
    b.title=name+(c?' · 右键清除，拖动换位，Shift+右键调整':' · 右键设置或拖入药水、技能');
    b.dataset.inactive=String(!c||!!remaining||!!c.skill&&!c.skill.level||c.qty===0||c.kind==='innate'&&!c.pet?.hp);
   });
+  if(next<Infinity)this.readyTimer=setTimeout(()=>{if(this.session)this.paint()},next);
  }
- invoke(i){
+ invoke(i,pointer=false){
   const c=this.options().get(this.keys[this.page*slots+i]);
   this.clearNote();
-  const message=activate(this.desk.world.game,c);
+  const message=activate(this.desk.world.game,c,pointer);
   if(!message)return;
   this.note.textContent=message;
   this.timer=setTimeout(()=>this.clearNote(),3800);

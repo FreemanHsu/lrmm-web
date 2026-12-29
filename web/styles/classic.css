@@ -392,6 +392,20 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 #item-review-warning{color:#802c17}
 #item-review img{width:86px;height:96px;object-fit:contain;image-rendering:pixelated}
 #battle-panel #item-review button{min-width:82px}
+#battle-panel #medicine-targets{
+ text-align:center;background:#d6cbb7;color:#29251e;border:4px solid #fff9e6;outline:2px solid #71604b;
+ width:min(360px,calc(100vw - 24px));padding:12px;font-size:14px;
+}
+#medicine-title{white-space:pre-line}
+#medicine-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,129px),1fr));gap:6px;margin:10px 0}
+#battle-panel #medicine-roster button{
+ display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:4px;padding:5px;
+ margin:0;border-radius:3px;font:12px/1.5 sans-serif;overflow-wrap:anywhere;
+}
+#medicine-roster button span:first-child{
+ display:block;width:40px;height:40px;border-radius:50%;background:url(../ui/faces.png) no-repeat;image-rendering:pixelated;
+}
+#battle-panel #hotbar-editor select{min-width:0;max-width:100%}
 
 /* P12 and P14 · original header, pet summary and real selection controls. */
 /* The 304 × 597 sheet includes the first 58px already used by the title. */

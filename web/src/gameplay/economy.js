@@ -184,6 +184,15 @@ class RemakeEconomy {
   this.expire=button('item-expire','清除过期票',()=>this.useItem(this.selection,''));
   this.expire.hidden=true;
   this.createReview();
+  this.targetPicker=make('dialog','medicine-targets');
+  this.targetPicker.className='window-review';
+  this.targetPicker.setAttribute('aria-labelledby','medicine-title');
+  this.targetPicker.onkeydown=e=>e.stopPropagation();
+  this.targetPicker.oncancel=e=>{e.preventDefault();this.closeTargets()};
+  this.targetGrid=make('div','medicine-roster');
+  this.targetCancel=button('medicine-cancel','取消',()=>this.closeTargets());
+  this.targetPicker.append(make('strong','medicine-title'),this.targetGrid,this.targetCancel);
+  game.panel.append(this.targetPicker);
   this.toggle=button('economy-toggle','物品与商店',()=>this.open(this.panel.hidden));
   this.toggle.setAttribute('aria-controls','economy-panel');
   this.panel=make('div','economy-panel');
@@ -243,7 +252,7 @@ class RemakeEconomy {
  }
  clear(){
   const {el}=this.ui;
-  this.closeReview();
+  this.closeReview();this.closeTargets();
   this.targetStamp=null;this.targetSource=null;
   this.targetLine.hidden=true;this.recipient.replaceChildren();
   this.cancelAmount();this.vaultStamp=null;
@@ -333,6 +342,60 @@ class RemakeEconomy {
  // checks eligibility and expiry again before committing an operation.
  now(){
   return this.clock?this.clock.time+Math.floor(performance.now()-this.clock.start):Date.now()+(this.game.clockOffset||0);
+ }
+ // Show a second set of the four HUD portraits inside a native dialog. The
+ // bag can cover the actual HUD, and its buttons must retain normal behavior.
+ closeTargets(){
+  const desk=this.game.npcs?.desk;
+  if(desk?.modal===this.targetPicker)desk.modal=null;
+  if(this.targetPicker.open)this.targetPicker.close();
+  this.targetGrid.replaceChildren();this.choosing=null;
+ }
+ medicineDraft(id){
+  const {net,w}=this.game,s=net.state;
+  if(!net.connected||net.busy||net.gameOp?.id||!w||!s?.ready||s.world!==w)return;
+  const i=w.game.bag?.find(i=>i.id===id&&i.qty>0);
+  const d=i&&w.game.economy.items[i.kind];
+  if(!d?.medicine||readyIn(w.game.economy,i.kind,this.now()))return;
+  const rows=targets(w,i);
+  const token=JSON.stringify([net.generation,s.epoch,s.entry_generation,w.player.id,id,i.kind,i.slot,i.qty,!!i.bound,
+   rows.map(p=>[p.id,p.kind,p.slot])]);
+  return {id,i,d,rows,token};
+ }
+ chooseMedicine(id){
+  const {game,ui:{el,set,make}}=this,desk=game.npcs.desk;
+  const picked=this.medicineDraft(id);
+  if(!picked||desk.modal||!desk.session)return '请选择当前可用药水。';
+  const {i,d,rows}=picked;
+  this.choosing=picked;
+  set(el('medicine-title'),'格 '+(i.slot+1)+' · '+stockName(i,d)+' ×'+i.qty+'\n请选择一位用药对象');
+  this.targetGrid.replaceChildren(...rows.map(row=>{
+   const b=make('button'),art=make('span'),label=make('span','',row.text);
+   b.type='button';b.dataset.id=row.id;b.dataset.slot=row.slot;
+   const face=row.id==='hero'?game.w.player.type:row.kind+4;
+   art.setAttribute('aria-hidden','true');
+   art.style.backgroundPosition=(-40*(face%32))+'px '+(-40*Math.floor(face/32))+'px';
+   b.append(art,label);
+   b.onclick=()=>{
+    if(this.choosing!==picked||desk.modal!==this.targetPicker)return;
+    const live=this.medicineDraft(id);
+    this.closeTargets();
+    if(live?.token!==picked.token)return game.net.gameNote('出战成员或药品已变动，请重新选择。');
+    this.useItem(id,row.id);
+   };
+   return b;
+  }));
+  game.adventure.assist.manual();
+  desk.end();game.world.press=null;desk.modal=this.targetPicker;
+  this.targetPicker.showModal();this.targetCancel.focus();
+  return '';
+ }
+ syncPicker(){
+  const current=this.medicineDraft(this.choosing.id);
+  if(current?.token!==this.choosing.token)return this.closeTargets();
+  // HP/MP can change during a fight. Keep the actual buttons stable between
+  // press and release; the final full-value check is made on the latest row.
+  current.rows.forEach((row,n)=>this.ui.set(this.targetGrid.children[n].lastChild,row.text));
  }
  createReview(){
   const {make,button,line}=this.ui;
@@ -433,6 +496,7 @@ class RemakeEconomy {
   const e=w.game.economy,old=this.data;
   if(!e)return;
   this.clock={time:Math.max(e.now_ms||0,w.clock?.server_tick||0)||Date.now(),start:performance.now()};
+  if(this.choosing)this.syncPicker();
   const pending=this.pendingItem;
   if(pending&&this.prepare(pending.id,pending.to,pending.vault).token!==pending.token)this.closeReview();
   this.toggle.hidden=false;

@@ -43,6 +43,33 @@ test('resolve potion stacks in slot order and reject missing, full or pending us
  assert.match(activate(game,options.get('pet/mp')),/存活/);
  assert.equal(calls.length,1);
 });
+test('new medicine hotkeys choose only explicit fighters and keep an empty kind bound across login',()=>{
+ const {game,calls}=fixture(),g=game.w.game;
+ g.economy.items[4368]={name:'小红',medicine:{stat:'hp',amount:60,delay_ms:315}};
+ g.economy.items[8115]={name:'石化复活卷'};
+ g.pets={list:[{id:'owl',slot:1,place:'team',hp:5}]};
+ game.economy={now:()=>100,chooseMedicine:id=>{calls.push(['choose',id]);return ''},useItem:(...args)=>calls.push(args)};
+ const empty=choices(game.w),keys=assign(classic(empty),0,'use/4368');
+ assert.deepEqual(restore(keys,empty),keys);
+ assert.match(activate(game,empty.get(keys[0])),/补给/);
+ assert.equal(empty.has('use/8115'),false);
+ g.bag.push({kind:4368,id:'later',slot:15,qty:4},{kind:4368,id:'now',slot:6,qty:3});
+ const choice=choices(game.w).get(keys[0]);
+ assert.match(choice.detail,/4368.*HP \+60.*×7/);
+ game.field={mode:'hero'};
+ activate(game,choice);
+ activate(game,choice,true);
+ game.field.mode='all';activate(game,choice);
+ game.field.mode='owl';activate(game,choice);
+ game.field.group={ids:['owl','hero']};activate(game,choice);
+ assert.deepEqual(calls,[['now','hero'],['choose','now'],['choose','now'],['now','owl'],['choose','now']]);
+ game.field.group=null;g.pets.list[0].id='replacement';
+ assert.match(activate(game,choice),/出战成员/);
+ g.economy.medicine_ready={4368:125};assert.match(activate(game,choice,true),/25 毫秒/);
+ g.bag.pop();assert.match(activate(game,choice),/背包格/);
+ assert.equal(calls.length,5);
+});
+
 test('check learned state, cooldown, connection and target before using the original cast method',()=>{
  const {game,calls,options}=fixture(),choice=options.get('skill/spell1');
  assert.match(activate(game,options.get('skill/spell0')),/未学习/);

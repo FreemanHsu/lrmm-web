@@ -72,6 +72,25 @@ test('the bound scroll reviews an exact petrified pocket instance including a fu
  ui.useItem('item4','core');ui.confirmItem();
  assert.deepEqual(calls,[['pet_scroll',{target:'core',other:'item4'}]]);
 });
+test('the shortcut picker follows live vitals, cancels stale slots and asks before wasting a full dose',()=>{
+ const {ui,calls,p,w}=fixture();
+ ui.ui.make=(_tag,_id,textContent)=>({textContent,dataset:{},style:{},append(...rows){this.lastChild=rows.at(-1)},setAttribute(){}});
+ ui.targetGrid={replaceChildren(...nodes){this.children=nodes}};
+ ui.targetPicker={showModal(){this.open=true},close(){this.open=false}};ui.targetCancel={focus(){}};
+ ui.chooseMedicine('item0');
+ const old=ui.targetGrid.children[1];
+ assert.equal(old.dataset.id,'first');
+ assert.equal(ui.targetGrid.children.length,3);
+ p.hp=19;w.game.version++;ui.version++;ui.syncPicker();
+ assert.match(old.lastChild.textContent,/19\/20/);
+ p.id='other';ui.syncPicker();
+ assert.equal(ui.targetPicker.open,false);
+ ui.chooseMedicine('item0');old.onclick();
+ assert.deepEqual(calls,[]);
+ ui.targetGrid.children[0].onclick();assert.equal(ui.review.open,true);
+ ui.confirmItem();
+ assert.deepEqual(calls,[['use',{target:'item0',confirm:true}]]);
+});
 test('old supplies and home scroll keep the old single-click action and are distinct from special versions',()=>{
  const {ui,bag,e,calls,nodes}=fixture();
  for(const [a,b] of [[0,2],[3,4],[5,6]])
