@@ -59,6 +59,10 @@ server/s1 stop e2e
 |`server/s1 s17b`|003、006 三宠编组、独立天赋耗魔、停攻、近远程反击，含 1024 和 1360 宽两种技能窗口的点击检查，见 var/field-party/browser|
 |`server/s1 s17c`|新角色合成后实际练级、前往 015 手捡护镜、出战计时、收回卸下、重启结算，见 var/glasses/browser|
 |`server/s1 s17d`|林海拾遗、006 和 023 四核两向、收费、重放、防逆序、双产物读回，见 var/field-notes/browser|
+|`server/s1 s18`|单人领包和实购，主人和宠物分药，快捷栏 320、1024、1360 宽，017 与 006 实打、三果、穿脱、存取、重启，见 var/items/browser|
+|`server/s1 s18b`|双人同格争夺、满包、同号分堆、卷轴复活、独立和组队归属、票期、双方交易、变价重锁与重启，见 var/items/party|
+|`server/s1 s18c`|两端穿脱、走动和换色，按发色图集分开比对身体与头发，重放和冷重登核同屏，见 var/items/dye|
+|`server/s1 s18d`|两端自然打戒指、通行证和野生双亲，核 057 往返 060、113 至 116、两次复活与用书合成，见 var/items/s18d|
 |`server/s1 s6`|双人完整旅程，要求至少 7,200 秒有效时间，见 var/s6/browser。诊断期间不累计，修复后在独立副本重走受影响路径|
 
 `tests/e2e/windows.py` 把格点换算为页面中画布的 CSS 坐标。起点、菜单、量价和回执取自可见界面及响应。对话前、切换角色后和走离时的拒绝路径见 `tests/js/test_npc_dialog.js` 及 `server/internal/session/npc_test.go`。旧安装包的指纹校验独立保留，不能用旧版安装记录代替这里的新回归。
