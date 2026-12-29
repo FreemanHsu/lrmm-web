@@ -614,3 +614,55 @@ test('an older response cannot replace a newer successful choice on the same per
  publish({...next,near:false});assert.equal(net.contact,null);
  publish(next);assert.equal(net.contact,null);
 });
+
+test('a refused sentry question explicitly closes only its own unchosen prompt and reports the original ticket error',async t=>{
+ const target='guide:1149',branch='to:096';
+ for(const code of ['PASS_REQUIRED','PASS_EXPIRED']){
+  const {net,publish}=tab(t),seen=[];
+  net.contact=talk(5,target,'');publish(net.contact);
+  const rejection=Object.assign(Error(code),{code,status:409});
+  net.request=async(path,body)=>{
+   assert.equal(path,'npc');assert.equal(net.contact,null);
+   seen.push(body);
+   if(body.action==='choose')throw rejection;
+   publish(null,6);return {closed:true};
+  };
+  await assert.rejects(net.npc('choose',target,branch),e=>e===rejection);
+  const base={epoch:1,entry_generation:1,target,contact_revision:5};
+  assert.deepEqual(seen,[{...base,action:'choose',branch},{...base,action:'close',branch:''}]);
+  assert.equal(net.contact,null);
+ }
+});
+
+test('late ticket failures, lost replies and changes to the prompt cannot close a newer contact',async t=>{
+ for(const change of ['new stream','new request','lost close','late close','different branch','different sentry','wrong error','lost choice']){
+  const target=change==='different sentry'?'guide:1137':'guide:1149',branch=target==='guide:1149'?'to:096':'to:104';
+  const {net,publish}=tab(t),seen=[];
+  net.contact=talk(7,target,change==='different branch'?branch:'');publish(net.contact);
+  const newer=talk(9,target,'');
+  const closing=change==='lost close'||change==='late close';
+  let reject,close;
+  net.request=(path,body)=>{
+   seen.push(body);
+   if(body.action==='choose')return new Promise((_,fail)=>{reject=fail});
+   if(body.action==='close'&&closing)return new Promise((_,fail)=>{close=fail});
+   return Promise.resolve(newer);
+  };
+  const pending=net.npc('choose',target,branch);
+  if(change==='new stream')publish(newer);
+  if(change==='new request'){publish(newer);await net.npc('open',target)}
+  const code=change==='wrong error'?'TOO_FAR':'PASS_REQUIRED';
+  reject(Object.assign(Error(code),{code,status:change==='lost choice'?503:409}));
+  await Promise.resolve();
+  if(closing){
+   assert.equal(net.contact,null);
+   assert.equal(seen[1].contact_revision,7);
+   if(change==='late close'){publish(newer);await net.npc('open',target)}
+   close(Error('network'));
+  }
+  const replaced=change==='new request'||change==='late close';
+  await assert.rejects(pending,{code:replaced?'STALE_NPC':code});
+  assert.deepEqual(seen.filter(r=>r.action==='close').map(r=>r.contact_revision),closing?[7]:[]);
+  assert.equal(net.contact,replaced?newer:null);
+ }
+});

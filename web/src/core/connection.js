@@ -448,7 +448,7 @@ class RemakeConnection {
   if(action!=='open'&&(!this.contact||this.contact.target!==target||this.contact.revision!==revision))throw stale();
   const {epoch,entry_generation}=s,sequence=++this.npcSequence;
   this.waitingContact?.finish();
-  const contact_revision=action==='open'?0:revision;
+  const prior=this.contact,contact_revision=action==='open'?0:revision;
   // Retire the old selection immediately, even when the response is lost.
   this.contact=null;
   let n;
@@ -456,6 +456,19 @@ class RemakeConnection {
    n=await this.request('npc',{epoch,entry_generation,action,target,branch,contact_revision});
   }catch(error){
    if(sequence!==this.npcSequence)throw stale();
+   // The sentry leaves the initial prompt open on a failed ticket check.
+   // Our dialog ends here. Retire only that exact unchosen prompt, without
+   // ever putting its authority back into the local selection.
+   if(action==='choose'&&target==='guide:1149'&&branch==='to:096'&&prior?.branch===''&&
+      error.status===409&&(error.code==='PASS_REQUIRED'||error.code==='PASS_EXPIRED')&&
+      this.state?.world?.game?.contact_seq===contact_revision&&activeContact(this.state.world,prior)){
+    try{
+     await this.request('npc',{epoch,entry_generation,action:'close',target,branch:'',contact_revision});
+    }catch(closeError){
+     if(sequence===this.npcSequence&&closeError.status===401)this.offline(closeError.message);
+    }
+    if(sequence!==this.npcSequence)throw stale();
+   }
    if(error.status===401)this.offline(error.message);
    if(error.code==='TOO_FAR')throw Object.assign(Error('请走近 NPC 再交谈。'),{code:error.code});
    throw error;
