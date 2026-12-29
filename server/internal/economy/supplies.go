@@ -97,7 +97,7 @@ func registerSupplies() {
 	register(3316, definition{Name: "合成之书1.3倍", Limit: 1,
 		Description: "在合成助手处使用，首次合成成功率提高至原来的 1.3 倍，最高 100%"})
 	register(8115, definition{Name: "宠物复活卷轴", Limit: 999, Description: "解除口袋宠物的石化，恢复所有 HP 和 MP"})
-	register(8593, definition{Name: "回城卷轴(活动)", Limit: 999, Usable: true, Description: "返回马吉利塔出生点，在村内也可使用"})
+	register(8593, definition{Name: "回城卷轴(活动)", Limit: 999, Usable: true, Description: "返回已设置的复活位置，在村内也可使用"})
 }
 
 // AddPass starts the lifetime only at a successful personal pickup. Neither

@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 
+	"lrmm/internal/maps"
+
 	"github.com/jackc/pgx/v5"
 )
 
@@ -150,6 +152,9 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if !validGlassesChange(old, c) || !validSupplies(old, head, c) {
 		return rejection("INVALID_ASSETS")
 	}
+	if !validTownChange(maps.Position{Map: zone, Cell: cell, Layer: layer}, revision, previous, int64(gold), old, c) {
+		return rejection("INVALID_ASSETS")
+	}
 	if (c.Reason == "passage") != (c.PassageID != "") || c.Reason == "passage" && !validPassage(zone, previous, int64(gold), old, c) {
 		return rejection("INVALID_ASSETS")
 	}
@@ -211,7 +216,8 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 		return rejection("INVALID_ASSETS")
 	}
 	if c.Reason == "revival" {
-		if c.Hero.Map != "057" || c.Hero.Cell != [2]int{91, 110} || c.ReviveFee != RecoveryCost(int(gold)+c.ReviveFee) || (len(c.Settlements) == 0 && previous != int64(gold)+int64(c.ReviveFee)) {
+		home := maps.Home(old.Home)
+		if home.Map == "" || h.Map != home.Map || h.Cell != home.Cell || h.EntryLayer != home.Layer || c.ReviveFee != RecoveryCost(int(gold)+c.ReviveFee) || (len(c.Settlements) == 0 && previous != int64(gold)+int64(c.ReviveFee)) {
 			return rejection("INVALID_SETTLEMENT")
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO revival_ledger(character_id,version,fee,wallet_before,wallet_after) VALUES ($1,$2,$3,$4,$5)`, id, op.Version, c.ReviveFee, int(gold)+c.ReviveFee, gold); err != nil {

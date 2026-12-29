@@ -3,6 +3,8 @@ package store
 import (
 	"maps"
 	"slices"
+
+	world "lrmm/internal/maps"
 )
 
 // Resolve a single dose from durable instances instead of trusting a request
@@ -45,7 +47,11 @@ func validSupplies(old Assets, head int, c Change) bool {
 				return false
 			}
 		case x.Kind == 431 || x.Kind == 8593:
-			if c.Reason != "use" || c.Hero.Map != "057" || c.Hero.EntryLayer != 254 || c.Hero.Cell != [2]int{91, 110} {
+			want := world.Home("")
+			if x.Kind == 8593 {
+				want = world.Home(old.Home)
+			}
+			if c.Reason != "use" || want.Map == "" || c.Hero.Map != want.Map || c.Hero.EntryLayer != want.Layer || c.Hero.Cell != want.Cell {
 				return false
 			}
 		case x.Kind == 8344 || x.Kind == 8345 || x.Kind == 4338 || x.Kind == 4339:

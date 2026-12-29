@@ -133,3 +133,105 @@ func Home(zone string) Position {
 	}
 	return Position{}
 }
+
+// Entries are registered independently of public stations and gate routing.
+// Keep the incremental set for checking saves against older publications.
+func (a *Atlas) registerTowns() error {
+	if townErr != nil {
+		return townErr
+	}
+	a.townOnly = make(map[string]bool)
+	a.townReach = make(map[string]map[Cell]bool)
+	register := func(p Position) error {
+		if !a.landing(p) {
+			return fmt.Errorf("invalid town landing %v", p)
+		}
+		if !a.Valid(p) {
+			if p.Layer != 254 {
+				return fmt.Errorf("unsupported town layer %v", p)
+			}
+			a.zones[p.Map].entries[254] = true
+			a.townOnly[p.Map] = true
+		}
+		return nil
+	}
+	for _, n := range towns {
+		if !a.Walkable(n.Map, n.Point) || !a.Walkable(n.Map, n.Stand) {
+			return fmt.Errorf("invalid town approach %s", n.Target)
+		}
+		a.townReach[n.Target] = a.townRange(n)
+		if !a.townReach[n.Target][n.Stand] {
+			return fmt.Errorf("invalid town navigation %s", n.Target)
+		}
+		if n.Allows("home") {
+			if err := register(Home(n.Map)); err != nil {
+				return err
+			}
+		}
+		for _, d := range n.Choices {
+			if err := register(d.Position); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func (a *Atlas) TownOnly(p Position) bool {
+	return p.Layer == 254 && a.townOnly[p.Map]
+}
+
+// The movement graph between ground cells is symmetric. Flood out from
+// the approach point first, then intersect with the visible foot radius.
+// Discarding intermediate cells early would lose paths around corners.
+func (a *Atlas) townRange(n TownNPC) map[Cell]bool {
+	z := a.zones[n.Map]
+	if z == nil || !z.ground(n.Point) {
+		return nil
+	}
+	q := []Cell{n.Point}
+	area := map[Cell]bool{n.Point: true}
+	from := 0
+	var neighbors [8]Cell
+	for range 3 {
+		end := len(q)
+		for ; from < end; from++ {
+			for _, to := range a.AppendSteps(neighbors[:0], n.Map, q[from]) {
+				if z.ground(to) && !area[to] {
+					q = append(q, to)
+					area[to] = true
+				}
+			}
+		}
+	}
+	for c := range area {
+		x, y := c[0]-n.Foot[0], c[1]-n.Foot[1]
+		if x < -3 || x > 3 || y < -3 || y > 3 {
+			delete(area, c)
+		}
+	}
+	return area
+}
+
+func (a *Atlas) AtTown(target string, p Position) bool {
+	n, ok := Town(target)
+	return ok && p.Map == n.Map && a.Valid(p) && a.townReach[target][p.Cell]
+}
+
+func (a *Atlas) Label(zone string) string {
+	if z := a.zones[zone]; z != nil {
+		return z.Label
+	}
+	return ""
+}
+
+// A release includes the exact home cells in addition to the menu entries.
+func Homes() map[string]Position {
+	out := map[string]Position{}
+	for _, n := range towns {
+		if n.Allows("home") {
+			out[n.Map] = Home(n.Map)
+		}
+	}
+	return out
+}

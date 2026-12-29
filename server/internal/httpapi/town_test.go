@@ -15,6 +15,8 @@ func TestTownCartItemIdentity(t *testing.T) {
 	}{
 		{"", true, 0},
 		{`,"kind":5415`, true, 5415},
+		{`,"kind":0`, false, 0},
+		{`,"kind":-20`, false, 0},
 		{`,"kind":"5415"`, false, 0},
 		{`,"kind":5415,"kind":5415`, false, 0},
 		{`,"kind":null`, false, 0},

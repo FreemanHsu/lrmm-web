@@ -7,6 +7,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"lrmm/internal/maps"
+
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
 )
@@ -177,8 +179,9 @@ type Drop struct {
 
 // Change describes one character's post-step state with its pre-step asset version.
 type Change struct {
-	TownTarget string `json:"-"` // resolved guide or checkpoint attendant
-	TownPass   string `json:"-"` // exact instance presented, never consumed
+	TownOrigin maps.Position `json:"-"`
+	TownTarget string        `json:"-"` // resolved guide or checkpoint attendant
+	TownPass   string        `json:"-"` // exact instance presented, never consumed
 	// Resolved instance proved to the NPC. No client-selected expiry or charge.
 	PassageID    string `json:"-"`
 	ScrollTarget string `json:"-"`

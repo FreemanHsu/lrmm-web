@@ -218,6 +218,12 @@ func validLine(raw json.RawMessage) bool {
 		if d.Decode(&value) != nil || string(value) == "null" {
 			return false
 		}
+		if key == "kind" {
+			var kind int
+			if json.Unmarshal(value, &kind) != nil || kind <= 0 {
+				return false
+			}
+		}
 	}
 	return seen["slot"] && seen["qty"] && seen["price"]
 }

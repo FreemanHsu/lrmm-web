@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"lrmm/content"
+	"lrmm/internal/maps"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -58,6 +59,9 @@ func EquipmentSlot(kind int) string { return equipmentSlot(kind) }
 func CompatibleInventory(a Assets) bool { return validInventory(a) }
 
 func validInventory(a Assets) bool {
+	if a.Home != "" && (a.Home == "057" || maps.Home(a.Home).Map != a.Home) {
+		return false
+	}
 	if !validMaterialMiss(a.MaterialMiss) || !validMedicineReady(a.MedicineReady) || a.Points < 0 || len(a.Bag) > 80 || len(a.Vault) > 80 || len(a.Gear) > 8 {
 		return false
 	}

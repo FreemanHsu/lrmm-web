@@ -49,8 +49,10 @@ type zone struct {
 }
 
 type Atlas struct {
-	passages map[string]Passage
-	zones    map[string]*zone
+	passages  map[string]Passage
+	townOnly  map[string]bool // additional layer 254 arrivals, by map
+	townReach map[string]map[Cell]bool
+	zones     map[string]*zone
 }
 
 func Digest() string { return fmt.Sprintf("%x", sha256.Sum256(publication)) }
@@ -118,6 +120,9 @@ func decode(data []byte) (*Atlas, error) {
 		}
 	}
 	if err := a.registerPassages(); err != nil {
+		return nil, err
+	}
+	if err := a.registerTowns(); err != nil {
 		return nil, err
 	}
 	return a, nil

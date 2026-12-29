@@ -372,7 +372,10 @@ func use(a *maps.Atlas, ch *store.Change, cmd Command) string {
 		c.Head = store.DyeColor(kind)
 		ch.Op.Result = "已使用" + Name(kind)
 	case 431, 8593:
-		home := maps.Position{Map: "057", Cell: maps.Cell{91, 110}, Layer: 254}
+		home := maps.Home("")
+		if kind == 8593 {
+			home = maps.Home(b.Home)
+		}
 		if c.Map == home.Map && (kind == 431 || c.Cell == home.Cell) {
 			return "ALREADY_HOME"
 		}
@@ -384,7 +387,7 @@ func use(a *maps.Atlas, ch *store.Change, cmd Command) string {
 		}
 		c.Map, c.Cell, c.EntryLayer = home.Map, home.Cell, home.Layer
 		c.PositionRevision++
-		ch.Op.Result = "已返回马吉利塔"
+		ch.Op.Result = "已返回" + a.Label(home.Map)
 	default:
 		return "INVALID_TARGET"
 	}

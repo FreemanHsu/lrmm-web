@@ -95,5 +95,6 @@ func townAction(a *maps.Atlas, ch *store.Change, r Request) string {
 		return "INVALID_ACTION"
 	}
 	ch.TownTarget = n.Target
+	ch.TownOrigin = position(c)
 	return ""
 }
