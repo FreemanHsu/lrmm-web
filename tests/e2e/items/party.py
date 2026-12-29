@@ -36,7 +36,7 @@ def race(pages, fight, uid):
     url = ui.BASE+'/api/game'
     for p in pages:
         assert p.locator('#drop-list').input_value() == uid
-        p.route(url,held.append,times=1)
+        p.route(url,lambda route: held.append(route),times=1)
     # Both requests originate from real clicks on this very drop. Hold
     # delivery until both browsers have committed to their selection.
     with a.expect_response(url) as first, b.expect_response(url) as second:
