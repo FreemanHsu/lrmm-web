@@ -139,9 +139,12 @@ def tickets(pages, route):
     ids = [world.state(p)['player'] for p in pages]
     for p in pages:
         dismiss(p)
-    team.join(a,b,ids[1])
+    team.act(a,'create')
     group = social.view(a)['party']['id']
     assert group
+    assert team.check_roster(a,ids[:1],ids[0],group)['mode'] == 'round'
+    team.check_roster(b,[])
+    team.join(a,b,ids[1])
 
     def roster(mode):
         parties = [team.check_roster(p,ids,ids[0],group) for p in pages]
