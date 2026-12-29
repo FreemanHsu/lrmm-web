@@ -129,7 +129,7 @@ def player(browser, role):
                 walk_to(p,route[index%len(route)])
                 index+=1
                 p.wait_for_timeout(350)
-            battle.victory(p,battle.attack(p,213))
+            battle.victory(p,chain.field_attack(p,213))
     if role=='A':
         main=chain.hunt(p,208,starter)
     else:

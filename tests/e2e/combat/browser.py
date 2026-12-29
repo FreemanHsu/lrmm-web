@@ -63,7 +63,7 @@ def rest(page):
     command(page, 'game-rest')
 
 
-def attack(page, kind, instance=None):
+def attack(page, kind, instance=None, *, submit=None):
     for _ in range(4):
         enemy = choose(page, kind, instance)
         # An attack ACK reserves a target, not a hit. Walk into the
@@ -76,7 +76,7 @@ def attack(page, kind, instance=None):
             page.wait_for_timeout(200)
             world.wait(page, moving='false')
             choose(page, kind, enemy)
-        result = command(page, 'battle-attack', None)
+        result = command(page, 'battle-attack', None) if submit is None else submit(enemy)
         if result.get('code') != 'INVALID_TARGET':
             assert not result.get('code'), result
             return enemy

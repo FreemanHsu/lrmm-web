@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from tests.e2e.campaign.campaign import level, mana, skill
 from tests.e2e.pets import individual
+from tests.e2e.pets.field_order import field_attack, field_order
 from tests.e2e.windows import counter, dismiss, expose, walk_to
 
 chain = individual.chain
@@ -109,7 +110,7 @@ def hatch(p):
         if battle.health(p)[0] < 65:
             battle.rest(p)
         pets.find_patrol(p, 2, pets.PATROLS[2][:])
-        enemy = battle.attack(p, 2)
+        enemy = field_attack(p, 2)
         battle.victory(p, enemy)
         ball = collect(p, 100002, enemy, n)
         if ball:
@@ -140,39 +141,6 @@ def prepare(p):
     dismiss(p)
     record('training', level=rank, xp=battle.xp(p), balance=market.gold(p),
            allies=[v['level'] for v in pets.roster(p) if v['place']=='team'])
-
-
-def field_order(p, control, expected, valid):
-    # A hit can settle between rendering an enabled button and clicking
-    # it. Only a definitive rejection allows a new decision on fresh data.
-    zone = world.state(p)['map']
-    requests, current = set(), 0
-    for attempt in range(3):
-        if attempt:
-            assert world.state(p)['map']==zone and battle.health(p)[0]>0
-            if not valid():
-                record('stale cancelled',control=control,order=expected,retries=attempt-1)
-                return None
-        with p.expect_response(ui.BASE+'/api/game') as ack:
-            result = command(p,control,None)
-        reply = ack.value
-        body = reply.request.post_data_json
-        assert all(body.get(k)==v for k,v in expected.items())
-        sent = body['asset_version']
-        assert sent>=current and body['request_id'] not in requests
-        requests.add(body['request_id'])
-        if attempt:
-            record('stale retry',control=control,order=expected,attempt=attempt,sent=sent)
-        if reply.status==200:
-            assert not result.get('code') and result['request_id']==body['request_id']
-            return result
-        assert reply.status==409 and result==dict(code='STALE_ASSETS',committed=False), result
-        current = snapshot(p)['game']['version']
-        assert current > sent
-        p.wait_for_function("v=>Number(document.querySelector('#battle-panel').dataset.version)>=v",
-                            arg=current,timeout=6000)
-        record('stale rejected',control=control,order=expected,sent=sent,current=current,**result)
-    raise AssertionError(('three consecutive stale rejections',control,expected))
 
 
 def cast(p, key, enemy=None):
@@ -252,7 +220,7 @@ def field_training(p, child):
         if mana(p)[0] >= 20 and cast(p,'focus'):
             dismiss(p, only=('skills',))
         before = battle.xp(p)
-        enemy = battle.attack(p, 257)
+        enemy = field_attack(p, 257)
         battle.victory(p, enemy)
         assert battle.xp(p)>before and world.state(p)['map']=='006'
         n += 1
@@ -323,7 +291,7 @@ def duel(p, enemy):
     before = battle.xp(p)
     start = time.monotonic()
     orders = Counter()
-    assert battle.attack(p,231,enemy) == enemy
+    assert field_attack(p,231,enemy) == enemy
     target = p.locator(f'#monster-list option[value="{enemy}"]')
     while battle.xp(p) == before:
         assert time.monotonic()-start < 170, ('snail timeout',orders,battle.health(p))
@@ -334,7 +302,7 @@ def duel(p, enemy):
                 break
             assert target.count(), 'lost sight before receiving credit'
             dismiss(p)
-            assert battle.attack(p,231,enemy) == enemy
+            assert field_attack(p,231,enemy) == enemy
             orders['retarget'] += 1
             continue
         hp, cap = battle.health(p)

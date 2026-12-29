@@ -10,6 +10,7 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from tests.e2e.pets import browser as pets
+from tests.e2e.pets.field_order import field_attack, field_order
 from tests.e2e.windows import counter, dismiss, expose, talk, walk_to
 
 battle, market, world, ui = pets.battle, pets.market, pets.world, pets.ui
@@ -144,8 +145,13 @@ def prepare(p, kind):
     if kind==208:
         # These patrols attack on sight. Resting at a spawn invites another hit.
         while battle.health(p)[0] < 106 and market.count(p,8344):
-            market.choose(p,8344)
-            command(p,'item-use')
+            before = market.count(p,8344)
+            item = market.choose(p,8344)
+            def needed():
+                assert market.count(p,8344)==before and market.choose(p,8344)==item
+                return battle.health(p)[0]<106 and p.locator('#item-use').is_enabled()
+            receipt = field_order(p,'item-use',dict(action='use',target=item),needed)
+            assert receipt and market.count(p,8344)==before-1
             record('potion', remaining=market.count(p,8344), hp=battle.health(p))
     elif battle.health(p)[0] < (battle.health(p)[1] if kind==219 else 105 if kind==194 else 85):
         battle.rest(p)
@@ -158,7 +164,9 @@ def hunt(p, kind, starter, train=None, *, zone="006", patrol=None):
     picked = None
     for n in range(1,26):
         while p.locator('#stat-str').is_enabled():
-            command(p, 'stat-str')
+            receipt = field_order(p,'stat-str',dict(action='stat',target='str',amount=1),
+                                  lambda:p.locator('#stat-str').is_enabled())
+            assert receipt
         prepare(p, kind)
         while not p.locator(f'#monster-list option[data-kind="{kind}"]').count():
             assert time.monotonic()-start < 900, (kind,n,'patrol timeout')
@@ -167,7 +175,7 @@ def hunt(p, kind, starter, train=None, *, zone="006", patrol=None):
             index += 1
             p.wait_for_timeout(350)
         before = battle.xp(p)
-        enemy = battle.attack(p, kind)
+        enemy = field_attack(p, kind)
         if kind == 219:
             expose(p, '#assist-potion')
             p.locator('#assist-potion').check()
@@ -193,7 +201,12 @@ def hunt(p, kind, starter, train=None, *, zone="006", patrol=None):
         walk_to(p, cell)
         expose(p,'#drop-list')
         p.locator('#drop-list').select_option(key)
-        command(p, 'drop-pickup')
+        def still_here():
+            candidate = p.locator(f'#drop-list option[value="{key}"][data-kind="{100000+kind}"][data-mine="true"]')
+            assert not any(int(r['kind']) == kind for r in pets.roster(p))
+            return candidate.count()==1 and p.locator('#drop-list').input_value()==key
+        receipt = field_order(p,'drop-pickup',dict(action='pickup',target=key),still_here)
+        assert receipt
         core, = [r for r in pets.roster(p) if int(r['kind']) == kind]
         assert core['place'] == 'pocket' and core['state']=='石化' and core['hp']==core['maxHp'] and core['mp']==core['maxMp']
         assert not p.locator(f'#drop-list option[value="{key}"]').count()
