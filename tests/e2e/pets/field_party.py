@@ -151,6 +151,46 @@ def cast(p, slot, uid, enemy=None):
     return clocks
 
 
+def escort(p, team):
+    # Recruit cores start at Lv.1. Build up their HP with the hero taking
+    # aggro first, then test a separate target with only the three pets.
+    for _ in range(2):
+        enemy = readiness(p, 213)
+        before = battle.xp(p)
+        battle.victory(p, battle.attack(p, 213, enemy))
+        assert battle.xp(p) > before and world.state(p)['map'] == '006'
+        assert all(int(pets.byid(p, uid)['level']) > 1 for uid in team)
+        record('escorted', enemy=enemy, pets=pets.roster(p))
+
+
+def care(p):
+    for pet in pets.roster(p):
+        if pet['place'] != 'team':
+            continue
+        hp = int(pet['effectiveHp'])
+        assert hp > 0, ('fallen during field test', pet)
+        if hp >= 48:
+            continue
+        # The roster option exposes effective HP but only the unscaled maximum.
+        state = p.context.request.get(ui.BASE + '/api/state').json()['world']
+        active, = [v for v in state['game']['pets']['list'] if v['id'] == pet['id']]
+        if active['effective_hp'] == active['effective_max_hp']:
+            continue
+        before = market.count(p, 8344)
+        receipt = pets.pet(p, pet['id'], 'hp')
+        assert '恢复' in receipt['result'] and market.count(p, 8344) == before - 1
+        record('field potion', kind=pet['kind'], remaining=before-1, result=receipt['result'])
+
+
+def finish(p, enemy):
+    deadline = time.monotonic() + 45
+    while p.locator(f'#monster-list option[value="{enemy}"]').count():
+        assert time.monotonic() < deadline, ('timed out attacking', enemy)
+        care(p)
+        p.wait_for_timeout(150)
+    battle.victory(p, enemy)
+
+
 def spells_and_stop(p, team, effects):
     enemy = readiness(p, 213)
     near(p, 213, enemy)
@@ -165,6 +205,7 @@ def spells_and_stop(p, team, effects):
         assert len(sequence) == 2 and sequence[0] == 'cast' and sequence[1] in expected, sequence
         record('cast outcome', pet=actor, outcome=sequence[1])
     reachable_controls(p)
+    care(p)
     choose_team(p, team)
     with p.expect_response(lambda r: r.url == ui.BASE + '/api/game' and r.status == 200 and
                            r.request.post_data_json['action'] == 'group_attack') as ack:
@@ -181,8 +222,10 @@ def spells_and_stop(p, team, effects):
                    for e in effects.values())
     record('group stopped', target=enemy, version=stop['version'], attacks=attacks)
     ui.shot(p, 'stopped')
+    care(p)
+    choose_team(p, team)
     before = battle.xp(p)
-    battle.victory(p, battle.attack(p, 213, enemy))
+    finish(p, battle.attack(p, 213, enemy))
     assert battle.xp(p) > before
     hits = [e for e in effects.values() if e['kind'] == 'hit' and e['target'] == enemy and not e.get('skill')]
     assert hits[-1]['dead'] and all(e['source'] in team for e in hits)
@@ -193,23 +236,33 @@ def spells_and_stop(p, team, effects):
     p.locator('#battle-panel[data-fighter=all]').wait_for(state='attached')
 
 
-def watch_return_fire(p, dragon, effects):
-    readiness(p, 257)
-    # Approach by the visible western meadow, then choose an enemy beyond
-    # melee distance. The spell must resolve before the first retaliation.
+def ranged_patrol(p, dragon):
+    # A patrol can cover two cells while opening the skill window and
+    # casting. Watch it finish a stride and pause before aiming from afar.
     for cell in [None, *MEADOW]:
         if cell:
             walk_to(p, cell)
         p.wait_for_timeout(500)
-        w = p.context.request.get(ui.BASE + '/api/state').json()['world']
-        pos, = [v['cell'] for v in w['pets'] if v['id'] == dragon]
-        candidates = [v for v in w.get('monsters') or [] if v['kind'] == 257 and v['hp'] and
-                      4 <= max(abs(x-y) for x, y in zip(pos, v['cell'])) <= 6]
-        if candidates:
-            break
-    else:
-        raise AssertionError('no ranged patrol in the meadow')
-    enemy = battle.choose(p, 257, candidates[0]['id'])
+        prior, moving = {}, set()
+        for _ in range(16):
+            w = p.context.request.get(ui.BASE + '/api/state').json()['world']
+            pos, = [v['cell'] for v in w['pets'] if v['id'] == dragon]
+            patrol = {v['id']: v['cell'] for v in w.get('monsters') or []
+                      if v['kind'] == 257 and v['hp']}
+            for uid, dst in patrol.items():
+                distance = max(abs(x-y) for x, y in zip(pos, dst))
+                if uid in moving and dst == prior[uid] and 4 <= distance <= 6:
+                    record('ranged aim', target=uid, pet_cell=pos, monster_cell=dst, distance=distance)
+                    return battle.choose(p, 257, uid)
+            moving = {uid for uid in patrol if uid in prior and patrol[uid] != prior[uid]}
+            prior = patrol
+            p.wait_for_timeout(500)
+    raise AssertionError('no paused ranged patrol in the meadow')
+
+
+def watch_return_fire(p, dragon, effects):
+    readiness(p, 257)
+    enemy = ranged_patrol(p, dragon)
     cast(p, 2, dragon, enemy)
     p.wait_for_timeout(2200)
     incoming = [e for e in effects.values() if e['source'] == enemy and e['target'] == dragon
@@ -222,7 +275,7 @@ def watch_return_fire(p, dragon, effects):
 
 def complete_hunt(p, kind, enemy, effects):
     xp, start = battle.xp(p), time.monotonic()
-    battle.victory(p, battle.attack(p, kind, enemy))
+    finish(p, battle.attack(p, kind, enemy))
     assert world.state(p)['map'] == '006' and battle.xp(p) > xp
     outgoing = [e for e in effects.values() if e['target'] == enemy and e['kind'] == 'hit']
     assert outgoing[-1].get('dead')
@@ -247,6 +300,7 @@ def reconcile(cid, team, effects):
     for row in captures:
         assert row['zone'] == '003' and row['version'] < row['picked'] and not row['ground'] and not row['retired']
     hunts = [e for e in world.events if e['action'] == 'party hunt']
+    assert [r['kill'] for r in rows[-5:-3]] == [e['enemy'] for e in world.events if e['action'] == 'escorted']
     assert [r['species'] for r in rows[-3:]] == [213, 257, 208] == [e['kind'] for e in hunts]
     for row, hunt in zip(rows[-3:], hunts):
         assert row['kill'] == hunt['target'] and row['version'] == hunt['hits'][-1]['version']
@@ -272,6 +326,7 @@ def run(browser):
     team = create_team(p)
     move_team(p, team)
     chain.depart(p)
+    escort(p, team)
     spells_and_stop(p, team, effects)
     enemy = watch_return_fire(p, team[1], effects)
     complete_hunt(p, 257, enemy, effects)
