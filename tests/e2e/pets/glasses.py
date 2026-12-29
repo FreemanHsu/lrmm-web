@@ -74,7 +74,16 @@ def collect(p, kind, enemy, n):
     expose(p, '#drop-list')
     p.locator('#drop-list').select_option(drop)
     ui.shot(p, f'ground-{kind}-{n}')
-    receipt = command(p, 'drop-pickup')
+    def still_here():
+        same = p.locator(f'#drop-list option[value="{drop}"][data-kind="{kind}"][data-mine="true"]')
+        assert same.count()==1 and p.locator('#drop-list').input_value()==drop
+        assert p.locator('#game-auto').get_attribute('aria-pressed')=='false'
+        assert {v['id'] for v in pets.roster(p)}==before
+        if kind==GLASSES:
+            assert market.count(p,kind)==0 and same.get_attribute('data-qty')=='1'
+        return p.locator('#drop-pickup').is_enabled()
+    receipt = field_order(p,'drop-pickup',dict(action='pickup',target=drop),still_here)
+    assert receipt
     assert not p.locator(f'#drop-list option[value="{drop}"]').count()
     if kind == GLASSES:
         assert market.count(p, kind) == 1
@@ -133,7 +142,40 @@ def prepare(p):
            allies=[v['level'] for v in pets.roster(p) if v['place']=='team'])
 
 
-def cast(p, key):
+def field_order(p, control, expected, valid):
+    # A hit can settle between rendering an enabled button and clicking
+    # it. Only a definitive rejection allows a new decision on fresh data.
+    zone = world.state(p)['map']
+    requests, current = set(), 0
+    for attempt in range(3):
+        if attempt:
+            assert world.state(p)['map']==zone and battle.health(p)[0]>0
+            if not valid():
+                record('stale cancelled',control=control,order=expected,retries=attempt-1)
+                return None
+        with p.expect_response(ui.BASE+'/api/game') as ack:
+            result = command(p,control,None)
+        reply = ack.value
+        body = reply.request.post_data_json
+        assert all(body.get(k)==v for k,v in expected.items())
+        sent = body['asset_version']
+        assert sent>=current and body['request_id'] not in requests
+        requests.add(body['request_id'])
+        if attempt:
+            record('stale retry',control=control,order=expected,attempt=attempt,sent=sent)
+        if reply.status==200:
+            assert not result.get('code') and result['request_id']==body['request_id']
+            return result
+        assert reply.status==409 and result==dict(code='STALE_ASSETS',committed=False), result
+        current = snapshot(p)['game']['version']
+        assert current > sent
+        p.wait_for_function("v=>Number(document.querySelector('#battle-panel').dataset.version)>=v",
+                            arg=current,timeout=6000)
+        record('stale rejected',control=control,order=expected,sent=sent,current=current,**result)
+    raise AssertionError(('three consecutive stale rejections',control,expected))
+
+
+def cast(p, key, enemy=None):
     row = skill(p, key)
     if int(row['remaining']) or not int(row['level']) or mana(p)[0] < int(row['mp']):
         return False
@@ -141,8 +183,26 @@ def cast(p, key):
     p.locator('#skill-list').select_option(key)
     if p.locator('#skill-cast').is_disabled():
         return False
-    result = command(p, 'skill-cast', None)
-    if result.get('code') == 'INVALID_TARGET' and key == 'stun':
+    expected = dict(action='cast', key=key)
+    if key=='stun':
+        assert enemy
+        expected['target']=enemy
+    def legal():
+        if enemy and p.locator('#battle-panel').get_attribute('data-target')!=enemy:
+            return False
+        if key=='stun' and not can_stun(p,enemy):
+            return False
+        hp,cap = battle.health(p)
+        if key=='heal' and hp>cap-60:
+            return False
+        fresh = skill(p,key)
+        return (p.locator('#skill-list').input_value()==key and not int(fresh['remaining'])
+                and int(fresh['level'])>0 and mana(p)[0]>=int(fresh['mp'])
+                and p.locator('#skill-cast').is_enabled())
+    if enemy and not legal():
+        return False
+    result = field_order(p,'skill-cast',expected,legal)
+    if result is None:
         return False
     assert not result.get('code'), result
     p.wait_for_timeout(750)
@@ -216,14 +276,27 @@ def field_training(p, child):
     return n
 
 
-def use(p, kind):
+def use(p, kind, enemy):
     before = market.count(p, kind)
     assert before > 0, ('supplies exhausted', kind)
     market.panel(p)
-    market.choose(p, kind)
-    command(p, 'item-use')
+    uid = market.choose(p, kind)
+    def needed():
+        assert market.count(p,kind)==before
+        if p.locator('#battle-panel').get_attribute('data-target')!=enemy:
+            return False
+        if (battle.health(p)[0]>=75 if kind==8344 else mana(p)[0]>=9):
+            return False
+        assert market.choose(p,kind)==uid
+        return p.locator('#item-use').is_enabled()
+    receipt = field_order(p,'item-use',dict(action='use',target=uid),needed)
     market.panel(p, False)
+    if receipt is None:
+        assert market.count(p, kind) == before
+        return False
+    assert not receipt.get('code'), receipt
     assert market.count(p, kind) == before-1
+    return True
 
 
 def snail(p):
@@ -267,16 +340,16 @@ def duel(p, enemy):
         hp, cap = battle.health(p)
         mp = mana(p)[0]
         if hp < 75:
-            use(p,8344)
-            orders['hp'] += 1
-        elif hp <= cap-60 and cast(p,'heal'):
+            if use(p,8344,enemy):
+                orders['hp'] += 1
+        elif hp <= cap-60 and cast(p,'heal',enemy):
             orders['heal'] += 1
         elif mp < 9:
-            use(p,8345)
-            orders['mp'] += 1
-        elif cast(p,'focus'):
+            if use(p,8345,enemy):
+                orders['mp'] += 1
+        elif cast(p,'focus',enemy):
             orders['focus'] += 1
-        elif can_stun(p,enemy) and cast(p,'stun'):
+        elif can_stun(p,enemy) and cast(p,'stun',enemy):
             orders['stun'] += 1
         else:
             p.wait_for_timeout(280)
@@ -494,7 +567,10 @@ def reconcile(cid, child, uid, trained, saved):
                 learn=sum(v['fee'] for v in events('learn')))
     income = sum(r['gp'] for r in rows)
     assert int(ledger['wallet'])==int(saved['hero']['gold'])==1000+income-sum(fees.values())
+    rejected, retried, cancelled = (len(events('stale '+n)) for n in ('rejected','retry','cancelled'))
+    assert rejected == retried+cancelled
     return dict(kills=len(rows), training=trained, snails=len(events('snail')), fees=fees, income=income,
+                stale_rejected=rejected, stale_retried=retried, stale_cancelled=cancelled,
                 wallet=ledger['wallet'], hero_level=ledger['level'], child=child, gear=uid, pickup=pickup,
                 worn_ms=wear[-1], return_slot=off['slot'], aim_before=on['base'], aim_equipped=on['aim'])
 
