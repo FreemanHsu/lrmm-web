@@ -183,6 +183,7 @@ BROWSER_SUITES = {
     's17': ('tests/e2e/pets/selection.py', 'A'),
     's17b': ('tests/e2e/pets/field_party.py', 'A'),
     's17c': ('tests/e2e/pets/glasses.py', 'A'),
+    's17d': ('tests/e2e/pets/field_notes.py', 'A'),
     's16c': ('tests/e2e/pets/journal.py', 'A'),
     's16d': ('tests/e2e/pets/branches.py', 'AB'),
     's16': ('tests/e2e/pets/individual.py', 'A'),
