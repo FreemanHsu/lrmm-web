@@ -272,7 +272,7 @@ func TestPostgresBrowserContract(t *testing.T) {
 		t.Fatal("missing stream")
 	}
 	rd.ReadString('\n')
-	event := func(id string, kind string) {
+	event := func(id string, kind string) session.Event {
 		t.Helper()
 		frame, _ := rd.ReadString('\n')
 		line, _ := rd.ReadString('\n')
@@ -281,6 +281,7 @@ func TestPostgresBrowserContract(t *testing.T) {
 		if frame != "id: "+id+"\n" || end != "\n" || json.Unmarshal([]byte(strings.TrimPrefix(line, "data: ")), &e) != nil || e.ID != e.State.LastEventID || e.Type != kind || e.Version != e.ID {
 			t.Fatalf("bad event %s", id)
 		}
+		return e
 	}
 	call("state", nil, 200)
 	create := map[string]any{"epoch": epoch, "version": version, "selection_id": list, "request_id": "lost", "slot": 0, "template": "1", "name": randomID()}
@@ -321,11 +322,26 @@ func TestPostgresBrowserContract(t *testing.T) {
 	if menu["near"] != false || menu["target"] != "shop" || menu["branch"] != "" || menu["revision"] == nil || len(menu) != 5 {
 		t.Fatal("invalid NPC menu", menu)
 	}
+	checkContact := func(id string, acknowledged map[string]any) {
+		t.Helper()
+		game := event(id, "world").State.World["game"].(map[string]any)
+		c := game["contact"].(map[string]any)
+		if game["contact_seq"] != acknowledged["revision"] || len(c) != len(acknowledged) {
+			t.Fatal("unmatched contact projection")
+		}
+		for k, v := range acknowledged {
+			if c[k] != v {
+				t.Fatal("contact projection", k)
+			}
+		}
+	}
+	checkContact("5", menu)
 	dialog["action"], dialog["branch"], dialog["contact_revision"] = "choose", "buy", menu["revision"]
 	selected := call("npc", dialog, 200)
 	if selected["revision"] == menu["revision"] || selected["branch"] != "buy" {
 		t.Fatal("unconfirmed selection", selected)
 	}
+	checkContact("6", selected)
 	order := map[string]any{"epoch": epoch, "entry_generation": 1, "version": 4, "asset_version": 0,
 		"action": "buy", "request_id": "remote", "contact_revision": selected["revision"]}
 	if call("game", order, 409)["code"] != "TOO_FAR" {
@@ -334,6 +350,11 @@ func TestPostgresBrowserContract(t *testing.T) {
 	dialog["action"], dialog["branch"], dialog["contact_revision"] = "close", "", selected["revision"]
 	if call("npc", dialog, 200)["closed"] != true || call("game", order, 409)["code"] != "STALE_NPC" {
 		t.Fatal("NPC selection not retired")
+	}
+	closed := event("7", "world").State.World["game"].(map[string]any)
+	if closed["contact"] != nil || closed["contact_seq"].(float64) <= selected["revision"].(float64) ||
+		closed["economy"].(map[string]any)["counter"] != nil {
+		t.Fatal("contact or personal quote retained after closure")
 	}
 	logout := map[string]any{"epoch": epoch, "version": 4, "entry_generation": 1, "request_id": "leave"}
 	if call("logout", logout, 200)["revoked"] != true {
