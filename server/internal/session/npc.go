@@ -43,6 +43,9 @@ func (l *lease) servicePoint(target string) (foot maps.Cell, near, found bool) {
 		stop, ok := a.Stop(c.Map)
 		return stop.Cell, nearStation(a, c), ok
 	}
+	if n, ok := maps.Town(target); ok && n.Map == c.Map {
+		return n.Foot, economy.NearTown(a, c, n), true
+	}
 	if strings.HasPrefix(target, "passage:") {
 		if p := passageAt(a, c); p != nil && p.Target == target {
 			return p.Foot, p.Near, true
@@ -82,7 +85,27 @@ func (l *lease) branchAllowed(branch string) bool {
 			return ok
 		}
 	}
+	if n, ok := maps.Town(target); ok {
+		return n.Map == l.actor.Map && n.Allows(branch)
+	}
 	return strings.HasPrefix(target, "quest:") && branch == "quest"
+}
+
+// The HTTP result and the scene stream can arrive in either order. Keep a
+// tombstone even after close, so a late response cannot reopen the old page.
+func (l *lease) replaceContact(next *npcContact) {
+	l.contactSeq = l.service.contactSeq.Add(1)
+	if next != nil {
+		next.Revision = l.contactSeq
+	}
+	l.contact = next
+	l.dirty = true
+}
+
+func (l *lease) clearContact() {
+	if l.contact != nil {
+		l.replaceContact(nil)
+	}
 }
 
 // Run for every accepted step, not only on requests. Walking away and
@@ -95,15 +118,18 @@ func (l *lease) refreshContact() {
 	if !l.state.Ready || n.epoch != l.state.Epoch || n.entry != l.state.EntryGeneration ||
 		n.zone != l.actor.Map || n.actor != l.actor.ID || l.actor.Stats.HP <= 0 ||
 		len(l.streams) == 0 || l.service.now().UnixMilli() >= n.Expires {
-		l.contact = nil
+		l.clearContact()
 		return
 	}
 	foot, near, ok := l.servicePoint(n.Target)
 	if !ok || !economy.Within(l.actor.Cell, foot, dialogRange) || n.Near && !near {
-		l.contact = nil
+		l.clearContact()
 		return
 	}
-	n.Near = near
+	if n.Near != near {
+		n.Near = near
+		l.dirty = true
+	}
 }
 
 func (l *lease) npc(r Request) Result {
@@ -140,19 +166,21 @@ func (l *lease) npc(r Request) Result {
 			if r.Branch != "" {
 				return failure(422, "INVALID_REQUEST")
 			}
-			l.contact = nil
+			l.clearContact()
 			return Result{200, map[string]bool{"closed": true}}
 		}
 		if !l.branchAllowed(r.Branch) {
 			return failure(422, "INVALID_TARGET")
+		}
+		if code := l.townChoice(r.Target, r.Branch); code != "" {
+			return failure(409, code)
 		}
 		next = *l.contact
 		next.Branch = r.Branch
 	default:
 		return failure(422, "INVALID_ACTION")
 	}
-	next.Revision = l.service.contactSeq.Add(1)
-	l.contact = &next
+	l.replaceContact(&next)
 	// Return a copy. HTTP encoding happens after releasing the lease lock.
 	return Result{200, next}
 }
@@ -206,6 +234,16 @@ func (l *lease) checkService(r Request) string {
 		return l.requireContact("pet", "pet", r.ContactRevision)
 	case "quest_start", "quest_finish":
 		return l.requireContact("quest:"+r.Target, "quest", r.ContactRevision)
+	case "set_home":
+		if !strings.HasPrefix(r.NPC, "home:") {
+			return "NPC_REQUIRED"
+		}
+		return l.requireContact(r.NPC, "home", r.ContactRevision)
+	case "journey":
+		if !strings.HasPrefix(r.NPC, "guide:") {
+			return "NPC_REQUIRED"
+		}
+		return l.requireContact(r.NPC, "to:"+r.Target, r.ContactRevision)
 	case "passage":
 		if !strings.HasPrefix(r.NPC, "passage:") {
 			return "NPC_REQUIRED"

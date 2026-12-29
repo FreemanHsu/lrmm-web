@@ -140,6 +140,7 @@ type Service struct {
 
 type lease struct {
 	contact         *npcContact
+	contactSeq      int64 // Last published selection or invalidation, private to this lease.
 	effects         []combat.Effect
 	autoPotionAt    int64
 	edition         int64

@@ -83,6 +83,12 @@ func NearVault(a *maps.Atlas, c store.Character) bool {
 	return storage.near(a, c)
 }
 
+// Town service points can lie on the walkable side of a blocked sprite.
+// Require both the visible foot and an actual path to the published point.
+func NearTown(a *maps.Atlas, c store.Character, n maps.TownNPC) bool {
+	return Within(c.Cell, n.Foot, 3) && Near(a, c, n.Map, n.Point)
+}
+
 func Within(from, to maps.Cell, steps int) bool {
 	for axis, v := range to {
 		if delta := v - from[axis]; delta < -steps || delta > steps {

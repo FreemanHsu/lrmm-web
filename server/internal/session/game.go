@@ -93,7 +93,13 @@ func (l *lease) gameView() map[string]any {
 	for _, v := range a.Bag {
 		bag = append(bag, item{v, economy.Name(v.Kind)})
 	}
+	// Walking updates Near in place. Never publish the lease-owned pointer.
+	var contact any
+	if l.contact != nil {
+		contact = *l.contact
+	}
 	return map[string]any{
+		"contact": contact, "contact_seq": l.contactSeq, "home": maps.Home(a.Home),
 		"skills": l.skills, "quests": quests.View(l.service.atlas, c, a),
 		"pets":    pets.View(l.service.atlas, c, a),
 		"economy": economy.View(l.service.atlas, c, a, l.service.now().UnixMilli()),
@@ -111,8 +117,7 @@ func (l *lease) observe(now int64) {
 	}
 	// Send one fresh clock projection even in quiet zones without a shop.
 	if l.contact != nil && now >= l.contact.Expires {
-		l.contact = nil
-		l.dirty = true
+		l.clearContact()
 	}
 	// Expiration and the strict same-kind medicine interval are absolute.
 	// An idle player receives exactly one fresh projection at each boundary.
@@ -345,6 +350,10 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		}
 	}
 	switch r.Action {
+	case "set_home", "journey":
+		if code := townAction(s.atlas, &ch, r); code != "" {
+			return failure(409, code)
+		}
 	case "passage":
 		if code := passage(s.atlas, &ch, r); code != "" {
 			return failure(409, code)
@@ -560,7 +569,7 @@ func (l *lease) acceptGame(ch store.Change) {
 	}
 	l.settlementEffects(ch)
 	if ch.Reason == "revival" || position(l.actor) != position(ch.Hero) || ch.Hero.Stats.HP <= 0 {
-		l.contact = nil
+		l.clearContact()
 	}
 	l.endTrade()
 	s := l.service
