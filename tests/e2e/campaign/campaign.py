@@ -216,31 +216,71 @@ def field_supplies(balance):
     raise ValueError('insufficient field reserve')
 
 
-def field(g):
-    a,b=g.pages
+def first_chain(g):
+    a=g.a
     if quest(a,2)['state']=='0':
         submit(g,2)
         if not market.count(a,357):
             assert g.cmd('quest-submit',status=409)['code']=='QUEST_MATERIAL'
-    assert quest(a,2)['state']=='1'
-    g.walk('023')
-    g.move(35,171)
-    farm(g,197,lambda:market.count(a,357) and market.count(a,5917))
-    submit(g,2)
-    g.mark('first quest chain complete')
-    pets.home(a)
+    if quest(a,2)['state']=='1':
+        g.walk('023')
+        g.move(178,134)
+        farm(g,197,lambda:market.count(a,357) and market.count(a,5917))
+        submit(g,2)
+        g.mark('first quest chain complete')
+    assert quest(a,1)['state']==quest(a,2)['state']=='2'
+    if world.state(a)['map']!='057':pets.home(a)
+
+def rare_sale(g):
+    a=g.a
+    # A paused unsubmitted draft can be discarded by an ordinary page
+    # reload. Verify the same login, version, wallet and stock before retry.
+    gold,stock=market.gold(a),market.count(a,5917)
+    assert stock>0
+    if 'campaign' in g.failures:
+        version=a.locator('#battle-panel').get_attribute('data-version')
+        g.snapshot()
+        assert a.locator('#battle-panel').get_attribute('data-version')==version
+        assert market.gold(a)==gold and market.count(a,5917)==stock
+        g.mark('sale inventory verified on reload',version=version,gp=gold,qty=stock)
+    counter(a,'shop','sell')
+    slot=a.locator('#shop-sell input[data-kind="5917"]').first.get_attribute('data-slot')
+    market.basket(a,slot,1,side='sell')
+    requests=ui.paths['/api/game']
+    a.locator('#sell-submit').click()
+    dialog=a.locator('dialog[open] #rare-sale')
+    dialog.wait_for()
+    assert '55' in dialog.inner_text()
+    for selector in ('#sell-cancel','#sell-confirm'):
+        dialog.locator(selector).click(trial=True)
+    ui.shot(a,'rare-sale-review')
+    dialog.locator('#sell-cancel').click()
+    dialog.wait_for(state='hidden')
+    assert ui.paths['/api/game']==requests and market.gold(a)==gold and market.count(a,5917)==stock
+    market.panel(a,False)
+    # S4 independently re-quotes, cancels, sells and recovers a batch buy.
     market.shop(a)
-    market.storage(a)
+    assert market.gold(a)==gold+55-125 and market.count(a,5917)==stock-1
+    g.mark('sale and purchase reconciled',before=gold,after=market.gold(a),sold=1)
+
+def supplies(g):
+    a=g.a
     before=market.gold(a)
     order=field_supplies(before)
     buy(g,order)
     assert market.gold(a)==before-sum(PRICE[k]*v for k,v in order.items())
     g.mark('field supplies',budget=before,order=order,remaining=market.gold(a))
+
+def starter_pet(g):
+    a=g.a
     g.cmd('pet-grant-2')
     g.starter=next(v['id'] for v in pets.roster(a) if v['kind']=='2' and v['state']=='正常')
     g.mark('starter claimed')
     pets.pet(a,g.starter,'team',0)
     pets.pet(a,g.starter,'equip')
+
+def solo_pet(g):
+    a,b=g.pages
     world.nav(b,'003')
     g.walk('003')
     world.wait(b,map='003',peers=1,**{'peer-pets':1})
@@ -251,6 +291,9 @@ def field(g):
     assert battle.health(a)[0]==hp[0] or battle.health(a)[0]==battle.health(a)[1]
     pets.pet(a,g.starter,'follow')
     g.mark('independent pet fight')
+
+def three_pets(g):
+    a,b=g.pages
     def find(kind):
         return next((r['id'] for r in pets.roster(a) if int(r['kind'])==kind and r['state']=='石化'),None)
     for kind,slot in [(85,1),(2,2)]:
@@ -272,6 +315,16 @@ def field(g):
     ui.shot(a,'team')
     fight(g,149)
     world.nav(b,'057')
+
+def storage(g):
+    market.storage(g.a)
+
+def field(g):
+    if not hasattr(g,'field_steps'):g.field_steps=set()
+    for step in (first_chain,rare_sale,storage,supplies,starter_pet,solo_pet,three_pets):
+        if step.__name__ in g.field_steps:continue
+        step(g)
+        g.field_steps.add(step.__name__)
 
 def run(g):
     for fn in (start,field):
