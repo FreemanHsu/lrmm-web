@@ -96,6 +96,12 @@ function activate(game,choice,pointer=false){
    if(pointer||!field||field.group||['all','none'].includes(field.mode))return e.chooseMedicine(i.id);
    if(field.mode!=='hero'&&!w.game.pets?.list?.some(p=>p.place==='team'&&p.id===field.mode&&p.hp>0&&!p.petrified))
     return '出战成员已变化，请重新选择。';
+   // Looking at a different companion does not change the fighter. Avoid
+   // consuming a dose until the player resolves that visible ambiguity.
+   if(game.npcs?.desk?.all?.get('pets')?.shell?.hidden===false){
+    const viewed=game.pets.selected();
+    if(viewed&&viewed.id!==field.mode)return e.chooseMedicine(i.id);
+   }
    e.useItem(i.id,field.mode);
    return '';
   }
@@ -254,6 +260,8 @@ class Shortcuts{
   if(this.session!==session){
    clearTimeout(this.readyTimer);
    this.box.close();this.cancelDrag();this.clearNote();
+   this.position.replaceChildren();this.choice.replaceChildren();this.hint.textContent='';
+   this.storage=null;
    this.session=session;this.page=0;this.keys=[];this.stamp='';
    for(const b of this.slots){b.textContent='';b.title='';b.removeAttribute('aria-label')}
    if(!session)return;
@@ -305,7 +313,8 @@ class Shortcuts{
    if(remaining||c?.kind==='use')b.append(make('b',remaining?remaining+'s':String(c.qty)));
    const name=hotkey+' '+(c?.detail||'未绑定')+(c?.skill&&!c.skill.level?' · 未学习':'');
    b.setAttribute('aria-label',name);
-   b.title=name+(c?' · 右键清除，拖动换位，Shift+右键调整':' · 右键设置或拖入药水、技能');
+   b.title=name+(c?.medicine?' · 点击选对象，按键给单独指挥的成员。右键头像切换指挥，左键查看详情。':'')+
+    (c?' · 右键清除，拖动换位，Shift+右键调整':' · 右键设置或拖入药水、技能');
    b.dataset.inactive=String(!c||!!remaining||!!c.skill&&!c.skill.level||c.qty===0||c.kind==='innate'&&!c.pet?.hp);
   });
   if(next<Infinity)this.readyTimer=setTimeout(()=>{if(this.session)this.paint()},next);

@@ -298,6 +298,11 @@ def finish(pages):
     final = [checkpoint(p) for p in pages]
     for p in pages:
         ui.logout(p)
+        for key in ('medicine-title', 'medicine-roster', 'npc-quantity-name', 'npc-text', 'npc-options',
+                    'item-review-detail', 'bank-balance', 'vault-gold'):
+            node = p.locator('#'+key)
+            assert not node.text_content() and not node.get_attribute('title'), key
+        assert not p.locator('#hotbar-editor option').count()
     ledger = reconcile(final,'ledger.json')
     deaths = read_ledger.settlements(ledger)
     save('deaths.json', deaths)

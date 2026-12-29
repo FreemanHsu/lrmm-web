@@ -70,6 +70,22 @@ test('new medicine hotkeys choose only explicit fighters and keep an empty kind 
  assert.equal(calls.length,5);
 });
 
+test('a visible inspection conflicting with a medicine hotkey requires an explicit choice',()=>{
+ const {game,calls}=fixture(),g=game.w.game;
+ g.economy.items[4368]={name:'强力药水',medicine:{stat:'hp',amount:60,delay_ms:315}};
+ g.pets={list:[{id:'first',place:'team',hp:4},{id:'second',place:'team',hp:12}]};
+ g.bag.push({kind:4368,id:'dose',slot:2,qty:1});
+ const shell={hidden:false},choice=choices(game.w).get('use/4368');
+ game.npcs={desk:{all:new Map([['pets',{shell}]])}};
+ game.pets={selected:()=>g.pets.list[1]};
+ game.economy={now:()=>10,chooseMedicine:id=>calls.push(['choose',id]),useItem:(...v)=>calls.push(v)};
+ for(const mode of ['hero','first','second']){
+  game.field={mode};activate(game,choice);
+ }
+ shell.hidden=true;game.field.mode='hero';activate(game,choice);
+ assert.deepEqual(calls,[['choose','dose'],['choose','dose'],['dose','second'],['dose','hero']]);
+});
+
 test('check learned state, cooldown, connection and target before using the original cast method',()=>{
  const {game,calls,options}=fixture(),choice=options.get('skill/spell1');
  assert.match(activate(game,options.get('skill/spell0')),/未学习/);

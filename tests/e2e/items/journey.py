@@ -292,6 +292,7 @@ def passage(p, src, uid):
         assert bag(w)[uid]['expires_at'] > w['game']['economy']['now_ms']
     rec = submit(p,'passage-submit',replay=True,lost=src=='057',**req)
     after = arrival(p,dest,cell,layer)
+    assert not p.locator('#npc-text').text_content() and not p.locator('#npc-options button').count()
     assert after['entry_generation'] == before['entry_generation']+1
     now = after['world']
     charge(w,now,rec,-fee,-min(fee,cash(w)[1]) if available(w)<fee else 0)

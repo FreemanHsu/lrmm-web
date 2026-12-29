@@ -256,6 +256,10 @@ class RemakeEconomy {
   this.targetStamp=null;this.targetSource=null;
   this.targetLine.hidden=true;this.recipient.replaceChildren();
   this.cancelAmount();this.vaultStamp=null;
+  this.clock=null;this.tickets=[];
+  this.quantityInput.value=1;this.quantityInput.removeAttribute('max');
+  el('npc-quantity-name').textContent='';
+  for(const id of ['bank-balance','vault-gold'])el(id).removeAttribute('title');
   this.workshop.clear();
   this.data=this.selection=this.service=this.version=null;
   this.open(false);
@@ -349,6 +353,7 @@ class RemakeEconomy {
   const desk=this.game.npcs?.desk;
   if(desk?.modal===this.targetPicker)desk.modal=null;
   if(this.targetPicker.open)this.targetPicker.close();
+  this.ui.set(this.ui.el('medicine-title'),'');
   this.targetGrid.replaceChildren();this.choosing=null;
  }
  medicineDraft(id){
