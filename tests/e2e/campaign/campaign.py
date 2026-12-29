@@ -5,6 +5,33 @@ from tests.e2e.pets import browser as pets
 
 market,battle,world,ui=pets.market,pets.battle,pets.world,pets.ui
 
+# Ordinary waypoints from the journal and published habitats. A section can
+# be empty for a minute after a kill. Continue the walk instead of camping.
+PATROLS={
+    **pets.PATROLS,
+    149: pets.PATROLS[149]+[(177,37),(158,28),(142,34),(132,24)],
+    201: pets.PATROLS[201]+[(178,53),(156,51),(152,34),(137,40)],
+    252: pets.PATROLS[252]+[(74,88),(90,76),(113,88),(141,150),(145,156),(156,167)],
+    197: [(178,134),(183,146),(179,173),(198,184),(219,166),(214,118),(204,96),(175,93)],
+    193: [(117,71),(118,58),(101,47),(104,34),(124,37),(145,42),(131,53)],
+    53: [(183,23),(164,39),(149,34),(127,28),(117,45),(121,33),(145,40),(159,33),(182,29),(187,20)],
+    203: [(153,218),(148,215),(131,191),(117,193),(115,213),(161,174),(174,192),(190,154)],
+    101: [(134,166),(120,169),(98,157),(101,212),(88,211),(65,203),(48,217),(46,224),(70,149),
+          (128,152),(137,138),(162,103),(184,110),(194,99),(184,72),(165,111),(149,165)],
+    214: [(95,99),(102,125),(94,139),(64,134),(61,122),(68,106),(80,78),(97,59),(113,64),(126,92)],
+}
+
+def patrol(p,kind):
+    options=p.locator(f'#monster-list option[data-kind="{kind}"]')
+    if options.count():return
+    route=PATROLS[kind]
+    x,y=map(int,world.state(p)['cell'].split(','))
+    start=min(range(len(route)),key=lambda i:max(abs(x-route[i][0]),abs(y-route[i][1])))
+    for cell in (route[start:]+route[:start])*3:
+        pets.walk_to(p,cell)
+        if options.count():return
+    raise AssertionError(('no patrol on route',kind,world.state(p)))
+
 def level(p):
     return int(re.search(r'等级\s*(\d+)',p.locator('#position').inner_text())[1])
 
@@ -111,15 +138,10 @@ def fight(g,kind):
     before=battle.xp(p)
     first={r['id'] for r in pets.roster(p)}
     for _ in range(5):
-        battle.choose(p,kind)
-        r=g.cmd('battle-attack',status=None)
-        if r.get('code')=='INVALID_TARGET':
-            with p.expect_response(ui.BASE+'/api/move'):
-                p.locator('#battle-approach').click()
-            p.wait_for_timeout(260)
-            world.wait(p,moving='false')
-            continue
-        assert not r.get('code'),r
+        # Published habitats now cover much more than the area by a gate.
+        # Walk the same visible patrols as S5 and close range before firing.
+        patrol(p,kind)
+        battle.attack(p,kind)
         p.wait_for_function(r"""x=>Number(document.querySelector('#game-xp').textContent.match(/\d+/)[0])>x ||
           !document.querySelector('#battle-panel').dataset.target""",arg=before,timeout=55000)
         if battle.xp(p)>before:break
@@ -137,7 +159,7 @@ def farm(g,kind,until,limit=60):
         fight(g,kind)
     assert until(),(kind,limit)
 
-def start(g):
+def prepare(g):
     a,b=g.pages
     for i,p in enumerate((a,b)):
         market.starter(p,i,**getattr(g,'starter_options',{}).get(i,{}))
@@ -152,11 +174,28 @@ def start(g):
     train(g,'heal')
     world.nav(b,'003')
     g.walk('003')
-    world.wait(b,map='003',moving='false',peers=1)
-    world.check_public(g.snapshot(b),g.ids[0])
-    for i in range(7):fight(g,(149,201,252)[i%3])
+
+def start(g):
+    a,b=g.pages
+    # The diagnostic loop reloads this module, not the Chrome pages. The
+    # first 003 arrival follows both grants, inventory checks and skill buys.
+    if '003' not in g.visited:
+        prepare(g)
+    assert quest(a,1)['state']=='1'
+    assert all(int(skill(a,key)['level'])>=1 for key in ('fireball','heal'))
+    if not hasattr(g,'opening_fights'):
+        world.wait(b,map='003',moving='false',peers=1)
+        world.check_public(g.snapshot(b),g.ids[0])
+        g.opening_fights=0
+    for i in range(g.opening_fights,7):
+        fight(g,(149,201,252)[i%3])
+        g.opening_fights=i+1
     assert level(a)>=2
-    g.cmd('stat-str')
+    # A resumed material hunt may have already assigned the first point.
+    earned=3*(level(a)-1)
+    if battle.meter(a,'#game-points')==[earned]:g.cmd('stat-str')
+    assert battle.meter(a,'#game-points')==[earned-1]
+    assert battle.meter(a,'#stat-str')==[7]
     for k,v in [(149,354),(201,355),(252,356)]:
         farm(g,k,lambda:market.count(a,v)>0)
     ui.shot(a,'pearls')
@@ -179,9 +218,11 @@ def field_supplies(balance):
 
 def field(g):
     a,b=g.pages
-    submit(g,2)
-    if not market.count(a,357):
-        assert g.cmd('quest-submit',status=409)['code']=='QUEST_MATERIAL'
+    if quest(a,2)['state']=='0':
+        submit(g,2)
+        if not market.count(a,357):
+            assert g.cmd('quest-submit',status=409)['code']=='QUEST_MATERIAL'
+    assert quest(a,2)['state']=='1'
     g.walk('023')
     g.move(35,171)
     farm(g,197,lambda:market.count(a,357) and market.count(a,5917))
