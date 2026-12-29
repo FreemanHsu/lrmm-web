@@ -152,14 +152,14 @@ def nearby(page):
     return zone,tuple(map(int,loc.split(','))),monsters
 
 
-def approach(g,p,zone,exit_cell):
+def approach(g,p,zone,exit_cell,landing=False):
     """Leave the final gate activation to the original itinerary assertion."""
     if zone not in patrols()[0]:return
     exit_cell=tuple(exit_cell)
     start=time.monotonic()
     current,origin,_=nearby(p)
     assert current==zone,(current,zone)
-    if distance(origin,exit_cell)<=4:return
+    if origin==exit_cell or (not landing and distance(origin,exit_cell)<=4):return
     costs(zone,exit_cell)
     expose(p,'#path-x')
     steps=waits=0
@@ -180,7 +180,7 @@ def approach(g,p,zone,exit_cell):
             p.wait_for_timeout(300)
             continue
         if goal==exit_cell:
-            g.mark('approach gate',zone=zone,start=origin,exit=exit_cell,at=pos,clicks=steps,waits=waits)
+            g.mark('approach stop' if landing else 'approach gate',zone=zone,start=origin,exit=exit_cell,at=pos,clicks=steps,waits=waits)
             return
         x,y=goal
         p.locator('#path-x').fill(str(x))
@@ -194,3 +194,64 @@ def approach(g,p,zone,exit_cell):
         }""",arg=[zone,f'{x},{y}'],timeout=10000)
         steps+=1
     raise AssertionError(('patrol crossing timeout',zone,origin,exit_cell,steps,waits))
+
+
+# The mandatory 031 stop lies in a narrow pocket on a patrol's route.
+# From this bend the entire patrol square is visible, but even its nearest
+# point is beyond sight. The pair must also leave together after inspection.
+BEND=(42,144)
+STOP=(38,150)
+
+
+def clear_bend(monsters):
+    # Require the guard to be visible and at least two steps outside
+    # sight of the entire crossing, including both diagonal shoulders.
+    if not any(kind==267 for kind,*_ in monsters):return False
+    sight=patrols()[0]['031']
+    return all(max(0,38-x,x-42,144-y,y-150)>=sight[kind]+2
+               for kind,x,y in monsters if kind in sight)
+
+
+def stage(p,cell):
+    expose(p,'#path-x')
+    for axis,coord in zip('xy',cell):p.locator('#path-'+axis).fill(str(coord))
+
+
+def depart(pages):
+    for p in pages:
+        with p.expect_response('**/api/move') as move:p.locator('#path-go').click()
+        assert move.value.status==200,move.value.status
+
+
+def simultaneous(g,pages,zone,cell):
+    assert zone=='031' and tuple(cell)==STOP
+    if not pages:return
+    for p in pages:
+        approach(g,p,zone,BEND,landing=True)
+        g.move(*BEND,p)
+        stage(p,STOP)
+    start=time.monotonic()
+    last=stable=None
+    while time.monotonic()-start<300:
+        views=[nearby(p) for p in pages]
+        assert all(z==zone and pos==BEND for z,pos,_ in views)
+        guards=[sorted(m for m in mobs if m[0]==267) for _,_,mobs in views]
+        now=time.monotonic()
+        if guards!=last or not all(clear_bend(mobs) for _,_,mobs in views):
+            stable=now
+        elif now-stable>=0.55:
+            # Patrol steps take 400 ms. A stable window usually marks a
+            # rest. Arrival and peer visibility are checked by the caller.
+            depart(pages)
+            g.mark('enter bend',guards=guards,waited=round(now-start,3),seats=len(pages))
+            return
+        last=guards
+        pages[0].wait_for_timeout(120)
+    raise AssertionError(('patrol did not clear the bend',last))
+
+
+def leave_landing(g,ps):
+    pages=[p for p in ps if nearby(p)[:2]==('031',STOP)]
+    for p in pages:stage(p,BEND)
+    depart(pages)
+    for p in pages:g.arrive(p,'031',BEND)

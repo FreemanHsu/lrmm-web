@@ -1,11 +1,25 @@
 """Check route decisions independently from live crossing and fare receipts."""
 import unittest
 
-from tests.e2e.campaign.safe_walk import (danger, distance, edges, field, patrols, plan,
+from tests.e2e.campaign.safe_walk import (BEND, STOP, clear_bend, danger, distance, edges, field, patrols, plan,
                                          waypoint)
 
 
 class PatrolWalk(unittest.TestCase):
+    def test_wait_at_the_visible_bend_for_a_clear_031_crossing(self):
+        cells,risk=field('031')
+        self.assertNotIn(BEND,risk)
+        self.assertIn(STOP,cells)
+        self.assertFalse(clear_bend([]))
+        self.assertFalse(clear_bend([(267,43,154)]))
+        self.assertFalse(clear_bend([(267,46,156)]))
+        self.assertTrue(clear_bend([(267,41,157)]))
+        points=[(x,y) for x in range(39,48) for y in range(150,159)]
+        self.assertTrue(all(5<distance(BEND,p)<=16 for p in points))
+        self.assertEqual(sum(clear_bend([(267,*p)]) for p in points),18)
+        self.assertEqual(len(plan('031',BEND,STOP,{})),8)
+        self.assertFalse(clear_bend([(267,41,157),(264,42,145)]))
+
     def test_route_avoids_visible_guards_in_both_directions(self):
         # First trip between 111 and 114. Freeze monsters at their origin
         # for this model only. Live browser tests read each new position.
