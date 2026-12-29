@@ -207,17 +207,15 @@ func (l *lease) requireContact(target, branch string, revision int64) string {
 // identities, routes, quotes, inventories, fees and quest prerequisites.
 func (l *lease) checkService(r Request) string {
 	switch r.Action {
-	case "buy", "sell":
-		return l.requireContact("shop", r.Action, r.ContactRevision)
-	case "craft", "enhance":
-		return l.requireContact("shop", "workshop", r.ContactRevision)
+	case "buy", "sell", "craft", "enhance", "deposit", "withdraw", "bank_in", "bank_out":
+		return l.requireCounter(r)
 	case "expire_item":
 		for _, x := range l.assets.Vault {
 			if x.ID == r.Target {
 				return l.requireContact("storage", "storage", r.ContactRevision)
 			}
 		}
-	case "deposit", "withdraw", "bank_in", "bank_out", "pet_vault":
+	case "pet_vault":
 		return l.requireContact("storage", "storage", r.ContactRevision)
 	case "pet_pocket", "pet_team":
 		// A withdrawal is named for its destination. Determine the source
@@ -253,4 +251,20 @@ func (l *lease) checkService(r Request) string {
 		return l.requireContact("travel", "travel", r.ContactRevision)
 	}
 	return ""
+}
+
+// A numeric ID belongs to the original Web shop/storage protocol. New
+// counters must match the selected NPC as well as the service branch.
+func (l *lease) requireCounter(r Request) string {
+	target, branch := "shop", economy.CounterBranch(r.Action)
+	if branch == "storage" {
+		target = "storage"
+	}
+	if n, ok := maps.Town(r.NPC); ok {
+		if !economy.AllowsCounter(n, r.Action) {
+			return "NPC_REQUIRED"
+		}
+		target = n.Target
+	}
+	return l.requireContact(target, branch, r.ContactRevision)
 }

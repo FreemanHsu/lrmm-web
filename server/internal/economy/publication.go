@@ -12,8 +12,11 @@ import (
 var regional map[string][]offer
 
 func shelf(zone string) []offer {
+	return scaledShelf(zone, tuning.Current().MarketPercent)
+}
+
+func scaledShelf(zone string, factor int) []offer {
 	lines := slices.Concat(offers, regional[zone])
-	factor := tuning.Current().MarketPercent
 	for i, o := range lines {
 		lines[i].Price = tuning.Scale(o.Price, factor)
 	}
@@ -27,6 +30,13 @@ func SoldHere(kind int) bool {
 	for _, rows := range regional {
 		if slices.ContainsFunc(rows, found) {
 			return true
+		}
+	}
+	for _, n := range maps.Towns() {
+		for _, line := range n.Lines {
+			if line.Kind == kind && line.Price > 0 && n.Allows("buy") {
+				return true
+			}
 		}
 	}
 	return false
@@ -61,6 +71,13 @@ func Publication(a *maps.Atlas) (map[string]any, error) {
 	}
 	if err := validatePrices(offers, 0); err != nil {
 		return nil, err
+	}
+	for _, n := range maps.Towns() {
+		for _, row := range townShelf(n, 100) {
+			if !n.Allows("buy") || validatePrices([]offer{row}, row.Slot) != nil {
+				return nil, fmt.Errorf("invalid town price %s/%d", n.Target, row.Slot)
+			}
+		}
 	}
 	for zone, lines := range regional {
 		if !HasShop(zone) || counters[shopAt(zone).id] == nil {

@@ -103,29 +103,32 @@ func validateGear() error {
 	return nil
 }
 
-// Include old catalog entries, every non-gear item and owned custom gear.
+// Include old catalog entries, non-gear items, owned and currently offered gear.
 // Ground drop labels resolve through Name, independent of this projection.
-func visibleItems(b store.Assets) map[int]definition {
+func visibleItems(b store.Assets, rows ...offer) map[int]definition {
 	result := standardItems
 	copied := false
-	add := func(x store.Item) {
-		if _, ok := content.Gear[x.Kind]; !ok {
+	add := func(kind int) {
+		if _, ok := content.Gear[kind]; !ok {
 			return
 		}
 		if !copied {
 			result = maps.Clone(standardItems)
 			copied = true
 		}
-		result[x.Kind] = items[x.Kind]
+		result[kind] = items[kind]
 	}
 	for _, x := range b.Bag {
-		add(x)
+		add(x.Kind)
 	}
 	for _, x := range b.Vault {
-		add(x)
+		add(x.Kind)
 	}
 	for _, x := range b.Gear {
-		add(x)
+		add(x.Kind)
+	}
+	for _, row := range rows {
+		add(row.Kind)
 	}
 	return result
 }

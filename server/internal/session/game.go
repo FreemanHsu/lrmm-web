@@ -95,14 +95,16 @@ func (l *lease) gameView() map[string]any {
 	}
 	// Walking updates Near in place. Never publish the lease-owned pointer.
 	var contact any
+	var current npcContact
 	if l.contact != nil {
-		contact = *l.contact
+		current = *l.contact
+		contact = current
 	}
 	return map[string]any{
 		"contact": contact, "contact_seq": l.contactSeq, "home": maps.Home(a.Home),
 		"skills": l.skills, "quests": quests.View(l.service.atlas, c, a),
 		"pets":    pets.View(l.service.atlas, c, a),
-		"economy": economy.View(l.service.atlas, c, a, l.service.now().UnixMilli()),
+		"economy": economy.ViewAt(l.service.atlas, c, a, l.service.now().UnixMilli(), current.Target, current.Branch, current.Revision),
 		"weapon":  a.Gear["weapon"].Kind, "armor": a.Gear["armor"].Kind,
 		"passage": passageAt(l.service.atlas, c),
 		"version": a.Version, "points": a.Points, "auto": a.Auto, "bag": bag, "grants": a.Grants,
@@ -125,7 +127,7 @@ func (l *lease) observe(now int64) {
 		l.dirty = true
 	}
 	// Issue fresh quotes before even an idle visitor’s last catalog expires.
-	if economy.HasShop(c.Map) && now-l.projectedAt >= 60000 {
+	if now-l.projectedAt >= 60000 && (economy.HasShop(c.Map) || l.contact != nil && l.contact.Branch != "") {
 		l.dirty = true
 	}
 	if l.dirty || l.skills == nil || now-l.skillTime >= 500 {
@@ -743,7 +745,7 @@ func (l *lease) economy(ch *store.Change, r Request) string {
 	if r.Slot != nil {
 		slot = *r.Slot
 	}
-	cmd := economy.Command{Action: r.Action, Target: r.Target, NPC: r.NPC, Quote: r.Quote, Price: r.Price,
+	cmd := economy.Command{Action: r.Action, Target: r.Target, NPC: r.NPC, Quote: r.Quote, Price: r.Price, ContactRevision: r.ContactRevision,
 		Amount: r.Amount, Slot: slot, Confirm: r.Confirm, Lines: r.Lines}
 	return economy.ApplyWithRoll(l.service.atlas, ch, cmd, l.service.roll)
 }
@@ -801,8 +803,13 @@ func (s *Service) Workshop(ctx context.Context, token string) Result {
 	if l.contact == nil {
 		return failure(409, "NPC_REQUIRED")
 	}
-	if code := l.requireContact("shop", "workshop", l.contact.Revision); code != "" {
+	target, revision := l.contact.Target, l.contact.Revision
+	if code := l.requireContact(target, "workshop", revision); code != "" {
 		return failure(409, code)
 	}
-	return Result{200, economy.Workshop(s.atlas, l.actor, l.assets, s.now().UnixMilli())}
+	page := economy.WorkshopAt(s.atlas, l.actor, l.assets, s.now().UnixMilli(), target, revision)
+	if page == nil {
+		return failure(409, "NPC_REQUIRED")
+	}
+	return Result{200, page}
 }
