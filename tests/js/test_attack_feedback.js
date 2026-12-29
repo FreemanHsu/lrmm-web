@@ -3,10 +3,11 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {RemakeConnection}=require('../../web/src/core/connection.js');
 
-async function rejected(action,code){
+async function rejected(action,code,members){
  const calls=[],notes=[];
  const c=new RemakeConnection({gameChanged(){notes.push(c.gameOp.note)}});
  const body={action,target:'original',request_id:'request-1'};
+ if(members)body.members=members;
  c.connected=true;
  c.gameOp={id:body.request_id,key:'test-key',body};
  c.request=async(path,payload)=>{
@@ -14,7 +15,7 @@ async function rejected(action,code){
   throw Object.assign(new Error('原有提示'),{status:409,code});
  };
  await c.checkGame(true);
- assert.deepEqual(calls,[['game',{action,target:'original',request_id:'request-1'}]]);
+ assert.deepEqual(calls,[['game',{action,target:'original',request_id:'request-1',...(members?{members}:{})}]]);
  assert.equal(c.gameOp.waiting,false);
  assert.equal(c.gameOp.id,null);
  assert.equal(c.gameOp.body,null);
@@ -24,8 +25,13 @@ async function rejected(action,code){
 }
 
 test('an invalid basic attack advises approaching within reach or choosing another target',async()=>{
- for(const action of ['attack','hero_attack','pet_attack','group_attack'])assert.equal(await rejected(action,'INVALID_TARGET'),
-  '目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。');
+ const hero='目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。';
+ const pet='目标太远、有遮挡或已失效。按 T 核对首位宠物的射程，靠近后再试或重选目标。';
+ for(const [action,members,message] of [
+  ['attack',undefined,hero],['hero_attack',undefined,hero],['pet_attack',undefined,pet],
+  ['group_attack',undefined,pet],['group_attack',['hero','p1'],hero],
+  ['group_attack',['p1','hero'],pet],['group_attack',['p2','p1'],pet],
+ ])assert.equal(await rejected(action,'INVALID_TARGET',members),message);
 });
 
 test('only basic attack with INVALID_TARGET changes its feedback',async()=>{
