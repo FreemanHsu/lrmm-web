@@ -30,6 +30,14 @@ def practice_target(p):
         if row:return row[1]
     raise AssertionError(('no training patrol',world.state(p)))
 
+def auto_pick(g,enabled):
+    toggle=g.a.locator('#game-auto')
+    desired=str(enabled).lower()
+    if toggle.get_attribute('aria-pressed')!=desired:
+        dismiss(g.a)
+        g.cmd('game-auto')
+        assert toggle.get_attribute('aria-pressed')==desired
+
 def level_in_field(g,goal,limit):
     a=g.a
     if not hasattr(g,'drills'):g.drills={}
@@ -41,13 +49,11 @@ def level_in_field(g,goal,limit):
             kind=53
         else:
             # Keep the pocket free for later quest and fusion cores.
-            if a.locator('#game-auto').get_attribute('aria-pressed')=='true':
-                g.cmd('game-auto')
+            auto_pick(g,False)
             kind=practice_target(a)
         trial['fights']+=1
         fight(g,kind)
-    if a.locator('#game-auto').get_attribute('aria-pressed')=='false':
-        g.cmd('game-auto')
+    auto_pick(g,True)
     assert level(a)>=goal and market.count(a,178)==1 and trial['fights']<=limit
     g.mark('field training',goal=goal,fights=trial['fights'],limit=limit,xp=battle.xp(a))
 
@@ -114,7 +120,7 @@ def cast(g,key,kind=53):
     g.mark('cast',key=key,admission=receipt['result'],result=outcome[:320],mp=mana(a)[0])
     return SUCCESS[key] in outcome
 
-def rites(g):
+def demonstrate_skills(g):
     a=g.a
     g.walk('017')
     level_in_field(g,6,120)
@@ -157,41 +163,72 @@ def rites(g):
         if battle.health(a)[0]>=battle.health(a)[1]:break
         fight(g,53)
         if battle.health(a)[0]>80:break
-    level_in_field(g,10,550)
-    g.mark('all skill types',kinds=sorted(g.hits),level=level(a))
-    submit(g,104)
-    submit(g,104)
-    pets.home(a)
-    submit(g,138)
-    submit(g,138)
+
+def finish_quest(g,n,lose=False):
+    # A diagnosis can split the two receipts. Never repay a completed step.
+    if quest(g.a,n)['state']=='0':submit(g,n)
+    if quest(g.a,n)['state']=='1':submit(g,n,lose)
+    assert quest(g.a,n)['state']=='2'
+
+def rites(g):
+    a=g.a
+    if 10 not in getattr(g,'drills',{}):demonstrate_skills(g)
+    assert g.hits==set(KEYS)
+    if quest(a,104)['state']!='2':
+        level_in_field(g,10,550)
+        g.mark('all skill types',kinds=sorted(g.hits),level=level(a))
+        finish_quest(g,104)
+    if world.state(a)['map']!='057':pets.home(a)
+    finish_quest(g,138)
     g.move(91,110)
     market.panel(a)
     market.choose(a,4417)
     market.panel(a,False)
-    for _ in range(8):g.cmd('stat-str')
+    # Seven strength after the initial point, plus exactly eight here.
+    if not hasattr(g,'guild_points'):g.guild_points=0
+    assert battle.meter(a,'#stat-str')==[7+g.guild_points]
+    while g.guild_points<8:
+        g.cmd('stat-str')
+        g.guild_points+=1
+    assert battle.meter(a,'#stat-str')==[15]
     ui.shot(a,'guild')
     g.mark('skills and guild entry')
 
-def deeper(g):
+def gather_skins(g):
     a=g.a
-    g.walk('014')
-    g.move(154,219)
-    farm(g,203,lambda:market.count(a,179)==1)
-    submit(g,105)
-    submit(g,105)
     g.walk('025')
     g.move(162,222)
-    farm(g,101,lambda:market.count(a,4418)>=10 and level(a)>=15,1800)
+    def ready():
+        if market.count(a,4418)<10:return False
+        if level(a)>=15:return True
+        # Long XP training can fill all twenty core slots. Finish the ten
+        # skins first, then leave extra cores for the rest of the drill.
+        auto_pick(g,False)
+        return False
+    farm(g,101,ready,1800)
+    auto_pick(g,True)
+    assert market.count(a,4418)>=10 and level(a)>=15
     g.mark('skins',count=market.count(a,4418),level=level(a))
     ui.shot(a,'skins')
-    g.walk('002')
-    g.move(133,226)
-    farm(g,214,lambda:market.count(a,180)==1)
-    submit(g,106)
-    submit(g,106)
-    pets.home(a)
-    submit(g,139)
-    submit(g,139,True)
+
+def deeper(g):
+    a=g.a
+    if quest(a,105)['state']!='2':
+        g.walk('014')
+        g.move(154,219)
+        farm(g,203,lambda:market.count(a,179)==1)
+        finish_quest(g,105)
+    if quest(a,106)['state']!='2':
+        if not getattr(g,'skins_done',False):
+            gather_skins(g)
+            g.skins_done=True
+        g.walk('002')
+        g.move(133,226)
+        farm(g,214,lambda:market.count(a,180)==1)
+        finish_quest(g,106)
+    if world.state(a)['map']!='057':pets.home(a)
+    finish_quest(g,139,True)
+    assert pets.byid(a,g.reward_bird)['kind']=='101'
     assert all(quest(a,q)['state']=='2' for q in (1,2,138,139,104,105,106))
     assert all(market.count(a,k)==1 for k in (178,179,180,4417))
     g.mark('seven quests complete')
