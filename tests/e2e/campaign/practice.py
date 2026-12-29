@@ -30,7 +30,7 @@ def walk(g,dest,p=None):
         finish_leg(g)
     assert zone(p)==dest
 
-def owls(g):
+def gather_owls(g):
     a=g.a
     if not getattr(g,'owl_space',False):
         walk(g,'057')
@@ -49,46 +49,78 @@ def owls(g):
     main,sub=find(197),find(193)
     pets.home(a)
     g.practice_field=None
-    for row in (main,sub):
-        if row['state']!='正常':pets.pet(a,row['id'],'revive')
-    pets.caretaker(a)
-    a.locator('#pet-main').select_option(sub['id'])
-    a.locator('#pet-sub').select_option(main['id'])
-    assert a.locator('#pet-mix').is_disabled()
-    g.mark('reverse direction disabled',text=a.locator('#pet-preview').inner_text())
-    for turn in range(1,4):
-        a.locator('#pet-main').select_option(main['id'])
-        a.locator('#pet-sub').select_option(sub['id'])
+    g.owl_pair=(main['id'],sub['id'])
+    g.owl_turn=1
+
+def mix_owls(g):
+    a=g.a
+    main,sub=g.owl_pair
+    turn=g.owl_turn
+    assert 1<=turn<=3
+    price=200 if turn==1 else 50
+    if not getattr(g,'owl_receipt',None):
+        a.locator('#pet-main').select_option(main)
+        a.locator('#pet-sub').select_option(sub)
         preview=a.locator('#pet-preview').inner_text()
-        price=200 if turn==1 else 50
         assert f'本次 {price} GP' in preview and '技艺 2' in preview,preview
         if turn==3:assert '本次必成' in preview and '100%' in preview
         before=market.gold(a)
         prior=pets.roster(a)
-        ids={r['id'] for r in prior}
         a.locator('#pet-mix').click()
         assert f'本次扣除 {price} GP' in a.locator('#pet-review-detail').inner_text()
         result=g.cmd('pet-confirm')['result']
-        assert market.gold(a)==before-price
-        g.mark('advanced mix',preview=preview,result=result,attempt=turn,cost=price)
-        after=pets.roster(a)
-        product=next((q for q in after if q['id'] not in ids),None)
-        if product:
-            assert int(product['kind'])==137 and len(after)==len(prior)-1
-            assert {r['id'] for r in after}==(ids-{main['id'],sub['id']})|{product['id']}
-            break
-        assert after==prior
-        assert main['id'] in ids and sub['id'] in ids
-    assert product and main['id']!=product['id'] and sub['id']!=product['id']
-    pets.pet(a,product['id'],'vault',17)
+        g.owl_receipt=(turn,price,preview,result,before,prior)
+    # An interrupted postcondition check must verify the same receipt
+    # before another attempt can be considered.
+    attempt,cost,preview,result,before,prior=g.owl_receipt
+    assert (attempt,cost)==(turn,price)
+    assert market.gold(a)==before-price
+    after=pets.roster(a)
+    ids={r['id'] for r in prior}
+    assert {main,sub}<=ids
+    product=next((q for q in after if q['id'] not in ids),None)
+    if product:
+        assert int(product['kind'])==137 and len(after)==len(prior)-1
+        assert {r['id'] for r in after}==(ids-{main,sub})|{product['id']}
+        assert product['id'] not in (main,sub)
+    else:
+        assert after==prior and turn<3
+    g.mark('advanced mix',preview=preview,result=result,attempt=turn,cost=price)
+    g.owl_product=product
+    g.owl_turn+=1
+    g.owl_receipt=None
+
+def owls(g):
+    a=g.a
+    if not hasattr(g,'owl_pair'):gather_owls(g)
+    if not getattr(g,'owl_direction',False):
+        main,sub=g.owl_pair
+        for uid in g.owl_pair:
+            if pets.byid(a,uid)['state']!='正常':pets.pet(a,uid,'revive')
+        pets.caretaker(a)
+        a.locator('#pet-main').select_option(sub)
+        a.locator('#pet-sub').select_option(main)
+        assert a.locator('#pet-mix').is_disabled()
+        g.mark('reverse direction disabled',text=a.locator('#pet-preview').inner_text())
+        g.owl_direction=True
+    while not getattr(g,'owl_product',None):mix_owls(g)
+    uid=g.owl_product['id']
+    if pets.byid(a,uid)['place']!='vault':
+        assert not any(row['place']=='vault' and int(row['slot'])==17 for row in pets.roster(a))
+        pets.pet(a,uid,'vault',17)
+    stored=pets.byid(a,uid)
+    assert stored['place']=='vault' and int(stored['slot'])==17 and int(stored['kind'])==137
     ui.shot(a,'advanced')
-    g.mark('advanced product stored',pet=product['id'])
+    g.mark('advanced product stored',pet=uid)
+    g.owl_stored=True
 
 def service(g):
     a=g.a
     walk(g,'057')
     g.move(91,110)
-    if market.count(a,5917):market.shop(a)
+    if not getattr(g,'shop_checked',False):
+        if market.count(a,5917):market.shop(a)
+        g.shop_checked=True
     if market.count(a,431)<4:buy(g,{2:8})
     # Retain room in the pocket for further core drops.
     pocket=[r for r in pets.roster(a) if r['place']=='pocket']
@@ -98,10 +130,13 @@ def service(g):
         if slot is None:break
         pets.pet(a,row['id'],'vault',slot)
         used.add(slot)
-    counter(a,'storage')
-    market.fill(a,'bank-amount',500)
-    g.cmd('bank-in')
+    if not getattr(g,'bank_paid',False):
+        counter(a,'storage')
+        market.fill(a,'bank-amount',500)
+        g.cmd('bank-in')
+        g.bank_paid=True
     market.panel(a,False)
+    g.shop_checked=g.bank_paid=False
 
 def stations(g):
     a=g.a
@@ -237,9 +272,9 @@ def run(g):
     if field and (at_home(a) or a in getattr(g,'pending_routes',{})):
         rejoin(g,[a],field,field)
     if not getattr(g,'advanced',False):
-        owls(g)
-        g.advanced=True
+        if not getattr(g,'owl_stored',False):owls(g)
         service(g)
+        g.advanced=True
     if not getattr(g,'stations_checked',False):
         stations(g)
         g.stations_checked=True

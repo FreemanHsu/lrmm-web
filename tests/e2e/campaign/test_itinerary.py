@@ -17,6 +17,40 @@ class FieldSupplies(unittest.TestCase):
 
 
 class CampaignScope(unittest.TestCase):
+    def test_paid_owl_attempt_resumes_verification_before_another_charge(self):
+        from tests.e2e.campaign import practice
+        p=Mock()
+        g=SimpleNamespace(a=p,owl_pair=('m','s'),owl_turn=1,mark=Mock(),
+                          cmd=Mock(return_value={'result':'roll'}))
+        prior=[dict(id='m',kind='197'),dict(id='s',kind='193')]
+        product=dict(id='new',kind='137',place='pocket')
+        p.locator.return_value.inner_text.side_effect=[
+            '技艺 2 本次 200 GP','本次扣除 200 GP','技艺 2 本次 50 GP','本次扣除 50 GP']
+        with patch.object(practice.market,'gold',side_effect=[800,799,600,600,550]), \
+                patch.object(practice.pets,'roster',side_effect=[prior,prior,prior,[product]]):
+            with self.assertRaises(AssertionError):practice.mix_owls(g)
+            self.assertEqual(g.owl_turn,1)
+            practice.mix_owls(g)
+            self.assertEqual(g.owl_turn,2)
+            g.cmd.assert_called_once_with('pet-confirm')
+            practice.mix_owls(g)
+            self.assertEqual(g.owl_product,product)
+            self.assertEqual(g.cmd.call_count,2)
+
+    def test_owl_storage_retry_does_not_repurchase_or_overwrite(self):
+        from tests.e2e.campaign import practice
+        g=SimpleNamespace(a=Mock(),owl_pair=('m','s'),owl_direction=True,mark=Mock(),
+                          owl_product=dict(id='new',kind='137'))
+        stored=dict(id='new',kind='137',place='vault',slot='17')
+        with patch.object(practice.pets,'byid',return_value=stored),patch.object(practice.ui,'shot'), \
+                patch.object(practice.pets,'pet') as transfer,patch.object(practice,'mix_owls') as charge:
+            practice.owls(g)
+            self.assertTrue(g.owl_stored)
+            stored['slot']='18'
+            with self.assertRaises(AssertionError):practice.owls(g)
+            transfer.assert_not_called()
+            charge.assert_not_called()
+
     def test_practice_walk_crosses_individual_gates_and_avoids_the_north_shortcut(self):
         from tests.e2e.campaign import practice
         for origin,dest in [('025','057'),('002','057'),('057','023'),('059','063')]:
