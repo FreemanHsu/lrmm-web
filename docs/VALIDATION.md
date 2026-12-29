@@ -55,5 +55,10 @@ server/s1 stop e2e
 |`server/s1 s16c`|J 十档、七卷书、分族过滤、1024×768 双窗与来源跳转，见 var/journal/browser|
 |`server/s1 s16d`|两名新角色在同一验收服分走博士鹰两条路线，验证双亲实际培养、继承、原请求重放、技艺经验、收费和重启，见 var/branches/browser|
 |`server/s1 s7d`|玩家面对面改价、锁定、确认、重放，第三人看不到报价|
+|`server/s1 s17`|同种核心、T 窗固定和保护、双击护理、双亲实战升级、奶嘴鹰独战、重启与账本，见 var/selection/browser|
+|`server/s1 s17b`|003、006 三宠编组、独立天赋耗魔、停攻、近远程反击，含 1024 和 1360 宽两种技能窗口的点击检查，见 var/field-party/browser|
+|`server/s1 s17c`|新角色合成后实际练级、前往 015 手捡护镜、出战计时、收回卸下、重启结算，见 var/glasses/browser|
+|`server/s1 s17d`|林海拾遗、006 和 023 四核两向、收费、重放、防逆序、双产物读回，见 var/field-notes/browser|
+|`server/s1 s6`|双人完整旅程，要求至少 7,200 秒有效时间，见 var/s6/browser。诊断期间不累计，修复后在独立副本重走受影响路径|
 
 `tests/e2e/windows.py` 把格点换算为页面中画布的 CSS 坐标。起点、菜单、量价和回执取自可见界面及响应。对话前、切换角色后和走离时的拒绝路径见 `tests/js/test_npc_dialog.js` 及 `server/internal/session/npc_test.go`。旧安装包的指纹校验独立保留，不能用旧版安装记录代替这里的新回归。

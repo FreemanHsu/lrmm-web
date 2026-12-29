@@ -93,6 +93,10 @@ world.game.pets 是本人宠物快照，list 含持久 ID、种类、位置、�
 
 ### 当前 015 宠物补充
 
+- `pet_protect` 和 `pet_unprotect` 的 `target` 指向宠物实例。解除还需 `confirm: true`。本人列表的 `protected` 默认 false，客户端固定对比不改存档。受保护亲宠不能合成，交易报价及结算也复核，返回 `PET_PROTECTED`。解除不清除绑定。
+- `pet_glasses` 指定口袋内存活合成宠 `target` 和背包中护镜实例 `other`。旧 `pet_equip` 仍取 1330。两件共用一个装备位，用 `pet_unequip` 卸回空格，满包拒绝。3306 的 `worn_ms` 记录已用毫秒，未出现视为零。本人快照含未落盘的使用时间。交易单、仓储、背包与宠装共用物品实例和时长。装备和个体保护能力分别见发布包 companions.timed_gear 与 companions.protection。
+- 已发现且可计算的配方显示训练投影，含双亲分别和同时培养到下次出生升级及天赋升阶的级数。实际资格、扣费和继承仍由服务器按最新资产核验。
+
 - 在线角色用 `GET /api/pet-guide` 查静态物种与巡逻参考点。响应 pets 不含当前坐标、私有持有记录或配方。已读与已知配方随本人快照提供。pet_read 可用 "-1"、"-2" 阅读免费章，与原书共用接洽和去重规则。
 - `POST /api/game` 的 group_attack 使用 target 怪物实例和 members 数组，列出 2 至 4 个不同成员。主人 hero 如参与须排第一，宠物用存活出战实例号。按首位核起手距离和射线，后续逐只结算。移动走 `POST /api/move`，有主人时用 group_move，纯宠用 pet_group_move，传 members、x、y。换宠后重新选择。
 - 宠物列表新增本人可见的 attributes 和 innate。用 cast 传 key=innate、other=出战宠物实例，对敌时 target 指定怪物。见[天赋规则](../internal/combat/SKILLS.md)。
