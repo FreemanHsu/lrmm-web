@@ -1,6 +1,7 @@
 import unittest
+from types import SimpleNamespace
 
-from tests.e2e.campaign.campaign import field_supplies, PRICE
+from tests.e2e.campaign.campaign import field_supplies, PRICE, reserve_hunt
 
 
 class FieldSupplies(unittest.TestCase):
@@ -15,6 +16,16 @@ class FieldSupplies(unittest.TestCase):
 
 
 class CampaignScope(unittest.TestCase):
+    def test_hunt_limits_survive_a_resume_and_remain_distinct(self):
+        g=SimpleNamespace()
+        for _ in range(60):reserve_hunt(g,197,60)
+        for _ in range(25):reserve_hunt(g,197,25)
+        for limit in (60,25):
+            with self.assertRaises(AssertionError):
+                reserve_hunt(g,197,limit)
+        reserve_hunt(g,193,25)
+        self.assertEqual(g.hunts,{(197,60):60,(197,25):25,(193,25):1})
+
     def test_campaign_patrol_waypoints_are_walkable(self):
         from tests.e2e.campaign.adventure import TRAINING
         from tests.e2e.campaign.campaign import PATROLS

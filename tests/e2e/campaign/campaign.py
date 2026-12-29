@@ -153,9 +153,19 @@ def fight(g,kind):
         if v['id'] not in first:g.mark('wild core',kind=v['kind'],kills=g.counts[kind])
     if g.counts[kind]%5==0:g.mark('hunt',kind=kind,n=g.counts[kind],level=level(p),xp=battle.xp(p))
 
+def reserve_hunt(g,kind,limit):
+    # Keep the count on the live session across diagnostic module reloads.
+    # 197 has separate budgets for the quest and the later owl recipe.
+    if not hasattr(g,'hunts'):g.hunts={}
+    key=(kind,limit)
+    used=g.hunts.get(key,0)
+    assert used<limit,(kind,limit)
+    g.hunts[key]=used+1
+
 def farm(g,kind,until,limit=60):
     for _ in range(limit):
         if until():return
+        reserve_hunt(g,kind,limit)
         fight(g,kind)
     assert until(),(kind,limit)
 
