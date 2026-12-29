@@ -51,6 +51,34 @@ func TestTrainingMilestones(t *testing.T) {
 	}
 }
 
+func TestTrainingAtOneParentCap(t *testing.T) {
+	for _, tc := range []struct {
+		main, sub, result, start, birth int
+		mainCapped                      bool
+	}{
+		{330, 424, 297, 158, 196, false},
+		{363, 418, 429, 154, 193, true},
+	} {
+		for i := 0; i < 4; i++ {
+			x, y := tc.start+i, growth.MaxLevel
+			if tc.mainCapped {
+				x, y = y, x
+			}
+			main, sub := store.Pet{Kind: tc.main, Level: x}, store.Pet{Kind: tc.sub, Level: y}
+			h := growth.Inherit(main.Kind, sub.Kind, tc.result, x, y)
+			got := trainingFor(main, sub, preview{Level: h.Level, Kind: tc.result, Heritage: h})
+			steps := 2 - i%2
+			want := trainingSteps{Main: steps, Both: steps}
+			if tc.mainCapped {
+				want.Main, want.Sub = 0, steps
+			}
+			if h.Level != tc.birth+i/2 || h.Limit != tc.birth+2 || got.NextLevel != want {
+				t.Fatal(tc, x, y, h, got)
+			}
+		}
+	}
+}
+
 func TestYearBeastTrainingPreview(t *testing.T) {
 	f := setup(t)
 	f.Assets = store.Assets{Pets: []store.Pet{newborn(29, 0, 20, 0), newborn(208, 1, 16, 0)}}

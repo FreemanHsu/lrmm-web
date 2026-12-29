@@ -4,12 +4,22 @@
 'use strict';
 const places={team:'出战',pocket:'口袋',vault:'仓库'};
 const capacity={team:3,pocket:20,vault:80};
-function trainingSummary(r){
+function trainingSummary(r,mainRoom=200,subRoom=200){
  const t=r.training;
  if(!t)return [];
  // Use the server's first reachable thresholds; zero means no such path.
- const routes=steps=>[['主',steps.main],['副',steps.sub],['双亲各',steps.both]]
-  .filter(([,n])=>n>0).map(([who,n])=>who+'+'+n+'级').join(' / ');
+ const routes=steps=>{
+  const paths=[];
+  if(steps.main>0&&steps.main<=mainRoom)paths.push('主+'+steps.main+'级');
+  if(steps.sub>0&&steps.sub<=subRoom)paths.push('副+'+steps.sub+'级');
+  // The server caps each parent separately when simulating joint training.
+  // A maxed parent contributes no levels and leaves only the solo path.
+  if(steps.both>0&&mainRoom&&subRoom){
+   const a=Math.min(steps.both,mainRoom),b=Math.min(steps.both,subRoom);
+   paths.push(a===b?'双亲各+'+a+'级':'同练（主+'+a+'级、副+'+b+'级）');
+  }
+  return paths.join(' / ');
+ };
  const lines=['天赋 '+t.rank+' 阶 · '+t.mp+' MP · 主人 Lv.'+t.owner_required+' 可解限'];
  const next=routes(t.next_level),rank=routes(t.next_rank);
  if(next)lines.push('出生下一级 ≥ Lv.'+(r.level+1)+'　'+next);
@@ -21,6 +31,11 @@ function trainingSummary(r){
 }
 function mixSummary(data,r){
  const h=r.heritage,t=data.techniques[r.tier-1];
+ const room=id=>Math.max(0,200-(data.list?.find(p=>p.id===id)?.level??0));
+ const a=room(r.main),b=room(r.sub),projections=[];
+ if(a)projections.push('主 Lv.'+r.train_main);
+ if(b)projections.push('副 Lv.'+r.train_sub);
+ if(a&&b)projections.push('双亲 Lv.'+r.train_both);
  const remaining=id=>{
   const p=data.list?.find(p=>p.id===id);
   return p?.next_xp?Math.max(0,p.next_xp-p.xp):'满级';
@@ -32,8 +47,8 @@ function mixSummary(data,r){
   '均级 '+h.average+' + 培养 '+h.training+' = '+(h.average+h.training)+' · 基础补足 '+h.support+'（上限 '+h.limit+'）',
   '培养进度　主 '+h.main_percent+'%　副 '+h.sub_percent+'%',
   r.level===h.limit?'已达出生等级上限':'升级还需经验　主 '+remaining(r.main)+'　副 '+remaining(r.sub),
-  ...trainingSummary(r),
-  r.level===h.limit?'继续培养不会提高出生等级':'升一级后再合　主 Lv.'+r.train_main+' / 副 Lv.'+r.train_sub+' / 双亲 Lv.'+r.train_both,
+  ...trainingSummary(r,a,b),
+  r.level===h.limit||!projections.length?'继续培养不会提高出生等级':'升一级后再合　'+projections.join(' / '),
   '主系合成 '+r.mix_count+' 次 · '+(r.bound?'产物绑定':'可交易')+(r.prior_bound?'（继承此前绑定）':''),
   '成功消耗双亲，经验 +2。'+(r.guaranteed?'':'失败保留双亲，经验 +1，重试 '+r.retry_cost+' GP。'),
  ];

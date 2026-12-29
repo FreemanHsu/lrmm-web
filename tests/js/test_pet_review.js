@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {RemakePets,trainingSummary,combatOdds,comparison}=require('../../web/src/gameplay/pets.js');
+const {RemakePets,mixSummary,trainingSummary,combatOdds,comparison}=require('../../web/src/gameplay/pets.js');
 const {lineage}=require('../../web/src/gameplay/collection.js');
 
 function sample(){
@@ -21,6 +21,30 @@ function sample(){
  ui.asParent(ui.main);ui.list.value='b';ui.asParent(ui.sub);
  return {ui,net,calls};
 }
+
+test('training stops at the actual parent cap even when the owner projection is lower',()=>{
+ for(const [a,b,kind,start,birth,capped] of [[330,424,297,158,196,1],[363,418,429,154,193,0]]){
+  for(let i=0;i<4;i++){
+   const {ui}=sample(),r=ui.data.previews[0];
+   ui.data.list.forEach((p,j)=>Object.assign(p,{kind:[a,b][j],level:j===capped?200:start+i,effective_level:8}));
+   r.kind=kind;r.level=birth+Math.floor(i/2);r.heritage.limit=birth+2;
+   const n=2-i%2,solo=capped?'主':'副';
+   r.train_main=r.level+(capped&&n===1?1:0);r.train_sub=r.level+(!capped&&n===1?1:0);
+   r.train_both=r.level+(n===1?1:0);
+   r.training={rank:7,mp:22,owner_required:r.level-2,next_level:{main:capped?n:0,sub:capped?0:n,both:n},
+    next_rank:{main:0,sub:0,both:0}};
+   const lines=mixSummary(ui.data,r).split('\n');
+   assert.equal(lines.find(x=>x.startsWith('出生下一级')),'出生下一级 ≥ Lv.'+(r.level+1)+'　'+solo+'+'+n+'级');
+   assert.equal(lines.find(x=>x.startsWith('升一级后再合')),'升一级后再合　'+solo+' Lv.'+r.train_both);
+  }
+ }
+});
+
+test('a joint projection never adds more than the remaining levels on either parent',()=>{
+ const r={level:180,training:{rank:7,mp:20,owner_required:178,next_level:{main:0,sub:3,both:2},
+  next_rank:{main:0,sub:0,both:0}}};
+ assert.match(trainingSummary(r,1,20).join('\n'),/副\+3级 \/ 同练（主\+1级、副\+2级）/);
+});
 
 test('review shows exact slots and price, reversed and consumed pairs never submit',()=>{
  const {ui,calls}=sample();
