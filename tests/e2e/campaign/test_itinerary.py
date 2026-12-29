@@ -46,11 +46,23 @@ class CampaignScope(unittest.TestCase):
             start=ZONES[zone]['walk']
             for origin,gate in retrace(start,zone):
                 self.assertEqual(start,origin)
+                self.assertNotEqual({origin,gate['to']},{'006','002'})
                 self.assertIn(gate,ZONES[origin]['portals'])
                 self.assertEqual(gate['arrival']['map'],gate['to'])
                 start=gate['to']
             self.assertEqual(start,zone)
         with self.assertRaises(AssertionError):retrace('057','113')
+
+    def test_revival_during_recovery_preserves_both_locations(self):
+        from tests.e2e.campaign import explore
+        p=object()
+        row=dict(origin='006',resume='031',dest='031',version=24,seat=0,xp=1)
+        g=SimpleNamespace(pages=[p],pending_routes={p:row},restoring={p:'006'})
+        self.assertEqual(explore.recovery_location(g,p,0),'006')
+        with patch.object(explore,'at_home',return_value=False),patch.object(explore,'zone',return_value='031'), \
+                patch.object(explore.battle,'xp',return_value=1):
+            explore.rejoin(g,[p],'031','031')
+        self.assertFalse(g.restoring or g.pending_routes)
 
     def test_interrupt_after_paid_reentry_does_not_pay_again(self):
         from tests.e2e.campaign import explore

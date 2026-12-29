@@ -1,4 +1,5 @@
 """Follow the published gates on foot. The island station is a paid UI action."""
+import json
 import re
 from collections import deque
 from importlib import reload
@@ -32,10 +33,24 @@ def retrace(start,destination):
         if src==destination:return path
         for gate in ZONES[src]['portals'] or []:
             target=gate['to']
+            # Only a recovery or practice walk can detour. The mandatory
+            # itinerary and 88-gate circuit still cross the 006 north patrol.
+            if {src,target}=={'006','002'}:continue
             if target in seen:continue
             queue.append((target,path+[(src,gate)]))
             seen.add(target)
     raise AssertionError(('no walking route',start,destination))
+
+def recovery_location(g,p,seat):
+    if p in getattr(g,'restoring',{}):return g.restoring[p]
+    # A route already in flight during a diagnostic reload may predate
+    # that cursor. Read its last confirmed landing from this pair's log.
+    with open(g.events.name) as stream:
+        for event in reversed([json.loads(line) for line in stream]):
+            if event.get('seat')!=seat:continue
+            if event['event']=='route restored':return event['dest']
+            if event['event']=='field revival':break
+    raise AssertionError(('missing recovery position',seat))
 
 def record_revival(g,p,src,dest):
     if not hasattr(g,'road_revivals'):g.road_revivals=[]
@@ -60,6 +75,8 @@ def record_revival(g,p,src,dest):
     hp,total=battle.health(p)
     assert hp==total
     row=dict(seat=seat,version=v,origin=src,dest=dest,fee=cost,gold=wallet,xp=battle.xp(p),result=message)
+    if p in g.pending_routes:
+        row.update(origin=recovery_location(g,p,seat),resume=src)
     dismiss(p,only=('battle',))
     assert version(p)==v and ui.paths['/api/game']==requests
     g.road_revivals.append(row)
@@ -71,6 +88,7 @@ def rejoin(g,ps,src,dest):
     # return. A trip can be retried only after a visible server revival.
     if src=='057':return
     if not hasattr(g,'pending_routes'):g.pending_routes={}
+    if not hasattr(g,'restoring'):g.restoring={}
     home=[p for p in ps if at_home(p)]
     if home:
         # Inspecting a failed route is not play time.
@@ -86,7 +104,7 @@ def rejoin(g,ps,src,dest):
     for p in ps:
         row=g.pending_routes.get(p)
         if not row:continue
-        assert (row['origin'],row['dest'])==(src,dest)
+        assert (row.get('resume',row['origin']),row['dest'])==(src,dest)
         hub=ZONES[src]['walk']
         if hub!='057' and 'fare_version' not in row:
             if zone(p)=='057':
@@ -100,15 +118,18 @@ def rejoin(g,ps,src,dest):
             row['fare_version']=version(p)
             g.mark('island reentry',seat=row['seat'],revival=row['version'],version=version(p),cost=40)
         for origin,gate in retrace(zone(p),src):
+            g.restoring[p]=origin
             approach_gate(g,p,origin,gate)
             world.nav(p,gate['to'])
             expected=gate['arrival']
             arrived=arrival(g,p,origin,gate['to'],expected['cell'])
             assert int(arrived['layer'])==expected['layer']
+            g.restoring[p]=gate['to']
             g.mark('route restored',seat=row['seat'],origin=origin,dest=gate['to'],
                    cell=expected['cell'],layer=expected['layer'])
         assert zone(p)==src and battle.xp(p)==row['xp']
         del g.pending_routes[p]
+        g.restoring.pop(p,None)
 
 def arrival(g,p,src,dest,cell):
     if src!='057' and not (dest=='057' and tuple(cell)==(91,110)):
