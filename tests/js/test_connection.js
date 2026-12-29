@@ -334,3 +334,17 @@ test('unknown result keeps the original revision and queries only; a later menu 
  assert.equal(c.contact.revision,fresh.revision);
  assert.equal(records.size,1);
 });
+
+test('private pet protection and optional training milestones are typed before rendering',()=>{
+ const {validPets}=require('../../web/src/core/connection.js');
+ const pet={id:'main',kind:2,slot:0,place:'pocket',level:1,xp:0,hp:50,max_hp:50,mp:20,max_mp:20,bonus:0};
+ const pair={main:'main',sub:'sub',allowed:false,cost:100,chance:40};
+ const steps={main:2,sub:1,both:1},training={owner_required:3,rank:1,mp:5,next_mp:10,next_level:steps,next_rank:steps};
+ const check=(p,t)=>validPets({game:{pets:{list:[{...pet,protected:p},{...pet,id:'sub',slot:1}],
+  previews:[{...pair,training:t}],mix_skill:0,revive_cost:30}}});
+ assert.ok(check(undefined,undefined));
+ assert.ok(check(true,training));
+ for(const invalid of [0,'true',null,{}])assert.ok(!check(invalid,training));
+ for(const invalid of [null,{},{...training,next_rank:null},{...training,mp:-1},{...training,rank:8},
+  {...training,next_level:{...steps,both:200}}])assert.ok(!check(false,invalid));
+});

@@ -38,7 +38,7 @@ function world(id='1'){
   economy:{bound_gold:40,items:{8344:{name:'药水',description:'恢复 HP'},5917:{name:'银铃手套',rare:true}}},
   bag:[item('pot'),item('bound',1,{bound:true}),item('quest',2,{kind:354}),item('glove',3,{qty:1,kind:5917})],
   pets:{names:{2:'黑球球'},list:[pet('core',0,{petrified:true}),pet('alive',1),pet('geared',2,{gear:{id:'belt'}}),
-   pet('starter',3,{bound:true}),pet('team',0,{place:'team'}),pet('stored',0,{place:'vault'})]}}};
+   pet('starter',3,{bound:true}),pet('kept',4,{protected:true}),pet('team',0,{place:'team'}),pet('stored',0,{place:'vault'})]}}};
 }
 function fixture(initial=trade(),w=world()){
  const doc={createElement:tag=>new Node(doc,tag)},root=doc.createElement('div'),calls=[],dialogs=[];
@@ -75,14 +75,15 @@ test('multi-asset draft sends only free funds and valid inventory, without chang
  const f=fixture(trade(),w);
  assert.match(f.text(),/可交易 60 GP/);assert.match(f.text(),/核心 · 黑球球/);
  assert.match(f.text(),/★ 银铃手套/);
- for(const id of ['bound','quest','geared','starter'])assert.ok(f.input(id).disabled);
+ for(const id of ['bound','quest','geared','starter','kept'])assert.ok(f.input(id).disabled);
  for(const id of ['stored','team'])assert.equal(f.input(id),undefined);
  for(const value of ['61','1.25','-1','1e1',' 5','9999999999999999999999']){
   f.get('gp').input(value);assert.ok(f.get('offer').disabled);
  }
  f.get('gp').input('60');f.input('pot').input('6');assert.ok(f.get('offer').disabled);
  f.input('pot').input('2');f.input('glove').input('1');f.input('core').check(true);f.input('alive').check(true);
- f.input('bound').input('1');f.input('starter').check(true);
+ f.input('bound').input('1');f.input('starter').check(true);f.input('kept').check(true);
+ assert.match(f.text(),/已保护/);
  assert.ok(f.get('lock').disabled);assert.ok(f.get('confirm').disabled);
  const p=f.click('offer');f.click('offer');assert.equal(f.calls.length,1);
  assert.deepEqual(f.calls[0].body,{action:'offer',key:'deal-1',trade_version:3,

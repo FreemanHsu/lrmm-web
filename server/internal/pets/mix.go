@@ -37,6 +37,7 @@ type rosterEntry struct {
 }
 
 type preview struct {
+	Training  trainingGuide      `json:"training"`
 	RetryCost int                `json:"retry_cost"`
 	Tier      int                `json:"tier"`
 	RateBP    int                `json:"rate_bp"`
@@ -192,6 +193,7 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 			}
 			if v := quoteMix(main, sub, near, c.Gold, a); v.Kind != 0 {
 				v.EffectiveLevel = growth.EffectiveLevel(c.Level, v.Level)
+				v.Training = trainingFor(main, sub, v)
 				previews = append(previews, v)
 			}
 		}

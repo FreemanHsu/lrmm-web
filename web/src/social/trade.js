@@ -6,7 +6,7 @@ const natural=n=>Number.isSafeInteger(n)&&n>=0;
 const maxGP=4294967295;
 const taskItem=i=>[178,179,180,354,355,356,357,4417,4418,8624,8627,8630,8633].includes(i.kind);
 const freeItem=i=>!i.bound&&!taskItem(i);
-const freePet=p=>!p.bound&&p.place==='pocket'&&!p.gear?.id&&!p.gear?.kind;
+const freePet=p=>!p.protected&&!p.bound&&p.place==='pocket'&&!p.gear?.id&&!p.gear?.kind;
 const nameOf=(sides,id)=>sides.find(s=>s.character_id===id);
 const validSides=(sides,id)=>Array.isArray(sides)&&sides.length===2&&sides.every(s=>s?.character_id&&s.name&&
  natural(s.gp)&&Array.isArray(s.items??[])&&Array.isArray(s.pets??[])&&(s.items??[]).every(i=>i?.id&&natural(i.qty)&&i.qty>0)&&(s.pets??[]).every(p=>p?.id))&&
@@ -119,10 +119,10 @@ global.RemakeTrade=function(node,send){
    const label='口袋 '+(p.slot+1)+' · '+petText(p),input=make('input');
    input.type='checkbox';input.checked=!!mine.pets?.some(v=>v.id===p.id);
    input.onchange=controls;input.setAttribute('aria-label',label);
-   add(companions,input,p,label,freePet(p)?'':p.bound?'已绑定':'请先卸下装备');
+   add(companions,input,p,label,freePet(p)?'':p.protected?'已保护':p.bound?'已绑定':'请先卸下装备');
   }
   const lines=[make('strong','我的报价草稿'),make('small',free===null?'等待同步可用余额。':
-   '可交易 '+free+' GP · 已绑定 '+bound+' GP。出战、寄仓、已穿戴和绑定资产不可送出。')];
+   '可交易 '+free+' GP · 已绑定 '+bound+' GP。出战、寄仓、受保护、已穿戴和绑定资产不可送出。')];
   const money=make('label','送出 GP');money.append(gp);lines.push(money);
   if(bag.length)lines.push(make('small','背包 · 输入送出数量'),items);
   if(pets.length)lines.push(make('small','口袋 · 勾选宠物或核心'),companions);

@@ -57,12 +57,14 @@ var innateSchools = [...]struct {
 	{15, "昏迷术", "命中后短暂阻止敌人移动与攻击。", true},
 }
 
+const InnateRankLevels = 15
+
 func Innate(race, level int) InnateSkill {
 	if race < 0 || race >= len(innateSchools) || level < 1 {
 		return InnateSkill{}
 	}
 	s := innateSchools[race]
-	r := min(7, 1+level/15)
+	r := min(7, 1+level/InnateRankLevels)
 	v := InnateSkill{ID: s.id, Key: "innate", Name: s.name, Description: s.description, Enemy: s.enemy,
 		Level: r, MP: [...]int{5, 10, 16, 23, 31, 40, 50}[r-1], Range: 8, CooldownMS: 5000}
 	switch s.id {
@@ -82,7 +84,7 @@ func Innate(race, level int) InnateSkill {
 func InnatePublication() (rows [8][7]InnateSkill) {
 	for race := range rows {
 		for i := range rows[race] {
-			rows[race][i] = Innate(race, max(1, i*15))
+			rows[race][i] = Innate(race, max(1, i*InnateRankLevels))
 		}
 	}
 	return rows

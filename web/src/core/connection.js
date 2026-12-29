@@ -8,7 +8,7 @@ const errors={
  GUILD_DENIED:'当前职务无此权限。', GUILD_STATE:'公会关系已变化。', STALE_GUILD:'名单已更新，请重新选择。', GUILD_NAME_TAKEN:'已有同名公会。',
  GUILD_NAME:'公会名称须为 2 至 12 个字母、汉字或数字。', GUILD_TARGET:'未找到符合条件的角色。', TRADE_STALE:'交易已结束或报价已变化，请重新核对。', TRADE_BUSY:'一方已在交易中。', TRADE_RANGE:'请在同一地图三格内停下再交易。',
  INVALID_TRADE:'请核对双方报价，至少一方需提供资产。', BOUND_MISMATCH:'绑定与可交易物品不能合堆。', BOUND_ASSET:'绑定资产仅限本人使用。',
- PET_EQUIPPED:'请先卸下宠物装备。', NOT_IN_POCKET:'请先收回口袋。', PARTY_STALE:'队伍已变化，请重新选择。', PARTY_FULL:'队伍已满，包括离线保留席位。',
+ PET_PROTECTED:'已保护，不能用于合成或交易。可在 T 窗解除保护。', CONFIRM_UNPROTECT:'请先确认解除个体保护。', PARTY_STALE:'队伍已变化，请重新选择。', PARTY_FULL:'队伍已满，包括离线保留席位。',
  PARTY_BUSY:'对方已在队伍中或有待处理的邀请。', PARTY_RANGE:'只能邀请同图玩家或在线好友。',
  PARTY_INVITE:'邀请已失效，请重新邀请。',
  SOCIAL_TARGET:'请核对对方的完整角色名。',SOCIAL_DENIED:'对方拒收消息或你没有该频道的权限。',
@@ -77,6 +77,11 @@ function validEconomy(g){
   e.shop.lines.every(i=>natural(i.slot)&&e.items[i.kind]&&decimal(i.price))&&
   new Set(e.shop.lines.map(i=>i.slot)).size===e.shop.lines.length;
 }
+function validTraining(v){
+ const steps=s=>['main','sub','both'].every(k=>natural(s?.[k])&&s[k]<200);
+ return v===undefined||natural(v?.owner_required)&&v.owner_required>=1&&v.owner_required<=200&&
+  natural(v.rank)&&v.rank>=1&&v.rank<=7&&natural(v.mp)&&natural(v.next_mp)&&steps(v.next_level)&&steps(v.next_rank);
+}
 function validPets({game:g,pets=[],entities}){
  const d=g.pets;
  if(!d)return true;
@@ -86,7 +91,7 @@ function validPets({game:g,pets=[],entities}){
  for(const p of d.list){
   const slot=p.place+'-'+p.slot;
   if(!p.id||typeof p.id!=='string'||ids.has(p.id)||slots.has(slot)||!natural(p.slot)||!(p.slot<capacity[p.place])||
-     !natural(p.mix_count??0)||(p.mix_count??0)>65535||!natural(p.kind)||!natural(p.level)||!natural(p.xp)||!natural(p.bonus)||!natural(p.hp)||!natural(p.mp)||
+     (p.protected!==undefined&&typeof p.protected!=='boolean')||!natural(p.mix_count??0)||(p.mix_count??0)>65535||!natural(p.kind)||!natural(p.level)||!natural(p.xp)||!natural(p.bonus)||!natural(p.hp)||!natural(p.mp)||
      !Number.isInteger(p.iv??0)||Math.abs(p.iv??0)>8||!natural(p.max_hp)||!natural(p.max_mp)||p.hp>p.max_hp||p.mp>p.max_mp||!p.max_hp)return false;
   ids.add(p.id);slots.add(slot);
  }
@@ -100,7 +105,7 @@ function validPets({game:g,pets=[],entities}){
  });
  return visible(pets)&&pets.every(p=>d.list.some(q=>q.id===p.id&&q.place==='team'&&q.slot===p.slot&&q.kind===p.kind))&&
   Object.values(entities||{}).every(peer=>visible(peer.pets||[]))&&
-  d.previews.every(r=>ids.has(r.main)&&ids.has(r.sub)&&r.main!==r.sub&&natural(r.cost)&&natural(r.chance)&&r.chance<=100&&
+  d.previews.every(r=>validTraining(r.training)&&ids.has(r.main)&&ids.has(r.sub)&&r.main!==r.sub&&natural(r.cost)&&natural(r.chance)&&r.chance<=100&&
    (!d.techniques||natural(r.rate_bp)&&r.rate_bp<=10000&&Math.floor(r.rate_bp/100)===r.chance&&
     Number.isInteger(r.tier)&&r.tier>=1&&r.tier<=10&&r.heritage?.level===r.level)&&typeof r.allowed==='boolean');
 }

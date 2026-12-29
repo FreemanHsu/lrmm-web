@@ -96,7 +96,7 @@ func divideXP(a *store.Assets, solo string, row *store.Settlement, members ...st
 		pets.Gain(p, shares[i])
 		if p.Level > before {
 			fmt.Fprintf(&changes, " · 宠%d %s Lv.%d→%d，HP +%d MP +%d，已回满", p.Slot+1, pets.Name(p.Kind), before, p.Level, p.MaxHP-hp, p.MaxMP-mp)
-			if p.Level/15 > before/15 && before < 90 {
+			if p.Level/combat.InnateRankLevels > before/combat.InnateRankLevels && before < 6*combat.InnateRankLevels {
 				changes.WriteString("，天赋升阶")
 			}
 		}
