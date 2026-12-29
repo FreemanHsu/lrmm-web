@@ -66,21 +66,35 @@ def run(browser):
     # share this cell, so retrieve them one at a time until the bag updates.
     item = p.locator('#game-bag li[data-kind="376"]')
     assert not item.count()
-    p.locator('#drop-list option[data-kind="376"][data-mine="true"]').first.wait_for(state='attached')
+    fragment = p.locator('#drop-list option[data-kind="376"][data-mine="true"]').first
+    fragment.wait_for(state='attached')
+    expected = fragment.get_attribute('value')
+    cell = fragment.get_attribute('data-cell')
+    options = p.locator('#drop-list option[data-mine="true"]')
+    visible = dict(options.evaluate_all("rows => rows.map(o => [o.value, o.dataset.cell])"))
+    assert 1 <= sum(v == cell for v in visible.values()) <= 5
     ui.shot(p,'ground')
-    for _ in range(4):
+    # Each Z can take only one instance. Four other items can now share
+    # this kill's cell, with unrelated earlier drops still in sight.
+    picked = []
+    for _ in range(len(visible)):
         if item.count():
             break
         with p.expect_response(lambda r:r.url==ui.BASE+'/api/game' and
                                 r.request.post_data_json['action']=='pickup') as ans:
             p.keyboard.press('z')
         assert ans.value.status==200, ans.value.json()
+        key = ans.value.request.post_data_json['target']
+        assert key in visible and key not in picked
+        picked.append(key)
+        p.locator(f'#drop-list option[value="{key}"]').wait_for(state='detached')
         p.wait_for_timeout(300)
+    assert picked and picked[-1] == expected
     assert pets.market.count(p,376)==1
     pets.market.panel(p)
     ui.shot(p,'bag')
     assert sum(row['qty'] for row in world.reset(p)['world']['game']['bag'] if row['kind']==376)==1
-    world.record('Z pickup persisted',kind=376,qty=1)
+    world.record('Z pickup persisted',kind=376,qty=1,ids=picked)
     assert not ui.errors, ui.errors
     cdp.detach()
     ui.logout(p)

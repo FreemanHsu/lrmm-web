@@ -137,6 +137,7 @@ def fight(g,kind):
     if battle.health(p)[0]<60:battle.rest(p)
     before=battle.xp(p)
     first={r['id'] for r in pets.roster(p)}
+    ground=p.locator('#drop-list option').evaluate_all('rows => rows.map(o => o.value)')
     for _ in range(5):
         # Published habitats now cover much more than the area by a gate.
         # Walk the same visible patrols as S5 and close range before firing.
@@ -147,6 +148,7 @@ def fight(g,kind):
         if battle.xp(p)>before:break
     assert battle.xp(p)>before,(kind,world.state(p))
     p.wait_for_timeout(325)
+    battle.wait_for_auto(p, ground)
     g.counts[kind]=g.counts.get(kind,0)+1
     if before<14<=battle.xp(p):g.mark('first level',xp=battle.xp(p))
     for v in pets.roster(p):

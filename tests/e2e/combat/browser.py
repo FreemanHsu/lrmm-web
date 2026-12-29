@@ -94,6 +94,27 @@ def victory(page, enemy, timeout=45000):
     record('fight', xp=xp(page), hp=health(page), gp=meter(page,'#game-gold')[0])
 
 
+def wait_for_auto(page, prior):
+    # A death can create several drops at once, but automatic collection
+    # moves one per tick. Watch our actual nearby instances, never a count
+    # of the entire map (other players and distant drops are unrelated).
+    if page.locator('#game-auto').get_attribute('aria-pressed') != 'true':
+        return
+    here = world.state(page)['cell']
+    keys = page.locator('#drop-list option[data-mine=true]').evaluate_all("""(rows, here) => {
+        const [x,y] = here.split(',').map(Number);
+        return rows.filter(o => {
+            const [u,v] = o.dataset.cell.split(',').map(Number);
+            return Math.max(Math.abs(x-u), Math.abs(y-v)) <= 1;
+        }).map(o => o.value);
+    }""", here)
+    keys = [key for key in keys if key not in prior]
+    if keys:
+        page.wait_for_function("""ids => !Array.from(document.querySelector('#drop-list').options)
+                               .some(o => ids.includes(o.value))""", arg=keys, timeout=5000)
+        record('automatic pickup cleared', ids=keys)
+
+
 def summary(snapshot):
     w = snapshot['world']
     return dict(hero=w['player'], **{k:w['game'][k] for k in ('bag','points','grants','auto','version')})

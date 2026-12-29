@@ -134,9 +134,11 @@ def hunt(p,kind,limit=15):
             battle.rest(p)
         find_patrol(p,kind,route)
         before=battle.xp(p)
+        ground=p.locator('#drop-list option').evaluate_all('rows => rows.map(o => o.value)')
         battle.victory(p,battle.attack(p,kind))
         assert battle.xp(p)>before,('uncredited fight',kind,n)
         p.wait_for_timeout(300)
+        battle.wait_for_auto(p, ground)
         for r in roster(p):
             if int(r['kind'])==kind and r['id'] not in prior:
                 assert r['place']=='pocket' and r['state']=='石化' and r['hp']==r['maxHp']
