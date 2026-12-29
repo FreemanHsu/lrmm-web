@@ -375,6 +375,23 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 .classic #battle-panel #window-bag .game-line:has(#shop-open){width:132px;margin-top:4px}
 .classic #battle-panel #window-bag #economy-panel{padding-top:4px}
 .classic #battle-panel #window-bag .game-line{gap:4px}
+.classic #battle-panel #window-bag .game-line:has(#grant-expedition) button{
+ flex:1 1 auto;white-space:nowrap;padding-inline:3px;font-size:11px;
+}
+.classic #battle-panel #window-bag #item-target{flex:1;min-width:0;font-size:12px}
+.classic #battle-panel #window-bag #item-description{line-height:1.45;overflow-wrap:anywhere}
+.classic #battle-panel #window-bag #item-cooldown{color:#782f1b}
+#battle-panel #npc-quantity-name{white-space:pre-line;line-height:1.55}
+#battle-panel #item-review{
+ width:min(340px,calc(100vw - 24px));padding:14px;box-sizing:border-box;
+ border:4px solid #fff9e6;outline:2px solid #71604b;background:#d6cbb7;color:#29251e;
+ font:14px/1.55 sans-serif;text-align:center;overflow-wrap:anywhere;
+}
+#battle-panel #item-review .game-line{justify-content:center;gap:12px;margin-top:8px}
+#item-review-detail{white-space:pre-line;margin:8px 0}
+#item-review-warning{color:#802c17}
+#item-review img{width:86px;height:96px;object-fit:contain;image-rendering:pixelated}
+#battle-panel #item-review button{min-width:82px}
 
 /* P12 and P14 · original header, pet summary and real selection controls. */
 /* The 304 × 597 sheet includes the first 58px already used by the title. */
