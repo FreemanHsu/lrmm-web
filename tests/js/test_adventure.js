@@ -41,8 +41,8 @@ test('shared entry opens the remake only on the local game profiles',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
  const script=fs.readFileSync(require.resolve('../../web/src/main.js'),'utf8');
  for(const [hostname,port,allowed] of [
-  ['[::1]','19261',true],['[::1]','19262',true],['[::1]','19264',true],['[::1]','19260',true],
-  ['[::1]','19154',false],['[::1]','19150',false],['[::1]','19044',false],['[::1]','19040',false],['[::1]','18904',false],['[::1]','18972',false],['[::1]','18872',false],['[::1]','18874',false],['[::1]','18974',true],['[::1]','19263',false],['[::1]','18800',false],['localhost','19264',false],
+  ['[::1]','19371',true],['[::1]','19372',true],['[::1]','19374',true],['[::1]','19370',true],
+  ['[::1]','19264',false],['[::1]','19260',false],['[::1]','19154',false],['[::1]','19150',false],['[::1]','19044',false],['[::1]','19040',false],['[::1]','18904',false],['[::1]','18972',false],['[::1]','18872',false],['[::1]','18874',false],['[::1]','18974',true],['[::1]','19373',false],['[::1]','18800',false],['localhost','19374',false],
  ]){
   let calls=0;
   const main={textContent:''};
