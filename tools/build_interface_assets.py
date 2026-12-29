@@ -17,14 +17,14 @@ chatoutline chatinput chatallchat chatguildchat chatguildicon chatwhisper outdow
 npcwin npcselect shopwin_ shopwin_button_buy shopwin_button_sell selltext
 storewin_ storewin_title_warehouse guild_store_tab_item_down guild_store_tab_core_down
 A_button_x A_button_comfirm_up7522 A_button_cancle_up7522 A_select_box A_scroll_bar1
-A_button_plus A_button_minus A_button_scrolldown A_button_scrollup
+A_button_plus A_button_minus A_button_scrolldown A_button_scrollup A_check2
 statuswin invenwin monsterinfo skillwin_New QuestLogMain system_window_main MsgBox
 MixSkillWindow MixSkillWindow_status MixSkillMasterIcon
 """.split()
 SOURCES = [f'interface/{name}.an' for name in WINDOWS] + [
     'sprite/et009.an', 'sprite/fi000.an', 'sprite/fi001.an', 'sprite/skill.an', 'script/monster.sct'
 ]
-SOURCE = 'fc90f65866b89eef360735fb55563e4f39b5a826bb0d8f7464a11dc4277b0e01'
+SOURCE = '106f03785e865cc4bff8a8377384307820fc903284114a66149c851587ee890c'
 
 
 def verified(client):
