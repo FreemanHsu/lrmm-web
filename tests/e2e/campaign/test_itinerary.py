@@ -1,5 +1,6 @@
 import unittest
 from types import SimpleNamespace
+from unittest.mock import Mock,patch
 
 from tests.e2e.campaign.campaign import field_supplies, PRICE, reserve_hunt
 
@@ -16,6 +17,25 @@ class FieldSupplies(unittest.TestCase):
 
 
 class CampaignScope(unittest.TestCase):
+    def test_partial_island_return_never_pays_again(self):
+        from tests.e2e.campaign import explore
+        lead,peer=object(),object()
+        g=SimpleNamespace(return_from_island=True,pages=(lead,peer),travel=Mock(),arrive=Mock())
+        with patch.object(explore,'zone',side_effect=['057','111']),patch.object(explore,'normal') as gates:
+            explore.island_crossings(g)
+        gates.assert_not_called()
+        g.travel.assert_called_once_with('057',peer)
+        self.assertEqual(g.arrive.call_count,2)
+        self.assertTrue(g.island_gates)
+
+    def test_duplicate_charge_after_fare_diagnosis_is_detected(self):
+        from tests.e2e.campaign import practice
+        g=SimpleNamespace(a=object(),arrive=Mock(),travel=Mock(),fare_departure=850,fare_checked=True)
+        with patch.object(practice,'zone',return_value='057'),patch.object(practice.market,'gold',return_value=770):
+            with self.assertRaises(AssertionError):practice.stations(g)
+        g.travel.assert_not_called()
+        self.assertFalse(hasattr(g,'merchants'))
+
     def test_full_pocket_preserves_live_pets_owls_and_product_slot(self):
         from tests.e2e.campaign.cores import deposits
         roster=[dict(id=i,place='pocket',kind='101',state='石化') for i in range(20)]
@@ -78,9 +98,12 @@ class CampaignScope(unittest.TestCase):
     def test_campaign_patrol_waypoints_are_walkable(self):
         from tests.e2e.campaign.adventure import TRAINING
         from tests.e2e.campaign.campaign import PATROLS
+        from tests.e2e.campaign.explore import FIELD_KINDS
         from tests.e2e.campaign.maps import walk
         zones={'003':(149,201,252,2,85),'017':(53,),'023':(197,193),
                '014':(203,),'025':(101,),'002':(214,)}
+        self.assertEqual(set(FIELD_KINDS),set(zones))
+        for zone,kind in FIELD_KINDS.items():self.assertIn(kind,zones[zone])
         for zone,kinds in zones.items():
             for kind in kinds:
                 route=PATROLS[kind]

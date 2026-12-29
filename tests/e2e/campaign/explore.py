@@ -1,7 +1,9 @@
 """Follow the published gates on foot. The island station is a paid UI action."""
 from tests.e2e.campaign.itinerary import MAPS, GATES
 from tests.e2e.campaign.maps import ROUTES, ZONES
-from tests.e2e.campaign.campaign import fight, market, ui, world
+from tests.e2e.campaign.campaign import PATROLS, fight, market, ui, world
+
+FIELD_KINDS={'017':53,'023':197,'014':203,'025':101,'002':214,'003':2}
 
 def zone(p):
     return world.state(p)['map']
@@ -62,10 +64,9 @@ def normal(g,component,mode=0,both=False):
         g.mark('gate',origin=src,exit=gate['exit'],dest=dest,cell=arr['cell'],layer=arr['layer'],pair=both,mode=mode)
         if mode==0:
             ui.shot(g.a,'gate-'+src+'-'+str(idx))
-        if mode>0 and dest in ('025','017','014','002','023','003') and not both:
-            x,y,k={'025':(162,222,101),'017':(37,136,53),'014':(154,219,203),
-                '002':(133,226,214),'023':(35,171,197),'003':(24,182,2)}[dest]
-            g.move(x,y)
+        if mode>0 and dest in FIELD_KINDS and not both:
+            k=FIELD_KINDS[dest]
+            g.move(*PATROLS[k][0])
             fight(g,k)
         if mode>0 and g.clock.active>7220:
             return
@@ -95,6 +96,19 @@ def tour(g,name,both=True):
         g.toured.add(key)
         g.mark('itinerary',route=name,index=i,action=action,zone=dest,cell=[x,y],both=both)
 
+def island_crossings(g):
+    # A diagnosis may split the pair's return. Do not send the first
+    # passenger back to the island or collect the departure fare twice.
+    if not getattr(g,'return_from_island',False):
+        for p in g.pages:
+            if zone(p)=='057':g.travel('111',p)
+        normal(g,'111',both=True)
+        g.return_from_island=True
+    for p in g.pages:
+        if zone(p)=='111':g.travel('057',p)
+        g.arrive(p,'057',ZONES['057']['stop']['cell'])
+    g.island_gates=True
+
 def run(g):
     if not hasattr(g,'toured'):
         g.toured=set()
@@ -108,11 +122,7 @@ def run(g):
     assert MAPS==g.visited
     g.mark('37 verified maps',visited=sorted(g.visited))
     if not getattr(g,'island_gates',False):
-        for p in g.pages:
-            if zone(p)=='057':g.travel('111',p)
-        normal(g,'111',both=True)
-        for p in g.pages:g.travel('057',p)
-        g.island_gates=True
+        island_crossings(g)
     normal(g,'057',both=False)
     assert g.gates==GATES
     g.mark('88 gate directions verified')

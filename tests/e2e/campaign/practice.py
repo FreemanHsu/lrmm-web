@@ -1,8 +1,8 @@
 """Late-game gathering, the second recipe and return trips on the same login."""
-from tests.e2e.campaign.campaign import (ui,world,pets,market,battle,level,fight,farm,buy,use,mana,skill)
+from tests.e2e.campaign.campaign import (PATROLS,ui,world,pets,market,battle,level,fight,farm,buy,use,mana,skill)
 from tests.e2e.campaign.adventure import KEYS, spell_target
 from tests.e2e.campaign.cores import reserve
-from tests.e2e.campaign.explore import normal,zone
+from tests.e2e.campaign.explore import FIELD_KINDS,normal,zone
 from tests.e2e.windows import counter, expose, station
 
 def owls(g):
@@ -76,39 +76,48 @@ def service(g):
 
 def stations(g):
     a=g.a
-    g.walk('057')
-    g.move(91,110)
-    gold=market.gold(a)
     def drop(route):
         response=route.fetch()
         assert response.status==200
         route.abort()
-    station(a)
-    a.locator('#travel-list').select_option('130')
-    a.route(ui.BASE+'/api/game',drop,times=1)
-    with a.expect_response(lambda r:'/api/operations/' in r.url) as recovered:
-        a.locator('#travel-submit').click()
-    assert recovered.value.status==200 and recovered.value.json()['replayed']
-    g.arrive(a,'130',(133,158))
-    assert market.gold(a)==gold-40
-    g.travel('057')
-    assert market.gold(a)==gold-40
-    g.mark('recovered fare',before=gold,after=market.gold(a))
+    if not hasattr(g,'fare_departure'):
+        g.walk('057')
+        g.move(91,110)
+        gold=market.gold(a)
+        station(a)
+        a.locator('#travel-list').select_option('130')
+        a.route(ui.BASE+'/api/game',drop,times=1)
+        with a.expect_response(lambda r:'/api/operations/' in r.url) as recovered:
+            a.locator('#travel-submit').click()
+        assert recovered.value.status==200 and recovered.value.json()['replayed']
+        g.fare_departure=gold
+    if not getattr(g,'fare_checked',False):
+        g.arrive(a,'130',(133,158))
+        assert market.gold(a)==g.fare_departure-40
+        g.fare_checked=True
+    if not hasattr(g,'merchants'):
+        if zone(a)=='130':g.travel('057')
+        g.arrive(a,'057',(91,110))
+        assert market.gold(a)==g.fare_departure-40
+        g.mark('recovered fare',before=g.fare_departure,after=market.gold(a))
+        g.merchants=set()
     for dest,x,y in [('059',74,227),('063',46,191)]:
+        if dest in g.merchants:continue
         g.walk(dest)
         g.move(x,y)
         before=market.gold(a)
         doses=market.count(a,8345)
         buy(g,{1:5})
         assert market.count(a,8345)==doses+5 and market.gold(a)==before-100
-        ui.shot(a,'merchant-'+dest)
         g.mark('field merchant',zone=dest,mp_doses=doses+5,balance=market.gold(a))
+        g.merchants.add(dest)
+        ui.shot(a,'merchant-'+dest)
 
 def spell_practice(g):
     """Use the normal skill panel to check each cooldown and both random outcomes."""
     a=g.a
     g.walk('025')
-    g.move(162,222)
+    g.move(*PATROLS[101][0])
     checked=set()
     observed=set()
     for turn in range(12):
@@ -170,11 +179,11 @@ def spell_practice(g):
 
 def expedition(g,index):
     a=g.a
-    locations=[('017',37,136,53),('023',35,171,197),('014',154,219,203),('025',162,222,101),('002',133,226,214)]
+    locations=[(dest,k) for dest,k in FIELD_KINDS.items() if dest!='003']
     if index%2==0:locations.reverse()
-    for dest,x,y,kind in locations:
+    for dest,kind in locations:
         g.walk(dest)
-        g.move(x,y)
+        g.move(*PATROLS[kind][0])
         for n in range(12):
             if g.clock.active>=7220:return
             if n%5==0:
