@@ -16,7 +16,8 @@ const coreBase = 100000
 
 type petMotion struct {
 	sim.Motion
-	alone bool
+	alone   bool
+	chasing bool // moving toward the current combat target, never a manual destination
 }
 
 type publicPet struct {
@@ -149,6 +150,7 @@ func (l *lease) directPets(ids []string, dst maps.Cell) error {
 			return err
 		}
 		plans[i].alone = true
+		plans[i].chasing = false
 	}
 	for i, id := range ids {
 		*l.trails[id] = plans[i]
@@ -202,16 +204,27 @@ func (l *lease) follow() {
 		if m.alone && !sim.Visible(position(l.actor), m.Pos) {
 			m.alone = false
 		}
-		if l.target != "" && (l.solo == "" || slices.Contains(l.members, v.ID)) && l.service.arena != nil {
+		if l.target != "" && (l.solo == "" || l.solo == v.ID || slices.Contains(l.members, v.ID)) && l.service.arena != nil {
 			if dst, ok := l.service.arena.Approach(l.actor, m.Pos.Cell, l.target, v.Kind); ok {
-				if m.Target != dst && m.Move(a, dst) == nil {
+				if m.Target != dst {
+					if m.Move(a, dst) != nil {
+						m.Stop()
+					}
 					l.dirty = true
 				}
+				m.chasing = m.Moving
 				if m.Step(a) {
 					l.dirty = true
 				}
 				continue
 			}
+		}
+		// A target can die or leave sight while the pet is en route.
+		// Do not finish a stale pursuit after stop, recall, or a new order.
+		if m.chasing {
+			m.Stop()
+			m.chasing = false
+			l.dirty = true
 		}
 		if !m.alone {
 			dst := l.actor.Cell

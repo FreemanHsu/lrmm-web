@@ -108,3 +108,17 @@ test('quest hand-in status follows the current server task and NPC range',()=>{
  assert.equal(handInStatus({...active,near:false}),'交付需靠近任务人物');
  for(const state of [0,2])assert.equal(handInStatus({...active,state}),'');
 });
+
+test('pet combat mode reuses the window and resets scrolling on each transition',()=>{
+ const {Adventure}=require('../../web/src/gameplay/adventure.js');
+ const body={scrollTop:204},panel={dataset:{},querySelector:()=>body},attributes={};
+ const mode={setAttribute:(k,v)=>attributes[k]=v,closest:()=>panel};
+ const a=Object.assign(Object.create(Adventure.prototype),{mode});
+ for(const compact of [true,false]){
+  a.petMode(compact);
+  assert.equal(panel.dataset.petOnly,String(compact));
+  assert.equal(attributes['aria-pressed'],String(compact));
+  assert.ok(mode.textContent.includes(compact?'人物技能':'只看宠技'));
+  assert.equal(body.scrollTop,0);
+ }
+});

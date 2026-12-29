@@ -288,6 +288,7 @@ class Windows{
   if(this.drag?.row===row)this.end();
   row.shell.hidden=true;
   row.change(false);
+  if(row.id==='skills')this.world.game.adventure.petMode(false);
   if(['shop','storage','quest','map','pets'].includes(row.id))this.world.game.npcs?.closed(row.id);
   row.body.scrollTop=0;
   this.order=this.order.filter(r=>r!==row);

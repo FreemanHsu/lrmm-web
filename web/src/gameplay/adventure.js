@@ -129,15 +129,18 @@ class Adventure{
    const b=button('innate-'+(slot+1),'',event=>{
     const pet=find();
     if(event.detail&&pressed!==JSON.stringify(innateOrder(game,pet)))return;
-    this.castInnate(pet);
+    if(this.castInnate(pet))this.petMode(true);
    });
    let pressed;
    b.onpointerdown=()=>{pressed=JSON.stringify(innateOrder(game,find()))};
    const art=make('span'),label=make('span');
-   art.className='skill-icon';b.append(make('span','','宠物 '+(slot+1)),art,label);spells.append(b);
-   return {b,art,label,find};
+   const detail=make('small');
+   art.className='skill-icon';b.append(make('span','','宠物 '+(slot+1)),art,label,detail);spells.append(b);
+   return {b,art,label,detail,find};
   });
-  skills.append(spells,make('small','','点宠技直接施放，不消耗人物点数。Shift 单击怪物选目标。'));
+  this.mode=button('skill-mode','只看宠技',()=>this.petMode(this.mode.getAttribute('aria-pressed')!=='true'));
+  this.mode.setAttribute('aria-pressed','false');
+  skills.append(spells,this.mode,make('small','','点击宠技直接施放。Shift 单击怪物选目标。'));
   skills.append(make('strong','skill-points'),line(this.skill),make('div','skill-detail'),
     line(button('skill-learn','',()=>game.net.game('learn',{key:this.skill.value})),
      button('skill-cast','施法',()=>this.cast(this.row()))),
@@ -180,6 +183,7 @@ class Adventure{
  }
  remember(){this.saved={quest:this.quest.value,skill:this.skill.value,destination:this.destination.value}}
  clear(retain){
+  this.petMode(false);
   this.assist.clear(true);
   if(!retain)this.saved=null;
   this.data=null;this.zone=null;
@@ -238,6 +242,16 @@ class Adventure{
   if(!fields)return;
   this.game.field.cancel();this.assist.manual();
   this.game.net.game('cast',fields);
+  return true;
+ }
+ petMode(compact){
+  if(!this.mode)return;
+  this.mode.setAttribute('aria-pressed',String(compact));
+  this.mode.textContent=compact?'展开人物技能与自动设置':'只看宠技';
+  const panel=this.mode.closest('[data-window]');
+  if(!panel)return;
+  panel.dataset.petOnly=String(compact);
+  panel.querySelector('.window-body').scrollTop=0;
  }
  sync(w){
   const g=w.game;
@@ -284,12 +298,16 @@ class Adventure{
  }
  paintSkills(s,busy){
   const {el,set,put}=this.ui;
-  for(const {b,art,label,find} of this.innates||[]){
+  for(const {b,art,label,detail,find} of this.innates||[]){
    const pet=find(),r=pet?.innate,ms=s.innate_ms?.[pet?.id]||0;
    art.hidden=!r;
    if(r)art.style.backgroundPosition=-30*(r.id-1)+'px 0';
+   const unit=this.game.w.pets?.find(v=>v.id===pet?.id);
+   const mana=pet?.effective_mp??pet?.mp;
+   const action=unit?.target?(unit.moving?'追击':'交战'):unit?.moving?'移动':'';
+   set(detail,r&&pet.hp?(action?action+' · ':'')+mana+'/'+r.mp+' MP':'');
    b.disabled=busy||!innateOrder(this.game,pet);
-   b.title=r?this.game.pets.name(pet.kind)+' · '+innateText(r):'无出战宠物';
+   b.title=r?this.game.pets.name(pet.kind)+' · '+innateText(r)+'\n可用魔力 '+mana+'，本次消耗 '+r.mp:'无出战宠物';
    set(label,!r?'空位':!pet.hp?'待复活':ms?Math.ceil(ms/1000)+' 秒':(pet.effective_mp??pet.mp)<r.mp?'缺 MP':r.name+' '+r.level);
   }
   set(el('skill-points'),'技能 · 可分配 '+s.points+' 点');

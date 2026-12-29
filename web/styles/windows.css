@@ -237,3 +237,23 @@ main.classic .place:has(#battle-panel:not([hidden])){
 .classic #route-exits b{min-width:19px;line-height:19px;text-align:center;border-radius:50%;background:#0a2932;color:#b3e3e6}
 .classic #route-exits [aria-pressed=true] b{background:#94ffed;color:#173636}
 .classic #route-exits span{font-size:12px;line-height:16px}
+
+/* Leave the portraits, quick bar and bottom navigation reachable. The
+   compact form keeps the same three instance-bound buttons while casting. */
+.classic #battle-panel #window-skills.native-panel{
+ max-height:calc(100dvh - 150px)
+}
+.classic #battle-panel #window-skills[data-pet-only=true] #skill-panel>:not(#innate-skills,#skill-mode),
+.classic #battle-panel #window-skills[data-pet-only=true] #skill-quick{
+ display:none
+}
+.classic #battle-panel #window-skills #innate-skills button small{
+ display:block;min-height:14px;font-size:10px;line-height:14px;white-space:normal;
+ color:inherit;font-variant-numeric:tabular-nums
+}
+.classic #battle-panel #window-skills #innate-skills button{
+ align-content:start;min-width:0
+}
+.classic #battle-panel #window-skills #skill-mode{
+ width:100%;min-height:22px;font-size:12px
+}
