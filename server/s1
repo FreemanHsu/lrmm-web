@@ -16,7 +16,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / 'var' / 's1'
 BINARY = HOME / 'lrmm'
-PORTS = {'play': 19371, 'e2e': 19370, 'test': 19373, 'v03': 19374}
+PORTS = {'play': 19381, 'e2e': 19380, 'test': 19383, 'v03': 19384}
 PG_PORT = '55447'
 os.chdir(ROOT)
 os.umask(0o077)
@@ -259,7 +259,7 @@ def main():
         if cmd in ('demo', 'start', 'restart', 'browser') and not local.running():
             check_listener(socket.AF_INET6, '::1', local.port)
             if cmd == 'browser' and not players:
-                check_listener(socket.AF_INET, '127.0.0.1', 19375)
+                check_listener(socket.AF_INET, '127.0.0.1', 19385)
         if cmd != 'test':
             build()
         local.postgres()
