@@ -37,15 +37,16 @@ type rosterEntry struct {
 }
 
 type preview struct {
-	Training  trainingGuide      `json:"training"`
-	RetryCost int                `json:"retry_cost"`
-	Tier      int                `json:"tier"`
-	RateBP    int                `json:"rate_bp"`
-	MixCount  int                `json:"mix_count"`
-	Heritage  growth.Inheritance `json:"heritage"`
-	TrainA    int                `json:"train_main"`
-	TrainB    int                `json:"train_sub"`
-	TrainBoth int                `json:"train_both"`
+	Training   trainingGuide      `json:"training"`
+	RetryCost  int                `json:"retry_cost"`
+	Tier       int                `json:"tier"`
+	RateBP     int                `json:"rate_bp"`
+	BookRateBP int                `json:"book_rate_bp"`
+	MixCount   int                `json:"mix_count"`
+	Heritage   growth.Inheritance `json:"heritage"`
+	TrainA     int                `json:"train_main"`
+	TrainB     int                `json:"train_sub"`
+	TrainBoth  int                `json:"train_both"`
 
 	Misses         int  `json:"misses"`
 	Guaranteed     bool `json:"guaranteed"`
@@ -126,9 +127,12 @@ func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) previ
 	if v.Guaranteed {
 		v.RateBP = 10000
 	}
+	if v.Misses == 0 && v.RateBP < 10000 {
+		v.BookRateBP = min(10000, (v.RateBP*130+99)/100)
+	}
 	v.Chance = v.RateBP / 100
 	// Price the exact same wallet copy for the preview, a failed roll,
-	// and the eventual successful mix. Failure consumes only the fee.
+	// and the eventual successful mix. The optional book is priced separately.
 	quote := store.Change{Hero: store.Character{Gold: gold}, Assets: store.Assets{BoundGold: a.BoundGold}}
 	bound, code := economy.Spend(&quote, v.Cost)
 	v.Bound = main.Bound || sub.Bound || bound || v.PriorBound
@@ -240,8 +244,26 @@ func mix(ch *store.Change, i int, cmd Command, near bool, roll func(int) int) st
 	if !cmd.Confirm {
 		return "CONFIRM_MIX"
 	}
+	book := -1
+	if cmd.Book != "" {
+		if v.BookRateBP <= v.RateBP {
+			return "MIX_BOOK_UNAVAILABLE"
+		}
+		book = slices.IndexFunc(a.Bag, func(x store.Item) bool { return x.ID == cmd.Book && x.Kind == 3316 && x.Qty == 1 })
+		if book < 0 {
+			return "NO_ITEM"
+		}
+		if cmd.Terms == nil {
+			return "STALE_QUOTE"
+		}
+		v.RateBP = v.BookRateBP
+		v.Bound = v.Bound || a.Bag[book].Bound
+	}
 	if q := cmd.Terms; q != nil && (q.Price != fmt.Sprint(v.Cost) || q.RateBP != v.RateBP) {
 		return "STALE_QUOTE"
+	}
+	if book >= 0 {
+		a.Bag = slices.Delete(a.Bag, book, book+1)
 	}
 	ch.MixParents = [2]string{main.ID, sub.ID}
 	ch.Hero.Gold, a.BoundGold = v.balance, v.boundBalance
@@ -256,6 +278,9 @@ func mix(ch *store.Change, i int, cmd Command, near bool, roll func(int) int) st
 	before := a.MixXP[v.Tier]
 	a.MixXP[v.Tier] = min(growth.MixMaxXP, before+gain)
 	progress := fmt.Sprintf("合成技艺 %d 经验 %d→%d", v.Tier, before, a.MixXP[v.Tier])
+	if book >= 0 {
+		progress += "，消耗合成之书 ×1"
+	}
 	if !success {
 		noteMiss(a, key, v.Bound)
 		ch.Op.Result = fmt.Sprintf("合成失败，保留两只素材，-%d GP，%s", v.Cost, progress)

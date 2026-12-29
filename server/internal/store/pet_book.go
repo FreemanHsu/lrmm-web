@@ -3,6 +3,7 @@ package store
 import (
 	"lrmm/content"
 	"lrmm/internal/growth"
+	"lrmm/internal/tuning"
 	"maps"
 	"slices"
 	"strconv"
@@ -149,7 +150,11 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 			return false
 		}
 	}
-	bound := main.Bound || sub.Bound || old.MixBound[key] || next.BoundGold < old.BoundGold
+	bookBound, ok := mixPayment(old, next, key, tier)
+	if !ok {
+		return false
+	}
+	bound := bookBound || main.Bound || sub.Bound || old.MixBound[key] || next.BoundGold < old.BoundGold
 	if n := next.MixMiss[key]; n > 0 {
 		return n <= 2 && n == old.MixMiss[key]+1 && next.MixBound[key] == bound && slices.Equal(old.Pets, next.Pets) && old.MixSkill == next.MixSkill
 	}
@@ -177,4 +182,26 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 
 func immutablePet(prior, pet Pet) bool {
 	return prior.MixCount == pet.MixCount && prior.Origin == pet.Origin && prior.Sex == pet.Sex && prior.Focus == pet.Focus && (!pet.Petrified || prior.Petrified) && prior.Kind == pet.Kind && prior.IV == pet.IV && prior.Bonus == pet.Bonus && (!prior.Bound || pet.Bound)
+}
+
+// A mix cannot move, replace or create inventory. The only allowed cost in
+// addition to the wallet is one exact book on an eligible first attempt.
+func mixPayment(old, next Assets, key string, tier int) (bound, ok bool) {
+	if !slices.Equal(old.Vault, next.Vault) || !maps.Equal(old.Gear, next.Gear) {
+		return false, false
+	}
+	if slices.Equal(old.Bag, next.Bag) {
+		return false, true
+	}
+	if len(old.Bag) != len(next.Bag)+1 || old.MixMiss[key] != 0 ||
+		tuning.Scale(growth.TechniqueAt(tier, old.MixXP).Rate, tuning.Current().FusionPercent) >= 10000 {
+		return false, false
+	}
+	for i, x := range old.Bag {
+		if i < len(next.Bag) && next.Bag[i] == x {
+			continue
+		}
+		return x.Bound, x.Kind == 3316 && x.Qty == 1 && slices.Equal(old.Bag[i+1:], next.Bag[i:])
+	}
+	return false, false
 }
