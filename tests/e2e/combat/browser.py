@@ -9,6 +9,7 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from tests.e2e.windows import expose, walk_to
+from tests.e2e.combat.targets import select_target
 from tests.e2e.world import browser as world
 
 ui = world.ui
@@ -34,8 +35,7 @@ def choose(page, kind, instance=None):
     options = page.locator(f'#monster-list option[data-kind="{kind}"]')
     options.first.wait_for(state='attached', timeout=16000)
     candidates = options.evaluate_all("nodes=>nodes.map(n=>[n.value,n.textContent])")
-    enemy = instance or min(candidates, key=lambda row:int(re.search(r'(\d+) 格',row[1])[1]))[0]
-    assert any(key == enemy for key,_ in candidates), (enemy, candidates)
+    enemy = select_target(page, kind, instance, candidates, record)
     expose(page, '#monster-list')
     page.locator('#monster-list').select_option(enemy)
     return enemy
