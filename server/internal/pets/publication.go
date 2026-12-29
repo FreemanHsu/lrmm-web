@@ -2,10 +2,11 @@ package pets
 
 import (
 	"fmt"
+	"slices"
+
 	"lrmm/content"
 	"lrmm/internal/combat"
 	"lrmm/internal/growth"
-	"slices"
 )
 
 func Publication() (map[string]any, error) {
@@ -31,7 +32,8 @@ func Publication() (map[string]any, error) {
 	directions := [][6]int{}
 	for k, cost := range costs {
 		r, ok := recipes[k]
-		if !ok || content.RecipeDirections[k] == "" || r.mainGrade < 0 || r.subGrade < 0 || species[k[0]].level+2*r.mainGrade > 200 || species[k[1]].level+2*r.subGrade > 200 || cost <= 0 || !species[r.result].enabled || !species[k[0]].enabled || !species[k[1]].enabled {
+		mainLevel, subLevel := r.requiredLevels(k)
+		if !ok || content.RecipeDirections[k] == "" || r.mainGrade < 0 || r.subGrade < 0 || mainLevel > growth.MaxLevel || subLevel > growth.MaxLevel || cost <= 0 || !species[r.result].enabled || !species[k[0]].enabled || !species[k[1]].enabled {
 			return nil, fmt.Errorf("invalid recipe %v", k)
 		}
 		directions = append(directions, [6]int{k[0], k[1], r.result, r.mainGrade, r.subGrade, cost})
@@ -72,7 +74,7 @@ func Publication() (map[string]any, error) {
 		a := role(k)
 		profiles[k] = []any{a.role, a.affinity, a.hp, a.mp, a.power}
 	}
-	return map[string]any{"techniques": growth.MixBands(), "mix_max_xp": growth.MixMaxXP, "mix_retry_percent": retryPercent, "inheritance": "training-v1", "combat": combatRows, "books": volumes, "innate": combat.InnatePublication(), "growth": profiles, "iv_bound": 8, "mix_pity": 3, "pets": entries, "cores": cores, "grade_levels": 2, "recipes": directions}, nil
+	return map[string]any{"techniques": growth.MixBands(), "mix_max_xp": growth.MixMaxXP, "mix_retry_percent": retryPercent, "inheritance": "training-v1", "combat": combatRows, "books": volumes, "innate": combat.InnatePublication(), "growth": profiles, "iv_bound": 8, "mix_pity": guaranteedAttempt, "pets": entries, "cores": cores, "grade_levels": gradeLevels, "recipes": directions}, nil
 }
 
 var extensionErr error

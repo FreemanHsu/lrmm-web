@@ -2,7 +2,6 @@ package pets
 
 import (
 	"fmt"
-	"lrmm/internal/tuning"
 	"slices"
 
 	"lrmm/internal/combat"
@@ -10,6 +9,7 @@ import (
 	"lrmm/internal/growth"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
+	"lrmm/internal/tuning"
 )
 
 type recipe struct{ result, mainGrade, subGrade int }
@@ -70,19 +70,47 @@ type preview struct {
 // The generated expansion registers only reviewed, obtainable directions.
 var costs = map[[2]int]int{{2, 85}: 100, {197, 193}: 200}
 
+const (
+	gradeLevels       = 2
+	retryPercent      = 25
+	guaranteedAttempt = 3
+)
+
+func (r recipe) requiredLevels(key [2]int) (int, int) {
+	return species[key[0]].level + gradeLevels*r.mainGrade, species[key[1]].level + gradeLevels*r.subGrade
+}
+
+// The field guide and the binding quote must agree even after a failed roll.
+func (r recipe) terms(key [2]int, a store.Assets, rates tuning.Values) formula {
+	id := direction(key[0], key[1])
+	mainLevel, subLevel := r.requiredLevels(key)
+	cost := tuning.Scale(costs[key], rates.MixPercent)
+	retry := tuning.Scale(cost, retryPercent)
+	if a.MixMiss[id] > 0 {
+		cost = retry
+	}
+	return formula{
+		Main: key[0], Sub: key[1], Kind: r.result, Race: Race(r.result),
+		MainLevel: mainLevel, SubLevel: subLevel, Tier: growth.MixTier(r.result),
+		Cost: cost, RetryCost: retry, Misses: a.MixMiss[id], PriorBound: a.MixBound[id],
+	}
+}
+
 // Never infer the other direction or fall back to an ambiguous key.
-func inspect(main, sub store.Pet, near bool, gold string, a store.Assets) preview {
+func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) preview {
 	key := [2]int{main.Kind, sub.Kind}
 	r, ok := recipes[key]
 	if !ok || main.ID == sub.ID || species[r.result].name == "" {
 		return preview{code: "NO_RECIPE"}
 	}
-	v := preview{Main: main.ID, Sub: sub.ID, Kind: r.result, Tier: growth.MixTier(r.result), MixCount: min(65535, main.MixCount+1), Bonus: min(12, 1+(main.Bonus+sub.Bonus)/2)}
-	// Each legacy grade maps to two trained levels above the species floor.
-	v.MainLevel = species[main.Kind].level + 2*r.mainGrade
-	v.SubLevel = species[sub.Kind].level + 2*r.subGrade
 	rates := tuning.Current()
-	v.Cost, v.RetryCost = mixFees(costs[key], a.MixMiss[direction(main.Kind, sub.Kind)])
+	q := r.terms(key, a, rates)
+	v := preview{
+		Main: main.ID, Sub: sub.ID, Kind: q.Kind, Tier: q.Tier,
+		MainLevel: q.MainLevel, SubLevel: q.SubLevel, Cost: q.Cost, RetryCost: q.RetryCost,
+		Misses: q.Misses, PriorBound: q.PriorBound, Guaranteed: q.Misses >= guaranteedAttempt-1,
+		MixCount: min(65535, main.MixCount+1), Bonus: min(12, 1+(main.Bonus+sub.Bonus)/2),
+	}
 	if v.Cost == 0 || !species[v.Kind].enabled {
 		v.code, v.Reason = "NO_RECIPE", "本版尚未开放此配方"
 		return v
@@ -94,12 +122,15 @@ func inspect(main, sub store.Pet, near bool, gold string, a store.Assets) previe
 	v.TrainA, v.TrainB = inherit(nextA, sub.Level).Level, inherit(main.Level, nextB).Level
 	v.TrainBoth = inherit(nextA, nextB).Level
 	v.RateBP = min(10000, tuning.Scale(growth.TechniqueAt(v.Tier, a.MixXP).Rate, rates.FusionPercent))
+	if v.Guaranteed {
+		v.RateBP = 10000
+	}
 	v.Chance = v.RateBP / 100
 	// Price the exact same wallet copy for the preview, a failed roll,
 	// and the eventual successful mix. Failure consumes only the fee.
 	quote := store.Change{Hero: store.Character{Gold: gold}, Assets: store.Assets{BoundGold: a.BoundGold}}
 	bound, code := economy.Spend(&quote, v.Cost)
-	v.Bound = main.Bound || sub.Bound || bound
+	v.Bound = main.Bound || sub.Bound || bound || v.PriorBound
 	v.balance, v.boundBalance = quote.Hero.Gold, quote.Assets.BoundGold
 	switch {
 	case !near:
@@ -170,6 +201,21 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 		techniques[i] = growth.TechniqueAt(i+1, a.MixXP)
 	}
 	return map[string]any{"techniques": techniques, "version": RulesVersion, "list": list, "names": names, "dex": dex, "books": pages(a), "pity": a.Pity, "mix_skill": a.MixSkill, "granted": a.Grants["pet"], "near": near, "vault_near": economy.NearVault(atlas, c), "revive_cost": tuning.Current().ReviveGP, "previews": previews}
+}
+
+// A failed attempt buys protection on this exact ordered pair. Bound currency
+// or parents cannot finance a subsequently tradeable guaranteed result.
+func noteMiss(a *store.Assets, key string, bound bool) {
+	if a.MixMiss == nil {
+		a.MixMiss = map[string]int{}
+	}
+	a.MixMiss[key]++
+	if bound {
+		if a.MixBound == nil {
+			a.MixBound = map[string]bool{}
+		}
+		a.MixBound[key] = true
+	}
 }
 
 func mix(ch *store.Change, i int, cmd Command, near bool, roll func(int) int) string {

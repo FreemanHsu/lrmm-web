@@ -2,11 +2,11 @@ package pets
 
 import (
 	"fmt"
-	"lrmm/internal/growth"
-	"lrmm/internal/store"
-	"lrmm/internal/tuning"
 	"maps"
 	"slices"
+
+	"lrmm/internal/store"
+	"lrmm/internal/tuning"
 )
 
 func direction(main, sub int) string { return fmt.Sprintf("%d+%d", main, sub) }
@@ -21,7 +21,6 @@ func Discover(a *store.Assets) {
 	if a.Grants["quest:2"] {
 		learn(a, 193, 177)
 	}
-
 }
 
 type discovery struct {
@@ -96,16 +95,14 @@ func projectBook(a store.Assets) (guide, map[int]string) {
 		names[k] = d.name
 		dex.Pets = append(dex.Pets, discovery{k, d.name, d.level, d.race, r.role, r.affinity, rate, pity})
 	}
-	for key, cost := range costs {
+	for key := range costs {
 		m, s := key[0], key[1]
 		if !a.RecipeDex[direction(m, s)] {
 			continue
 		}
 		r := recipes[key]
 		names[m], names[s], names[r.result] = Name(m), Name(s), Name(r.result)
-		id := direction(m, s)
-		fee, retry := mixFees(cost, a.MixMiss[id])
-		dex.Recipes = append(dex.Recipes, formula{Race: Race(r.result), Tier: growth.MixTier(r.result), RetryCost: retry, Misses: a.MixMiss[id], PriorBound: a.MixBound[id], Main: m, Sub: s, Kind: r.result, MainLevel: species[m].level + 2*r.mainGrade, SubLevel: species[s].level + 2*r.subGrade, Cost: fee})
+		dex.Recipes = append(dex.Recipes, r.terms(key, a, tuning.Current()))
 	}
 	slices.SortFunc(dex.Pets, func(x, y discovery) int { return x.Kind - y.Kind })
 	slices.SortFunc(dex.Recipes, func(x, y formula) int {
@@ -126,50 +123,6 @@ func projectBook(a store.Assets) (guide, map[int]string) {
 		}
 	}
 	return dex, names
-}
-
-// An ordinary miss advances only this direction. A quarter-price retry
-// keeps the entry routes affordable at the lower, table-driven success rates.
-const retryPercent = 25
-
-func mixFees(base, misses int) (int, int) {
-	cost := tuning.Scale(base, tuning.Current().MixPercent)
-	retry := tuning.Scale(cost, retryPercent)
-	if misses > 0 {
-		return retry, retry
-	}
-	return cost, retry
-}
-
-func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) preview {
-	v := inspect(main, sub, near, gold, a)
-	if v.Kind == 0 {
-		return v
-	}
-	key := direction(main.Kind, sub.Kind)
-	v.Misses = a.MixMiss[key]
-	v.PriorBound = a.MixBound[key]
-	v.Bound = v.Bound || v.PriorBound
-	v.Guaranteed = v.Misses >= 2
-	if v.Guaranteed {
-		v.Chance, v.RateBP = 100, 10000
-	}
-	return v
-}
-
-// A failed attempt buys protection on this exact ordered pair. Bound currency
-// or parents cannot finance a subsequently tradeable guaranteed result.
-func noteMiss(a *store.Assets, key string, bound bool) {
-	if a.MixMiss == nil {
-		a.MixMiss = map[string]int{}
-	}
-	a.MixMiss[key]++
-	if bound {
-		if a.MixBound == nil {
-			a.MixBound = map[string]bool{}
-		}
-		a.MixBound[key] = true
-	}
 }
 
 // Work with local map copies in views. Upgrade discovery is deterministic

@@ -42,6 +42,18 @@ func TestPublishedMixProtection(t *testing.T) {
 				v.Guaranteed != (attempt == 2) || v.PriorBound != (attempt > 0) || !v.Bound {
 				t.Fatal(key, v)
 			}
+			book, _ := projectBook(f.Assets)
+			index := slices.IndexFunc(book.Recipes, func(q formula) bool {
+				return q.Main == main.Kind && q.Sub == sub.Kind
+			})
+			if index < 0 {
+				t.Fatal(key, "missing learned direction")
+			}
+			q := book.Recipes[index]
+			if q.Tier != v.Tier || q.Cost != v.Cost || q.RetryCost != v.RetryCost || q.Misses != v.Misses ||
+				q.PriorBound != v.PriorBound || q.MainLevel != v.MainLevel || q.SubLevel != v.SubLevel {
+				t.Fatal(key, "book and quote disagree", q, v)
+			}
 			cmd.Terms = &MixTerms{Price: strconv.Itoa(price + 1), RateBP: v.RateBP}
 			f.check(cmd, "STALE_QUOTE")
 			cmd.Terms.Price = strconv.Itoa(price)
