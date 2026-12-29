@@ -94,6 +94,29 @@ test('multi-asset draft sends only free funds and valid inventory, without chang
  f.get('gp').input('1');assert.ok(f.get('offer').disabled);
 });
 
+test('personal materials and restricted supplies stay out of an offer even if unbound',async()=>{
+ const w=world(),restricted=[358,359,360,362,3704,3705,8178,3316,8115];
+ for(const kind of restricted){
+  w.game.economy.items[kind]={name:'专用物品 '+kind,no_trade:true};
+  w.game.bag.push(item(String(kind),w.game.bag.length,{kind,qty:1}));
+ }
+ w.game.bag.push(item('ring',15,{kind:170,qty:1}),item('bound-ring',16,{kind:170,qty:1,bound:true}));
+ const f=fixture(trade(),w);
+ for(const id of [...restricted.map(String),'bound-ring']){
+  assert.ok(f.input(id).disabled);
+  f.input(id).input('1');
+ }
+ assert.match(f.text(),/禁止交易/);
+ assert.match(f.text(),/任务专属/);
+ assert.ok(!f.input('ring').disabled);
+ f.input('ring').input('1');
+ const p=f.click('offer');
+ assert.deepEqual(f.calls[0].body.offer.items,[{id:'ring',qty:1}]);
+ f.calls[0].resolve();await p;
+ w.game.economy.items[170]={no_trade:true};f.show(trade());
+ assert.equal(f.input('ring').disabled,true);
+});
+
 test('changed quote invalidates old buttons and local edits cannot accidentally confirm submitted terms',async()=>{
  const f=fixture();
  assert.ok(f.get('lock').disabled);

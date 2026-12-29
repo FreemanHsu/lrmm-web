@@ -4,8 +4,11 @@
 'use strict';
 const natural=n=>Number.isSafeInteger(n)&&n>=0;
 const maxGP=4294967295;
-const taskItem=i=>[178,179,180,354,355,356,357,4417,4418,8624,8627,8630,8633].includes(i.kind);
-const freeItem=i=>!i.bound&&!taskItem(i);
+function itemRestriction(i,def){
+ if([178,179,180,354,355,356,357,358,359,360,362,4417,4418,8624,8627,8630,8633].includes(i.kind))return '任务专属';
+ if(i.bound)return '已绑定';
+ return def?.no_trade?'禁止交易':'';
+}
 const freePet=p=>!p.protected&&!p.bound&&p.place==='pocket'&&!p.gear?.id&&!p.gear?.kind;
 const nameOf=(sides,id)=>sides.find(s=>s.character_id===id);
 const validSides=(sides,id)=>Array.isArray(sides)&&sides.length===2&&sides.every(s=>s?.character_id&&s.name&&
@@ -23,7 +26,8 @@ function stock(world){
  const g=world.game,bag=g.bag||[],pets=g.pets?.list||[];
  const gold=Number(world.player.gold),bound=g.economy?.bound_gold??g.bound_gold;
  const free=natural(bound)&&natural(gold)&&gold>=bound?gold-bound:null;
- return {bag:sorted(bag),pets:sorted(pets.filter(p=>p.place==='pocket')),gold,bound,free};
+ const items=sorted(bag).map(i=>({...i,restriction:itemRestriction(i,g.economy?.items?.[i.kind])}));
+ return {bag:items,pets:sorted(pets.filter(p=>p.place==='pocket')),gold,bound,free};
 }
 global.RemakeTrade=function(node,send){
  const make=(tag,textContent='',id='')=>Object.assign(node.ownerDocument.createElement(tag),{id,textContent});
@@ -113,7 +117,7 @@ global.RemakeTrade=function(node,send){
   for(const i of bag){
    const label='格 '+(i.slot+1)+' · '+itemText(i);
    const qty=mine.items?.find(v=>v.id===i.id)?.qty;
-   add(items,amount(label,'',qty,i.qty),i,label,freeItem(i)?'':taskItem(i)?'任务专属':'已绑定');
+   add(items,amount(label,'',qty,i.qty),i,label,i.restriction);
   }
   for(const p of pets){
    const label='口袋 '+(p.slot+1)+' · '+petText(p),input=make('input');
