@@ -1,12 +1,85 @@
 """Seven-stage journal, representative casts and ordinary fusion."""
-from tests.e2e.windows import expose
+from tests.e2e.windows import expose, walk_to
 from tests.e2e.campaign.campaign import (
-    battle, farm, fight, level, mana, market, pets, quest, skill, submit, train, ui, use, world,
+    PATROLS, battle, farm, fight, level, mana, market, patrol, pets, quest, skill, submit, train, ui, use, world,
 )
 
 KEYS=('focus','stun','weaken','fireball','bite','nova','chorus','heal')
 SUCCESS={'focus':'战意生效','heal':'治疗术 · 自身 +','chorus':'生命合唱 · 自身 +',
          'fireball':'火球术 · ','nova':'烈焰风暴 · ','stun':'被震慑 ','weaken':'陷入虚弱','bite':'宠物猛咬 · '}
+
+# 017's Lv5 eagles now share their territory with Lv7 patrols. The old
+# tutorial's fixed 100 XP eagle is gone. Earn the same levels in the field.
+TRAINING=[(153,45),(139,44),(126,50),(124,62),(143,58),(150,69),(146,65),
+          (134,62),(121,44),(114,40),(110,25),(126,18),(136,22),(151,25),
+          (161,25),(174,26),(182,18),(172,36),(142,32),(138,40),(133,46)]
+
+def nearby(p,kinds):
+    x,y=map(int,world.state(p)['cell'].split(','))
+    rows=p.locator('#monster-list option[data-kind]').evaluate_all(
+        'ns=>ns.map(n=>[Number(n.dataset.kind),n.value,n.dataset.cell])')
+    for kind,uid,cell in rows:
+        if kind in kinds:
+            u,v=map(int,cell.split(','))
+            yield max(abs(x-u),abs(y-v)),kind,uid
+
+def practice_target(p):
+    for cell in [None,*TRAINING]:
+        if cell:walk_to(p,cell)
+        row=min(nearby(p,(189,245)),default=None)
+        if row:return row[1]
+    raise AssertionError(('no training patrol',world.state(p)))
+
+def level_in_field(g,goal,limit):
+    a=g.a
+    if not hasattr(g,'drills'):g.drills={}
+    trial=g.drills.setdefault(goal,dict(fights=0))
+    # Count each attempt before starting it so resuming cannot reset the cap.
+    while level(a)<goal or market.count(a,178)!=1:
+        assert trial['fights']<limit,(goal,limit,battle.xp(a))
+        if market.count(a,178)!=1:
+            kind=53
+        else:
+            # Keep the pocket free for later quest and fusion cores.
+            if a.locator('#game-auto').get_attribute('aria-pressed')=='true':
+                g.cmd('game-auto')
+            kind=practice_target(a)
+        trial['fights']+=1
+        fight(g,kind)
+    if a.locator('#game-auto').get_attribute('aria-pressed')=='false':
+        g.cmd('game-auto')
+    assert level(a)>=goal and market.count(a,178)==1 and trial['fights']<=limit
+    g.mark('field training',goal=goal,fights=trial['fights'],limit=limit,xp=battle.xp(a))
+
+def spell_target(p,kind):
+    patrol(p,kind)
+    uid=battle.choose(p,kind)
+    distance=next(d for d,_,key in nearby(p,(kind,)) if key==uid)
+    if distance>2:
+        with p.expect_response(ui.BASE+'/api/move') as move:
+            p.locator('#battle-approach').click()
+        assert move.value.status==200
+        p.wait_for_timeout(250)
+        world.wait(p,moving='false')
+        battle.choose(p,kind,uid)
+
+def refuse_distant_stun(g):
+    # Leave a margin for a moving patrol. A failed cast must debit nothing.
+    a=g.a
+    for cell in PATROLS[53]:
+        walk_to(a,cell)
+        far=next((uid for d,_,uid in nearby(a,(53,)) if 8<=d<=14),None)
+        if not far:continue
+        battle.choose(a,53,far)
+        expose(a,'#skill-list')
+        a.locator('#skill-list').select_option('stun')
+        if not any(uid==far and d>6 for d,_,uid in nearby(a,(53,))):continue
+        before=mana(a)[0]
+        assert g.cmd('skill-cast',status=409)['code']=='INVALID_TARGET'
+        assert mana(a)[0]==before and skill(a,'stun')['remaining']=='0'
+        g.mark('range rejection',key='stun')
+        return
+    raise AssertionError('no distant eagle for stun refusal')
 
 def supply(g):
     a=g.a
@@ -26,7 +99,7 @@ def cast(g,key,kind=53):
         a.locator('#pet-list').select_option(g.starter)
         if int(pets.byid(a,g.starter)['effectiveMp'])<4:pets.pet(a,g.starter,'mp')
     else:supply(g)
-    if hostile:battle.choose(a,kind)
+    if hostile:spell_target(a,kind)
     expose(a,'#skill-list')
     a.locator('#skill-list').select_option(key)
     receipt=g.cmd('skill-cast',status=None)
@@ -43,8 +116,7 @@ def cast(g,key,kind=53):
 def rites(g):
     a=g.a
     g.walk('017')
-    g.move(37,136)
-    farm(g,53,lambda:level(a)>=6 and market.count(a,178)==1,120)
+    level_in_field(g,6,120)
     for key in KEYS:train(g,key)
     train(g,'fireball',2)
     a.locator('#skill-list').select_option('focus')
@@ -61,18 +133,7 @@ def rites(g):
     a.wait_for_timeout(200)
     assert ui.paths['/api/game']==requests and mana(a)[0]==before-7
     g.mark('stop during cast and cooldown',key='focus')
-    g.move(47,136)
-    battle.choose(a,53)
-    expose(a,'#skill-list')
-    a.locator('#skill-list').select_option('stun')
-    # A patrol may move closer. Step farther back to ensure a genuine refusal.
-    for x in (47,48,49):
-        g.move(x,136)
-        battle.choose(a,53)
-        pos=a.locator('#monster-list option:checked').get_attribute('data-cell')
-        if abs(int(pos.split(',')[0])-x)>5:break
-    assert g.cmd('skill-cast',status=409)['code']=='INVALID_TARGET'
-    g.move(37,136)
+    refuse_distant_stun(g)
     # Spend mana on normal casts, including a pet attack. The outcome of
     # each cast comes from the combat log, not from the admission receipt.
     g.hits=set()
@@ -89,7 +150,7 @@ def rites(g):
         if battle.health(a)[0]>=battle.health(a)[1]:break
         fight(g,53)
         if battle.health(a)[0]>80:break
-    farm(g,53,lambda:level(a)>=10,550)
+    level_in_field(g,10,550)
     g.mark('all skill types',kinds=sorted(g.hits),level=level(a))
     submit(g,104)
     submit(g,104)

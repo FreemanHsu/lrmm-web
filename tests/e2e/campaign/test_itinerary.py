@@ -16,6 +16,7 @@ class FieldSupplies(unittest.TestCase):
 
 class CampaignScope(unittest.TestCase):
     def test_campaign_patrol_waypoints_are_walkable(self):
+        from tests.e2e.campaign.adventure import TRAINING
         from tests.e2e.campaign.campaign import PATROLS
         from tests.e2e.campaign.maps import walk
         zones={'003':(149,201,252,2,85),'017':(53,),'023':(197,193),
@@ -26,6 +27,8 @@ class CampaignScope(unittest.TestCase):
                 self.assertGreater(len(set(route)),2)
                 for x,y in route:
                     self.assertEqual(walk(zone,x,y),('move',zone,x,y))
+        for x,y in TRAINING:
+            self.assertEqual(walk('017',x,y),('move','017',x,y))
 
     def test_s6_circuit_and_expanded_atlas_are_distinct(self):
         from tests.e2e.campaign.explore import circuit, ROUTES, ZONES, MAPS, GATES

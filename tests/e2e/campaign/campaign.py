@@ -23,7 +23,7 @@ PATROLS={
 
 def patrol(p,kind):
     options=p.locator(f'#monster-list option[data-kind="{kind}"]')
-    if options.count():return
+    if options.count() or kind not in PATROLS:return
     route=PATROLS[kind]
     x,y=map(int,world.state(p)['cell'].split(','))
     start=min(range(len(route)),key=lambda i:max(abs(x-route[i][0]),abs(y-route[i][1])))

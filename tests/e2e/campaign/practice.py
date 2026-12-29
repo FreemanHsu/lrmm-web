@@ -1,6 +1,6 @@
 """Late-game gathering, the second recipe and return trips on the same login."""
 from tests.e2e.campaign.campaign import (ui,world,pets,market,battle,level,fight,farm,buy,use,mana,skill)
-from tests.e2e.campaign.adventure import KEYS
+from tests.e2e.campaign.adventure import KEYS, spell_target
 from tests.e2e.campaign.explore import normal,zone
 from tests.e2e.windows import counter, expose, station
 
@@ -23,18 +23,28 @@ def owls(g):
     a.locator('#pet-sub').select_option(main['id'])
     assert a.locator('#pet-mix').is_disabled()
     g.mark('reverse direction disabled',text=a.locator('#pet-preview').inner_text())
-    for _ in range(8):
+    for turn in range(1,4):
         a.locator('#pet-main').select_option(main['id'])
         a.locator('#pet-sub').select_option(sub['id'])
         preview=a.locator('#pet-preview').inner_text()
+        price=200 if turn==1 else 50
+        assert f'本次 {price} GP' in preview and '技艺 2' in preview,preview
+        if turn==3:assert '本次必成' in preview and '100%' in preview
         before=market.gold(a)
+        prior=pets.roster(a)
+        ids={r['id'] for r in prior}
         a.locator('#pet-mix').click()
+        assert f'本次扣除 {price} GP' in a.locator('#pet-review-detail').inner_text()
         result=g.cmd('pet-confirm')['result']
-        assert market.gold(a)==before-200
-        g.mark('advanced mix',preview=preview,result=result)
-        product=next((q for q in pets.roster(a) if int(q['kind'])==137),None)
-        if product:break
-        ids={q['id'] for q in pets.roster(a)}
+        assert market.gold(a)==before-price
+        g.mark('advanced mix',preview=preview,result=result,attempt=turn,cost=price)
+        after=pets.roster(a)
+        product=next((q for q in after if q['id'] not in ids),None)
+        if product:
+            assert int(product['kind'])==137 and len(after)==len(prior)-1
+            assert {r['id'] for r in after}==(ids-{main['id'],sub['id']})|{product['id']}
+            break
+        assert after==prior
         assert main['id'] in ids and sub['id'] in ids
     assert product and main['id']!=product['id'] and sub['id']!=product['id']
     pets.pet(a,product['id'],'vault',17)
@@ -102,7 +112,7 @@ def spell_practice(g):
             if battle.health(a)[0]<125:use(g,8344)
             a.locator(f'#skill-list option[value="{key}"][data-remaining="0"]').wait_for(state='attached',timeout=18000)
             hostile=key not in ('heal','focus','chorus')
-            if hostile:battle.choose(a,101)
+            if hostile:spell_target(a,101)
             if key=='bite':
                 expose(a,'#pet-list')
                 a.locator('#pet-list').select_option(g.starter)
