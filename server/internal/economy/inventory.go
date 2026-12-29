@@ -180,6 +180,13 @@ func apply(a *maps.Atlas, ch *store.Change, cmd Command) string {
 				return "FULL"
 			}
 			ch.Op.Result = "领取 HP、MP 药水各 10 瓶及回城卷轴 1 张"
+		case "expedition":
+			for _, item := range expedition {
+				if !insert(&b.Bag, item[0], item[1], "", true) {
+					return "FULL"
+				}
+			}
+			ch.Op.Result = "领取绑定的宠物复活卷轴 10 张、活动回城卷轴 99 张及本服体验合成之书 1 本"
 		default:
 			return "INVALID_TARGET"
 		}

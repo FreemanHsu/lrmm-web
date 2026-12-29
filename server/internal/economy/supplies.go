@@ -30,6 +30,35 @@ var medicineShelf = []struct {
 	{3705, "MP补充药水", 5000, 0},
 }
 
+// A fixed iteration order makes a fresh grant and the resulting receipt
+// deterministic even when there is just one compatible stack in the bag.
+var expedition = [][2]int{{8115, 10}, {8593, 99}, {3316, 1}}
+
+// The shop slot, not the item number, is submitted to the server. The three
+// dyes therefore start at different slots in 057 and 111.
+func regionalOffers(first int) map[string][]offer {
+	lines := map[string][]offer{}
+	for _, zone := range []string{"057", "059", "060", "063", "111"} {
+		add := func(kind, price int) {
+			lines[zone] = append(lines[zone], offer{first + len(lines[zone]), kind, price})
+		}
+		if zone != "111" {
+			for i, row := range medicineShelf {
+				if i >= 4 && zone != "057" {
+					break
+				}
+				add(row.kind, row.price)
+			}
+		}
+		if zone == "057" || zone == "111" {
+			for kind := 806; kind <= 808; kind++ {
+				add(kind, 100)
+			}
+		}
+	}
+	return lines
+}
+
 func registerSupplies() {
 	register := func(kind int, d definition) {
 		if _, found := items[kind]; found {

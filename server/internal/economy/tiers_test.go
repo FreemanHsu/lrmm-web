@@ -11,7 +11,7 @@ import (
 
 func buyUnits(t *testing.T, f *fixture, kind, qty int) {
 	t.Helper()
-	for _, x := range shelf() {
+	for _, x := range shelf(f.Hero.Map) {
 		if x.Kind != kind {
 			continue
 		}

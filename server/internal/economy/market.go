@@ -133,7 +133,7 @@ func Near(a *maps.Atlas, c store.Character, zone string, target maps.Cell) bool 
 
 func (n counter) quote(c store.Character, version, expires int64) string {
 	mac := hmac.New(sha256.New, quoteKey)
-	fmt.Fprintf(mac, "%s/%s/%s/%d/%d", RulesVersion, n.id, c.ID, version, expires)
+	fmt.Fprintf(mac, "%s/%s/%s/%s/%d/%d", RulesVersion, n.id, c.Map, c.ID, version, expires)
 	fmt.Fprint(mac, "/", tuning.Current().MarketPercent)
 	return strconv.FormatInt(expires, 10) + "." + hex.EncodeToString(mac.Sum(nil))
 }
@@ -159,9 +159,13 @@ func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[strin
 		b.Bank = "0"
 	}
 	s := shopAt(c.Map).view(a, c, b.Version, now)
-	s["lines"] = shelf()
+	s["lines"] = shelf(c.Map)
+	if b.MedicineReady == nil {
+		b.MedicineReady = map[int]int64{}
+	}
 	current, active := outfit(c, b)
 	out := map[string]any{"version": RulesVersion, "shop": s, "storage": storage.view(a, c, b.Version, now),
+		"now_ms": now, "medicine_ready": b.MedicineReady,
 		"bound_gold": b.BoundGold, "bound_bank": b.BoundBank, "items": visibleItems(b), "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": current.Stats, "sets": active}
 	if choices := replacements(c, b); len(choices) > 0 {
 		out["replacements"] = choices
@@ -249,7 +253,7 @@ func exchange(ch *store.Change, cmd Command) string {
 		return "INVALID_AMOUNT"
 	}
 	b := &ch.Assets
-	lines := shelf()
+	lines := shelf(ch.Hero.Map)
 	seen := map[int]bool{}
 	total, count, boundProceeds := 0, 0, 0
 	for _, l := range cmd.Lines {
@@ -261,10 +265,13 @@ func exchange(ch *store.Change, cmd Command) string {
 		}
 		seen[l.Slot] = true
 		if cmd.Action == "buy" {
-			if l.ID != "" || l.Slot < 0 || l.Slot >= len(offers) {
+			if l.ID != "" || l.Slot < 0 || l.Slot >= len(lines) {
 				return "INVALID_SLOT"
 			}
 			o := lines[l.Slot]
+			if l.Slot >= len(offers) && l.Qty > StackLimit(o.Kind) {
+				return "INVALID_AMOUNT"
+			}
 			if l.Price != strconv.Itoa(o.Price) {
 				return "PRICE_CHANGED"
 			}
@@ -307,7 +314,7 @@ func exchange(ch *store.Change, cmd Command) string {
 			return code
 		}
 		for _, l := range cmd.Lines {
-			if !insert(&b.Bag, offers[l.Slot].Kind, l.Qty, "", bound) {
+			if !insert(&b.Bag, lines[l.Slot].Kind, l.Qty, "", bound) {
 				return "FULL"
 			}
 		}
