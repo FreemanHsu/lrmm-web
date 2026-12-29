@@ -144,8 +144,13 @@ type Assets struct {
 	Vault        []Item          `json:"vault"`
 	Bank         string          `json:"bank"`
 	Grants       map[string]bool `json:"grants"`
+
+	// The cooldown belongs to the character across stacks and recipients.
+	MedicineReady map[int]int64 `json:"medicine_ready,omitempty"`
 }
 type Item struct {
+	// Absolute server time in milliseconds. Only a ruins pass has this field.
+	ExpiresAt int64 `json:"expires_at,omitempty"`
 	// WornMS is cumulative online time for timed pet equipment. No clock
 	// timestamp is persisted, so time in storage or offline never counts.
 	WornMS  int    `json:"worn_ms,omitempty"`

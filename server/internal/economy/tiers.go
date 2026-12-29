@@ -43,6 +43,7 @@ func init() {
 var itemCollision int
 
 func init() {
+	registerSupplies()
 	for _, x := range content.Current.Items {
 		if _, ok := items[x.ID]; ok {
 			itemCollision = x.ID

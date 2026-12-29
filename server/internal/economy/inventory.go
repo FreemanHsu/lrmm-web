@@ -103,7 +103,7 @@ func insertItem(to *[]store.Item, x store.Item, qty int) bool {
 
 func Add(b *store.Assets, kind, qty int) bool {
 	switch kind {
-	case 178, 179, 180, 354, 355, 356, 357, 4417, 4418, 8624, 8627, 8630, 8633:
+	case 178, 179, 180, 354, 355, 356, 357, 358, 359, 360, 362, 4417, 4418, 8624, 8627, 8630, 8633:
 		return AddBound(b, kind, qty)
 	}
 	return add(b, kind, qty, false)
@@ -115,6 +115,9 @@ func AddBound(b *store.Assets, kind, qty int) bool {
 }
 
 func add(b *store.Assets, kind, qty int, bound bool) bool {
+	if kind == store.PassKind {
+		return false // Only AddPass can assign a lifetime at pickup.
+	}
 	next := slices.Clone(b.Bag)
 	if !insert(&next, kind, qty, "", bound) {
 		return false

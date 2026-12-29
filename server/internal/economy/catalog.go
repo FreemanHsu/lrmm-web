@@ -28,6 +28,10 @@ type definition struct {
 	Template    string  `json:"template,omitempty"`
 	bonus       store.Stats
 	restore     int
+
+	Medicine *store.Medicine `json:"medicine,omitempty"`
+	DyeColor int             `json:"dye_color,omitempty"`
+	NoTrade  bool            `json:"no_trade,omitempty"`
 }
 
 func weapon(name string, template int) definition {

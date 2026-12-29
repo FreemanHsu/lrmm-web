@@ -19,6 +19,8 @@ func equipmentSlot(kind int) string {
 		return "armor"
 	case 5917, 242, 244, 246, 248, 6180, 6246, 6268, 6279, 6301:
 		return "gloves"
+	case 5910, 5921:
+		return "necklace"
 	}
 	return content.Gear[kind].Part
 }
@@ -56,7 +58,7 @@ func EquipmentSlot(kind int) string { return equipmentSlot(kind) }
 func CompatibleInventory(a Assets) bool { return validInventory(a) }
 
 func validInventory(a Assets) bool {
-	if !validMaterialMiss(a.MaterialMiss) || a.Points < 0 || len(a.Bag) > 80 || len(a.Vault) > 80 || len(a.Gear) > 8 {
+	if !validMaterialMiss(a.MaterialMiss) || !validMedicineReady(a.MedicineReady) || a.Points < 0 || len(a.Bag) > 80 || len(a.Vault) > 80 || len(a.Gear) > 8 {
 		return false
 	}
 	for key, claimed := range a.Grants {
@@ -66,6 +68,9 @@ func validInventory(a Assets) bool {
 	}
 	ids := make(map[string]bool, len(a.Bag)+len(a.Vault)+len(a.Gear))
 	valid := func(item Item) bool {
+		if !validItemTime(item) {
+			return false
+		}
 		if item.Kind == Glasses {
 			if item.Qty != 1 || item.WornMS < 0 || item.WornMS >= GlassesLifeMS {
 				return false
@@ -73,7 +78,8 @@ func validInventory(a Assets) bool {
 		} else if item.WornMS != 0 {
 			return false
 		}
-		if !ValidEnhancement(item) || item.ID == "" || ids[item.ID] || item.Kind <= 0 || item.Kind >= coreBase || item.Qty <= 0 || item.Qty > 999 || ((equipmentSlot(item.Kind) != "" || item.Kind == petGear) && item.Qty != 1) {
+		single := equipmentSlot(item.Kind) != "" || item.Kind == petGear || item.Kind == 170 || item.Kind == 3316 || DyeColor(item.Kind) != 0
+		if !ValidEnhancement(item) || item.ID == "" || ids[item.ID] || item.Kind <= 0 || item.Kind >= coreBase || item.Qty <= 0 || item.Qty > 999 || (single && item.Qty != 1) {
 			return false
 		}
 		ids[item.ID] = true
@@ -136,7 +142,7 @@ func recordItems(ctx context.Context, tx pgx.Tx, id, version int64, old, a Asset
 		switch {
 		case !ok:
 			changes = append(changes, delta{key, incoming[key], &item})
-		case prior.Kind != item.Kind || prior.Bound && !item.Bound || !validUpgradeTransition(prior.Item, item.Item):
+		case prior.Kind != item.Kind || prior.ExpiresAt != item.ExpiresAt || prior.Bound && !item.Bound || !validUpgradeTransition(prior.Item, item.Item):
 			return rejection("INVALID_ASSETS")
 		case prior != item:
 			changes = append(changes, delta{key, &prior, &item})

@@ -187,6 +187,7 @@ type MixTerms struct {
 type Command struct {
 	Terms                 *MixTerms
 	Action, Target, Other string
+	Book                  string
 	Slot                  int
 	Confirm               bool
 }
