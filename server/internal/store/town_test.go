@@ -84,6 +84,11 @@ func TestTownTravelPostgres(t *testing.T) {
 		func(r *Change) { r.TownTarget = "guide:282" },
 		func(r *Change) { r.TownOrigin.Cell = maps.Cell{91, 110} },
 		func(r *Change) { r.TownOrigin.Layer = 253 },
+		func(r *Change) { r.Assets.MixSkill++ },
+		func(r *Change) { r.Assets.MaterialMiss = map[int]int{376: 1} },
+		func(r *Change) { r.Assets.Pity = map[int]int{1: 1} },
+		func(r *Change) { r.Assets.PetDex = map[int]bool{300: true} },
+		func(r *Change) { r.Assets.PetCursor++ },
 		func(r *Change) { r.Assets.Home = "111" },
 		func(r *Change) { r.Hero.PositionRevision-- },
 	} {
@@ -96,6 +101,13 @@ func TestTownTravelPostgres(t *testing.T) {
 	check(t, err)
 	if a.Home != "" || a.Version != c.Op.Version {
 		t.Fatal("free travel changed checkpoint", a)
+	}
+	var trips int
+	check(t, s.pool.QueryRow(ctx, `SELECT count(*) FROM adventure_ledger WHERE character_id::text=$1 AND version=$2
+ AND reason='journey' AND origin='057' AND destination='111' AND cell_x=$3 AND cell_y=$4 AND prior=current_state`,
+		c.Hero.ID, c.Op.Version, dest.Cell[0], dest.Cell[1]).Scan(&trips))
+	if trips != 1 {
+		t.Fatal("journey ledger", trips)
 	}
 }
 

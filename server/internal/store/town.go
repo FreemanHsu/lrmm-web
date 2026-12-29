@@ -19,7 +19,19 @@ func validTownChange(saved maps.Position, rev, before, after int64, old Assets, 
 	}
 	from := c.TownOrigin
 	n, found := maps.Town(c.TownTarget)
+	// A pre-book roster may first be indexed by this operation. Accept only
+	// the saved discoveries or the exact result of that deterministic update.
+	if !stdmaps.Equal(old.PetDex, a.PetDex) || !stdmaps.Equal(old.RecipeDex, a.RecipeDex) {
+		old.ClonePetBook()
+		if !stdmaps.Equal(old.PetDex, a.PetDex) || !stdmaps.Equal(old.RecipeDex, a.RecipeDex) {
+			return false
+		}
+	}
 	if !found || from.Map != saved.Map || from.Layer != saved.Layer || before != after || h.Stats.HP <= 0 ||
+		old.PetCursor != a.PetCursor || old.MixSkill != a.MixSkill ||
+		!stdmaps.Equal(old.MaterialMiss, a.MaterialMiss) || !stdmaps.Equal(old.Pity, a.Pity) ||
+		!stdmaps.Equal(old.MedicineReady, a.MedicineReady) || !stdmaps.Equal(old.MixMiss, a.MixMiss) ||
+		!stdmaps.Equal(old.MixXP, a.MixXP) || !stdmaps.Equal(old.MixBound, a.MixBound) ||
 		old.BoundGold != a.BoundGold || old.BoundBank != a.BoundBank || old.Bank != a.Bank ||
 		c.Kill != "" || c.Pickup != "" || len(c.Spawn) != 0 || len(c.Settlements) != 0 ||
 		!slices.Equal(old.Bag, a.Bag) || !slices.Equal(old.Vault, a.Vault) || !slices.Equal(old.Pets, a.Pets) ||
