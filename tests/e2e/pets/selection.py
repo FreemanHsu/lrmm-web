@@ -89,7 +89,12 @@ def comparison(p, current, fixed, label):
     table.wait_for()
     grid = table.locator('tbody tr').evaluate_all("rows=>rows.map(r=>[...r.cells].map(c=>c.textContent))")
     rows = {key: (left, right) for key, left, right in grid}
-    assert len(rows) == 18
+    assert len(grid) == len(rows) == 19
+    assert list(rows)[:-1] == [
+        '宠物', '位置', '来历', '限制', '实际/有效', '解限主人', '实际 HP', '实际 MP', '出战 HP',
+        '出战 MP', '成长', '力量/敏捷', '准确/幸运', '攻击底数', '护甲', '距离/间隔', '命中/回避', '天赋/耗魔',
+    ]
+    assert rows['装备'] == ('—', '—')
     private = p.context.request.get(ui.BASE + '/api/state').json()['world']['game']['pets']
     by_id = {v['id']: v for v in private['list']}
     for i, uid in enumerate((current, fixed)):
