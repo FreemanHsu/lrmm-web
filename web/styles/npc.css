@@ -89,7 +89,7 @@
  color:#443122;background:#d2c6ae;border:1px solid #998265;font:12px sans-serif;
 }
 .classic #battle-panel #window-shop #shop-warning{
- position:absolute;top:58px;left:25px;width:211px;text-align:center;line-height:20px;
+ position:absolute;top:60px;left:94px;width:139px;text-align:right;white-space:nowrap;
  color:#653311;font:bold 12px/20px "Songti SC",serif;
 }
 .classic #battle-panel #shop-warning:empty{display:none}
@@ -119,10 +119,10 @@
  top:215px;background-image:url(../ui/A_button_scrolldown.png);
 }
 .classic #battle-panel #window-shop :is(#shop-buy-page,#shop-sell-page,#shop-jump){
- position:absolute;top:230px;left:74px;width:48px;min-height:0;
+ position:absolute;top:230px;left:96px;width:36px;min-height:0;
  padding:0;border:none;background:none;color:#573511;font:12px/17px sans-serif;text-align:center;
 }
-.classic #battle-panel #window-shop #shop-jump{left:124px;text-decoration:underline}
+.classic #battle-panel #window-shop #shop-jump{left:137px;width:42px;text-decoration:underline}
 .classic #battle-panel #window-shop .shelf-arrow:enabled:hover{filter:brightness(1.4)}
 .classic #battle-panel #window-shop :is(#shop-buy,#shop-sell) button{scroll-margin:0}
 .classic #battle-panel #shop-buy button[data-buyable=false] .item-icon{filter:grayscale(85%) brightness(.56)}

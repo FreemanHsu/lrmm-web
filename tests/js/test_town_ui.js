@@ -378,3 +378,29 @@ test('catalog cells are not commands; only priced slots have quantities and the 
  c.revision++;
  ui.submit('buy');assert.equal(sent.length,1);
 });
+
+test('a queued scroll into view keeps the new right-click details, while further scrolling dismisses them',t=>{
+ const globals=['innerWidth','innerHeight'];
+ const saved=globals.map(k=>Object.getOwnPropertyDescriptor(global,k));
+ t.after(()=>globals.forEach((k,i)=>{
+  if(saved[i])Object.defineProperty(global,k,saved[i]);else delete global[k];
+ }));
+ global.innerWidth=1360;global.innerHeight=920;
+ const grid={scrollTop:166},other={scrollTop:0};
+ const cell={isConnected:true,closest:()=>grid,getBoundingClientRect:()=>({left:1159,top:215,bottom:247})};
+ const tip={style:{},offsetWidth:320,offsetHeight:100,hidden:true};
+ const calls=[];
+ const ui=Object.assign(Object.create(RemakeEconomy.prototype),{
+  game:{npcs:{desk:{}}},service:'shop',detail:tip,page:key=>calls.push(key)
+ });
+ ui.showDetail(cell,'原柜 · 第 33 格 · 靛蓝色染色药 #806');
+ ui.scrolled('sell',other);
+ ui.scrolled('buy',grid);
+ assert.equal(tip.hidden,false);
+ assert.match(tip.textContent,/#806/);
+ assert.deepEqual(tip.style,{left:'1036px',top:'251px'});
+ grid.scrollTop+=1;
+ ui.scrolled('buy',grid);
+ assert.equal(tip.hidden,true);assert.equal(tip.textContent,'');
+ assert.deepEqual(calls,['sell','buy','buy']);
+});

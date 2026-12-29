@@ -230,7 +230,7 @@ class RemakeEconomy {
     b.title=label;b.className='shelf-arrow';
     return b;
    };
-   grid.onscroll=()=>{this.hideDetail();this.page(key)};
+   grid.onscroll=()=>this.scrolled(key,grid);
    grid.onkeydown=event=>this.moveFocus(event,key);
    page.append(grid,flip(-1,'上一页'),flip(1,'下一页'),make('span',id+'-page'),
     make('div',key+'-cart'),make('b',key+'-total'),
@@ -733,13 +733,21 @@ class RemakeEconomy {
  }
  hideDetail(cell){
   if(cell&&cell!==this.pointed)return;
-  this.pointed=null;
+  this.pointed=this.detailGrid=null;
   this.detail.hidden=true;this.detail.textContent='';
+ }
+ scrolled(key,grid){
+  // Scrolling a cell into view can deliver its scroll event *after* a
+  // context menu or keyboard focus has already placed the new tooltip.
+  if(this.detailGrid===grid&&this.detailTop!==grid.scrollTop)this.hideDetail();
+  this.page(key);
  }
  showDetail(cell,text){
   if(!cell.isConnected||this.game.npcs.desk.modal||this.service!=='shop')return;
   const tip=this.detail,r=cell.getBoundingClientRect();
   this.pointed=cell;
+  this.detailGrid=cell.closest('#shop-buy,#shop-sell');
+  this.detailTop=this.detailGrid?.scrollTop;
   tip.textContent=text;tip.hidden=false;
   const x=Math.max(4,Math.min(r.left-106,innerWidth-tip.offsetWidth-4));
   const y=r.bottom+4+tip.offsetHeight<=innerHeight-4?r.bottom+4:Math.max(4,r.top-tip.offsetHeight-4);
@@ -902,10 +910,10 @@ class RemakeEconomy {
     this.cart(key,draft);
     const pay=payment(draft,this.game.w);
     const original=this.counter&&key==='buy';
-    const note=!original?'':pay.short?'整单限自由金币，还差 '+gp(pay.short)+' GP':
-     pay.tube?'整单限自由金币 · 试管未绑定':
+    const note=!original?'':pay.short?'自由 GP 差 '+gp(pay.short):
+     pay.tube?'试管整单限自由 GP':
      !this.buyRows.length?'原目录 · 这里只能查看':
-     (this.counter.station.lines.some(i=>i.local)?'本服补给 · ':'原柜 · ')+this.buyRows.length+' 格可购 · 灰格可查';
+     (this.counter.station.lines.some(i=>i.local)?'本服 ':'原柜 ')+this.buyRows.length+' 格 · 灰格可查';
     set(this.warning,note);
     set(el(key+'-total'),draft?(key==='buy'&&pay.bound?'整单绑定 ':'')+gp(draft.price):'核对数量');
     disable(key+'-submit',!draft?.lines.length||!!pay.short||!this.ready('shop'));
