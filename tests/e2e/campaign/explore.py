@@ -12,6 +12,11 @@ FIELD_KINDS={'017':53,'023':197,'014':203,'025':101,'002':214,'003':2}
 def zone(p):
     return world.state(p)['map']
 
+def at_home(p):
+    # A normal gate into 057 stops away from the recovery station.
+    state=world.state(p)
+    return state['map']=='057' and state['cell']=='91,110' and state['layer']=='254'
+
 def version(p):
     return int(p.locator('#battle-panel').get_attribute('data-version'))
 
@@ -66,7 +71,7 @@ def rejoin(g,ps,src,dest):
     # return. A trip can be retried only after a visible server revival.
     if src=='057':return
     if not hasattr(g,'pending_routes'):g.pending_routes={}
-    home=[p for p in ps if zone(p)=='057' and world.state(p)['cell']=='91,110']
+    home=[p for p in ps if at_home(p)]
     if home:
         # Inspecting a failed route is not play time.
         pause=g.clock.pause
@@ -108,8 +113,8 @@ def rejoin(g,ps,src,dest):
 def arrival(g,p,src,dest,cell):
     if src!='057' and not (dest=='057' and tuple(cell)==(91,110)):
         stop=f'#world[data-map="{dest}"][data-moving=false][data-cell="{cell[0]},{cell[1]}"]'
-        p.locator(stop+',#world[data-map="057"][data-cell="91,110"]').wait_for(timeout=300000)
-        if zone(p)=='057':raise AssertionError(('field revival',src,dest,g.pages.index(p)))
+        p.locator(stop+',#world[data-map="057"][data-cell="91,110"][data-layer="254"]').wait_for(timeout=300000)
+        if at_home(p):raise AssertionError(('field revival',src,dest,g.pages.index(p)))
     return g.arrive(p,dest,cell)
 
 def circuit(start,reverse=False):

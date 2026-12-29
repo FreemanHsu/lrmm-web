@@ -17,6 +17,29 @@ class FieldSupplies(unittest.TestCase):
 
 
 class CampaignScope(unittest.TestCase):
+    def test_real_gates_and_station_returns_are_not_revivals(self):
+        from tests.e2e.campaign import explore
+        p=Mock()
+        g=SimpleNamespace(arrive=Mock(),pages=[p])
+        arrivals=[(z,gate['arrival']) for z in explore.MAPS for gate in explore.ZONES[z]['portals'] or []
+                  if gate['to']=='057']
+        self.assertEqual({z for z,_ in arrivals},{'003','160'})
+        station=dict(map='057',cell='91,110',layer='254')
+        for origin,gate in arrivals:
+            cell=gate['cell']
+            legal=dict(map='057',cell=','.join(map(str,cell)),layer=str(gate['layer']))
+            with patch.object(explore.world,'state',return_value=legal):
+                explore.rejoin(g,[p],origin,'057')
+                explore.arrival(g,p,origin,'057',cell)
+                g.arrive.assert_called_with(p,'057',cell)
+            with patch.object(explore.world,'state',return_value=station):
+                with self.assertRaisesRegex(AssertionError,'field revival'):
+                    explore.arrival(g,p,origin,'057',cell)
+        for origin in ('111','130'):
+            with patch.object(explore.world,'state',return_value=station):
+                explore.arrival(g,p,origin,'057',(91,110))
+        self.assertEqual(g.arrive.call_count,4)
+
     def test_restore_uses_walkable_links_without_inventing_an_island_gate(self):
         from tests.e2e.campaign.explore import MAPS, ZONES, retrace
         for zone in MAPS:
@@ -37,8 +60,8 @@ class CampaignScope(unittest.TestCase):
         def inspect(*args):
             self.assertTrue(g.clock.pause)
             return before
-        with patch.object(explore.world,'state',return_value={'cell':'91,110'}), \
-                patch.object(explore,'zone',side_effect=['057','057','111','111']), \
+        with patch.object(explore.world,'state',return_value=dict(map='057',cell='91,110',layer='254')), \
+                patch.object(explore,'zone',side_effect=['057','111','111']), \
                 patch.object(explore,'record_revival',side_effect=inspect), \
                 patch.object(explore,'version',side_effect=[15,16,16,16]), \
                 patch.object(explore.market,'gold',return_value=850), \
@@ -46,7 +69,7 @@ class CampaignScope(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError,'interrupted'):
                 explore.rejoin(g,[p],'113','114')
         self.assertFalse(g.clock.pause)
-        with patch.object(explore,'zone',side_effect=['111','111','113']), \
+        with patch.object(explore,'at_home',return_value=False),patch.object(explore,'zone',side_effect=['111','113']), \
                 patch.object(explore,'approach_gate'),patch.object(explore.world,'nav'), \
                 patch.object(explore,'arrival',return_value={'layer':'151'}), \
                 patch.object(explore.battle,'xp',return_value=0):
@@ -59,7 +82,8 @@ class CampaignScope(unittest.TestCase):
         p=object()
         recovery=dict(seat=0,version=12,origin='111',dest='113',gold=890,xp=0)
         g=SimpleNamespace(pages=[p],travel=Mock(),arrive=Mock(),mark=Mock(),pending_routes={p:recovery})
-        with patch.object(explore,'zone',return_value='111'),patch.object(explore,'version',return_value=13), \
+        with patch.object(explore,'at_home',return_value=False),patch.object(explore,'zone',return_value='111'), \
+                patch.object(explore,'version',return_value=13), \
                 patch.object(explore.market,'gold',return_value=850),patch.object(explore.battle,'xp',return_value=0):
             explore.rejoin(g,[p],'111','113')
         g.travel.assert_not_called()
@@ -84,7 +108,7 @@ class CampaignScope(unittest.TestCase):
         with patch.dict(explore.ROUTES,test=steps),patch.object(explore,'zone',return_value='031'), \
                 patch.object(explore,'approach_gate'),patch.object(explore,'arrival') as arrive, \
                 patch.object(explore.world,'wait'),patch.object(explore.world,'nav'),patch.object(explore.ui,'shot'), \
-                patch.object(explore.world,'state',return_value=dict(cell='58,122')), \
+                patch.object(explore.world,'state',return_value=dict(map='031',cell='58,122')), \
                 patch.object(explore,'navigation',return_value=driver):
             explore.tour(g,'test')
         driver.simultaneous.assert_called_once_with(g,['A','B'],'031',(38,150))
@@ -101,6 +125,7 @@ class CampaignScope(unittest.TestCase):
         def approach(g,p,src,gate):calls.append((p,src,gate['exit']))
         def nav(p,dest):calls.append((p,dest))
         with patch.dict(explore.ROUTES,test=steps),patch.object(explore,'zone',return_value='113'), \
+                patch.object(explore,'at_home',return_value=False), \
                 patch.object(explore,'approach_gate',side_effect=approach),patch.object(explore,'arrival'), \
                 patch.object(explore.world,'wait'),patch.object(explore.world,'nav',side_effect=nav):
             explore.tour(g,'test')
