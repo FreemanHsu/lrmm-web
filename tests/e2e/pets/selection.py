@@ -83,6 +83,30 @@ def collect(p):
     raise AssertionError('two credited 15-kill runs did not supply both cores')
 
 
+def comparison(p, current, fixed, label):
+    p.locator('#profile-reference').click()
+    table = p.locator('#pet-comparison')
+    table.wait_for()
+    grid = table.locator('tbody tr').evaluate_all("rows=>rows.map(r=>[...r.cells].map(c=>c.textContent))")
+    rows = {key: (left, right) for key, left, right in grid}
+    assert len(rows) == 18
+    private = p.context.request.get(ui.BASE + '/api/state').json()['world']['game']['pets']
+    by_id = {v['id']: v for v in private['list']}
+    for i, uid in enumerate((current, fixed)):
+        pet = by_id[uid]
+        expected = ('保护' if pet.get('protected') else '未保护') + (' · 绑定' if pet.get('bound') else ' · 未绑定')
+        assert rows['限制'][i] == expected
+        assert rows['实际/有效'][i] == f"{pet['level']} / {pet['effective_level']}"
+        assert rows['解限主人'][i] == (f"Lv.{pet['level']-2}" if pet['level'] > pet['effective_level'] else '已解限')
+        for key, prefix in (('实际', ''), ('出战', 'effective_')):
+            for stat in ('hp', 'mp'):
+                reading = f"{pet[prefix+stat]}/{pet[prefix+'max_'+stat]}"
+                assert rows[key+' '+stat.upper()][i] == reading
+    record(label, rows=rows)
+    ui.shot(p, label)
+    p.locator('#pet-top').click()
+
+
 def compare(p, keep, main):
     individual.overview(p)
     with no_payment(p):
@@ -108,6 +132,7 @@ def compare(p, keep, main):
             assert '黑球球' in p.locator('#profile-name').inner_text()
             assert '口袋' in p.locator('#profile-reference').inner_text()
             ui.shot(p, f'compare-{width}')
+            comparison(p, main, keep, f'table-{width}')
     # The pin follows its instance across a swap. Keep the protected parent
     # earlier in slot order when the book eventually selects the first pair.
     for pos in (2, 1):
@@ -123,7 +148,9 @@ def compare(p, keep, main):
         p.locator('#pet-protect').click()
         p.locator('#pet-unprotect-cancel').click()
     p.locator('#pet-protect').click()
-    command(p, 'pet-unprotect-confirm')
+    p.route(ui.BASE + '/api/game', replay, times=1)
+    result = command(p, 'pet-unprotect-confirm')
+    assert result['replayed']
     assert slot(p, keep).get_attribute('data-protected') != 'true'
     command(p, 'pet-protect')
     ui.shot(p, 'protected')
@@ -177,6 +204,7 @@ def check_training(a, b, recipe):
     rank = 1 + level//15
     assert goal['rank'] == rank and goal['mp'] == (5, 10, 16)[rank-1]
     assert goal['owner_required'] == level-2
+    assert goal['next_mp'] == (10, 16, 0)[rank-1]
     for key, target in [('next_level', level+1), ('next_rank', rank*15)]:
         for plan, u, v in [('main', 1, 0), ('sub', 0, 1), ('both', 1, 1)]:
             first = next((i for i in range(1, 201) if born(min(200, a+u*i), min(200, b+v*i)) >= target), 0)
@@ -204,7 +232,15 @@ def quote(p, keep, main, rabbit, label):
         assert f"实际 Lv.{chosen['level']} " in text
         assert chosen['effective_level'] == min(snap['player']['level'] + 2, chosen['level'])
         check_training(int(pets.byid(p, main)['level']), int(pets.byid(p, rabbit)['level']), chosen)
-        assert f"主人 Lv.{chosen['training']['owner_required']}" in text
+        guidance = chosen['training']
+        assert f"主人 Lv.{guidance['owner_required']}" in text
+        assert f"天赋 {guidance['rank']} 阶 · {guidance['mp']} MP" in text
+        assert f"升阶 Lv.{guidance['rank']*15} · {guidance['next_mp']} MP" in text
+        for key, title in [('next_level', '出生下一级'), ('next_rank', '升阶 Lv.')]:
+            line, = [row for row in text.splitlines() if row.startswith(title)]
+            for path, mark in [('main', '主'), ('sub', '副'), ('both', '双亲各')]:
+                amount = guidance[key][path]
+                assert amount > 0 and f"{mark}+{amount}级" in line
         ui.shot(p, label)
         record(label, main=main, sub=rabbit, level=chosen['level'], effective=chosen['effective_level'],
                training=chosen['training'], text=text)
@@ -264,6 +300,11 @@ def drag_pair(p, keep, main, rabbit):
         ui.shot(p, 'review')
         p.locator('#pet-cancel').click()
         assert p.locator('#pet-review').is_hidden()
+        check(main, rabbit)
+        p.locator('#pet-mix').click()
+        p.locator('#pet-review').wait_for()
+        p.keyboard.press('Escape')
+        p.locator('#pet-review').wait_for(state='hidden')
         check(main, rabbit)
 
 
@@ -325,7 +366,8 @@ def use_child(p, child, keep, hits):
     p.locator('#profile-pin').click()
     slot(p, child).click()
     assert '奶嘴鹰' in p.locator('#profile-name').inner_text()
-    assert '绑定' in p.locator('#profile-state').inner_text()
+    assert '绑定' in p.locator('#profile-state').get_attribute('title')
+    comparison(p, child, keep, 'child-table')
     assert slot(p, keep).get_attribute('data-reference') is not None
     ui.shot(p, 'child-and-kept')
     slot(p, keep).drag_to(slot(p, child))
@@ -436,7 +478,8 @@ def run(browser):
     chain.assistant(p)
     revive(p, keep)
     revive(p, main)
-    assert quote(p, keep, main, rabbit, 'untrained') == 5
+    initial = quote(p, keep, main, rabbit, 'untrained')
+    assert initial == 5
     train(p, main, rabbit)
     level = quote(p, keep, main, rabbit, 'trained')
     assert level > 5
