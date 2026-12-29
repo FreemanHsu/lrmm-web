@@ -7,7 +7,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from tests.e2e.combat import browser as battle
-from tests.e2e.windows import counter, dismiss, expose, panels
+from tests.e2e.windows import counter, dismiss, expose, panels, walk_to
 from tests.integration import audit
 
 world = battle.world
@@ -214,6 +214,24 @@ def summary(p):
     return data
 
 
+PATROLS_023 = {
+    197: [(178,134),(183,146),(179,173),(198,184),(219,166),(214,118),(204,96),(175,93)],
+    193: [(117,71),(118,58),(101,47),(104,34),(124,37),(145,42),(131,53)],
+}
+
+
+def patrol_023(p, kind):
+    # Arrival at (31,172) is outside both patrols. Check the actual
+    # visible list after each walk, including after exhausting a group.
+    options = p.locator(f'#monster-list option[data-kind="{kind}"]')
+    for cell in PATROLS_023[kind]:
+        if options.count():
+            break
+        walk_to(p,cell)
+        p.wait_for_timeout(350)
+    assert world.state(p)['map']=='023' and options.count(), ('no patrol', kind, world.state(p))
+
+
 def run(browser):
     pages,ids=[],[]
     for i,key in enumerate('ABCD'):
@@ -231,10 +249,13 @@ def run(browser):
         p.locator('#world[data-map="023"][data-moving="false"][data-peers="3"]').wait_for(timeout=120000)
     ui.shot(a,'party')
     for pair in (pages[:2],pages[2:]):
+        for p,kind in zip(pair,[197,193]):
+            patrol_023(p,kind)
         fights=[battle.attack(p,kind) for p,kind in zip(pair,[197,193])]
         for p,enemy in zip(pair,fights):
             battle.victory(p,enemy)
             assert battle.xp(p)>=48
+            assert battle.xp(p)==50 and world.state(p)['map']=='023'
             command(p,'stat-str')
     # Kill ordinary owls through the visible controls, without changing rates.
     seller=None
@@ -242,11 +263,13 @@ def run(browser):
         seller=next((p for p in pages if count(p,5917)),None)
         if seller is not None:break
         if battle.health(a)[0]<65:battle.rest(a)
+        patrol_023(a,197)
         battle.victory(a,battle.attack(a,197))
     seller=next(p for p in pages if count(p,5917))
     injured=next((p for p in pages if battle.health(p)[0]<battle.health(p)[1]),None)
     for _ in range(12):
         if injured is not None:break
+        patrol_023(a,197)
         battle.victory(a,battle.attack(a,197))
         if battle.health(a)[0]<battle.health(a)[1]:
             injured=a
