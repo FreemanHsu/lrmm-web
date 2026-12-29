@@ -6,7 +6,8 @@ import json
 from .lab import CONTENT, ROOT
 
 CATALOG = ROOT/'server/content/v010.json'
-HEAD_CONTENT = 'e7626c9c721f11eac13c7f6776cec1f3d45f901a8c7149e81e6ff8378c466556'
+HEAD_CONTENT = 'c2ffc4308d8c6bc1a328c7b558ed888266b0eb903ba778598f0c8f28d1492022'
+PHASE_18 = 'e7626c9c721f11eac13c7f6776cec1f3d45f901a8c7149e81e6ff8378c466556'
 PHASE_17 = '7d411868069c0a0991daeaef81d24acf0ba6e6bed81a3258e357ff1f909117cd'
 PHASE_16 = '2442f5ffd93d1dd0daf2b493aded5780f19a36db5badf27272c98f6d2a8d6808'
 PHASE_16_AB = '9b6b7a552fa8a33c5506d397fc8b9cdbee737dfc37ab90289b9f318e016183be'
@@ -23,6 +24,17 @@ def fingerprint(catalog):
 ITEMS_18 = {170, 358, 359, 360, 362, 806, 807, 808, 3316, 3704, 3705,
             4366, 4367, 4368, 4370, 4374, 4375, 4376, 4379, 4381,
             5910, 5921, 8115, 8178, 8593, 8617, 8618, 8620}
+
+
+def strip_town(prior):
+    cat = prior['catalog']
+    assert cat['save_profile'] == 'town19-v1'
+    cat['save_profile'] = 'items18-v1'
+    assert len(cat.pop('town')) == 85
+    assert set(cat.pop('homes')) == {'057','059','060','063','067','111'}
+    scroll = cat['market']['items']['8593']
+    assert scroll['description'] == '返回已设置的复活位置，在村内也可使用'
+    scroll['description'] = '返回马吉利塔出生点，在村内也可使用'
 
 
 def strip_items(prior):
@@ -64,6 +76,9 @@ def prior_edition(publication):
     catalog = prior['catalog']
     companions = catalog['companions']
     extension = catalog['extension']
+    strip_town(prior)
+    if publication['id'] == HEAD_CONTENT:
+        assert fingerprint(catalog) == PHASE_18
     strip_items(prior)
     if publication['id'] == HEAD_CONTENT:
         assert fingerprint(catalog) == PHASE_17

@@ -164,6 +164,9 @@ func (a *Atlas) registerTowns() error {
 			return fmt.Errorf("invalid town navigation %s", n.Target)
 		}
 		if n.Allows("home") {
+			if HomeName(n.Map) != a.Label(n.Map) {
+				return fmt.Errorf("wrong home name %s", n.Map)
+			}
 			if err := register(Home(n.Map)); err != nil {
 				return err
 			}
@@ -223,6 +226,10 @@ func (a *Atlas) Label(zone string) string {
 		return z.Label
 	}
 	return ""
+}
+
+func HomeName(zone string) string {
+	return map[string]string{"057": "马吉利塔", "059": "米格瑞塔", "060": "贝赫鲁", "063": "黑尔斯波", "067": "鲁狄斯", "111": "布迈"}[zone]
 }
 
 // A release includes the exact home cells in addition to the menu entries.

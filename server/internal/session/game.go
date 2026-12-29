@@ -754,10 +754,11 @@ func recoverHero(ch *store.Change) {
 	ch.ReviveFee = store.RecoveryCost(gold)
 	// An invalid wallet also fails the durable fee and balance checks.
 	economy.Spend(ch, ch.ReviveFee)
-	ch.Hero = at(ch.Hero, maps.Position{Map: "057", Cell: maps.Cell{91, 110}, Layer: 254})
+	home := maps.Home(ch.Assets.Home)
+	ch.Hero = at(ch.Hero, home)
 	ch.Hero.Stats.HP = combat.MaxHP(ch.Hero)
 	ch.Hero.Stats.MP = combat.MaxMP(ch.Hero)
-	ch.Op.Result += fmt.Sprintf(" · 已在马吉利塔复活，支付 %d GP，经验、物品与宠物保留", ch.ReviveFee)
+	ch.Op.Result += fmt.Sprintf(" · 已在%s复活，支付 %d GP，经验、物品与宠物保留", maps.HomeName(home.Map), ch.ReviveFee)
 }
 
 func autoPotion(ch store.Change, target string, ready int64) string {

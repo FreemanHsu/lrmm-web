@@ -12,6 +12,7 @@ import (
 	"lrmm/internal/growth"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
+	"reflect"
 	"strconv"
 )
 
@@ -66,6 +67,8 @@ func (b *Build) index() (*saveIndex, error) {
 	}
 	var c struct {
 		SaveProfile string `json:"save_profile"`
+		Town        []maps.TownNPC
+		Homes       map[string]maps.Position
 		Passages    map[string]maps.Passage
 		Market      struct {
 			Lifetime    map[int]int64 `json:"absolute_lifetime_ms"`
@@ -101,6 +104,13 @@ func (b *Build) index() (*saveIndex, error) {
 	if c.SaveProfile != profileFor(b.ID) {
 		return nil, errors.New("unrecognized save profile")
 	}
+	if c.SaveProfile == townProfile {
+		if !reflect.DeepEqual(c.Town, maps.Towns()) || !reflect.DeepEqual(c.Homes, maps.Homes()) {
+			return nil, errors.New("incompatible town service or home")
+		}
+	} else if c.Town != nil || c.Homes != nil {
+		return nil, errors.New("unexpected town services in legacy publication")
+	}
 	ix.profile, ix.absolute, ix.expedition, ix.book = c.SaveProfile, c.Market.Lifetime, c.Market.Expedition, c.Companions.Book
 	if len(c.Passages) > 0 {
 		ix.layers253 = map[string]bool{}
@@ -129,6 +139,9 @@ func (b *Build) index() (*saveIndex, error) {
 	return ix, nil
 }
 func (ix *saveIndex) canRead(a store.Assets) error {
+	if a.Home != "" && (ix.profile != townProfile || a.Home == "057" || maps.Home(a.Home).Map != a.Home || !ix.position(maps.Home(a.Home))) {
+		return errors.New("incompatible character home")
+	}
 	if a.Grants["expedition"] && (ix.profile == "" || ix.expedition[8115] != 10 || ix.expedition[8593] != 99 || ix.expedition[3316] != 1) {
 		return errors.New("target lacks expedition grant")
 	}
@@ -388,5 +401,5 @@ func (ix *saveIndex) appearance(class, head int) bool {
 }
 
 func (ix *saveIndex) position(p maps.Position) bool {
-	return ix.atlas.Valid(p) && (p.Layer != 253 || ix.layers253[p.Map])
+	return ix.atlas.Valid(p) && (p.Layer != 253 || ix.layers253[p.Map]) && (!ix.atlas.TownOnly(p) || ix.profile == townProfile)
 }

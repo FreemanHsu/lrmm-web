@@ -16,6 +16,9 @@ func TestItemSaveProfile(t *testing.T) {
 		t.Fatal(err)
 	}
 	previous := *b
+	// Check the exact edition which introduced this marker, including after
+	// later releases start carrying their own revision capabilities.
+	b.ID = phase18
 	previous.ID = phase17
 	values := tuning.Defaults()
 	prior, err := previous.Encode(values)

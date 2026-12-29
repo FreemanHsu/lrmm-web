@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"testing"
 
+	"lrmm/internal/maps"
 	"lrmm/internal/store"
 	"lrmm/internal/tuning"
 )
@@ -102,6 +103,11 @@ func TestSourceUpgrade015(t *testing.T) {
 		t.Fatal("lost main lineage on downgrade")
 	}
 	after.techniques = false
+	if after.profile != townProfile || !after.position(maps.Home("059")) || before.position(maps.Home("059")) ||
+		after.canRead(store.Assets{Home: "059"}) != nil || before.canRead(store.Assets{Home: "059"}) == nil {
+		t.Fatal("town save boundary")
+	}
+	after.profile = itemProfile
 	if after.profile != itemProfile || len(after.layers253) != 9 || len(after.absolute) != 1 ||
 		len(after.expedition) != 3 || len(after.book) != 3 || !after.supportsItem(3316) ||
 		!after.supportsItem(8178) || !after.supportsItem(806) || !after.supportsItem(4367) {

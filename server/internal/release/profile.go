@@ -7,10 +7,14 @@ import "lrmm/content"
 // last new consumable is gone. Only known older manifests omit this field.
 // This is a rules capability; the database schema remains 015.
 const itemProfile = "items18-v1"
+const townProfile = "town19-v1"
+const phase18 = "e7626c9c721f11eac13c7f6776cec1f3d45f901a8c7149e81e6ff8378c466556"
 const phase17 = "7d411868069c0a0991daeaef81d24acf0ba6e6bed81a3258e357ff1f909117cd"
 
 func profileFor(id string) string {
 	switch id {
+	case phase18:
+		return itemProfile
 	case content.Base, phase17,
 		"2442f5ffd93d1dd0daf2b493aded5780f19a36db5badf27272c98f6d2a8d6808",
 		"9b6b7a552fa8a33c5506d397fc8b9cdbee737dfc37ab90289b9f318e016183be",
@@ -20,5 +24,5 @@ func profileFor(id string) string {
 		"dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa":
 		return ""
 	}
-	return itemProfile
+	return townProfile
 }
