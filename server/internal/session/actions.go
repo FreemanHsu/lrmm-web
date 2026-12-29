@@ -62,7 +62,14 @@ func (s *Service) Action(ctx context.Context, token, path string, r Request) Res
 		return l.social(ctx, path, r)
 	}
 	if path == "/api/npc" {
-		return l.npc(r)
+		seq := l.contactSeq
+		result := l.npc(r)
+		// A matching snapshot must be observable as soon as the HTTP
+		// acknowledgement returns, including the removal of a quote.
+		if l.contactSeq != seq && l.state.Ready {
+			l.project("world", "")
+		}
+		return result
 	}
 	if path == "/api/game" {
 		return l.game(ctx, r)
