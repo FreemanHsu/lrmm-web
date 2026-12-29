@@ -404,3 +404,213 @@ test('a queued scroll into view keeps the new right-click details, while further
  assert.equal(tip.hidden,true);assert.equal(tip.textContent,'');
  assert.deepEqual(calls,['sell','buy','buy']);
 });
+
+function visitFixture(t){
+ const originals=global.NPC_ASSETS,calls=[],elements={};
+ t.after(()=>{global.NPC_ASSETS=originals});
+ const {catalog:{market}}=require('../../server/content/v010.json');
+ const item=k=>market.items[k],belt=market.shelves[5];
+ assert.equal(belt.kind,1330);
+ const counter=(target,slot,kind,price)=>({target,lines:[{slot,kind,price}]});
+ global.NPC_ASSETS={town:{
+  'merchant:58':counter('merchant:58',5,808,100),'merchant:90':counter('merchant:90',5,4368,35),
+  'clerk:85':{target:'clerk:85'}},goods:{}};
+ function make(tag,id='',textContent=''){
+  return {tag,id,textContent,style:{},dataset:{},value:'',scrollTop:0,isConnected:true,validity:{valid:true},children:[],
+   get firstChild(){return this.children[0]},get valueAsNumber(){return Number(this.value)},
+   setAttribute(k,v){this[k]=v},append(...items){this.children.push(...items)},
+   replaceChildren(...items){
+    for(const old of this.children){old.isConnected=false;for(const node of old.children)node.isConnected=false}
+    this.children=items;
+   },
+   querySelectorAll(tag){return this.children.flatMap(n=>n.tag===tag?[n]:n.querySelectorAll(tag))},
+   querySelector(tag){return this.querySelectorAll(tag)[0]},
+   showModal(){this.open=true},close(){this.open=false},select(){},oninput(){}
+  };
+ }
+ const el=id=>elements[id]??=make('div',id);
+ const expires=Date.now()+100000;
+ const base={near:true,cell:[74,227],map:'059',expires};
+ const legacy={...base,npc:'58',quote:'ordinary',lines:[belt]};
+ const items={806:item(806),807:item(807),808:item(808),4368:item(4368),1330:item(1330),4376:item(4376)};
+ const e={version:2,shop:legacy,storage:{...base,npc:'84',quote:'old-vault'},items,
+  vault:[{kind:4376,qty:3,id:'stored',slot:3}],bank:'5',bound_bank:0,bound_gold:0};
+ const bag=[{kind:4376,qty:2,id:'carried',slot:7}];
+ const w={player:{gold:'1000'},game:{version:6,economy:e,bag,pets:{list:[
+  {id:'rabbit',place:'pocket',slot:2,kind:85,level:1},{id:'wolf',place:'vault',slot:1,kind:2,level:1}
+ ]}}};
+ const game={clockOffset:0,world:{},w,pets:{name:k=>'pet'+k},net:{connected:true,game:(...args)=>calls.push(args)}};
+ const npc=game.npcs=new Conversations(game);
+ npc.desk={session:true,end(){}};npc.tell=()=>{};
+ const ui=game.economy=Object.assign(Object.create(RemakeEconomy.prototype),{
+  game,ui:{make,el,set:(n,text)=>n.textContent=text},quantity:make('dialog'),quantityInput:make('input'),
+  warning:make('span'),toggle:{},detail:make('aside'),shelf:{value:'0'},version:6,panel:{hidden:true},
+  targetLine:{},expire:{},vaultExpire:{},workshop:{show(){},clear(){},panel:{}},
+  data:{...e},buyRows:[],sellRows:[]
+ });
+ npc.end=()=>{ui.leave();npc.owner=null};
+ function select(target,revision,branch='buy',near=true){
+  const chosen=global.NPC_ASSETS.town[target];
+  game.net.contact={...talk(revision,target,branch,near),expires};
+  npc.owner=branch==='storage'?'storage':'shop';npc.revision=revision;
+  const cell=target==='merchant:58'?[212,99]:target==='clerk:85'?[125,113]:e.shop.cell;
+  e.counter=chosen?{...base,map:e.shop.map,cell,near,npc:target,revision,quote:near?'offer'+revision:'',
+   lines:(chosen.lines||[]).filter(r=>r.price>0).map(r=>({...r,price:String(r.price)}))}:null;
+  ui.visit(target,branch);
+ }
+ return {ui,el,e,game,calls,select};
+}
+
+test('switching the same-price slot between the legacy supplier and merchant #58 clears quantities and stale confirmations',t=>{
+ const {ui,el,e,game,select,calls}=visitFixture(t);
+ select('merchant:58',2);
+ const cell=el('shop-buy').firstChild.firstChild;
+ assert.equal(cell.dataset.kind,808);
+ cell.onclick();ui.acceptAmount();
+ assert.deepEqual(ui.draft('buy').lines,[{slot:5,kind:808,qty:1,price:'100'}]);
+ assert.equal(el('buy-submit').disabled,false);
+ cell.onclick();
+ assert.equal(ui.quantity.open,true);
+ select('shop',5);
+ ui.acceptAmount();
+ assert.equal(ui.quantity.open,false);
+ assert.equal(el('window-shop').dataset.target,'shop');
+ assert.equal(el('shop-buy').firstChild.firstChild.dataset.kind,1330);
+ assert.equal(el('buy-submit').disabled,true);
+ assert.deepEqual(ui.draft('buy').lines,[]);
+ cell.onclick();assert.equal(ui.quantity.open,false);
+ el('shop-buy').firstChild.firstChild.onclick();ui.acceptAmount();ui.submit('buy');
+ assert.deepEqual(calls,[['buy',{npc:'58',quote:'ordinary',price:'100',lines:[{slot:5,price:'100',qty:1}]}]]);
+ select('merchant:58',7);
+ el('shop-buy').firstChild.firstChild.onclick();ui.acceptAmount();
+ const next=e.counter={...e.counter,quote:'rotated'};
+ ui.sync(game.w);
+ assert.notEqual(ui.data.shop.quote,next.quote);
+ select('merchant:58',9);
+ assert.deepEqual(ui.draft('buy').lines,[]);
+ assert.equal(ui.data.shop.quote,'offer9');
+});
+
+test('same person #90 can be previewed, approached, switched to the old menu and closed without any implicit order',t=>{
+ const {ui,el,e,game,select,calls}=visitFixture(t);
+ e.shop={...e.shop,map:'057',npc:'57',cell:[100,104],lines:[{slot:66,kind:4368,price:'35'}]};
+ select('merchant:90',10,'buy',false);
+ assert.equal(el('shop-approach').hidden,false);
+ el('shop-buy').firstChild.firstChild.onclick();ui.acceptAmount();
+ assert.equal(el('buy-submit').disabled,true);
+ const draft=ui.draft('buy');
+ assert.deepEqual(draft.lines,[{slot:5,kind:4368,price:'35',qty:1}]);
+ game.net.contact={...game.net.contact,near:true};
+ e.counter={...e.counter,near:true,quote:'approach'};
+ ui.sync(game.w);ui.paint();
+ assert.deepEqual(ui.draft('buy'),draft);
+ assert.equal(el('shop-approach').hidden,true);
+ assert.equal(el('buy-submit').disabled,false);
+ game.w.motion={moving:true};ui.paint();
+ assert.equal(el('buy-submit').disabled,true);
+ game.w.motion.moving=false;
+ select('shop',12);
+ assert.deepEqual(ui.draft('buy').lines,[]);
+ assert.equal(el('shop-buy').firstChild.firstChild.dataset.slot,66);
+ select('merchant:90',14,'sell');
+ assert.equal(el('buy-page').hidden,true);
+ assert.equal(el('sell-page').hidden,false);
+ el('shop-sell').firstChild.firstChild.onclick();ui.acceptAmount();
+ const line=ui.draft('sell').lines[0];
+ assert.deepEqual(line,{slot:7,id:'carried',price:e.items[4376].sell,qty:1});
+ game.net.contact=null;e.counter=null;
+ ui.sync(game.w);
+ ui.submit('sell');
+ assert.equal(ui.service,null);
+ assert.equal(el('window-shop').dataset.target,undefined);
+ assert.deepEqual(calls,[]);
+});
+
+test('a clerk transfers the selected bag or vault instance and retires both columns on a different offer',t=>{
+ const {ui,el,e,game,select,calls}=visitFixture(t);
+ select('clerk:85',11,'storage');
+ assert.equal(el('window-storage').dataset.target,'clerk:85');
+ assert.equal(el('vault-items')['aria-pressed'],'true');
+ el('vault-left').children[3].onclick();ui.acceptAmount();
+ el('vault-right').children[7].onclick();ui.acceptAmount();
+ assert.deepEqual(calls,[['withdraw',{target:'stored',npc:'clerk:85',quote:'offer11',amount:1}],
+  ['deposit',{target:'carried',npc:'clerk:85',quote:'offer11',amount:1}]]);
+ ui.vaultPets=true;ui.paint();
+ assert.equal(el('vault-bag-pets')['aria-pressed'],'true');
+ el('vault-left').children[1].onclick();
+ el('vault-right').children[2].onclick();
+ assert.deepEqual(calls.slice(-2),[['pet_pocket',{target:'wolf',slot:0}],['pet_vault',{target:'rabbit',slot:0}]]);
+ ui.vaultPets=false;ui.paint();
+ el('vault-left').children[3].onclick();
+ assert.equal(ui.quantity.open,true);
+ select('storage',14,'storage');
+ ui.acceptAmount();assert.equal(calls.length,4);
+ assert.equal(el('window-storage').dataset.target,'storage');
+ el('bank-amount').value=3;
+ ui.bank('in');
+ assert.deepEqual(calls.at(-1),['bank_in',{npc:'84',quote:'old-vault',amount:3}]);
+ select('clerk:85',16,'storage');
+ e.counter={...e.counter,revision:17};
+ ui.sync(game.w);
+ assert.equal(ui.service,null);
+ assert.equal(el('window-storage').dataset.target,undefined);
+ ui.transfer('withdraw','stored',1);assert.equal(calls.length,5);
+});
+
+test('a long catalogue keeps its 120 unavailable positions before the three local dyes across paging and keyboard focus',t=>{
+ const {ui,el,e,select,calls}=visitFixture(t);
+ const lines=Array.from({length:123},(_,slot)=>slot<120?{kind:170,slot,price:0}:
+  {kind:806+slot-120,slot,price:100,local:true});
+ global.NPC_ASSETS.town['merchant:32']={target:'merchant:32',lines};
+ e.shop={...e.shop,map:'057',npc:'57',cell:[100,104]};
+ const grid=el('shop-buy');
+ let scroll=0,focus=null;
+ Object.defineProperty(grid,'scrollTop',{get:()=>scroll,set:y=>scroll=Math.min(776,Math.max(0,y))});
+ select('merchant:32',20);
+ assert.equal(grid.children.length,123);
+ assert.equal(ui.buyRows.length,3);
+ assert.equal(el('shop-buy-page').textContent,'1 / 7');
+ for(const [i,row]of grid.children.entries()){
+  assert.equal(row.firstChild.dataset.slot,i);
+  assert.equal(row.firstChild.dataset.buyable,i>=120);
+  row.offsetTop=Math.floor(i/5)*37;
+  row.firstChild.scrollIntoView=()=>{grid.scrollTop=row.offsetTop};
+  row.firstChild.focus=()=>{focus=i};
+ }
+ for(let step=1;step<=6;step++){
+  ui.page('buy',1);ui.scrolled('buy',grid);
+  assert.equal(el('shop-buy-page').textContent,(step+1)+' / 7');
+ }
+ assert.equal(grid.scrollTop,776);
+ assert.equal(el('shop-buy-next').disabled,true);
+ const key=(slot,key)=>ui.moveFocus({target:grid.children[slot].firstChild,key,preventDefault(){},stopPropagation(){}},'buy');
+ key(122,'Home');assert.equal(focus,0);
+ key(0,'End');assert.equal(focus,122);
+ key(122,'ArrowLeft');assert.equal(focus,121);
+ key(121,'ArrowUp');assert.equal(focus,116);
+ grid.children[120].firstChild.onclick();ui.acceptAmount();ui.submit('buy');
+ assert.deepEqual(calls,[['buy',{npc:'merchant:32',quote:'offer20',price:'100',
+  lines:[{slot:120,kind:806,price:'100',qty:1}]}]]);
+});
+
+test('an older response cannot replace a newer successful choice on the same person and branch',async t=>{
+ const {net,publish}=tab(t);
+ const key='merchant:90';
+ let release;
+ net.contact=talk(1,key,'');publish(net.contact);
+ net.request=()=>new Promise(resolve=>{release=resolve});
+ const earlier=net.npc('choose',key,'buy');
+ publish(talk(2,key,'buy'));
+ const open=talk(3,key,'');
+ net.request=async()=>open;
+ publish(open);await net.npc('open',key);
+ const next=talk(4,key,'buy');
+ net.request=async()=>next;
+ const chosen=net.npc('choose',key,'buy');
+ publish(next);await chosen;
+ release(talk(2,key,'buy'));
+ await assert.rejects(earlier,{code:'STALE_NPC'});
+ assert.deepEqual(net.contact,next);
+ publish({...next,near:false});assert.equal(net.contact,null);
+ publish(next);assert.equal(net.contact,null);
+});
