@@ -322,7 +322,7 @@ class Dock{
    tag.className='profile-label';tag.textContent=label;tag.style.top=y+'px';profile.append(tag);
   }
   pets.overview=()=>{body.scrollTop=0};
-  const jump=id=>{
+  const jump=pets.jump=id=>{
    const node=el(id);
    if(node.tagName==='DETAILS')node.open=true;
    body.scrollTop+=node.getBoundingClientRect().top-body.getBoundingClientRect().top-40;
@@ -337,6 +337,8 @@ class Dock{
    pets.reference=pets.reference?null:pets.selected()?.id;
    this.petProfile();
   });
+  this.pin.title='仅在本地固定一只供比较。防止误耗请点「保护这只」。';
+  this.desk.confirmation('pet-unprotect-review','解除宠物保护','pet-unprotect-cancel','pet-protect');
   const nav=make('nav','pet-links');
   const back=control(shell.querySelector('header'),'pet-top','个体 ↑',pets.overview);
   back.hidden=true;
@@ -351,7 +353,7 @@ class Dock{
   node.before(sections.vault.section,node.firstElementChild,note);
   const feedback=make('small','profile-feedback');
   pets.slots.onNote=text=>pets.ui.set(feedback,text);
-  profile.append(node,feedback);
+  profile.append(node,feedback,pets.rack);
   body.prepend(profile,nav);
   pets.profile=()=>this.petProfile();
  }

@@ -408,7 +408,10 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 }
 .classic #pet-profile #profile-skill b{color:#283c3d;text-shadow:none;white-space:nowrap}
 .classic #battle-panel #window-pets #profile-gear{position:absolute;left:200px;top:235px;width:81px;height:32px;display:flex;align-items:center;justify-content:center;padding:0}
-.classic #battle-panel #window-pets #profile-feedback:not(:empty){position:absolute;top:354px;left:17px;width:270px;text-align:center;background:#384f50;color:#fff3c6;font:12px/20px sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.classic #battle-panel #window-pets #profile-feedback:not(:empty){
+ position:absolute;top:268px;left:17px;width:270px;text-align:center;background:#384f50;color:#fff3c6;
+ font:11px/15px sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 .classic #pet-profile:before{content:'';position:absolute;inset:280px 18px 179px;background:#cec4ae}
 #profile-state,#profile-progress,#profile-reference{left:21px;width:177px}
 #profile-state{top:284px}
@@ -418,6 +421,25 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 #profile-speed,#profile-potential{top:282px;left:192px;width:92px}
 #profile-potential{top:301px}
 #profile-pin{position:absolute;left:203px;top:324px;width:78px;height:29px}
+#pet-parent-rack{
+ position:absolute;top:353px;left:21px;width:261px;display:grid;gap:3px;
+ grid-template-columns:repeat(2,minmax(0,1fr)) 37px 60px;
+}
+.classic #battle-panel #window-pets #pet-parent-rack button{
+ min-width:0;min-height:20px;padding:0 2px;line-height:18px;white-space:nowrap;font-size:11px;
+}
+.classic #battle-panel #pet-parent-rack :is(#pet-drop-main,#pet-drop-sub):not([data-id]){
+ border-style:dashed;background:#e4dcc6;color:#30494a;text-shadow:none;
+}
+.classic #battle-panel #pet-parent-rack button[data-over=true]{
+ outline:2px solid #b76811;outline-offset:0;
+}
+.classic #battle-panel #window-pets #pet-care-note{
+ padding:5px 7px;background:#fcf2cf;color:#503400;border-left:3px solid #936920;
+}
+.classic #battle-panel #window-pets #pet-unprotect-review{padding:6px;color:white}
+.classic #battle-panel #window-pets #pet-unprotect-review b{color:#ffdf9b}
+#pet-unprotect-detail{line-height:1.6;margin:6px 0 12px}
 .classic #battle-panel #window-pets #pet-top{
  top:29px;left:163px;width:46px;height:17px;color:#ffebbb;background:#31494a;font-size:11px;
 }
@@ -448,6 +470,10 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
  background:#110e0c;box-shadow:inset 0 0 0 1px #3b4227;
 }
 .classic #battle-panel #window-pets #pet-slots .pet-slot-cell[data-state]:not([data-state="正常"]) canvas{filter:grayscale(1)}
+.classic #window-pets .pet-slot-cell[data-protected=true]::before{
+ content:'护';position:absolute;top:0;left:0;z-index:1;background:#803507;color:#fff6ba;
+ font:bold 10px/12px sans-serif;text-shadow:none;padding:0 1px;border-radius:1px;pointer-events:none;
+}
 .classic #pet-slots .pet-slot-cell[data-state="战死"]:after{
  content:'×';position:absolute;bottom:0;right:1px;color:#ff7357;background:#631a05;
 }

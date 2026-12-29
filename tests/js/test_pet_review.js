@@ -80,3 +80,15 @@ test('active service and exact projected training remain required through confir
  ui.mix(false);ui.game.npcs.authorized=()=>false;ui.mix(true);
  assert.deepEqual(calls,[]);
 });
+
+test('protecting either parent invalidates an open review and manual parent selection',()=>{
+ for(const i of [0,1]){
+  const {ui,calls}=sample();
+  ui.mix(false);ui.data.list[i].protected=true;ui.mix(true);
+  assert.deepEqual(calls,[]);
+  ui.main.value=ui.sub.value='';
+  ui.list.value=ui.data.list[i].id;
+  ui.asParent(ui.main);ui.asParent(ui.sub);
+  assert.deepEqual([ui.main.value,ui.sub.value],['','']);
+ }
+});

@@ -97,6 +97,13 @@ test('status filters never infer a recipe or suggest the same individual twice',
  assert.deepEqual(directions(data,2),[]);
  assert.deepEqual(eligiblePair(data,match),['a','b']);
  assert.equal(eligiblePair(data,{...match,sub:197}),undefined);
+ const spare={...p,id:'spare',slot:8,bound:true};
+ data.names={197:'大头鹰',193:'绿叶宝宝',137:'博士鹰'};
+ data.list=[{...p,protected:true},q,spare];
+ assert.deepEqual(eligiblePair(data,match),['spare','b']);
+ assert.match(recipeDetail(data,'197+193'),/口袋3 Lv.11 已保护、口袋9/);
+ data.list=[p,{...q,protected:true}];
+ assert.deepEqual(directions(data,9),[]);
  for(const patch of [{petrified:true},{level:10},{gear:{kind:1330}},{hp:0},{place:'team'}]){
   data.list=[p,{...q,...patch}];assert.deepEqual(directions(data,9),[]);
  }
