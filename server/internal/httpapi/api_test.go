@@ -149,6 +149,18 @@ func TestStaticScope(t *testing.T) {
 		}
 	}
 	site := s
+	for path, want := range map[string]int{
+		"appearance/dye-1-9-23017.png": 200, "appearance/dye-2-0-22176.png": 200,
+		"character-creation/type3-head8569-rgb565.png": 200,
+		"appearance/dye-1-5-23017.png":                 404, "appearance/dye-0-1-8569.png": 404,
+		"character-creation/type3-head23016-rgb565.png": 404,
+	} {
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, httptest.NewRequest("GET", "/"+path, nil))
+		if w.Code != want || (len(s.digests[path]) == 64) != (want == 200) {
+			t.Errorf("unexpected dye scope %s: %d", path, w.Code)
+		}
+	}
 	files := site.Files()
 	if !slices.Contains(files, "src/main.js") || !slices.Contains(files, "styles/game.css") ||
 		!slices.Contains(files, "assets/map-bgm/0.mp3") || slices.Contains(files, "map-bgm/0.mp3") {

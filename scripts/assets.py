@@ -60,6 +60,7 @@ def build(client, base, overlay):
     import build_npc_assets
     import build_map_motion
     import build_gear_motion
+    import build_hair
     import build_gameplay_assets
     import build_minimap_assets
     import build_world
@@ -74,6 +75,7 @@ def build(client, base, overlay):
     build_npc_assets.build(client, base)
     build_map_motion.build(client, base)
     build_gear_motion.build(client, base)
+    build_hair.build(client, base, base)
     build_gameplay_assets.build(base)
     (base/'minimap').mkdir()
     for name, data in build_minimap_assets.assets(client).items():
