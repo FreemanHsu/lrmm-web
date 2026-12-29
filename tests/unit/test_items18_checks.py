@@ -119,6 +119,43 @@ class ItemReceipts(unittest.TestCase):
             with self.subTest(k=k), self.assertRaises((AssertionError, ValueError)):
                 checks.verify_run(events, deaths, rows)
 
+    def test_transfer_requires_provenance_and_recipient_prestate(self):
+        rows, moves = {}, []
+        order = dict(action='barter', actors=['1','2'], versions=[8,9], receipt='deal',
+                     split=['part','minted'], old_stack='existing', forward='whole', back='back')
+        for cid,peer,v,other_v,gp,other in [('1','2',8,9,3,1),('2','1',9,8,1,3)]:
+            side = dict(id='deal', version=v, peer=peer, peer_version=other_v,
+                        gp=gp, other=other, moves=moves)
+            rows[cid] = dict(items=[],pets=[],trades=[side],
+                             gp=[dict(reason='trade',version=v,delta=other-gp)])
+        rows['2']['items'].append(dict(item_id='existing',version=5,prior=None,
+            current_state=dict(id='existing',kind=4368,qty=1,slot=2,place='bag')))
+        for a,b,s,t,k in [('1','2','part','minted',4368),('1','2','whole','whole',4367),
+                          ('2','1','back','back',4376)]:
+            moves.append(dict(trade_id='deal',category='item',qty=1,kind=k,source_id=s,destination_id=t,
+                              sender=int(a),recipient=int(b)))
+            item = dict(id=s,kind=k,place='bag',slot=10+k%2,qty=1 if t==s else 2)
+            marker = dict(item,transfer_from=a,trade_id='deal') if t==s else None
+            rows[a]['items'].append(dict(item_id=s,version=7+int(a),prior=item,
+                current_state=None if t==s else dict(item,qty=1)))
+            rows[b]['items'].append(dict(item_id=t,version=7+int(b),prior=marker,
+                current_state=dict(item,id=t,qty=1,slot=20+k%2)))
+        checks.verify_barter([order],rows)
+        for key in ('bound','marker','moved','copied','slot'):
+            bad = deepcopy(rows)
+            if key == 'bound':
+                bad['2']['items'][0]['current_state']['bound'] = True
+            elif key == 'marker':
+                bad['2']['items'][2]['prior']['transfer_from'] = '2'
+            elif key == 'moved':
+                bad['2']['trades'][0]['moves'][0]['destination_id'] = 'existing'
+            elif key == 'copied':
+                bad['1']['items'][0]['current_state']['qty'] = 2
+            else:
+                bad['2']['items'].append(dict(version=9,item_id='existing'))
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                checks.verify_barter([order], bad)
+
     def test_consumption_follows_instance_not_total(self):
         old = dict(id='a', kind=4368, place='bag', bound=True, qty=2, slot=17)
         e = dict(cid='1', item='a', kind=4368, prior=2, version=8)

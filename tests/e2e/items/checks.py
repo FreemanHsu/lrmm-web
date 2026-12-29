@@ -201,6 +201,49 @@ def verify_rotations(fights, deaths):
                     drops[team] += 1
 
 
+def verify_barter(events, ledger):
+    orders = [e for e in events if e['action']=='barter']
+    if not orders:
+        assert not any(r.get('trades') for r in ledger.values())
+        return
+    order, = orders
+    a,b = order['actors']
+    va,vb = order['versions']
+    split, minted = order['split']
+    old, forward, back = order['old_stack'], order['forward'], order['back']
+    assert set(ledger) == {a,b} and len({old,split,minted,forward,back}) == 5
+    versions = {a:va,b:vb}
+    expected = {(a,b,4368,split,minted), (a,b,4367,forward,forward), (b,a,4376,back,back)}
+    for cid,peer,gp,other in [(a,b,3,1),(b,a,1,3)]:
+        row = ledger[cid]
+        side, = row['trades']
+        version = versions[cid]
+        assert (side['id'],side['version'],side['peer'],side['peer_version'],side['gp'],side['other']) == (
+            order['receipt'],version,peer,versions[peer],gp,other)
+        assert len(side['moves']) == 3
+        moves = set()
+        for m in side['moves']:
+            assert m['trade_id']==side['id'] and m['qty']==1 and m['category']=='item'
+            moves.add((str(m['sender']),str(m['recipient']),m['kind'],m['source_id'],m['destination_id']))
+        assert moves == expected
+        assert {r['item_id'] for r in row['items'] if r['version']==version} == {
+            forward, back, split if cid==a else minted}
+        assert not any(r['version']==version for r in row['pets'])
+        assert [(r['version'],r['delta']) for r in row['gp'] if r['reason']=='trade'] == [(version,other-gp)]
+    previous = [r['current_state'] for r in ledger[b]['items'] if r['item_id']==old and r['version']<vb][-1]
+    assert previous['kind']==4368 and previous['qty']==1 and not previous.get('bound')
+    for owner,peer,kind,src,dst in expected:
+        before, after = item_at(ledger[owner],versions[owner],src)
+        receipt, incoming = item_at(ledger[peer],versions[peer],dst)
+        assert before['kind']==kind and before['id']==src and not before.get('bound')
+        assert incoming == dict(before,id=dst,qty=1,slot=incoming['slot'])
+        if src == split:
+            assert before['qty']==2 and after==dict(before,qty=1) and receipt is None
+        else:
+            assert before['qty']==1 and after is None
+            assert receipt == dict(before,transfer_from=owner,trade_id=order['receipt'])
+
+
 def verify_run(events, deaths, ledger):
     def select(action):
         return [e for e in events if e['action'] == action]
@@ -225,6 +268,7 @@ def verify_run(events, deaths, ledger):
             xp[cid] += share['hero_xp']
             charged[cid][share['version']] += share['gp']
     verify_rotations(fights, {d['id']:d for d in deaths})
+    verify_barter(events, ledger)
     assert set(picks) <= seen
     for e in select('charge'):
         assert e['cid'] in ledger and e['delta'] and e['version'] not in charged[e['cid']]
