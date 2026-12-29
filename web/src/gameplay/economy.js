@@ -12,16 +12,18 @@ const canMerge=(def,qty,amount)=>def?.limit>1&&valid(amount)&&amount<=qty;
 const dyes={806:'靛蓝',807:'棕色',808:'橄榄绿'};
 const dyesByColor={8569:'靛蓝',23017:'棕色',22176:'橄榄绿'};
 const oldPotions=[8344,8345,4338,4339];
+const defaultHome={map:'057',cell:[91,110]};
+const homeText=(home=defaultHome)=>home.map+'（'+home.cell.join(',')+'）';
 const needsTarget=(i,def)=>!!def?.medicine||i?.kind===8115;
 const isExpired=(i,now)=>i?.kind===8178&&valid(i.expires_at)&&i.expires_at<=now;
 const readyIn=(e,kind,now)=>Math.max(0,Math.ceil((e.medicine_ready?.[kind]||0)-now));
 const stockName=(i,d)=>d.name+(d.medicine||oldPotions.includes(i.kind)||[431,8593,434,8115].includes(i.kind)?' #'+i.kind:'');
 const itemText={
  170:'放在背包，向莫纳斯支付 500 GP 传送。保留戒指。背包或仓库已有时，额外的戒指需手动拾取',
- 8178:'拾取后 24 小时内，带在背包可向卡勒尼申请通行。入库和离线仍计时。',
+ 8178:'拾取后 24 小时内，可在卡勒尼、试炼场哨兵和悬浮石处出示。须放在背包里，入库和离线仍计时。',
  3316:'本服体验 · 在合成助手处用 T 窗选择。仅首试，成功率 ×1.3，至多 100%。失败也耗书。',
  8115:'解除口袋宠物的石化，补满 HP 和 MP。使用绑定卷轴，宠物也将绑定。',
- 8593:'返回 057（91,110），同村也可返回。'
+ 431:'固定返回 057（91,110），不随复活位置改变。'
 };
 function ticketText(i,now){
  if(i?.kind!==8178||!valid(i.expires_at))return '';
@@ -31,16 +33,17 @@ function ticketText(i,now){
  const time=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
  return '剩余 '+time+' · '+end+' 到期';
 }
-function supplyText(i,d){
+function supplyText(i,d,home){
+ if(i.kind===8593)return '返回复活位置 '+homeText(home)+'，同村也可返回。';
  const m=d.medicine;
  if(m)return '主人或出战宠 · '+m.stat.toUpperCase()+' +'+m.amount+' · '+(m.delay_ms?'同号共用间隔 '+m.delay_ms+' 毫秒':'无冷却');
  if(d.dye_color)return '主人发色 → '+dyes[i.kind]+' · 同色仍消耗一瓶';
  return itemText[i.kind]||d.description||'';
 }
-function itemInfo(i,d,now){
+function itemInfo(i,d,now,home){
  const resale=d.sell!=='0'&&!(i.bound&&d.bound_no_sale)?'回收 '+d.sell+' GP':'不可出售';
  const attributes=d.stats?.map((n,k)=>n?['力量','敏捷','准确','幸运','HP','MP'][k]+' +'+n:'').filter(Boolean).join('　');
- const text=supplyText(i,d);
+ const text=supplyText(i,d,home);
  return [text,d.medicine?'满值确认后仍消耗':'',attributes&&!text.includes(attributes)?'基础 '+attributes:'',appearanceText(d,i.kind),
   d.level?'Lv.'+d.level:'',d.limit>1?'堆叠上限 '+d.limit:'',ticketText(i,now),resale,
   i.bound?'绑定':d.no_trade?'禁止交易':''].filter(Boolean).join(' · ');
@@ -104,10 +107,11 @@ function intent(w,i,to,now,vault=false){
    '\n'+(same?'发色相同，仍会消耗一瓶。':'将替换当前发色并消耗一瓶。');
   result.dye=d.dye_color;
  }else if(i.kind===8593){
+  const home=w.game.home||defaultHome;
   result.fields.confirm=true;
   result.title='确认使用回城卷';
-  result.text=source+'\n消耗一张，返回 057（91,110）。'+
-   (w.map==='057'&&w.player.cell.join(',')==='91,110'?'已在目的地。':'');
+  result.text=source+'\n消耗一张，返回复活位置 '+homeText(home)+'。'+
+   (w.map===home.map&&String(w.player.cell)===String(home.cell)?'已在目的地。':'');
  }
  return result;
 }
@@ -118,14 +122,15 @@ function appearanceText(def,kind){
 function refinement(i){
  return (Number(i.upgrade)>0?' +'+i.upgrade:'')+(Number(i.misses)>0?' · 连败 '+i.misses:'');
 }
-function order(rows){
+function order(rows,merchant=false){
  const lines=[],summary=[];
  let total=0n,rare=false;
  for(const r of rows){
   if(r.qty===0)continue;
-  if(!valid(r.qty)||r.qty>r.max)return null;
+  if(!valid(r.qty)||r.qty>r.max||lines.length>=80)return null;
   const {id,slot,qty,price}=r;
-  lines.push(id?{id,slot,qty,price}:{slot,qty,price});
+  if(merchant&&!valid(r.kind))return null;
+  lines.push(id?{id,slot,qty,price}:merchant?{slot,qty,price,kind:r.kind}:{slot,qty,price});
   total+=BigInt(qty)*BigInt(price);
   summary.push((r.rare?'★':'')+r.name+refinement(r)+' ×'+qty+'（格 '+(slot+1)+'）');
   rare||=!!r.rare||Number(r.upgrade)>0||Number(r.misses)>0;
@@ -135,10 +140,59 @@ function order(rows){
 function available(npc,now){
  return !!(npc?.near&&npc.quote&&npc.expires>now);
 }
+function payment(draft,w){
+ const free=BigInt(w.player.gold)-BigInt(w.game.economy.bound_gold||0);
+ const due=BigInt(draft?.price||0),tube=!!draft?.lines.some(l=>l.kind===5415);
+ return {free,tube,short:tube&&due>free?due-free:0n,bound:!tube&&due>free};
+}
+// The original catalog has gaps, repeated kinds, and extra local goods at
+// the end. Only the exact priced slot in the session can join the basket.
+function originalShelf(station,lines,items,goods){
+ const prices=new Map(lines.map(i=>[i.slot,i]));
+ return station.lines.map(row=>{
+  const {slot,kind}=row,stock=goods[kind]||{},d=items[kind],offer=prices.get(slot);
+  const price=row.price>0&&offer?.kind===kind&&valid(d?.limit)&&/^[1-9]\d*$/.test(offer.price)?offer.price:null;
+  const reason=price?'':row.price>0?'当前没有有效报价，请重新交谈。':stock.reason||'本服暂未开放购买。';
+  return {slot,kind,price,local:!!row.local,stock,reason};
+ });
+}
+function stockCard(i,def,home){
+ const disabled=i.stock&&!i.price;
+ const where=i.stock?(i.local?'本服商品':'原柜')+' · 第 '+(i.slot+1)+' 格 · ':'';
+ const old=i.stock?.description&&!i.local?'\n原说明 · '+i.stock.description:'';
+ if(disabled){
+  const label=where+(i.stock.name||'原物品')+' #'+i.kind;
+  return {label,text:label+'\n仅供查看 · '+i.reason+old};
+ }
+ const hero=['迪特','简','芬莉','波伊'][def.template];
+ const wear=def.part?' Lv.'+def.level+(hero?' · '+hero+'专用':''):'';
+ const title=i.stock?where+def.name+' #'+i.kind:(i.slot+1)+' · '+(def.rare?'★':'')+stockName(i,def);
+ const label=title+refinement(i)+wear+(i.id?' ×'+i.qty:'')+' · '+i.price+' GP'+(i.bound?' · 售得绑定金币':'');
+ const attrs=def.stats?.map((v,k)=>v?['力','敏','准','幸','HP','MP'][k]+' +'+v:'').filter(Boolean).join('　');
+ const info=[attrs||supplyText(i,def,home),def.no_trade?'禁止交易':''].filter(Boolean).join(' · ')+collection.timedDetail(i);
+ const extra=i.kind===5415&&!i.id?'试管整单仅限自由金币，购得未绑定试管。':i.stock?.compare;
+ const text=[label,info&&(i.stock?'本服 · ':'')+info,extra].filter(Boolean).join('\n');
+ return {label,text,detail:text+old};
+}
+function counterView(e,n,contact){
+ if(!n)return e;
+ const counter=e.counter;
+ if(!counter||counter.npc!==n.target||counter.revision!==n.revision||
+    contact?.target!==n.target||contact.revision!==n.revision||contact.branch!==n.branch)return null;
+ return {...e,[n.key]:counter};
+}
+// Four rows are visible. The last page is clamped against the bottom,
+// which may be a single row below the preceding page.
+function pageOf(count,offset){
+ const pages=Math.max(1,Math.ceil(count/20)),rows=Math.ceil(count/5);
+ const last=Math.max(0,(rows-4)*37-1);
+ const page=offset>=last-1?pages-1:Math.max(0,Math.floor((offset+1)/148));
+ return {page,pages,top:Math.min(last,page*148)};
+}
 // Keep the quote that the player actually reviewed. A background event
 // rotating a token cannot renew an open draft or a rare-sale confirmation.
 function displayedOffer(old,next,active){
- if(!active||!old?.near||!next?.near||old.npc!==next.npc||old.map!==next.map||
+ if(!active||!old?.near||!next?.near||old.npc!==next.npc||old.map!==next.map||old.revision!==next.revision||
     String(old.cell)!==String(next.cell)||JSON.stringify(old.lines)!==JSON.stringify(next.lines))return next;
  return old;
 }
@@ -170,9 +224,20 @@ class RemakeEconomy {
   };
   const trade=key=>{
    const page=make('div',key+'-page');
-   page.append(make('div','shop-'+key),make('div',key+'-cart'),make('b',key+'-total'),
+   const id='shop-'+key,grid=make('div',id);
+   const flip=(step,label)=>{
+    const b=button(id+(step<0?'-prev':'-next'),label,()=>this.page(key,step));
+    b.title=label;b.className='shelf-arrow';
+    return b;
+   };
+   grid.onscroll=()=>{this.hideDetail();this.page(key)};
+   grid.onkeydown=event=>this.moveFocus(event,key);
+   page.append(grid,flip(-1,'上一页'),flip(1,'下一页'),make('span',id+'-page'),
+    make('div',key+'-cart'),make('b',key+'-total'),
     button(key+'-clear','清空',()=>this.resetDraft(key)),
     button(key+'-submit',key==='buy'?'购买':'出售',()=>this.submit(key)));
+   if(key==='buy')page.append(button('shop-jump','找现货',()=>this.jump()));
+   else page.append(make('span','sell-caption','出售合计'));
    return page;
   };
   const bank=(key,title)=>button('bank-'+key,title,()=>this.bank(key));
@@ -210,9 +275,16 @@ class RemakeEconomy {
   for(const [i,label] of ['全部货位','补给与宠物','装备 Lv.1–20','装备 Lv.21–50','装备 Lv.51–100','装备 Lv.101–150','装备 Lv.151–200'].entries()){
    this.shelf.add(new Option(label,String(i)));
   }
-  this.shelf.onchange=()=>this.filterShop();
+  this.shelf.onchange=()=>{this.ui.el('shop-buy').scrollTop=0;this.filterShop()};
+  this.warning=make('small','shop-warning');
+  this.warning.setAttribute('role','status');
+  this.detail=make('aside','shop-detail');
+  this.detail.setAttribute('role','tooltip');
+  this.detail.dataset.overlay='';
+  this.detail.hidden=true;
+  game.panel.append(this.detail);
   this.workshop=new collection.Workshop(game,ui,shop);
-  shop.append(this.shelf,trade('buy'),trade('sell'),make('output','merchant-gold'),
+  shop.append(this.warning,this.shelf,trade('buy'),trade('sell'),make('output','merchant-gold'),
    button('shop-cancel','取消',()=>game.npcs.end()),confirm);
   const tab=(id,text,pets)=>button('vault-'+id,text,()=>{
    this.vaultPets=pets;this.vaultStamp=null;this.paint();
@@ -252,6 +324,7 @@ class RemakeEconomy {
  }
  clear(){
   const {el}=this.ui;
+  this.hideDetail();this.warning.textContent='';
   this.closeReview();this.closeTargets();
   this.targetStamp=null;this.targetSource=null;
   this.targetLine.hidden=true;this.recipient.replaceChildren();
@@ -261,7 +334,8 @@ class RemakeEconomy {
   el('npc-quantity-name').textContent='';
   for(const id of ['bank-balance','vault-gold'])el(id).removeAttribute('title');
   this.workshop.clear();
-  this.data=this.selection=this.service=this.version=null;
+  this.data=this.selection=this.service=this.version=this.branch=this.counter=null;
+  this.buyRows=this.sellRows=[];
   this.open(false);
   for(const id of ['gear-list','gear-effective','vault-left','vault-right','buy-cart','sell-cart','merchant-gold','vault-gold','shop-buy','shop-sell','item-name','item-description',
    'grant-equipment','grant-supplies','grant-expedition','economy-status','bank-balance','vault-capacity','shop-location','storage-location','shop-quote','storage-quote','buy-total','sell-total']){
@@ -269,6 +343,7 @@ class RemakeEconomy {
   }
   for(const id of ['item-amount','item-slot','bank-amount'])el(id).value=1;
   this.shelf.value='0';
+  for(const key of ['buy','sell'])el('shop-'+key+'-page').textContent='';
   this.toggle.hidden=true;
  }
  open(show){
@@ -285,21 +360,49 @@ class RemakeEconomy {
   this.ui.el('rare-sale').hidden=true;
   this.ui.el('sale-details').textContent='';
  }
- visit(key,branch){
-  const {game,ui:{el}}=this,c=game.net.contact;
-  if(!c||c.target!==key||c.branch!==branch||!this.data?.[key])return;
-  this.cancel();this.cancelAmount();this.service=null;
+ leave(){
+  const {el}=this.ui;
+  this.hideDetail();this.warning.textContent='';
+  this.cancelAmount();this.cancel();this.workshop.clear();
+  if(this.pendingItem?.vault)this.closeReview();
+  if(this.service){
+   el('economy-'+this.service).hidden=true;
+   delete el('window-'+this.service).dataset.target;
+  }
+  for(const key of ['buy','sell']){
+   for(const input of this[key+'Rows']||[])input.value='';
+   el(key+'-cart').replaceChildren();
+   this[key+'Stamp']=null;
+  }
+  this.counter=this.service=this.branch=this.vaultStamp=null;
+ }
+ visit(target,branch){
+  const {game,ui:{el}}=this,c=game.net.contact,station=root.NPC_ASSETS?.town?.[target];
+  const key=station?(target.startsWith('clerk:')?'storage':'shop'):target;
+  const counter=station?{target,branch,key,revision:c?.revision,station}:null;
+  if(!c||c.target!==target||c.branch!==branch||!counterView(game.w.game.economy,counter,c)?.[key]){
+   game.npcs.end();game.npcs.tell('柜台已变动，请重新交谈。');return;
+  }
+  this.leave();
+  this.counter=counter;
+  this.shelf.value='0';
   this.sync(game.w);
   this.service=key;this.branch=branch;
+  const shell=el('window-'+key);
+  shell.dataset.target=target;
+  shell.scrollTop=shell.scrollLeft=0;
   if(key==='storage')el('bank-amount').value=1;
   this.vaultPets=false;this.vaultStamp=null;
   const shop=el('window-shop');
   shop.dataset.branch=branch;
   for(const page of ['buy','sell']){
    el(page+'-page').hidden=branch!==page;
-   for(const input of el('shop-'+page).querySelectorAll('input'))input.value='';
+   el('shop-'+page).scrollTop=el(page+'-cart').scrollTop=0;
   }
-  this.shelf.hidden=branch!=='buy';
+  this.shelf.hidden=branch!=='buy'||!!station;
+  el('shop-jump').hidden=!station||branch!=='buy'||!this.buyRows?.length;
+  this.filterShop();
+  this.page('sell');
   this.workshop.clear();
   this.workshop.panel.hidden=branch!=='workshop';
   this.workshop.panel.open=branch==='workshop';
@@ -309,8 +412,7 @@ class RemakeEconomy {
   if(key!==this.service)return;
   const n=this.data[key];
   if(n.near)return this.game.npcs.talk(this.game.npcs.person);
-  const point=this.game.npcs.person?.services.find(s=>s.key===key)?.point;
-  if(point)this.game.approach({cell:point});
+  this.game.npcs.approach(this.counter?.target||key);
  }
  queue(){
   const now=Date.now();
@@ -324,6 +426,7 @@ class RemakeEconomy {
   const desk=this.game.npcs?.desk;
   if(desk?.modal===this.quantity)desk.modal=null;
   if(this.quantity.open)this.quantity.close();
+  this.ui.el('npc-quantity-name').textContent='';
  }
  ask(name,max,current,apply,pass){
   const {game,quantityInput:input}=this,desk=game.npcs.desk;
@@ -510,7 +613,13 @@ class RemakeEconomy {
   return !select.value||!!wait;
  }
  sync(w){
-  const e=w.game.economy,old=this.data;
+  const old=this.data;
+  let e=counterView(w.game.economy,this.counter,this.game.net.contact);
+  if(this.counter&&!e){
+   this.game.npcs.end();
+   if(this.counter)this.leave();
+   e=w.game.economy;
+  }
   if(!e)return;
   this.clock={time:Math.max(e.now_ms||0,w.clock?.server_tick||0)||Date.now(),start:performance.now()};
   if(this.choosing)this.syncPicker();
@@ -525,7 +634,7 @@ class RemakeEconomy {
    // if its NPC, inventory revision and exact shelf are unchanged.
    const next=this.data.shop;
    if(old.shop?.quote!==next?.quote)this.cancel();
-   if(old.shop?.npc!==next?.npc||old.shop?.map!==next?.map||
+   if(old.shop?.npc!==next?.npc||old.shop?.map!==next?.map||old.shop?.revision!==next?.revision||
       String(old.shop?.cell)!==String(next?.cell)||JSON.stringify(old.shop?.lines)!==JSON.stringify(next?.lines)){
     this.cancelAmount();this.cancel();
     this.catalog('buy',next?.lines||[]);
@@ -575,52 +684,122 @@ class RemakeEconomy {
   this.catalog('sell',bag.filter(i=>e.items[i.kind].sell!=='0'&&!(i.bound&&e.items[i.kind].bound_no_sale)));
  }
  catalog(key,items){
-  const {el,make,line}=this.ui;
-  const rows=[...items].sort(bySlot).map(i=>{
+  const {el,make}=this.ui;
+  this.hideDetail();
+  const original=key==='buy'&&this.counter?.branch==='buy';
+  const source=original?originalShelf(this.counter.station,items,this.data.items,root.NPC_ASSETS.goods):[...items].sort(bySlot);
+  const inputs=[];
+  const rows=source.map(i=>{
    const def=this.data.items[i.kind],price=key==='buy'?i.price:def.sell;
-   const input=make('input');
-   input.type='number';input.min=0;input.placeholder='0';
-   input.max=key==='sell'?i.qty:def.dye_color?1:999;
-   Object.assign(input.dataset,{kind:i.kind,slot:i.slot,price});
-   if(i.id)Object.assign(input.dataset,{id:i.id,upgrade:i.upgrade||0,misses:i.misses||0});
-   const wear=def.part?' Lv.'+def.level+(def.template!=null?' · '+['迪特','简','芬莉','波伊'][Number(def.template)]:''):'';
-   const name=stockName(i,def);
-   const text=(i.slot+1)+' · '+(def.rare?'★':'')+name+refinement(i)+wear+(i.id?' ×'+i.qty:'')+' · '+price+' GP'+(i.bound?' · 售得绑定金币':'');
-   const info=supplyText(i,def)+(def.no_trade?' · 禁止交易':'');
-   input.setAttribute('aria-label',text);
-   input.oninput=()=>{this.cancel();this.paint()};
-   input.hidden=true;
-   const cell=this.tile(i,text+(info?' · '+info:''),()=>{
-    this.ask(text+(info?'\n'+info:''),Number(input.max),input.value,qty=>{
+   const {label,text,detail}=stockCard({...i,price},def,this.game.w.game.home);
+   const row=make('div');
+   const cell=this.tile(i,label,()=>{
+    if(!price){this.showDetail(cell,text);return}
+    if(!input.isConnected||this.service!=='shop'||key!==this.branch)return;
+    this.hideDetail();
+    this.ask(text,Number(input.max),input.value,qty=>{
      if(!input.isConnected)return;
      input.value=qty;input.oninput();
     });
    });
-   cell.oncontextmenu=e=>{e.preventDefault();this.game.npcs.tell(text+' '+info)};
-   const row=make('div');row.append(cell,input);
+   if(original){
+    Object.assign(cell.dataset,{local:!!i.local,buyable:!!price});
+    if(i.local)cell.append(make('small','','本'));
+    if(!price)cell.dataset.reason=i.reason;
+   }
+   cell.onpointerenter=cell.onfocus=()=>this.showDetail(cell,price?label:text);
+   cell.onpointerleave=cell.onblur=()=>this.hideDetail(cell);
+   cell.oncontextmenu=e=>{e.preventDefault();this.showDetail(cell,detail||text)};
+   row.append(cell);
+   if(!price)return row;
+   const input=make('input');
+   input.type='number';input.min=0;input.placeholder='0';
+   input.max=key==='sell'?i.qty:original?Math.min(999,def.limit):def.dye_color?1:999;
+   Object.assign(input.dataset,{kind:i.kind,slot:i.slot,price});
+   if(i.id)Object.assign(input.dataset,{id:i.id,upgrade:i.upgrade||0,misses:i.misses||0});
+   input.setAttribute('aria-label',label);
+   input.oninput=()=>{this.cancel();this.paint()};
+   input.hidden=true;
+   inputs.push(input);
+   row.append(input);
    row.dataset.tier=String(def.part?2+[20,50,100,150,200].findIndex(l=>def.level<=l):1);
    return row;
   });
   el('shop-'+key).replaceChildren(...rows);
-  this[key+'Rows']=rows.map(r=>r.lastChild);
+  this[key+'Rows']=inputs;
   this[key+'Stamp']=null;
   if(key==='buy')this.filterShop();
+  else this.page(key);
+ }
+ hideDetail(cell){
+  if(cell&&cell!==this.pointed)return;
+  this.pointed=null;
+  this.detail.hidden=true;this.detail.textContent='';
+ }
+ showDetail(cell,text){
+  if(!cell.isConnected||this.game.npcs.desk.modal||this.service!=='shop')return;
+  const tip=this.detail,r=cell.getBoundingClientRect();
+  this.pointed=cell;
+  tip.textContent=text;tip.hidden=false;
+  const x=Math.max(4,Math.min(r.left-106,innerWidth-tip.offsetWidth-4));
+  const y=r.bottom+4+tip.offsetHeight<=innerHeight-4?r.bottom+4:Math.max(4,r.top-tip.offsetHeight-4);
+  Object.assign(tip.style,{left:x+'px',top:y+'px'});
  }
  filterShop(){
   // Never hide a draft amount from the buyer.
   const tier=this.shelf.value;
   for(const row of this.ui.el('shop-buy').children){
    const input=row.querySelector('input');
-   row.hidden=tier!=='0'&&row.dataset.tier!==tier&&!input.value&&!input.validity.badInput;
+   row.hidden=!!input&&!this.counter&&tier!=='0'&&row.dataset.tier!==tier&&!input.value&&!input.validity.badInput;
   }
+  this.page('buy');
+ }
+ page(key,step=0){
+  const {el,set}=this.ui,id='shop-'+key,grid=el(id);
+  const count=[...grid.children].filter(row=>!row.hidden).length;
+  const {page,pages}=pageOf(count,grid.scrollTop);
+  const next=Math.max(0,Math.min(pages-1,page+step));
+  if(step){
+   this.hideDetail();
+   grid.scrollTop=next*148;
+  }
+  set(el(id+'-page'),(next+1)+' / '+pages);
+  el(id+'-prev').disabled=next===0;
+  el(id+'-next').disabled=next===pages-1;
+ }
+ jump(){
+  const grid=this.ui.el('shop-buy');
+  const offers=[...grid.querySelectorAll('button[data-buyable="true"]')];
+  if(!offers.length)return;
+  const index=offers.findIndex(b=>b.parentElement.offsetTop>=grid.scrollTop+grid.clientHeight);
+  const target=offers[index<0?0:index];
+  grid.scrollTop=target.parentElement.offsetTop;
+  target.focus({preventScroll:true});
+ }
+ moveFocus(event,key){
+  const grid=this.ui.el('shop-'+key);
+  if(event.key==='PageUp'||event.key==='PageDown'){
+   event.preventDefault();event.stopPropagation();
+   this.page(key,event.key==='PageUp'?-1:1);
+   const first=[...grid.children].find(n=>!n.hidden&&n.offsetTop>=grid.scrollTop-1);
+   first?.firstChild.focus({preventScroll:true});return;
+  }
+  const cells=[...grid.children].filter(row=>!row.hidden).map(row=>row.firstChild);
+  const i=cells.indexOf(event.target);
+  if(i<0)return;
+  const next={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-5,ArrowDown:i+5,Home:0,End:cells.length-1}[event.key];
+  if(next===undefined)return;
+  event.preventDefault();event.stopPropagation();
+  const button=cells[Math.min(cells.length-1,Math.max(0,next))];
+  button.scrollIntoView({block:'nearest'});button.focus({preventScroll:true});
  }
  draft(key){
   return order((this[key+'Rows']||[]).filter(input=>input.value||input.validity.badInput).map(input=>{
    const {kind,id,slot,price,upgrade,misses}=input.dataset;
    const {rare,name}=this.data.items[kind];
    const qty=input.validity.badInput?NaN:Number(input.value);
-   return {id,upgrade,misses,slot:Number(slot),price,qty,max:Number(input.max||Number.MAX_SAFE_INTEGER),rare,name};
-  }));
+   return {id,kind:Number(kind),upgrade,misses,slot:Number(slot),price,qty,max:Number(input.max||Number.MAX_SAFE_INTEGER),rare,name};
+  }),key==='buy'&&!!this.counter);
  }
  resetDraft(key){
   for(const input of this.ui.el('shop-'+key).querySelectorAll('input'))input.value='';
@@ -628,11 +807,15 @@ class RemakeEconomy {
   this.cancel();this.paint();
  }
  ready(key){
-  return this.service===key&&this.game.npcs.authorized(key,this.branch)&&!this.game.net.gameOp?.id&&available(this.data[key],Date.now()+this.game.clockOffset);
+  const c=this.counter,offer=this.data[key];
+  return this.service===key&&this.game.npcs.authorized(c?.target||key,this.branch)&&!this.game.net.gameOp?.id&&
+   (!c||offer?.npc===c.target&&offer.revision===c.revision&&this.game.net.contact?.revision===c.revision)&&
+   available(offer,Date.now()+this.game.clockOffset);
  }
  submit(key,confirmed=false){
   const draft=this.draft(key);
   if(key!==this.branch||!draft?.lines.length||!this.ready('shop'))return this.paint();
+  if(key==='buy'&&payment(draft,this.game.w).short)return this.paint();
   const {npc,quote}=this.data.shop;
   const fields={npc,quote,price:draft.price,lines:draft.lines};
   if(key==='sell'&&draft.rare){
@@ -687,7 +870,7 @@ class RemakeEconomy {
   const selected=g.bag?.find(i=>i.id===this.selection);
   const def=selected&&e.items[selected.kind];
   set(el('item-name'),selected?'格 '+(selected.slot+1)+' · '+stockName(selected,def)+detail(selected)+' ×'+selected.qty:'先选择背包物品');
-  set(el('item-description'),def?itemInfo(selected,def,this.now()):'移动整格物品，拆分或合堆时填写数量。');
+  set(el('item-description'),def?itemInfo(selected,def,this.now(),g.home):'移动整格物品，拆分或合堆时填写数量。');
   const noTarget=this.syncTargets(selected,def);
   const amount=el('item-amount').valueAsNumber,slot=el('item-slot').valueAsNumber;
   const destination=!selected||!valid(slot)||slot>80||slot===selected.slot+1;
@@ -717,9 +900,15 @@ class RemakeEconomy {
    if(this.branch!=='workshop'){
     const key=this.branch,draft=this.draft(key);
     this.cart(key,draft);
-    const bound=key==='buy'&&draft&&BigInt(draft.price)>BigInt(player.gold)-BigInt(e.bound_gold||0);
-    set(el(key+'-total'),draft?(bound?'整单绑定 ':'')+gp(draft.price):'核对数量');
-    disable(key+'-submit',!draft?.lines.length||!this.ready('shop'));
+    const pay=payment(draft,this.game.w);
+    const original=this.counter&&key==='buy';
+    const note=!original?'':pay.short?'整单限自由金币，还差 '+gp(pay.short)+' GP':
+     pay.tube?'整单限自由金币 · 试管未绑定':
+     !this.buyRows.length?'原目录 · 这里只能查看':
+     (this.counter.station.lines.some(i=>i.local)?'本服补给 · ':'原柜 · ')+this.buyRows.length+' 格可购 · 灰格可查';
+    set(this.warning,note);
+    set(el(key+'-total'),draft?(key==='buy'&&pay.bound?'整单绑定 ':'')+gp(draft.price):'核对数量');
+    disable(key+'-submit',!draft?.lines.length||!!pay.short||!this.ready('shop'));
    }
    if(!this.ready('shop'))this.cancel();
   }else if(this.service==='storage'){
@@ -805,6 +994,7 @@ class RemakeEconomy {
  }
 }
 if(typeof module==='object'&&module.exports)module.exports={RemakeEconomy,order,available,displayedOffer,appearanceText,canMerge,
+ payment,originalShelf,stockCard,counterView,pageOf,
  intent,targets,stockName,readyIn,ticketText,itemInfo};
 else root.RemakeEconomy=RemakeEconomy;
 })(globalThis);

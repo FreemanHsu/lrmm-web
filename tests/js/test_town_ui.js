@@ -240,3 +240,141 @@ test('the observed merchant offset preserves native animation cycles and the red
  assert.deepEqual(sample(3850),[1,0,1,1]);
  assert.deepEqual(sample(5200,true),[0,0,0,0]);
 });
+
+const {order,payment,originalShelf,stockCard,displayedOffer,counterView,pageOf,intent,itemInfo,
+ RemakeEconomy}=require('../../web/src/gameplay/economy.js');
+const {current,command,Workshop}=require('../../web/src/gameplay/collection.js');
+function stock(){
+ const items={806:{name:'染色',limit:1,sell:'0'},5415:{name:'试管',limit:99,sell:'4'},
+  231:{name:'皮质头罩',part:'helmet',level:10,limit:1,sell:'8',stats:[0,1,0,0,0,0]}};
+ const goods={170:{name:'传送戒指',reason:'零价不出售',description:'旧说明'},
+  806:{name:'染色'},231:{name:'皮质头罩',compare:'同属性的 #230 价格较低。'},5415:{name:'试管'}};
+ const station={lines:[{slot:0,kind:170,price:0},{slot:1,kind:231,price:1250},{slot:2,kind:806,price:100},
+  {slot:3,kind:806,price:100,local:true},{slot:4,kind:5415,price:25}]};
+ const live=station.lines.slice(1).map(({slot,kind,price})=>({slot,kind,price:String(price*3)}));
+ return {items,station,goods,live};
+}
+test('catalogue evidence is inert; repeated goods and a different live multiplier preserve exact slots',()=>{
+ const {items,station,goods,live}=stock();
+ const rows=originalShelf(station,[...live].reverse(),items,goods);
+ assert.deepEqual(rows.map(r=>r.price),[null,'3750','300','300','75']);
+ assert.deepEqual(rows.map(r=>r.local),[false,false,false,true,false]);
+ assert.match(stockCard(rows[0]).text,/原柜.*传送戒指 #170\n仅供查看.*零价不出售\n原说明/);
+ assert.match(stockCard(rows[1],items[231]).text,/Lv.10.*3750 GP\n本服 · 敏 \+1\n同属性的 #230/);
+ assert.match(stockCard(rows[3],items[806]).text,/本服商品/);
+ assert.match(stockCard(rows[4],items[5415]).text,/试管整单仅限自由金币/);
+ const bad=[{slot:0,kind:170,price:'50'},{slot:1,kind:806,price:'1'},{slot:2,kind:806,price:'0'}];
+ assert.ok(originalShelf(station,bad,items,goods).every(r=>!r.price&&r.reason));
+ delete items[231];
+ assert.equal(originalShelf(station,live,items,goods)[1].price,null);
+});
+test('town purchases carry kind only on new buys and use the entire unbound balance for a tube cart',()=>{
+ const a={slot:62,kind:5415,name:'试管',price:'25',qty:3,max:99},b={...a,slot:24,kind:806,name:'染色',price:'100',qty:1,max:1};
+ const cart=order([a,b],true),w={player:{gold:'1000'},game:{economy:{bound_gold:826}}};
+ assert.deepEqual(cart.lines,[{slot:62,kind:5415,price:'25',qty:3},{slot:24,kind:806,price:'100',qty:1}]);
+ assert.deepEqual(order([a]).lines,[{slot:62,price:'25',qty:3}]);
+ assert.deepEqual(order([{...a,id:'tube'}]).lines,[{slot:62,id:'tube',price:'25',qty:3}]);
+ assert.equal(order([{...b,qty:2}],true),null);
+ assert.equal(order([{...a,kind:undefined}],true),null);
+ assert.equal(order(Array.from({length:81},(_,slot)=>({...a,slot})),true),null);
+ assert.deepEqual(payment(cart,w),{tube:true,free:174n,bound:false,short:1n});
+ assert.equal(payment(order([a,b]),w).bound,true);
+ w.game.economy.bound_gold--;
+ assert.equal(payment(cart,w).short,0n);
+});
+test('clerk and merchant views are tied to their branch, revision and counter, without mutating the normal shop',()=>{
+ for(const [target,key,branch]of [['merchant:90','shop','buy'],['clerk:86','storage','storage']]){
+  const c=talk(42,target,branch),n={...c,key};
+  const base={npc:'57',quote:'old'},counter={npc:target,near:true,revision:42,quote:'local'};
+  const e={[key]:base,counter};
+  assert.equal(counterView(e,null,c),e);
+  assert.equal(counterView(e,n,c)[key],counter);
+  assert.equal(e[key],base);
+  const next={...counter,revision:43,quote:'renewed'};
+  assert.equal(displayedOffer(counter,next,true),next);
+  for(const bad of [{revision:43},{target:'shop'},{branch:'sell'}])
+   assert.equal(counterView(e,n,{...c,...bad}),null);
+  for(const bad of [{revision:43},{npc:'57'}])
+   assert.equal(counterView({...e,counter:{...counter,...bad}},n,c),null);
+ }
+});
+test('the final partial page starts at the real clamped offset, even with duplicate slots on different pages',()=>{
+ for(const [count,offset,want]of [[0,0,0],[20,0,0],[21,36,1],[44,148,1],[44,184,2],[123,776,6]]){
+  const p=pageOf(count,offset);
+  assert.equal(p.page,want);assert.equal(p.top,offset);
+ }
+});
+test('a maker quote cannot move to a new revision, another person or an enhancement',async()=>{
+ const net={contact:talk(7,'maker:48','workshop'),connected:true};
+ const game={net,clockOffset:0,npcs:{authorized:key=>key===net.contact?.target},
+  w:{game:{version:6,economy:{shop:{npc:'57',near:true},counter:{npc:'maker:48',revision:7,near:true}}}}};
+ const q={npc:'maker:48',version:6,near:true,expires:Date.now()+10000,quote:'a',revision:7,
+  enhance:{hat:{fee:10,next:2}},craft:{'231':{fee:87,next:0}}};
+ assert.ok(current(q,game));
+ assert.ok(command(q,'craft','231'));
+ assert.equal(command(q,'enhance','hat'),undefined);
+ for(const a of [{revision:6},{npc:'57'},{npc:'maker:49'}])assert.equal(current({...q,...a},game),false);
+ let release;
+ net.request=()=>new Promise(done=>{release=done});
+ const ui=Object.assign(Object.create(Workshop.prototype),{game,panel:{open:true},seq:1,show(){},filter(){}});
+ const waiting=ui.load();
+ net.contact=talk(9,'maker:48','workshop');
+ game.w.game.economy.counter.revision=9;
+ release(q);
+ await waiting;
+ assert.equal(ui.q,null);
+ assert.equal(current(q,game),false);
+});
+test('return-scroll confirmation follows the character home while #431 retains a fixed destination',()=>{
+ const home={map:'111',cell:[131,112],layer:254};
+ const i={kind:8593,id:'scroll',slot:1,qty:1},d={name:'回城卷',usable:true,limit:99,sell:'0'};
+ const w={map:'057',player:{cell:[91,110]},game:{home,economy:{items:{8593:d}}}};
+ assert.match(itemInfo(i,d,0,home),/复活位置 111（131,112）/);
+ assert.match(itemInfo({...i,kind:431},d,0,home),/固定返回 057（91,110）/);
+ assert.match(intent(w,i).text,/复活位置 111（131,112）/);
+ assert.doesNotMatch(intent(w,i).text,/已在目的地/);
+ w.map='111';w.player.cell=home.cell;
+ assert.match(intent(w,i).text,/已在目的地/);
+});
+
+test('catalog cells are not commands; only priced slots have quantities and the tube restriction is checked again on submit',t=>{
+ const {items,station,live,goods}=stock(),original=global.NPC_ASSETS;
+ global.NPC_ASSETS={goods};
+ t.after(()=>{global.NPC_ASSETS=original});
+ const nodes={},sent=[];
+ function make(tag,id='',textContent=''){
+  return {tag,id,textContent,dataset:{},validity:{},value:'',children:[],isConnected:true,
+   append(...rows){this.children.push(...rows)},
+   setAttribute(){},replaceChildren(...rows){this.children=rows},
+   querySelector(tag){return this.children.find(c=>c.tag===tag)},
+   get valueAsNumber(){return Number(this.value)}};
+ }
+ const el=id=>nodes[id]??=make('div',id);
+ const c=talk(2,'merchant:57','buy');
+ const game={npcs:{desk:{},authorized:()=>true},net:{contact:c,game:(...args)=>sent.push(args)},
+  w:{player:{gold:'1000'},game:{economy:{bound_gold:999}}},clockOffset:0};
+ const shop={near:true,npc:c.target,revision:c.revision,quote:'quoted',expires:Date.now()+10000};
+ const ui=Object.assign(Object.create(RemakeEconomy.prototype),{
+  game,ui:{make,el,set:(node,text)=>node.textContent=text},detail:make('aside'),service:'shop',
+  counter:{...c,station,key:'shop'},branch:'buy',shelf:{value:'0'},data:{items,shop},paint(){},resetDraft(){},
+  ask(text,max,value,apply){apply(max)}});
+ ui.catalog('buy',live);
+ const rows=el('shop-buy').children;
+ assert.equal(rows.length,5);
+ assert.equal(rows[0].querySelector('input'),undefined);
+ assert.equal(rows[0].querySelector('button').dataset.buyable,false);
+ assert.equal(rows[3].querySelector('button').dataset.local,true);
+ assert.equal(ui.buyRows.length,4);
+ assert.deepEqual(ui.buyRows.map(i=>Number(i.max)),[1,1,1,99]);
+ rows[3].querySelector('button').onclick();
+ rows[4].querySelector('button').onclick();
+ ui.buyRows.at(-1).value=3;
+ assert.deepEqual(sent,[]);
+ ui.submit('buy');assert.deepEqual(sent,[]);
+ game.w.game.economy.bound_gold=0;
+ ui.submit('buy');
+ assert.deepEqual(sent,[['buy',{npc:'merchant:57',quote:'quoted',price:'525',lines:[
+  {slot:3,kind:806,price:'300',qty:1},{slot:4,kind:5415,price:'75',qty:3}]}]]);
+ c.revision++;
+ ui.submit('buy');assert.equal(sent.length,1);
+});

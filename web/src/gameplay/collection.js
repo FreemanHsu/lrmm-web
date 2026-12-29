@@ -23,14 +23,22 @@ function glassesTime(item){
 }
 const timedDetail=i=>i.kind===glassesKind?' · 剩余 '+(glassesTime(i)||'未知'):'';
 const detail=i=>(i.upgrade?' +'+i.upgrade:'')+(i.misses?' · 连败 '+i.misses:'')+timedDetail(i);
+function workshopCounter(game){
+ const e=game.w?.game?.economy,c=game.net.contact;
+ if(!e)return;
+ if(c?.target?.startsWith('maker:')||c?.target?.startsWith('merchant:')){
+  if(e.counter?.npc===c.target&&e.counter.revision===c.revision&&c.branch==='workshop'&&
+     game.npcs.authorized(c.target,'workshop'))return e.counter;
+ }else if(!game.npcs||game.npcs.authorized('shop','workshop'))return e.shop;
+}
 function current(q,game){
- const w=game.w;
- return !!(q?.quote&&q.near&&w?.game?.version===q.version&&w.game.economy?.shop?.near&&
-  w.game.economy.shop.npc===q.npc&&q.expires>Date.now()+game.clockOffset&&game.net.connected);
+ const n=workshopCounter(game);
+ return !!(q?.quote&&q.near&&game.w?.game?.version===q.version&&n?.near&&n.npc===q.npc&&
+  (n.revision===undefined||n.revision===q.revision)&&q.expires>Date.now()+game.clockOffset&&game.net.connected);
 }
 function command(q,mode,key){
  const p=q?.[mode]?.[key];
- if(!p||p.code||!['craft','enhance'].includes(mode))return;
+ if(!p||p.code||!['craft','enhance'].includes(mode)||mode==='enhance'&&q.npc.startsWith('maker:'))return;
  return {target:key,npc:q.npc,quote:q.quote,price:String(p.fee),amount:p.next,confirm:true};
 }
 function options(n,rows){
@@ -64,7 +72,8 @@ class Workshop {
   this.yes=button('work-confirm','确认扣费',()=>this.pay());
   this.no=button('work-cancel','取消',()=>{this.approved=null;this.show()});
   this.note=make('small','work-note');this.note.setAttribute('role','status');
-  panel.append(make('summary','','工坊 · 制作与强化'),line(this.reload,this.mode),line(this.part,this.search),label,
+  this.title=make('summary','','工坊 · 制作与强化');
+  panel.append(this.title,line(this.reload,this.mode),line(this.part,this.search),label,
    line(this.choice),this.preview,this.note,line(this.first,this.no,this.yes));
   panel.ontoggle=()=>{this.approved=null;this.show()};
   parent.append(panel);this.clear();
@@ -75,13 +84,14 @@ class Workshop {
   this.choice.replaceChildren();this.preview.textContent='';this.note.textContent='';this.show();
  }
  async load(){
-  if(this.loading||!this.game.npcs.authorized('shop','workshop')||!this.game.w?.game?.economy?.shop?.near)return;
+  if(this.loading||!this.panel.open||!workshopCounter(this.game)?.near)return;
   const seq=++this.seq;
+  const revision=this.game.net.contact?.revision;
   this.loading=true;this.approved=this.q=null;this.show();
   try{
    const q=await this.game.net.request('workshop');
    if(seq!==this.seq)return;
-   if(current(q,this.game))this.q=q;
+   if(revision===this.game.net.contact?.revision&&current(q,this.game))this.q=q;
   }catch{/* A stale request must never re-enable the previous preview. */}
   if(seq===this.seq){this.loading=false;this.filter()}
  }
@@ -113,7 +123,14 @@ class Workshop {
   this.show();
  }
  show(){
-  const {game,q}=this,near=game.w?.game?.economy?.shop?.near,busy=!!game.net.gameOp?.id;
+  const {game,q}=this,near=workshopCounter(game)?.near,busy=!!game.net.gameOp?.id;
+  const maker=!!game.net.contact?.target?.startsWith('maker:');
+  if(this.mode.disabled!==maker){
+   this.mode.disabled=maker;
+   this.mode.options[1].hidden=this.mode.options[1].disabled=maker;
+   if(maker)this.mode.value='craft';
+   this.title.textContent=maker?'工坊 · 制作装备':'工坊 · 制作与强化';
+  }
   const ok=current(q,game),mode=this.mode.value,p=q?.[mode]?.[this.choice.value];
   if(!ok||busy||!this.panel.open)this.approved=null;
   this.reload.disabled=this.loading||!near||busy;
@@ -123,9 +140,9 @@ class Workshop {
   if(!this.panel.open)return;
   let note='';
   if(this.loading)note='正在读取当前报价…';
-  else if(!near)note='请先靠近补给商人。';
+  else if(!near)note='请先走近工坊并停稳。';
   else if(!ok)note=q?'库存或报价已变化，请重新查看。':'点击查看报价，读取配方和背包库存。';
-  else if(!p)note='没有符合条件的装备。强化前请先卸下装备。';
+  else if(!p)note=maker?'没有符合条件的装备。':'没有符合条件的装备。强化前请先卸下装备。';
   else if(p.code)note=why[p.code]||'暂不可加工';
   else if(this.approved)note='确认后扣除所列金币和材料。'+(p.chance<100?'失败保留原强化等级，材料和费用不退。':'');
   else note='报价还剩 '+Math.ceil((q.expires-Date.now()-game.clockOffset)/1000)+' 秒。';
