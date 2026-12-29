@@ -105,6 +105,7 @@ type Pet struct {
 	Petrified bool   `json:"petrified,omitempty"`
 	IV        int    `json:"iv,omitempty"`
 	Bound     bool   `json:"bound,omitempty"`
+	Protected bool   `json:"protected,omitempty"`
 	ID        string `json:"id"`
 	Kind      int    `json:"kind"`
 	Place     string `json:"place"`
@@ -166,6 +167,8 @@ type Drop struct {
 
 // Change describes one character's post-step state with its pre-step asset version.
 type Change struct {
+	// Resolved owner instance, never deserialized from a request.
+	ProtectionTarget string `json:"-"`
 	// Ephemeral ordered inputs for the durable pity transition. Never client data.
 	MixParents  [2]string    `json:"-"`
 	ReviveFee   int          `json:"revive_fee,omitempty"`

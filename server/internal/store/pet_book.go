@@ -120,7 +120,7 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 			kept[p.ID] = p
 		}
 	}
-	if main.Place != "pocket" || sub.Place != "pocket" || !main.Alive() || !sub.Alive() || main.Gear.ID != "" || sub.Gear.ID != "" {
+	if main.Protected || sub.Protected || main.Place != "pocket" || sub.Place != "pocket" || !main.Alive() || !sub.Alive() || main.Gear.ID != "" || sub.Gear.ID != "" {
 		return false
 	}
 	kinds := [2]int{main.Kind, sub.Kind}

@@ -168,6 +168,9 @@ func planTrade(order TradeOrder, before [2]TradeState) (tradePlan, error) {
 				return p, rejection("NOT_OWNED")
 			}
 			x := a.Pets[n]
+			if x.Protected {
+				return p, rejection("PET_PROTECTED")
+			}
 			if x.Bound {
 				return p, rejection("BOUND_ASSET")
 			}

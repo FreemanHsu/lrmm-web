@@ -239,6 +239,18 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 	p := &a.Pets[i]
 	near := economy.NearPetService(atlas, ch.Hero)
 	switch cmd.Action {
+	case "pet_protect", "pet_unprotect":
+		if cmd.Action == "pet_unprotect" && !cmd.Confirm {
+			return "CONFIRM_UNPROTECT"
+		}
+		ch.ProtectionTarget = p.ID
+		p.Protected = cmd.Action == "pet_protect"
+		if p.Protected {
+			ch.Op.Result = "已保护" + Name(p.Kind)
+		} else {
+			ch.Op.Result = Name(p.Kind) + "已解除保护"
+		}
+		return ""
 	case "pet_team", "pet_vault", "pet_pocket":
 		return move(ch, p, cmd, economy.NearVault(atlas, ch.Hero))
 	case "pet_mix":

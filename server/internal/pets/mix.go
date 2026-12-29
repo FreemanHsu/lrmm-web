@@ -134,6 +134,8 @@ func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) previ
 	v.Bound = main.Bound || sub.Bound || bound || v.PriorBound
 	v.balance, v.boundBalance = quote.Hero.Gold, quote.Assets.BoundGold
 	switch {
+	case main.Protected || sub.Protected:
+		v.code, v.Reason = "PET_PROTECTED", "请先解除素材宠物的保护"
 	case !near:
 		v.code, v.Reason = "TOO_FAR", "请前往 057 出生点附近"
 	case main.Place != "pocket" || sub.Place != "pocket":

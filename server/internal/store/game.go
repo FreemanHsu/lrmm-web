@@ -144,6 +144,9 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if old.Version != a.Version {
 		return rejection("STALE_ASSETS")
 	}
+	if err := validatePetProtection(old.Pets, c); err != nil {
+		return err
+	}
 	if c.Pickup != "" {
 		before[c.Account] = old
 	}
