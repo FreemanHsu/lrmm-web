@@ -45,12 +45,13 @@
 
 ## S5 宠物与合成对账
 
-角色快照 `character_assets.state.pets` 存储全部宠物。每只宠物的 `place` 与 `slot` 组合在同一角色内唯一。口袋 `pocket` 使用 0–19，出战 `team` 使用 0–2，宠物仓库 `vault` 使用 0–79。HP 为 0 表示待复活。穿戴中的 1330 在宠物的 `gear` 字段保存，槽号 -1，另在 `item_ledger` 以 `place='pet:' || pet_id` 追踪原物品实例。未装备时 `gear` 是零值物品。
+角色快照 `character_assets.state.pets` 存储全部宠物。每只宠物的 `place` 与 `slot` 组合在同一角色内唯一。口袋 `pocket` 使用 0–19，出战 `team` 使用 0–2，宠物仓库 `vault` 使用 0–79。战死时 HP 为 0，缺少来历的旧零血实例显示待复活。石化另看 `petrified`，不能只用 HP 判定。穿戴中的 1330 在宠物的 `gear` 字段保存，槽号 -1，另在 `item_ledger` 以 `place='pet:' || pet_id` 追踪原物品实例。未装备时 `gear` 是零值物品。
 
-地面种类 `100000 + 种类编号` 为单只核心。按 `pickups.picked_by` 和 `version` 关联宠物流水，核对口袋中只新增一只对应种类、HP 为零、未穿装备的新实例，原有宠物可在同一步获得经验或受伤。核对失败时拾取、地面掉落、资产与回执一起回滚。
+地面种类 `100000 + 种类编号` 为单只核心。按 `pickups.picked_by` 和 `version` 关联宠物流水，核对口袋中只新增一只对应种类、满血满魔、石化、未穿装备的新实例，原有宠物可在同一步获得经验或受伤。核对失败时拾取、地面掉落、资产与回执一起回滚。
 
 - `pet_ledger` 以 `character_id, version, pet_id` 为主键，每个有变化的实例各记一行。前后像 `prior` 和 `current_state` 保存完整宠物 JSON。创建时前像为 SQL NULL，消耗时后像为 SQL NULL。创建记录中的实例 ID 全库唯一，消耗后保留。换位和成长保留 ID 及种类。
-- `pet_progress_ledger` 按角色和版本记录发生变化的保底与合成技巧。对照 `pity_before`、`pity_after` 里以种类编号为键的计数和 `mix_before`、`mix_after`，分别核对当前快照的 `pity` 与 `mix_skill`。无历史记录时初始值分别为空对象和 0。
+- `pet_progress_ledger` 按角色和版本记录发生变化的保底与合成成就。对照 `pity_before`、`pity_after` 里以种类编号为键的计数和 `mix_before`、`mix_after`，分别核对当前快照的 `pity` 与 `mix_skill`。无历史记录时初始值分别为空对象和 0。
+- `collection_ledger` 的 `prior` 与 `current_state` 记录图鉴、各方向的 `mix_miss`、`mix_bound` 及各档经验 `mix_xp`。经验按角色保留，键为 1 至 10，成功加 2、失败加 1，封顶 9999。旧档缺项按 0 读，不从 `mix_skill` 推算。主系次数 `mix_count` 跟随宠物实例，交易不会转移角色的技艺经验。
 - 按 `character_id, version` 关联游戏回执和 GP 流水。合成成功应有两条消耗、一条创建。随机失败保留双宠，结合回执与费用核账。初宠资格沿用 `reward_grants` 的角色唯一奖励键 `pet`。
 
 ## S6 技能、任务和旅行对账
