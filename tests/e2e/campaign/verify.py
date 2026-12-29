@@ -65,8 +65,10 @@ def check(folder):
     active=0
     docs=set()
     prev=None
+    used=0
     for i,row in enumerate(lines('activity'),1):
         if i>timing['samples']:break
+        used=i
         v=row['sample']
         if v:
             docs.add(row['doc'])
@@ -84,6 +86,7 @@ def check(folder):
         active+=credit
         assert abs(active-row['active'])<0.02
         prev=row
+    assert used==timing['samples']
     assert len(docs)>=2 and active>=7200 and abs(active-timing['active'])<0.02
     assert not summary['errors']
     assert set(summary['visited'])==MAPS

@@ -1,11 +1,34 @@
 """Check route decisions independently from live crossing and fare receipts."""
 import unittest
 
-from tests.e2e.campaign.safe_walk import (BEND, STOP, clear_bend, danger, distance, edges, field, patrols, plan,
+from tests.e2e.campaign.safe_walk import (BEND, STOP, clear_bend, danger, distance, edges, escape, field, patrols, plan, read_view,
                                          waypoint)
 
 
 class PatrolWalk(unittest.TestCase):
+    def test_cornered_in_006_do_not_wait_under_attack(self):
+        zone='006'
+        pos=(68,38)
+        area=danger(zone,[(208,65,38),(208,63,43)])
+        for gate,target in [((47,31),(47,31)),((55,220),(74,57)),((230,187),(74,57))]:
+            path=plan(zone,pos,gate,area)
+            self.assertEqual(escape(zone,pos,gate,area,path,None),target)
+            self.assertIn(target,field(zone)[0] | {gate})
+        self.assertIsNone(escape(zone,(74,57),(47,31),area,[(73,56)],None))
+        self.assertEqual(read_view(['057','91,110',[]]),('057',(91,110),[]))
+
+    def test_escape_follows_a_legal_path_and_preserves_safe_waits(self):
+        pos=(123,226)
+        gate=(226,62)
+        safe=danger('113',[])
+        path=plan('113',pos,gate,safe)
+        self.assertIsNone(escape('113',pos,gate,safe,path,None))
+        threat=danger('113',[(421,124,226)])
+        path=plan('113',pos,gate,threat)
+        goal=escape('113',pos,gate,threat,path,None)
+        self.assertIn(goal,path[:14])
+        self.assertGreaterEqual(distance(pos,goal),8)
+
     def test_wait_at_the_visible_bend_for_a_clear_031_crossing(self):
         cells,risk=field('031')
         self.assertNotIn(BEND,risk)

@@ -85,7 +85,7 @@ def costs(zone,exit_cell):
 
 def danger(zone,monsters):
     # The visible list excludes corpses. Allow a buffer for one or two
-    # patrol steps during a short walk. Never command a visible aggro tile.
+    # patrol steps during a short walk. Prefer an unguarded route.
     sight=patrols()[0][zone]
     area=Counter()
     for kind,x,y in monsters:
@@ -144,12 +144,38 @@ def waypoint(zone,origin,path,area):
 
 
 def nearby(page):
-    zone,loc,monsters=page.evaluate("""()=>{
-        const d=document.querySelector('#world').dataset;
+    # A death or gate clears the old map while the new scene loads.
+    # Read all three fields in one frame, including a changed zone, so
+    # the caller can detect and reconcile a real return to town.
+    snapshot=page.wait_for_function("""()=>{
+        const canvas=document.querySelector('#world'),d=canvas?.dataset;
+        if(!d?.map||!d.cell||canvas.hidden)return false;
         return [d.map,d.cell,[...document.querySelector('#monster-list').options]
             .map(o=>[Number(o.dataset.kind),...o.dataset.cell.split(',').map(Number)])];
-    }""")
+    }""",timeout=15000)
+    try:return read_view(snapshot.json_value())
+    finally:snapshot.dispose()
+
+
+def read_view(view):
+    zone,loc,monsters=view
     return zone,tuple(map(int,loc.split(','))),monsters
+
+
+def escape(zone,pos,exit_cell,area,path,goal):
+    # A nearby guard can turn while we wait. Standing still once inside
+    # its reach is worse than taking a hit on the way out. The 006 north
+    # bottleneck has no guaranteed clear path. Run through in one command
+    # if cornered, without stopping to replan at each contested tile.
+    if area[pos]<BLOCK and (goal is not None or area[pos]<350):return goal
+    if zone=='006' and 42<=pos[0]<=78 and pos[1]<=52:
+        if exit_cell==(47,31):return exit_cell
+        if exit_cell in ((55,220),(230,187)):return (74,57)
+    # Use the lowest-exposure path until out of pursuit (eight cells).
+    # Ordinary movement still checks collisions and every crossed tile.
+    for p in path[:14]:
+        if not area[p] and distance(p,pos)>=8:return p
+    return path[min(13,len(path)-1)]
 
 
 def approach(g,p,zone,exit_cell,landing=False):
@@ -168,6 +194,7 @@ def approach(g,p,zone,exit_cell,landing=False):
         current,pos,mobs=nearby(p)
         assert current==zone,('unexpected return',zone,current,pos)
         area=danger(zone,mobs)
+        visible=area.copy()
         # Two different sets of visible monsters must not make the player
         # alternate forever between opposite edges of the same clearing.
         recent[pos]+=1
@@ -175,6 +202,10 @@ def approach(g,p,zone,exit_cell,landing=False):
             if visits>1:area[cell]+=min(6000,600*(visits-1))
         path=plan(zone,pos,exit_cell,area)
         goal=waypoint(zone,pos,path,area)
+        sprint=escape(zone,pos,exit_cell,visible,path,goal)
+        if sprint!=goal:
+            g.mark('escape patrol',zone=zone,at=pos,goal=sprint,exit=exit_cell)
+            goal=sprint
         if goal is None or recent[goal] and not area[pos] and waits<steps+2:
             waits+=1
             p.wait_for_timeout(300)
