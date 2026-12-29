@@ -144,6 +144,17 @@ def shop(p):
     slot=p.locator('#shop-sell input[data-kind="5917"]').first.get_attribute('data-slot')
     basket(p,slot,1,side='sell')
     p.locator('#sell-submit').click()
+    dialog=p.locator('dialog[open]:has(#rare-sale)')
+    dialog.wait_for()
+    assert dialog.evaluate("""d=>{
+      const frame=d.getBoundingClientRect();
+      return ['sell-confirm','sell-cancel'].every(id=>{
+        const button=document.getElementById(id), b=button.getBoundingClientRect();
+        return b.width>0 && b.height>0 && b.left>=frame.left && b.top>=frame.top &&
+          b.bottom<=frame.bottom && b.right<=frame.right &&
+          button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+      });
+    }""")
     p.locator('#sell-cancel').click()
     assert gold(p)==balance and count(p,5917)==n
     basket(p,slot,1,side='sell')

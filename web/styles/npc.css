@@ -128,9 +128,10 @@
 .classic #battle-panel #window-shop #shop-sell:empty::before{
  grid-column:1/-1;padding:6px;text-align:center;color:#fdf9df;background:#524635;
 }
-/* Keep the confirm/cancel pair above both item grids, even with a long order. */
+/* The native dialog owns positioning. Keep this content in the normal flow
+   so the dialog includes the details and both buttons in its hit area. */
 .classic #battle-panel #window-shop #rare-sale{
- position:absolute;left:12px;right:12px;top:82px;z-index:3;padding:12px;
+ position:static;box-sizing:border-box;width:min(320px,calc(100vw - 60px));padding:12px;
  background:#eee3c8;color:#4a251a;border:3px solid #fffaf0;box-shadow:0 0 0 1px #695039,0 4px 10px #352a23a3;
 }
 #rare-sale #sale-details{max-height:172px;overflow:auto;overflow-wrap:anywhere;line-height:1.5}
