@@ -152,6 +152,7 @@ type lease struct {
 	solo            string
 	members         []string // immutable attack roster, nil for single actor or full party
 	trails          map[string]*petMotion
+	wear            map[string]int
 	assets          store.Assets
 	target, message string
 	resting         bool

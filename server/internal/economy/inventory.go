@@ -373,6 +373,19 @@ func TakeOne(b *store.Assets, kind int) (store.Item, bool) {
 	return item, true
 }
 
+// TakeSingle moves the exact non-stackable instance the player selected.
+// Timed items of the same kind are not interchangeable.
+func TakeSingle(b *store.Assets, kind int, id string) (store.Item, bool) {
+	i := byID(b.Bag, id)
+	if id == "" || i < 0 || b.Bag[i].Kind != kind || b.Bag[i].Qty != 1 || StackLimit(kind) != 1 {
+		return store.Item{}, false
+	}
+	item := b.Bag[i]
+	take(&b.Bag, i, 1)
+	item.Slot = -1
+	return item, true
+}
+
 // ReturnSingle returns unequipped gear with its original identity.
 func ReturnSingle(b *store.Assets, item store.Item) bool {
 	return item.ID != "" && item.Qty == 1 && StackLimit(item.Kind) == 1 && insertItem(&b.Bag, item, 1)

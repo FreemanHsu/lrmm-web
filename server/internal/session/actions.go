@@ -150,6 +150,9 @@ func (s *Service) Action(ctx context.Context, token, path string, r Request) Res
 	case "cancel", "logout":
 		var position *store.Character
 		if l.state.Ready {
+			if err := l.saveWear(); err != nil {
+				return databaseError(err)
+			}
 			position = &l.actor
 		}
 		err = s.db.ReleaseAt(tx, l.account, r.Epoch, op, position)

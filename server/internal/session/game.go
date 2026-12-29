@@ -3,9 +3,7 @@ package session
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"log"
 	stdmaps "maps"
@@ -86,7 +84,7 @@ func rareDrop(kind int) bool {
 }
 
 func (l *lease) gameView() map[string]any {
-	a, c := l.assets, l.actor
+	a, c := l.visibleGear(l.assets), l.actor
 	type item struct {
 		store.Item
 		Name string `json:"name"`
@@ -288,6 +286,10 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		return failure(409, code)
 	}
 	ch := l.change(s.now().UnixMilli(), r.Action)
+	switch r.Action {
+	case "pet_team", "pet_pocket", "pet_vault", "pet_unequip":
+		l.stageWear(&ch)
+	}
 	ch.Op.RequestID, ch.Op.Digest = r.RequestID, hash
 	target, rest, solo := l.target, l.resting, l.solo
 	var cast *combat.Arena
@@ -511,6 +513,9 @@ func (s *Service) commit(batch []store.Change) error {
 }
 
 func (l *lease) acceptGame(ch store.Change) {
+	for id := range ch.PetWear {
+		delete(l.wear, id)
+	}
 	l.settlementEffects(ch)
 	if ch.Reason == "revival" || position(l.actor) != position(ch.Hero) || ch.Hero.Stats.HP <= 0 {
 		l.contact = nil
@@ -540,7 +545,9 @@ func (l *lease) acceptGame(ch store.Change) {
 	l.savedRevision = l.actor.PositionRevision
 	l.savedAt = s.now()
 	l.state.Receipts = append([]store.Operation{ch.Op}, l.state.Receipts[:min(31, len(l.state.Receipts))]...)
-	l.message = ch.Op.Result
+	if ch.Reason != "pet_wear" || ch.Op.Result != "" {
+		l.message = ch.Op.Result
+	}
 	l.dirty = true
 }
 
@@ -599,12 +606,13 @@ func (s *Service) battle(active []*lease, now int64) {
 			continue
 		}
 		c := l.actor
+		wearDue := l.tickGlasses(now)
 		o, changed := hits[c.ID]
 		if !changed && len(shares[c.ID]) > 0 {
 			o.HP, o.MP = c.Stats.HP, c.Stats.MP
 			changed = true
 		}
-		if !changed && (!l.assets.Auto || len(s.drops) == 0) {
+		if !changed && !wearDue && (!l.assets.Auto || len(s.drops) == 0) {
 			continue
 		}
 		ch := l.change(now, "combat")
@@ -640,12 +648,13 @@ func (s *Service) battle(active []*lease, now int64) {
 			}
 		}
 		if !changed && ch.Pickup == "" {
-			continue
+			if !wearDue {
+				continue
+			}
+			ch.Reason = "pet_wear"
 		}
-		ch.Op.RequestID = "tick-" + instance()
-		raw, _ := json.Marshal(ch)
-		sum := sha256.Sum256(raw)
-		ch.Op.Digest = hex.EncodeToString(sum[:])
+		l.stageWear(&ch)
+		sealTick(&ch)
 		batch = append(batch, ch)
 		owners = append(owners, l)
 	}

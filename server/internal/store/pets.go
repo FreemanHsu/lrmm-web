@@ -9,8 +9,10 @@ import (
 )
 
 const (
-	coreBase = 100000
-	petGear  = 1330
+	coreBase      = 100000
+	petGear       = 1330
+	Glasses       = 3306
+	GlassesLifeMS = 54_000_000
 )
 
 func (p Pet) Alive() bool { return !p.Petrified && p.HP > 0 }
@@ -106,7 +108,7 @@ func validPets(a Assets, validItem func(Item) bool) bool {
 		if !p.ValidIdentity() || p.IV < -8 || p.IV > 8 || p.Level < 1 || p.Level > growth.MaxLevel || p.XP < 0 || p.Bonus < 0 || p.MaxHP <= 0 || p.HP < 0 || p.HP > p.MaxHP || p.MP < 0 || p.MP > p.MaxMP {
 			return false
 		}
-		if g := p.Gear; g != (Item{}) && (g.Kind != petGear || g.Slot != -1 || !validItem(g)) {
+		if g := p.Gear; g != (Item{}) && (!p.CanWear(g.Kind) || g.Slot != -1 || !validItem(g)) {
 			return false
 		}
 		ids[p.ID], slots[p.Slot] = true, true

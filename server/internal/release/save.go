@@ -120,7 +120,7 @@ func (ix *saveIndex) canRead(a store.Assets) error {
 		}
 	}
 	for _, p := range a.Pets {
-		if (!ix.techniques && p.MixCount != 0) || !p.ValidIdentity() || p.IV < -ix.iv || p.IV > ix.iv || ix.pets[p.Kind] == nil || p.Gear != (store.Item{}) && (p.Gear.Kind != 1330 || p.Gear.ID == "" || p.Gear.Slot != -1 || !valid(p.Gear, "")) {
+		if (!ix.techniques && p.MixCount != 0) || !p.ValidIdentity() || p.IV < -ix.iv || p.IV > ix.iv || ix.pets[p.Kind] == nil || p.Gear != (store.Item{}) && (!p.CanWear(p.Gear.Kind) || p.Gear.ID == "" || p.Gear.Slot != -1 || !valid(p.Gear, "")) {
 			return fmt.Errorf("incompatible companion %d", p.Kind)
 		}
 	}

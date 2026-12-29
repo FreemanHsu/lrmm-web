@@ -147,6 +147,9 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if err := validatePetProtection(old.Pets, c); err != nil {
 		return err
 	}
+	if !validGlassesChange(old, c) {
+		return rejection("INVALID_ASSETS")
+	}
 	if c.Pickup != "" {
 		before[c.Account] = old
 	}
@@ -293,6 +296,9 @@ func pickup(ctx context.Context, tx pgx.Tx, c Change, before Assets) error {
 	}
 	if err != nil {
 		return err
+	}
+	if kind != Glasses && quantity(c.Assets.Bag, Glasses) != quantity(before.Bag, Glasses) {
+		return rejection("INVALID_ASSETS")
 	}
 	if kind >= coreBase {
 		if qty != 1 || !pickedCore(before.Pets, c.Assets.Pets, kind-coreBase) {

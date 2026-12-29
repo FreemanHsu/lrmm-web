@@ -146,6 +146,9 @@ type Assets struct {
 	Grants       map[string]bool `json:"grants"`
 }
 type Item struct {
+	// WornMS is cumulative online time for timed pet equipment. No clock
+	// timestamp is persisted, so time in storage or offline never counts.
+	WornMS  int    `json:"worn_ms,omitempty"`
 	Upgrade int    `json:"upgrade,omitempty"`
 	Misses  int    `json:"misses,omitempty"`
 	Bound   bool   `json:"bound,omitempty"`
@@ -167,6 +170,8 @@ type Drop struct {
 
 // Change describes one character's post-step state with its pre-step asset version.
 type Change struct {
+	// Milliseconds of active duty since the last checkpoint, by gear ID.
+	PetWear map[string]int `json:"-"`
 	// Resolved owner instance, never deserialized from a request.
 	ProtectionTarget string `json:"-"`
 	// Ephemeral ordered inputs for the durable pity transition. Never client data.

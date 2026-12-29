@@ -8,7 +8,7 @@ const errors={
  GUILD_DENIED:'当前职务无此权限。', GUILD_STATE:'公会关系已变化。', STALE_GUILD:'名单已更新，请重新选择。', GUILD_NAME_TAKEN:'已有同名公会。',
  GUILD_NAME:'公会名称须为 2 至 12 个字母、汉字或数字。', GUILD_TARGET:'未找到符合条件的角色。', TRADE_STALE:'交易已结束或报价已变化，请重新核对。', TRADE_BUSY:'一方已在交易中。', TRADE_RANGE:'请在同一地图三格内停下再交易。',
  INVALID_TRADE:'请核对双方报价，至少一方需提供资产。', BOUND_MISMATCH:'绑定与可交易物品不能合堆。', BOUND_ASSET:'绑定资产仅限本人使用。',
- PET_PROTECTED:'已保护，不能用于合成或交易。可在 T 窗解除保护。', CONFIRM_UNPROTECT:'请先确认解除个体保护。', PARTY_STALE:'队伍已变化，请重新选择。', PARTY_FULL:'队伍已满，包括离线保留席位。',
+ NO_GLASSES_SLOT:'精确护镜需要由口袋中存活的合成宠穿戴。', PET_PROTECTED:'已保护，不能用于合成或交易。可在 T 窗解除保护。', CONFIRM_UNPROTECT:'请先确认解除个体保护。', PARTY_STALE:'队伍已变化，请重新选择。', PARTY_FULL:'队伍已满，包括离线保留席位。',
  PARTY_BUSY:'对方已在队伍中或有待处理的邀请。', PARTY_RANGE:'只能邀请同图玩家或在线好友。',
  PARTY_INVITE:'邀请已失效，请重新邀请。',
  SOCIAL_TARGET:'请核对对方的完整角色名。',SOCIAL_DENIED:'对方拒收消息或你没有该频道的权限。',

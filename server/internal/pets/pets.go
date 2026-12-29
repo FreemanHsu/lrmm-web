@@ -309,6 +309,22 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 		n := min(economy.RestoreAmount(kind), limit-value)
 		*stored = growth.Restore(*stored, maximum, limit, value+n)
 		ch.Op.Result = fmt.Sprintf("%s恢复 %d %s", name, n, label)
+	case "pet_glasses":
+		if !p.Alive() {
+			return "PET_DEAD"
+		}
+		if p.Gear.ID != "" {
+			return "PET_EQUIPPED"
+		}
+		if p.Place != "pocket" || !p.CanWear(store.Glasses) {
+			return "NO_GLASSES_SLOT"
+		}
+		gear, ok := economy.TakeSingle(a, store.Glasses, cmd.Other)
+		if !ok {
+			return "NO_ITEM"
+		}
+		p.Gear = gear
+		ch.Op.Result = name + "已穿戴" + economy.Name(gear.Kind)
 	case "pet_equip":
 		if p.Petrified {
 			return "PET_DEAD"

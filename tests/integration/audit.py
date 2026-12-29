@@ -210,6 +210,7 @@ def projected_traits(pet, level):
         race = rules['pets'][kind][2]
         traits['innate'] = rules['innate'][race][min(6, pet['level'] // 15)]
         gear = 3 if pet.get('gear', {}).get('kind') == 1330 else 0
+        lens = 7 if pet.get('gear', {}).get('kind') == 3306 else 0
         focus = pet.get('focus')
         n = 2 + level // 8
         base = rules['pets'][kind][1]
@@ -219,7 +220,7 @@ def projected_traits(pet, level):
         dex = 4 + level // 3 + (n if focus=='敏' else 0)
         power = 3 + level // 2
         traits['attributes'] = dict(power=power + pet.get('bonus', 0) + gear + bonus + (n if focus=='力' else 0),
-                                    dex=dex, aim=5 + level // 3 + (n if focus=='准' else 0),
+                                    dex=dex, aim=5 + level // 3 + (n if focus=='准' else 0) + lens,
                                     luck=3 + level // 4 + (n if focus=='运' else 0), armor=level // 6,
                                     base=power + (1 + level//16 if focus=='力' else 0), spread=2,
                                     reach=reach, cooldown_ms=max(350 + 50*((ms-700)//500), ms - (dex-4)*50))
@@ -262,6 +263,6 @@ def reconcile(summaries, path, *, read_accounts=accounts):
         for field in ('pity','mix_skill','skills','flags','quests'):
             if field in s:
                 assert r['state'][field]==s[field],field
-        assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot','bound')} for item in s['bag']]
+        assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot','bound','worn_ms')} for item in s['bag']]
     path.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
     return rows

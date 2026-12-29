@@ -66,6 +66,13 @@ func validInventory(a Assets) bool {
 	}
 	ids := make(map[string]bool, len(a.Bag)+len(a.Vault)+len(a.Gear))
 	valid := func(item Item) bool {
+		if item.Kind == Glasses {
+			if item.Qty != 1 || item.WornMS < 0 || item.WornMS >= GlassesLifeMS {
+				return false
+			}
+		} else if item.WornMS != 0 {
+			return false
+		}
 		if !ValidEnhancement(item) || item.ID == "" || ids[item.ID] || item.Kind <= 0 || item.Kind >= coreBase || item.Qty <= 0 || item.Qty > 999 || ((equipmentSlot(item.Kind) != "" || item.Kind == petGear) && item.Qty != 1) {
 			return false
 		}

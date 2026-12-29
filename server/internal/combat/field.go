@@ -148,6 +148,11 @@ func buildFields() fieldIndex {
 			if model.level != r.Level || model.race != r.Race || IsBoss(z, r.Kind) {
 				panic(fmt.Sprintf("field conflict %s/%d", z, r.Kind))
 			}
+			// The original group identifies the source, not the probability.
+			// Use a separate local roll and keep the inherited drops intact.
+			if z == "015" && r.Kind == 231 {
+				model.drops = append(slices.Clone(model.drops), drop{3306, 5})
+			}
 			cells := field.allocate(r)
 			if len(cells) == 0 {
 				panic(fmt.Sprintf("empty field %s/%d/%d", z, r.Region, r.Kind))
