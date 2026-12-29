@@ -132,7 +132,7 @@ def run(browser):
     while market.gold(p)<450:
         chain.prepare(p, 208)
         pets.find_patrol(p, 208, chain.ROUTES[208][:])
-        battle.victory(p, battle.attack(p, 208))
+        battle.victory(p, chain.field_attack(p, 208))
     chain.return_to_town(p, [bandit, cat])
     child = chain.mix(p, bandit, cat, 269, 260, replay=True)
     pets.pet(p, child, 'team', 2)

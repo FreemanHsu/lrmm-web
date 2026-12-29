@@ -166,7 +166,7 @@ def escort(p, team):
     for _ in range(2):
         enemy = readiness(p, 213)
         before = battle.xp(p)
-        battle.victory(p, battle.attack(p, 213, enemy))
+        battle.victory(p, chain.field_attack(p, 213, enemy))
         assert battle.xp(p) > before and world.state(p)['map'] == '006'
         assert all(int(pets.byid(p, uid)['level']) > 1 for uid in team)
         record('escorted', enemy=enemy, pets=pets.roster(p))
@@ -284,7 +284,8 @@ def watch_return_fire(p, dragon, effects):
 
 def complete_hunt(p, kind, enemy, effects):
     xp, start = battle.xp(p), time.monotonic()
-    finish(p, battle.attack(p, kind, enemy))
+    assert p.locator('#battle-panel').get_attribute('data-fighter') == 'all'
+    finish(p, chain.field_attack(p, kind, enemy))
     assert world.state(p)['map'] == '006' and battle.xp(p) > xp
     outgoing = [e for e in effects.values() if e['target'] == enemy and e['kind'] == 'hit']
     assert outgoing[-1].get('dead')
