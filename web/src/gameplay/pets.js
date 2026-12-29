@@ -42,6 +42,43 @@ function mixSummary(data,r){
 }
 const life=p=>!p.petrified&&p.hp>0;
 const petName=(data,kind)=>data.names?.[kind]||'宠物 #'+kind;
+const glassesKind=3306,glassesLife=54_000_000;
+// Worn time comes from the inventory snapshot. Paused, offline and stored
+// pets never spend duration just because this window remains open.
+function glassesLeft(item){
+ const used=item?.worn_ms??0;
+ if(item?.kind!==glassesKind||!Number.isSafeInteger(used)||used<0)return null;
+ return Math.max(0,glassesLife-used);
+}
+function glassesTime(item){
+ const left=glassesLeft(item);
+ if(left==null)return '';
+ const s=Math.ceil(left/1000);
+ return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function gearLabel(p){
+ if(p?.gear?.kind===glassesKind)return '精确护镜(1阶) · 准确 +7 · 剩余 '+glassesTime(p.gear);
+ return p?.gear?.kind===1330?'宠物腰带 +3 力量':'未穿腰带';
+}
+function glassesReason(p,item){
+ if(!p)return '请选择宠物。';
+ if(p.place==='vault')return '请先从仓库取出。';
+ if(!life(p))return '请先复活宠物。';
+ if(p.gear?.kind)return '只有一个装备位，请先卸装。';
+ if(p.origin!=='合成')return '只有合成宠可穿护镜。';
+ if(p.place!=='pocket')return '请先将合成宠收入口袋。';
+ if(!item?.id||item.qty!==1||!(glassesLeft(item)>0))return '请选择背包中的精确护镜。';
+ return '';
+}
+function gearNote(p,item){
+ const worn=p?.gear;
+ if(worn?.kind===glassesKind)return gearLabel(p)+' · '+(worn.bound?'护镜绑定':'护镜未绑定')+
+  '\n'+(life(p)&&p.place==='team'?'在线出战中，正在计时':'计时暂停')+'，到期自动移除。卸下后放回背包首个空格。';
+ const why=glassesReason(p,item);
+ return (worn?.kind?'宠物腰带 · '+(worn.bound?'腰带绑定':'腰带未绑定')+'。':'')+
+  (why||'已选背包格 '+(item.slot+1)+'，剩余 '+glassesTime(item)+'。')+
+  '\n精确护镜(1阶) · 准确 +7 · 仅存活出战时在线计时，15 小时到期移除。';
+}
 function battle(p){
  return {level:p.effective_level??p.level,hp:p.effective_hp??p.hp,maxHP:p.effective_max_hp??p.max_hp,
   mp:p.effective_mp??p.mp,maxMP:p.effective_max_mp??p.max_mp};
@@ -68,12 +105,13 @@ function comparison(data,p,ref,enemy){
    v.hp+'/'+v.max_hp,v.mp+'/'+v.max_mp,e.hp+'/'+e.maxHP,e.mp+'/'+e.maxMP,
    (v.iv>0?'+':'')+(v.iv||0)+'%',a.power+' / '+a.dex,a.aim+' / '+a.luck,a.base+'～'+(a.base+a.spread),
    a.armor,a.reach+' 格 / '+a.cooldown_ms/1000+' 秒',odds.hit==null?'—':odds.hit+'% / '+odds.dodge+'%',
-   v.innate?v.innate.level+' 阶 / '+v.innate.mp+' MP':'—'
+   v.innate?v.innate.level+' 阶 / '+v.innate.mp+' MP':'—',
+   v.gear?.kind===glassesKind?'护镜 '+glassesTime(v.gear):v.gear?.kind===1330?'腰带':'—'
   ];
  };
  const current=view(p),baseline=view(ref);
  return ['宠物','位置','来历','限制','实际/有效','解限主人','实际 HP','实际 MP','出战 HP','出战 MP','成长','力量/敏捷','准确/幸运',
-  '攻击底数','护甲','距离/间隔','命中/回避','天赋/耗魔'].map((key,i)=>[key,current[i],baseline[i]]);
+  '攻击底数','护甲','距离/间隔','命中/回避','天赋/耗魔','装备'].map((key,i)=>[key,current[i],baseline[i]]);
 }
 function attributes(p){
  const a=p.attributes;
@@ -102,7 +140,7 @@ function preview(data,main,sub){
 function signature(data,recipe,version,net){
  const s=net?.state;
  if(s&&(!net.connected||!s.ready||net.busy||s.world.game.version!==version))return null;
- if(data.list?.some(p=>p.protected&&(p.id===recipe?.main||p.id===recipe?.sub)))return null;
+ if(data.list?.some(p=>(p.protected||p.gear?.kind)&&(p.id===recipe?.main||p.id===recipe?.sub)))return null;
  return recipe?.allowed&&data.near?JSON.stringify([version,data.mix_skill,recipe,net?.generation,net?.contact?.revision,
   s?.epoch,s?.entry_generation,s?.world?.player?.id]):null;
 }
@@ -305,6 +343,7 @@ class RemakePets {
    this.cancel();this.paint();
   };
   this.main=select('main','合成主宠');this.sub=select('sub','合成副宠');
+  this.glasses=select('glasses-list','背包中的精确护镜，按格位选择');
   this.slot=make('input','pet-slot');
   Object.assign(this.slot,{type:'number',min:1,max:80,placeholder:'首空'});
   this.slot.setAttribute('aria-label','宠物目标格');
@@ -364,6 +403,7 @@ class RemakePets {
    make('small','pet-transfer'),this.careNote,line(action('revive',''),action('scroll','复活卷'),this.careCancel),
    line(action('attack','单宠攻击'),action('move','单宠移动'),action('follow','归队')),
    make('small','pet-orders'),make('div','pet-vitals'),make('small','pet-talent'),
+   make('small','pet-gear-note'),line(this.glasses,action('glasses','穿护镜')),
    line(action('hp','补 HP'),action('mp','补 MP'),action('equip','穿腰带'),action('unequip','卸腰带')),
    make('small','pet-stock'),make('strong','pet-skill'),make('small','pet-route'),
    line(button('pet-as-main','选中宠作主',()=>this.asParent(this.main)),
@@ -408,7 +448,8 @@ class RemakePets {
   this.reference=null;this.data=this.version=null;this.cancel();this.dex.clear();this.slots.clear();
   this.members.clear();this.groups={};this.groupNote.textContent='';this.groupCount.textContent='出战编组';
   this.open.hidden=this.panel.hidden=true;
-  for(const select of [this.list,this.main,this.sub])select.replaceChildren();
+  for(const select of [this.list,this.main,this.sub,this.glasses])select.replaceChildren();
+  this.glassesStamp=null;el('pet-gear-note').textContent='';
   this.slot.value='';
   for(const key of ['starter','count','vitals','talent','preview','skill','stock','pity','status','transfer','orders','location','route','grant-2','grant-85','revive'])el('pet-'+key).replaceChildren();
   for(const card of this.cards){
@@ -433,6 +474,30 @@ class RemakePets {
  }
  name(kind){return petName(this.data,kind)}
  title(p){return (p.focus?'['+p.focus+']':'')+this.name(p.kind)}
+ gear(p){
+  const time=glassesTime(p?.gear);
+  return {time,label:gearLabel(p),short:time?'准 +7\n'+time:p?.gear?.kind?'力 +3':'空装备位'};
+ }
+ syncGlasses(bag){
+  const items=bag.filter(i=>i.kind===glassesKind&&i.id&&i.qty===1&&glassesLeft(i)>0).sort((a,b)=>a.slot-b.slot);
+  const stamp=JSON.stringify(items);
+  if(stamp===this.glassesStamp)return;
+  this.glassesStamp=stamp;
+  const old=this.glasses.value,first=!this.glasses.options.length||this.glasses.disabled;
+  const options=items.map(i=>{
+   const o=this.ui.make('option','','格 '+(i.slot+1)+' · '+glassesTime(i)+(i.bound?' · 绑定':' · 未绑定'));
+   o.value=i.id;
+   Object.assign(o.dataset,{id:i.id,slot:i.slot,kind:i.kind,wornMs:i.worn_ms||0,remainingMs:glassesLeft(i),bound:!!i.bound});
+   return o;
+  });
+  const prompt=this.ui.make('option','',items.length?'选择护镜 · 剩余时间':'背包中没有精确护镜');
+  prompt.value='';
+  this.glasses.replaceChildren(prompt,...options);
+  this.glasses.disabled=!items.length;
+  // Never silently substitute the item now occupying a previously chosen slot.
+  this.glasses.value=items.some(i=>i.id===old)?old:first&&items.length===1?items[0].id:'';
+ }
+ selectedGlasses(){return this.game.w?.game.bag?.find(i=>i.id===this.glasses?.value)}
  ownerRequired(p){return ownerRequired(p)}
  odds(p,enemy){return combatOdds(p,enemy)}
  comparison(p,ref,enemy){return comparison(this.data,p,ref,enemy)}
@@ -451,6 +516,7 @@ class RemakePets {
   }
   const starter=this.data?.granted===false&&data.granted&&data.list.length===1&&data.list[0].place==='pocket';
   this.data=data;this.dex.data=data;this.dex.allow();this.open.hidden=this.panel.hidden=false;
+  this.syncGlasses(w.game.bag||[]);
   if(this.version!==w.game.version){
    this.version=w.game.version;
    this.dex.update(data);
@@ -463,7 +529,8 @@ class RemakePets {
      o.disabled=select!==this.list&&!!p.protected;o.dataset.protected=String(!!p.protected);
      Object.assign(o.dataset,{id:p.id,state:p.state,focus:p.focus||"",sex:p.sex||"",origin:p.origin||"",mixCount:p.mix_count||0,kind:p.kind,place:p.place,slot:p.slot,hp:p.hp,mp:p.mp,
       maxHp:p.max_hp,maxMp:p.max_mp,level:p.level,xp:p.xp,nextXp:p.next_xp??'',
-      effectiveLevel:p.effective_level??p.level,effectiveHp:p.effective_hp??p.hp,effectiveMp:p.effective_mp??p.mp,bonus:p.bonus,iv:p.iv||0,gear:p.gear?.kind||0,gearId:p.gear?.id||''});
+      effectiveLevel:p.effective_level??p.level,effectiveHp:p.effective_hp??p.hp,effectiveMp:p.effective_mp??p.mp,bonus:p.bonus,iv:p.iv||0,
+      gear:p.gear?.kind||0,gearId:p.gear?.id||'',gearBound:!!p.gear?.bound,wornMs:p.gear?.worn_ms||0});
      return o;
     });
     select.replaceChildren(new Option(select===this.list?'请选择宠物':'选择素材',''),...options);
@@ -576,6 +643,11 @@ class RemakePets {
   if(!p||game.net.gameOp?.id)return;
   if((key==='revive'||key==='scroll')&&this.care&&!this.careCurrent())return this.cancel();
   const fields={target:p.id};
+  if(key==='glasses'){
+   const item=this.selectedGlasses();
+   if(glassesReason(p,item))return;
+   fields.other=item.id;
+  }
   if(key==='revive'){
    if(!this.data.near||!game.npcs.authorized('pet','pet')||life(p)||p.place==='vault')return;
    fields.price=String(this.data.revive_cost);
@@ -700,7 +772,8 @@ class RemakePets {
     '\n主人 Lv.'+ownerRequired(p)+' 起可按当前实际等级出战。':'')+
    attributes(p)+
    '\n'+p.role+' · '+p.affinity+' · 成长 '+(p.iv>0?'+':'')+(p.iv||0)+'% · 有效力量修正 '+(p.power_bonus||0)+
-   (p.core_pity?'\n核心 '+p.core_rate+'‰ · 第 '+p.core_pity+' 次必出':'\n合成取得')+'\n主系合成 '+(p.mix_count||0)+' 次 · 额外力量 +'+p.bonus+' · '+(p.gear?.kind?'宠物腰带 +3 力量':'未穿腰带')+(p.bound?' · 绑定':' · 未绑定')+
+   (p.core_pity?'\n核心 '+p.core_rate+'‰ · 第 '+p.core_pity+' 次必出':'\n合成取得')+'\n主系合成 '+(p.mix_count||0)+' 次 · 额外力量 +'+p.bonus+' · '+gearLabel(p)+
+   (p.gear?.kind===glassesKind?' · 宠物':' · ')+(p.bound?'绑定':'未绑定')+
    (p.protected?' · 已保护，不能合成或交易':'')+(active?'':' · 请先取出'):'请选择要操作的宠物。');
   set(el('pet-talent'),p?.innate?'天赋 · '+root.RemakeAdventure.innateText(p.innate)+'\n'+
    (p.innate.level<7?'实际 Lv.'+p.innate.level*15+' 升阶':'已满阶')+' · 出战后按 I 施放':'');
@@ -721,7 +794,11 @@ class RemakePets {
   allow('hp',active&&life(p)&&e.hp<e.maxHP&&qty(8344));
   allow('mp',active&&life(p)&&e.mp<e.maxMP&&qty(8345));
   allow('equip',active&&!p.petrified&&!p.gear?.kind&&qty(1330));allow('unequip',active&&p.gear?.kind);
-  set(el('pet-stock'),'背包 · 复活卷 ×'+qty(434)+'　HP 药 ×'+qty(8344)+'　MP 药 ×'+qty(8345)+'　腰带 ×'+qty(1330));
+  const glasses=this.selectedGlasses();
+  set(el('pet-gear-note'),gearNote(p,glasses));
+  set(el('pet-unequip'),p?.gear?.kind===glassesKind?'卸护镜':'卸腰带');
+  allow('glasses',!glassesReason(p,glasses));
+  set(el('pet-stock'),'背包 · 复活卷 ×'+qty(434)+'　HP 药 ×'+qty(8344)+'　MP 药 ×'+qty(8345)+'　腰带 ×'+qty(1330)+'　护镜 ×'+qty(glassesKind));
   set(el('pet-skill'),'定向合成 · 按 J 查看技艺与现状');
   const starter=data.dex?.recipes.find(r=>r.main===2&&r.sub===85);
   set(el('pet-route'),'先将两只存活且已卸装的宠物收入口袋。'+(starter?
@@ -756,6 +833,7 @@ class RemakePets {
   set(el('pet-status'),w.player.gold+' GP · '+state+(op?.note||'等待操作'));
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={mixSummary,trainingSummary,combatOdds,comparison,RemakePets,PetSlots,destination,preview,signature};
+if(typeof module==='object'&&module.exports)module.exports={mixSummary,trainingSummary,combatOdds,comparison,
+ glassesLeft,glassesTime,glassesReason,gearNote,RemakePets,PetSlots,destination,preview,signature};
 else root.RemakePets=RemakePets;
 })(globalThis);

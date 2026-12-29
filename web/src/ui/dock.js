@@ -335,9 +335,9 @@ class Dock{
   const spell=control(profile,'profile-skill','',()=>jump('pet-talent'));
   this.art=make('i','');this.art.className='skill-icon';
   this.spell=make('b','');spell.append(this.art,this.spell);
-  const gear=control(profile,'profile-gear','',()=>jump('pet-talent'));
-  this.belt=make('i','');this.belt.className='item-icon';this.belt.dataset.kind='1330';
-  this.gearName=make('span','');gear.append(this.belt,this.gearName);
+  const gear=control(profile,'profile-gear','',()=>jump('pet-gear-note'));
+  this.gearIcon=make('i','');this.gearIcon.className='item-icon';
+  this.gearName=make('span','');gear.append(this.gearIcon,this.gearName);
   this.pin=control(profile,'profile-pin','固定对比',()=>{
    pets.reference=pets.reference?null:pets.selected()?.id;
    this.petProfile();
@@ -452,10 +452,12 @@ class Dock{
   pets.ui.set(el('pet-service'),grant?'领初宠':'服务');
   this.pin.disabled=!p&&!ref;
   pets.ui.set(this.pin,ref?'取消对比':'固定对比');
-  const gear=el('profile-gear');
-  gear.disabled=!p;gear.title='腰带为唯一开放的宠物装备位';
-  this.belt.hidden=!p?.gear?.kind;
-  pets.ui.set(this.gearName,!p?'腰带':p.gear?.kind?'力 +3':'空腰带位');
+  const gear=el('profile-gear'),display=pets.gear(p);
+  gear.disabled=!p;gear.title=p?.gear?.kind?display.label+' · 点击查看或卸下':'查看宠物腰带和合成宠护镜';
+  this.gearIcon.hidden=!p?.gear?.kind;
+  pets.ui.put(this.gearIcon,'kind',p?.gear?.kind||'');
+  pets.ui.put(gear,'timed',!!display.time);
+  pets.ui.set(this.gearName,p?display.short:'宠物装备');
   this.art.hidden=!skill;
   if(skill)this.art.style.backgroundPosition=-30*(skill.id-1)+'px 0';
   this.spell.parentElement.disabled=!skill;

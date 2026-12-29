@@ -408,6 +408,14 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 }
 .classic #pet-profile #profile-skill b{color:#283c3d;text-shadow:none;white-space:nowrap}
 .classic #battle-panel #window-pets #profile-gear{position:absolute;left:200px;top:235px;width:81px;height:32px;display:flex;align-items:center;justify-content:center;padding:0}
+#profile-gear[data-timed=true] span{
+ white-space:pre-line;font:bold 10px/13px sans-serif;font-variant-numeric:tabular-nums;
+}
+.classic #battle-panel #window-pets #pet-gear-note{
+ white-space:pre-line;font-size:12px;line-height:17px;color:#324a45;
+}
+.classic #battle-panel #window-pets #pet-glasses-list{flex:1;min-width:0;font-size:12px}
+.classic #battle-panel #window-pets #pet-glasses{flex:none}
 .classic #battle-panel #window-pets #profile-feedback:not(:empty){
  position:absolute;top:268px;left:17px;width:270px;text-align:center;background:#384f50;color:#fff3c6;
  font:11px/15px sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
