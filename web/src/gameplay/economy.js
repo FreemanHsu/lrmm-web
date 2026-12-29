@@ -325,15 +325,24 @@ class RemakeEconomy {
   if(desk?.modal===this.quantity)desk.modal=null;
   if(this.quantity.open)this.quantity.close();
  }
- ask(name,max,current,apply,ticket){
+ ask(name,max,current,apply,pass){
   const {game,quantityInput:input}=this,desk=game.npcs.desk;
   if(!desk.session||desk.modal||game.net.gameOp?.id||!valid(max))return;
-  this.amountAction={apply,ticket,version:this.version,revision:game.net.contact?.revision};
-  this.vaultExpire.hidden=!ticket;
+  this.amountAction={apply,pass,version:this.version,revision:game.net.contact?.revision};
+  this.vaultExpire.hidden=true;
   this.ui.set(this.ui.el('npc-quantity-name'),name);
+  this.updatePass();
   input.max=max;input.value=current||1;input.oninput();
   desk.end();game.world.press=null;desk.modal=this.quantity;
   this.quantity.showModal();input.select();
+ }
+ updatePass(){
+  const action=this.amountAction;
+  if(!action?.pass)return;
+  const {item,title,withdraw}=action.pass,now=this.now();
+  this.ui.set(this.ui.el('npc-quantity-name'),title+' · '+ticketText(item,now));
+  action.ticket=withdraw&&isExpired(item,now)?item.id:null;
+  this.vaultExpire.hidden=!action.ticket;
  }
  acceptAmount(){
   const action=this.amountAction,input=this.quantityInput;
@@ -714,6 +723,7 @@ class RemakeEconomy {
    }
    if(!this.ready('shop'))this.cancel();
   }else if(this.service==='storage'){
+   this.updatePass();
    this.vault(g,e,player);
    const ready=this.ready('storage'),coins=el('bank-amount').valueAsNumber;
    for(const id of ['bank-in','bank-out'])disable(id,!ready||!valid(coins)||coins>4294967295);
@@ -781,7 +791,7 @@ class RemakeEconomy {
       this.game.net.game('pet_'+place,{target:i.id,slot});
      }else this.ask(label(),i.qty,1,amount=>{
       this.transfer(action,i.id,amount);
-     },action==='withdraw'&&isExpired(i,this.now())?i.id:null);
+     },ticket?{item:i,title:text,withdraw:action==='withdraw'}:null);
     },i.qty);
     if(ticket){b.dataset.expiresAt=i.expires_at;this.tickets.push({i,b,title:text})}
     if(pets){

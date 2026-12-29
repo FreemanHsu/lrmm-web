@@ -145,6 +145,24 @@ test('dye preview needs both decoded portraits, displays the current hue and nev
  assert.deepEqual(calls,[['use',{target:'item8',confirm:true}]]);
  assert.equal(w.player.head,8569);
 });
+test('the open quantity dialog crosses the deadline without clearing or retargeting a ticket',()=>{
+ const {ui,e,calls,nodes}=fixture(),item=e.vault[0];
+ ui.vaultExpire={hidden:true};
+ ui.amountAction={pass:{item,title:'取出废墟通行证',withdraw:true}};
+ ui.updatePass();
+ assert.match(nodes['npc-quantity-name'].textContent,/剩余 00:00:01/);
+ assert.equal(ui.vaultExpire.hidden,true);
+ ui.now=()=>item.expires_at;
+ ui.updatePass();
+ assert.match(nodes['npc-quantity-name'].textContent,/已过期/);
+ assert.equal(ui.vaultExpire.hidden,false);
+ assert.equal(ui.amountAction.ticket,item.id);
+ ui.amountAction.pass.withdraw=false;
+ ui.updatePass();
+ assert.equal(ui.vaultExpire.hidden,true);
+ assert.equal(ui.amountAction.ticket,null);
+ assert.deepEqual(calls,[]);
+});
 test('a ticket runs down in storage, only an expired reviewed instance can be cleared',()=>{
  const {ui,bag,net,calls,nodes}=fixture();
  assert.match(ticketText(bag[9],1000),/剩余 00:00:01/);
