@@ -27,6 +27,16 @@ func AllowsCounter(n maps.TownNPC, action string) bool {
 	return n.Allows(CounterBranch(action)) && (action != "enhance" || strings.HasPrefix(n.Target, "merchant:"))
 }
 
+// Unpriced vault actions use the counter resolved from the active contact.
+// An empty target retains the legacy #84 approach and both its distance checks.
+func NearVaultAt(a *maps.Atlas, c store.Character, target string) bool {
+	if target == "" {
+		return NearVault(a, c)
+	}
+	n, ok := maps.Town(target)
+	return ok && n.Allows("storage") && NearTown(a, c, n)
+}
+
 // Preserve the original slot, including gaps and repeated kinds. The returned
 // slice belongs solely to this quote. No player can reprice a shared catalog.
 func townShelf(n maps.TownNPC, percent int) []offer {

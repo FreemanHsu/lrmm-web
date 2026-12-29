@@ -121,7 +121,7 @@ func expireItem(atlas *maps.Atlas, ch *store.Change, cmd Command) string {
 		if i < 0 {
 			return "INVALID_TARGET"
 		}
-		if !NearVault(atlas, ch.Hero) {
+		if !NearVaultAt(atlas, ch.Hero, cmd.NPC) {
 			return "TOO_FAR"
 		}
 	}

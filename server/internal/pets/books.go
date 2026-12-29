@@ -2,7 +2,6 @@ package pets
 
 import (
 	"fmt"
-	"lrmm/internal/economy"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
 )
@@ -58,7 +57,7 @@ func pages(a store.Assets) []map[string]any {
 }
 
 func readPage(atlas *maps.Atlas, ch *store.Change, cmd Command) string {
-	if !economy.NearPetService(atlas, ch.Hero) {
+	if !nearAssistant(atlas, ch.Hero, cmd.Service) {
 		return "TOO_FAR"
 	}
 	for _, v := range volumes {

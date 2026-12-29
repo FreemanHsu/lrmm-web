@@ -139,7 +139,7 @@ func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) previ
 	case main.Protected || sub.Protected:
 		v.code, v.Reason = "PET_PROTECTED", "请先解除素材宠物的保护"
 	case !near:
-		v.code, v.Reason = "TOO_FAR", "请前往 057 出生点附近"
+		v.code, v.Reason = "TOO_FAR", "请走到合成助手或宠物服务处附近"
 	case main.Place != "pocket" || sub.Place != "pocket":
 		v.code, v.Reason = "NOT_IN_POCKET", "请将两只宠物放入口袋"
 	case !main.Alive() || !sub.Alive():
@@ -157,7 +157,15 @@ func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) previ
 }
 
 func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
-	near := economy.NearPetService(atlas, c)
+	return ViewAt(atlas, c, a, "")
+}
+
+func ViewAt(atlas *maps.Atlas, c store.Character, a store.Assets, service string) map[string]any {
+	near := nearAssistant(atlas, c, service)
+	mixNear := near
+	if n, ok := maps.Town(service); ok {
+		mixNear = near && AllowsAssistant(n, "pet_mix")
+	}
 	list := make([]rosterEntry, len(a.Pets))
 	for i, p := range a.Pets {
 		e := Effective(p, c.Level)
@@ -195,7 +203,7 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 			if !a.RecipeDex[direction(main.Kind, sub.Kind)] {
 				continue
 			}
-			if v := quoteMix(main, sub, near, c.Gold, a); v.Kind != 0 {
+			if v := quoteMix(main, sub, mixNear, c.Gold, a); v.Kind != 0 {
 				v.EffectiveLevel = growth.EffectiveLevel(c.Level, v.Level)
 				v.Training = trainingFor(main, sub, v)
 				previews = append(previews, v)
@@ -206,7 +214,7 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 	for i := range techniques {
 		techniques[i] = growth.TechniqueAt(i+1, a.MixXP)
 	}
-	return map[string]any{"techniques": techniques, "version": RulesVersion, "list": list, "names": names, "dex": dex, "books": pages(a), "pity": a.Pity, "mix_skill": a.MixSkill, "granted": a.Grants["pet"], "near": near, "vault_near": economy.NearVault(atlas, c), "revive_cost": tuning.Current().ReviveGP, "previews": previews}
+	return map[string]any{"techniques": techniques, "version": RulesVersion, "list": list, "names": names, "dex": dex, "books": pages(a), "pity": a.Pity, "mix_skill": a.MixSkill, "granted": a.Grants["pet"], "near": near, "vault_near": economy.NearVaultAt(atlas, c, service), "revive_cost": tuning.Current().ReviveGP, "previews": previews}
 }
 
 // A failed attempt buys protection on this exact ordered pair. Bound currency

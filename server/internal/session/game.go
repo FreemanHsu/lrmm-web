@@ -103,7 +103,7 @@ func (l *lease) gameView() map[string]any {
 	return map[string]any{
 		"contact": contact, "contact_seq": l.contactSeq, "home": maps.Home(a.Home),
 		"skills": l.skills, "quests": quests.View(l.service.atlas, c, a),
-		"pets":    pets.View(l.service.atlas, c, a),
+		"pets":    pets.ViewAt(l.service.atlas, c, a, current.townService()),
 		"economy": economy.ViewAt(l.service.atlas, c, a, l.service.now().UnixMilli(), current.Target, current.Branch, current.Revision),
 		"weapon":  a.Gear["weapon"].Kind, "armor": a.Gear["armor"].Kind,
 		"passage": passageAt(l.service.atlas, c),
@@ -747,6 +747,9 @@ func (l *lease) economy(ch *store.Change, r Request) string {
 	}
 	cmd := economy.Command{Action: r.Action, Target: r.Target, NPC: r.NPC, Quote: r.Quote, Price: r.Price, ContactRevision: r.ContactRevision,
 		Amount: r.Amount, Slot: slot, Confirm: r.Confirm, Lines: r.Lines}
+	if r.Action == "expire_item" {
+		cmd.NPC = l.townServiceFor(r)
+	}
 	return economy.ApplyWithRoll(l.service.atlas, ch, cmd, l.service.roll)
 }
 

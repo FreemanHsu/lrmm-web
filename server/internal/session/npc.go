@@ -6,6 +6,7 @@ import (
 
 	"lrmm/internal/economy"
 	"lrmm/internal/maps"
+	"lrmm/internal/pets"
 	"lrmm/internal/quests"
 )
 
@@ -203,6 +204,35 @@ func (l *lease) requireContact(target, branch string, revision int64) string {
 	return ""
 }
 
+// Pet and expiry commands name an instance, not a price counter. Select
+// their NPC from the locked lease; never trust a client-supplied substitute.
+func (n npcContact) townService() string {
+	if n.Branch == "storage" || n.Branch == "pet" {
+		if _, ok := maps.Town(n.Target); ok {
+			return n.Target
+		}
+	}
+	return ""
+}
+
+func (l *lease) townServiceFor(r Request) string {
+	if l.contact != nil && l.contact.Revision == r.ContactRevision {
+		return l.contact.townService()
+	}
+	return ""
+}
+
+func (l *lease) requireVault(r Request) string {
+	target := l.townServiceFor(r)
+	if target == "" {
+		target = "storage"
+	}
+	if r.NPC != "" || r.Quote != "" {
+		return "NPC_REQUIRED"
+	}
+	return l.requireContact(target, "storage", r.ContactRevision)
+}
+
 // This guard runs only after receipt lookup. Domain rules still check
 // identities, routes, quotes, inventories, fees and quest prerequisites.
 func (l *lease) checkService(r Request) string {
@@ -212,20 +242,29 @@ func (l *lease) checkService(r Request) string {
 	case "expire_item":
 		for _, x := range l.assets.Vault {
 			if x.ID == r.Target {
-				return l.requireContact("storage", "storage", r.ContactRevision)
+				return l.requireVault(r)
 			}
 		}
 	case "pet_vault":
-		return l.requireContact("storage", "storage", r.ContactRevision)
+		return l.requireVault(r)
 	case "pet_pocket", "pet_team":
 		// A withdrawal is named for its destination. Determine the source
 		// from the locked inventory, never from a client-supplied field.
 		for _, p := range l.assets.Pets {
 			if p.ID == r.Target && p.Place == "vault" {
-				return l.requireContact("storage", "storage", r.ContactRevision)
+				return l.requireVault(r)
 			}
 		}
 	case "pet_mix", "pet_read", "pet_revive":
+		if r.NPC != "" || r.Quote != "" {
+			return "NPC_REQUIRED"
+		}
+		if n, ok := maps.Town(l.townServiceFor(r)); ok {
+			if !pets.AllowsAssistant(n, r.Action) {
+				return "NPC_REQUIRED"
+			}
+			return l.requireContact(n.Target, "pet", r.ContactRevision)
+		}
 		if l.contact != nil && l.contact.Target == "assistant" {
 			return l.requireContact("assistant", "pet", r.ContactRevision)
 		}

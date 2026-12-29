@@ -187,9 +187,24 @@ type MixTerms struct {
 type Command struct {
 	Terms                 *MixTerms
 	Action, Target, Other string
+	Service               string // Selected town NPC, resolved by the lease.
 	Book                  string
 	Slot                  int
 	Confirm               bool
+}
+
+// Rick's original menu grants healing only. A shared sprite or an adjacent
+// service must not authorize a book or the consumption of two pets.
+func AllowsAssistant(n maps.TownNPC, action string) bool {
+	return n.Allows("pet") && (action == "pet_revive" || n.ID != 42 && (action == "pet_mix" || action == "pet_read"))
+}
+
+func nearAssistant(atlas *maps.Atlas, c store.Character, target string) bool {
+	if target == "" {
+		return economy.NearPetService(atlas, c)
+	}
+	n, ok := maps.Town(target)
+	return ok && n.Allows("pet") && economy.NearTown(atlas, c, n)
 }
 
 func Apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int) string {
@@ -209,6 +224,11 @@ func Apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 
 func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int) string {
 	a := &ch.Assets
+	if cmd.Service != "" && (cmd.Action == "pet_mix" || cmd.Action == "pet_read" || cmd.Action == "pet_revive") {
+		if n, ok := maps.Town(cmd.Service); !ok || !AllowsAssistant(n, cmd.Action) {
+			return "INVALID_TARGET"
+		}
+	}
 	if cmd.Action == "pet_read" {
 		return readPage(atlas, ch, cmd)
 	}
@@ -239,7 +259,6 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 		return "INVALID_TARGET"
 	}
 	p := &a.Pets[i]
-	near := economy.NearPetService(atlas, ch.Hero)
 	switch cmd.Action {
 	case "pet_protect", "pet_unprotect":
 		if cmd.Action == "pet_unprotect" && !cmd.Confirm {
@@ -254,9 +273,9 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 		}
 		return ""
 	case "pet_team", "pet_vault", "pet_pocket":
-		return move(ch, p, cmd, economy.NearVault(atlas, ch.Hero))
+		return move(ch, p, cmd, economy.NearVaultAt(atlas, ch.Hero, cmd.Service))
 	case "pet_mix":
-		return mix(ch, i, cmd, near, roll)
+		return mix(ch, i, cmd, nearAssistant(atlas, ch.Hero, cmd.Service), roll)
 	}
 	if p.Place == "vault" {
 		return "PET_STORED"
@@ -268,7 +287,7 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 			return "PET_ALIVE"
 		}
 		if cmd.Action == "pet_revive" {
-			if !near {
+			if !nearAssistant(atlas, ch.Hero, cmd.Service) {
 				return "TOO_FAR"
 			}
 			fee := tuning.Current().ReviveGP
