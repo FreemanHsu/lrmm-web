@@ -180,6 +180,7 @@ BROWSER_SUITES = {
     's3': ('tests/e2e/combat/browser.py', 'AB'),
     's4': ('tests/e2e/market/browser.py', 'ABCD'),
     's5': ('tests/e2e/pets/browser.py', 'AB'),
+    's17': ('tests/e2e/pets/selection.py', 'A'),
     's16c': ('tests/e2e/pets/journal.py', 'A'),
     's16d': ('tests/e2e/pets/branches.py', 'AB'),
     's16': ('tests/e2e/pets/individual.py', 'A'),
