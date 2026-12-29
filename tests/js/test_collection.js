@@ -87,6 +87,22 @@ test('the field guide distinguishes a companion interval from XP earned by hunti
  assert.doesNotMatch(sourceDetail({...row,core_pity:0,sites:[]},0),/至少得/);
 });
 
+test('the 145 + 145 direction needs two different unprotected eagles at level 50',()=>{
+ const {directions,eligiblePair}=require('../../web/src/gameplay/collection.js');
+ const recipe={kind:271,race:3,main:145,sub:145,main_level:50,sub_level:50};
+ const a={kind:145,id:'a',level:50,place:'pocket',slot:0,hp:10};
+ const b={...a,id:'b',slot:1};
+ const data={dex:{recipes:[recipe]},list:[a]};
+ assert.deepEqual(directions(data,9),[]);
+ for(const unavailable of [{level:49},{protected:true},{petrified:true},{gear:{kind:1330}},{place:'team'}]){
+  data.list=[{...b,...unavailable},a];
+  assert.deepEqual(directions(data,9),[]);
+ }
+ data.list=[b,a];
+ assert.deepEqual(eligiblePair(data,recipe),['a','b']);
+ assert.deepEqual(directions(data,9),[recipe]);
+});
+
 test('status filters never infer a recipe or suggest the same individual twice',()=>{
  const {directions,eligiblePair,tierNote}=require('../../web/src/gameplay/collection.js');
  const match={kind:137,race:3,main:197,sub:193,main_level:11,sub_level:11};
