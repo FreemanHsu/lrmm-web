@@ -17,6 +17,75 @@ class FieldSupplies(unittest.TestCase):
 
 
 class CampaignScope(unittest.TestCase):
+    def test_restore_uses_walkable_links_without_inventing_an_island_gate(self):
+        from tests.e2e.campaign.explore import MAPS, ZONES, retrace
+        for zone in MAPS:
+            start=ZONES[zone]['walk']
+            for origin,gate in retrace(start,zone):
+                self.assertEqual(start,origin)
+                self.assertIn(gate,ZONES[origin]['portals'])
+                self.assertEqual(gate['arrival']['map'],gate['to'])
+                start=gate['to']
+            self.assertEqual(start,zone)
+        with self.assertRaises(AssertionError):retrace('057','113')
+
+    def test_interrupt_after_paid_reentry_does_not_pay_again(self):
+        from tests.e2e.campaign import explore
+        p=object()
+        g=SimpleNamespace(pages=[p],travel=Mock(),mark=Mock(),clock=SimpleNamespace(pause=False,prev={}))
+        before=dict(seat=0,version=15,origin='113',dest='114',gold=890,xp=0)
+        def inspect(*args):
+            self.assertTrue(g.clock.pause)
+            return before
+        with patch.object(explore,'zone',side_effect=['057','057','111']), \
+                patch.object(explore,'record_revival',side_effect=inspect), \
+                patch.object(explore,'version',side_effect=[15,16,16,16]), \
+                patch.object(explore.market,'gold',return_value=850), \
+                patch.object(explore,'approach_gate',side_effect=AssertionError('interrupted')):
+            with self.assertRaisesRegex(AssertionError,'interrupted'):
+                explore.rejoin(g,[p],'113','114')
+        self.assertFalse(g.clock.pause)
+        with patch.object(explore,'zone',side_effect=['111','111','113']), \
+                patch.object(explore,'approach_gate'),patch.object(explore.world,'nav'), \
+                patch.object(explore,'arrival',return_value={'layer':'151'}), \
+                patch.object(explore.battle,'xp',return_value=0):
+            explore.rejoin(g,[p],'113','114')
+        g.travel.assert_called_once_with('111',p)
+        self.assertEqual(g.pending_routes,{})
+
+    def test_approach_and_cross_before_the_next_player_follows(self):
+        from tests.e2e.campaign import explore
+        calls=[]
+        g=SimpleNamespace(pages=('A','B'),a='A',b='B',toured=set(),mark=Mock())
+        steps=[('move','113',123,226),('navigate','114',31,200)]
+        g.toured.add(('test',0))
+        def approach(g,p,src,gate):calls.append((p,src,gate['exit']))
+        def nav(p,dest):calls.append((p,dest))
+        with patch.dict(explore.ROUTES,test=steps),patch.object(explore,'zone',return_value='113'), \
+                patch.object(explore,'approach_gate',side_effect=approach),patch.object(explore,'arrival'), \
+                patch.object(explore.world,'wait'),patch.object(explore.world,'nav',side_effect=nav):
+            explore.tour(g,'test')
+        self.assertEqual(calls,[('A','113',[226,62]),('A','114'),('B','113',[226,62]),('B','114')])
+
+    def test_island_reentry_needs_a_matching_revival_receipt_and_exact_fares(self):
+        from tests.e2e.campaign.travel_audit import verify_travel
+        msg='已在马吉利塔复活，支付 30 GP，经验、物品与宠物保留'
+        journey=['057','130','057','111','057','111','057']
+        route=[dict(reason='travel',version=i,origin=a,destination=b)
+               for i,(a,b) in enumerate(zip(journey,journey[1:]),1)]
+        for row in route[3:]:row['version']+=2
+        route.insert(3,dict(reason='travel',version=5,origin='057',destination='111'))
+        fees=[dict(version=4,reason='revival',balance_before=920,balance_after=890,delta=-30),
+              dict(version=5,reason='travel',balance_before=890,balance_after=850,delta=-40)]
+        rows=dict(adventure=route,operations=[(4,msg)],gp=fees)
+        death=dict(version=4,origin='113',result=msg,gold=890,fee=30,fare_version=5)
+        verify_travel(rows,False,[death])
+        with self.assertRaises(AssertionError):verify_travel(rows,False)
+        with self.assertRaises(AssertionError):verify_travel(rows,False,[death,death])
+        with self.assertRaises(AssertionError):verify_travel(rows,False,[dict(death,result='')])
+        fees[1]['delta']=-80
+        with self.assertRaises(AssertionError):verify_travel(rows,False,[death])
+
     def test_partial_island_return_never_pays_again(self):
         from tests.e2e.campaign import explore
         lead,peer=object(),object()
@@ -49,7 +118,7 @@ class CampaignScope(unittest.TestCase):
         with self.assertRaises(AssertionError):deposits(roster,2)
 
     def test_travel_keeps_every_paid_and_free_leg_after_replay(self):
-        from tests.e2e.campaign.reconcile import verify_travel
+        from tests.e2e.campaign.travel_audit import verify_travel
         rows=[dict(reason='travel',origin=a,destination=b) for dest in ['130','111','111','130']
               for a,b in [('057',dest),(dest,'057')]]
         verify_travel({'adventure':rows},True)

@@ -1,12 +1,105 @@
 """Follow the published gates on foot. The island station is a paid UI action."""
+import re
+from collections import deque
 from tests.e2e.campaign.itinerary import MAPS, GATES
 from tests.e2e.campaign.maps import ROUTES, ZONES
-from tests.e2e.campaign.campaign import PATROLS, fight, market, ui, world
+from tests.e2e.campaign.campaign import PATROLS, battle, fight, market, ui, world
+from tests.e2e.windows import dismiss, expose
 
 FIELD_KINDS={'017':53,'023':197,'014':203,'025':101,'002':214,'003':2}
 
 def zone(p):
     return world.state(p)['map']
+
+def version(p):
+    return int(p.locator('#battle-panel').get_attribute('data-version'))
+
+def retrace(start,destination):
+    queue=deque([(start,[])])
+    seen={start}
+    while queue:
+        src,path=queue.popleft()
+        if src==destination:return path
+        for gate in ZONES[src]['portals'] or []:
+            target=gate['to']
+            if target in seen:continue
+            queue.append((target,path+[(src,gate)]))
+            seen.add(target)
+    raise AssertionError(('no walking route',start,destination))
+
+def record_revival(g,p,src,dest):
+    if not hasattr(g,'road_revivals'):g.road_revivals=[]
+    seat=g.pages.index(p)
+    v=version(p)
+    prior=next((r for r in g.road_revivals if (r['seat'],r['version'])==(seat,v)),None)
+    if prior:return prior
+    state=world.state(p)
+    assert state['map']=='057' and state['cell']=='91,110' and int(state['layer'])==254
+    name=f'revival-{seat}-{v}'
+    ui.shot(p,name+'-position')
+    requests=ui.paths['/api/game']
+    expose(p,'#combat-log')
+    ui.shot(p,name+'-log')
+    log=p.locator('#combat-log div').all_text_contents()
+    message=log[0] if log else ''
+    fee=re.search(r'已在马吉利塔复活，支付 (\d+) GP，经验、物品与宠物保留',message)
+    assert fee,(src,dest,seat,v,message)
+    wallet=market.gold(p)
+    cost=int(fee[1])
+    assert cost==min(30,(wallet+cost)//2)
+    hp,total=battle.health(p)
+    assert hp==total
+    row=dict(seat=seat,version=v,origin=src,dest=dest,fee=cost,gold=wallet,xp=battle.xp(p),result=message)
+    dismiss(p,only=('battle',))
+    assert version(p)==v and ui.paths['/api/game']==requests
+    g.road_revivals.append(row)
+    g.mark('field revival',**row)
+    return row
+
+def rejoin(g,ps,src,dest):
+    # Capture both copies of the combat log before either player pays to
+    # return. A trip can be retried only after a visible server revival.
+    if '057' in (src,dest):return
+    if not hasattr(g,'pending_routes'):g.pending_routes={}
+    home=[p for p in ps if zone(p)=='057']
+    if home:
+        # Inspecting a failed route is not play time.
+        pause=g.clock.pause
+        g.clock.pause=True
+        g.clock.prev=None
+        try:
+            for p in home:
+                g.pending_routes[p]=record_revival(g,p,src,dest)
+        finally:
+            g.clock.pause=pause
+            g.clock.prev=None
+    for p in ps:
+        row=g.pending_routes.get(p)
+        if not row:continue
+        assert (row['origin'],row['dest'])==(src,dest)
+        if ZONES[src]['walk']=='111' and 'fare_version' not in row:
+            assert zone(p)=='057' and version(p)==row['version']
+            g.travel('111',p)
+            assert market.gold(p)==row['gold']-40 and version(p)==row['version']+1
+            row['fare_version']=version(p)
+            g.mark('island reentry',seat=row['seat'],revival=row['version'],version=version(p),cost=40)
+        for origin,gate in retrace(zone(p),src):
+            approach_gate(g,p,origin,gate)
+            world.nav(p,gate['to'])
+            expected=gate['arrival']
+            arrived=arrival(g,p,origin,gate['to'],expected['cell'])
+            assert int(arrived['layer'])==expected['layer']
+            g.mark('route restored',seat=row['seat'],origin=origin,dest=gate['to'],
+                   cell=expected['cell'],layer=expected['layer'])
+        assert zone(p)==src and battle.xp(p)==row['xp']
+        del g.pending_routes[p]
+
+def arrival(g,p,src,dest,cell):
+    if '057' not in (src,dest):
+        stop=f'#world[data-map="{dest}"][data-moving=false][data-cell="{cell[0]},{cell[1]}"]'
+        p.locator(stop+',#world[data-map="057"][data-cell="91,110"]').wait_for(timeout=300000)
+        if zone(p)=='057':raise AssertionError(('field revival',src,dest,g.pages.index(p)))
+    return g.arrive(p,dest,cell)
 
 def circuit(start,reverse=False):
     # All 88 ordinary exits have a reverse entrance in their component.
@@ -38,6 +131,12 @@ def portal(g,p,gate):
         p.locator('#path-go').click()
     assert r.value.status==200,(gate['to'],r.value.json())
 
+def approach_gate(g,p,src,gate):
+    from tests.e2e.campaign import safe_walk
+    assert zone(p)==src,(zone(p),src,gate['to'])
+    safe_walk.approach(g,p,src,tuple(gate['exit']))
+    assert zone(p)==src,(zone(p),src,gate['to'])
+
 def normal(g,component,mode=0,both=False):
     legs=circuit(component,mode%2==1)
     ps=g.pages if both else [g.a]
@@ -46,15 +145,17 @@ def normal(g,component,mode=0,both=False):
         if key in g.crossed:continue
         dest=gate['to']
         arr=gate['arrival']
+        rejoin(g,ps,src,dest)
         for p in ps:
             if zone(p)==dest:continue
             assert zone(p)==src,(zone(p),src,gate)
+            approach_gate(g,p,src,gate)
             if mode%2 and next(i for i,k in enumerate(ZONES[src]['portals']) if k['to']==dest)==idx:
                 world.nav(p,dest)
             else:
                 portal(g,p,gate)
         for p in ps:
-            row=g.arrive(p,dest,arr['cell'])
+            row=arrival(g,p,src,dest,arr['cell'])
             assert int(row['layer'])==arr['layer']
         if both:
             world.wait(g.a,peers=1)
@@ -76,14 +177,19 @@ def tour(g,name,both=True):
         key=(name,i)
         if key in g.toured:continue
         ps=g.pages if both else [g.a]
+        src=ROUTES[name][i-1][1] if i else '057'
+        if action=='navigate':rejoin(g,ps,src,dest)
         for p in ps:
             if action=='navigate':
-                if zone(p)!=dest:world.nav(p,dest)
+                if zone(p)!=dest:
+                    gate=next(v for v in ZONES[src]['portals'] if v['to']==dest)
+                    approach_gate(g,p,src,gate)
+                    world.nav(p,dest)
             elif action=='travel':
                 if zone(p)!=dest:g.travel(dest,p)
             elif action=='move':
                 g.move(x,y,p)
-        for p in ps:g.arrive(p,dest,(x,y))
+        for p in ps:arrival(g,p,src,dest,(x,y))
         if both:
             world.wait(g.a,peers=1)
             world.wait(g.b,peers=1)
@@ -100,8 +206,10 @@ def island_crossings(g):
     # A diagnosis may split the pair's return. Do not send the first
     # passenger back to the island or collect the departure fare twice.
     if not getattr(g,'return_from_island',False):
-        for p in g.pages:
-            if zone(p)=='057':g.travel('111',p)
+        if not getattr(g,'island_entered',False):
+            for p in g.pages:
+                if zone(p)=='057':g.travel('111',p)
+            g.island_entered=True
         normal(g,'111',both=True)
         g.return_from_island=True
     for p in g.pages:

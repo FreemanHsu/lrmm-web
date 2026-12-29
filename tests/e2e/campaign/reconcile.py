@@ -5,6 +5,7 @@ import subprocess
 from importlib import reload
 from pathlib import Path
 from tests.integration import audit
+from tests.e2e.campaign.travel_audit import verify_travel
 from tests.e2e.pets import browser as pets
 
 ui,world,battle=pets.ui,pets.world,pets.battle
@@ -44,18 +45,10 @@ def verify_mix(r):
     assert tier==3 and payments==expected,(payments,expected)
     assert r['state']['mix_skill']==2 and r['state']['mix_xp']==xp
 
-def verify_travel(r,lead):
-    # Both players first take the two tours and then repeat the island
-    # crossing for its gates. Only the lead tests a lost fare receipt.
-    destinations=['130','111','111']+(['130'] if lead else [])
-    expected=[leg for z in destinations for leg in [('057',z),(z,'057')]]
-    actual=[(e['origin'],e['destination']) for e in r['adventure'] if e['reason']=='travel']
-    assert actual==expected,(actual,expected)
-
-def verify(rows,ids):
+def verify(rows,ids,revivals):
     for idx,uid in enumerate(ids):
         r=rows[uid]
-        verify_travel(r,idx==0)
+        verify_travel(r,idx==0,[death for death in revivals if death['seat']==idx])
         s=r['state']
         if idx==0:
             assert set(s['quests'])=={'1','2','104','105','106','138','139'}
@@ -109,8 +102,10 @@ def run(g):
     assert not ui.errors
     rows=audit.reconcile(g.restored,art/'ledger-after.json')
     assert rows==g.initial
-    verify(rows,g.ids)
+    revivals=getattr(g,'road_revivals',[])
+    verify(rows,g.ids,revivals)
     for p in g.pages:ui.logout(p)
     g.mark('balanced',versions=[v['version'] for v in saved],kills=[v['kills'] for v in rows.values()])
     save(art/'report.json',dict(saved=saved,visited=sorted(g.visited),exits=sorted(g.gates),
-        counts=g.counts,skills=sorted(g.hits),paused=g.failures,errors=ui.errors,events=world.events))
+        counts=g.counts,skills=sorted(g.hits),paused=g.failures,errors=ui.errors,events=world.events,
+        road_revivals=revivals))
