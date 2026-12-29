@@ -22,7 +22,11 @@ const errors={
  NO_POINTS:'没有可用属性点。', ALREADY_CLAIMED:'这份奖励已领取。', STALE_ASSETS:'资产已变更，请核对最新数值。',
  INVALID_ACTION:'无法执行此操作。', INVALID_AMOUNT:'请核对数量与可用余额。', INVALID_SLOT:'目标格不合适，请重新选择。',
  VAULT_FULL:'仓库已满。', WRONG_TEMPLATE:'角色无法使用这件装备。', LEVEL_LOW:'等级不足。', ALREADY_FULL:'当前已满，无需补充。',
- ALREADY_HOME:'你已经在城内。', STALE_QUOTE:'报价已过期，请重新查看。', PRICE_CHANGED:'单价或总价已变，请重新核对。',
+ ALREADY_HOME:'已在回城地点，无需使用回城卷。', STALE_QUOTE:'报价已过期，请重新查看。', PRICE_CHANGED:'单价或总价已变，请重新核对。',
+ CONFIRM_FULL:'已经补满。如仍要消耗一瓶，请先确认。', ITEM_COOLDOWN:'该药还在冷却，主人与出战宠物共用同种药的间隔。',
+ CONFIRM_RETURN:'请先确认回城地点与卷轴。', CONFIRM_DYE:'请先核对发色与消耗。', CONFIRM_EXPIRE:'请先确认清除过期物品。',
+ NOT_EXPIRED:'物品仍在有效期内。', MIX_BOOK_UNAVAILABLE:'仅首次合成且成功率未达 100% 时可用合成之书。',
+ PET_NOT_TEAM:'请选择一只存活的出战宠物。', NOT_PETRIFIED:'请选择口袋里的石化宠物。',
  CONFIRM_RARE:'出售稀有或强化物品须再次确认。', INSUFFICIENT_GOLD:'金币不足。', GOLD_OVERFLOW:'余额将超出上限。',
  PET_DEAD:'宠物待复活。', PET_ALIVE:'宠物仍然存活。', PET_EQUIPPED:'请先卸下宠物装备。', PET_STORED:'请先从仓库取出宠物。',
  NO_ITEM:'背包中缺少所需物品。', NO_RECIPE:'该方向没有开放的配方。', CONFIRM_MIX:'请核对素材与费用后确认。',
@@ -57,12 +61,25 @@ function validWorld(w){
 }
 const natural=n=>Number.isSafeInteger(n)&&n>=0;
 const decimal=n=>typeof n==='string'&&/^(0|[1-9]\d*)$/.test(n);
+function validSupplies(e){
+ if(e.now_ms!==undefined&&!natural(e.now_ms))return false;
+ const timers=e.medicine_ready;
+ if(timers!==undefined&&(!timers||typeof timers!=='object'||Array.isArray(timers)||
+    !Object.entries(timers).every(([k,t])=>e.items[k]?.medicine&&natural(t))))return false;
+ return Object.values(e.items).every(d=>{
+  if(!d||d.no_trade!==undefined&&typeof d.no_trade!=='boolean')return false;
+  if(d.dye_color!==undefined&&(!natural(d.dye_color)||!d.dye_color||d.dye_color>65535))return false;
+  const m=d.medicine;
+  return m===undefined||['hp','mp'].includes(m?.stat)&&natural(m.amount)&&m.amount>0&&natural(m.delay_ms);
+ });
+}
 function validEconomy(g){
  const e=g.economy;
  if(!e)return true;
- if(!decimal(e.bank)||!e.effective||!Array.isArray(e.vault)||!e.gear||!e.items)return false;
+ if(!decimal(e.bank)||!e.effective||!Array.isArray(e.vault)||!e.gear||!e.items||!validSupplies(e))return false;
  const item=i=>i&&typeof i.id==='string'&&i.id&&natural(i.kind)&&natural(i.qty)&&i.qty>0&&
   decimal(e.items[i.kind]?.sell)&&i.qty<=e.items[i.kind].limit&&
+  (i.kind===8178?i.qty===1&&natural(i.expires_at)&&i.expires_at>0:i.expires_at===undefined)&&
   natural(i.upgrade??0)&&(i.upgrade??0)<=10&&natural(i.misses??0)&&
   (!i.upgrade||e.items[i.kind].part&&i.qty===1)&&(!i.misses||i.upgrade>=7&&i.upgrade<10&&i.misses<5);
  const container=items=>items.length<=80&&items.every(i=>item(i)&&natural(i.slot)&&i.slot<80)&&
@@ -106,6 +123,7 @@ function validPets({game:g,pets=[],entities}){
  return visible(pets)&&pets.every(p=>d.list.some(q=>q.id===p.id&&q.place==='team'&&q.slot===p.slot&&q.kind===p.kind))&&
   Object.values(entities||{}).every(peer=>visible(peer.pets||[]))&&
   d.previews.every(r=>validTraining(r.training)&&ids.has(r.main)&&ids.has(r.sub)&&r.main!==r.sub&&natural(r.cost)&&natural(r.chance)&&r.chance<=100&&
+   (r.book_rate_bp===undefined||natural(r.book_rate_bp)&&r.book_rate_bp<=10000)&&
    (!d.techniques||natural(r.rate_bp)&&r.rate_bp<=10000&&Math.floor(r.rate_bp/100)===r.chance&&
     Number.isInteger(r.tier)&&r.tier>=1&&r.tier<=10&&r.heritage?.level===r.level)&&typeof r.allowed==='boolean');
 }
@@ -189,6 +207,7 @@ function serviceFor(action,target,g,contact){
  switch(action){
   case 'buy': case 'sell':return ['shop',action];
   case 'craft': case 'enhance':return ['shop','workshop'];
+  case 'expire_item':return g.economy?.vault?.some(i=>i.id===target)?['storage','storage']:null;
   case 'pet_pocket': case 'pet_team':
    return g.pets?.list?.some(p=>p.id===target&&p.place==='vault')?['storage','storage']:null;
   case 'deposit': case 'withdraw': case 'bank_in': case 'bank_out': case 'pet_vault':return ['storage','storage'];
@@ -553,6 +572,6 @@ class RemakeConnection {
   }
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={advance,checkState,RemakeConnection,validPets,combatFeedback};
+if(typeof module==='object'&&module.exports)module.exports={advance,checkState,RemakeConnection,validPets,validEconomy,combatFeedback};
 else root.RemakeConnection=RemakeConnection;
 })(globalThis);

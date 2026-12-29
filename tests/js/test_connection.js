@@ -276,6 +276,40 @@ test('vault withdrawals need the clerk; ordinary pet changes never carry an NPC 
  assert.equal(requests.at(-1).body.contact_revision,clerk.revision);
 });
 
+test('cleaning a vault ticket requires a clerk revision while a bag ticket is independent',async t=>{
+ const {c,state,requests}=serviceTab(t),s=state(true);
+ s.world.game.economy.vault=[{id:'stored',kind:8178}];
+ s.world.game.bag=[{id:'carried',kind:8178}];
+ c.publish(s);
+ await c.game('expire_item',{target:'stored',confirm:true,contact_revision:42});
+ assert.equal(requests.length,0);
+ await c.npc('open','storage');
+ const clerk=await c.npc('choose','storage','storage');
+ await c.game('expire_item',{target:'stored',confirm:true});
+ assert.equal(requests.at(-1).body.contact_revision,clerk.revision);
+ await c.game('expire_item',{target:'carried',confirm:true,contact_revision:42});
+ assert.equal(requests.at(-1).body.target,'carried');
+ assert.equal(requests.at(-1).body.contact_revision,undefined);
+});
+
+test('the inventory checks expiry, per-kind timers and medicine effects before presenting choices',()=>{
+ const {validEconomy}=require('../../web/src/core/connection.js');
+ const c={npc:'57',cell:[1,1],near:true,quote:'q',expires:1020,lines:[]};
+ const ticket={id:'ticket',kind:8178,slot:4,qty:1,expires_at:1100};
+ const medicine={stat:'mp',amount:5,delay_ms:105};
+ const items={8178:{sell:'0',no_trade:true,limit:1},4374:{sell:'2',medicine,limit:999}};
+ const e={bank:'0',effective:{},vault:[ticket],gear:{},items,shop:c,storage:c,now_ms:2100,medicine_ready:{4374:2122}};
+ const read=patch=>validEconomy({economy:{...e,...patch}});
+ assert.ok(read({}));
+ for(const patch of [{now_ms:-1},{medicine_ready:[]},{medicine_ready:{4374:'2122'}},{medicine_ready:{8178:2111}},
+     {items:{...items,4374:{medicine:{...medicine,stat:'aim'}}}},
+     {items:{...items,4374:{medicine:{...medicine,delay_ms:-1}}}},
+     {items:{...items,807:{dye_color:65536}}},{items:{...items,8115:{no_trade:1}}}])
+  assert.equal(read(patch),false);
+ for(const patch of [{expires_at:0},{expires_at:NaN},{expires_at:undefined},{kind:4374}])
+  assert.equal(read({vault:[{...ticket,...patch}]}),false);
+});
+
 test('stale NPC replies, closes, session resets, expiry and map changes cannot restore a branch',async t=>{
  const {c,state}=serviceTab(t);
  c.publish(state(true));
