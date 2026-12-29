@@ -98,6 +98,7 @@ func (l *lease) gameView() map[string]any {
 		"pets":    pets.View(l.service.atlas, c, a),
 		"economy": economy.View(l.service.atlas, c, a, l.service.now().UnixMilli()),
 		"weapon":  a.Gear["weapon"].Kind, "armor": a.Gear["armor"].Kind,
+		"passage": passageAt(l.service.atlas, c),
 		"version": a.Version, "points": a.Points, "auto": a.Auto, "bag": bag, "grants": a.Grants,
 		"solo": l.solo, "members": l.members, "target": l.target, "rest": l.resting, "message": l.message, "max_hp": combat.MaxHP(c), "max_mp": combat.MaxMP(c), "next_xp": combat.NextXP(c.Level)}
 }
@@ -336,6 +337,10 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		}
 	}
 	switch r.Action {
+	case "passage":
+		if code := passage(s.atlas, &ch, r); code != "" {
+			return failure(409, code)
+		}
 	case "travel":
 		if code := travel(s.atlas, &ch, r); code != "" {
 			return failure(409, code)

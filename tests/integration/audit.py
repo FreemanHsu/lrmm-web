@@ -15,13 +15,13 @@ def accounts_sql(ids, *, recovered=False):
     database = "lrmm_s1_candidate" if recovered else "lrmm_s1_e2e"
     return f"""
     WITH scope AS (
-        SELECT c.id,g.gold,g.experience,a.state,g.level,p.zone,p.x,p.y,p.entry_layer,
+        SELECT c.id,c.head,g.gold,g.experience,a.state,g.level,p.zone,p.x,p.y,p.entry_layer,
           json_build_object('hp',g.hp,'mp',g.mp,'str',g.str,'dex',g.dex,'aim',g.aim,'luck',g.luck) AS stats
         FROM characters c JOIN positions p ON p.character_id=c.id
         JOIN progress g ON g.character_id=c.id JOIN character_assets a ON a.character_id=c.id
         WHERE current_database()='{database}' AND c.id IN (%s)
     )
-    SELECT json_build_object('id',id::text,'wallet',gold::text,'bank',state->>'bank',
+    SELECT json_build_object('id',id::text,'head',head,'wallet',gold::text,'bank',state->>'bank',
         'experience',experience::text,'state',state,'stats',stats,'level',level,
         'map',zone,'cell',json_build_array(x,y),'entry_layer',entry_layer,
         'gp',COALESCE((SELECT json_agg(to_jsonb(l)-'character_id' ORDER BY version)
@@ -111,6 +111,11 @@ def adventure_record(value):
     return record
 
 
+@lru_cache(maxsize=1)
+def passage_catalog():
+    return json.loads((ROOT/'server/content/v010.json').read_bytes())['catalog']['passages']
+
+
 def check(rows):
     seen = set()
     zones = json.loads((ROOT/'server/internal/maps/atlas.json').read_bytes())['zones']
@@ -127,6 +132,14 @@ def check(rows):
                 assert e['origin'] in zones[e['destination']]['travel']
                 delta=sum(g['delta'] for g in r['gp'] if g['version']==e['version'])
                 assert delta==(-40 if e['origin']=='057' else 0)
+            if e['reason']=='passage':
+                route = passage_catalog()[e['origin']]
+                dst, = [d for d in route['choices'] if d['map']==e['destination']]
+                assert [e['cell_x'],e['cell_y']]==dst['cell']
+                cost = 500 if route['item']==170 else 0
+                assert route['cost']==cost
+                assert [g['delta'] for g in r['gp'] if g['version']==e['version']]==([-cost] if cost else [])
+                assert all(x['version']!=e['version'] for x in r['items'])
             if e['reason']=='quest_finish':
                 rewards=[k for ver,k in r['rewards'] if ver==e['version']]
                 assert len(rewards)==1 and rewards[0].startswith('quest:')
@@ -233,6 +246,8 @@ def reconcile(summaries, path, *, read_accounts=accounts):
     for s in summaries:
         r=rows[s['hero']['id']]
         assert r['wallet']==s['hero']['gold'] and r['experience']==s['hero']['experience']
+        if 'head' in r and 'head' in s['hero']:
+            assert r['head']==s['hero']['head']
         for field in ('map','cell','entry_layer','stats','level'):
             assert r[field]==s['hero'][field],field
         for field in ('version','gear','bank','vault','grants','points','auto'):

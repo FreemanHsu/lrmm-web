@@ -43,6 +43,11 @@ func (l *lease) servicePoint(target string) (foot maps.Cell, near, found bool) {
 		stop, ok := a.Stop(c.Map)
 		return stop.Cell, nearStation(a, c), ok
 	}
+	if strings.HasPrefix(target, "passage:") {
+		if p := passageAt(a, c); p != nil && p.Target == target {
+			return p.Foot, p.Near, true
+		}
+	}
 	if id, ok := strings.CutPrefix(target, "quest:"); ok {
 		if point, ok := quests.Contact(c.Map, id); ok {
 			return point, economy.Near(a, c, c.Map, point), true
@@ -69,6 +74,12 @@ func (l *lease) branchAllowed(branch string) bool {
 				"intro4": "intro5", "intro5": "quest",
 			}[l.contact.Branch]
 			return ok && branch == next
+		}
+	}
+	if strings.HasPrefix(target, "passage:") {
+		if p := passageAt(l.service.atlas, l.actor); p != nil && p.Target == target {
+			_, ok := p.choice(branch)
+			return ok
 		}
 	}
 	return strings.HasPrefix(target, "quest:") && branch == "quest"
@@ -195,6 +206,11 @@ func (l *lease) checkService(r Request) string {
 		return l.requireContact("pet", "pet", r.ContactRevision)
 	case "quest_start", "quest_finish":
 		return l.requireContact("quest:"+r.Target, "quest", r.ContactRevision)
+	case "passage":
+		if !strings.HasPrefix(r.NPC, "passage:") {
+			return "NPC_REQUIRED"
+		}
+		return l.requireContact(r.NPC, "to:"+r.Target, r.ContactRevision)
 	case "travel":
 		return l.requireContact("travel", "travel", r.ContactRevision)
 	}

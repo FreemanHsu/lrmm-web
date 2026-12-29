@@ -150,6 +150,9 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if !validGlassesChange(old, c) || !validSupplies(old, head, c) {
 		return rejection("INVALID_ASSETS")
 	}
+	if (c.Reason == "passage") != (c.PassageID != "") || c.Reason == "passage" && !validPassage(zone, previous, int64(gold), old, c) {
+		return rejection("INVALID_ASSETS")
+	}
 	if c.Pickup != "" {
 		before[c.Account] = old
 	}
