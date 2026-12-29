@@ -146,6 +146,7 @@ func ApplyWithRoll(a *maps.Atlas, ch *store.Change, cmd Command, roll func(int) 
 	b.Vault = slices.Clone(b.Vault)
 	b.Gear = stdmaps.Clone(b.Gear)
 	b.Grants = stdmaps.Clone(b.Grants)
+	b.MedicineReady = stdmaps.Clone(b.MedicineReady)
 	var code string
 	if cmd.Action == "craft" || cmd.Action == "enhance" {
 		code = work(a, &next, cmd, roll)
@@ -214,7 +215,7 @@ func apply(a *maps.Atlas, ch *store.Change, cmd Command) string {
 	case "equip", "unequip":
 		return equip(ch, cmd)
 	case "use":
-		return use(a, ch, cmd.Target)
+		return use(a, ch, cmd)
 	case "buy", "sell", "deposit", "withdraw", "bank_in", "bank_out":
 		return trade(a, ch, cmd)
 	default:
@@ -324,13 +325,26 @@ func equip(ch *store.Change, cmd Command) string {
 	return ""
 }
 
-func use(a *maps.Atlas, ch *store.Change, id string) string {
+func use(a *maps.Atlas, ch *store.Change, cmd Command) string {
 	b, c := &ch.Assets, &ch.Hero
-	i := byID(b.Bag, id)
+	i := byID(b.Bag, cmd.Target)
 	if i < 0 || c.Stats.HP <= 0 {
 		return "INVALID_TARGET"
 	}
 	kind := b.Bag[i].Kind
+	if medicine, ok := store.MedicineFor(kind); ok {
+		value, limit, label := &c.Stats.HP, combat.MaxHP(*c), "HP"
+		if medicine.Stat == "mp" {
+			value, limit, label = &c.Stats.MP, combat.MaxMP(*c), "MP"
+		}
+		n, code := ConsumeMedicine(ch, cmd.Target, medicine.Stat, *value, limit, cmd.Confirm)
+		if code != "" {
+			return code
+		}
+		*value += n
+		ch.Op.Result = fmt.Sprintf("使用%s，恢复 %d %s", Name(kind), n, label)
+		return ""
+	}
 	switch kind {
 	case 8344, 8345, 4338, 4339:
 		value, limit, label := &c.Stats.HP, combat.MaxHP(*c), "HP"

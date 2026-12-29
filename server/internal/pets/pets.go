@@ -199,6 +199,7 @@ func Apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 	next.Assets.Pets = slices.Clone(ch.Assets.Pets)
 	next.Assets.Bag = slices.Clone(ch.Assets.Bag)
 	next.Assets.Grants = stdmaps.Clone(ch.Assets.Grants)
+	next.Assets.MedicineReady = stdmaps.Clone(ch.Assets.MedicineReady)
 	if code := apply(atlas, &next, cmd, roll); code != "" {
 		return code
 	}
@@ -294,20 +295,32 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 		if !p.Alive() {
 			return "PET_DEAD"
 		}
+		if cmd.Other != "" && p.Place != "team" {
+			return "PET_NOT_TEAM"
+		}
 		e := Effective(*p, ch.Hero.Level)
-		kind, value, limit, label := 8344, e.HP, e.MaxHP, "HP"
+		kind, value, limit, label, stat := 8344, e.HP, e.MaxHP, "HP", "hp"
 		stored, maximum := &p.HP, p.MaxHP
 		if cmd.Action == "pet_mp" {
-			kind, value, limit, label = 8345, e.MP, e.MaxMP, "MP"
+			kind, value, limit, label, stat = 8345, e.MP, e.MaxMP, "MP", "mp"
 			stored, maximum = &p.MP, p.MaxMP
 		}
-		if value >= limit {
-			return "ALREADY_FULL"
+		var n int
+		if cmd.Other != "" {
+			var code string
+			n, code = economy.ConsumeMedicine(ch, cmd.Other, stat, value, limit, cmd.Confirm)
+			if code != "" {
+				return code
+			}
+		} else {
+			if value >= limit {
+				return "ALREADY_FULL"
+			}
+			if _, ok := economy.TakeOne(a, kind); !ok {
+				return "NO_ITEM"
+			}
+			n = min(economy.RestoreAmount(kind), limit-value)
 		}
-		if _, ok := economy.TakeOne(a, kind); !ok {
-			return "NO_ITEM"
-		}
-		n := min(economy.RestoreAmount(kind), limit-value)
 		*stored = growth.Restore(*stored, maximum, limit, value+n)
 		ch.Op.Result = fmt.Sprintf("%s恢复 %d %s", name, n, label)
 	case "pet_glasses":
