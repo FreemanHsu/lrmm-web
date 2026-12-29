@@ -4,6 +4,21 @@
 'use strict';
 const places={team:'出战',pocket:'口袋',vault:'仓库'};
 const capacity={team:3,pocket:20,vault:80};
+function trainingSummary(r){
+ const t=r.training;
+ if(!t)return [];
+ // Use the server's first reachable thresholds; zero means no such path.
+ const routes=steps=>[['主',steps.main],['副',steps.sub],['双亲各',steps.both]]
+  .filter(([,n])=>n>0).map(([who,n])=>who+'+'+n+'级').join(' / ');
+ const lines=['天赋 '+t.rank+' 阶 · '+t.mp+' MP · 主人 Lv.'+t.owner_required+' 可解限'];
+ const next=routes(t.next_level),rank=routes(t.next_rank);
+ if(next)lines.push('出生下一级 ≥ Lv.'+(r.level+1)+'　'+next);
+ else if(r.level<r.heritage?.limit)lines.push('双亲练至满级也无法提高出生等级。');
+ if(t.rank>=7)lines.push('天赋已满阶。');
+ else if(rank)lines.push('升阶 Lv.'+t.rank*15+' · '+t.next_mp+' MP　'+rank);
+ else lines.push('升阶需合成后再练至 Lv.'+t.rank*15+'。');
+ return lines;
+}
 function mixSummary(data,r){
  const h=r.heritage,t=data.techniques[r.tier-1];
  const remaining=id=>{
@@ -17,6 +32,7 @@ function mixSummary(data,r){
   '均级 '+h.average+' + 培养 '+h.training+' = '+(h.average+h.training)+' · 基础补足 '+h.support+'（上限 '+h.limit+'）',
   '培养进度　主 '+h.main_percent+'%　副 '+h.sub_percent+'%',
   r.level===h.limit?'已达出生等级上限':'升级还需经验　主 '+remaining(r.main)+'　副 '+remaining(r.sub),
+  ...trainingSummary(r),
   r.level===h.limit?'继续培养不会提高出生等级':'升一级后再合　主 Lv.'+r.train_main+' / 副 Lv.'+r.train_sub+' / 双亲 Lv.'+r.train_both,
   '主系合成 '+r.mix_count+' 次 · '+(r.bound?'产物绑定':'可交易')+(r.prior_bound?'（继承此前绑定）':''),
   '成功消耗双亲，经验 +2。'+(r.guaranteed?'':'失败保留双亲，经验 +1，重试 '+r.retry_cost+' GP。'),
@@ -30,8 +46,34 @@ function battle(p){
  return {level:p.effective_level??p.level,hp:p.effective_hp??p.hp,maxHP:p.effective_max_hp??p.max_hp,
   mp:p.effective_mp??p.mp,maxMP:p.effective_max_mp??p.max_mp};
 }
-function levels(p){
- return '实际 Lv.'+p.level+(p.effective_level!=null&&p.effective_level!==p.level?' · 有效 Lv.'+p.effective_level:'');
+function levels(p,showBoth=false){
+ return '实际 Lv.'+p.level+(p.effective_level!=null&&(showBoth||p.effective_level!==p.level)?' · 有效 Lv.'+p.effective_level:'');
+}
+const ownerRequired=p=>p.owner_required??Math.max(1,p.level-2);
+// Mirror combat.enemyStats and combat.strike for a selected monster only.
+// This is the chance per normal strike, not a range or line-of-sight check.
+function combatOdds(p,m){
+ if(!p?.attributes||!Number.isInteger(m?.level)||m.level<1||!(m.hp>0)||m.state==='dead')return {};
+ const foe=4+Math.floor(m.level/3),chance=(aim,dex)=>Math.max(55,Math.min(98,90+2*(aim-dex)));
+ return {hit:chance(p.attributes.aim,foe),dodge:100-chance(foe,p.attributes.dex)};
+}
+function comparison(data,p,ref,enemy){
+ if(!p||!ref||p.id===ref.id)return [];
+ const view=v=>{
+  const e=battle(v),a=v.attributes,odds=combatOdds(v,enemy);
+  return [
+   (v.focus?'['+v.focus+']':'')+petName(data,v.kind),places[v.place]+(v.slot+1)+' · '+(v.sex||'？'),
+   (v.origin||'来源未记')+' · '+v.state,(v.protected?'保护':'未保护')+(v.bound?' · 绑定':' · 未绑定'),
+   v.level+' / '+e.level,v.level>e.level?'Lv.'+ownerRequired(v):'已解限',
+   v.hp+'/'+v.max_hp,v.mp+'/'+v.max_mp,e.hp+'/'+e.maxHP,e.mp+'/'+e.maxMP,
+   (v.iv>0?'+':'')+(v.iv||0)+'%',a.power+' / '+a.dex,a.aim+' / '+a.luck,a.base+'～'+(a.base+a.spread),
+   a.armor,a.reach+' 格 / '+a.cooldown_ms/1000+' 秒',odds.hit==null?'—':odds.hit+'% / '+odds.dodge+'%',
+   v.innate?v.innate.level+' 阶 / '+v.innate.mp+' MP':'—'
+  ];
+ };
+ const current=view(p),baseline=view(ref);
+ return ['宠物','位置','来历','限制','实际/有效','解限主人','实际 HP','实际 MP','出战 HP','出战 MP','成长','力量/敏捷','准确/幸运',
+  '攻击底数','护甲','距离/间隔','命中/回避','天赋/耗魔'].map((key,i)=>[key,current[i],baseline[i]]);
 }
 function attributes(p){
  const a=p.attributes;
@@ -124,7 +166,11 @@ class PetSlots {
      const start=this.drag;this.drag=null;
      this.transfer(start,place,slot);
     };
-    card.ondragend=()=>{if(this.drag)this.setNote('已取消移动。');this.drag=null};
+    card.ondragend=()=>{
+     if(this.drag)this.setNote('已取消移动。');
+     this.drag=null;
+     for(const b of pets.rack?.children||[])delete b.dataset.over;
+    };
     return {card,hp};
    });
    section.append(title,grid);node.append(section);
@@ -387,6 +433,9 @@ class RemakePets {
  }
  name(kind){return petName(this.data,kind)}
  title(p){return (p.focus?'['+p.focus+']':'')+this.name(p.kind)}
+ ownerRequired(p){return ownerRequired(p)}
+ odds(p,enemy){return combatOdds(p,enemy)}
+ comparison(p,ref,enemy){return comparison(this.data,p,ref,enemy)}
  label(p){return places[p.place]+(p.slot+1)+' · '+this.title(p)+(p.sex?' '+p.sex:'')+' '+levels(p)+(p.bound?' · 绑定':'')+
   (p.protected?' · 已保护':'')+(life(p)?'':' · '+(p.state||'待复活'))}
  selected(){return this.data?.list?.find(p=>p.id===this.list.value)}
@@ -600,11 +649,12 @@ class RemakePets {
     return role+' · '+this.label(p)+' · 成长 '+(p.iv||0)+'%';
    };
    this.review.textContent=[parent('主',recipe.main),parent('副',recipe.sub),
-    '→ '+this.name(recipe.kind)+' · '+levels(recipe)+(recipe.bound?' · 产物绑定':''),
+    '→ '+this.name(recipe.kind)+' · '+levels(recipe,true)+(recipe.bound?' · 产物绑定':''),
     '主系合成 '+recipe.mix_count+' 次 · 额外力量 +'+recipe.bonus+' · 个体成长另定',
     '技艺 '+recipe.tier+' · 本次扣除 '+recipe.cost+' GP · 成功率 '+recipe.rate_bp/100+'%',
     recipe.guaranteed?'本次必成。':'失败后同方向重试 '+recipe.retry_cost+' GP，第三次必成。',
-    '成功消耗双亲，产物进入主格。随机失败保留双亲，费用照扣。'].join('\n');
+    '成功消耗双亲，产物进入主格。随机失败保留双亲，费用照扣。',
+    ...trainingSummary(recipe).slice(0,1)].join('\n');
   }
   el('pet-review').hidden=false;el('pet-confirm').focus();
  }
@@ -646,7 +696,8 @@ class RemakePets {
   const e=p&&battle(p);
   set(el('pet-vitals'),p?this.title(p)+' · '+p.state+' · 实际 Lv.'+p.level+' · 经验 '+(p.level>=200?'满级':p.xp+'/'+(p.next_xp??'待同步'))+
    '\n有效 Lv.'+e.level+' · HP '+e.hp+'/'+e.maxHP+'　MP '+e.mp+'/'+e.maxMP+
-   (p.level!==e.level?'\n受主人等级限制 · 实际 HP '+p.hp+'/'+p.max_hp+'　MP '+p.mp+'/'+p.max_mp:'')+
+   (p.level!==e.level?'\n受主人等级限制 · 实际 HP '+p.hp+'/'+p.max_hp+'　MP '+p.mp+'/'+p.max_mp+
+    '\n主人 Lv.'+ownerRequired(p)+' 起可按当前实际等级出战。':'')+
    attributes(p)+
    '\n'+p.role+' · '+p.affinity+' · 成长 '+(p.iv>0?'+':'')+(p.iv||0)+'% · 有效力量修正 '+(p.power_bonus||0)+
    (p.core_pity?'\n核心 '+p.core_rate+'‰ · 第 '+p.core_pity+' 次必出':'\n合成取得')+'\n主系合成 '+(p.mix_count||0)+' 次 · 额外力量 +'+p.bonus+' · '+(p.gear?.kind?'宠物腰带 +3 力量':'未穿腰带')+(p.bound?' · 绑定':' · 未绑定')+
@@ -697,7 +748,7 @@ class RemakePets {
   if(this.pending&&(!care||this.pending!==token||op?.id))this.cancel();
   const required=r?.main_required_level&&r?.sub_required_level?
    '主宠需 Lv.'+r.main_required_level+' · 副宠需 Lv.'+r.sub_required_level+'（按实际等级）\n':'';
-  set(el('pet-preview'),r?required+'→ '+this.name(r.kind)+' '+levels(r)+' · 额外力量 +'+r.bonus+
+  set(el('pet-preview'),r?required+'→ '+this.name(r.kind)+' '+levels(r,true)+' · 额外力量 +'+r.bonus+
    '\n'+mixSummary(data,r)+'\n'+(r.reason||(!care?'请先和合成助手或阿澜交谈。':'双亲符合条件。成功后个体成长另定。')):
    !this.main.value||!this.sub.value?'先选主宠，再选副宠。':this.main.value===this.sub.value?'请选择两只不同的宠物。':'此方向暂无可用配方。');
   allow('mix',care&&token&&!this.pending);
@@ -705,6 +756,6 @@ class RemakePets {
   set(el('pet-status'),w.player.gold+' GP · '+state+(op?.note||'等待操作'));
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={mixSummary,RemakePets,PetSlots,destination,preview,signature};
+if(typeof module==='object'&&module.exports)module.exports={mixSummary,trainingSummary,combatOdds,comparison,RemakePets,PetSlots,destination,preview,signature};
 else root.RemakePets=RemakePets;
 })(globalThis);

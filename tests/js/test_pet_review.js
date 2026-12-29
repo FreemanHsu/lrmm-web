@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {RemakePets}=require('../../web/src/gameplay/pets.js');
+const {RemakePets,trainingSummary,combatOdds,comparison}=require('../../web/src/gameplay/pets.js');
 const {lineage}=require('../../web/src/gameplay/collection.js');
 
 function sample(){
@@ -91,4 +91,51 @@ test('protecting either parent invalidates an open review and manual parent sele
   ui.asParent(ui.main);ui.asParent(ui.sub);
   assert.deepEqual([ui.main.value,ui.sub.value],['','']);
  }
+});
+
+test('estimates use live enemy levels, clamp both rolls and keep raw attributes distinct',()=>{
+ const p={attributes:{aim:7,dex:4}},m={level:1,hp:15};
+ for(const target of [null,{...m,hp:0},{...m,state:'dead'}])assert.deepEqual(combatOdds(p,target),{});
+ assert.deepEqual(combatOdds(p,m),{hit:96,dodge:10});
+ assert.deepEqual(combatOdds(p,{...m,level:3}),{hit:94,dodge:8});
+ assert.deepEqual(combatOdds(p,{...m,level:100}),{hit:55,dodge:2});
+ assert.deepEqual(combatOdds({attributes:{aim:120,dex:120}},m),{hit:98,dodge:45});
+});
+
+test('comparison keeps owner projection separate from actual vitals and binding from protection',()=>{
+ const {ui}=sample(),[a,b]=ui.data.list;
+ for(const p of [a,b])Object.assign(p,{max_hp:80,mp:23,max_mp:30,state:'存活',
+  attributes:{power:19,dex:4,aim:7,luck:3,base:8,spread:2,armor:5,reach:2,cooldown_ms:1250}});
+ Object.assign(a,{effective_level:8,effective_hp:9,effective_max_hp:34,effective_mp:9,effective_max_mp:12,protected:true});
+ const rows=comparison(ui.data,a,b,{level:1,hp:15});
+ const values=key=>rows.find(row=>row[0]===key).slice(1);
+ assert.deepEqual(values('限制'),['保护 · 未绑定','未保护 · 绑定']);
+ assert.deepEqual(values('实际/有效'),['70 / 8','71 / 71']);
+ assert.deepEqual(values('解限主人'),['Lv.68','已解限']);
+ assert.deepEqual(values('实际 HP'),['19/80','17/80']);
+ assert.deepEqual(values('出战 HP'),['9/34','17/80']);
+ assert.deepEqual(values('出战 MP'),['9/12','23/30']);
+ assert.deepEqual(values('命中/回避'),['96% / 10%','96% / 10%']);
+ assert.deepEqual(comparison(ui.data,a,{...a}),[]);
+});
+
+test('the first reachable birth level and rank are quoted separately and expire on change',()=>{
+ const {ui,calls}=sample(),r=ui.data.previews[0];
+ const t=r.training={rank:2,owner_required:27,mp:10,next_mp:16,
+  next_level:{main:2,sub:0,both:1},next_rank:{main:2,sub:0,both:1}};
+ r.level=29;r.effective_level=8;
+ const lines=trainingSummary(r).join('\n');
+ assert.match(lines,/天赋 2 阶 · 10 MP · 主人 Lv.27/);
+ assert.match(lines,/出生下一级 ≥ Lv.30.*主\+2级 \/ 双亲各\+1级/);
+ assert.match(lines,/升阶 Lv.30 · 16 MP/);
+ assert.doesNotMatch(lines,/副\+0/);
+ ui.mix(false);
+ assert.match(ui.review.textContent,/实际 Lv.29 · 有效 Lv.8/);
+ assert.match(ui.review.textContent,/主人 Lv.27/);
+ t.next_level.both++;ui.mix(true);assert.deepEqual(calls,[]);
+ t.next_rank=t.next_level={main:0,sub:0,both:0};t.next_mp=0;
+ assert.match(trainingSummary(r).join('\n'),/合成后再练至 Lv.30/);
+ t.rank=7;r.level=r.heritage.limit;
+ assert.match(trainingSummary(r).join('\n'),/已满阶/);
+ assert.doesNotMatch(trainingSummary(r).join('\n'),/升阶|下一级|\+0级/);
 });

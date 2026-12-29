@@ -413,14 +413,18 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
  font:11px/15px sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .classic #pet-profile:before{content:'';position:absolute;inset:280px 18px 179px;background:#cec4ae}
-#profile-state,#profile-progress,#profile-reference{left:21px;width:177px}
+#profile-state,#profile-progress,#profile-reference{left:21px;width:170px}
 #profile-state{top:284px}
 #profile-progress{top:307px}
-#profile-reference{top:331px;color:#684114}
+.classic #battle-panel #window-pets #profile-reference{
+ position:absolute;top:325px;width:177px;height:24px;border:0;box-shadow:none;
+ padding:0;white-space:nowrap;overflow:hidden;background:transparent;color:#684114;text-shadow:none;
+}
+.classic #battle-panel #window-pets #profile-reference:enabled{text-decoration:underline;text-underline-offset:3px}
 .classic #pet-profile :is(#profile-state,#profile-progress,#profile-reference){text-align:left;text-overflow:ellipsis}
 #profile-speed,#profile-potential{top:282px;left:192px;width:92px}
 #profile-potential{top:301px}
-#profile-pin{position:absolute;left:203px;top:324px;width:78px;height:29px}
+#profile-pin{position:absolute;left:203px;top:325px;width:78px;height:24px}
 #pet-parent-rack{
  position:absolute;top:353px;left:21px;width:261px;display:grid;gap:3px;
  grid-template-columns:repeat(2,minmax(0,1fr)) 37px 60px;
@@ -443,8 +447,8 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 .classic #battle-panel #window-pets #pet-top{
  top:29px;left:163px;width:46px;height:17px;color:#ffebbb;background:#31494a;font-size:11px;
 }
-.classic #pet-profile span.compared.dense{font-size:10px;letter-spacing:-.6px}
 .classic #pet-profile span.compared{font-size:11px;letter-spacing:-.35px}
+.classic #pet-profile span.dense{font-size:10px;letter-spacing:-.6px}
 #pet-links{display:flex;gap:4px;margin:3px 0 8px}
 .classic #battle-panel #pet-links button{flex:1;padding-inline:3px}
 .classic #battle-panel #window-pets :is(#pet-slots-vault,#pet-groups){
@@ -453,6 +457,18 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 .classic #battle-panel #window-pets :is(#pet-vitals,#pet-preview){
  background:#f3ecd8;border:1px solid #938367;border-radius:2px;
 }
+.classic #battle-panel #window-pets #pet-preview{font:12px/17px sans-serif;padding:5px 6px}
+#pet-comparison{
+ width:100%;margin:0 0 12px;table-layout:fixed;border-collapse:collapse;
+ font:12px/18px sans-serif;font-variant-numeric:tabular-nums;text-align:center;
+ background:#f3ecd8;overflow-wrap:anywhere;
+}
+#pet-comparison caption,#pet-comparison thead{color:#fff3c6;background:#384f50}
+#pet-comparison caption{padding:4px 0}
+#pet-comparison :is(th,td){border:1px solid #938367;padding:1px}
+#pet-comparison th:first-child{width:66px}
+#pet-comparison tbody th{background:#e4dcc6;font-weight:normal}
+#pet-comparison tbody td:nth-child(2){font-weight:bold;color:#1e4c46}
 .classic #battle-panel #window-pets #pet-slots details{
  position:absolute;margin:0;padding:0;background:none;border:0;
 }
