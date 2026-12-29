@@ -63,3 +63,11 @@ func Inherit(main, sub, result, levelA, levelB int) Inheritance {
 	limit := min(MaxLevel, z+25)
 	return Inheritance{avg, m, n, training, support, limit, min(limit, avg+training+support)}
 }
+
+// BookRate returns zero when a book must not be spent.
+func BookRate(base, misses int) int {
+	if base <= 0 || base >= 10000 || misses != 0 {
+		return 0
+	}
+	return min(10000, (base*130+99)/100)
+}

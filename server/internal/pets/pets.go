@@ -289,6 +289,7 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 			if !ok {
 				return "NO_ITEM"
 			}
+			ch.ScrollTarget = p.ID
 			p.Bound = p.Bound || scroll.Bound
 			ch.Op.Result = "使用卷轴复活" + name
 			if scroll.Kind == 8115 {

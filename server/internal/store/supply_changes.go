@@ -24,7 +24,7 @@ func consumedItem(before, after []Item) (Item, bool) {
 
 func validSupplies(old Assets, head int, c Change) bool {
 	a := c.Assets
-	if !validPassChange(old, c) || !validExpeditionGrant(old, c) {
+	if (c.Reason == "pet_scroll") != (c.ScrollTarget != "") || !validPassChange(old, c) || !validExpeditionGrant(old, c) {
 		return false
 	}
 	wantHead, ready := head, old.MedicineReady
@@ -41,7 +41,7 @@ func validSupplies(old Assets, head int, c Change) bool {
 			}
 			wantHead = DyeColor(x.Kind)
 		case x.Kind == 8115 || x.Kind == 434:
-			if c.Reason != "pet_scroll" {
+			if c.Reason != "pet_scroll" || !validScroll(old.Pets, a.Pets, c.ScrollTarget, x) {
 				return false
 			}
 		case x.Kind == 431 || x.Kind == 8593:
@@ -143,4 +143,27 @@ func validPassChange(old Assets, c Change) bool {
 		return ok && fromVault == x && slices.Equal(old.Bag, c.Assets.Bag)
 	}
 	return false
+}
+
+// Exactly one selected pet changes. A bound scroll must bind even an
+// otherwise tradeable core, including on a protected pocket companion.
+func validScroll(old, next []Pet, target string, scroll Item) bool {
+	if len(old) != len(next) || target == "" {
+		return false
+	}
+	found := false
+	for i, p := range old {
+		if p.ID == target {
+			if found || p.Alive() || p.Place == "vault" || scroll.Kind == 8115 && (p.Place != "pocket" || !p.Petrified) {
+				return false
+			}
+			p.HP, p.MP, p.Petrified = p.MaxHP, p.MaxMP, false
+			p.Bound = p.Bound || scroll.Bound
+			found = true
+		}
+		if next[i] != p {
+			return false
+		}
+	}
+	return found
 }

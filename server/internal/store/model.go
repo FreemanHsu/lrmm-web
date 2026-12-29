@@ -176,7 +176,8 @@ type Drop struct {
 // Change describes one character's post-step state with its pre-step asset version.
 type Change struct {
 	// Resolved instance proved to the NPC. No client-selected expiry or charge.
-	PassageID string `json:"-"`
+	PassageID    string `json:"-"`
+	ScrollTarget string `json:"-"`
 	// Milliseconds of active duty since the last checkpoint, by gear ID.
 	PetWear map[string]int `json:"-"`
 	// Resolved owner instance, never deserialized from a request.

@@ -127,9 +127,7 @@ func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) previ
 	if v.Guaranteed {
 		v.RateBP = 10000
 	}
-	if v.Misses == 0 && v.RateBP < 10000 {
-		v.BookRateBP = min(10000, (v.RateBP*130+99)/100)
-	}
+	v.BookRateBP = growth.BookRate(v.RateBP, v.Misses)
 	v.Chance = v.RateBP / 100
 	// Price the exact same wallet copy for the preview, a failed roll,
 	// and the eventual successful mix. The optional book is priced separately.

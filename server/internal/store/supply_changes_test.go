@@ -126,3 +126,28 @@ func TestDyeAndPassAtomic(t *testing.T) {
 		t.Fatal("expired pass not cleared")
 	}
 }
+
+func TestScrollRequiresExactPetAndBinding(t *testing.T) {
+	first := Pet{ID: "first", Place: "pocket", Petrified: true, Protected: true, HP: 15, MaxHP: 15, MP: 4, MaxMP: 4}
+	second := first
+	second.ID = "second"
+	second.Slot = 1
+	old := []Pet{first, second}
+	scroll := Item{ID: "scroll", Kind: 8115, Bound: true}
+	next := slices.Clone(old)
+	if validScroll(old, next, "first", scroll) {
+		t.Fatal("nothing revived")
+	}
+	next[0].Petrified = false
+	if validScroll(old, next, "first", scroll) {
+		t.Fatal("lost binding")
+	}
+	next[0].Bound = true
+	if validScroll(old, next, "second", scroll) || !validScroll(old, next, "first", scroll) {
+		t.Fatal("wrong beneficiary")
+	}
+	next[0].Protected = false
+	if validScroll(old, next, "first", scroll) {
+		t.Fatal("lost protection")
+	}
+}

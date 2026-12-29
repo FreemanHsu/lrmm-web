@@ -32,3 +32,20 @@ func TestDurableBookPayments(t *testing.T) {
 		t.Fatal("charged book on retry")
 	}
 }
+
+func TestMixCostAndGuaranteedBook(t *testing.T) {
+	old := Assets{Bag: []Item{{ID: "book", Kind: 3316, Qty: 1, Bound: true}}, Pets: []Pet{{ID: "a", Kind: 2}, {ID: "b", Kind: 85}}, MixXP: map[int]int{1: 28}, BoundGold: 100}
+	ids := [2]string{"a", "b"}
+	next := Assets{MixMiss: map[string]int{"2+85": 1}}
+	if _, ok := mixPayment(old, next, "2+85", 1); ok {
+		t.Fatal("miss on certain book attempt")
+	}
+	if validMixCharge(old, next, ids, 100, 1) || !validMixCharge(old, next, ids, 100, 0) {
+		t.Fatal("first attempt fee")
+	}
+	old.MixMiss = next.MixMiss
+	next.BoundGold = 75
+	if validMixCharge(old, next, ids, 100, 0) || !validMixCharge(old, next, ids, 100, 75) {
+		t.Fatal("retry fee")
+	}
+}

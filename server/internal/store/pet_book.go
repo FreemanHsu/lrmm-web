@@ -193,8 +193,9 @@ func mixPayment(old, next Assets, key string, tier int) (bound, ok bool) {
 	if slices.Equal(old.Bag, next.Bag) {
 		return false, true
 	}
-	if len(old.Bag) != len(next.Bag)+1 || old.MixMiss[key] != 0 ||
-		tuning.Scale(growth.TechniqueAt(tier, old.MixXP).Rate, tuning.Current().FusionPercent) >= 10000 {
+	rate := tuning.Scale(growth.TechniqueAt(tier, old.MixXP).Rate, tuning.Current().FusionPercent)
+	book := growth.BookRate(rate, old.MixMiss[key])
+	if len(old.Bag) != len(next.Bag)+1 || book == 0 || book == 10000 && next.MixMiss[key] > 0 {
 		return false, false
 	}
 	for i, x := range old.Bag {
@@ -204,4 +205,26 @@ func mixPayment(old, next Assets, key string, tier int) (bound, ok bool) {
 		return x.Bound, x.Kind == 3316 && x.Qty == 1 && slices.Equal(old.Bag[i+1:], next.Bag[i:])
 	}
 	return false, false
+}
+
+// Recompute the price using the published direction and pre-attempt state.
+// The first miss must pay full price; a successful retry still pays 25%.
+func validMixCharge(old, next Assets, parents [2]string, wallet, balance int64) bool {
+	var kinds [2]int
+	for _, p := range old.Pets {
+		for i, id := range parents {
+			if p.ID == id {
+				kinds[i] = p.Kind
+			}
+		}
+	}
+	cost := tuning.Scale(content.RecipePrice(kinds), tuning.Current().MixPercent)
+	if old.MixMiss[content.RecipeDirections[kinds]] > 0 {
+		cost = tuning.Scale(cost, 25)
+	}
+	bound := old.BoundGold
+	if int64(bound) > balance {
+		bound -= min(bound, cost)
+	}
+	return cost > 0 && wallet-balance == int64(cost) && next.BoundGold == bound
 }
