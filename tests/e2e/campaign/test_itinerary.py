@@ -17,6 +17,45 @@ class FieldSupplies(unittest.TestCase):
 
 
 class CampaignScope(unittest.TestCase):
+    def test_practice_walk_crosses_individual_gates_and_avoids_the_north_shortcut(self):
+        from tests.e2e.campaign import practice
+        for origin,dest in [('025','057'),('002','057'),('057','023'),('059','063')]:
+            stages=[]
+            p=object()
+            g=SimpleNamespace(a=p,pages=[p],mark=Mock())
+            def current(p):return stages[-1] if stages else origin
+            def approach(g,p,src,gate):
+                self.assertEqual(src,current(p))
+                self.assertNotEqual({src,gate['to']},{'006','002'})
+            def arrive(g,p,src,target,cell):
+                self.assertEqual(current(p),target)
+                self.assertEqual(g.practice_leg[2]['arrival']['cell'],cell)
+                return {'layer':str(g.practice_leg[2]['arrival']['layer'])}
+            with patch.object(practice,'zone',side_effect=current),patch.object(practice,'rejoin'), \
+                    patch.object(practice,'approach_gate',side_effect=approach) as guard, \
+                    patch.object(practice.world,'nav',side_effect=lambda page,z:stages.append(z)), \
+                    patch.object(practice,'arrival',side_effect=arrive):
+                practice.walk(g,dest)
+            self.assertEqual(stages[-1],dest)
+            self.assertEqual(len(stages),guard.call_count)
+            self.assertGreater(guard.call_count,1)
+            self.assertIsNone(g.practice_leg)
+
+    def test_practice_leg_rechecks_the_landing_without_replaying_travel(self):
+        from tests.e2e.campaign import practice
+        p=object()
+        src,gate=practice.retrace('003','057')[0]
+        g=SimpleNamespace(a=p,pages=[p],mark=Mock(),practice_leg=(p,src,gate))
+        with patch.object(practice,'zone',return_value='057'),patch.object(practice,'rejoin') as recover, \
+                patch.object(practice.world,'nav') as nav,patch.object(practice,'arrival',
+                side_effect=[{'layer':254},{'layer':gate['arrival']['layer']}]):
+            with self.assertRaises(AssertionError):practice.walk(g,'057')
+            self.assertEqual(g.practice_leg,(p,src,gate))
+            practice.walk(g,'057')
+            self.assertIsNone(g.practice_leg)
+            nav.assert_not_called()
+            recover.assert_called_with(g,[p],'003','057')
+
     def test_real_gates_and_station_returns_are_not_revivals(self):
         from tests.e2e.campaign import explore
         p=Mock()
