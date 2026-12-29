@@ -76,7 +76,16 @@ func TestItemSaveIndex(t *testing.T) {
 			t.Fatal("unsafe save transition", saved, err)
 		}
 	}
-	for _, k := range []int{4367, 3705, 8178, 3316, 808} {
+	for _, k := range []int{3316, 8115, 8593} {
+		item := store.Item{ID: "present", Kind: k, Bound: true, Qty: 1}
+		if ix.canRead(store.Assets{Bag: []store.Item{item}}) != nil ||
+			ix.canRead(store.Assets{Vault: []store.Item{item}}) != nil ||
+			old.canRead(store.Assets{Vault: []store.Item{item}}) == nil ||
+			ix.drop(k, 1) || old.drop(k, 1) {
+			t.Fatal("grant-only item provenance", k)
+		}
+	}
+	for _, k := range []int{4367, 3705, 8178, 170, 808} {
 		if !ix.drop(k, 1) || old.drop(k, 1) {
 			t.Fatal("missing ground item capability", k)
 		}

@@ -330,6 +330,12 @@ func (b *Build) CheckSave(ctx context.Context, conn *pgxpool.Conn) error {
 }
 
 func (ix *saveIndex) drop(kind, qty int) bool {
+	// These are credited only by the one-time expedition grant. A live
+	// drop would pass the inventory shape check but could never be picked up.
+	switch kind {
+	case 3316, 8115, 8593:
+		return false
+	}
 	if !ix.supportsItem(kind) {
 		return false
 	}
@@ -347,7 +353,13 @@ func (ix *saveIndex) supportsItem(kind int) bool {
 		return ix.profile != "" && ix.absolute[kind] == store.PassLifetimeMS
 	}
 	if kind == 3316 {
-		return ix.profile != "" && ix.book["item"] == 3316 && ix.book["percent"] == 130 && ix.book["attempt"] == 1
+		return ix.profile != "" && ix.expedition[kind] == 1 && ix.book["item"] == 3316 && ix.book["percent"] == 130 && ix.book["attempt"] == 1
+	}
+	if kind == 8115 || kind == 8593 {
+		return ix.profile != "" && ix.expedition[kind] > 0
+	}
+	if kind == 170 {
+		return ix.profile != "" && len(ix.layers253) != 0
 	}
 	if m, ok := store.MedicineFor(kind); ok {
 		d := ix.items[kind].Medicine
