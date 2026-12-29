@@ -111,21 +111,30 @@ def near(p, kind, enemy):
 
 
 def reachable_controls(p):
-    for width, height in [(1024, 768), (1360, 920)]:
-        p.set_viewport_size(dict(width=width, height=height))
-        p.wait_for_timeout(200)
-        for name in ('game-rest', 'battle-stop', 'innate-1', 'innate-2', 'innate-3', 'skill-mode'):
+    def check(width, mode, controls):
+        for name in controls:
             covered = p.locator('#' + name).evaluate("""n=>{
                 const r=n.getBoundingClientRect();
                 const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
                 return n.contains(hit)?null:(hit?.id||hit?.tagName||'outside');
             }""")
-            assert not covered, (name, width, covered)
-        ui.shot(p, f'skill-{width}')
-    p.locator('#skill-mode').click()
-    assert p.locator('#skill-list').is_visible()
-    p.locator('#skill-mode').click()
-    assert not p.locator('#skill-list').is_visible()
+            assert not covered, (name, width, mode, covered)
+        # The combat strip fades when idle. Show it in the evidence too.
+        p.locator('#game-rest').hover()
+        ui.shot(p, f'{mode}-{width}')
+        record('controls reachable', width=width, mode=mode, controls=list(controls))
+
+    actions = ('game-rest', 'battle-stop')
+    for width, height in [(1024, 768), (1360, 920)]:
+        p.set_viewport_size(dict(width=width, height=height))
+        p.wait_for_timeout(200)
+        check(width, 'skill', actions + ('innate-1', 'innate-2', 'innate-3', 'skill-mode'))
+        p.locator('#skill-mode').click()
+        assert p.locator('#skill-list').is_visible()
+        p.wait_for_timeout(100)
+        check(width, 'skill-full', actions)
+        p.locator('#skill-mode').click()
+        assert not p.locator('#skill-list').is_visible()
     command(p, 'game-rest')
     assert p.locator('#game-rest').inner_text() == '起身'
     command(p, 'game-rest')
