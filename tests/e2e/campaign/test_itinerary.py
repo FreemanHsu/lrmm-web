@@ -16,6 +16,18 @@ class FieldSupplies(unittest.TestCase):
 
 
 class CampaignScope(unittest.TestCase):
+    def test_full_pocket_preserves_live_pets_owls_and_product_slot(self):
+        from tests.e2e.campaign.cores import deposits
+        roster=[dict(id=i,place='pocket',kind='101',state='石化') for i in range(20)]
+        roster[0]['state']='正常'
+        roster[1]['kind']='193'
+        roster[2]['kind']='197'
+        self.assertEqual(deposits(roster[:17],3),[])
+        roster.extend(dict(place='vault',slot=str(i)) for i in range(16))
+        self.assertEqual(deposits(roster,3),[(3,16),(4,18),(5,19)])
+        roster.extend(dict(place='vault',slot=str(i)) for i in range(16,80))
+        with self.assertRaises(AssertionError):deposits(roster,2)
+
     def test_travel_keeps_every_paid_and_free_leg_after_replay(self):
         from tests.e2e.campaign.reconcile import verify_travel
         rows=[dict(reason='travel',origin=a,destination=b) for dest in ['130','111','111','130']

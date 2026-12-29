@@ -1,17 +1,21 @@
 """Late-game gathering, the second recipe and return trips on the same login."""
 from tests.e2e.campaign.campaign import (ui,world,pets,market,battle,level,fight,farm,buy,use,mana,skill)
 from tests.e2e.campaign.adventure import KEYS, spell_target
+from tests.e2e.campaign.cores import reserve
 from tests.e2e.campaign.explore import normal,zone
 from tests.e2e.windows import counter, expose, station
 
 def owls(g):
     a=g.a
     if zone(a)!='023':
+        g.walk('057')
+        reserve(g,2)
         g.walk('023')
-    g.move(34,173)
     def find(kind):
         return next((p for p in pets.roster(a) if p['kind']==str(kind) and p['place']=='pocket'),None)
     for kind in [193,197]:
+        # The old entry at (34,173) is more than a hundred cells from
+        # today's habitats. Start on the published patrol when necessary.
         farm(g,kind,lambda:find(kind),25)
         g.mark('owl material',kind=kind,kills=g.counts.get(kind,0))
     main,sub=find(197),find(193)

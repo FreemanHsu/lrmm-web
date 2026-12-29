@@ -1,5 +1,6 @@
 """Seven-stage journal, representative casts and ordinary fusion."""
 from tests.e2e.windows import dismiss, expose, walk_to
+from tests.e2e.campaign.cores import reserve
 from tests.e2e.campaign.campaign import (
     PATROLS, battle, farm, fight, level, mana, market, patrol, pets, quest, skill, submit, train, ui, use, world,
 )
@@ -227,6 +228,9 @@ def deeper(g):
         farm(g,214,lambda:market.count(a,180)==1)
         finish_quest(g,106)
     if world.state(a)['map']!='057':pets.home(a)
+    if quest(a,139)['state']!='2':
+        # One prize core, then two simultaneous pocket slots for 2 + 85.
+        reserve(g,3)
     finish_quest(g,139,True)
     assert pets.byid(a,g.reward_bird)['kind']=='101'
     assert all(quest(a,q)['state']=='2' for q in (1,2,138,139,104,105,106))
