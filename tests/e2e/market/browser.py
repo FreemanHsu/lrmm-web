@@ -7,6 +7,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from tests.e2e.combat import browser as battle
+from tests.e2e.market import shelves18
 from tests.e2e.windows import counter, dismiss, expose, panels, walk_to
 from tests.integration import audit
 
@@ -136,7 +137,13 @@ def inventory(p):
     record('split merge move sort full health')
 
 
-def shop(p):
+def stock_snapshot(p):
+    response = p.context.request.get(ui.BASE + '/api/state')
+    assert response.status == 200
+    return response.json()['world']
+
+
+def shop(p, *, check_phase18=False):
     counter(p, 'shop', 'sell')
     balance=gold(p)
     n=count(p,5917)
@@ -164,9 +171,21 @@ def shop(p):
     record('rare sale', before=balance,after=gold(p))
     hp,mp=count(p,8344),count(p,8345)
     counter(p)
+    order = {}
+    if check_phase18:
+        prior = stock_snapshot(p)
+        controls = p.locator('#shop-buy input[data-slot]').evaluate_all("""nodes=>nodes.map(n=>{
+            const b=n.parentElement.querySelector('button');
+            if(!b || b.dataset.slot!==n.dataset.slot || b.dataset.kind!==n.dataset.kind) return null;
+            return {slot:Number(n.dataset.slot),kind:Number(n.dataset.kind),price:n.dataset.price,maximum:Number(n.max)};
+        })""")
+        shelves18.counter('057', prior['game']['economy']['shop'], controls)
+        record('057 shared and regional shelves', shared=62, regional=len(controls)-62)
     for slot,qty in [(0,2),(1,3),(3,1)]:
         basket(p,slot,qty)
     def lose(route):
+        if check_phase18:
+            order.update(route.request.post_data_json)
         response=route.fetch()
         assert response.status==200
         route.abort()
@@ -179,17 +198,32 @@ def shop(p):
     record('lost purchase receipt recovered')
     assert count(p,8344)==hp+3 and count(p,8345)==mp+3
     assert gold(p)==balance+55-125
+    if check_phase18:
+        bound = shelves18.purchase(prior, stock_snapshot(p), order, replay)
+        record('exact old slots after replay', lines=order['lines'], bound=bound, version=replay['version'])
     record('batch purchase',after=gold(p))
     ui.shot(p,'shop')
 
 
-def storage(p):
+def storage(p, *, check_phase18=False):
+    def move(amount, *, withdraw=False):
+        if not check_phase18:
+            return transfer(p, 8344, amount, withdraw=withdraw)
+        prior = stock_snapshot(p)
+        with p.expect_response(ui.BASE + '/api/game') as event:
+            transfer(p, 8344, amount, withdraw=withdraw)
+        response = event.value
+        assert response.status == 200
+        request = response.request.post_data_json
+        shelves18.storage(prior, stock_snapshot(p), request, response.json(), withdraw=withdraw)
+        record('exact legacy stack transfer', direction=request['action'], units=amount, item=request['target'])
+
     counter(p, 'storage')
     before=gold(p)
     hp=count(p,8344)
-    transfer(p,8344,3)
+    move(3)
     assert count(p,8344)==hp-3 and count(p,8344,'vault-left')==3
-    transfer(p,8344,1,withdraw=True)
+    move(1,withdraw=True)
     assert count(p,8344)==hp-2 and count(p,8344,'vault-left')==2
     fill(p,'bank-amount',300)
     command(p,'bank-in')
@@ -233,6 +267,8 @@ def patrol_023(p, kind):
 
 
 def run(browser):
+    regional = shelves18.publication(ROOT / 'server/content/v010.json')
+    record('published phase 18 shelves', shared=62, regional=regional)
     pages,ids=[],[]
     for i,key in enumerate('ABCD'):
         p=world.page(browser)
@@ -286,8 +322,8 @@ def run(browser):
         choose(p,431)
         command(p,'item-use')
         world.wait(p,map='057',cell='91,110')
-    shop(seller)
-    storage(seller)
+    shop(seller, check_phase18=True)
+    storage(seller, check_phase18=True)
     saved=[summary(p) for p in pages]
     subprocess.run(['server/s1','restart','e2e'],check=True,timeout=120)
     for i,p in enumerate(pages):
