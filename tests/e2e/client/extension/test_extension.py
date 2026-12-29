@@ -8,10 +8,15 @@ from unittest.mock import patch
 import os
 
 from . import build, deploy, evidence
-from ..source_catalog import prior_edition
+from ..source_catalog import prior_edition, fingerprint, strip_items
 
 
 HEAD_EDITIONS = {
+    'old': '0902c77cf6fc257556cefe5deff90ebd8f3d22c3a1a67a2b609c6e7b7500c7f6',
+    'new': '8dcd0e5af432651f5d1a7b60a0e11eb19974460cf42cb24096341a919ea08260',
+    'read': 'cfa9278de5b2bdd1560e504b112ef8f447559b9e1eb4b3a87dd7b30b75e813aa',
+}
+EDITION_17 = {
     'old': '7509fafc598d63a155c10f53553ec9ed166d7157576fc9eee74136d76aac1e38',
     'new': '65c2b9e369eb3fe6d1ed66e9d5366fac409d5fe6e364e182744e0a2c5fba754b',
     'read': 'bf015ad311ef6b8a71cd0739b5ae954c6bf218eeb66e222bc1fa6b42f8793e6a',
@@ -100,6 +105,9 @@ class EditionTest(unittest.TestCase):
             self.assertEqual(list(folder.iterdir()), [])
             editions = build.source_catalogs(folder)
             self.assertEqual({tag:pub['id'] for tag,pub in editions.items()}, HEAD_EDITIONS)
+            for tag, copy18 in copy.deepcopy(editions).items():
+                strip_items(copy18)
+                self.assertEqual(fingerprint(copy18['catalog']), EDITION_17[tag])
             prior = {tag:prior_edition(pub) for tag,pub in editions.items()}
             self.assertEqual(prior['read']['id'],deploy.READ)
             self.assertEqual((prior['old']['id'],prior['new']['id']),(deploy.OLD,deploy.NEW))

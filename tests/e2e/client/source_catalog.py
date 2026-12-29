@@ -6,7 +6,8 @@ import json
 from .lab import CONTENT, ROOT
 
 CATALOG = ROOT/'server/content/v010.json'
-HEAD_CONTENT = '7d411868069c0a0991daeaef81d24acf0ba6e6bed81a3258e357ff1f909117cd'
+HEAD_CONTENT = 'e7626c9c721f11eac13c7f6776cec1f3d45f901a8c7149e81e6ff8378c466556'
+PHASE_17 = '7d411868069c0a0991daeaef81d24acf0ba6e6bed81a3258e357ff1f909117cd'
 PHASE_16 = '2442f5ffd93d1dd0daf2b493aded5780f19a36db5badf27272c98f6d2a8d6808'
 PHASE_16_AB = '9b6b7a552fa8a33c5506d397fc8b9cdbee737dfc37ab90289b9f318e016183be'
 PHASE_15 = '2ab45d5647b2383ccc7d5f13995e83347e2747b5264a3595fbca6a5fa5129563'
@@ -19,6 +20,43 @@ def fingerprint(catalog):
     return sha256(json.dumps(catalog, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
 
 
+ITEMS_18 = {170, 358, 359, 360, 362, 806, 807, 808, 3316, 3704, 3705,
+            4366, 4367, 4368, 4370, 4374, 4375, 4376, 4379, 4381,
+            5910, 5921, 8115, 8178, 8593, 8617, 8618, 8620}
+
+
+def strip_items(prior):
+    cat = prior['catalog']
+    assert cat.pop('save_profile') == 'items18-v1'
+    passages = cat.pop('passages')
+    assert len(passages) == 11 and sum(len(p['choices']) for p in passages.values()) == 56
+    assert cat['companions'].pop('mix_book') == {'item':3316, 'percent':130, 'attempt':1}
+    market = cat['market']
+    assert {k:len(v) for k,v in market.pop('regional').items()} == {
+        '057':17, '059':4, '060':4, '063':4, '111':3}
+    assert market.pop('expedition') == {'3316':1, '8115':10, '8593':99}
+    assert market.pop('absolute_lifetime_ms') == {'8178':86400000}
+    for kind in ITEMS_18:
+        del market['items'][str(kind)], market['effects'][str(kind)]
+    for kind in ('5910', '5921'):
+        del market['enhancement']['steps'][kind]
+    prior['counts']['items'] -= len(ITEMS_18)
+    changed = 0
+    for row in cat['encounters']:
+        drops = row['Drops']
+        if not drops:
+            continue
+        # Both blessing items have earlier independent sources on the same maps.
+        extra = {('017', 93):178, ('002', 29):180}.get((row['Zone'], row['Kind']))
+        cut = len(drops)
+        while cut and (drops[cut-1][0] in ITEMS_18 or drops[cut-1][0] == extra):
+            cut -= 1
+        if cut != len(drops):
+            changed += 1
+            row['Drops'] = drops[:cut] or None
+    assert changed == 979
+
+
 def prior_edition(publication):
     """Restore reviewed 015 deltas on a copy, including for extension fixtures."""
     assert publication['id'] == fingerprint(publication['catalog'])
@@ -26,6 +64,9 @@ def prior_edition(publication):
     catalog = prior['catalog']
     companions = catalog['companions']
     extension = catalog['extension']
+    strip_items(prior)
+    if publication['id'] == HEAD_CONTENT:
+        assert fingerprint(catalog) == PHASE_17
     assert companions.pop('individual_protection') is True
     assert companions.pop('timed_gear') == {'3306': 54000000}
     assert [v['quest'] for v in companions['books'][-2:]] == [-10, -11]

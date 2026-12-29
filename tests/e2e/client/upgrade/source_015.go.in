@@ -102,6 +102,18 @@ func TestSourceUpgrade015(t *testing.T) {
 		t.Fatal("lost main lineage on downgrade")
 	}
 	after.techniques = false
+	if after.profile != itemProfile || len(after.layers253) != 9 || len(after.absolute) != 1 ||
+		len(after.expedition) != 3 || len(after.book) != 3 || !after.supportsItem(3316) ||
+		!after.supportsItem(8178) || !after.supportsItem(806) || !after.supportsItem(4367) {
+		t.Fatal("incomplete item support")
+	}
+	for _, k := range []int{170, 358, 359, 360, 362, 806, 807, 808, 3316, 3704, 3705, 4366, 4367, 4368, 4370, 4374, 4375, 4376, 4379, 4381, 5910, 5921, 8115, 8178, 8593, 8617, 8618, 8620} {
+		if _, ok := before.items[k]; ok || after.items[k].Limit < 1 || !after.supportsItem(k) {
+			t.Fatal("item delta", k)
+		}
+		delete(after.items, k)
+	}
+	after.profile, after.layers253, after.absolute, after.expedition, after.book = "", nil, nil, nil, nil
 	if !reflect.DeepEqual(before, after) {
 		t.Fatal("review save compatibility before accepting this publication")
 	}

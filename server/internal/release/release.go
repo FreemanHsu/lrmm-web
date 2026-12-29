@@ -22,8 +22,9 @@ import (
 )
 
 type Revision struct {
-	Manifest string        `json:"manifest"`
-	Values   tuning.Values `json:"values"`
+	SaveProfile string        `json:"save_profile,omitempty"`
+	Manifest    string        `json:"manifest"`
+	Values      tuning.Values `json:"values"`
 }
 type Build struct {
 	TestWorld bool            `json:"-"`
@@ -116,7 +117,8 @@ func Compile() (*Build, error) {
 	if err := validateGraph(a, encounters, companions, missions); err != nil {
 		return nil, err
 	}
-	cat := map[string]any{"pace": combat.PacePublication(), "extension": content.Current, "maps": zones, "atlas": maps.Digest(), "travel": travel, "passages": passages, "gates": gates, "resources": a.MapAssets(),
+	companions["mix_book"] = map[string]int{"item": 3316, "percent": 130, "attempt": 1}
+	cat := map[string]any{"save_profile": itemProfile, "pace": combat.PacePublication(), "extension": content.Current, "maps": zones, "atlas": maps.Digest(), "travel": travel, "passages": passages, "gates": gates, "resources": a.MapAssets(),
 		"encounters": encounters, "market": market, "companions": companions, "skills": abilities, "quests": missions}
 	raw, err := json.Marshal(cat)
 	if err != nil {
@@ -131,7 +133,7 @@ func (b *Build) Encode(v tuning.Values) (json.RawMessage, error) {
 	if err := v.CheckWorld(b.TestWorld); err != nil {
 		return nil, err
 	}
-	return json.Marshal(Revision{b.ID, v})
+	return json.Marshal(Revision{SaveProfile: profileFor(b.ID), Manifest: b.ID, Values: v})
 }
 func (b *Build) Decode(raw json.RawMessage) (tuning.Values, error) {
 	var rev Revision

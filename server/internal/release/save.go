@@ -22,7 +22,19 @@ type savedObjective struct {
 	TitleReward                     string `json:"title_reward"`
 	Repeat                          bool
 }
+type indexedItem struct {
+	Limit          int
+	Part, Template string
+	Level          int
+	DyeColor       int `json:"dye_color"`
+	Medicine       *store.Medicine
+}
 type saveIndex struct {
+	profile     string
+	absolute    map[int]int64
+	expedition  map[int]int
+	layers253   map[string]bool
+	book        map[string]int
 	atlas       *maps.Atlas
 	directions  map[string]bool
 	iv          int
@@ -30,15 +42,11 @@ type saveIndex struct {
 	techniques  bool
 	protection  bool
 	timedGear   map[int]int
-	items       map[int]struct {
-		Limit          int
-		Part, Template string
-		Level          int
-	}
-	cores  map[int][2]int
-	pets   map[int]json.RawMessage
-	quests map[int]savedObjective
-	skills map[string]bool
+	items       map[int]indexedItem
+	cores       map[int][2]int
+	pets        map[int]json.RawMessage
+	quests      map[int]savedObjective
+	skills      map[string]bool
 }
 
 func (b *Build) Verify() error {
@@ -57,17 +65,18 @@ func (b *Build) index() (*saveIndex, error) {
 		return nil, err
 	}
 	var c struct {
-		Market struct {
+		SaveProfile string `json:"save_profile"`
+		Passages    map[string]maps.Passage
+		Market      struct {
+			Lifetime    map[int]int64 `json:"absolute_lifetime_ms"`
+			Expedition  map[int]int
 			Enhancement json.RawMessage
-			Items       map[int]struct {
-				Limit          int
-				Part, Template string
-				Level          int
-			}
+			Items       map[int]indexedItem
 		}
 		Companions struct {
-			Protection bool        `json:"individual_protection"`
-			TimedGear  map[int]int `json:"timed_gear"`
+			Book       map[string]int `json:"mix_book"`
+			Protection bool           `json:"individual_protection"`
+			TimedGear  map[int]int    `json:"timed_gear"`
 			Techniques []growth.MixBand
 			Cores      map[int][2]int
 			Pets       map[int]json.RawMessage
@@ -89,6 +98,24 @@ func (b *Build) index() (*saveIndex, error) {
 		return nil, err
 	}
 	ix := &saveIndex{techniques: len(c.Companions.Techniques) == 10, atlas: a, items: c.Market.Items, pets: c.Companions.Pets, cores: c.Companions.Cores, quests: map[int]savedObjective{}, skills: map[string]bool{}, directions: map[string]bool{}, iv: c.Companions.IV, enhancement: len(c.Market.Enhancement) > 0}
+	if c.SaveProfile != profileFor(b.ID) {
+		return nil, errors.New("unrecognized save profile")
+	}
+	ix.profile, ix.absolute, ix.expedition, ix.book = c.SaveProfile, c.Market.Lifetime, c.Market.Expedition, c.Companions.Book
+	if len(c.Passages) > 0 {
+		ix.layers253 = map[string]bool{}
+		for from, p := range c.Passages {
+			for _, d := range p.Choices {
+				k, fee, ok := maps.PassageTerms(from, d.Position)
+				if !ok || k != p.Item || fee != p.Cost || !a.Valid(d.Position) {
+					return nil, errors.New("incompatible passage")
+				}
+				if d.Layer == 253 {
+					ix.layers253[d.Map] = true
+				}
+			}
+		}
+	}
 	ix.protection, ix.timedGear = c.Companions.Protection, c.Companions.TimedGear
 	for _, r := range c.Companions.Recipes {
 		ix.directions[fmt.Sprintf("%d+%d", r[0], r[1])] = true
@@ -102,6 +129,14 @@ func (b *Build) index() (*saveIndex, error) {
 	return ix, nil
 }
 func (ix *saveIndex) canRead(a store.Assets) error {
+	if a.Grants["expedition"] && (ix.profile == "" || ix.expedition[8115] != 10 || ix.expedition[8593] != 99 || ix.expedition[3316] != 1) {
+		return errors.New("target lacks expedition grant")
+	}
+	for k := range a.MedicineReady {
+		if !ix.supportsItem(k) {
+			return fmt.Errorf("incompatible medicine clock %d", k)
+		}
+	}
 	if !ix.techniques && len(a.MixXP) > 0 {
 		return errors.New("target lacks synthesis techniques")
 	}
@@ -109,7 +144,7 @@ func (ix *saveIndex) canRead(a store.Assets) error {
 		return errors.New("incompatible inventory or roster")
 	}
 	valid := func(item store.Item, part string) bool {
-		if item.Kind == store.Glasses && ix.timedGear[item.Kind] != store.GlassesLifeMS {
+		if !ix.supportsItem(item.Kind) {
 			return false
 		}
 		d, ok := ix.items[item.Kind]
@@ -242,7 +277,7 @@ func (b *Build) CheckSave(ctx context.Context, conn *pgxpool.Conn) error {
 		return err
 	}
 	return pgx.BeginTxFunc(ctx, conn, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT p.zone,p.x,p.y,p.entry_layer,a.state,c.hero_type,g.level FROM characters c LEFT JOIN progress g ON g.character_id=c.id LEFT JOIN positions p ON p.character_id=c.id LEFT JOIN character_assets a ON a.character_id=c.id`)
+		rows, err := tx.Query(ctx, `SELECT p.zone,p.x,p.y,p.entry_layer,a.state,c.hero_type,g.level,c.head FROM characters c LEFT JOIN progress g ON g.character_id=c.id LEFT JOIN positions p ON p.character_id=c.id LEFT JOIN character_assets a ON a.character_id=c.id`)
 		if err != nil {
 			return err
 		}
@@ -250,12 +285,15 @@ func (b *Build) CheckSave(ctx context.Context, conn *pgxpool.Conn) error {
 		for rows.Next() {
 			var p maps.Position
 			var a *store.Assets
-			var class, level int
-			if err = rows.Scan(&p.Map, &p.Cell[0], &p.Cell[1], &p.Layer, &a, &class, &level); err != nil {
+			var class, level, head int
+			if err = rows.Scan(&p.Map, &p.Cell[0], &p.Cell[1], &p.Layer, &a, &class, &level, &head); err != nil {
 				return err
 			}
-			if a == nil || !ix.atlas.Valid(p) {
+			if a == nil || !ix.position(p) {
 				return errors.New("missing assets or incompatible saved position")
+			}
+			if !ix.appearance(class, head) {
+				return errors.New("incompatible saved hair color")
 			}
 			if err = ix.checkHero(*a, class, level); err != nil {
 				return err
@@ -292,11 +330,51 @@ func (b *Build) CheckSave(ctx context.Context, conn *pgxpool.Conn) error {
 }
 
 func (ix *saveIndex) drop(kind, qty int) bool {
-	if kind == store.Glasses && ix.timedGear[kind] != store.GlassesLifeMS {
+	if !ix.supportsItem(kind) {
 		return false
 	}
 	if kind > 100000 {
 		return qty == 1 && ix.pets[kind-100000] != nil
 	}
 	return qty >= 1 && qty <= ix.items[kind].Limit
+}
+
+func (ix *saveIndex) supportsItem(kind int) bool {
+	if kind == store.Glasses {
+		return ix.timedGear[kind] == store.GlassesLifeMS
+	}
+	if kind == store.PassKind {
+		return ix.profile != "" && ix.absolute[kind] == store.PassLifetimeMS
+	}
+	if kind == 3316 {
+		return ix.profile != "" && ix.book["item"] == 3316 && ix.book["percent"] == 130 && ix.book["attempt"] == 1
+	}
+	if m, ok := store.MedicineFor(kind); ok {
+		d := ix.items[kind].Medicine
+		return ix.profile != "" && d != nil && *d == m
+	}
+	if dye := store.DyeColor(kind); dye != 0 {
+		return ix.profile != "" && ix.items[kind].DyeColor == dye
+	}
+	return true
+}
+
+func (ix *saveIndex) appearance(class, head int) bool {
+	defaults := store.Templates()
+	if class < 0 || class >= len(defaults) {
+		return false
+	}
+	if defaults[class].Head == head {
+		return true
+	}
+	for _, kind := range []int{806, 807, 808} {
+		if store.DyeColor(kind) == head && ix.supportsItem(kind) {
+			return true
+		}
+	}
+	return false
+}
+
+func (ix *saveIndex) position(p maps.Position) bool {
+	return ix.atlas.Valid(p) && (p.Layer != 253 || ix.layers253[p.Map])
 }

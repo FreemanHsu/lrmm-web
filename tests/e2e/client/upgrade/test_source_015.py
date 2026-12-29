@@ -28,8 +28,8 @@ class Source015(unittest.TestCase):
             self.assertEqual(lab.digest(path), PINS['content/v010.json'])
             diff = json.loads(build.go('run', './cmd/catalog', str(path)))
             self.assertEqual(diff, dict(before=prior['counts'], after=current['counts'],
-                                        changed=['companions', 'encounters', 'extension', 'market', 'pace', 'quests'], **{'from':lab.CONTENT, 'to':HEAD_CONTENT}))
-            self.assertEqual(dict(diff['before'], encounters=8052, monsters=320, pets=298, recipes=130, items=402), diff['after'])
+                                        changed=['companions', 'encounters', 'extension', 'market', 'pace', 'passages', 'quests', 'save_profile'], **{'from':lab.CONTENT, 'to':HEAD_CONTENT}))
+            self.assertEqual(dict(diff['before'], encounters=8052, monsters=320, pets=298, recipes=130, items=430), diff['after'])
             # Observations of the historical package still require its exact pin.
             with self.assertRaises(AssertionError):
                 rules.book()
