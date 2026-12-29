@@ -43,9 +43,10 @@ function mixSummary(data,r){
 const life=p=>!p.petrified&&p.hp>0;
 const petName=(data,kind)=>data.names?.[kind]||'宠物 #'+kind;
 const {glassesKind,glassesLeft,glassesTime}=typeof module==='object'&&module.exports?require('./collection.js'):root.RemakeCollection;
+const beltName='宠物腰带';
 function gearLabel(p){
  if(p?.gear?.kind===glassesKind)return '精确护镜(1阶) · 准确 +7 · 剩余 '+glassesTime(p.gear);
- return p?.gear?.kind===1330?'宠物腰带 +3 力量':'未穿腰带';
+ return p?.gear?.kind===1330?beltName+' +3 力量':'未穿腰带';
 }
 function glassesReason(p,item){
  if(!p)return '请选择宠物。';
@@ -62,7 +63,7 @@ function gearNote(p,item){
  if(worn?.kind===glassesKind)return gearLabel(p)+' · '+(worn.bound?'护镜绑定':'护镜未绑定')+
   '\n'+(life(p)&&p.place==='team'?'在线出战中，正在计时':'计时暂停')+'，到期自动移除。卸下后放回背包首个空格。';
  const why=glassesReason(p,item);
- return (worn?.kind?'宠物腰带 · '+(worn.bound?'腰带绑定':'腰带未绑定')+'。':'')+
+ return (worn?.kind?beltName+' · '+(worn.bound?'腰带绑定':'腰带未绑定')+'。':'')+
   (why||'已选背包格 '+(item.slot+1)+'，剩余 '+glassesTime(item)+'。')+
   '\n精确护镜(1阶) · 准确 +7 · 仅存活出战时在线计时，15 小时到期移除。';
 }
@@ -516,7 +517,8 @@ class RemakePets {
      o.disabled=select!==this.list&&!!p.protected;o.dataset.protected=String(!!p.protected);
      Object.assign(o.dataset,{id:p.id,state:p.state,focus:p.focus||"",sex:p.sex||"",origin:p.origin||"",mixCount:p.mix_count||0,kind:p.kind,place:p.place,slot:p.slot,hp:p.hp,mp:p.mp,
       maxHp:p.max_hp,maxMp:p.max_mp,level:p.level,xp:p.xp,nextXp:p.next_xp??'',
-      effectiveLevel:p.effective_level??p.level,effectiveHp:p.effective_hp??p.hp,effectiveMp:p.effective_mp??p.mp,bonus:p.bonus,iv:p.iv||0,
+      effectiveLevel:p.effective_level??p.level,effectiveHp:p.effective_hp??p.hp,effectiveMp:p.effective_mp??p.mp,
+      effectiveMaxHp:p.effective_max_hp??p.max_hp,effectiveMaxMp:p.effective_max_mp??p.max_mp,bonus:p.bonus,iv:p.iv||0,
       gear:p.gear?.kind||0,gearId:p.gear?.id||'',gearBound:!!p.gear?.bound,wornMs:p.gear?.worn_ms||0});
      return o;
     });

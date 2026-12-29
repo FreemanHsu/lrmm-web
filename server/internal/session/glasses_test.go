@@ -73,6 +73,24 @@ func TestGlassesPeriodicSaveDuringTrade(t *testing.T) {
 	}
 }
 
+func TestGlassesProjectionCrossesSecond(t *testing.T) {
+	l := contactFixture(t)
+	p := glassesPet()
+	p.Place = "team"
+	p.Gear = store.Item{Kind: store.Glasses, ID: nonce(), Qty: 1, Slot: -1, WornMS: 1234}
+	l.assets.Pets = []store.Pet{p}
+	for range 15 {
+		l.tickGlasses(1)
+	}
+	if l.dirty {
+		t.Fatal("early display tick")
+	}
+	l.tickGlasses(1)
+	if !l.dirty || l.visibleGear(l.assets).Pets[0].Gear.WornMS != 2034 {
+		t.Fatal("missed non-aligned second")
+	}
+}
+
 // This is a database fixture, distinct from the natural Chrome hunt.
 // The synthesized pet is supplied, the item uses ordinary loot, pickup,
 // instance selection, the normal game endpoint and the actual ledger.

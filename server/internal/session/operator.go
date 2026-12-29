@@ -77,7 +77,7 @@ func (s *Service) Disable(ctx context.Context, op store.OperatorChange) error {
 		defer l.mu.Unlock()
 		if l.timer != nil && l.state.Ready {
 			l.flush()
-			if l.pending != nil {
+			if l.pending != nil || len(l.wear) != 0 {
 				return errors.New("checkpoint pending")
 			}
 		}

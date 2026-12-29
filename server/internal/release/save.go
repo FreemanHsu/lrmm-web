@@ -28,6 +28,8 @@ type saveIndex struct {
 	iv          int
 	enhancement bool
 	techniques  bool
+	protection  bool
+	timedGear   map[int]int
 	items       map[int]struct {
 		Limit          int
 		Part, Template string
@@ -64,6 +66,8 @@ func (b *Build) index() (*saveIndex, error) {
 			}
 		}
 		Companions struct {
+			Protection bool        `json:"individual_protection"`
+			TimedGear  map[int]int `json:"timed_gear"`
 			Techniques []growth.MixBand
 			Cores      map[int][2]int
 			Pets       map[int]json.RawMessage
@@ -85,6 +89,7 @@ func (b *Build) index() (*saveIndex, error) {
 		return nil, err
 	}
 	ix := &saveIndex{techniques: len(c.Companions.Techniques) == 10, atlas: a, items: c.Market.Items, pets: c.Companions.Pets, cores: c.Companions.Cores, quests: map[int]savedObjective{}, skills: map[string]bool{}, directions: map[string]bool{}, iv: c.Companions.IV, enhancement: len(c.Market.Enhancement) > 0}
+	ix.protection, ix.timedGear = c.Companions.Protection, c.Companions.TimedGear
 	for _, r := range c.Companions.Recipes {
 		ix.directions[fmt.Sprintf("%d+%d", r[0], r[1])] = true
 	}
@@ -104,6 +109,9 @@ func (ix *saveIndex) canRead(a store.Assets) error {
 		return errors.New("incompatible inventory or roster")
 	}
 	valid := func(item store.Item, part string) bool {
+		if item.Kind == store.Glasses && ix.timedGear[item.Kind] != store.GlassesLifeMS {
+			return false
+		}
 		d, ok := ix.items[item.Kind]
 		return ok && store.ValidEnhancement(item) && (item.Upgrade == 0 || ix.enhancement && d.Part != "") && item.Qty > 0 && item.Qty <= d.Limit && (part == "" || d.Part == part)
 	}
@@ -120,6 +128,9 @@ func (ix *saveIndex) canRead(a store.Assets) error {
 		}
 	}
 	for _, p := range a.Pets {
+		if p.Protected && !ix.protection {
+			return errors.New("target lacks individual protection")
+		}
 		if (!ix.techniques && p.MixCount != 0) || !p.ValidIdentity() || p.IV < -ix.iv || p.IV > ix.iv || ix.pets[p.Kind] == nil || p.Gear != (store.Item{}) && (!p.CanWear(p.Gear.Kind) || p.Gear.ID == "" || p.Gear.Slot != -1 || !valid(p.Gear, "")) {
 			return fmt.Errorf("incompatible companion %d", p.Kind)
 		}

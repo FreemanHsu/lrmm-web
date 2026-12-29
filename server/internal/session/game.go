@@ -353,7 +353,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		if l.pet(r.Target) == nil {
 			return failure(409, "INVALID_TARGET")
 		}
-		if solo == r.Target || slices.Contains(l.members, r.Target) {
+		if l.petInAttack(r.Target) {
 			target, solo = "", ""
 		}
 		ch.Op.Result = "宠物跟随"

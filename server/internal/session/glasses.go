@@ -25,9 +25,10 @@ func (l *lease) tickGlasses(now int64) (due bool) {
 		if l.wear == nil {
 			l.wear = make(map[string]int)
 		}
-		n := min(store.GlassesLifeMS-g.WornMS, l.wear[g.ID]+1000/sim.TickRate)
+		previous := l.wear[g.ID]
+		n := min(store.GlassesLifeMS-g.WornMS, previous+1000/sim.TickRate)
 		l.wear[g.ID] = n
-		if (g.WornMS+n)%1000 == 0 {
+		if (g.WornMS+n)/1000 != (g.WornMS+previous)/1000 {
 			l.dirty = true
 		}
 		// Do not invalidate an open trade for a periodic save. Actual

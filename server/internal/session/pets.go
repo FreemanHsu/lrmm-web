@@ -154,11 +154,19 @@ func (l *lease) directPets(ids []string, dst maps.Cell) error {
 	}
 	for i, id := range ids {
 		*l.trails[id] = plans[i]
-		if l.solo == id || slices.Contains(l.members, id) {
+		if l.petInAttack(id) {
 			l.solo, l.target, l.members = "", "", nil
 		}
 	}
 	return nil
+}
+
+// An ordinary attack includes all living pets. Cancel that shared order
+// on an accepted manual move or recall, otherwise follow() immediately
+// overrides the new destination. Commands outside the picked group do not
+// interrupt its attack.
+func (l *lease) petInAttack(id string) bool {
+	return l.target != "" && (l.solo == "" || l.solo == id || slices.Contains(l.members, id))
 }
 
 // A hero-only order leaves live companions where they are. The regular
@@ -204,7 +212,7 @@ func (l *lease) follow() {
 		if m.alone && !sim.Visible(position(l.actor), m.Pos) {
 			m.alone = false
 		}
-		if l.target != "" && (l.solo == "" || l.solo == v.ID || slices.Contains(l.members, v.ID)) && l.service.arena != nil {
+		if l.petInAttack(v.ID) && l.service.arena != nil {
 			if dst, ok := l.service.arena.Approach(l.actor, m.Pos.Cell, l.target, v.Kind); ok {
 				if m.Target != dst {
 					if m.Move(a, dst) != nil {

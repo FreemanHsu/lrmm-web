@@ -1,5 +1,5 @@
 {
-  "id": "fd76e7184f866725a8e5058a104c2cc3b524326213626319627de83271a3ce27",
+  "id": "7d411868069c0a0991daeaef81d24acf0ba6e6bed81a3258e357ff1f909117cd",
   "catalog": {
     "atlas": "e712b06576fa51ee91a0ad4ebb5d1e2db462b6dc5dbb810c8348380b48cc7674",
     "companions": {
@@ -4862,6 +4862,7 @@
           100
         ]
       },
+      "individual_protection": true,
       "inheritance": "training-v1",
       "innate": [
         [
@@ -8162,7 +8163,10 @@
           "bonus": 380,
           "cap": 9
         }
-      ]
+      ],
+      "timed_gear": {
+        "3306": 54000000
+      }
     },
     "encounters": [
       {

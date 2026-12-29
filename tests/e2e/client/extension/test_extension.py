@@ -12,9 +12,9 @@ from ..source_catalog import prior_edition
 
 
 HEAD_EDITIONS = {
-    'old': 'f1b11cdf9b7e5e202f896226d3c51ed4662b83b708b676a9afa09c2ce59f8f2c',
-    'new': '6f8aeb59800fe546b18c5b399d391804680daaaf95c2da3e953d3743691c4a38',
-    'read': '278090fee23b4086f749c76e1e16fd65ee24e6b017cf19907d52f8a2b9b53727',
+    'old': '7509fafc598d63a155c10f53553ec9ed166d7157576fc9eee74136d76aac1e38',
+    'new': '65c2b9e369eb3fe6d1ed66e9d5366fac409d5fe6e364e182744e0a2c5fba754b',
+    'read': 'bf015ad311ef6b8a71cd0739b5ae954c6bf218eeb66e222bc1fa6b42f8793e6a',
 }
 
 

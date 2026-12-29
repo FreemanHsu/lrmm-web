@@ -48,7 +48,7 @@ func TestSourceUpgrade015(t *testing.T) {
 	}
 	// Prove the previous index survives unchanged after removing the
 	// new directions, three fusion-only species and 45 field additions.
-	for _, key := range []string{"194+213", "208+213", "69+137", "219+113", "222+137", "207+212", "105+277", "270+81"} {
+	for _, key := range []string{"194+213", "208+213", "69+137", "219+113", "222+137", "207+212", "105+277", "270+81", "208+21", "257+216"} {
 		if !after.directions[key] || before.directions[key] {
 			t.Fatal("direction delta", key)
 		}
@@ -79,6 +79,18 @@ func TestSourceUpgrade015(t *testing.T) {
 	if before.canRead(saved) != nil || after.canRead(saved) != nil {
 		t.Fatal("legacy milestone lost")
 	}
+	saved.Pets[0].Protected = true
+	if before.canRead(saved) == nil || after.canRead(saved) != nil {
+		t.Fatal("lost individual protection on downgrade")
+	}
+	saved.Pets[0].Protected = false
+	saved.Bag = []store.Item{{ID: "lens", Kind: store.Glasses, Qty: 1, WornMS: 5000}}
+	if before.canRead(saved) == nil || after.canRead(saved) != nil || after.timedGear[store.Glasses] != store.GlassesLifeMS || before.items[store.Glasses].Limit != 0 {
+		t.Fatal("lost pet equipment on downgrade")
+	}
+	saved.Bag = nil
+	delete(after.items, store.Glasses)
+	after.protection, after.timedGear = false, nil
 	saved.MixXP = map[int]int{2: 1}
 	if before.canRead(saved) == nil || after.canRead(saved) != nil {
 		t.Fatal("lost technique experience on downgrade")

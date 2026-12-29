@@ -6,7 +6,7 @@ import json
 from .lab import CONTENT, ROOT
 
 CATALOG = ROOT/'server/content/v010.json'
-HEAD_CONTENT = 'fd76e7184f866725a8e5058a104c2cc3b524326213626319627de83271a3ce27'
+HEAD_CONTENT = '7d411868069c0a0991daeaef81d24acf0ba6e6bed81a3258e357ff1f909117cd'
 PHASE_16 = '2442f5ffd93d1dd0daf2b493aded5780f19a36db5badf27272c98f6d2a8d6808'
 PHASE_16_AB = '9b6b7a552fa8a33c5506d397fc8b9cdbee737dfc37ab90289b9f318e016183be'
 PHASE_15 = '2ab45d5647b2383ccc7d5f13995e83347e2747b5264a3595fbca6a5fa5129563'
@@ -26,6 +26,8 @@ def prior_edition(publication):
     catalog = prior['catalog']
     companions = catalog['companions']
     extension = catalog['extension']
+    assert companions.pop('individual_protection') is True
+    assert companions.pop('timed_gear') == {'3306': 54000000}
     assert [v['quest'] for v in companions['books'][-2:]] == [-10, -11]
     del companions['books'][-2:]
     for row in ([208, 21, 269, 0, 0, 260], [257, 216, 259, 0, 0, 300]):
