@@ -69,6 +69,7 @@ server/s1 stop e2e
 |`server/s1 s19d`|实地巡访六座城镇并逐人核对柜台，见 var/items/s19d|
 |`server/s1 s20`|两名角色从 057 去 059 领箱再到 063 交付，核三宽界面、满包、两次冷启与回执，见 var/items/s20|
 |`server/s1 s20b`|三珠、交叶复问、代交三果、031 交口琴，核同一件材料的寄存和取回，见 var/items/s20b|
+|`server/s1 s20c`|独立新角色打皮、取得达Q拉、交样品换飞天龙，再选交给蓝祭祀，核口袋格、随机所得和重启后的实例，见 var/items/s20c|
 |`server/s1 s6`|双人完整旅程，要求至少 7,200 秒有效时间，见 var/s6/browser。诊断期间不累计，修复后在独立副本重走受影响路径|
 
 `tests/e2e/windows.py` 把格点换算为页面中画布的 CSS 坐标。起点、菜单、量价和回执取自可见界面及响应。对话前、切换角色后和走离时的拒绝路径见 `tests/js/test_npc_dialog.js` 及 `server/internal/session/npc_test.go`。旧安装包的指纹校验独立保留，不能用旧版安装记录代替这里的新回归。
