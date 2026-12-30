@@ -5,7 +5,7 @@ from tests.e2e.story.rules import same
 SIZES = [(375, 780), (1024, 768), (1360, 920)]
 BUTTONS = {
     'index': ['#quest-tab-world', '#quest-tab-general', '#quest-index button[data-id="145"]',
-              '#quest-list', '#quest-track', '#quest-card', '#quest-story'],
+              '#quest-list', '#quest-track', '#quest-card', '#quest-story', '#quest-locate'],
     'card': ['#quest-card-close'],
     'confirm': ['#story-submit', '#story-back', '#story-cancel'],
 }

@@ -19,6 +19,11 @@ class Geometry(unittest.TestCase):
                  blocks=[dict(id=name, client=171, scroll=171, height=68, readable=True)
                          for name in layout.BLOCKS[part]]) for part, w, h in sizes]
         layout.verify(rows, '7')
+        covered = deepcopy(rows)
+        locate, = [v for v in covered[0]['controls'] if v['id'] == '#quest-locate']
+        locate['hit'] = False
+        with self.assertRaises(AssertionError):
+            layout.verify(covered, '7')
         with self.assertRaises(AssertionError):
             layout.verify(rows[1:], '7')
         for i, section, patch in [(0, 'controls', dict(hit=False)), (1, 'blocks', dict(readable=False)),
