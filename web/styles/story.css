@@ -105,7 +105,9 @@
 }
 .classic #battle-panel #window-quest #quest-actions{top:273px}
 .classic #battle-panel #window-quest #quest-tools{top:300px;width:calc(82.02% - 64px)}
-.classic #battle-panel #window-quest #quest-locate{position:absolute;top:300px;right:8.99%;width:60px}
+/* Dock prepends this control before the positioned paper. Keep the full
+   hit target above the opaque sheet, including after a narrow resize. */
+.classic #battle-panel #window-quest #quest-locate{position:absolute;z-index:1;top:300px;right:8.99%;width:60px}
 .classic #battle-panel #window-quest :is(#quest-actions,#quest-tools,#quest-path-label+.game-line) button{
  flex:1 1 auto;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;
 }

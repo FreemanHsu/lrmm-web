@@ -74,6 +74,24 @@ test('preview distinguishes consumption, evidence, issued boxes and one-time not
  }
 });
 
+test('stored wrong fruit can cap a draw, but returning fruit still affects the bag only',()=>{
+ const s=site(140,320,'step',{step:'pick'}),w=world([row(140,1)],[s]),g=w.game;
+ const review=returning=>story.quote(w,s.key,'step',{returning});
+ for(const kind of [4419,4420]){
+  g.bag=[];g.economy.vault=[{kind,qty:100}];
+  assert.match(review(false).blocked,/已达 100 枚。请从仓库取出/);
+  assert.match(review(false).text,/仓内未熟/);
+  assert.match(review(true).blocked,/背包中没有/);
+  g.economy.vault[0].qty=99;
+  assert.equal(review(false).blocked,'');
+  g.bag.push({kind,qty:1});
+  assert.match(review(false).blocked,/先归还背包/);
+  assert.equal(review(true).blocked,'');
+  assert.equal(review(true).order.key,'return');
+  assert.equal(g.economy.vault[0].qty,99);
+ }
+});
+
 function pet(id,kind=61,slot=0){
  return {id,slot,kind,place:'pocket',petrified:true,origin:'核心',bound:true,level:9};
 }
@@ -217,7 +235,7 @@ test('fruit picks wait for both receipt and projection; backpack plus vault stop
  assert.equal(f.orders.length,1);assert.ok(b.disabled);
  g.bag[0].qty=8;g.version++;f.d.sync();
  assert.ok(f.control('submit').disabled);
- assert.deepEqual(story.fruit(f.w),{ripe:{bag:8,vault:2},other:[4,0],full:true,text:'熟的香柚 #4421 ×8（仓 2） · 需要 10 · 交付前请从仓库取出\n未熟 ×4　熟透 ×0'});
+ assert.deepEqual(story.fruit(f.w),{ripe:{bag:8,vault:2},other:[4,0],full:true,text:'熟的香柚 #4421 ×8（仓 2） · 需要 10 · 交付前请从仓库取出\n未熟 ×4　熟透 ×0\n仓内未熟 ×0　熟透 ×5'});
  f.control('return').click();assert.equal(f.orders.length,1);
  assert.equal(f.d.options.children[1],f.control('warning'));
  assert.equal(f.control('warning').textContent.split('\n').length,2);

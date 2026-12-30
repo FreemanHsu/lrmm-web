@@ -208,6 +208,7 @@ class Adventure{
    else this.ui.el('travel-submit').scrollIntoView({block:'nearest'});
   }
   this.paint();
+  return step;
  }
  // A ride draft is local. Never abandon a submitted receipt or interrupt
  // a separate walking route when the player clears the proposed ride.

@@ -38,9 +38,21 @@ const names={178:'祝福项链',179:'女神的腰带',180:'精灵的戒指',354:
  4410:'控制装置固定板',4411:'输入装置',4418:'莱皮恩的皮',4421:'熟的香柚',4422:'被封印的箱子',4423:'水果箱子',4436:'变种大嘴怪的样品'};
 function fruit(w){
  const g=w.game,ripe=balance(g,4421),other=fruits.map(k=>count(g.bag,k));
+ const stored=fruits.map(k=>count(g.economy?.vault,k));
  return {ripe,other,full:ripe.bag+ripe.vault>=10,
   text:'熟的香柚 #4421 ×'+ripe.bag+'（仓 '+ripe.vault+'） · 需要 10'+
-   (ripe.bag<10&&ripe.vault?' · 交付前请从仓库取出':'')+'\n未熟 ×'+other[0]+'　熟透 ×'+other[1]};
+   (ripe.bag<10&&ripe.vault?' · 交付前请从仓库取出':'')+'\n未熟 ×'+other[0]+'　熟透 ×'+other[1]+
+   (stored.some(Boolean)?'\n仓内未熟 ×'+stored[0]+'　熟透 ×'+stored[1]:'')};
+}
+function harvestLimit(g){
+ // All possible results must fit before a roll. A stored wrong fruit
+ // counts against its limit but cannot be removed at the tree.
+ for(const kind of fruits){
+  const {bag,vault}=balance(g,kind),limit=g.economy?.items?.[kind]?.limit||100;
+  if(bag+vault>=limit)return (kind===4419?'未熟':'熟透')+'的香柚已达 '+limit+' 枚。'+
+   (bag?'请先归还背包中的错果。':'请从仓库取出错果，再到树前归还。');
+ }
+ return '';
 }
 function coreList(g,id){
  const kind=coreFor[id];
@@ -75,6 +87,7 @@ function quote(w,key,branch,choice={}){
     text.push('每次采一枚，只有熟的香柚能交给贝乐。');
     if(task.state!==1)blocked='目前不能采摘。';
     else if(full)blocked='数量已足，请带十枚熟的香柚回去。';
+    else blocked=harvestLimit(g);
    }
   }else if(action==='ask'&&key==='story:2:251'){
    title='确认再问神树';

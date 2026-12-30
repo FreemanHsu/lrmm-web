@@ -96,8 +96,8 @@ class Journal{
   const go=button('quest-go','前往',()=>{
    const q=a.task();
    if(!q)return;
-   if(q.origin==='story')this.locate();
-   else a.guideTo(q.map,q);
+   if(q.origin==='story')this.locate(go);
+   else this.route(q.map,q,go);
   });
   const actions=line(go,submit);actions.id='quest-actions';
   panel.append(tabs,this.count,this.index,scroll('up','向上滚动',-1),this.thumb,scroll('down','向下滚动',1),
@@ -131,25 +131,36 @@ class Journal{
   if(this.dialog.open)this.dialog.close();
   this.image.removeAttribute('src');this.image.alt='';
   this.follow.hidden=true;this.follow.textContent='';
+  this.follow.title=this.find.title='';
+  this.old.hidden=this.find.hidden=this.hint.hidden=true;
+  this.track.setAttribute('aria-pressed','false');this.track.textContent='追踪';
   this.actual.textContent=this.heading.textContent=this.hint.textContent=this.count.title='';
   if(!retain){this.following=null;this.remembered={}}
   this.index.replaceChildren();this.entries=[];this.selected=null;this.current=null;
  }
- locate(){
+ destination(task){
+  if(task.origin==='story')return goal(task,this.a.game.w)?.map||task.map;
+  return task.map;
+ }
+ route(map,task,from){
+  const step=this.a.guideTo(map,task);
+  // Never infer a ride from travel-list: an unrelated, unsubmitted ride
+  // may still be selected when this particular leg is entirely on foot.
+  if(step?.type==='ride'&&step.to===this.a.to.value)this.onRide?.(from);
+ }
+ locate(from=this.find){
   const a=this.a,w=a.game.w;
   if(!w)return;
   const target=goal(a.task(),w);
   if(!target)return;
   if(target.map===w.map){
+   a.destination.value=target.map;
    if(target.station)a.game.npcs.locate(target.station.key);
    else a.game.net.gameNote('此人目前没有该任务的对话，请检查已接进度。');
+   a.paint();
    return;
   }
-  a.guideTo(target.map);
-  if(a.to.value){
-   const desk=a.game.npcs.desk;
-   desk?.open(desk.all.get('map'),this.find);
-  }
+  this.route(target.map,null,from);
  }
  select(id){
   this.a.quest.value=String(id);

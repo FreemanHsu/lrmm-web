@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {Journal,syncOptions,goal,page,compare}=require('../../web/src/gameplay/journal.js');
-const {Adventure}=require('../../web/src/gameplay/adventure.js');
+const {Adventure,routeIndex}=require('../../web/src/gameplay/adventure.js');
 const original=[1,2,3,4,5,6,7,104,105,106,109,132,133,138,139,140,141,142,143,144,145];
 const shared=[1,2,104,105,106,138,139];
 
@@ -39,7 +39,7 @@ function fixture(){
   net:{game:(...v)=>calls.push(['game',...v]),gameNote:m=>calls.push(['notice',m])}},
   quest:make('select','quest-list'),data:w.game,index:{groups:new Map([['057',1],['015',1],['084',1],['063',1]])},
   task:Adventure.prototype.task,paint(){Adventure.prototype.paintQuest.call(this,this.data.quests,false)},
-  to:{value:''},guideTo:map=>calls.push(['navigate',map]),visit:id=>calls.push(['open',id])};
+  to:{value:''},destination:{value:''},guideTo:map=>calls.push(['navigate',map]),visit:id=>calls.push(['open',id])};
  session.quest.value='1';
  const panel=make('section','quest-panel'),submit=button('quest-submit','',()=>Adventure.prototype.submit.call(session));
  const journal=session.journal=new Journal(session,panel,submit);
@@ -141,6 +141,40 @@ test('walk targets distinguish ripe fruit, stored pieces, inscription and both r
  assert.equal(goal(quest(3),w).person,210);assert.equal(goal(quest(104),w).person,263);
  const pack={maps:{'014':[[220,37,61]]},people:{220:{name:'凌柏林'}}};
  assert.equal(goal(quest(105),w,pack).description,'014 凌柏林 (37,61)');
+});
+test('map location for new errands follows intermediate stops, keeping shared quest positions',()=>{
+ const {journal:j,w}=fixture(),g=w.game;
+ assert.equal(j.destination(quest(140,1)),'015');
+ g.bag=[{kind:4421,qty:9}];g.economy.vault=[{kind:4421,qty:1}];
+ assert.equal(j.destination(quest(140,1)),'057');
+ assert.equal(j.destination(quest(141,1)),'084');
+ g.quests.flags[299]=1;
+ assert.equal(j.destination(quest(141,1)),'057');
+ assert.equal(j.destination(quest(142,1)),'059');
+ assert.equal(j.destination(quest(145,1)),'063');
+ for(const id of [...shared,401])assert.equal(j.destination(quest(id)),'057');
+});
+test('a 111 draft cannot open the map on a new 057 to 015 walk or an old local approach',()=>{
+ const {journal:j,session:a,el,w,calls}=fixture();
+ const {zones}=require('../../server/internal/maps/atlas.json');
+ w.maps=Object.entries(zones).map(([map,z])=>({map,walk:z.walk}));
+ w.travel={near:false,destinations:zones['057'].travel.map(map=>({map}))};
+ assert.ok(w.travel.destinations.some(r=>r.map==='111'));
+ w.transfers={'111':['111']};
+ a.index=routeIndex(w);a.to.value='111';a.guideTo=Adventure.prototype.guideTo;
+ a.game.world={move:(kind,r)=>calls.push([kind,r.destination])};
+ a.game.approach=t=>calls.push(['approach',t.id]);
+ j.onRide=b=>calls.push(['map',b.id]);
+ w.game.quests.rows.find(t=>t.id===140).state=1;
+ j.select(140);el('quest-go').onclick();j.find.onclick();
+ assert.deepEqual(calls.splice(0),[['navigate','015'],['navigate','015']]);
+ assert.equal(a.to.value,'111');assert.equal(a.destination.value,'015');
+ const legacy=w.game.quests.rows.find(t=>t.id===401);
+ legacy.near=false;
+ j.select(401);el('quest-go').onclick();
+ assert.deepEqual(calls.splice(0),[['approach',401]]);
+ legacy.map='111';el('quest-go').onclick();
+ assert.deepEqual(calls.splice(0),[['approach',undefined],['map','quest-go']]);
 });
 test('reordering or replacing rows retains a valid selection without stale options',t=>{
  const previous=globalThis.Option;

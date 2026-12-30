@@ -184,16 +184,14 @@ class Dock{
   const locate=control(quest.body,'quest-locate','地图定位',()=>{
    const task=game.adventure.task();
    if(!task)return;
-   el('guide-map').value=task.map;
+   el('guide-map').value=game.adventure.journal.destination(task);
    game.adventure.paint();
    desk.open(map,locate);
   });
   quest.body.prepend(locate);
   control(map.body,'map-mini','小地图',()=>{if(el('minimap-panel').hidden)el('minimap-toggle').click()});
   control(map.body,'map-stop','停止寻路',()=>el('walk-stop').click());
-  el('quest-go').addEventListener('click',()=>{
-   if(el('travel-list').value)desk.open(map,el('quest-go'));
-  });
+  game.adventure.journal.onRide=from=>desk.open(map,from);
   const visit=game.adventure.visit;
   game.adventure.visit=id=>{visit(id);desk.open(quest,el('jump-quest-panel'))};
   const battle=add('battle','目标与拾取',[
@@ -518,6 +516,7 @@ class Dock{
   guide.addEventListener('change',change);
   el('quest-locate').addEventListener('click',change);
   el('quest-go').addEventListener('click',change);
+  el('quest-story').addEventListener('click',change);
  }
  markRoute(){
   const value=el('guide-map').value;
