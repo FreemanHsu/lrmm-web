@@ -9,7 +9,7 @@ from tests.e2e.items import exchange, field
 from tests.e2e.items.controls import (
     bag, begin, cash, event, player, snapshot, stack, state, ui, world,
 )
-from tests.e2e.story import delivery, dialogue, rules
+from tests.e2e.story import delivery, dialogue, layout, rules
 from tests.e2e.story.durable import Run
 from tests.e2e.town import counter, journey, scene
 from tests.e2e.windows import dismiss
@@ -88,6 +88,7 @@ def take_orders(run, a, b):
     exchange.full(a)
     full = visit(a, True, 'no-space')
     assert len(bag(full)) == 80
+    layout.confirm(a, full)
     run.commit(a, full, denied='FULL')
     exchange.merge_one(a)
     assert len(bag(state(a))) == 79

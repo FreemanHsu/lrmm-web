@@ -1,4 +1,5 @@
 """Reconcile the complete two-player fruit delivery, not just the 8000 XP balance."""
+from tests.e2e.story import layout
 from tests.e2e.story.journal import confirm, interactions, restarts, selected
 from tests.e2e.story.rules import same
 from tests.e2e.town import checks
@@ -133,6 +134,7 @@ def verify(events, saved, ledger, deaths, phase, *, cold):
     restarts(events, phases, 2)
     ids = [s['hero']['id'] for s in saved]
     assert set(ids) == set(ledger) and len(ids) == len(ledger) == 2
+    layout.verify(events, ids[0])
     checks.verify_money(events, ledger, [])
     same(checks.verify_contacts(events, ledger), {'deposit': 1, **({'withdraw': 1} if done else {})})
     parcels = [courier(events, ledger[cid], saved[i], i, done, phases) for i, cid in enumerate(ids)]

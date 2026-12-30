@@ -1,5 +1,6 @@
 """Physical visits and page turns. No direct navigation through the game's JS objects."""
 from tests.e2e.items.controls import event, preview, reject, stable, state, ui
+from tests.e2e.story import layout
 from tests.e2e.story.rules import PLACES, projection, same
 from tests.e2e.town import scene
 from tests.e2e.windows import canvas_point, dismiss, panels, player_cell, walk_to
@@ -146,34 +147,47 @@ def card(p, q, label):
     old = state(p)
     with preview(p, 'quest card ' + label):
         panels(p, 'quest')
-        p.locator('#quest-tab-general').click()
-        p.locator('#quest-index button[data-id="401"]').wait_for()
-        assert not p.locator(f'#quest-index button[data-id="{q}"]:visible').count()
-        p.locator('#quest-tab-world').click()
-        entry = p.locator(f'#quest-index button[data-id="{q}"]')
-        entry.click()
-        assert p.locator('#quest-list').input_value() == str(q)
-        option = p.locator(f'#quest-list option[value="{q}"]')
-        row = projection(old['game'])[q]
-        assert option.get_attribute('data-origin') == row['origin']
-        assert option.get_attribute('data-state') == str(row['state'])
-        track = p.locator('#quest-track')
-        original = track.get_attribute('aria-pressed')
-        assert original in ('true', 'false')
-        for pressed in (original == 'false', original == 'true'):
-            track.click()
-            p.locator('#quest-track[aria-pressed="' + str(pressed).lower() + '"]').wait_for()
-        p.locator('#quest-card').click()
-        image = p.locator('#quest-card-image')
-        image.wait_for()
-        p.wait_for_function("""suffix=>{
-            const img=document.querySelector('#quest-card-image');
-            return img.complete && img.naturalWidth>0 && img.naturalHeight>0 &&
-                new URL(img.currentSrc).pathname.endsWith(suffix);
-        }""", arg=f'/qu{q:04d}.png')
-        ui.shot(p, 'story-card-' + label)
-        p.locator('#quest-card-close').click()
-        image.wait_for(state='hidden')
+        sample = label == 'courier'
+        initial = p.viewport_size
+        sizes = layout.SIZES if sample else [(initial['width'], initial['height'])]
+        for width, height in sizes:
+            layout.advance(p, width, height)
+            p.locator('#quest-tab-general').click()
+            p.locator('#quest-index button[data-id="401"]').wait_for()
+            assert not p.locator(f'#quest-index button[data-id="{q}"]:visible').count()
+            p.locator('#quest-tab-world').click()
+            entry = p.locator(f'#quest-index button[data-id="{q}"]')
+            entry.click()
+            assert p.locator('#quest-list').input_value() == str(q)
+            option = p.locator(f'#quest-list option[value="{q}"]')
+            row = projection(old['game'])[q]
+            assert option.get_attribute('data-origin') == row['origin']
+            assert option.get_attribute('data-state') == str(row['state'])
+            if sample:
+                layout.measure(p, old['player']['id'], 'index')
+            track = p.locator('#quest-track')
+            original = track.get_attribute('aria-pressed')
+            assert original in ('true', 'false')
+            for pressed in (original == 'false', original == 'true'):
+                track.click()
+                p.locator('#quest-track[aria-pressed="' + str(pressed).lower() + '"]').wait_for()
+            p.locator('#quest-card').click()
+            image = p.locator('#quest-card-image')
+            image.wait_for()
+            p.wait_for_function("""suffix=>{
+                const img=document.querySelector('#quest-card-image');
+                return img.complete && img.naturalWidth>0 && img.naturalHeight>0 &&
+                    new URL(img.currentSrc).pathname.endsWith(suffix);
+            }""", arg=f'/qu{q:04d}.png')
+            if sample:
+                layout.measure(p, old['player']['id'], 'card')
+                text = p.locator('#quest-card-terms').inner_text()
+                assert '8000' in text.replace(',', '') and '本服目标' in text and '本服奖励' in text
+            if not sample or p.viewport_size == initial:
+                ui.shot(p, 'story-card-' + label)
+            p.locator('#quest-card-close').click()
+            image.wait_for(state='hidden')
+        layout.advance(p, **initial)
         dismiss(p)
     unchanged(old, state(p))
     event('story card', cid=old['player']['id'], number=q, origin=row['origin'], state=row['state'])
