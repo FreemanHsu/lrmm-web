@@ -2,6 +2,7 @@ package quests
 
 import (
 	stdmaps "maps"
+	"math/rand/v2"
 	"slices"
 	"strconv"
 
@@ -50,25 +51,33 @@ func (q quest) meeting() (quest, int) {
 	case 138, 139:
 		return q, 250
 	}
-	return q, 0
+	return q, q.person
 }
 
 func (q quest) origin() string {
+	if q.person != 0 {
+		return "story"
+	}
 	if _, person := q.meeting(); person != 0 {
 		return "shared"
 	}
 	return "local"
 }
 
-// ApplyStory is the only entry point for a confirmed story selection.
-// The caller validates the conversation page. Recheck person, physical
-// reachability and the latest quest state here, independently of the UI.
+// ApplyStory resolves one confirmed story choice with a server-side roll.
 func ApplyStory(atlas *maps.Atlas, ch *store.Change, action, target string, cmd StoryCommand) string {
-	i := slices.IndexFunc(catalog, func(q quest) bool { return strconv.Itoa(q.id) == target })
+	return ApplyStoryWithRoll(atlas, ch, action, target, cmd, rand.IntN)
+}
+
+// ApplyStoryWithRoll uses the session's roll(n), in [0,n). The caller
+// authorizes the conversation page. Recheck person, physical reachability
+// and the latest quest state independently of that page and the UI.
+func ApplyStoryWithRoll(atlas *maps.Atlas, ch *store.Change, action, target string, cmd StoryCommand, roll func(int) int) string {
+	i := slices.IndexFunc(allQuests, func(q quest) bool { return strconv.Itoa(q.id) == target })
 	if i < 0 || cmd.Person <= 0 {
 		return "INVALID_TARGET"
 	}
-	q, person := catalog[i].meeting()
+	q, person := allQuests[i].meeting()
 	if person != cmd.Person || cmd.Slot != nil {
 		return "INVALID_TARGET"
 	}
@@ -104,4 +113,44 @@ func ApplyStory(atlas *maps.Atlas, ch *store.Change, action, target string, cmd 
 		q.level = 0 // Only the original counter allows early enrollment.
 	}
 	return apply(atlas, ch, action, target, q)
+}
+
+// A full bag can accept an award if the actual lowest-slot deductions
+// release a slot. In particular a partially spent stack does not count.
+func (q quest) freesSlot(a store.Assets) bool {
+	if q.person == 0 || !q.finish.consume {
+		return false
+	}
+	a.Bag = slices.Clone(a.Bag)
+	for _, m := range q.finish.needs {
+		for range m.count {
+			if _, ok := economy.TakeOne(&a, m.kind); !ok {
+				return false
+			}
+		}
+	}
+	return len(a.Bag) < 80
+}
+
+func (q quest) checkStory(a store.Assets, state int) (string, string) {
+	if state == 1 && q.handoff != 0 && a.Flags[q.handoff] != 1 {
+		switch q.handoff {
+		case 10:
+			return "QUEST_PREREQUISITE", "交叶后到 017 (125,87) 再问神树"
+		case 11:
+			return "QUEST_PREREQUISITE", "先回 057 找德比交三果"
+		case 12:
+			return "QUEST_PREREQUISITE", "先去 031 找艾娃换金梳子"
+		default:
+			return "QUEST_STATE", "任务记录异常"
+		}
+	}
+	if state == 1 && (q.id == 6 || q.id == 7) {
+		for _, m := range q.finish.needs {
+			if count(a, m.kind)+stored(a, m.kind) > m.count {
+				return "QUEST_MATERIAL", economy.Name(m.kind) + "数量异常，未扣除"
+			}
+		}
+	}
+	return "", ""
 }

@@ -37,6 +37,8 @@ type quest struct {
 	requires              []int
 	start, finish         stage
 	item, core, xp, boss  int
+	person                int // Nonzero only for story-only issuers.
+	handoff               int // Required on delivery, not on enrollment.
 }
 
 var pearls = []material{{354, 1}, {355, 1}, {356, 1}}
@@ -225,12 +227,17 @@ func (q quest) check(c store.Character, a store.Assets, near bool) (string, stri
 			return "QUEST_STATE", "完成记录不符"
 		}
 	}
+	if q.person != 0 {
+		if code, reason := q.checkStory(a, state); code != "" {
+			return code, reason
+		}
+	}
 	for _, m := range s.needs {
 		if n := count(a, m.kind); n < m.count {
 			return "QUEST_MATERIAL", fmt.Sprintf("还缺%s ×%d", economy.Name(m.kind), m.count-n)
 		}
 	}
-	if state == 1 && q.item != 0 && len(a.Bag) >= 80 {
+	if state == 1 && q.item != 0 && len(a.Bag) >= 80 && !q.freesSlot(a) {
 		return "FULL", "请留出一个背包空位"
 	}
 	if state == 1 && q.core != 0 {
@@ -258,8 +265,8 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 		a.Flags = map[int]int{}
 	}
 	titles := []string{}
-	rows := make([]map[string]any, 0, len(catalog))
-	for _, q := range catalog {
+	rows := make([]map[string]any, 0, len(allQuests))
+	for _, q := range allQuests {
 		if q.titleReward != "" && a.Quests[q.id] == 2 {
 			titles = append(titles, q.titleReward)
 		}
