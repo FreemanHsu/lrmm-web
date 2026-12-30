@@ -100,41 +100,7 @@ func Within(from, to maps.Cell, steps int) bool {
 
 // Near requires a valid starting position and at most three legal steps to the NPC.
 func Near(a *maps.Atlas, c store.Character, zone string, target maps.Cell) bool {
-	if c.Map != zone || !a.Valid(maps.Position{Map: c.Map, Cell: c.Cell, Layer: c.EntryLayer}) {
-		return false
-	}
-	if !Within(c.Cell, target, 3) {
-		return false
-	}
-	// Follow legal steps, not straight-line distance through walls.
-	// At most 49 cells are reachable in three king steps. Keep the
-	// original legal-step graph including gate and corner checks.
-	var seen [7][7]bool
-	var queue [49]maps.Cell
-	var neighbors [8]maps.Cell
-	seen[3][3] = true
-	queue[0] = c.Cell
-	start, end := 0, 1
-	if c.Cell == target {
-		return true
-	}
-	for range 3 {
-		limit := end
-		for ; start < limit; start++ {
-			for _, to := range a.AppendSteps(neighbors[:0], c.Map, queue[start]) {
-				if to == target {
-					return true
-				}
-				x, y := to[0]-c.Cell[0]+3, to[1]-c.Cell[1]+3
-				if !seen[x][y] {
-					seen[x][y] = true
-					queue[end] = to
-					end++
-				}
-			}
-		}
-	}
-	return false
+	return c.Map == zone && a.Near(maps.Position{Map: c.Map, Cell: c.Cell, Layer: c.EntryLayer}, target)
 }
 
 func (q quoteScope) token(c store.Character, version, expires int64, percent int) string {

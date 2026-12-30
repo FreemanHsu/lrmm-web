@@ -71,7 +71,17 @@ func validInventory(a Assets) bool {
 		}
 	}
 	ids := make(map[string]bool, len(a.Bag)+len(a.Vault)+len(a.Gear))
+	var storyTotals map[int]int
 	valid := func(item Item) bool {
+		if StoryItem(item.Kind) {
+			if storyTotals == nil {
+				storyTotals = map[int]int{}
+			}
+			storyTotals[item.Kind] += item.Qty
+			if !item.Bound || storyTotals[item.Kind] > storyLimit(item.Kind) {
+				return false
+			}
+		}
 		if !validItemTime(item) {
 			return false
 		}

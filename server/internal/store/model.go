@@ -177,10 +177,10 @@ type Drop struct {
 	Expires   int64  `json:"expires"`
 }
 
-// Change describes one character's post-step state with its pre-step asset version.
 // StoryExchange is the offer resolved by the server, never an HTTP payload.
 // Preserve a server draw, when one was needed, for the locked second check.
 type StoryExchange struct {
+	HeroNext    func(int) int
 	Site        string
 	Choice      string
 	Slot        *int
@@ -188,6 +188,7 @@ type StoryExchange struct {
 	Range, Draw int
 }
 
+// Change describes one character's post-step state with its pre-step asset version.
 type Change struct {
 	Story      *StoryExchange `json:"-"`
 	TownOrigin maps.Position  `json:"-"`

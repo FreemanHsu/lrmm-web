@@ -149,6 +149,11 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if old.Version != a.Version {
 		return rejection("STALE_ASSETS")
 	}
+	saved.Map, saved.Cell, saved.EntryLayer, saved.PositionRevision = zone, cell, layer, revision
+	saved.Gold, saved.Type, saved.Head, saved.ContentVersion = strconv.FormatInt(previous, 10), template, head, content
+	if !validStoryChange(saved, old, c) || !storyField(old, c, zone) {
+		return rejection("INVALID_QUEST")
+	}
 	if (c.Reason == "journey" || c.Reason == "set_home") &&
 		(h.Level != saved.Level || h.Experience != saved.Experience || h.Stats != saved.Stats || h.Head != head) {
 		return rejection("INVALID_ASSETS")
@@ -321,6 +326,9 @@ func pickup(ctx context.Context, tx pgx.Tx, c Change, before Assets) error {
 	}
 	// Check the type actually removed from the locked ground row, including
 	// the early-return core branch. A different pickup cannot mint a pass.
+	if !storyPickup(before, c.Assets, kind, qty, personal) {
+		return rejection("INVALID_ASSETS")
+	}
 	if (kind == PassKind) != (quantity(c.Assets.Bag, PassKind) > quantity(before.Bag, PassKind)) {
 		return rejection("INVALID_ASSETS")
 	}

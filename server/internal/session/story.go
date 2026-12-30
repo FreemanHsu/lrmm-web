@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 
+	"lrmm/internal/combat"
 	"lrmm/internal/economy"
 	"lrmm/internal/quests"
 	"lrmm/internal/store"
@@ -73,7 +74,7 @@ func (l *lease) applyStory(ch *store.Change, r Request) string {
 		return "NPC_REQUIRED"
 	}
 	cmd := quests.StoryCommand{Person: m.Person, Key: r.Key, Slot: r.Slot, Confirm: r.Confirm}
-	x := store.StoryExchange{Site: m.Key, Choice: r.Key, Slot: r.Slot, Confirmed: r.Confirm}
+	x := store.StoryExchange{Site: m.Key, Choice: r.Key, Slot: r.Slot, Confirmed: r.Confirm, HeroNext: combat.NextXP}
 	roll := func(n int) int {
 		if n <= 0 || x.Range != 0 || l.service.roll == nil {
 			return -1
