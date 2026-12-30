@@ -215,10 +215,18 @@ test('marked NPC lights retain the destination-dependent blend at the clipped ed
 const file='web/assets/npc-assets.js';
 test('every published service has one menu and its map loads all required sheets',
  {skip:!fs.existsSync(file)&&'requires generated NPC assets'},async()=>{
- const {catalog}=require('../../server/content/v010.json');
  const {zones}=require('../../server/internal/maps/atlas.json'),window={};
  vm.runInNewContext(fs.readFileSync(file,'utf8'),{window});
  const pack=window.NPC_ASSETS;
+ const {catalog,rows,legacy,onMap}=require('./npc_publication.js').published(pack);
+ const sheets=new Map();
+ for(const name of Object.keys(pack.sheets)){
+  const png=fs.readFileSync('web/assets/'+name);
+  assert.equal(png.subarray(1,4).toString(),'PNG',name);
+  assert.equal(png.subarray(12,16).toString(),'IHDR',name);
+  sheets.set(name,{naturalWidth:png.readUInt32BE(16),naturalHeight:png.readUInt32BE(20)});
+ }
+ const loaded=new Set();
  for(const [map,zone] of Object.entries(zones)){
   const economy={},targets=[];
   for(const [id,[name,city,cell]] of Object.entries(catalog.market.npcs)){
@@ -228,11 +236,12 @@ test('every published service has one menu and its map loads all required sheets
   }
   if(map==='057')targets.push('pet','assistant');
   if(zone.stop)targets.push('travel');
-  for(const q of catalog.quests)if(q.map===map)targets.push('quest:'+q.id);
-  const world={map,travel:zone.stop,game:{quests:{rows:catalog.quests},economy}};
+  for(const q of legacy)if(q.map===map)targets.push('quest:'+q.id);
+  const world={map,travel:zone.stop,game:{quests:{rows:legacy},economy}};
   const layer=await npc.load(pack,map,name=>{
-   const sheet=pack.sheets[name];
-   return {naturalWidth:sheet.width,naturalHeight:sheet.height};
+   assert.ok(sheets.has(name),map+' '+name);
+   loaded.add(name);
+   return sheets.get(name);
   });
   layer.sync(world,{actors:roster});
   const menus=[],resources=[];
@@ -244,7 +253,21 @@ test('every published service has one menu and its map loads all required sheets
   assert.deepEqual(menus.sort(),targets.sort(),map);
   assert.deepEqual(resources.sort(),Array.from(pack.maps[map]||[],row=>row[0]).sort(),map);
   if(['057','003'].includes(map))assert.equal(layer.images.size,1);
+  const story=onMap(map),p=catalog.passages[map],passage=p&&{...p,target:'passage:'+p.id};
+  const current={...world,game:{quests:{rows},economy,story,passage}};
+  const expected=[...targets,...catalog.town.filter(n=>n.map===map).map(n=>n.target),...story.map(s=>s.key)];
+  if(passage)expected.push(passage.target);
+  layer.sync(current,{actors:w=>roster(w,pack)});
+  const all=[];
+  for(const actor of layer.actors){
+   assert.ok(layer.images.has(pack.clips[actor.sprite].sheet),map+' '+actor.key);
+   all.push(...new Set(lines(actor,current).map(option=>option.key)));
+  }
+  assert.deepEqual(all.sort(),expected.sort(),map);
+  assert.deepEqual(layer.actors.filter(p=>p.resource).map(p=>p.resource).sort(),
+   Array.from(pack.maps[map]||[],row=>row[0]).sort(),map);
  }
+ assert.deepEqual([...loaded].sort(),[...sheets.keys()].sort());
 });
 
 test('licensed NPC assets cover the published index with valid clips and tile anchors',

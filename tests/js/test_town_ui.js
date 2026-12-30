@@ -189,16 +189,16 @@ test('the released town adds 85 precise targets without duplicating the original
  {skip:!require('node:fs').existsSync(file)&&'requires published NPC assets'},()=>{
  const window={};
  require('node:vm').runInNewContext(require('node:fs').readFileSync(file,'utf8'),{window});
- const pack=window.NPC_ASSETS,{catalog}=require('../../server/content/v010.json');
+ const pack=window.NPC_ASSETS,{catalog,rows,legacy,onMap}=require('./npc_publication.js').published(pack);
  const {zones}=require('../../server/internal/maps/atlas.json');
- const counts={targets:0,actors:0,original:0};
+ const counts={targets:0,actors:0,original:0},combined={targets:0,actors:0,original:0,stories:0};
  assert.equal(Object.keys(pack.town).length,85);
  for(const [map,zone]of Object.entries(zones)){
   const economy={};
   for(const [id,[name,city,cell]]of Object.entries(catalog.market.npcs))if(city===map)
    economy[id==='84'?'storage':'shop']={name,map,cell};
   const p=catalog.passages[map],passage=p&&{...p,target:'passage:'+p.id};
-  const w={map,travel:zone.stop,game:{quests:{rows:catalog.quests},economy,passage}};
+  const w={map,travel:zone.stop,game:{quests:{rows:legacy},economy,passage}};
   const list=roster(w,pack),actors=worldNPC.people(pack,map,list);
   const menus=list.flatMap(person=>[...new Set(lines(person,w).map(s=>s.key))]);
   assert.equal(new Set(menus).size,menus.length,map);
@@ -213,8 +213,26 @@ test('the released town adds 85 precise targets without duplicating the original
   counts.targets+=menus.length;
   counts.actors+=actors.length;
   counts.original+=actors.filter(p=>p.resource).length;
+  const story=onMap(map),live={...w,game:{...w.game,quests:{rows},story}};
+  const services=roster(live,pack),visible=worldNPC.people(pack,map,services);
+  const keys=services.flatMap(p=>[...new Set(lines(p,live).map(s=>s.key))]);
+  assert.deepEqual(keys.sort(),[...menus,...story.map(s=>s.key)].sort(),map);
+  assert.deepEqual(visible.filter(p=>p.resource).map(p=>p.resource).sort(),
+   Array.from(pack.maps[map]||[],row=>row[0]).sort(),map);
+  for(const s of story){
+   const actor=visible.find(p=>p.resource===s.person);
+   assert.deepEqual(actor.cell,s.cell,s.key);
+   assert.equal(actor.sprite,pack.people[s.person].sprite,s.key);
+   assert.deepEqual(actor.services.find(a=>a.key===s.key).point,s.stand,s.key);
+   assert.deepEqual(lines(actor,live).filter(l=>l.key===s.key),[{key:s.key,branch:'page1',label:s.label}],s.key);
+  }
+  combined.targets+=keys.length;
+  combined.actors+=visible.length;
+  combined.original+=visible.filter(p=>p.resource).length;
+  combined.stories+=story.length;
  }
  assert.deepEqual(counts,{targets:228,actors:497,original:435});
+ assert.deepEqual(combined,{targets:248,actors:497,original:435,stories:20});
 });
 
 test('the observed merchant offset preserves native animation cycles and the reduced-motion first frame',t=>{
