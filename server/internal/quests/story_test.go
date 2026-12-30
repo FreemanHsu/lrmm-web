@@ -155,6 +155,11 @@ func TestTreeRequiresSeparateConfirmation(t *testing.T) {
 		!strings.Contains(f.row(2)["objective"].(string), "再问") {
 		t.Fatal("legacy meeting delegated story step")
 	}
+	// Flag 61 switches the original tree to a later story. Never route
+	// that interview back through the initial gift of the leaf.
+	a.Flags[61] = 1
+	f.story("step", "2", tree, "QUEST_STATE")
+	delete(a.Flags, 61)
 	before := a.Flags
 	f.story("step", "2", tree, "")
 	f.story("step", "2", tree, "ALREADY_CLAIMED")

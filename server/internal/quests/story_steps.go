@@ -39,7 +39,7 @@ func (q quest) step(atlas *maps.Atlas, ch *store.Change, cmd StoryCommand, roll 
 	a := &ch.Assets
 	switch cmd.Key {
 	case "ask":
-		if a.Quests[2] != 2 || !a.Grants["quest:2"] || a.Flags[1001] != 1 || a.Flags[9] != 1 {
+		if a.Quests[2] != 2 || !a.Grants["quest:2"] || a.Flags[1001] != 1 || a.Flags[9] != 1 || a.Flags[61] != 0 {
 			return "QUEST_STATE"
 		}
 		return markReply(ch, 10, "已听完神树的嘱托。去 057 (163,89) 找德比代递三果。")
