@@ -114,11 +114,15 @@ func Compile() (*Build, error) {
 			return nil, fmt.Errorf("unknown bounty %d", kind)
 		}
 	}
-	if err := validateGraph(a, encounters, companions, missions); err != nil {
+	tales, err := storyPublication(a)
+	if err != nil {
+		return nil, err
+	}
+	if err := validateGraph(a, encounters, companions, missions, tales); err != nil {
 		return nil, err
 	}
 	companions["mix_book"] = map[string]int{"item": 3316, "percent": 130, "attempt": 1}
-	cat := map[string]any{"save_profile": townProfile, "town": maps.Towns(), "homes": maps.Homes(), "pace": combat.PacePublication(), "extension": content.Current, "maps": zones, "atlas": maps.Digest(), "travel": travel, "passages": passages, "gates": gates, "resources": a.MapAssets(),
+	cat := map[string]any{"save_profile": storyProfile, "story": tales, "town": maps.Towns(), "homes": maps.Homes(), "pace": combat.PacePublication(), "extension": content.Current, "maps": zones, "atlas": maps.Digest(), "travel": travel, "passages": passages, "gates": gates, "resources": a.MapAssets(),
 		"encounters": encounters, "market": market, "companions": companions, "skills": abilities, "quests": missions}
 	raw, err := json.Marshal(cat)
 	if err != nil {

@@ -67,6 +67,7 @@ func (b *Build) index() (*saveIndex, error) {
 	}
 	var c struct {
 		SaveProfile string `json:"save_profile"`
+		Story       *storyCatalog
 		Town        []maps.TownNPC
 		Homes       map[string]maps.Position
 		Passages    map[string]maps.Passage
@@ -104,7 +105,15 @@ func (b *Build) index() (*saveIndex, error) {
 	if c.SaveProfile != profileFor(b.ID) {
 		return nil, errors.New("unrecognized save profile")
 	}
-	if c.SaveProfile == townProfile {
+	if c.SaveProfile == storyProfile {
+		tales, err := storyPublication(a)
+		if err != nil || !reflect.DeepEqual(c.Story, tales) {
+			return nil, errors.New("incompatible story publication")
+		}
+	} else if c.Story != nil {
+		return nil, errors.New("unexpected story publication")
+	}
+	if supportsTown(c.SaveProfile) {
 		if !reflect.DeepEqual(c.Town, maps.Towns()) || !reflect.DeepEqual(c.Homes, maps.Homes()) {
 			return nil, errors.New("incompatible town service or home")
 		}
@@ -139,7 +148,10 @@ func (b *Build) index() (*saveIndex, error) {
 	return ix, nil
 }
 func (ix *saveIndex) canRead(a store.Assets) error {
-	if a.Home != "" && (ix.profile != townProfile || a.Home == "057" || maps.Home(a.Home).Map != a.Home || !ix.position(maps.Home(a.Home))) {
+	if ix.profile != storyProfile && store.StoryProgress(a) || ix.profile == storyProfile && !store.CompatibleStory(a) {
+		return errors.New("incompatible story progress")
+	}
+	if a.Home != "" && (!supportsTown(ix.profile) || a.Home == "057" || maps.Home(a.Home).Map != a.Home || !ix.position(maps.Home(a.Home))) {
 		return errors.New("incompatible character home")
 	}
 	if a.Grants["expedition"] && (ix.profile == "" || ix.expedition[8115] != 10 || ix.expedition[8593] != 99 || ix.expedition[3316] != 1) {
@@ -260,6 +272,9 @@ var earnedTitles = map[int]string{
 }
 
 func (ix *saveIndex) checkHero(a store.Assets, class, level int) error {
+	if ix.profile == storyProfile && !store.CompatibleStoryHero(a, class, level) || ix.profile != storyProfile && a.Quests[138] == 1 && level < 10 {
+		return errors.New("incompatible story level or class")
+	}
 	if store.CareerKey(class) == "" || level < 1 || level > growth.MaxLevel {
 		return errors.New("invalid class or level")
 	}
@@ -318,7 +333,12 @@ func (b *Build) CheckSave(ctx context.Context, conn *pgxpool.Conn) error {
 		if err = rows.Err(); err != nil {
 			return err
 		}
-		drops, err := tx.Query(ctx, `SELECT DISTINCT zone,kind,qty,x,y FROM ground_drops WHERE expires>extract(epoch from now())*1000`)
+		drops, err := tx.Query(ctx, `SELECT DISTINCT d.zone,d.kind,d.qty,d.x,d.y,coalesce(k.species,0)
+		 FROM ground_drops d LEFT JOIN settlement_drops r ON
+		 (d.id,d.kill_id,d.owner_id,d.kind,d.qty,d.zone,d.x,d.y,d.protected_until,d.expires)=
+		 (r.drop_id,r.kill_id,r.owner_id,r.kind,r.qty,r.zone,r.x,r.y,r.protected_until,r.expires)
+		 LEFT JOIN kill_settlements k ON k.kill_id=r.kill_id AND k.character_id=r.owner_id AND r.protected_until=r.expires
+		 WHERE d.expires>extract(epoch from now())*1000`)
 		if err != nil {
 			return err
 		}
@@ -329,12 +349,12 @@ func (b *Build) CheckSave(ctx context.Context, conn *pgxpool.Conn) error {
 		}
 		for drops.Next() {
 			var z string
-			var k, qty int
+			var k, qty, mob int
 			var cell maps.Cell
-			if err = drops.Scan(&z, &k, &qty, &cell[0], &cell[1]); err != nil {
+			if err = drops.Scan(&z, &k, &qty, &cell[0], &cell[1], &mob); err != nil {
 				return err
 			}
-			if !zones[z] || !ix.atlas.Walkable(z, cell) || !ix.drop(k, qty) {
+			if !zones[z] || !ix.atlas.Walkable(z, cell) || !ix.drop(k, qty) || store.StoryItem(k) && !store.StoryGround(z, mob, k) {
 				return fmt.Errorf("unreadable ground drop %s/%d", z, k)
 			}
 		}
@@ -343,6 +363,10 @@ func (b *Build) CheckSave(ctx context.Context, conn *pgxpool.Conn) error {
 }
 
 func (ix *saveIndex) drop(kind, qty int) bool {
+	if store.StoryItem(kind) {
+		_, limit := store.StoryMaterial(kind)
+		return limit > 0 && qty == 1 && ix.supportsItem(kind)
+	}
 	// These are credited only by the one-time expedition grant. A live
 	// drop would pass the inventory shape check but could never be picked up.
 	switch kind {
@@ -359,6 +383,9 @@ func (ix *saveIndex) drop(kind, qty int) bool {
 }
 
 func (ix *saveIndex) supportsItem(kind int) bool {
+	if store.StoryItem(kind) {
+		return ix.profile == storyProfile && ix.items[kind].Limit > 0
+	}
 	if kind == store.Glasses {
 		return ix.timedGear[kind] == store.GlassesLifeMS
 	}
@@ -401,5 +428,5 @@ func (ix *saveIndex) appearance(class, head int) bool {
 }
 
 func (ix *saveIndex) position(p maps.Position) bool {
-	return ix.atlas.Valid(p) && (p.Layer != 253 || ix.layers253[p.Map]) && (!ix.atlas.TownOnly(p) || ix.profile == townProfile)
+	return ix.atlas.Valid(p) && (p.Layer != 253 || ix.layers253[p.Map]) && (!ix.atlas.TownOnly(p) || supportsTown(ix.profile))
 }

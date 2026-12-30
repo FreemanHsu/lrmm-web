@@ -15,6 +15,8 @@ func TestTownCapability(t *testing.T) {
 		t.Fatal(err)
 	}
 	v := tuning.Defaults()
+	installed := b
+	b = &Build{ID: phase19}
 	current, err := b.Encode(v)
 	if err != nil || !bytes.HasPrefix(current, []byte(`{"save_profile":"town19-v1",`)) {
 		t.Fatal("town revision", err)
@@ -43,7 +45,7 @@ func TestTownCapability(t *testing.T) {
 			}
 		}
 	}
-	ix, err := b.index()
+	ix, err := installed.index()
 	if err != nil {
 		t.Fatal(err)
 	}

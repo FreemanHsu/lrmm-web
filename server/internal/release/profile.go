@@ -8,11 +8,15 @@ import "lrmm/content"
 // This is a rules capability; the database schema remains 015.
 const itemProfile = "items18-v1"
 const townProfile = "town19-v1"
+const storyProfile = "story20-v1"
+const phase19 = "c2ffc4308d8c6bc1a328c7b558ed888266b0eb903ba778598f0c8f28d1492022"
 const phase18 = "e7626c9c721f11eac13c7f6776cec1f3d45f901a8c7149e81e6ff8378c466556"
 const phase17 = "7d411868069c0a0991daeaef81d24acf0ba6e6bed81a3258e357ff1f909117cd"
 
 func profileFor(id string) string {
 	switch id {
+	case phase19:
+		return townProfile
 	case phase18:
 		return itemProfile
 	case content.Base, phase17,
@@ -24,5 +28,7 @@ func profileFor(id string) string {
 		"dbb26e58ac19911d1e1c29b91cf5a5d7e755633330520927130e30fd47ea54fa":
 		return ""
 	}
-	return townProfile
+	return storyProfile
 }
+
+func supportsTown(profile string) bool { return profile == townProfile || profile == storyProfile }

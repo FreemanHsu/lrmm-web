@@ -102,3 +102,30 @@ func TestStoryCannotEnterViaAnotherCommand(t *testing.T) {
 		t.Fatal("misclassified old tree materials")
 	}
 }
+
+func TestStoryInstanceContinuity(t *testing.T) {
+	for _, kind := range []int{4422, 4423, 363, 361, 875} {
+		item := Item{ID: "original", Kind: kind, Bound: true, Qty: 1}
+		old := Assets{Bag: []Item{item}}
+		item.Slot = 77
+		c := Change{Reason: "deposit", Assets: Assets{Vault: []Item{item}}}
+		if !ordinaryStoryChange(old, c) {
+			t.Fatal("vault move", kind)
+		}
+		c.Assets.Vault[0].ID = "replacement"
+		if ordinaryStoryChange(old, c) {
+			t.Fatal("replaced instance", kind)
+		}
+		c.Pickup = "other"
+		c.Assets.Bag = []Item{{ID: "other", Kind: 4436, Qty: 1, Bound: true}}
+		if ordinaryStoryChange(old, c) || storyPickup(old, c.Assets, 4436, 1, true) {
+			t.Fatal("laundered through unrelated drop", kind)
+		}
+	}
+	for _, k := range []int{10, 299, 1002, 301, 332} {
+		z := Assets{Flags: map[int]int{k: 0}}
+		if ordinaryStoryChange(Assets{}, Change{Reason: "sort", Assets: z}) || CompatibleStory(z) {
+			t.Fatal("spurious flag", k)
+		}
+	}
+}

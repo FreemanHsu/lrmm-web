@@ -139,13 +139,18 @@ func storyField(old Assets, c Change, zone string) bool {
 
 func ordinaryStoryChange(old Assets, c Change) bool {
 	a := c.Assets
-	if c.Reason == "quest_step" || a.Flags[10] != old.Flags[10] || a.Flags[299] != old.Flags[299] {
+	changed := func(k int) bool {
+		previous, had := old.Flags[k]
+		current, has := a.Flags[k]
+		return had != has || previous != current
+	}
+	if c.Reason == "quest_step" || changed(10) || changed(299) || !sameStoryInstances(old, a) {
 		return false
 	}
 	for _, id := range storyOnly {
 		r := storyRules[id]
-		if old.Quests[id] != a.Quests[id] || old.Flags[r.start] != a.Flags[r.start] ||
-			r.finish != 0 && old.Flags[r.finish] != a.Flags[r.finish] || a.Grants[storyGrant(id)] != old.Grants[storyGrant(id)] {
+		if old.Quests[id] != a.Quests[id] || changed(r.start) ||
+			r.finish != 0 && changed(r.finish) || a.Grants[storyGrant(id)] != old.Grants[storyGrant(id)] {
 			return false
 		}
 	}
@@ -163,9 +168,41 @@ func ordinaryStoryChange(old Assets, c Change) bool {
 	return true
 }
 
+// A non-stackable delivery must retain its identity across a vault move,
+// bag sort or unrelated pickup. Stackable fruit and parts may split or merge.
+func sameStoryInstances(old, a Assets) bool {
+	for _, before := range [][]Item{old.Bag, old.Vault} {
+		for _, item := range before {
+			if !StoryItem(item.Kind) || storyLimit(item.Kind) != 1 {
+				continue
+			}
+			found := false
+			for _, after := range [][]Item{a.Bag, a.Vault} {
+				for _, v := range after {
+					if v.ID != item.ID {
+						continue
+					}
+					item.Slot = v.Slot
+					if found || v != item {
+						return false
+					}
+					found = true
+				}
+			}
+			if !found {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 // A pickup references a validated, locked ground row. Check it against all
 // story deltas before any early return from the generic pet or item path.
 func storyPickup(old, a Assets, kind, qty int, personal bool) bool {
+	if !sameStoryInstances(old, a) {
+		return false
+	}
 	for _, k := range storyKinds {
 		if k == kind {
 			if !personal || qty != 1 || !needsStoryMaterial(old, k) || storyCount(a, k) != storyCount(old, k)+1 ||

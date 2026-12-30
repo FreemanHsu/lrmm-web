@@ -34,7 +34,7 @@ func reachable(a *maps.Atlas, zone string, from maps.Cell) map[maps.Cell]bool {
 	return seen
 }
 
-func validateGraph(a *maps.Atlas, encounters []combat.Encounter, companions map[string]any, missions []map[string]any) error {
+func validateGraph(a *maps.Atlas, encounters []combat.Encounter, companions map[string]any, missions []map[string]any, tales *storyCatalog) error {
 	roots := map[string]maps.Cell{"057": {91, 110}}
 	for _, z := range a.Zones() {
 		id := z["map"]
@@ -120,8 +120,14 @@ func validateGraph(a *maps.Atlas, encounters []combat.Encounter, companions map[
 			items[x.ID] = true
 		}
 	}
+	if err := tales.sources(verify, missions, companions, items); err != nil {
+		return err
+	}
 	once := map[int]int{}
 	for _, q := range missions {
+		if k := tales.Parcels[q["id"].(int)]; k != 0 {
+			once[k]++
+		}
 		if q["id"].(int) >= 400 {
 			if err := verify(q["map"].(string), q["cell"].(maps.Cell)); err != nil {
 				return err
