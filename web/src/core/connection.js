@@ -18,6 +18,8 @@ const errors={
  INVALID_SKILL:'未知技能。', SKILL_MAX:'技能已满级。', NO_SKILL_POINTS:'技能点不足。', SKILL_UNLEARNED:'请先学习该技能。',
  CAST_BUSY:'正在施法。', SKILL_COOLDOWN:'技能还在冷却。', INVALID_PET:'请选择出战宠物。', INSUFFICIENT_MP:'魔法不足。',
  QUEST_STATE:'任务阶段已变化，请核对任务簿。', QUEST_PREREQUISITE:'请先完成前置任务。', QUEST_MATERIAL:'任务材料不足。',
+ CONFIRM_QUEST:'请核对任务详情，确认后再办理。', QUEST_CLASS:'仅限波伊接取这项任务。',
+ QUEST_PET:'请选择口袋中未保护、未装备的指定石化核心。', QUEST_PET_COUNT:'口袋中只能有一只飞天龙，请先将其余同种宠物存入仓库。',
  TOO_FAR:'距离太远，请靠近至 5 格内。', DROP_GONE:'物品已被拾取或消失。', PROTECTED:'物品仍在归属保护期。',
  NO_POINTS:'没有可用属性点。', ALREADY_CLAIMED:'这份奖励已领取。', STALE_ASSETS:'资产已变更，请核对最新数值。',
  INVALID_ACTION:'无法执行此操作。', INVALID_AMOUNT:'请核对数量与可用余额。', INVALID_SLOT:'目标格不合适，请重新选择。',
@@ -217,7 +219,7 @@ function combatFeedback(previous,next){
 }
 // A branch is selected explicitly. Opening a panel or receiving a quote
 // never sends an order or grants permission to write.
-function serviceFor(action,target,g,contact,npc){
+function serviceFor(action,target,g,contact,npc,fields){
  const selected=contact?.target;
  const vault=[selected?.startsWith('clerk:')?selected:'storage','storage'];
  switch(action){
@@ -233,7 +235,17 @@ function serviceFor(action,target,g,contact,npc){
   case 'pet_mix': case 'pet_revive': case 'pet_read':
    if(selected?.startsWith('mixer:')&&(selected!=='mixer:42'||action==='pet_revive'))return [selected,'pet'];
    return [selected==='assistant'?'assistant':'pet','pet'];
-  case 'quest_start': case 'quest_finish':return ['quest:'+target,'quest'];
+  case 'quest_start': case 'quest_finish': case 'quest_step':{
+   if(action!=='quest_step'&&npc===undefined)return ['quest:'+target,'quest'];
+   const mode=action.slice(6);
+   const site=g.story?.find(s=>s.key===npc&&String(s.id)===target);
+   // A quest number alone cannot authorize a different branch at the same
+   // actor. The fruit return is the one alternative to picking on that page.
+   if(!site||site.mode!==mode||fields.confirm!==true||
+      mode==='step'&&site.step!==fields.key&&
+       !(site.step==='pick'&&npc==='story:140:320'&&fields.key==='return'))return [null,mode];
+   return [site.key,mode];
+  }
   case 'travel':return ['travel','travel'];
   case 'passage':return [/^passage:/.test(npc)?npc:null,'to:'+target];
   case 'journey':return [/^guide:/.test(npc)?npc:null,'to:'+target];
@@ -255,6 +267,7 @@ function activeContact(w,n){
  return near&&!n.near?{...n,near:true}:n;
 }
 function contactNear(w,target){
+ if(target.startsWith('story:'))return !!w.game.story?.find(s=>s.key===target)?.near;
  if(target.startsWith('passage:'))return w.game.passage?.target===target&&w.game.passage.near;
  if(target==='pet'||target==='assistant')return w.game.pets?.near;
  if(target==='travel')return w.travel?.near;
@@ -502,7 +515,7 @@ class RemakeConnection {
   const {epoch,version,entry_generation}=s,request_id=crypto.randomUUID();
   const body={...fields,epoch,version,entry_generation,asset_version:s.world.game.version,request_id,action};
   delete body.contact_revision;
-  const service=serviceFor(action,fields.target,s.world.game,this.contact,fields.npc);
+  const service=serviceFor(action,fields.target,s.world.game,this.contact,fields.npc,fields);
   if(service){
    const n=this.contact;
    if(!activeContact(s.world,n)||n.target!==service[0]||n.branch!==service[1])return this.gameNote(errors.NPC_REQUIRED);
@@ -541,6 +554,7 @@ class RemakeConnection {
    if(this.gameOp!==op)return;
    if(r.request_id!==op.id||!natural(r.version)||typeof r.result!=='string')throw Error('receipt');
    this.finishGame(op.body?.action==='cast'?'':(body?'':'已核对 · ')+r.result);
+   return r;
   }catch(error){
    if(this.gameOp!==op)return;
    op.waiting=false;
@@ -549,6 +563,8 @@ class RemakeConnection {
     if(error.status>=400&&error.status<500){
      if((error.code==='STALE_NPC'||error.code==='NPC_REQUIRED')&&this.contact?.revision===body.contact_revision)this.contact=null;
      const message=error.code==='TOO_FAR'&&(body.npc||body.action.startsWith('pet_')||body.action.startsWith('quest_')||body.action==='travel')?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':
+      error.code==='PET_PROTECTED'&&body.action==='quest_finish'?'这只宠物已保护，不能交付。':
+      error.code==='DEAD'&&body.action.startsWith('quest_')?'请先复活角色，再与任务人物交谈。':
       error.code==='TOO_FAR'&&body.action==='pickup'?'请走到掉落物旁再拾取。':
       error.code==='INVALID_TARGET'&&(body.action==='pet_attack'||body.action==='group_attack'&&body.members?.[0]!=='hero')?'目标太远、有遮挡或已失效。按 T 核对首位宠物的射程，靠近后再试或重选目标。':
       error.code==='INVALID_TARGET'&&['attack','hero_attack','group_attack'].includes(body.action)?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
