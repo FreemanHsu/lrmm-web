@@ -29,7 +29,13 @@ func TestProgressionGear(t *testing.T) {
 	if _, err := Publication(f.Atlas); err != nil {
 		t.Fatal(err)
 	}
-	if len(offers) != 62 || len(items) != 81+28+len(content.Current.Items)+len(content.Gear) {
+	story := 0
+	for kind := range items {
+		if store.StoryItem(kind) {
+			story++
+		}
+	}
+	if len(offers) != 62 || story != 17 || len(items)-story != 81+28+len(content.Current.Items)+len(content.Gear) {
 		t.Fatal("catalog sizes")
 	}
 	g := items[store.Glasses]

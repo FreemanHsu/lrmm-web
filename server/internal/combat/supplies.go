@@ -61,6 +61,18 @@ func fieldSupplies(s *spawn) {
 		extra = append(extra, drop{358, 20}, drop{359, 20}, drop{360, 20})
 	case huntKey{"006", 194}:
 		extra = append(extra, drop{362, 25})
+	case huntKey{"002", 272}:
+		extra = append(extra, drop{363, 20})
+	case huntKey{"052", 259}:
+		extra = append(extra, drop{365, 20})
+	case huntKey{"050", 77}:
+		extra = append(extra, drop{367, 20})
+	case huntKey{"161", 254}:
+		extra = append(extra, drop{4410, 30})
+	case huntKey{"050", 327}:
+		extra = append(extra, drop{4411, 20})
+	case huntKey{"015", 497}:
+		extra = append(extra, drop{4436, 20})
 	}
 	if len(extra) != 0 {
 		s.drops = slices.Concat(s.drops, extra)

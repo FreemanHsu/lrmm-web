@@ -105,6 +105,9 @@ func insertItem(to *[]store.Item, x store.Item, qty int) bool {
 }
 
 func Add(b *store.Assets, kind, qty int) bool {
+	if store.StoryItem(kind) {
+		return AddBound(b, kind, qty)
+	}
 	switch kind {
 	case 178, 179, 180, 354, 355, 356, 357, 358, 359, 360, 362, 4417, 4418, 8624, 8627, 8630, 8633:
 		return AddBound(b, kind, qty)

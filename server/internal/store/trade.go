@@ -65,6 +65,9 @@ func validBoundChange(old, a Assets, wallet, next, bank, nextBank int64) bool {
 
 // RestrictedKind is independent of the per-instance binding flag.
 func RestrictedKind(kind int) bool {
+	if StoryItem(kind) {
+		return true
+	}
 	switch kind {
 	case 178, 179, 180, 354, 355, 356, 357, 358, 359, 360, 362,
 		3316, 3704, 3705, 4417, 4418, 8115, PassKind, 8624, 8627, 8630, 8633:

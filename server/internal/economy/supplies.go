@@ -69,6 +69,7 @@ func registerSupplies() {
 		d.NoTrade = store.RestrictedKind(kind)
 		names[kind], items[kind] = d.Name, d
 	}
+	registerStoryItems(register)
 	for _, row := range medicineShelf {
 		m, ok := store.MedicineFor(row.kind)
 		if !ok {

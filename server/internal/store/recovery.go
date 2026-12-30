@@ -21,7 +21,7 @@ func validMaterialMiss(m map[int]int) bool {
 		switch k {
 		case 178, 179, 180, 354, 355, 356, 357, 358, 359, 360, 362, 4418, 8624, 8627, 8630, 8633:
 		default:
-			if !SharedMaterial(k) {
+			if _, need := StoryMaterial(k); need == 0 && !SharedMaterial(k) {
 				return false
 			}
 		}

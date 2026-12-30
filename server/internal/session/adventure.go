@@ -2,6 +2,7 @@ package session
 
 import (
 	"fmt"
+	"strconv"
 
 	"lrmm/internal/combat"
 	"lrmm/internal/economy"
@@ -111,7 +112,17 @@ func needsMaterial(a store.Assets, kind int) bool {
 		}
 		need = 10
 	default:
-		return true
+		quest, limit := store.StoryMaterial(kind)
+		if limit == 0 {
+			return true
+		}
+		// The two Poi commissions have no use for the other hero types.
+		// Keep them out of unrelated backpacks and personal pity counters.
+		if a.Quests[quest] == 2 || a.Grants["quest:"+strconv.Itoa(quest)] ||
+			(quest == 132 || quest == 133) && a.Quests[quest] != 1 {
+			return false
+		}
+		need = limit
 	}
 	for _, items := range [][]store.Item{a.Bag, a.Vault} {
 		for _, v := range items {
