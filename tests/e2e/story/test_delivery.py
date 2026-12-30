@@ -9,6 +9,17 @@ from tests.e2e.story import delivery, journal
 
 
 class Delivery(unittest.TestCase):
+    def test_first_contact(self):
+        for q, who, counts in [(2, 251, [3, 1, 2, 1]), (3, 210, [3, 1]), (4, 266, [3, 1])]:
+            key = f'story:{q}:{who}'
+            for mode, n in zip(('start', 'finish', 'step', 'look'), counts):
+                with self.subTest(q=q, mode=mode):
+                    self.assertEqual(journal.meeting(q, who, mode),
+                                     [key, 'quest:1' if who == 210 else key, n])
+        self.assertEqual(journal.meeting(145, 205, 'finish'), [delivery.END, delivery.END, 1])
+        with self.assertRaises(AssertionError):
+            journal.meeting(145, 205, 'start')
+
     def test_identity(self):
         box = dict(id='one', qty=1, kind=4423, bound=True, place='bag', slot=79)
         held = dict(box, place='vault', slot=0)
@@ -32,14 +43,19 @@ class Delivery(unittest.TestCase):
         place = dict(cid='9', zone='059', cell=[88, 115])
         desk = dict(place, action='desk', target=delivery.START, near=True)
         review = dict(place, action='story review', speaker=delivery.START, number=145, mode='start',
-                      version=8, foot=[91, 112], revisions=[2, 3, 4], pages=1)
+                      initial=delivery.START, version=8, foot=[91, 112], revisions=[2, 3, 4, 5, 6], pages=3)
         order = dict(place, action='story order', number=145, mode='start', speaker=delivery.START,
-                     version=9, revision=4)
-        calls = [dict(desk, branch='page1', revision=3), dict(desk, branch='start', revision=4),
-                 review, order]
+                     version=9, revision=6)
+        turns = [dict(desk, branch=b, revision=i)
+                 for i, b in enumerate(('page1', 'page2', 'page3', 'start'), 3)]
+        calls = turns + [review, order]
         self.assertEqual(journal.interactions(calls, '9'), [review])
-        for index, patch in [(0, dict(branch='page2')), (1, dict(near=False)), (2, dict(revisions=[1, 1, 4])),
-                             (3, dict(revision=3)), (3, dict(speaker=delivery.END)), (3, dict(version=8))]:
+        # Internally consistent server, browser and event count, but two missing pages.
+        with self.assertRaises(AssertionError):
+            journal.interactions([turns[0], turns[3], dict(review, pages=1, revisions=[2, 3, 6]), order], '9')
+        for index, patch in [(0, dict(branch='page2')), (1, dict(near=False)), (4, dict(initial=delivery.END)),
+                             (4, dict(revisions=[3, 3, 4, 5, 6])), (5, dict(revision=3)),
+                             (5, dict(speaker=delivery.END)), (5, dict(version=8))]:
             with self.subTest(index=index, patch=patch), self.assertRaises(AssertionError):
                 broken = deepcopy(calls)
                 broken[index].update(patch)

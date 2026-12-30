@@ -1,7 +1,7 @@
 """Physical visits and page turns. No direct navigation through the game's JS objects."""
 from tests.e2e.items.controls import event, preview, reject, stable, state, ui
 from tests.e2e.story import layout
-from tests.e2e.story.rules import PLACES, projection, same
+from tests.e2e.story.rules import PLACES, meeting, projection, same
 from tests.e2e.town import scene
 from tests.e2e.windows import canvas_point, dismiss, panels, player_cell, walk_to
 
@@ -70,6 +70,7 @@ def prompt(p, q, who, mode):
         assert site['step'] == 'ask'
     with preview(p, target + ' ' + mode):
         initial = open_person(p, site['cell'])
+        same([target, initial['target'], len(site['pages'])], meeting(q, who, mode))
         first = scene.option(p, target, 'page1')
         first.wait_for()
         assert site['label'] in first.inner_text()

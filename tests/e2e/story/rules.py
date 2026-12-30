@@ -14,6 +14,15 @@ PLACES = {
     206: ('059', [91, 112], [88, 115]),
     205: ('063', [189, 80], [191, 77]),
 }
+# Fixed dialogue counts, independent of the current server projection. These
+# five tested faces include one legacy greeting shared by both routes at Debi.
+PAGES = {
+    (145, 206): {'start': 3},
+    (145, 205): {'finish': 1},
+    (2, 251): {'start': 3, 'finish': 1, 'step': 2, 'look': 1},
+    (3, 210): {'start': 3, 'finish': 1},
+    (4, 266): {'start': 3, 'finish': 1},
+}
 # (flags added, units removed, units given). 1 only checks the pearls.
 PEARLS, FRUIT = (354, 355, 356), (358, 359, 360)
 EFFECTS = {
@@ -34,6 +43,12 @@ EFFECTS = {
 def same(a, b):
     """Treat true/1, 0/false, null/missing and 1.0/1 as different evidence."""
     assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True), (a, b)
+
+
+def meeting(q, person, mode):
+    assert (q, person) in PAGES and mode in PAGES[q, person]
+    target = f'story:{q}:{person}'
+    return [target, 'quest:1' if person == 210 else target, PAGES[q, person][mode]]
 
 
 def projection(game):

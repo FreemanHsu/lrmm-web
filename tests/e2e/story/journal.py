@@ -1,5 +1,5 @@
 """Match dialogued orders to journal changes, grants and post-restart receipts."""
-from tests.e2e.story.rules import PLACES, quest_event, same
+from tests.e2e.story.rules import PLACES, meeting, quest_event, same
 
 
 def selected(events, cid, name):
@@ -23,7 +23,7 @@ def interactions(events, cid):
             zone, foot, stand = PLACES[int(person)]
             same([e['number'], e['zone'], e['foot'], e['cell']], [int(q), zone, foot, stand])
             n = e['pages']
-            assert type(n) is int and n >= 1
+            same([e['speaker'], e['initial'], n], meeting(int(q), int(person), e['mode']))
             revisions = e['revisions']
             assert len(revisions) == n + 2
             assert all(type(v) is int and v > 0 for v in revisions)
