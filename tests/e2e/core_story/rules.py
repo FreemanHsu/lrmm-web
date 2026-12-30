@@ -127,6 +127,11 @@ def sources(root=ROOT):
             same([r['Level'], r['XP'], 2*r['GP'], r['Drops'], r['Boss']], [lev, xp, gp, drops, False])
         sites[zone, k] = points
     assert CAMP in sites['015', 497]
+    # Only this one anchor is visible from camp even with eight tiles of drift.
+    assert all(home == CAMP or max(abs(x-y) for x,y in zip(CAMP, home)) > 16+8
+               for home in sites['015', 497])
+    sample, = [r for r in c['pace']['habitats'] if r['Zone'] == '015' and r['Kind'] == 497]
+    same([sample[k] for k in ('Aggro', 'Attempts', 'Interval', 'RareSeconds')], [False, 5, 10, 0])
     for a, b in GATES:
         arrival = gate(a, b)
         assert arrival['map'] == b

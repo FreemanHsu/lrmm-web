@@ -64,8 +64,28 @@ def track_core(misses, kind, drops):
         misses[key] = count
 
 
+def sample_visits(events):
+    visits = active(events, 'story camp')
+    fights = [e for e in active(events, 'story hunt') if e['kind'] == 497]
+    assert 1 <= len(visits) == len(fights) <= rules.LIMIT[497]
+    seen = set()
+    previous = 0
+    for n, (v, f) in enumerate(zip(visits, fights), 1):
+        assert v['zone'] == f['zone'] == '015' and v['layer'] == 103 and v['kind'] == 497
+        assert v['n'] == f['n'] == n and v['cid'] == f['cid']
+        assert v['enemy'] == f['kill'] and f['kill'] not in seen
+        seen.add(f['kill'])
+        assert v['anchor'] == v['cell'] == list(rules.CAMP)
+        assert len(v['roam']) == 2 and max(abs(a-b) for a,b in zip(v['roam'], rules.CAMP)) <= 8
+        assert 0 <= v['wait_ms'] <= min(120000, round(1000*f['seconds'])+1)
+        assert v['hp'] > 0 and previous <= v['version'] < f['order'] <= f['version']
+        assert v['t'] <= f['t']
+        previous = f['version']
+
+
 def hunts(events, row, deaths):
     observed = active(events, 'story hunt')
+    sample_visits(events)
     claims = active(events, 'claimed')
     picks = {e['drop']: e for e in claims}
     assert len(claims) == len(picks) == row['picks'] == 12

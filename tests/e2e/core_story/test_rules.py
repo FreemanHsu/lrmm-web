@@ -40,6 +40,22 @@ class CoreStory(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 rules.ensure_limit(*args)
 
+    def test_wait_for_a_new_live_instance_at_the_sample_camp(self):
+        camp = dict(action='story camp', cid='1', zone='015', layer=103, kind=497, n=1,
+                    enemy='a', anchor=[164, 180], cell=[164, 180], roam=[169, 188],
+                    wait_ms=0, hp=1, version=90, t=14)
+        fight = dict(action='story hunt', kind=497, zone='015', cid='1', n=1,
+                     kill='a', seconds=15, t=29, order=91, version=94)
+        again = dict(camp, enemy='b', version=94, n=2, wait_ms=75000, t=105)
+        next_fight = dict(fight, n=2, kill='b', seconds=95, t=125, order=97, version=102)
+        ledger.sample_visits([camp, fight, again, next_fight])
+        for bad in [dict(roam=[173, 180]), dict(enemy='a'), dict(layer=102), dict(wait_ms=95002),
+                    dict(hp=0), dict(version=93), dict(cid='2'), dict(cell=[164, 181])]:
+            with self.assertRaises(AssertionError):
+                ledger.sample_visits([camp, fight, dict(again, **bad), next_fight])
+        with self.assertRaises(AssertionError):
+            ledger.sample_visits([camp, fight, again, next_fight, next_fight])
+
     def test_one_shared_state_and_only_five_outcomes(self):
         state = ({}, {}, {})
         for q, mode in rules.STEPS:
