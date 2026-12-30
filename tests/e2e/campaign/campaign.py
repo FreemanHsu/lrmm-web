@@ -134,7 +134,11 @@ def submit(g,n,lose=False):
 
 def fight(g,kind):
     p=g.a
-    if battle.health(p)[0]<60:battle.rest(p)
+    if battle.health(p)[0]<60:
+        if getattr(g,'practice_field',None)=='025':
+            from tests.e2e.campaign.practice import field_rest
+            field_rest(p)
+        else:battle.rest(p)
     before=battle.xp(p)
     first={r['id'] for r in pets.roster(p)}
     ground=p.locator('#drop-list option').evaluate_all('rows => rows.map(o => o.value)')

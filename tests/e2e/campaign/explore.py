@@ -52,21 +52,71 @@ def recovery_location(g,p,seat):
             if event['event']=='field revival':break
     raise AssertionError(('missing recovery position',seat))
 
+def check_rest_pair(g,p,state,v,lines,wallet,xp,hp):
+    # The DOM omits silent operations. Never infer adjacent asset versions
+    # from its two lines or search older text for a convenient revival.
+    response=p.context.request.get(ui.BASE+'/api/state',max_redirects=0)
+    assert response.status==200
+    snap=response.json()
+    assert all(type(n) is int and n>=0 for n in (v,wallet,xp,hp,g.epoch[0],snap['epoch'],
+                                               snap['entry_generation'],snap['selection_id']))
+    assert snap['phase']=='online' and snap['ready'] is True and snap['epoch']==g.epoch[0]
+    assert str(snap['entry_generation'])==state['entry'] and state['moving']=='false'
+    assert snap['world']['map']=='057' and snap['world']['motion']['moving'] is False
+    player=snap['world']['player']
+    assert player['id']==g.ids[0]==state['player']
+    assert all(type(n) is int for n in (*player['cell'],player['entry_layer'],player['slot'],player['stats']['hp']))
+    assert (player['map'],player['cell'],player['entry_layer'])==('057',[91,110],254)
+    assert (player['gold'],player['experience'],player['stats']['hp'])==(str(wallet),str(xp),hp)
+    game=snap['world']['game']
+    assert type(game['version']) is int and type(game['max_hp']) is int
+    assert game['version']==v and game['message']=='开始休息' and game['rest'] is True
+    assert game['target']=='' and game['max_hp']==hp and p.locator('#game-rest').inner_text()=='起身'
+    assert type(snap['receipts']) is list
+    ops=snap['receipts'][:2]
+    assert len(ops)==2 and len(lines)==2 and lines[0]=='开始休息'
+    for i,op in enumerate(ops):
+        assert all(type(op[k]) is int for k in ('version','slot','selection_id'))
+        assert op['kind']=='game' and op['version']==v-i and op.get('result')==lines[i]
+        assert op['character_id']==player['id'] and op['slot']==player['slot']
+        assert op['selection_id']==snap['selection_id']
+        assert type(op['request_id']) is str and op['request_id'] and op['request_id'].startswith('tick-')==(i==1)
+
 def record_revival(g,p,src,dest):
     if not hasattr(g,'road_revivals'):g.road_revivals=[]
     seat=g.pages.index(p)
-    v=version(p)
-    prior=next((r for r in g.road_revivals if (r['seat'],r['version'])==(seat,v)),None)
-    if prior:return prior
+    shown=version(p)
     state=world.state(p)
     assert state['map']=='057' and state['cell']=='91,110' and int(state['layer'])==254
+    prior=next((r for r in g.road_revivals if (r['seat'],r.get('rest_version',r['version']))==(seat,shown)),None)
+    if prior:
+        assert g.pending_routes.get(p) is prior
+        return prior
+    rows=p.locator('#combat-log div')
+    pair=rows.all_text_contents()[:1]==['开始休息']
+    v=shown-1 if pair else shown
+    assert v>0 and all(r['seat']!=seat or r.get('rest_version',r['version'])<v for r in g.road_revivals)
+    if pair:
+        assert seat==0 and p is g.a and src==dest==getattr(g,'practice_field',None)=='025'
+        assert p not in g.pending_routes and p not in getattr(g,'restoring',{})
     name=f'revival-{seat}-{v}'
     ui.shot(p,name+'-position')
     requests=ui.paths['/api/game']
     expose(p,'#combat-log')
+    if pair:
+        p.locator('#combat-log').scroll_into_view_if_needed()
+        rows.first.scroll_into_view_if_needed()
+        assert rows.evaluate_all("""rows=>rows.length>=2&&rows.slice(0,2).every(el=>{
+          const r=el.getBoundingClientRect(),log=el.parentNode.getBoundingClientRect();
+          return r.height>0&&r.top>=Math.max(0,log.top)&&r.bottom<=Math.min(innerHeight,log.bottom)
+            &&[r.top+1,r.bottom-1].every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,y)));
+        })""")
     ui.shot(p,name+'-log')
-    log=p.locator('#combat-log div').all_text_contents()
-    message=log[0] if log else ''
+    log=rows.all_text_contents()
+    if pair:
+        assert len(log)>=2 and log[0]=='开始休息'
+        message=log[1]
+    else:message=log[0] if log else ''
     fee=re.search(r'已在马吉利塔复活，支付 (\d+) GP，经验、物品与宠物保留',message)
     assert fee,(src,dest,seat,v,message)
     wallet=market.gold(p)
@@ -75,10 +125,14 @@ def record_revival(g,p,src,dest):
     hp,total=battle.health(p)
     assert hp==total
     row=dict(seat=seat,version=v,origin=src,dest=dest,fee=cost,gold=wallet,xp=battle.xp(p),result=message)
+    if pair:
+        assert fee.end()==len(message) and message.count('已在马吉利塔复活')==1
+        check_rest_pair(g,p,state,shown,log[:2],wallet,row['xp'],hp)
+        row.update(rest_version=shown)
     if p in g.pending_routes:
         row.update(origin=recovery_location(g,p,seat),resume=src)
     dismiss(p,only=('battle',))
-    assert version(p)==v and ui.paths['/api/game']==requests
+    assert version(p)==shown and ui.paths['/api/game']==requests
     g.road_revivals.append(row)
     g.mark('field revival',**row)
     return row

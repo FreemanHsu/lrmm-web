@@ -37,12 +37,14 @@ def read(ids):
 
 def verify_revivals(r,observed,book):
     """The fee applies after all same-version credits, even at net zero."""
-    assert r['id']==book['id']
+    assert type(r['id']) is str and r['id']==book['id'] and re.fullmatch(r'[1-9][0-9]{0,18}',r['id'])
+    assert all(type(n) is int and n>0 and type(g) is int for n,g in book['kills'])
     credits=dict(book['kills'])
     assert len(credits)==len(book['kills']) and all(g>=0 for g in credits.values())
     messages={}
     amounts={}
     for version,result in r['operations']:
+        assert type(version) is int and version>0 and type(result) is str
         if '已在马吉利塔复活' in result:
             assert version not in messages
             messages[version]=result
@@ -50,6 +52,16 @@ def verify_revivals(r,observed,book):
         if earned:amounts[version]=sum(map(int,earned))
     assert credits==amounts
     fees=book['fees']
+    for row in fees:
+        assert all(type(row[k]) is int and row[k]>=0 for k in ('version','fee','wallet_before','wallet_after'))
+    for event in observed:
+        assert all(type(event[k]) is int and event[k]>=0 for k in ('version','fee','gold'))
+        for k in ('seat','xp','rest_version','fare_version'):
+            if k in event:assert type(event[k]) is int and event[k]>=0
+    for row in r['gp']:
+        assert type(row['version']) is int and row['version']>0
+        for k in ('balance_before','balance_after','delta'):
+            if k in row:assert type(row[k]) is int
     versions=[row['version'] for row in fees]
     assert versions==sorted(messages)==[event['version'] for event in observed]
     gp={row['version']:row for row in r['gp']}
@@ -60,6 +72,19 @@ def verify_revivals(r,observed,book):
         result=messages[v]
         assert event['result']==result and f'已在马吉利塔复活，支付 {fee} GP，经验、物品与宠物保留' in result
         assert event['gold']==after and event['fee']==fee
+        if 'rest_version' in event:
+            # Validate the second visible line at the actual revival version.
+            # The single newer receipt must be a financially inert rest toggle.
+            rest=event['rest_version']
+            assert event['seat']==0 and event['origin']==event['dest']=='025'
+            assert 'resume' not in event and 'fare_version' not in event and rest==v+1
+            assert [text for n,text in r['operations'] if n==rest]==['开始休息']
+            for table in ('gp','items','pets','pet_progress','techniques','adventure','trades'):
+                assert all(type(e['version']) is int and e['version']!=rest for e in r[table]),(table,rest)
+            assert all(type(n) is int and n!=rest for n,_ in r['rewards'])
+            xp=sum(int(x) for n,text in r['operations'] if n<=v for x in re.findall(r'获得 (\d+) 经验',text))
+            xp+=sum({'quest:138':600,'quest:139':8000}.get(k,0) for n,k in r['rewards'] if n<=v)
+            assert event['xp']==xp
         prior=max((version for version in gp if version<v),default=None)
         wallet=gp[prior]['balance_after'] if prior is not None else 0
         assert before==wallet+credits.get(v,0)

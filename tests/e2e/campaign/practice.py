@@ -179,6 +179,35 @@ def stations(g):
         g.practice_field=None
         ui.shot(a,'merchant-'+dest)
 
+def field_rest(p):
+    """A recovery in 057 also fills HP and turns the button back to 休息."""
+    pos=world.state(p)
+    assert pos['map']=='025',('practice interrupted',pos['map'])
+    entry=int(pos['entry'])
+    same=f'#world[data-map="025"][data-entry="{entry}"]'
+    hp,maximum=battle.health(p)
+    if hp>=maximum:
+        assert p.locator(same).count()==1
+        return
+    expose(p,'#game-rest')
+    def toggle(label,result):
+        # Bind the actual click to this visit and direction of the toggle.
+        button=p.locator(f'body:has({same}) #game-rest:text-is("{label}")')
+        assert button.count()==1,('practice rest interrupted',entry,label)
+        with p.expect_response(ui.BASE+'/api/game') as r:
+            button.click(timeout=3000)
+        assert r.value.status==200
+        op=r.value.json()
+        assert op['result']==result
+        p.wait_for_function("v=>Number(document.querySelector('#battle-panel').dataset.version)>=v",arg=op['version'])
+    if p.locator('#game-rest').inner_text()=='休息':toggle('休息','开始休息')
+    p.wait_for_function(r"""same=>{
+      if(!document.querySelector(same))return true;
+      const [h,m]=document.querySelector('#battle-hud .party-card:first-child .hp').textContent.match(/\d+/g);
+      return h===m;
+    }""",arg=same,timeout=max(30000,(maximum-hp)*100+6000))
+    toggle('起身','结束休息')
+
 def spell_practice(g):
     """Use the normal skill panel to check each cooldown and both random outcomes."""
     a=g.a
