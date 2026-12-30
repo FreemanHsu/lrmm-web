@@ -135,6 +135,7 @@ def verify(events, saved, ledger, deaths, phase, *, cold):
     ids = [s['hero']['id'] for s in saved]
     assert set(ids) == set(ledger) and len(ids) == len(ledger) == 2
     layout.verify(events, ids[0])
+    layout.directions(events, ids[0], done)
     checks.verify_money(events, ledger, [])
     same(checks.verify_contacts(events, ledger), {'deposit': 1, **({'withdraw': 1} if done else {})})
     parcels = [courier(events, ledger[cid], saved[i], i, done, phases) for i, cid in enumerate(ids)]

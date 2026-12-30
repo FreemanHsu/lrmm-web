@@ -78,3 +78,19 @@ def verify(events, cid):
          [(cid, 'confirm', *size) for size in SIZES])
     for e in records:
         check(e)
+
+
+def directions(events, cid, done):
+    # The first three visits are local. The fourth is a remote goal after
+    # restoring the parcel in a vault, before crossing the first south gate.
+    rows = [e for e in events if e['action'] == 'story direction']
+    same([[e['state'], e['width'], e['height']] for e in rows],
+         [[0, *size] for size in SIZES] + ([[1, 1360, 920]] if done else []))
+    for e in rows:
+        if e['state']:
+            dest, cell, name = '063', [189, 80], '水果商贩'
+        else:
+            dest, cell, name = '059', [91, 112], '农场主'
+        same([e['cid'], e['number'], e['zone'], e['npc'], e['cell'], e['choices']],
+             [cid, 145, '059', name, cell, [dest, '057', dest]])
+        assert all(part in e['text'] for part in ('水果外卖', dest, name))

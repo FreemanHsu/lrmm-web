@@ -9,6 +9,19 @@ from tests.e2e.story import layout
 
 
 class Geometry(unittest.TestCase):
+    def test_map_and_follow(self):
+        common = dict(action='story direction', cid='7', number=145, zone='059')
+        rows = [dict(common, width=w, height=h, state=0, npc='农场主', cell=[91, 112],
+                     choices=['059', '057', '059'], text='追踪 · 水果外卖 · 059 农场主') for w, h in layout.SIZES]
+        layout.directions(rows, '7', False)
+        rows.append(dict(common, width=1360, height=920, state=1, npc='水果商贩', cell=[189, 80],
+                         choices=['063', '057', '063'], text='追踪 · 水果外卖 · 063 水果商贩'))
+        layout.directions(rows, '7', True)
+        for change in [dict(cid='8'), dict(choices=['063', '057', '057']), dict(state=True),
+                       dict(text=rows[0]['text']), dict(cell=[91, 112]), dict(npc='农场主')]:
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                layout.directions(rows[:-1]+[dict(rows[-1], **change)], '7', True)
+
     def test_all_controls(self):
         sizes = [(part, *size) for size in layout.SIZES for part in ('index', 'card')]
         sizes += [('confirm', *size) for size in layout.SIZES]

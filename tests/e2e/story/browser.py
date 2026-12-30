@@ -113,6 +113,7 @@ def take_orders(run, a, b):
         w = state(p)
         destination(w, True)
         assert stack(w, 4423, True, vault=i == 0)['id'] == boxes[i]
+    dialogue.redirection(a)
     return boxes
 
 

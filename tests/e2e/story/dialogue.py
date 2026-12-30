@@ -143,6 +143,58 @@ def cancel(p, w):
           version=w['game']['version'], stale=True)
 
 
+def direction(p, old, row):
+    """Use only the tracking strip to return to Q. A stale map default cannot pass."""
+    follow = p.locator('#quest-follow')
+    guide = p.locator('#guide-map')
+    key = '#quest-track[aria-pressed="true"]'
+    assert row['id'] == 145 and row['state'] in (0, 1) and old['map'] == '059'
+    choices = []
+    for step in range(3):
+        dismiss(p)
+        follow.wait_for()
+        text = follow.inner_text()
+        assert row['title'] in text and row['map'] in text and row['npc'] in text
+        if step == 0:
+            ui.shot(p, f"story-follow-{row['state']}-{p.viewport_size['width']}")
+        follow.click()
+        p.locator('#window-quest').wait_for()
+        p.locator(key).wait_for()
+        assert p.locator('#quest-list').input_value() == '145'
+        if step == 2:
+            break
+        if step == 1:
+            choices.append(guide.input_value())
+            assert choices[-1] == '057'
+        p.locator('#quest-locate').click()
+        p.locator('#window-map').wait_for()
+        guide.wait_for()
+        choices.append(guide.input_value())
+        assert choices[-1] == row['map']
+        if step == 0:
+            guide.select_option('057')
+    event('story direction', cid=old['player']['id'], number=row['id'], state=row['state'],
+          zone=old['map'], cell=row['cell'], npc=row['npc'], choices=choices, text=text,
+          width=p.viewport_size['width'], height=p.viewport_size['height'])
+
+
+def redirection(p):
+    """After a cold restore the remote destination is 063 even with the box in the vault."""
+    old = state(p)
+    row = projection(old['game'])[145]
+    assert row['state'] == 1
+    with preview(p, 'courier destination after first cold start'):
+        panels(p, 'quest')
+        p.locator('#quest-tab-world').click()
+        p.locator('#quest-index button[data-id="145"]').click()
+        p.locator('#quest-track[aria-pressed="false"]').click()
+        direction(p, old, row)
+        p.locator('#quest-track[aria-pressed="true"]').click()
+        dismiss(p)
+        p.locator('#quest-follow').wait_for(state='hidden')
+    unchanged(old, state(p))
+
+
 def card(p, q, label):
     """World and General remain distinct even when the old list is selected."""
     old = state(p)
@@ -172,6 +224,8 @@ def card(p, q, label):
             for pressed in (original == 'false', original == 'true'):
                 track.click()
                 p.locator('#quest-track[aria-pressed="' + str(pressed).lower() + '"]').wait_for()
+                if sample and pressed:
+                    direction(p, old, row)
             p.locator('#quest-card').click()
             image = p.locator('#quest-card-image')
             image.wait_for()
