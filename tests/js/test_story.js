@@ -215,7 +215,7 @@ test('fruit picks wait for both receipt and projection; backpack plus vault stop
  assert.equal(f.orders.length,1);assert.ok(b.disabled);
  g.bag[0].qty=8;g.version++;f.d.sync();
  assert.ok(f.control('submit').disabled);
- assert.deepEqual(story.fruit(f.w),{ripe:{bag:8,vault:2},other:[4,0],full:true,text:'熟的香柚 #4421 ×8（仓 2） · 需要 10\n未熟 ×4　熟透 ×0'});
+ assert.deepEqual(story.fruit(f.w),{ripe:{bag:8,vault:2},other:[4,0],full:true,text:'熟的香柚 #4421 ×8（仓 2） · 需要 10 · 交付前请从仓库取出\n未熟 ×4　熟透 ×0'});
  f.control('return').click();assert.equal(f.orders.length,1);
  f.control('back').click();f.control('return').click();
  await f.control('confirm').click();

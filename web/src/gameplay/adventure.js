@@ -2,6 +2,7 @@
    server projection that owns the transaction. No local quest progress. */
 (function(root){
 'use strict';
+const book=typeof module==='object'&&module.exports?require('./journal.js'):root.RemakeJournal;
 const phase=['可接取','进行中','已完成'];
 function handInStatus(task){
  if(task.state!==1)return '';
@@ -149,12 +150,8 @@ class Adventure{
   const journal=make('section','quest-panel');
   const submit=button('quest-submit','',()=>this.submit());
   submit.setAttribute('aria-describedby','quest-eligibility quest-reason');
-  journal.append(make('strong','quest-title'),line(this.quest),make('b','quest-npc'),
-   make('div','quest-dialog'),make('div','quest-objective'),make('div','quest-reward'),make('b','quest-eligibility'),make('small','quest-reason'),
-   make('small','quest-route'),
-   line(button('quest-go','前往',()=>this.guideTo(this.task()?.map,this.task())),
-    submit),
-   make('strong','','全图路线'),line(this.destination,button('guide-go','',()=>this.guideTo(this.destination.value))),
+  this.journal=new book.Journal(this,journal,submit);
+  journal.append(make('strong','','全图路线'),line(this.destination,button('guide-go','',()=>this.guideTo(this.destination.value))),
    make('small','guide-route'),
    make('strong','','旅行站'),make('small','travel-tip'),line(this.to),
    line(button('travel-go','靠近站点',()=>this.approach({...game.w.travel,map:game.w.map})),
@@ -166,7 +163,7 @@ class Adventure{
    input.setAttribute('aria-label','本图坐标 '+key);return input;
   };
   const x=axis('x'),y=axis('y');
-  journal.append(make('strong','','本图寻路'),line(x,y,button('path-go','步行前往',()=>{
+  journal.append(make('strong','quest-path-label','本图寻路'),line(x,y,button('path-go','步行前往',()=>{
    if(![x,y].every(v=>Number.isInteger(v.valueAsNumber)&&v.validity.valid))return game.world.error('请输入 0–255 的整数坐标');
    this.approach({map:game.w.map,cell:[x.valueAsNumber,y.valueAsNumber]});
   })));
@@ -183,6 +180,7 @@ class Adventure{
  }
  remember(){this.saved={quest:this.quest.value,skill:this.skill.value,destination:this.destination.value}}
  clear(retain){
+  this.journal?.clear(retain);
   this.petMode(false);
   this.assist.clear(true);
   if(!retain)this.saved=null;
@@ -226,7 +224,7 @@ class Adventure{
  }
  submit(){
   const q=this.task();
-  if(q&&this.game.npcs.authorized('quest:'+q.id,'quest')&&q.near&&(q.state!==2||q.repeat))this.game.net.game(q.state===1?'quest_finish':'quest_start',{target:String(q.id)});
+  if(q&&q.origin!=='story'&&this.game.npcs.authorized('quest:'+q.id,'quest')&&q.near&&(q.state!==2||q.repeat))this.game.net.game(q.state===1?'quest_finish':'quest_start',{target:String(q.id)});
  }
  cast(row){
   const net=this.game.net,skills=this.data?.skills;
@@ -257,8 +255,8 @@ class Adventure{
   const g=w.game;
   if(!g.skills||!g.quests)return;
   const {button,set}=this.ui;
+  book.syncOptions(this.quest,g.quests.rows);
   if(!this.data){
-   for(const q of g.quests.rows)this.quest.add(new Option(q.title,String(q.id)));
    for(const [i,s] of g.skills.rows.entries()){
     this.skill.add(new Option(s.name,s.key));
     const key=button('quick-'+s.key,'',()=>{
@@ -275,7 +273,8 @@ class Adventure{
    this.destination.value=w.map;
   }
   if(this.saved){
-   this.quest.value=this.saved.quest;this.skill.value=this.saved.skill;
+   if(g.quests.rows.some(q=>String(q.id)===this.saved.quest))this.quest.value=this.saved.quest;
+   this.skill.value=this.saved.skill;
    if(this.index.groups.has(this.saved.destination))this.destination.value=this.saved.destination;
    this.saved=null;
   }
@@ -283,7 +282,7 @@ class Adventure{
   this.assist.sync();
   for(const [i,q] of g.quests.rows.entries()){
    const option=this.quest.options[i];
-   Object.assign(option.dataset,{map:q.map,state:q.state,near:q.near,cell:q.cell,allowed:q.allowed});
+   Object.assign(option.dataset,{map:q.map,state:q.state,near:q.near,cell:q.cell,allowed:q.allowed,origin:q.origin||'local'});
    set(option,(q.state===0&&!q.allowed?'未接取':phase[q.state])+' · '+({main:'主线',side:'支线',bounty:'悬赏',challenge:'挑战'}[q.category]||'任务')+' '+q.id+' '+q.title);
   }
   set(this.guide,this.guidance?.(w)??advice(w));
@@ -333,8 +332,10 @@ class Adventure{
  paintQuest(q,busy){
   const {el,set}=this.ui;
   const t=this.task();
+  if(!t)return;
   set(el('quest-title'),'任务簿 · '+q.rows.filter(t=>t.state===2).length+' / '+q.rows.length+(q.titles?.length?' · 称号 '+q.titles.join('、'):''));
-  const provider=this.game.npcs.provider?.('quest:'+t.id);
+  const story=t.origin==='story';
+  const provider=!story&&this.game.npcs.provider?.('quest:'+t.id);
   const alias=provider&&provider.name!==t.npc;
   set(el('quest-npc'),t.npc+' · '+t.map+' ('+(provider?.cell||t.cell)+')'+(alias?' · 点击'+provider.name+'选择'+t.npc:''));
   set(el('quest-dialog'),t.dialog);set(el('quest-objective'),t.objective);
@@ -342,10 +343,16 @@ class Adventure{
   const eligibility=el('quest-eligibility');
   set(eligibility,handInStatus(t));
   eligibility.hidden=t.state!==1;
-  const step=routeStep(this.game.w,this.index,t.map);
+  const target=this.journal.paint(t,q.rows);
+  const step=routeStep(this.game.w,this.index,story&&target?target.map:t.map);
   set(el('quest-route'),step.type==='here'?'':step.note);
   set(el('quest-go'),step.type==='here'?'靠近':step.label);
-  el('quest-go').disabled=t.near||step.type==='blocked';
+  el('quest-go').disabled=step.type==='blocked'||(story?step.type==='here'&&!target?.station:t.near);
+  if(story){
+   set(el('quest-submit'),'原位交谈办理');
+   el('quest-submit').disabled=true;
+   return;
+  }
   set(el('quest-submit'),['接取任务','交付任务',t.repeat?'再次接取':'已完成'][t.state]);
   const contact=this.game.npcs.authorized('quest:'+t.id,'quest');
   if(t.near&&!contact)set(el('quest-submit'),'请先与'+(provider?.name||t.npc)+'交谈');

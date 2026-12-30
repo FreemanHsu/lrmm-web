@@ -39,7 +39,8 @@ const names={178:'祝福项链',179:'女神的腰带',180:'精灵的戒指',354:
 function fruit(w){
  const g=w.game,ripe=balance(g,4421),other=fruits.map(k=>count(g.bag,k));
  return {ripe,other,full:ripe.bag+ripe.vault>=10,
-  text:'熟的香柚 #4421 ×'+ripe.bag+'（仓 '+ripe.vault+'） · 需要 10\n未熟 ×'+other[0]+'　熟透 ×'+other[1]};
+  text:'熟的香柚 #4421 ×'+ripe.bag+'（仓 '+ripe.vault+'） · 需要 10'+
+   (ripe.bag<10&&ripe.vault?' · 交付前请从仓库取出':'')+'\n未熟 ×'+other[0]+'　熟透 ×'+other[1]};
 }
 function coreList(g,id){
  const kind=coreFor[id];
