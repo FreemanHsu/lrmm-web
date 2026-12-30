@@ -136,19 +136,21 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 	if err = lock.QueryRow(ctx, "SELECT pg_try_advisory_lock(18801, 57)").Scan(&acquired); err != nil || !acquired {
 		return errors.New("cannot acquire exclusive S1 server lease")
 	}
-	if err = db.ResetLeases(ctx); err != nil {
-		return err
-	}
-	service := session.New(db, filepath.Join(cfg.Root, "server", "world", "057.json"), time.Now, 2*time.Minute)
-	if err = service.Restore(ctx); err != nil {
-		return err
-	}
+	// Check the publication before touching leases or reading live drops
+	// with a potentially incompatible executable.
 	fingerprint, err := release.Compile()
 	if err != nil {
 		return err
 	}
 	fingerprint.TestWorld = cfg.Profile == "e2e"
 	if _, err = fingerprint.Start(ctx, db); err != nil {
+		return err
+	}
+	if err = db.ResetLeases(ctx); err != nil {
+		return err
+	}
+	service := session.New(db, filepath.Join(cfg.Root, "server", "world", "057.json"), time.Now, 2*time.Minute)
+	if err = service.Restore(ctx); err != nil {
 		return err
 	}
 	service.Configure()
@@ -171,7 +173,7 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 		if cfg.Profile != "e2e" && cfg.Profile != "candidate" {
 			return errors.New("operator interface is unavailable for this profile")
 		}
-		host := "127.0.0.1:19265"
+		host := "127.0.0.1:19405"
 		var archive admin.Archives
 		if cfg.Profile == "candidate" {
 			host = "127.0.0.1:18975"

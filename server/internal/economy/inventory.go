@@ -15,17 +15,20 @@ import (
 const capacity = 80
 
 type Command struct {
-	Action  string `json:"action"`
-	Target  string `json:"target"`
-	NPC     string `json:"npc"`
-	Quote   string `json:"quote"`
-	Price   string `json:"price"`
-	Amount  int    `json:"amount"`
-	Slot    int    `json:"slot"`
-	Confirm bool   `json:"confirm"`
-	Lines   []Line `json:"lines"`
+	ContactRevision int64  `json:"contact_revision,omitempty"`
+	Action          string `json:"action"`
+	Target          string `json:"target"`
+	NPC             string `json:"npc"`
+	Quote           string `json:"quote"`
+	Price           string `json:"price"`
+	Amount          int    `json:"amount"`
+	Slot            int    `json:"slot"`
+	Confirm         bool   `json:"confirm"`
+	Lines           []Line `json:"lines"`
 }
 type Line struct {
+	// Required for an original merchant. Keep older receipt digests intact.
+	Kind  int    `json:"kind,omitempty"`
 	ID    string `json:"id"`
 	Slot  int    `json:"slot"`
 	Qty   int    `json:"qty"`
@@ -102,8 +105,11 @@ func insertItem(to *[]store.Item, x store.Item, qty int) bool {
 }
 
 func Add(b *store.Assets, kind, qty int) bool {
+	if store.StoryItem(kind) {
+		return AddBound(b, kind, qty)
+	}
 	switch kind {
-	case 178, 179, 180, 354, 355, 356, 357, 4417, 4418, 8624, 8627, 8630, 8633:
+	case 178, 179, 180, 354, 355, 356, 357, 358, 359, 360, 362, 4417, 4418, 8624, 8627, 8630, 8633:
 		return AddBound(b, kind, qty)
 	}
 	return add(b, kind, qty, false)
@@ -115,6 +121,9 @@ func AddBound(b *store.Assets, kind, qty int) bool {
 }
 
 func add(b *store.Assets, kind, qty int, bound bool) bool {
+	if kind == store.PassKind {
+		return false // Only AddPass can assign a lifetime at pickup.
+	}
 	next := slices.Clone(b.Bag)
 	if !insert(&next, kind, qty, "", bound) {
 		return false
@@ -143,6 +152,7 @@ func ApplyWithRoll(a *maps.Atlas, ch *store.Change, cmd Command, roll func(int) 
 	b.Vault = slices.Clone(b.Vault)
 	b.Gear = stdmaps.Clone(b.Gear)
 	b.Grants = stdmaps.Clone(b.Grants)
+	b.MedicineReady = stdmaps.Clone(b.MedicineReady)
 	var code string
 	if cmd.Action == "craft" || cmd.Action == "enhance" {
 		code = work(a, &next, cmd, roll)
@@ -177,6 +187,13 @@ func apply(a *maps.Atlas, ch *store.Change, cmd Command) string {
 				return "FULL"
 			}
 			ch.Op.Result = "领取 HP、MP 药水各 10 瓶及回城卷轴 1 张"
+		case "expedition":
+			for _, item := range expedition {
+				if !insert(&b.Bag, item[0], item[1], "", true) {
+					return "FULL"
+				}
+			}
+			ch.Op.Result = "领取绑定的宠物复活卷轴 10 张、活动回城卷轴 99 张及本服体验合成之书 1 本"
 		default:
 			return "INVALID_TARGET"
 		}
@@ -204,7 +221,9 @@ func apply(a *maps.Atlas, ch *store.Change, cmd Command) string {
 	case "equip", "unequip":
 		return equip(ch, cmd)
 	case "use":
-		return use(a, ch, cmd.Target)
+		return use(a, ch, cmd)
+	case "expire_item":
+		return expireItem(a, ch, cmd)
 	case "buy", "sell", "deposit", "withdraw", "bank_in", "bank_out":
 		return trade(a, ch, cmd)
 	default:
@@ -314,13 +333,26 @@ func equip(ch *store.Change, cmd Command) string {
 	return ""
 }
 
-func use(a *maps.Atlas, ch *store.Change, id string) string {
+func use(a *maps.Atlas, ch *store.Change, cmd Command) string {
 	b, c := &ch.Assets, &ch.Hero
-	i := byID(b.Bag, id)
-	if i < 0 || c.Stats.HP <= 0 {
+	i := byID(b.Bag, cmd.Target)
+	if i < 0 || b.Bag[i].Qty <= 0 || c.Stats.HP <= 0 {
 		return "INVALID_TARGET"
 	}
 	kind := b.Bag[i].Kind
+	if medicine, ok := store.MedicineFor(kind); ok {
+		value, limit, label := &c.Stats.HP, combat.MaxHP(*c), "HP"
+		if medicine.Stat == "mp" {
+			value, limit, label = &c.Stats.MP, combat.MaxMP(*c), "MP"
+		}
+		n, code := ConsumeMedicine(ch, cmd.Target, medicine.Stat, *value, limit, cmd.Confirm)
+		if code != "" {
+			return code
+		}
+		*value += n
+		ch.Op.Result = fmt.Sprintf("使用%s，恢复 %d %s", Name(kind), n, label)
+		return ""
+	}
 	switch kind {
 	case 8344, 8345, 4338, 4339:
 		value, limit, label := &c.Stats.HP, combat.MaxHP(*c), "HP"
@@ -333,17 +365,32 @@ func use(a *maps.Atlas, ch *store.Change, id string) string {
 		n := min(limit-*value, items[kind].restore)
 		*value += n
 		ch.Op.Result = fmt.Sprintf("恢复 %d %s", n, label)
-	case 431:
-		home := maps.Position{Map: "057", Cell: maps.Cell{91, 110}, Layer: 254}
-		if c.Map == home.Map {
+	case 806, 807, 808:
+		if b.Bag[i].Qty != 1 {
+			return "INVALID_TARGET"
+		}
+		if !cmd.Confirm {
+			return "CONFIRM_DYE"
+		}
+		c.Head = store.DyeColor(kind)
+		ch.Op.Result = "已使用" + Name(kind)
+	case 431, 8593:
+		home := maps.Home("")
+		if kind == 8593 {
+			home = maps.Home(b.Home)
+		}
+		if c.Map == home.Map && (kind == 431 || c.Cell == home.Cell) {
 			return "ALREADY_HOME"
+		}
+		if kind == 8593 && !cmd.Confirm {
+			return "CONFIRM_RETURN"
 		}
 		if !a.Valid(home) {
 			return "INVALID_TARGET"
 		}
 		c.Map, c.Cell, c.EntryLayer = home.Map, home.Cell, home.Layer
 		c.PositionRevision++
-		ch.Op.Result = "已返回马吉利塔"
+		ch.Op.Result = "已返回" + a.Label(home.Map)
 	default:
 		return "INVALID_TARGET"
 	}
@@ -369,6 +416,19 @@ func TakeOne(b *store.Assets, kind int) (store.Item, bool) {
 		item.ID = ""
 	}
 	item.Qty = 1
+	item.Slot = -1
+	return item, true
+}
+
+// TakeSingle moves the exact non-stackable instance the player selected.
+// Timed items of the same kind are not interchangeable.
+func TakeSingle(b *store.Assets, kind int, id string) (store.Item, bool) {
+	i := byID(b.Bag, id)
+	if id == "" || i < 0 || b.Bag[i].Kind != kind || b.Bag[i].Qty != 1 || StackLimit(kind) != 1 {
+		return store.Item{}, false
+	}
+	item := b.Bag[i]
+	take(&b.Bag, i, 1)
 	item.Slot = -1
 	return item, true
 }

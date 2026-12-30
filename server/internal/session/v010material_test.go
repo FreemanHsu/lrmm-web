@@ -57,7 +57,7 @@ func TestV010MaterialCombat(t *testing.T) {
 			if o.Kill == "" {
 				continue
 			}
-			if !slices.Equal(o.MaterialRolls, []int{8624}) || len(o.Personal["1"]) != 0 || !slices.Equal(o.Eligible, []string{"1"}) {
+			if !slices.Equal(o.MaterialRolls, []int{8624, 365}) || len(o.Personal["1"]) != 0 || !slices.Equal(o.Eligible, []string{"1"}) {
 				t.Fatal(o)
 			}
 			shares, _ := s.payouts(nil, []combat.Outcome{o})
@@ -65,7 +65,7 @@ func TestV010MaterialCombat(t *testing.T) {
 				t.Fatal(shares)
 			}
 			s.applyShare(&ch, "", shares["1"][0])
-			if ch.Assets.MaterialMiss[8624] != 1 {
+			if ch.Assets.MaterialMiss[8624] != 1 || ch.Assets.MaterialMiss[365] != 1 || len(ch.Assets.MaterialMiss) != 2 {
 				t.Fatal(ch.Assets.MaterialMiss)
 			}
 			return

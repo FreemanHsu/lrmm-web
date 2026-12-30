@@ -4,7 +4,6 @@ package quests
 
 import (
 	"fmt"
-	"lrmm/internal/tuning"
 	stdmaps "maps"
 	"slices"
 	"strconv"
@@ -15,6 +14,7 @@ import (
 	"lrmm/internal/maps"
 	"lrmm/internal/pets"
 	"lrmm/internal/store"
+	"lrmm/internal/tuning"
 )
 
 const RulesVersion = "quests-v2"
@@ -37,6 +37,10 @@ type quest struct {
 	requires              []int
 	start, finish         stage
 	item, core, xp, boss  int
+	person                int // Nonzero only for story-only issuers.
+	handoff               int // Required on delivery, not on enrollment.
+	parcel                int // Issued exactly once at the start.
+	offer                 int // Species of the explicitly surrendered core.
 }
 
 var pearls = []material{{354, 1}, {355, 1}, {356, 1}}
@@ -102,11 +106,17 @@ func (q quest) reward() string {
 	if q.titleReward != "" {
 		parts = append(parts, "称号「"+q.titleReward+"」")
 	}
+	binding := ""
+	if q.person != 0 {
+		binding = "绑定"
+	}
 	if q.item != 0 {
-		parts = append(parts, economy.Name(q.item)+" ×1")
+		parts = append(parts, binding+economy.Name(q.item)+" ×1")
 	}
 	if q.core != 0 {
-		parts = append(parts, pets.Name(q.core)+"核心 ×1（待复活）")
+		parts = append(parts, binding+pets.Name(q.core)+"核心 ×1（待复活）")
+	} else if q.id == 109 {
+		parts = append(parts, "随机一枚绑定石化核心（运动猫 50%、木偶人 35%、变异拳击兔 5%、变异博士鹰 5%、亘马立奥 5%）")
 	}
 	return strings.Join(append(parts, fmt.Sprintf("%d XP · 0 GP", tuning.Scale(q.xp, tuning.Current().QuestPercent))), " · ")
 }
@@ -156,11 +166,42 @@ func (q quest) objective(a store.Assets) string {
 		for _, m := range s.needs {
 			n := fmt.Sprintf("%s ×%d", economy.Name(m.kind), m.count)
 			if a.Quests[q.id] <= i {
-				n += fmt.Sprintf("（持有 %d）", count(a, m.kind))
+				held := count(a, m.kind)
+				n += fmt.Sprintf("（持有 %d）", held)
+				if q.origin() != "local" {
+					n += fmt.Sprintf("（仓库 %d，背包还缺 %d）", stored(a, m.kind), max(0, m.count-held))
+				}
 			}
 			list = append(list, n)
 		}
 		parts = append(parts, label+strings.Join(list, "、"))
+	}
+	if q.offer != 0 {
+		parts = append(parts, "亲自选交"+pets.Name(q.offer)+"石化核心 ×1（口袋、无装备、未保护，绑定也可交）")
+		if a.Quests[q.id] != 2 {
+			stock := q.coreStock(a.Pets)
+			parts = append(parts, fmt.Sprintf("同种口袋 %d，仓库 %d，符合交付条件 %d", stock.pocket, stock.stored, stock.eligible))
+		}
+	}
+	if q.parcel != 0 {
+		parts = append(parts, "接取时领取"+economy.Name(q.parcel)+" ×1（绑定）")
+	}
+	if q.id == 140 && a.Quests[140] != 0 {
+		parts = append(parts, fmt.Sprintf("可归还的错果，背包 %d，仓库 %d", count(a, 4419)+count(a, 4420), stored(a, 4419)+stored(a, 4420)))
+	}
+	if q.id == 141 && a.Quests[141] != 0 {
+		if a.Flags[299] == 1 {
+			parts = append(parts, "已读碑，回贝乐处复命")
+		} else {
+			parts = append(parts, "未确认石碑内容")
+		}
+	}
+	if q.id == 2 && a.Quests[2] == 2 {
+		if a.Flags[10] == 1 {
+			parts = append(parts, "已听完神树的嘱托，可回 057 找德比代递三果。")
+		} else {
+			parts = append(parts, "已交叶。请到 017 (125,87) 再问神树，听完嘱托。")
+		}
 	}
 	return strings.Join(append(parts, q.route), " · ")
 }
@@ -178,6 +219,9 @@ func (q quest) check(c store.Character, a store.Assets, near bool) (string, stri
 	}
 	if c.Stats.HP <= 0 {
 		return "DEAD", "请先复活"
+	}
+	if (q.id == 132 || q.id == 133) && c.Type != 3 {
+		return "QUEST_CLASS", "仅波伊能接受狄默亚的委托"
 	}
 	if q.previous != 0 && a.Quests[q.previous] != 2 && !a.Grants["quest:"+strconv.Itoa(q.previous)] {
 		return "QUEST_PREREQUISITE", fmt.Sprintf("请先完成任务 %d", q.previous)
@@ -214,12 +258,17 @@ func (q quest) check(c store.Character, a store.Assets, near bool) (string, stri
 			return "QUEST_STATE", "完成记录不符"
 		}
 	}
+	if q.person != 0 {
+		if code, reason := q.checkStory(a, state); code != "" {
+			return code, reason
+		}
+	}
 	for _, m := range s.needs {
 		if n := count(a, m.kind); n < m.count {
 			return "QUEST_MATERIAL", fmt.Sprintf("还缺%s ×%d", economy.Name(m.kind), m.count-n)
 		}
 	}
-	if state == 1 && q.item != 0 && len(a.Bag) >= 80 {
+	if state == 1 && q.item != 0 && len(a.Bag) >= 80 && !q.freesSlot(a) {
 		return "FULL", "请留出一个背包空位"
 	}
 	if state == 1 && q.core != 0 {
@@ -247,14 +296,17 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 		a.Flags = map[int]int{}
 	}
 	titles := []string{}
-	rows := make([]map[string]any, 0, len(catalog))
-	for _, q := range catalog {
+	rows := make([]map[string]any, 0, len(allQuests))
+	for _, q := range allQuests {
 		if q.titleReward != "" && a.Quests[q.id] == 2 {
 			titles = append(titles, q.titleReward)
 		}
+		if q.parcel != 0 && a.Quests[q.id] > 0 {
+			q = q.recipient()
+		}
 		near := economy.Near(atlas, c, q.zone, q.cell)
 		code, reason := q.check(c, a, near)
-		rows = append(rows, map[string]any{"category": q.group(), "repeat": q.repeat, "title_reward": q.titleReward, "rounds": a.Flags[3000+q.id], "id": q.id, "npc": q.npc, "map": q.zone, "cell": q.cell, "near": near, "title": q.title, "dialog": q.dialog, "objective": q.objective(a), "reward": q.reward(), "state": a.Quests[q.id], "allowed": code == "", "reason": reason})
+		rows = append(rows, map[string]any{"origin": q.origin(), "category": q.group(), "repeat": q.repeat, "title_reward": q.titleReward, "rounds": a.Flags[3000+q.id], "id": q.id, "npc": q.npc, "map": q.zone, "cell": q.cell, "near": near, "title": q.title, "dialog": q.dialog, "objective": q.objective(a), "reward": q.reward(), "state": a.Quests[q.id], "allowed": code == "", "reason": reason})
 	}
 	return map[string]any{"titles": titles, "version": RulesVersion, "states": a.Quests, "flags": a.Flags, "rows": rows}
 }
@@ -264,7 +316,10 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 	if i < 0 || (action != "quest_start" && action != "quest_finish") {
 		return "INVALID_TARGET"
 	}
-	q := catalog[i]
+	return apply(atlas, ch, action, target, catalog[i], nil)
+}
+
+func apply(atlas *maps.Atlas, ch *store.Change, action, target string, q quest, offer *coreOffer) string {
 	next := *ch
 	a := &next.Assets
 	state := a.Quests[q.id]
@@ -294,6 +349,13 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 	s := q.start
 	if state == 1 {
 		s = q.finish
+		if q.offer != 0 {
+			core, code := q.exchangeCore(a, offer)
+			if code != "" {
+				return code
+			}
+			q.core = core // Only this transaction knows a random award.
+		}
 	}
 	if s.consume {
 		for _, m := range s.needs {
@@ -309,6 +371,12 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 	}
 	a.Quests[q.id] = state + 1
 	next.Op.Result = "已接取「" + q.title + "」"
+	if state == 0 && q.parcel != 0 {
+		if !economy.AddBound(a, q.parcel, 1) {
+			return "FULL"
+		}
+		next.Op.Result += " · 已领取" + economy.Name(q.parcel) + " ×1（绑定）"
+	}
 	if state == 1 {
 		if q.item != 0 && !economy.AddBound(a, q.item, 1) {
 			return "FULL"

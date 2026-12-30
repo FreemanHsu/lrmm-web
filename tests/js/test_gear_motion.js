@@ -95,3 +95,38 @@ test('all four actual templates resolve every eligible equipment ID and all 72 c
   }
  }
 });
+
+test('dye colors select 90 exact motion banks and 15 portraits, with no eager image loads',
+ {skip:!fs.existsSync(assets+'gear-motion.js')},async()=>{
+ const {choose,avatar,loads,w}=setup(true);
+ const urls=new Set(),defaults=[8569,10719,5624,605];
+ assert.equal(loads.length,0);
+ let portraits=0;
+ for(const [type,preset] of defaults.entries()){
+  const weapons=Object.entries(w.GEAR_MOTION.weapons).filter(([,v])=>v[0]===type);
+  for(const head of new Set([preset,8569,23017,22176])){
+   assert.ok(fs.existsSync(assets+'character-creation/type'+type+'-head'+head+'-rgb565.png'));
+   portraits++;
+   for(const [weapon,[,bank]] of [['0',[type,0]],...weapons]){
+    for(const remote of [true,false]){
+     await choose({type,head,weapon:Number(weapon),armor:remote?5905:0},remote);
+     const pack=avatar.current;
+     assert.equal(pack.color,head);
+     assert.equal(pack.character_type,type);
+     assert.equal(pack.clips.length,72);
+     assert.equal(pack.equipment.weapon.image_number||0,bank);
+     assert.equal(avatar.remote,remote);
+     assert.equal(avatar.image.url,pack.atlas);
+     if(head!==preset)assert.equal(pack.atlas,`appearance/dye-${type}-${bank}-${head}.png`);
+     assert.ok(fs.existsSync(assets+pack.atlas));urls.add(pack.atlas);
+    }
+   }
+  }
+  const initial=loads.length;
+  await choose({type,head:65534,weapon:0,armor:0});
+  assert.equal(avatar.current,null);
+  assert.equal(loads.length,initial);
+ }
+ assert.equal(portraits,15);
+ assert.equal(urls.size,90);
+});

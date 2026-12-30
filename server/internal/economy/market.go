@@ -83,6 +83,12 @@ func NearVault(a *maps.Atlas, c store.Character) bool {
 	return storage.near(a, c)
 }
 
+// Town service points can lie on the walkable side of a blocked sprite.
+// Require both the visible foot and an actual path to the published point.
+func NearTown(a *maps.Atlas, c store.Character, n maps.TownNPC) bool {
+	return Within(c.Cell, n.Foot, 3) && Near(a, c, n.Map, n.Point)
+}
+
 func Within(from, to maps.Cell, steps int) bool {
 	for axis, v := range to {
 		if delta := v - from[axis]; delta < -steps || delta > steps {
@@ -94,61 +100,31 @@ func Within(from, to maps.Cell, steps int) bool {
 
 // Near requires a valid starting position and at most three legal steps to the NPC.
 func Near(a *maps.Atlas, c store.Character, zone string, target maps.Cell) bool {
-	if c.Map != zone || !a.Valid(maps.Position{Map: c.Map, Cell: c.Cell, Layer: c.EntryLayer}) {
-		return false
-	}
-	if !Within(c.Cell, target, 3) {
-		return false
-	}
-	// Follow legal steps, not straight-line distance through walls.
-	// At most 49 cells are reachable in three king steps. Keep the
-	// original legal-step graph including gate and corner checks.
-	var seen [7][7]bool
-	var queue [49]maps.Cell
-	var neighbors [8]maps.Cell
-	seen[3][3] = true
-	queue[0] = c.Cell
-	start, end := 0, 1
-	if c.Cell == target {
-		return true
-	}
-	for range 3 {
-		limit := end
-		for ; start < limit; start++ {
-			for _, to := range a.AppendSteps(neighbors[:0], c.Map, queue[start]) {
-				if to == target {
-					return true
-				}
-				x, y := to[0]-c.Cell[0]+3, to[1]-c.Cell[1]+3
-				if !seen[x][y] {
-					seen[x][y] = true
-					queue[end] = to
-					end++
-				}
-			}
-		}
-	}
-	return false
+	return c.Map == zone && a.Near(maps.Position{Map: c.Map, Cell: c.Cell, Layer: c.EntryLayer}, target)
 }
 
-func (n counter) quote(c store.Character, version, expires int64) string {
+func (q quoteScope) token(c store.Character, version, expires int64, percent int) string {
 	mac := hmac.New(sha256.New, quoteKey)
-	fmt.Fprintf(mac, "%s/%s/%s/%d/%d", RulesVersion, n.id, c.ID, version, expires)
-	fmt.Fprint(mac, "/", tuning.Current().MarketPercent)
+	fmt.Fprintf(mac, "%s/%s/%s/%s/%d/%d/%d%s", RulesVersion, q.npc, c.Map, c.ID, version, expires, percent, q.suffix())
 	return strconv.FormatInt(expires, 10) + "." + hex.EncodeToString(mac.Sum(nil))
 }
 
 func (n counter) view(a *maps.Atlas, c store.Character, version, now int64) map[string]any {
 	near := n.near(a, c)
-	expires := now - now%30000 + 120000
+	expires := quoteExpiry(now)
 	token := ""
 	if near {
-		token = n.quote(c, version, expires)
+		token = quoteScope{npc: n.id}.token(c, version, expires, tuning.Current().MarketPercent)
 	}
 	return map[string]any{"npc": n.id, "name": n.name, "map": n.zone, "cell": n.cell, "near": near, "expires": expires, "quote": token}
 }
 
 func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[string]any {
+	return ViewAt(a, c, b, now, "", "", 0)
+}
+
+// ViewAt adds only the selected counter, preserving the old public shelves.
+func ViewAt(a *maps.Atlas, c store.Character, b store.Assets, now int64, target, branch string, revision int64) map[string]any {
 	if b.Gear == nil {
 		b.Gear = map[string]store.Item{}
 	}
@@ -159,10 +135,18 @@ func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[strin
 		b.Bank = "0"
 	}
 	s := shopAt(c.Map).view(a, c, b.Version, now)
-	s["lines"] = shelf()
+	s["lines"] = shelf(c.Map)
+	if b.MedicineReady == nil {
+		b.MedicineReady = map[int]int64{}
+	}
 	current, active := outfit(c, b)
+	selected, rows := townView(a, c, b.Version, now, target, branch, revision)
 	out := map[string]any{"version": RulesVersion, "shop": s, "storage": storage.view(a, c, b.Version, now),
-		"bound_gold": b.BoundGold, "bound_bank": b.BoundBank, "items": visibleItems(b), "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": current.Stats, "sets": active}
+		"now_ms": now, "medicine_ready": b.MedicineReady,
+		"bound_gold": b.BoundGold, "bound_bank": b.BoundBank, "items": visibleItems(b, rows...), "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": current.Stats, "sets": active}
+	if selected != nil {
+		out["counter"] = selected
+	}
 	if choices := replacements(c, b); len(choices) > 0 {
 		out["replacements"] = choices
 	}
@@ -173,12 +157,13 @@ func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[strin
 }
 
 func trade(a *maps.Atlas, ch *store.Change, cmd Command) string {
-	if code := checkQuote(a, ch, cmd); code != "" {
+	percent := tuning.Current().MarketPercent
+	if code := checkQuote(a, ch, cmd, percent); code != "" {
 		return code
 	}
 	switch cmd.Action {
 	case "buy", "sell":
-		return exchange(ch, cmd)
+		return exchange(ch, cmd, percent)
 	case "deposit", "withdraw":
 		return transfer(ch, cmd)
 	default:
@@ -186,20 +171,14 @@ func trade(a *maps.Atlas, ch *store.Change, cmd Command) string {
 	}
 }
 
-func checkQuote(a *maps.Atlas, ch *store.Change, cmd Command) string {
-	n := storage
-	if cmd.Action == "buy" || cmd.Action == "sell" || cmd.Action == "craft" || cmd.Action == "enhance" {
-		n = shopAt(ch.Hero.Map)
-	}
-	if n.id != cmd.NPC {
-		return "INVALID_TARGET"
-	}
-	if !n.near(a, ch.Hero) {
-		return "TOO_FAR"
+func checkQuote(a *maps.Atlas, ch *store.Change, cmd Command, percent int) string {
+	q, code := counterScope(a, ch.Hero, cmd)
+	if code != "" {
+		return code
 	}
 	raw, _, _ := strings.Cut(cmd.Quote, ".")
 	expires, err := strconv.ParseInt(raw, 10, 64)
-	if err != nil || ch.Now >= expires || !hmac.Equal([]byte(cmd.Quote), []byte(n.quote(ch.Hero, ch.Assets.Version, expires))) {
+	if err != nil || ch.Now >= expires || !hmac.Equal([]byte(cmd.Quote), []byte(q.token(ch.Hero, ch.Assets.Version, expires, percent))) {
 		return "STALE_QUOTE"
 	}
 	return ""
@@ -224,6 +203,12 @@ func balance(value string, delta int) (string, string) {
 // Spend charges a production cost. A fully transferable payment is
 // preferred. Otherwise use bound funds first and bind the entire output.
 func Spend(ch *store.Change, cost int) (bool, string) {
+	return spend(ch, cost, false)
+}
+
+// A tradeable test tube requires free GP for the whole cart. Reject it
+// before changing either balance, even if a mixed payment would fit.
+func spend(ch *store.Change, cost int, freeOnly bool) (bool, string) {
 	if cost < 0 {
 		return false, "INVALID_AMOUNT"
 	}
@@ -238,18 +223,25 @@ func Spend(ch *store.Change, cost int) (bool, string) {
 	}
 	usesBound := bound > remaining
 	if usesBound {
+		if freeOnly {
+			return false, "INSUFFICIENT_GOLD"
+		}
 		ch.Assets.BoundGold -= min(bound, cost)
 	}
 	ch.Hero.Gold = left
 	return usesBound, ""
 }
 
-func exchange(ch *store.Change, cmd Command) string {
+func exchange(ch *store.Change, cmd Command, percent int) string {
 	if len(cmd.Lines) == 0 || len(cmd.Lines) > capacity {
 		return "INVALID_AMOUNT"
 	}
 	b := &ch.Assets
-	lines := shelf()
+	var lines map[int]offer
+	var town, freeOnly bool
+	if cmd.Action == "buy" {
+		lines, town = buyLines(ch.Hero.Map, cmd.NPC, percent)
+	}
 	seen := map[int]bool{}
 	total, count, boundProceeds := 0, 0, 0
 	for _, l := range cmd.Lines {
@@ -261,15 +253,22 @@ func exchange(ch *store.Change, cmd Command) string {
 		}
 		seen[l.Slot] = true
 		if cmd.Action == "buy" {
-			if l.ID != "" || l.Slot < 0 || l.Slot >= len(offers) {
+			o, ok := lines[l.Slot]
+			if l.ID != "" || !ok || town && (l.Kind <= 0 || l.Kind != o.Kind) || !town && l.Kind != 0 {
 				return "INVALID_SLOT"
 			}
-			o := lines[l.Slot]
+			if (town || l.Slot >= len(offers)) && l.Qty > StackLimit(o.Kind) {
+				return "INVALID_AMOUNT"
+			}
 			if l.Price != strconv.Itoa(o.Price) {
 				return "PRICE_CHANGED"
 			}
 			total += l.Qty * o.Price
+			freeOnly = freeOnly || o.Kind == 5415
 		} else {
+			if l.Kind != 0 {
+				return "INVALID_SLOT"
+			}
 			i := byID(b.Bag, l.ID)
 			if i < 0 || b.Bag[i].Slot != l.Slot {
 				return "INVALID_TARGET"
@@ -302,12 +301,12 @@ func exchange(ch *store.Change, cmd Command) string {
 	if cmd.Action == "buy" {
 		label, delta = "购买", -total
 
-		bound, code := Spend(ch, total)
+		bound, code := spend(ch, total, freeOnly)
 		if code != "" {
 			return code
 		}
 		for _, l := range cmd.Lines {
-			if !insert(&b.Bag, offers[l.Slot].Kind, l.Qty, "", bound) {
+			if !insert(&b.Bag, lines[l.Slot].Kind, l.Qty, "", bound) {
 				return "FULL"
 			}
 		}

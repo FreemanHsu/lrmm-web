@@ -188,6 +188,13 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
     if bank is not None and weapon['image_number'] != bank:
         raise UnsupportedAppearance('Unexpected weapon image number')
     armor = _equipment(catalog, armor_item, 'armor')
+    return render_pack(root, output, character_type, color, weapon, armor)
+
+
+def render_pack(root, output, character_type, color, weapon, armor):
+    """Render a resolved equipment bank. Color variants reuse the pinned base pack."""
+    weapon_item, armor_item = weapon['item'], armor['item']
+    catalog_path = root / 'data/script/item.sct'
     from PIL import Image, ImageDraw
     source = f'hg{character_type}00.ina'
     weapon_file = f"hw{character_type}{weapon['image_number'] - 1:02d}.an" if weapon_item else None

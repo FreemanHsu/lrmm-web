@@ -10,7 +10,7 @@ import (
 func Publication(a *maps.Atlas) ([]map[string]any, error) {
 	known := map[int]bool{0: true}
 	rows := []map[string]any{}
-	for _, q := range catalog {
+	for _, q := range allQuests {
 		if q.id <= 0 || known[q.id] || !known[q.previous] || q.npc == "" || !a.Walkable(q.zone, q.cell) || q.item != 0 && economy.StackLimit(q.item) == 0 || q.core != 0 && pets.Name(q.core) == "" {
 			return nil, fmt.Errorf("invalid quest %d", q.id)
 		}

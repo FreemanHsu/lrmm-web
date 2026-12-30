@@ -7,6 +7,7 @@ import (
 	"lrmm/content"
 	"lrmm/internal/combat"
 	"lrmm/internal/growth"
+	"lrmm/internal/store"
 )
 
 func Publication() (map[string]any, error) {
@@ -74,7 +75,14 @@ func Publication() (map[string]any, error) {
 		a := role(k)
 		profiles[k] = []any{a.role, a.affinity, a.hp, a.mp, a.power}
 	}
-	return map[string]any{"techniques": growth.MixBands(), "mix_max_xp": growth.MixMaxXP, "mix_retry_percent": retryPercent, "inheritance": "training-v1", "combat": combatRows, "books": volumes, "innate": combat.InnatePublication(), "growth": profiles, "iv_bound": 8, "mix_pity": guaranteedAttempt, "pets": entries, "cores": cores, "grade_levels": gradeLevels, "recipes": directions}, nil
+	return map[string]any{
+		"individual_protection": true,
+		"timed_gear":            map[int]int{store.Glasses: store.GlassesLifeMS},
+		"techniques":            growth.MixBands(), "mix_max_xp": growth.MixMaxXP, "mix_retry_percent": retryPercent,
+		"inheritance": "training-v1", "combat": combatRows, "books": volumes, "innate": combat.InnatePublication(),
+		"growth": profiles, "iv_bound": 8, "mix_pity": guaranteedAttempt, "pets": entries,
+		"cores": cores, "grade_levels": gradeLevels, "recipes": directions,
+	}, nil
 }
 
 var extensionErr error

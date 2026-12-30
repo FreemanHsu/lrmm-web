@@ -375,6 +375,40 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 .classic #battle-panel #window-bag .game-line:has(#shop-open){width:132px;margin-top:4px}
 .classic #battle-panel #window-bag #economy-panel{padding-top:4px}
 .classic #battle-panel #window-bag .game-line{gap:4px}
+.classic #battle-panel #window-bag .game-line:has(#grant-expedition) button{
+ flex:1 1 auto;white-space:nowrap;padding-inline:3px;font-size:11px;
+}
+.classic #battle-panel #window-bag #item-target{flex:1;min-width:0;font-size:12px}
+.classic #battle-panel #window-bag #item-description{line-height:1.45;overflow-wrap:anywhere}
+.classic #battle-panel #window-bag #item-cooldown{color:#782f1b}
+#battle-panel #npc-quantity-name{white-space:pre-line;line-height:1.55}
+#battle-panel #item-review{
+ width:min(340px,calc(100vw - 24px));padding:14px;box-sizing:border-box;
+ border:4px solid #fff9e6;outline:2px solid #71604b;background:#d6cbb7;color:#29251e;
+ font:14px/1.55 sans-serif;text-align:center;overflow-wrap:anywhere;
+}
+#battle-panel #item-review .game-line{justify-content:center;gap:12px;margin-top:8px}
+#item-review-detail{white-space:pre-line;margin:8px 0}
+#item-review-warning{color:#802c17}
+#item-review img{width:86px;height:96px;object-fit:contain;image-rendering:pixelated}
+#battle-panel #item-review button{min-width:82px}
+#battle-panel #medicine-targets{
+ text-align:center;background:#d6cbb7;color:#29251e;border:4px solid #fff9e6;outline:2px solid #71604b;
+ width:min(400px,calc(100vw - 24px));padding:12px;font-size:14px;
+}
+#medicine-title{white-space:pre-line}
+#medicine-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:6px;margin:10px 0}
+#battle-panel #medicine-roster button{
+ display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:4px;padding:5px;
+ min-width:0;margin:0;border-radius:3px;font:12px/1.5 sans-serif;white-space:normal;
+}
+#medicine-roster button span:last-child{
+ min-width:0;text-wrap:balance;overflow-wrap:anywhere;
+}
+#medicine-roster button span:first-child{
+ display:block;width:40px;height:40px;border-radius:50%;background:url(../ui/faces.png) no-repeat;image-rendering:pixelated;
+}
+#battle-panel #hotbar-editor select{min-width:0;max-width:100%}
 
 /* P12 and P14 · original header, pet summary and real selection controls. */
 /* The 304 × 597 sheet includes the first 58px already used by the title. */
@@ -408,21 +442,55 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 }
 .classic #pet-profile #profile-skill b{color:#283c3d;text-shadow:none;white-space:nowrap}
 .classic #battle-panel #window-pets #profile-gear{position:absolute;left:200px;top:235px;width:81px;height:32px;display:flex;align-items:center;justify-content:center;padding:0}
-.classic #battle-panel #window-pets #profile-feedback:not(:empty){position:absolute;top:354px;left:17px;width:270px;text-align:center;background:#384f50;color:#fff3c6;font:12px/20px sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#profile-gear[data-timed=true] span{
+ white-space:pre-line;font:bold 10px/13px sans-serif;font-variant-numeric:tabular-nums;
+}
+.classic #battle-panel #window-pets #pet-gear-note{
+ white-space:pre-line;font-size:12px;line-height:17px;color:#324a45;
+}
+.classic #battle-panel #window-pets #pet-glasses-list{flex:1;min-width:0;font-size:12px}
+.classic #battle-panel #window-pets #pet-glasses{flex:none}
+.classic #battle-panel #window-pets #profile-feedback:not(:empty){
+ position:absolute;top:268px;left:17px;width:270px;text-align:center;background:#384f50;color:#fff3c6;
+ font:11px/15px sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 .classic #pet-profile:before{content:'';position:absolute;inset:280px 18px 179px;background:#cec4ae}
-#profile-state,#profile-progress,#profile-reference{left:21px;width:177px}
+#profile-state,#profile-progress,#profile-reference{left:21px;width:170px}
 #profile-state{top:284px}
 #profile-progress{top:307px}
-#profile-reference{top:331px;color:#684114}
+.classic #battle-panel #window-pets #profile-reference{
+ position:absolute;top:325px;width:177px;height:24px;border:0;box-shadow:none;
+ padding:0;white-space:nowrap;overflow:hidden;background:transparent;color:#684114;text-shadow:none;
+}
+.classic #battle-panel #window-pets #profile-reference:enabled{text-decoration:underline;text-underline-offset:3px}
 .classic #pet-profile :is(#profile-state,#profile-progress,#profile-reference){text-align:left;text-overflow:ellipsis}
 #profile-speed,#profile-potential{top:282px;left:192px;width:92px}
 #profile-potential{top:301px}
-#profile-pin{position:absolute;left:203px;top:324px;width:78px;height:29px}
+#profile-pin{position:absolute;left:203px;top:325px;width:78px;height:24px}
+#pet-parent-rack{
+ position:absolute;top:353px;left:21px;width:261px;display:grid;gap:3px;
+ grid-template-columns:repeat(2,minmax(0,1fr)) 37px 60px;
+}
+.classic #battle-panel #window-pets #pet-parent-rack button{
+ min-width:0;min-height:20px;padding:0 2px;line-height:18px;white-space:nowrap;font-size:11px;
+}
+.classic #battle-panel #pet-parent-rack :is(#pet-drop-main,#pet-drop-sub):not([data-id]){
+ border-style:dashed;background:#e4dcc6;color:#30494a;text-shadow:none;
+}
+.classic #battle-panel #pet-parent-rack button[data-over=true]{
+ outline:2px solid #b76811;outline-offset:0;
+}
+.classic #battle-panel #window-pets #pet-care-note{
+ padding:5px 7px;background:#fcf2cf;color:#503400;border-left:3px solid #936920;
+}
+.classic #battle-panel #window-pets #pet-unprotect-review{padding:6px;color:white}
+.classic #battle-panel #window-pets #pet-unprotect-review b{color:#ffdf9b}
+#pet-unprotect-detail{line-height:1.6;margin:6px 0 12px}
 .classic #battle-panel #window-pets #pet-top{
  top:29px;left:163px;width:46px;height:17px;color:#ffebbb;background:#31494a;font-size:11px;
 }
-.classic #pet-profile span.compared.dense{font-size:10px;letter-spacing:-.6px}
 .classic #pet-profile span.compared{font-size:11px;letter-spacing:-.35px}
+.classic #pet-profile span.dense{font-size:10px;letter-spacing:-.6px}
 #pet-links{display:flex;gap:4px;margin:3px 0 8px}
 .classic #battle-panel #pet-links button{flex:1;padding-inline:3px}
 .classic #battle-panel #window-pets :is(#pet-slots-vault,#pet-groups){
@@ -431,6 +499,20 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
 .classic #battle-panel #window-pets :is(#pet-vitals,#pet-preview){
  background:#f3ecd8;border:1px solid #938367;border-radius:2px;
 }
+.classic #battle-panel #window-pets #pet-preview{font:12px/17px sans-serif;padding:5px 6px}
+.classic #battle-panel #window-pets :is(#pet-book,#pet-supply){flex:1;min-width:0;font-size:12px}
+.classic #battle-panel #window-pets #pet-administer{flex:none}
+#pet-comparison{
+ width:100%;margin:0 0 12px;table-layout:fixed;border-collapse:collapse;
+ font:12px/18px sans-serif;font-variant-numeric:tabular-nums;text-align:center;
+ background:#f3ecd8;overflow-wrap:anywhere;
+}
+#pet-comparison caption,#pet-comparison thead{color:#fff3c6;background:#384f50}
+#pet-comparison caption{padding:4px 0}
+#pet-comparison :is(th,td){border:1px solid #938367;padding:1px}
+#pet-comparison th:first-child{width:66px}
+#pet-comparison tbody th{background:#e4dcc6;font-weight:normal}
+#pet-comparison tbody td:nth-child(2){font-weight:bold;color:#1e4c46}
 .classic #battle-panel #window-pets #pet-slots details{
  position:absolute;margin:0;padding:0;background:none;border:0;
 }
@@ -448,6 +530,10 @@ main.classic[data-phase=online],.classic #game-scene{overflow:clip}
  background:#110e0c;box-shadow:inset 0 0 0 1px #3b4227;
 }
 .classic #battle-panel #window-pets #pet-slots .pet-slot-cell[data-state]:not([data-state="正常"]) canvas{filter:grayscale(1)}
+.classic #window-pets .pet-slot-cell[data-protected=true]::before{
+ content:'护';position:absolute;top:0;left:0;z-index:1;background:#803507;color:#fff6ba;
+ font:bold 10px/12px sans-serif;text-shadow:none;padding:0 1px;border-radius:1px;pointer-events:none;
+}
 .classic #pet-slots .pet-slot-cell[data-state="战死"]:after{
  content:'×';position:absolute;bottom:0;right:1px;color:#ff7357;background:#631a05;
 }

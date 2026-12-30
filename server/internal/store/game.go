@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 
+	"lrmm/internal/maps"
+
 	"github.com/jackc/pgx/v5"
 )
 
@@ -126,12 +128,15 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	var id, previous, revision int64
 	var zone string
 	var cell [2]int
-	var layer, content, template int
-	err = tx.QueryRow(ctx, `SELECT c.id,a.state,g.gold,p.position_revision,p.zone,p.x,p.y,p.entry_layer,p.content_version,c.hero_type
+	var layer, content, template, head int
+	var saved Character
+	err = tx.QueryRow(ctx, `SELECT c.id,a.state,g.gold,p.position_revision,p.zone,p.x,p.y,p.entry_layer,p.content_version,c.hero_type,c.head,
+ g.level,g.experience::text,g.str,g.dex,g.aim,g.luck,g.hp,g.mp
  FROM characters c JOIN character_assets a ON a.character_id=c.id
  JOIN progress g ON g.character_id=c.id JOIN positions p ON p.character_id=c.id
- WHERE c.account=$1 AND c.slot=$2 AND c.id::text=$3 FOR UPDATE OF a,g,p`, c.Account, h.Slot, h.ID).
-		Scan(&id, &old, &previous, &revision, &zone, &cell[0], &cell[1], &layer, &content, &template)
+ WHERE c.account=$1 AND c.slot=$2 AND c.id::text=$3 FOR UPDATE OF a,g,p,c`, c.Account, h.Slot, h.ID).
+		Scan(&id, &old, &previous, &revision, &zone, &cell[0], &cell[1], &layer, &content, &template, &head,
+			&saved.Level, &saved.Experience, &saved.Stats.Str, &saved.Stats.Dex, &saved.Stats.Aim, &saved.Stats.Luck, &saved.Stats.HP, &saved.Stats.MP)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return rejection("NOT_OWNED")
 	}
@@ -143,6 +148,27 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	}
 	if old.Version != a.Version {
 		return rejection("STALE_ASSETS")
+	}
+	saved.Map, saved.Cell, saved.EntryLayer, saved.PositionRevision = zone, cell, layer, revision
+	saved.Gold, saved.Type, saved.Head, saved.ContentVersion = strconv.FormatInt(previous, 10), template, head, content
+	if !validStoryChange(saved, old, c) || !storyField(old, c, zone) {
+		return rejection("INVALID_QUEST")
+	}
+	if (c.Reason == "journey" || c.Reason == "set_home") &&
+		(h.Level != saved.Level || h.Experience != saved.Experience || h.Stats != saved.Stats || h.Head != head) {
+		return rejection("INVALID_ASSETS")
+	}
+	if err := validatePetProtection(old.Pets, c); err != nil {
+		return err
+	}
+	if !validGlassesChange(old, c) || !validSupplies(old, head, c) {
+		return rejection("INVALID_ASSETS")
+	}
+	if !validTownChange(maps.Position{Map: zone, Cell: cell, Layer: layer}, revision, previous, int64(gold), old, c) {
+		return rejection("INVALID_ASSETS")
+	}
+	if (c.Reason == "passage") != (c.PassageID != "") || c.Reason == "passage" && !validPassage(zone, previous, int64(gold), old, c) {
+		return rejection("INVALID_ASSETS")
 	}
 	if c.Pickup != "" {
 		before[c.Account] = old
@@ -167,7 +193,8 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if err := recordItems(ctx, tx, id, op.Version, old, a, nil); err != nil {
 		return err
 	}
-	if (c.Reason == "pet_mix") != (c.MixParents != [2]string{}) || !persistentMix(old, a, c.MixParents) {
+	if (c.Reason == "pet_mix") != (c.MixParents != [2]string{}) || !persistentMix(old, a, c.MixParents) ||
+		c.Reason == "pet_mix" && !validMixCharge(old, a, c.MixParents, previous, int64(gold)) {
 		return rejection("INVALID_ASSETS")
 	}
 	if err := recordPets(ctx, tx, id, op.Version, old, a, nil); err != nil {
@@ -201,7 +228,8 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 		return rejection("INVALID_ASSETS")
 	}
 	if c.Reason == "revival" {
-		if c.Hero.Map != "057" || c.Hero.Cell != [2]int{91, 110} || c.ReviveFee != RecoveryCost(int(gold)+c.ReviveFee) || (len(c.Settlements) == 0 && previous != int64(gold)+int64(c.ReviveFee)) {
+		home := maps.Home(old.Home)
+		if home.Map == "" || h.Map != home.Map || h.Cell != home.Cell || h.EntryLayer != home.Layer || c.ReviveFee != RecoveryCost(int(gold)+c.ReviveFee) || (len(c.Settlements) == 0 && previous != int64(gold)+int64(c.ReviveFee)) {
 			return rejection("INVALID_SETTLEMENT")
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO revival_ledger(character_id,version,fee,wallet_before,wallet_after) VALUES ($1,$2,$3,$4,$5)`, id, op.Version, c.ReviveFee, int(gold)+c.ReviveFee, gold); err != nil {
@@ -213,6 +241,11 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if int64(gold) != previous {
 		if _, err := tx.Exec(ctx, `INSERT INTO gp_ledger(character_id,version,reason,balance_before,balance_after,bank_before,bank_after,bound_before,bound_after,bound_bank_before,bound_bank_after)
  VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, id, op.Version, c.Reason, previous, int64(gold), int64(priorBank), int64(bank), old.BoundGold, a.BoundGold, old.BoundBank, a.BoundBank); err != nil {
+			return err
+		}
+	}
+	if h.Head != head {
+		if _, err := tx.Exec(ctx, `UPDATE characters SET head=$2 WHERE id=$1`, id, h.Head); err != nil {
 			return err
 		}
 	}
@@ -290,6 +323,17 @@ func pickup(ctx context.Context, tx pgx.Tx, c Change, before Assets) error {
 	}
 	if err != nil {
 		return err
+	}
+	// Check the type actually removed from the locked ground row, including
+	// the early-return core branch. A different pickup cannot mint a pass.
+	if !storyPickup(before, c.Assets, kind, qty, personal) {
+		return rejection("INVALID_ASSETS")
+	}
+	if (kind == PassKind) != (quantity(c.Assets.Bag, PassKind) > quantity(before.Bag, PassKind)) {
+		return rejection("INVALID_ASSETS")
+	}
+	if kind != Glasses && quantity(c.Assets.Bag, Glasses) != quantity(before.Bag, Glasses) {
+		return rejection("INVALID_ASSETS")
 	}
 	if kind >= coreBase {
 		if qty != 1 || !pickedCore(before.Pets, c.Assets.Pets, kind-coreBase) {

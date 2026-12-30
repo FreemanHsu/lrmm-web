@@ -97,6 +97,17 @@ test('stale stream callbacks cannot release a newer lock, mismatched receipts st
  assert.equal(c.gameOp.id,id);assert.equal(storage.size,1);
  assert.doesNotMatch(c.gameOp.note,/foreign|old/);
 });
+test('rejected attacks explain the range of the first attacker',async t=>{
+ const {connect}=fixture(t);
+ const c=connect(async()=>{throw {status:409,code:'INVALID_TARGET'}});
+ for(const [action,members,who] of [['pet_attack',undefined,'pet'],['group_attack',['p1','p2'],'pet'],
+      ['group_attack',['hero','p1'],'hero'],['attack',undefined,'hero'],['hero_attack',undefined,'hero']]){
+  await c.game(action,{target:mob.id,members});
+  assert.match(c.gameOp.note,who==='hero'?/至 5 格/:/首位宠物的射程/);
+  if(who==='pet')assert.doesNotMatch(c.gameOp.note,/5 格/);
+ }
+});
+
 test('definitive rejection clears only game state, storage failure blocks unsafe writes',async t=>{
  const {connect,storage}=fixture(t),calls=[];
  const c=connect(async path=>{calls.push(path);throw {status:409,code:'FULL'}});

@@ -3,9 +3,7 @@ package session
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"log"
 	stdmaps "maps"
@@ -86,7 +84,7 @@ func rareDrop(kind int) bool {
 }
 
 func (l *lease) gameView() map[string]any {
-	a, c := l.assets, l.actor
+	a, c := l.visibleGear(l.assets), l.actor
 	type item struct {
 		store.Item
 		Name string `json:"name"`
@@ -95,11 +93,20 @@ func (l *lease) gameView() map[string]any {
 	for _, v := range a.Bag {
 		bag = append(bag, item{v, economy.Name(v.Kind)})
 	}
+	// Walking updates Near in place. Never publish the lease-owned pointer.
+	var contact any
+	var current npcContact
+	if l.contact != nil {
+		current = *l.contact
+		contact = current
+	}
 	return map[string]any{
-		"skills": l.skills, "quests": quests.View(l.service.atlas, c, a),
-		"pets":    pets.View(l.service.atlas, c, a),
-		"economy": economy.View(l.service.atlas, c, a, l.service.now().UnixMilli()),
+		"contact": contact, "contact_seq": l.contactSeq, "home": maps.Home(a.Home),
+		"skills": l.skills, "quests": quests.View(l.service.atlas, c, a), "story": l.storyView(),
+		"pets":    pets.ViewAt(l.service.atlas, c, a, current.townService()),
+		"economy": economy.ViewAt(l.service.atlas, c, a, l.service.now().UnixMilli(), current.Target, current.Branch, current.Revision),
 		"weapon":  a.Gear["weapon"].Kind, "armor": a.Gear["armor"].Kind,
+		"passage": passageAt(l.service.atlas, c),
 		"version": a.Version, "points": a.Points, "auto": a.Auto, "bag": bag, "grants": a.Grants,
 		"solo": l.solo, "members": l.members, "target": l.target, "rest": l.resting, "message": l.message, "max_hp": combat.MaxHP(c), "max_mp": combat.MaxMP(c), "next_xp": combat.NextXP(c.Level)}
 }
@@ -112,11 +119,15 @@ func (l *lease) observe(now int64) {
 	}
 	// Send one fresh clock projection even in quiet zones without a shop.
 	if l.contact != nil && now >= l.contact.Expires {
-		l.contact = nil
+		l.clearContact()
+	}
+	// Expiration and the strict same-kind medicine interval are absolute.
+	// An idle player receives exactly one fresh projection at each boundary.
+	if !l.dirty && supplyChanged(l.assets, l.projectedAt, now) {
 		l.dirty = true
 	}
 	// Issue fresh quotes before even an idle visitor’s last catalog expires.
-	if economy.HasShop(c.Map) && now-l.projectedAt >= 60000 {
+	if now-l.projectedAt >= 60000 && (economy.HasShop(c.Map) || l.contact != nil && l.contact.Branch != "") {
 		l.dirty = true
 	}
 	if l.dirty || l.skills == nil || now-l.skillTime >= 500 {
@@ -145,6 +156,22 @@ func (l *lease) observe(now int64) {
 	}
 }
 
+func supplyChanged(a store.Assets, since, now int64) bool {
+	for _, at := range a.MedicineReady {
+		if since < at && at <= now {
+			return true
+		}
+	}
+	for _, items := range [][]store.Item{a.Bag, a.Vault} {
+		for i := range items {
+			if at := items[i].ExpiresAt; at > 0 && since < at && at <= now {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func copyAssets(a store.Assets) store.Assets {
 	a.Quests = stdmaps.Clone(a.Quests)
 	a.Skills = stdmaps.Clone(a.Skills)
@@ -154,6 +181,7 @@ func copyAssets(a store.Assets) store.Assets {
 	a.ClonePetBook()
 	pets.Discover(&a)
 	a.MaterialMiss = stdmaps.Clone(a.MaterialMiss)
+	a.MedicineReady = stdmaps.Clone(a.MedicineReady)
 	a.Bag = slices.Clone(a.Bag)
 	a.Vault = slices.Clone(a.Vault)
 	a.Gear = stdmaps.Clone(a.Gear)
@@ -222,7 +250,22 @@ func (s *Service) pickup(ch *store.Change, id string, automatic bool) string {
 	if !needsMaterial(ch.Assets, d.Kind) {
 		return "MATERIAL_LIMIT"
 	}
-	if d.Kind > coreBase {
+	// The travel ring is reusable, takes a whole slot and cannot be sold.
+	// Leave extra rings on the ground for manual pickup or another hunter.
+	if automatic && d.Kind == 170 {
+		ring := func(x store.Item) bool { return x.Kind == d.Kind }
+		if slices.ContainsFunc(ch.Assets.Bag, ring) || slices.ContainsFunc(ch.Assets.Vault, ring) {
+			return "RING_HELD"
+		}
+	}
+	if d.Kind == store.PassKind {
+		if store.HasValidPass(ch.Assets, ch.Now) {
+			return "PASS_HELD"
+		}
+		if d.Qty != 1 || !economy.AddPass(&ch.Assets, ch.Now) {
+			return "FULL"
+		}
+	} else if d.Kind > coreBase {
 		if d.Qty != 1 || !pets.PickupCore(&ch.Assets, d.Kind-coreBase) {
 			return "POCKET_FULL"
 		}
@@ -288,6 +331,10 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		return failure(409, code)
 	}
 	ch := l.change(s.now().UnixMilli(), r.Action)
+	switch r.Action {
+	case "pet_team", "pet_pocket", "pet_vault", "pet_unequip":
+		l.stageWear(&ch)
+	}
 	ch.Op.RequestID, ch.Op.Digest = r.RequestID, hash
 	target, rest, solo := l.target, l.resting, l.solo
 	var cast *combat.Arena
@@ -305,6 +352,14 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		}
 	}
 	switch r.Action {
+	case "set_home", "journey":
+		if code := townAction(s.atlas, &ch, r); code != "" {
+			return failure(409, code)
+		}
+	case "passage":
+		if code := passage(s.atlas, &ch, r); code != "" {
+			return failure(409, code)
+		}
 	case "travel":
 		if code := travel(s.atlas, &ch, r); code != "" {
 			return failure(409, code)
@@ -325,7 +380,15 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 			rest, solo = false, ""
 		}
 	case "quest_start", "quest_finish":
-		if code := quests.Apply(s.atlas, &ch, r.Action, r.Target); code != "" {
+		if r.NPC != "" {
+			if code := l.applyStory(&ch, r); code != "" {
+				return failure(409, code)
+			}
+		} else if code := quests.Apply(s.atlas, &ch, r.Action, r.Target); code != "" {
+			return failure(409, code)
+		}
+	case "quest_step":
+		if code := l.applyStory(&ch, r); code != "" {
 			return failure(409, code)
 		}
 	case "group_attack":
@@ -351,7 +414,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		if l.pet(r.Target) == nil {
 			return failure(409, "INVALID_TARGET")
 		}
-		if solo == r.Target || slices.Contains(l.members, r.Target) {
+		if l.petInAttack(r.Target) {
 			target, solo = "", ""
 		}
 		ch.Op.Result = "宠物跟随"
@@ -511,9 +574,13 @@ func (s *Service) commit(batch []store.Change) error {
 }
 
 func (l *lease) acceptGame(ch store.Change) {
+	for id := range ch.PetWear {
+		delete(l.wear, id)
+	}
 	l.settlementEffects(ch)
-	if ch.Reason == "revival" || position(l.actor) != position(ch.Hero) || ch.Hero.Stats.HP <= 0 {
-		l.contact = nil
+	if ch.Reason == "revival" || ch.Reason == "set_home" || position(l.actor) != position(ch.Hero) || ch.Hero.Stats.HP <= 0 ||
+		ch.Story != nil && ch.Story.Site != "story:140:320" {
+		l.clearContact()
 	}
 	l.endTrade()
 	s := l.service
@@ -540,7 +607,9 @@ func (l *lease) acceptGame(ch store.Change) {
 	l.savedRevision = l.actor.PositionRevision
 	l.savedAt = s.now()
 	l.state.Receipts = append([]store.Operation{ch.Op}, l.state.Receipts[:min(31, len(l.state.Receipts))]...)
-	l.message = ch.Op.Result
+	if ch.Reason != "pet_wear" || ch.Op.Result != "" {
+		l.message = ch.Op.Result
+	}
 	l.dirty = true
 }
 
@@ -599,12 +668,13 @@ func (s *Service) battle(active []*lease, now int64) {
 			continue
 		}
 		c := l.actor
+		wearDue := l.tickGlasses(now)
 		o, changed := hits[c.ID]
 		if !changed && len(shares[c.ID]) > 0 {
 			o.HP, o.MP = c.Stats.HP, c.Stats.MP
 			changed = true
 		}
-		if !changed && (!l.assets.Auto || len(s.drops) == 0) {
+		if !changed && !wearDue && (!l.assets.Auto || len(s.drops) == 0) {
 			continue
 		}
 		ch := l.change(now, "combat")
@@ -640,12 +710,13 @@ func (s *Service) battle(active []*lease, now int64) {
 			}
 		}
 		if !changed && ch.Pickup == "" {
-			continue
+			if !wearDue {
+				continue
+			}
+			ch.Reason = "pet_wear"
 		}
-		ch.Op.RequestID = "tick-" + instance()
-		raw, _ := json.Marshal(ch)
-		sum := sha256.Sum256(raw)
-		ch.Op.Digest = hex.EncodeToString(sum[:])
+		l.stageWear(&ch)
+		sealTick(&ch)
 		batch = append(batch, ch)
 		owners = append(owners, l)
 	}
@@ -676,12 +747,18 @@ func (s *Service) battle(active []*lease, now int64) {
 }
 
 func (l *lease) economy(ch *store.Change, r Request) string {
+	if r.Action == "use" && r.Other != "" {
+		return "INVALID_TARGET"
+	}
 	slot := -1
 	if r.Slot != nil {
 		slot = *r.Slot
 	}
-	cmd := economy.Command{Action: r.Action, Target: r.Target, NPC: r.NPC, Quote: r.Quote, Price: r.Price,
+	cmd := economy.Command{Action: r.Action, Target: r.Target, NPC: r.NPC, Quote: r.Quote, Price: r.Price, ContactRevision: r.ContactRevision,
 		Amount: r.Amount, Slot: slot, Confirm: r.Confirm, Lines: r.Lines}
+	if r.Action == "expire_item" {
+		cmd.NPC = l.townServiceFor(r)
+	}
 	return economy.ApplyWithRoll(l.service.atlas, ch, cmd, l.service.roll)
 }
 
@@ -691,10 +768,11 @@ func recoverHero(ch *store.Change) {
 	ch.ReviveFee = store.RecoveryCost(gold)
 	// An invalid wallet also fails the durable fee and balance checks.
 	economy.Spend(ch, ch.ReviveFee)
-	ch.Hero = at(ch.Hero, maps.Position{Map: "057", Cell: maps.Cell{91, 110}, Layer: 254})
+	home := maps.Home(ch.Assets.Home)
+	ch.Hero = at(ch.Hero, home)
 	ch.Hero.Stats.HP = combat.MaxHP(ch.Hero)
 	ch.Hero.Stats.MP = combat.MaxMP(ch.Hero)
-	ch.Op.Result += fmt.Sprintf(" · 已在马吉利塔复活，支付 %d GP，经验、物品与宠物保留", ch.ReviveFee)
+	ch.Op.Result += fmt.Sprintf(" · 已在%s复活，支付 %d GP，经验、物品与宠物保留", maps.HomeName(home.Map), ch.ReviveFee)
 }
 
 func autoPotion(ch store.Change, target string, ready int64) string {
@@ -737,8 +815,13 @@ func (s *Service) Workshop(ctx context.Context, token string) Result {
 	if l.contact == nil {
 		return failure(409, "NPC_REQUIRED")
 	}
-	if code := l.requireContact("shop", "workshop", l.contact.Revision); code != "" {
+	target, revision := l.contact.Target, l.contact.Revision
+	if code := l.requireContact(target, "workshop", revision); code != "" {
 		return failure(409, code)
 	}
-	return Result{200, economy.Workshop(s.atlas, l.actor, l.assets, s.now().UnixMilli())}
+	page := economy.WorkshopAt(s.atlas, l.actor, l.assets, s.now().UnixMilli(), target, revision)
+	if page == nil {
+		return failure(409, "NPC_REQUIRED")
+	}
+	return Result{200, page}
 }

@@ -2,6 +2,7 @@ package session
 
 import (
 	"fmt"
+	"strconv"
 
 	"lrmm/internal/combat"
 	"lrmm/internal/economy"
@@ -10,7 +11,8 @@ import (
 )
 
 func (l *lease) combatant() combat.Player {
-	return combat.Player{Team: l.crew(), Solo: l.solo, Members: l.members, Hero: economy.Effective(l.actor, l.assets), Target: l.target, Rest: l.resting, Paused: l.pending != nil}
+	lead := l.trails[l.solo]
+	return combat.Player{Pursuing: lead != nil && lead.chasing && lead.Moving, Team: l.crew(), Solo: l.solo, Members: l.members, Hero: economy.Effective(l.actor, l.assets), Target: l.target, Rest: l.resting, Paused: l.pending != nil}
 }
 
 // Movement is not an asset transaction. The cast already charged its resource
@@ -89,6 +91,14 @@ func needsMaterial(a store.Assets, kind int) bool {
 	need := 1
 	switch kind {
 	case 178, 179, 180:
+	case 358, 359, 360:
+		if a.Quests[3] == 2 {
+			return false
+		}
+	case 362:
+		if a.Quests[4] == 2 {
+			return false
+		}
 	case 8624, 8627, 8630, 8633:
 		need = 0
 		for i, n := range [...]int{3, 5, 3, 5, 3, 5, 3, 5, 7} {
@@ -102,7 +112,17 @@ func needsMaterial(a store.Assets, kind int) bool {
 		}
 		need = 10
 	default:
-		return true
+		quest, limit := store.StoryMaterial(kind)
+		if limit == 0 {
+			return true
+		}
+		// The two Poi commissions have no use for the other hero types.
+		// Keep them out of unrelated backpacks and personal pity counters.
+		if a.Quests[quest] == 2 || a.Grants["quest:"+strconv.Itoa(quest)] ||
+			(quest == 132 || quest == 133) && a.Quests[quest] != 1 {
+			return false
+		}
+		need = limit
 	}
 	for _, items := range [][]store.Item{a.Bag, a.Vault} {
 		for _, v := range items {

@@ -187,8 +187,24 @@ type MixTerms struct {
 type Command struct {
 	Terms                 *MixTerms
 	Action, Target, Other string
+	Service               string // Selected town NPC, resolved by the lease.
+	Book                  string
 	Slot                  int
 	Confirm               bool
+}
+
+// Rick's original menu grants healing only. A shared sprite or an adjacent
+// service must not authorize a book or the consumption of two pets.
+func AllowsAssistant(n maps.TownNPC, action string) bool {
+	return n.Allows("pet") && (action == "pet_revive" || n.ID != 42 && (action == "pet_mix" || action == "pet_read"))
+}
+
+func nearAssistant(atlas *maps.Atlas, c store.Character, target string) bool {
+	if target == "" {
+		return economy.NearPetService(atlas, c)
+	}
+	n, ok := maps.Town(target)
+	return ok && n.Allows("pet") && economy.NearTown(atlas, c, n)
 }
 
 func Apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int) string {
@@ -198,6 +214,7 @@ func Apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 	next.Assets.Pets = slices.Clone(ch.Assets.Pets)
 	next.Assets.Bag = slices.Clone(ch.Assets.Bag)
 	next.Assets.Grants = stdmaps.Clone(ch.Assets.Grants)
+	next.Assets.MedicineReady = stdmaps.Clone(ch.Assets.MedicineReady)
 	if code := apply(atlas, &next, cmd, roll); code != "" {
 		return code
 	}
@@ -207,6 +224,11 @@ func Apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 
 func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int) string {
 	a := &ch.Assets
+	if cmd.Service != "" && (cmd.Action == "pet_mix" || cmd.Action == "pet_read" || cmd.Action == "pet_revive") {
+		if n, ok := maps.Town(cmd.Service); !ok || !AllowsAssistant(n, cmd.Action) {
+			return "INVALID_TARGET"
+		}
+	}
 	if cmd.Action == "pet_read" {
 		return readPage(atlas, ch, cmd)
 	}
@@ -237,12 +259,23 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 		return "INVALID_TARGET"
 	}
 	p := &a.Pets[i]
-	near := economy.NearPetService(atlas, ch.Hero)
 	switch cmd.Action {
+	case "pet_protect", "pet_unprotect":
+		if cmd.Action == "pet_unprotect" && !cmd.Confirm {
+			return "CONFIRM_UNPROTECT"
+		}
+		ch.ProtectionTarget = p.ID
+		p.Protected = cmd.Action == "pet_protect"
+		if p.Protected {
+			ch.Op.Result = "已保护" + Name(p.Kind)
+		} else {
+			ch.Op.Result = Name(p.Kind) + "已解除保护"
+		}
+		return ""
 	case "pet_team", "pet_vault", "pet_pocket":
-		return move(ch, p, cmd, economy.NearVault(atlas, ch.Hero))
+		return move(ch, p, cmd, economy.NearVaultAt(atlas, ch.Hero, cmd.Service))
 	case "pet_mix":
-		return mix(ch, i, cmd, near, roll)
+		return mix(ch, i, cmd, nearAssistant(atlas, ch.Hero, cmd.Service), roll)
 	}
 	if p.Place == "vault" {
 		return "PET_STORED"
@@ -254,7 +287,7 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 			return "PET_ALIVE"
 		}
 		if cmd.Action == "pet_revive" {
-			if !near {
+			if !nearAssistant(atlas, ch.Hero, cmd.Service) {
 				return "TOO_FAR"
 			}
 			fee := tuning.Current().ReviveGP
@@ -268,12 +301,19 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 			p.Bound = p.Bound || bound
 			ch.Op.Result = fmt.Sprintf("复活%s，-%d GP", name, fee)
 		} else {
-			scroll, ok := economy.TakeOne(a, 434)
+			if cmd.Other != "" && (p.Place != "pocket" || !p.Petrified) {
+				return "NOT_PETRIFIED"
+			}
+			scroll, ok := economy.TakeRevivalScroll(a, cmd.Other)
 			if !ok {
 				return "NO_ITEM"
 			}
+			ch.ScrollTarget = p.ID
 			p.Bound = p.Bound || scroll.Bound
 			ch.Op.Result = "使用卷轴复活" + name
+			if scroll.Kind == 8115 {
+				ch.Op.Result = "使用宠物复活卷轴解除" + name + "的石化"
+			}
 		}
 		p.Petrified = false
 		p.HP, p.MP = p.MaxHP, p.MaxMP
@@ -281,22 +321,50 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 		if !p.Alive() {
 			return "PET_DEAD"
 		}
+		if cmd.Other != "" && p.Place != "team" {
+			return "PET_NOT_TEAM"
+		}
 		e := Effective(*p, ch.Hero.Level)
-		kind, value, limit, label := 8344, e.HP, e.MaxHP, "HP"
+		kind, value, limit, label, stat := 8344, e.HP, e.MaxHP, "HP", "hp"
 		stored, maximum := &p.HP, p.MaxHP
 		if cmd.Action == "pet_mp" {
-			kind, value, limit, label = 8345, e.MP, e.MaxMP, "MP"
+			kind, value, limit, label, stat = 8345, e.MP, e.MaxMP, "MP", "mp"
 			stored, maximum = &p.MP, p.MaxMP
 		}
-		if value >= limit {
-			return "ALREADY_FULL"
+		var n int
+		if cmd.Other != "" {
+			var code string
+			n, code = economy.ConsumeMedicine(ch, cmd.Other, stat, value, limit, cmd.Confirm)
+			if code != "" {
+				return code
+			}
+		} else {
+			if value >= limit {
+				return "ALREADY_FULL"
+			}
+			if _, ok := economy.TakeOne(a, kind); !ok {
+				return "NO_ITEM"
+			}
+			n = min(economy.RestoreAmount(kind), limit-value)
 		}
-		if _, ok := economy.TakeOne(a, kind); !ok {
-			return "NO_ITEM"
-		}
-		n := min(economy.RestoreAmount(kind), limit-value)
 		*stored = growth.Restore(*stored, maximum, limit, value+n)
 		ch.Op.Result = fmt.Sprintf("%s恢复 %d %s", name, n, label)
+	case "pet_glasses":
+		if !p.Alive() {
+			return "PET_DEAD"
+		}
+		if p.Gear.ID != "" {
+			return "PET_EQUIPPED"
+		}
+		if p.Place != "pocket" || !p.CanWear(store.Glasses) {
+			return "NO_GLASSES_SLOT"
+		}
+		gear, ok := economy.TakeSingle(a, store.Glasses, cmd.Other)
+		if !ok {
+			return "NO_ITEM"
+		}
+		p.Gear = gear
+		ch.Op.Result = name + "已穿戴" + economy.Name(gear.Kind)
 	case "pet_equip":
 		if p.Petrified {
 			return "PET_DEAD"

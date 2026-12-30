@@ -1,4 +1,4 @@
-"""Read-only accounting for the isolated 19260 acceptance characters."""
+"""Read-only accounting for the isolated 19400 acceptance characters."""
 from functools import lru_cache
 import json
 import os
@@ -15,13 +15,13 @@ def accounts_sql(ids, *, recovered=False):
     database = "lrmm_s1_candidate" if recovered else "lrmm_s1_e2e"
     return f"""
     WITH scope AS (
-        SELECT c.id,g.gold,g.experience,a.state,g.level,p.zone,p.x,p.y,p.entry_layer,
+        SELECT c.id,c.head,g.gold,g.experience,a.state,g.level,p.zone,p.x,p.y,p.entry_layer,
           json_build_object('hp',g.hp,'mp',g.mp,'str',g.str,'dex',g.dex,'aim',g.aim,'luck',g.luck) AS stats
         FROM characters c JOIN positions p ON p.character_id=c.id
         JOIN progress g ON g.character_id=c.id JOIN character_assets a ON a.character_id=c.id
         WHERE current_database()='{database}' AND c.id IN (%s)
     )
-    SELECT json_build_object('id',id::text,'wallet',gold::text,'bank',state->>'bank',
+    SELECT json_build_object('id',id::text,'head',head,'wallet',gold::text,'bank',state->>'bank',
         'experience',experience::text,'state',state,'stats',stats,'level',level,
         'map',zone,'cell',json_build_array(x,y),'entry_layer',entry_layer,
         'gp',COALESCE((SELECT json_agg(to_jsonb(l)-'character_id' ORDER BY version)
@@ -111,6 +111,11 @@ def adventure_record(value):
     return record
 
 
+@lru_cache(maxsize=1)
+def passage_catalog():
+    return json.loads((ROOT/'server/content/v010.json').read_bytes())['catalog']['passages']
+
+
 def check(rows):
     seen = set()
     zones = json.loads((ROOT/'server/internal/maps/atlas.json').read_bytes())['zones']
@@ -127,6 +132,14 @@ def check(rows):
                 assert e['origin'] in zones[e['destination']]['travel']
                 delta=sum(g['delta'] for g in r['gp'] if g['version']==e['version'])
                 assert delta==(-40 if e['origin']=='057' else 0)
+            if e['reason']=='passage':
+                route = passage_catalog()[e['origin']]
+                dst, = [d for d in route['choices'] if d['map']==e['destination']]
+                assert [e['cell_x'],e['cell_y']]==dst['cell']
+                cost = 500 if route['item']==170 else 0
+                assert route['cost']==cost
+                assert [g['delta'] for g in r['gp'] if g['version']==e['version']]==([-cost] if cost else [])
+                assert all(x['version']!=e['version'] for x in r['items'])
             if e['reason']=='quest_finish':
                 rewards=[k for ver,k in r['rewards'] if ver==e['version']]
                 assert len(rewards)==1 and rewards[0].startswith('quest:')
@@ -210,6 +223,7 @@ def projected_traits(pet, level):
         race = rules['pets'][kind][2]
         traits['innate'] = rules['innate'][race][min(6, pet['level'] // 15)]
         gear = 3 if pet.get('gear', {}).get('kind') == 1330 else 0
+        lens = 7 if pet.get('gear', {}).get('kind') == 3306 else 0
         focus = pet.get('focus')
         n = 2 + level // 8
         base = rules['pets'][kind][1]
@@ -219,7 +233,7 @@ def projected_traits(pet, level):
         dex = 4 + level // 3 + (n if focus=='敏' else 0)
         power = 3 + level // 2
         traits['attributes'] = dict(power=power + pet.get('bonus', 0) + gear + bonus + (n if focus=='力' else 0),
-                                    dex=dex, aim=5 + level // 3 + (n if focus=='准' else 0),
+                                    dex=dex, aim=5 + level // 3 + (n if focus=='准' else 0) + lens,
                                     luck=3 + level // 4 + (n if focus=='运' else 0), armor=level // 6,
                                     base=power + (1 + level//16 if focus=='力' else 0), spread=2,
                                     reach=reach, cooldown_ms=max(350 + 50*((ms-700)//500), ms - (dex-4)*50))
@@ -232,10 +246,14 @@ def reconcile(summaries, path, *, read_accounts=accounts):
     for s in summaries:
         r=rows[s['hero']['id']]
         assert r['wallet']==s['hero']['gold'] and r['experience']==s['hero']['experience']
+        if 'head' in r and 'head' in s['hero']:
+            assert r['head']==s['hero']['head']
         for field in ('map','cell','entry_layer','stats','level'):
             assert r[field]==s['hero'][field],field
         for field in ('version','gear','bank','vault','grants','points','auto'):
             assert r['state'][field]==s[field],field
+        if 'medicine_ready' in s:
+            assert r['state'].get('medicine_ready',{})==s['medicine_ready']
         if 'techniques' in s:
             xp={}
             for step in r['techniques']:
@@ -262,6 +280,6 @@ def reconcile(summaries, path, *, read_accounts=accounts):
         for field in ('pity','mix_skill','skills','flags','quests'):
             if field in s:
                 assert r['state'][field]==s[field],field
-        assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot','bound')} for item in s['bag']]
+        assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot','bound','worn_ms','expires_at','upgrade','misses')} for item in s['bag']]
     path.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
     return rows

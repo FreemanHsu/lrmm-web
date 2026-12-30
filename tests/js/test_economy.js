@@ -1,11 +1,16 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {RemakeEconomy,order,available,displayedOffer}=require('../../web/src/gameplay/economy.js');
+const {RemakeEconomy,order,available,displayedOffer,canMerge}=require('../../web/src/gameplay/economy.js');
 const {appearance}=require('../../web/src/world/view.js');
 
 const stock={name:'HP补充药水',price:'20',qty:2,slot:0,max:999};
 const glove={name:'银铃手套',id:'stable-id',price:'1375',slot:6,rare:true,qty:1,max:1};
+test('a single remaining potion can merge but individual equipment and timed glasses cannot',()=>{
+ assert.equal(canMerge({limit:99},1,1),true);
+ for(const def of [undefined,{limit:1},{limit:1,part:'weapon'}])assert.equal(canMerge(def,1,1),false);
+ for(const n of [0,-1,1.5,2,NaN])assert.equal(canMerge({limit:99},1,n),false);
+});
 test('same kind on different shelves retains both prices and skips empty inputs',()=>{
  const result=order([stock,{...stock,slot:1,qty:0},{...stock,slot:3,price:'25',qty:3}]);
  assert.deepEqual(result.lines,[{slot:0,qty:2,price:'20'},{slot:3,qty:3,price:'25'}]);

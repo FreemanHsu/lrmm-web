@@ -16,7 +16,7 @@
 
 - 修改 UI 或玩法后运行 `make test`。定位失败时可单独运行 `make test-client` 或 `make test-server`。修改 Go 代码后用 `make vet` 做静态检查。
 - 更新素材前先停服。运行 `make assets CLIENT_ROOT="/path/to/client"`，路径指向包含 `data/` 的目录。运行 `make check-assets` 检查摘要、发布清单和地图。见[素材管线](../server/world/README.md)。
-- 用 `make dev` 启动[本机试玩服](http://[::1]:19264/)。退出并确认下线后运行 `make stop`。已有存档先阅读[升级和恢复说明](../server/README.md)。
+- 用 `make dev` 启动[本机试玩服](http://[::1]:19404/)。退出并确认下线后运行 `make stop`。已有存档先阅读[升级和恢复说明](../server/README.md)。
 - 只需重编服务时执行 `make build`。`make clean` 仅清理工作树中的 Python 字节码和服务专用 Go 测试缓存，保留素材、虚拟环境、数据库、凭据和存档。
 
 ## 代码放在哪里
@@ -26,6 +26,7 @@
 | 浏览器页面、绘制、会话状态 | [web/src](../web/src/) 与 [web/styles](../web/styles/)，生成资源单独存放于 `web/assets/` |
 | 请求、事件与版本规则 | [服务契约](../server/contract/README.md) |
 | 游戏规则、会话协调、事务 | [Go 内部包](../server/internal/) |
+| 任务簿、原卡和原位对话 | [任务簿](../web/src/gameplay/journal.js)、[确认窗](../web/src/gameplay/story.js)、[人物与话题](../server/internal/story/sites.go)、[进度和奖励](../server/internal/quests/README.md) |
 | 内容数据与发布 | [发布流程](../server/content/PUBLISH.md) |
 | 素材解析与生成 | [tools](../tools/) 实现格式与转换，[scripts](../scripts/) 提供命令 |
 | 回归用例和验收数据 | [测试导航](../tests/README.md) |

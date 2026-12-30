@@ -4,7 +4,7 @@
 
 ## 请求与响应
 
-默认试玩地址为 `http://[::1]:19044/`，浏览器验收使用 `http://[::1]:19040/`。其他地址见[本机配置](../README.md#本机开发与旧档)。服务接受同源 JSON 和 text/event-stream。登录请求在正文中传递 account、password 和 request_id。样例中的尖括号字段均为打码占位。凭据不得写入 URL 或 Web Storage。
+各运行环境的地址见[本机配置](../README.md#本机开发与旧档)。服务接受同源 JSON 和 text/event-stream。登录请求在正文中传递 account、password 和 request_id。样例中的尖括号字段均为打码占位。凭据不得写入 URL 或 Web Storage。
 
 每次同步先读 config。所有 POST 均需精确 Origin、application/json、X-CSRF-Token 等于 config.csrf 和独立防伪 Cookie。登录成功随机轮换防伪值，须重新读 config。会话及防伪 Cookie 均为 HttpOnly、SameSite=Strict、host-only、Path=/api/，名字含端口。同一 IPv6 主机的两个测试端口须使用隔离的浏览器上下文。S1 本机 HTTP 未启用 TLS。请求体最多 8192 字节，重复键、未知字段、null 与尾随数据均拒绝。请求号只允许 1–80 位 ASCII 字母、数字、下划线和连字符。
 
@@ -73,9 +73,16 @@ world.game 仅发给自己，含 version、points、grants、auto、bag、target
 |assistant|pet|057 合成助手，办理下列三项宠物服务|
 |pet|pet|pet_revive、pet_mix、pet_read。卷轴复活和随身操作保持独立|
 |quest:任务号|quest|quest_start、quest_finish，须对应同一任务号|
+|story:任务号:人物号|page1 至末页，再选 start、finish、step 或 look|quest_start、quest_finish 或 quest_step。look 只读|
 |travel|travel|travel，按当前站点核目的地和价格|
 
-057 德比的 `quest:1` 首次接取沿历史记录 T558 的顺序交谈。任务状态为 0 时，`open` 后连续五次 `choose`，分支依次为 `intro2`、`intro3`、`intro4`、`intro5`、`quest`。每次使用前一步的新序号。跳步或倒退返回 422 `INVALID_TARGET`，保留当前页。直到进入 `quest` 才能另外确认接取，交谈本身不改变任务。接取前关闭或过期后须从头交谈。已接取或已完成时直接选择 `quest`。其他任务沿用单次选择。
+057 德比的 `quest:1` 首次接取沿历史记录 T558 的顺序交谈。任务状态为 0 时，`open` 后连续五次 `choose`，分支依次为 `intro2`、`intro3`、`intro4`、`intro5`、`quest`。每次使用前一步的新序号。跳步或倒退返回 422 `INVALID_TARGET`，保留当前页。直到进入 `quest` 才能另外确认接取，交谈本身不改变任务。接取前关闭或过期后须从头交谈。已接取或已完成时直接选择 `quest`。其他旧任务沿用单次选择。
+
+原位谈话使用 `world.game.story` 在本图提供的完整键、`pages` 和 `mode`。翻页须逐个使用新序号。共用脚点时可在菜单中选择对应话题，不能拿旧任务的谈话序号去交另一份委托。原位交单的 `npc` 必须等于当前谈话键，`target` 为同一任务号的十进制字符串，还须提供 `confirm=true`。旧任务入口保留原请求格式。
+
+- `quest_step` 的 `key` 分别为 `ask`（交叶复问）、`pick`（采一枚）、`return`（退回背包里的错果）和 `read`（确认碑文）。同一段采摘可以逐次发起新订单，各用最新资产版本及新请求号。
+- 交付 143、109 时，`key` 和 `slot` 是确认的宠物实例与从零起算的口袋格。任一不符均拒绝。保护、装具、是否石化以及 109 同种只留一只的条件由服务端复核。
+- 所有回执都须匹配原请求号。原位订单还须核对回执版本恰为提交时的资产版本加一，且结算摘要非空。有疑义时只查原号。详见[人物与收付条件](../internal/quests/README.md)。
 
 每个租约只有一项选择。序号只用于区分先后，不包含身份凭据。开启另一对话、达到两分钟期限、走出交谈范围、进入服务区后再离开、死亡、切图、最后一个事件流断开或会话结束都会使原选择失效。缺失或选错分支返回 `NPC_REQUIRED`，过期或序号不符返回 `STALE_NPC`，尚未靠近返回 `TOO_FAR`，移动中返回 `INVALID_STATE`。同账号、同请求号、同正文的已提交回执优先于上述校验。原请求含序号时，不能用新序号重写旧请求。面对面玩家交易仍使用 `/api/trade`。
 
@@ -92,6 +99,10 @@ world.game.pets 是本人宠物快照，list 含持久 ID、种类、位置、�
 沿用 /api/game。pet_grant 的 target 为 "2" 或 "85"，pet_read 使用配方书编号，其他单宠操作以持久实例号为 target。pet_team、pet_pocket、pet_vault 用 0 起 slot，已占时双向核验后交换。pet_revive 使用阿澜或合成助手的服务，price 必须与界面显示的 world.game.pets.revive_cost 一致，格式为十进制整数字符串。缺价或变价时返回 PRICE_CHANGED，不扣费，已提交的旧单仍按原号和原文查回执。pet_scroll 用 434。pet_hp、pet_mp 使用对应药水。pet_equip、pet_unequip 操作 1330。pet_mix 指定主宠和 other 副宠，提交带 confirm=true、price=String(cost)、amount=rate_bp，随机结果、经验和扣款同回执。pet_attack 的 other 是怪物实例，pet_follow 回到跟随。/api/move 增加 pet_move，以 target、x、y 指挥一只宠物，沿用入图和输入序号。新图重新跟随，不保存单独行走路径。参见[规则](../internal/pets/README.md)。
 
 ### 当前 015 宠物补充
+
+- `pet_protect` 和 `pet_unprotect` 的 `target` 指向宠物实例。解除还需 `confirm: true`。本人列表的 `protected` 默认 false，客户端固定对比不改存档。受保护亲宠不能合成，交易报价及结算也复核，返回 `PET_PROTECTED`。解除不清除绑定。
+- `pet_glasses` 指定口袋内存活合成宠 `target` 和背包中护镜实例 `other`。旧 `pet_equip` 仍取 1330。两件共用一个装备位，用 `pet_unequip` 卸回空格，满包拒绝。3306 的 `worn_ms` 记录已用毫秒，未出现视为零。本人快照含未落盘的使用时间。交易单、仓储、背包与宠装共用物品实例和时长。装备和个体保护能力分别见发布包 companions.timed_gear 与 companions.individual_protection。
+- 已发现且可计算的配方显示训练投影，含双亲分别和同时培养到下次出生升级及天赋升阶的级数。实际资格、扣费和继承仍由服务器按最新资产核验。
 
 - 在线角色用 `GET /api/pet-guide` 查静态物种与巡逻参考点。响应 pets 不含当前坐标、私有持有记录或配方。已读与已知配方随本人快照提供。pet_read 可用 "-1"、"-2" 阅读免费章，与原书共用接洽和去重规则。
 - `POST /api/game` 的 group_attack 使用 target 怪物实例和 members 数组，列出 2 至 4 个不同成员。主人 hero 如参与须排第一，宠物用存活出战实例号。按首位核起手距离和射线，后续逐只结算。移动走 `POST /api/move`，有主人时用 group_move，纯宠用 pet_group_move，传 members、x、y。换宠后重新选择。
@@ -156,3 +167,8 @@ POST /api/party 使用 epoch、entry_generation、request_id、action。create �
 | revive | 换图后只报告固定点复活与实际扣除的 GP，清空旧图表现 |
 
 只消费当前租约、角色和入图代次下的连续实时事件。跨代唯一允许的提示为新图的 revive。初次同步、重连追平、后台和旧订阅的表现全部跳过。离开可见范围的实例不作数值推断。宠物战斗读数取有效属性，持久化仍按原比例转换。单次普攻的日志按剩余 HP 截断，完全吸收的反击记抵挡。此扩展没有新增玩家写入接口。
+
+### 宠物保护与培养门槛
+
+- 015 本人宠物列表的 `protected` 为可选布尔，缺省为否。固定对比只保存在当前窗口。保护不改变绑定、经验或出战资格。提交 `pet_protect` 或 `pet_unprotect` 时，`target` 是本人的宠物实例号，后者另传 `confirm=true`。保护中的任一亲宠或交易宠物会使操作返回 `PET_PROTECTED`，不扣费、不推进合成经验。
+- 本人已知的口袋配方预览增加 `training`。其中 `owner_required` 是产物完全发挥当前等级的最低主人等级，`rank`、`mp` 取出生实际等级的天赋阶数和消耗。`next_level` 与 `next_rank` 分别给出首次提高出生等级和提升天赋阶数所需的训练增量。`main`、`sub` 表示只练一方，`both` 为双方各练的级数，每只最多练到 200。路径不可达时该项为 0。`next_mp` 表示可达下一阶的消耗，不能升阶时为 0。预测不改变实例或随机流，确认仍按当前报价及资产版本结算。

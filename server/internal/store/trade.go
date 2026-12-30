@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -62,14 +63,21 @@ func validBoundChange(old, a Assets, wallet, next, bank, nextBank int64) bool {
 		(bank == nextBank || old.BoundGold+old.BoundBank == a.BoundGold+a.BoundBank)
 }
 
-// Dedicated quest kinds are always restricted, including incorrectly marked
-// or manually reconstructed instances.
-func TradeableItem(x Item) bool {
-	switch x.Kind {
-	case 178, 179, 180, 354, 355, 356, 357, 4417, 4418, 8624, 8627, 8630, 8633:
-		return false
+// RestrictedKind is independent of the per-instance binding flag.
+func RestrictedKind(kind int) bool {
+	if StoryItem(kind) {
+		return true
 	}
-	return ValidEnhancement(x) && !StarterGear(x.Kind) && !x.Bound && x.Slot >= 0 && x.Kind > 0 && x.Kind < coreBase
+	switch kind {
+	case 178, 179, 180, 354, 355, 356, 357, 358, 359, 360, 362,
+		3316, 3704, 3705, 4417, 4418, 8115, PassKind, 8624, 8627, 8630, 8633:
+		return true
+	}
+	return false
+}
+
+func TradeableItem(x Item) bool {
+	return !RestrictedKind(x.Kind) && validItemTime(x) && ValidEnhancement(x) && !StarterGear(x.Kind) && !x.Bound && x.Slot >= 0 && x.Kind > 0 && x.Kind < coreBase
 }
 
 type tradeMove struct {
@@ -131,6 +139,7 @@ func planTrade(order TradeOrder, before [2]TradeState) (tradePlan, error) {
 		c.Gold = strconv.Itoa(int(balance) - offer.GP)
 		a.Bag = slices.Clone(a.Bag)
 		a.Pets = slices.Clone(a.Pets)
+		a.MedicineReady = maps.Clone(a.MedicineReady)
 		a.ClonePetBook()
 		sent := TradeParticipant{CharacterID: c.ID, Name: c.Name, GP: offer.GP, Items: []Item{}, Pets: []Pet{}}
 		used := map[string]bool{}
@@ -168,6 +177,9 @@ func planTrade(order TradeOrder, before [2]TradeState) (tradePlan, error) {
 				return p, rejection("NOT_OWNED")
 			}
 			x := a.Pets[n]
+			if x.Protected {
+				return p, rejection("PET_PROTECTED")
+			}
 			if x.Bound {
 				return p, rejection("BOUND_ASSET")
 			}

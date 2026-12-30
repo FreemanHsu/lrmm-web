@@ -1,0 +1,149 @@
+/* Story controls stay inside the original npcwin paper and its choices. */
+.classic #battle-panel #window-npc #npc-text{
+ overflow-wrap:anywhere;overscroll-behavior:contain;text-align:left;
+}
+.classic #battle-panel #npc-options button[data-target^="story:"],
+.classic #battle-panel #npc-options button[id^="story-"]{
+ height:auto;min-height:17px;white-space:normal;overflow-wrap:anywhere;
+}
+.classic #battle-panel #npc-options :is(#story-submit,#story-confirm):enabled{
+ color:#8c260c;font-weight:bold;
+}
+.classic #battle-panel #npc-options button[id^="story-"]:disabled{color:#786955;opacity:1}
+.classic #battle-panel #npc-options #story-warning{
+ display:block;width:235px;font:12px/17px sans-serif;color:#6e452d;white-space:pre-line;
+}
+.classic #battle-panel #story-pet{
+ width:100%;max-width:100%;font:12px/18px sans-serif;min-height:22px;
+ padding:0;margin:0 0 3px;color:#34270e;background:#fffbea;border:1px solid #887251;
+}
+#story-result{font-weight:bold;color:#6f310d}
+#story-review[data-confirm=true] #story-cost{color:#762008}
+
+/* QuestLogMain is one 356 x 473 sheet. Only the first 58px are in the
+   draggable header. Keep the tab strips and the two printed arrows in
+   register even when the window is narrower than the sheet. */
+.classic #battle-panel #window-quest>header{background-size:100% 473px}
+.classic #battle-panel #window-quest>header button:last-of-type{
+ top:25px;right:11.52%;width:10.96%;height:23px;
+}
+.classic #battle-panel #window-quest>.window-body{
+ display:block;height:415px;padding:0;border:0;outline:0;background:none;
+ overflow-y:auto;overflow-x:hidden;
+}
+.classic #battle-panel #window-quest #quest-panel{
+ display:block;position:relative;height:415px;width:100%;padding:0;
+ background:var(--panel) 0 -58px/100% 473px no-repeat;font:12px/17px sans-serif;
+}
+.classic #battle-panel #quest-tabs{
+ position:absolute;top:9px;left:5.618%;width:88.48%;height:23px;display:flex;
+ background:url(../ui/QTabBarGQHighLight.png) 0 0/100% 100% no-repeat;
+}
+.classic #battle-panel #quest-tabs:has(#quest-tab-general[aria-pressed=true]){
+ background-image:url(../ui/QTabBarWQHighLight.png);
+}
+.classic #battle-panel #quest-panel :is(#quest-tabs button,#quest-index button,
+ #quest-scroll-up,#quest-scroll-down){
+ min-height:0;padding:0;border:0;box-shadow:none;background:none;color:transparent;
+ text-shadow:none;outline-offset:-1px;font:12px/15px sans-serif;
+}
+.classic #battle-panel #quest-panel #quest-tabs button{width:43%;height:23px}
+.classic #battle-panel #quest-panel #quest-tabs button+button{margin-left:1%}
+.classic #battle-panel #window-quest #quest-title{
+ position:absolute;top:36px;left:28%;right:9%;height:16px;padding:0;
+ background:none;color:#6e452d;font:11px/16px sans-serif;text-align:right;
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.classic #battle-panel #quest-index{
+ position:absolute;top:55px;left:8.43%;right:12.92%;height:75px;
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;
+}
+.classic #battle-panel #quest-panel #quest-index button{
+ display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ text-align:left;width:100%;height:15px;color:#352414;padding-left:6px;border-radius:0;
+}
+.classic #battle-panel #quest-panel #quest-index button[aria-pressed=true]{
+ background:#8d3722;color:#fffbd8;
+}
+.classic #battle-panel #quest-index button:enabled:hover{background:#ffe99b}
+.classic #battle-panel #quest-panel :is(#quest-scroll-up,#quest-scroll-down){
+ position:absolute;left:87.36%;top:56px;width:4.8%;height:17px;
+ font-size:0;
+}
+.classic #battle-panel #quest-panel #quest-scroll-down{top:114px}
+.classic #battle-panel #quest-panel #quest-scroll{
+ position:absolute;left:87.36%;top:73px;width:4.8%;height:41px;writing-mode:vertical-lr;
+ appearance:none;margin:0;padding:0;border:0;background:transparent;cursor:pointer;
+}
+#quest-scroll::-webkit-slider-thumb{
+ appearance:none;width:12px;height:12px;background:url(../ui/A_scroll_bar1.png) center/contain no-repeat;
+}
+#quest-scroll::-moz-range-thumb{width:9px;height:10px;background:#bead97}
+
+/* Leave the paper watermark visible, keeping long requirements in a
+   scrollable reading area and all confirmation controls outside it. */
+.classic #battle-panel #window-quest :is(#quest-list,#quest-detail,#quest-actions,
+ #quest-tools,#quest-path-label+.game-line,#journey-status){
+ position:absolute;left:8.99%;width:82.02%;margin:0;
+}
+.classic #battle-panel #window-quest #quest-list{
+ top:147px;height:22px;min-width:0;padding:1px 2px;background:#fffbefdc;font:12px sans-serif;
+}
+.classic #battle-panel #window-quest #quest-detail{
+ top:172px;height:97px;overflow:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;white-space:pre-line;overflow-wrap:anywhere;color:#392a1e;
+}
+.classic #battle-panel #window-quest #quest-detail>*{display:block}
+.classic #battle-panel #window-quest #quest-detail small{font:12px/17px sans-serif;color:#743e24}
+.classic #battle-panel #window-quest #quest-dialog{
+ min-height:0;padding:0;border:0;background:transparent;color:#303e67;
+}
+.classic #battle-panel #window-quest #quest-original{color:#734015}
+.classic #battle-panel #window-quest #quest-reward{color:#7f2115;font-weight:bold}
+.classic #battle-panel #window-quest :is(#quest-actions,#quest-tools,#quest-path-label+.game-line){
+ display:flex;align-items:center;gap:4px;flex-wrap:nowrap;height:23px;
+}
+.classic #battle-panel #window-quest #quest-actions{top:273px}
+/* All four controls share one flex row. Hidden actions give their space
+   to the remaining controls without an overlaid hit box. */
+.classic #battle-panel #window-quest #quest-tools{top:300px}
+.classic #battle-panel #window-quest :is(#quest-actions,#quest-tools,#quest-path-label+.game-line) button{
+ flex:1 1 auto;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;
+}
+.classic #battle-panel #window-quest :is(#quest-panel>.game-line button,#quest-tools button){
+ padding:1px 3px;height:23px;
+}
+.classic #battle-panel #window-quest #quest-path-label{display:none}
+.classic #battle-panel #window-quest #quest-path-label+.game-line{top:327px}
+.classic #battle-panel #window-quest #quest-panel input[type=number]{
+ width:24%;padding:1px 3px;font-size:12px;height:23px;
+}
+.classic #battle-panel #window-quest #journey-status{
+ top:354px;height:29px;font:12px/14px sans-serif;color:#6a3014;
+ overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin;
+}
+.classic #battle-panel #quest-card-view{
+ width:333px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 18px);
+ padding:11px;background:#f7ebcc;color:#362418;border:2px solid #625435;border-radius:5px;
+ font:13px/1.5 sans-serif;overflow:auto;overscroll-behavior:contain;
+}
+#quest-card-view::backdrop{background:#120f094f}
+#quest-card-view #quest-card-close{float:right}
+#quest-card-view #quest-card-title{line-height:23px}
+#quest-card-view p{margin:6px 0 4px;color:#772e19;clear:both}
+#quest-card-image{display:block;width:auto;max-width:100%;height:auto;margin:auto}
+#quest-card-terms{margin-top:6px;white-space:pre-line;overflow-wrap:anywhere}
+.classic #battle-panel>#quest-follow{
+ position:absolute;left:4px;bottom:112px;z-index:2;margin:0;padding:2px 6px;
+ color:#ffe59b;background:#071215c9;border:0;border-radius:1px;text-shadow:1px 1px black;
+ max-width:min(407px,54vw);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+ font:12px/18px sans-serif;
+}
+.classic #battle-panel:has(>#quest-follow:not([hidden]))>#guide-tip,
+.classic #battle-panel:has([data-window]:not([hidden]))>#quest-follow{display:none}
+@media(max-width:760px){
+ .classic #battle-panel>#quest-follow{bottom:131px;max-width:calc(100vw - 12px)}
+}
+@media(max-width:355px){
+ .classic #battle-panel #window-quest #quest-tools button{font-size:11px;padding-inline:1px}
+}

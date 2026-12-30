@@ -28,6 +28,10 @@ type definition struct {
 	Template    string  `json:"template,omitempty"`
 	bonus       store.Stats
 	restore     int
+
+	Medicine *store.Medicine `json:"medicine,omitempty"`
+	DyeColor int             `json:"dye_color,omitempty"`
+	NoTrade  bool            `json:"no_trade,omitempty"`
 }
 
 func weapon(name string, template int) definition {
@@ -51,6 +55,7 @@ var items = map[int]definition{
 	431:  {Name: names[431], Limit: 999, Description: "返回马吉利塔出生点", Sell: 8, Usable: true},
 	434:  {Name: names[434], Limit: 999, Description: "宠物面板使用，复活并恢复全部 HP、MP"},
 	1330: {Name: names[1330], Limit: 1, Description: "宠物面板穿戴，力量 +3"},
+	3306: {Name: names[3306], Limit: 1, Description: "合成宠在口袋穿戴，准确 +7。出战计时 15 小时，与腰带互斥"},
 	5905: {Name: names[5905], Limit: 1, Part: "armor", Level: 1, Description: "敏捷 +5", bonus: store.Stats{Dex: 5}},
 	5911: weapon(names[5911], 0), 5912: weapon(names[5912], 1), 5913: weapon(names[5913], 2), 5914: weapon(names[5914], 3),
 	5917: {Name: names[5917], Limit: 1, Part: "gloves", Level: 10, Description: "准确 +3，幸运 +2", Sell: gloveSale / 25, Rare: true, bonus: store.Stats{Aim: 3, Luck: 2}},
@@ -87,5 +92,5 @@ func canWear(c store.Character, kind int) bool {
 // must use a public roll instead of the captain's distribution setting.
 func DropPolicy(kind int) (bool, bool) {
 	d := items[kind]
-	return d.Part != "" || kind == 1330, d.Rare
+	return d.Part != "" || kind == 1330 || kind == store.Glasses, d.Rare
 }

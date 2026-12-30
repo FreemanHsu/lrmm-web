@@ -1,7 +1,7 @@
 'use strict';
 (function(){
 const origin=window.location;
-const localRemake=origin?.hostname==='[::1]'&&['19261','19262','19264','19260','18974'].includes(origin.port);
+const localRemake=origin?.hostname==='[::1]'&&['19401','19402','19404','19400','18974'].includes(origin.port);
 const privateRemake=origin?.protocol==='https:'&&origin.port==='18976'&&
  /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)\d+(?:\.\d+){1,2}$/.test(origin.hostname);
 const remakeOrigin=localRemake||privateRemake;

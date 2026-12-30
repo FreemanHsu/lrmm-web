@@ -12,6 +12,9 @@ const (
 	curveDivisor   = 8
 )
 
+// OwnerRequired is the first owner level that releases the full combat projection.
+func OwnerRequired(actual int) int { return max(1, actual-ownerAllowance) }
+
 // EffectiveLevel never changes ownership, actual level or stored XP.
 func EffectiveLevel(owner, actual int) int {
 	if owner < 1 || actual < 1 {

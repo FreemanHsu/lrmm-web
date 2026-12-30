@@ -37,14 +37,16 @@ type rosterEntry struct {
 }
 
 type preview struct {
-	RetryCost int                `json:"retry_cost"`
-	Tier      int                `json:"tier"`
-	RateBP    int                `json:"rate_bp"`
-	MixCount  int                `json:"mix_count"`
-	Heritage  growth.Inheritance `json:"heritage"`
-	TrainA    int                `json:"train_main"`
-	TrainB    int                `json:"train_sub"`
-	TrainBoth int                `json:"train_both"`
+	Training   trainingGuide      `json:"training"`
+	RetryCost  int                `json:"retry_cost"`
+	Tier       int                `json:"tier"`
+	RateBP     int                `json:"rate_bp"`
+	BookRateBP int                `json:"book_rate_bp"`
+	MixCount   int                `json:"mix_count"`
+	Heritage   growth.Inheritance `json:"heritage"`
+	TrainA     int                `json:"train_main"`
+	TrainB     int                `json:"train_sub"`
+	TrainBoth  int                `json:"train_both"`
 
 	Misses         int  `json:"misses"`
 	Guaranteed     bool `json:"guaranteed"`
@@ -125,16 +127,19 @@ func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) previ
 	if v.Guaranteed {
 		v.RateBP = 10000
 	}
+	v.BookRateBP = growth.BookRate(v.RateBP, v.Misses)
 	v.Chance = v.RateBP / 100
 	// Price the exact same wallet copy for the preview, a failed roll,
-	// and the eventual successful mix. Failure consumes only the fee.
+	// and the eventual successful mix. The optional book is priced separately.
 	quote := store.Change{Hero: store.Character{Gold: gold}, Assets: store.Assets{BoundGold: a.BoundGold}}
 	bound, code := economy.Spend(&quote, v.Cost)
 	v.Bound = main.Bound || sub.Bound || bound || v.PriorBound
 	v.balance, v.boundBalance = quote.Hero.Gold, quote.Assets.BoundGold
 	switch {
+	case main.Protected || sub.Protected:
+		v.code, v.Reason = "PET_PROTECTED", "请先解除素材宠物的保护"
 	case !near:
-		v.code, v.Reason = "TOO_FAR", "请前往 057 出生点附近"
+		v.code, v.Reason = "TOO_FAR", "请走到合成助手或宠物服务处附近"
 	case main.Place != "pocket" || sub.Place != "pocket":
 		v.code, v.Reason = "NOT_IN_POCKET", "请将两只宠物放入口袋"
 	case !main.Alive() || !sub.Alive():
@@ -152,7 +157,15 @@ func quoteMix(main, sub store.Pet, near bool, gold string, a store.Assets) previ
 }
 
 func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
-	near := economy.NearPetService(atlas, c)
+	return ViewAt(atlas, c, a, "")
+}
+
+func ViewAt(atlas *maps.Atlas, c store.Character, a store.Assets, service string) map[string]any {
+	near := nearAssistant(atlas, c, service)
+	mixNear := near
+	if n, ok := maps.Town(service); ok {
+		mixNear = near && AllowsAssistant(n, "pet_mix")
+	}
 	list := make([]rosterEntry, len(a.Pets))
 	for i, p := range a.Pets {
 		e := Effective(p, c.Level)
@@ -190,8 +203,9 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 			if !a.RecipeDex[direction(main.Kind, sub.Kind)] {
 				continue
 			}
-			if v := quoteMix(main, sub, near, c.Gold, a); v.Kind != 0 {
+			if v := quoteMix(main, sub, mixNear, c.Gold, a); v.Kind != 0 {
 				v.EffectiveLevel = growth.EffectiveLevel(c.Level, v.Level)
+				v.Training = trainingFor(main, sub, v)
 				previews = append(previews, v)
 			}
 		}
@@ -200,7 +214,7 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 	for i := range techniques {
 		techniques[i] = growth.TechniqueAt(i+1, a.MixXP)
 	}
-	return map[string]any{"techniques": techniques, "version": RulesVersion, "list": list, "names": names, "dex": dex, "books": pages(a), "pity": a.Pity, "mix_skill": a.MixSkill, "granted": a.Grants["pet"], "near": near, "vault_near": economy.NearVault(atlas, c), "revive_cost": tuning.Current().ReviveGP, "previews": previews}
+	return map[string]any{"techniques": techniques, "version": RulesVersion, "list": list, "names": names, "dex": dex, "books": pages(a), "pity": a.Pity, "mix_skill": a.MixSkill, "granted": a.Grants["pet"], "near": near, "vault_near": economy.NearVaultAt(atlas, c, service), "revive_cost": tuning.Current().ReviveGP, "previews": previews}
 }
 
 // A failed attempt buys protection on this exact ordered pair. Bound currency
@@ -236,8 +250,26 @@ func mix(ch *store.Change, i int, cmd Command, near bool, roll func(int) int) st
 	if !cmd.Confirm {
 		return "CONFIRM_MIX"
 	}
+	book := -1
+	if cmd.Book != "" {
+		if v.BookRateBP <= v.RateBP {
+			return "MIX_BOOK_UNAVAILABLE"
+		}
+		book = slices.IndexFunc(a.Bag, func(x store.Item) bool { return x.ID == cmd.Book && x.Kind == 3316 && x.Qty == 1 })
+		if book < 0 {
+			return "NO_ITEM"
+		}
+		if cmd.Terms == nil {
+			return "STALE_QUOTE"
+		}
+		v.RateBP = v.BookRateBP
+		v.Bound = v.Bound || a.Bag[book].Bound
+	}
 	if q := cmd.Terms; q != nil && (q.Price != fmt.Sprint(v.Cost) || q.RateBP != v.RateBP) {
 		return "STALE_QUOTE"
+	}
+	if book >= 0 {
+		a.Bag = slices.Delete(a.Bag, book, book+1)
 	}
 	ch.MixParents = [2]string{main.ID, sub.ID}
 	ch.Hero.Gold, a.BoundGold = v.balance, v.boundBalance
@@ -252,6 +284,9 @@ func mix(ch *store.Change, i int, cmd Command, near bool, roll func(int) int) st
 	before := a.MixXP[v.Tier]
 	a.MixXP[v.Tier] = min(growth.MixMaxXP, before+gain)
 	progress := fmt.Sprintf("合成技艺 %d 经验 %d→%d", v.Tier, before, a.MixXP[v.Tier])
+	if book >= 0 {
+		progress += "，消耗合成之书 ×1"
+	}
 	if !success {
 		noteMiss(a, key, v.Bound)
 		ch.Op.Result = fmt.Sprintf("合成失败，保留两只素材，-%d GP，%s", v.Cost, progress)

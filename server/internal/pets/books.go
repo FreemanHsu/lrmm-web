@@ -2,7 +2,6 @@ package pets
 
 import (
 	"fmt"
-	"lrmm/internal/economy"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
 )
@@ -33,6 +32,8 @@ var volumes = []chapter{
 	{"森林手记 · 大象露比", -7, 222, 137},
 	{"年兽后篇 · 拳击兔作主", -8, 101, 33},
 	{"年兽后篇 · 年兽作主", -9, 33, 259},
+	{"林海拾遗 · 马尔伊诺", -10, 208, 21},
+	{"林海拾遗 · 牛牛龟", -11, 257, 216},
 }
 
 func learn(a *store.Assets, main, sub int) bool {
@@ -56,7 +57,7 @@ func pages(a store.Assets) []map[string]any {
 }
 
 func readPage(atlas *maps.Atlas, ch *store.Change, cmd Command) string {
-	if !economy.NearPetService(atlas, ch.Hero) {
+	if !nearAssistant(atlas, ch.Hero, cmd.Service) {
 		return "TOO_FAR"
 	}
 	for _, v := range volumes {

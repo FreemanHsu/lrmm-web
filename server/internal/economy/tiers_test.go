@@ -11,7 +11,7 @@ import (
 
 func buyUnits(t *testing.T, f *fixture, kind, qty int) {
 	t.Helper()
-	for _, x := range shelf() {
+	for _, x := range shelf(f.Hero.Map) {
 		if x.Kind != kind {
 			continue
 		}
@@ -29,8 +29,18 @@ func TestProgressionGear(t *testing.T) {
 	if _, err := Publication(f.Atlas); err != nil {
 		t.Fatal(err)
 	}
-	if len(offers) != 62 || len(items) != 80+len(content.Current.Items)+len(content.Gear) {
+	story := 0
+	for kind := range items {
+		if store.StoryItem(kind) {
+			story++
+		}
+	}
+	if len(offers) != 62 || story != 17 || len(items)-story != 81+28+len(content.Current.Items)+len(content.Gear) {
 		t.Fatal("catalog sizes")
+	}
+	g := items[store.Glasses]
+	if gear, rare := DropPolicy(store.Glasses); !gear || rare || g.Limit != 1 || g.Sell != 0 || g.Part != "" || g.Usable {
+		t.Fatal("glasses must be single pet equipment without a GP sink or hero effect", g)
 	}
 	for typ := range 4 {
 		f.Hero.Type = typ

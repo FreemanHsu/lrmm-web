@@ -28,12 +28,12 @@ def book():
 
 
 def source_book():
-    return _rows(source_catalog())
+    return _rows(source_catalog(), 94)
 
 
-def _rows(cat):
+def _rows(cat, count=80):
     quests = {q['id']:q for q in cat['catalog']['quests']}
-    assert len(quests)==80 and sorted(k for k,v in quests.items() if v['repeat'])==list(BOUNTIES)
+    assert len(quests)==count and sorted(k for k,v in quests.items() if v['repeat'])==list(BOUNTIES)
     return quests
 
 

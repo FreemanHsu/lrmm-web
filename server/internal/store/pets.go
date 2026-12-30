@@ -9,11 +9,59 @@ import (
 )
 
 const (
-	coreBase = 100000
-	petGear  = 1330
+	coreBase      = 100000
+	petGear       = 1330
+	Glasses       = 3306
+	GlassesLifeMS = 54_000_000
 )
 
 func (p Pet) Alive() bool { return !p.Petrified && p.HP > 0 }
+
+// Check the locked roster, including failed mixes where both parents survive.
+// Only an explicit protection command may change a flag, on its own instance.
+func validatePetProtection(old []Pet, c Change) error {
+	next := c.Assets.Pets
+	if c.Reason == "pet_protect" || c.Reason == "pet_unprotect" {
+		if c.ProtectionTarget == "" || len(old) != len(next) {
+			return rejection("INVALID_ASSETS")
+		}
+		found := false
+		for i, p := range old {
+			if p.ID == c.ProtectionTarget {
+				found = true
+				p.Protected = c.Reason == "pet_protect"
+			}
+			if p != next[i] {
+				return rejection("INVALID_ASSETS")
+			}
+		}
+		if !found {
+			return rejection("INVALID_ASSETS")
+		}
+		return nil
+	}
+	protected := map[string]bool{}
+	for _, p := range old {
+		if p.Protected {
+			if p.ID == c.MixParents[0] || p.ID == c.MixParents[1] {
+				return rejection("PET_PROTECTED")
+			}
+			protected[p.ID] = true
+		}
+	}
+	for _, p := range next {
+		if p.Protected {
+			if !protected[p.ID] {
+				return rejection("INVALID_ASSETS")
+			}
+			delete(protected, p.ID)
+		}
+	}
+	if len(protected) != 0 {
+		return rejection("PET_PROTECTED")
+	}
+	return nil
+}
 
 func (p Pet) ValidIdentity() bool {
 	if p.MixCount < 0 || p.MixCount > 65535 || (p.MixCount != 0 && p.Origin != "合成") {
@@ -60,7 +108,7 @@ func validPets(a Assets, validItem func(Item) bool) bool {
 		if !p.ValidIdentity() || p.IV < -8 || p.IV > 8 || p.Level < 1 || p.Level > growth.MaxLevel || p.XP < 0 || p.Bonus < 0 || p.MaxHP <= 0 || p.HP < 0 || p.HP > p.MaxHP || p.MP < 0 || p.MP > p.MaxMP {
 			return false
 		}
-		if g := p.Gear; g != (Item{}) && (g.Kind != petGear || g.Slot != -1 || !validItem(g)) {
+		if g := p.Gear; g != (Item{}) && (!p.CanWear(g.Kind) || g.Slot != -1 || !validItem(g)) {
 			return false
 		}
 		ids[p.ID], slots[p.Slot] = true, true

@@ -41,8 +41,8 @@ test('shared entry opens the remake only on the local game profiles',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
  const script=fs.readFileSync(require.resolve('../../web/src/main.js'),'utf8');
  for(const [hostname,port,allowed] of [
-  ['[::1]','19261',true],['[::1]','19262',true],['[::1]','19264',true],['[::1]','19260',true],
-  ['[::1]','19154',false],['[::1]','19150',false],['[::1]','19044',false],['[::1]','19040',false],['[::1]','18904',false],['[::1]','18972',false],['[::1]','18872',false],['[::1]','18874',false],['[::1]','18974',true],['[::1]','19263',false],['[::1]','18800',false],['localhost','19264',false],
+  ['[::1]','19401',true],['[::1]','19402',true],['[::1]','19404',true],['[::1]','19400',true],
+  ['[::1]','19264',false],['[::1]','19260',false],['[::1]','19374',false],['[::1]','19370',false],['[::1]','19384',false],['[::1]','19380',false],['[::1]','19394',false],['[::1]','19390',false],['[::1]','19154',false],['[::1]','19150',false],['[::1]','19044',false],['[::1]','19040',false],['[::1]','18904',false],['[::1]','18972',false],['[::1]','18872',false],['[::1]','18874',false],['[::1]','18974',true],['[::1]','19403',false],['[::1]','18800',false],['localhost','19404',false],
  ]){
   let calls=0;
   const main={textContent:''};
@@ -107,4 +107,18 @@ test('quest hand-in status follows the current server task and NPC range',()=>{
  assert.equal(handInStatus({...active,allowed:false}),'暂不可交付');
  assert.equal(handInStatus({...active,near:false}),'交付需靠近任务人物');
  for(const state of [0,2])assert.equal(handInStatus({...active,state}),'');
+});
+
+test('pet combat mode reuses the window and resets scrolling on each transition',()=>{
+ const {Adventure}=require('../../web/src/gameplay/adventure.js');
+ const body={scrollTop:204},panel={dataset:{},querySelector:()=>body},attributes={};
+ const mode={setAttribute:(k,v)=>attributes[k]=v,closest:()=>panel};
+ const a=Object.assign(Object.create(Adventure.prototype),{mode});
+ for(const compact of [true,false]){
+  a.petMode(compact);
+  assert.equal(panel.dataset.petOnly,String(compact));
+  assert.equal(attributes['aria-pressed'],String(compact));
+  assert.ok(mode.textContent.includes(compact?'人物技能':'只看宠技'));
+  assert.equal(body.scrollTop,0);
+ }
 });

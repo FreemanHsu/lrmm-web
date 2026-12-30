@@ -19,8 +19,7 @@ ART.mkdir(parents=True, exist_ok=True)
 ui.ART = ART
 PATROLS = {
     113: [(44,113),(48,109),(64,84),(70,73),(53,89),(78,80),(54,61),(98,41),(94,29)],
-    197: [(178,134),(183,146),(179,173),(198,184),(219,166),(214,118),(204,96),(175,93)],
-    193: [(117,71),(118,58),(101,47),(104,34),(124,37),(145,42),(131,53)],
+    **market.PATROLS_023,
     219: [(126,223),(152,205),(160,192),(137,201),(105,199),(139,189),(147,182),(168,187)],
 }
 
@@ -130,7 +129,7 @@ def player(browser, role):
                 walk_to(p,route[index%len(route)])
                 index+=1
                 p.wait_for_timeout(350)
-            battle.victory(p,battle.attack(p,213))
+            battle.victory(p,chain.field_attack(p,213))
     if role=='A':
         main=chain.hunt(p,208,starter)
     else:

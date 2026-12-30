@@ -65,7 +65,7 @@ func journal(ctx context.Context, tx pgx.Tx, id int64, zone string, c Change, ol
 			return rejection("INVALID_QUEST")
 		}
 	}
-	if c.Reason != "travel" && maps.Equal(a.MaterialMiss, old.MaterialMiss) && maps.Equal(a.Quests, old.Quests) && maps.Equal(a.Flags, old.Flags) && maps.Equal(a.Skills, old.Skills) {
+	if c.Reason != "travel" && c.Reason != "passage" && c.Reason != "journey" && maps.Equal(a.MaterialMiss, old.MaterialMiss) && maps.Equal(a.Quests, old.Quests) && maps.Equal(a.Flags, old.Flags) && maps.Equal(a.Skills, old.Skills) {
 		return nil
 	}
 	snapshot := func(v Assets) map[string]any {

@@ -9,6 +9,7 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from tests.e2e.windows import expose, walk_to
+from tests.e2e.combat.targets import select_target
 from tests.e2e.world import browser as world
 
 ui = world.ui
@@ -34,8 +35,7 @@ def choose(page, kind, instance=None):
     options = page.locator(f'#monster-list option[data-kind="{kind}"]')
     options.first.wait_for(state='attached', timeout=16000)
     candidates = options.evaluate_all("nodes=>nodes.map(n=>[n.value,n.textContent])")
-    enemy = instance or min(candidates, key=lambda row:int(re.search(r'(\d+) 格',row[1])[1]))[0]
-    assert any(key == enemy for key,_ in candidates), (enemy, candidates)
+    enemy = select_target(page, kind, instance, candidates, record)
     expose(page, '#monster-list')
     page.locator('#monster-list').select_option(enemy)
     return enemy
@@ -63,7 +63,7 @@ def rest(page):
     command(page, 'game-rest')
 
 
-def attack(page, kind, instance=None):
+def attack(page, kind, instance=None, *, submit=None):
     for _ in range(4):
         enemy = choose(page, kind, instance)
         # An attack ACK reserves a target, not a hit. Walk into the
@@ -76,7 +76,7 @@ def attack(page, kind, instance=None):
             page.wait_for_timeout(200)
             world.wait(page, moving='false')
             choose(page, kind, enemy)
-        result = command(page, 'battle-attack', None)
+        result = command(page, 'battle-attack', None) if submit is None else submit(enemy)
         if result.get('code') != 'INVALID_TARGET':
             assert not result.get('code'), result
             return enemy
@@ -92,6 +92,27 @@ def victory(page, enemy, timeout=45000):
     page.locator(f'#monster-list option[value="{enemy}"]').wait_for(state='detached', timeout=timeout)
     page.wait_for_timeout(150)
     record('fight', xp=xp(page), hp=health(page), gp=meter(page,'#game-gold')[0])
+
+
+def wait_for_auto(page, prior):
+    # A death can create several drops at once, but automatic collection
+    # moves one per tick. Watch our actual nearby instances, never a count
+    # of the entire map (other players and distant drops are unrelated).
+    if page.locator('#game-auto').get_attribute('aria-pressed') != 'true':
+        return
+    here = world.state(page)['cell']
+    keys = page.locator('#drop-list option[data-mine=true]').evaluate_all("""(rows, here) => {
+        const [x,y] = here.split(',').map(Number);
+        return rows.filter(o => {
+            const [u,v] = o.dataset.cell.split(',').map(Number);
+            return Math.max(Math.abs(x-u), Math.abs(y-v)) <= 1;
+        }).map(o => o.value);
+    }""", here)
+    keys = [key for key in keys if key not in prior]
+    if keys:
+        page.wait_for_function("""ids => !Array.from(document.querySelector('#drop-list').options)
+                               .some(o => ids.includes(o.value))""", arg=keys, timeout=5000)
+        record('automatic pickup cleared', ids=keys)
 
 
 def summary(snapshot):

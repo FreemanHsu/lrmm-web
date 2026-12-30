@@ -16,7 +16,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / 'var' / 's1'
 BINARY = HOME / 'lrmm'
-PORTS = {'play': 19261, 'e2e': 19260, 'test': 19263, 'v03': 19264}
+PORTS = {'play': 19401, 'e2e': 19400, 'test': 19403, 'v03': 19404}
 PG_PORT = '55447'
 os.chdir(ROOT)
 os.umask(0o077)
@@ -180,6 +180,21 @@ BROWSER_SUITES = {
     's3': ('tests/e2e/combat/browser.py', 'AB'),
     's4': ('tests/e2e/market/browser.py', 'ABCD'),
     's5': ('tests/e2e/pets/browser.py', 'AB'),
+    's18': ('tests/e2e/items/browser.py', 'A'),
+    's18b': ('tests/e2e/items/party.py', 'AB'),
+    's18c': ('tests/e2e/items/dye.py', 'AB'),
+    's18d': ('tests/e2e/items/journey.py', 'AB'),
+    's19': ('tests/e2e/town/browser.py', 'AB'),
+    's19b': ('tests/e2e/town/journey.py', 'A'),
+    's19c': ('tests/e2e/town/tickets.py', 'A'),
+    's19d': ('tests/e2e/town/rounds.py', 'A'),
+    's20': ('tests/e2e/story/browser.py', 'AB'),
+    's20b': ('tests/e2e/story/tree.py', 'A'),
+    's20c': ('tests/e2e/core_story/browser.py', 'A'),
+    's17': ('tests/e2e/pets/selection.py', 'A'),
+    's17b': ('tests/e2e/pets/field_party.py', 'A'),
+    's17c': ('tests/e2e/pets/glasses.py', 'A'),
+    's17d': ('tests/e2e/pets/field_notes.py', 'A'),
     's16c': ('tests/e2e/pets/journal.py', 'A'),
     's16d': ('tests/e2e/pets/branches.py', 'AB'),
     's16': ('tests/e2e/pets/individual.py', 'A'),
@@ -255,7 +270,7 @@ def main():
         if cmd in ('demo', 'start', 'restart', 'browser') and not local.running():
             check_listener(socket.AF_INET6, '::1', local.port)
             if cmd == 'browser' and not players:
-                check_listener(socket.AF_INET, '127.0.0.1', 19265)
+                check_listener(socket.AF_INET, '127.0.0.1', 19405)
         if cmd != 'test':
             build()
         local.postgres()

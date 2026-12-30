@@ -3,6 +3,7 @@ package store
 import (
 	"lrmm/content"
 	"lrmm/internal/growth"
+	"lrmm/internal/tuning"
 	"maps"
 	"slices"
 	"strconv"
@@ -38,6 +39,27 @@ func (a *Assets) RememberRoster() {
 			}
 			a.RecipeDex[key] = true
 		}
+	}
+}
+
+// Progress can predate the recipe index. Derive these two unlocks from the
+// saved character, without granting either parent or changing trade discovery.
+func (a *Assets) RememberProgressRecipes() {
+	remember := func(pair [2]int) {
+		key, ok := content.RecipeDirections[pair]
+		if !ok || content.RecipePrice(pair) == 0 || a.RecipeDex[key] {
+			return
+		}
+		if a.RecipeDex == nil {
+			a.RecipeDex = map[string]bool{}
+		}
+		a.RecipeDex[key] = true
+	}
+	if a.MixSkill > 0 {
+		remember([2]int{25, 121})
+	}
+	if a.Grants["quest:2"] {
+		remember([2]int{193, 177})
 	}
 }
 
@@ -120,7 +142,7 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 			kept[p.ID] = p
 		}
 	}
-	if main.Place != "pocket" || sub.Place != "pocket" || !main.Alive() || !sub.Alive() || main.Gear.ID != "" || sub.Gear.ID != "" {
+	if main.Protected || sub.Protected || main.Place != "pocket" || sub.Place != "pocket" || !main.Alive() || !sub.Alive() || main.Gear.ID != "" || sub.Gear.ID != "" {
 		return false
 	}
 	kinds := [2]int{main.Kind, sub.Kind}
@@ -149,7 +171,11 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 			return false
 		}
 	}
-	bound := main.Bound || sub.Bound || old.MixBound[key] || next.BoundGold < old.BoundGold
+	bookBound, ok := mixPayment(old, next, key, tier)
+	if !ok {
+		return false
+	}
+	bound := bookBound || main.Bound || sub.Bound || old.MixBound[key] || next.BoundGold < old.BoundGold
 	if n := next.MixMiss[key]; n > 0 {
 		return n <= 2 && n == old.MixMiss[key]+1 && next.MixBound[key] == bound && slices.Equal(old.Pets, next.Pets) && old.MixSkill == next.MixSkill
 	}
@@ -177,4 +203,49 @@ func persistentMix(old, next Assets, parents [2]string) bool {
 
 func immutablePet(prior, pet Pet) bool {
 	return prior.MixCount == pet.MixCount && prior.Origin == pet.Origin && prior.Sex == pet.Sex && prior.Focus == pet.Focus && (!pet.Petrified || prior.Petrified) && prior.Kind == pet.Kind && prior.IV == pet.IV && prior.Bonus == pet.Bonus && (!prior.Bound || pet.Bound)
+}
+
+// A mix cannot move, replace or create inventory. The only allowed cost in
+// addition to the wallet is one exact book on an eligible first attempt.
+func mixPayment(old, next Assets, key string, tier int) (bound, ok bool) {
+	if !slices.Equal(old.Vault, next.Vault) || !maps.Equal(old.Gear, next.Gear) {
+		return false, false
+	}
+	if slices.Equal(old.Bag, next.Bag) {
+		return false, true
+	}
+	rate := tuning.Scale(growth.TechniqueAt(tier, old.MixXP).Rate, tuning.Current().FusionPercent)
+	book := growth.BookRate(rate, old.MixMiss[key])
+	if len(old.Bag) != len(next.Bag)+1 || book == 0 || book == 10000 && next.MixMiss[key] > 0 {
+		return false, false
+	}
+	for i, x := range old.Bag {
+		if i < len(next.Bag) && next.Bag[i] == x {
+			continue
+		}
+		return x.Bound, x.Kind == 3316 && x.Qty == 1 && slices.Equal(old.Bag[i+1:], next.Bag[i:])
+	}
+	return false, false
+}
+
+// Recompute the price using the published direction and pre-attempt state.
+// The first miss must pay full price; a successful retry still pays 25%.
+func validMixCharge(old, next Assets, parents [2]string, wallet, balance int64) bool {
+	var kinds [2]int
+	for _, p := range old.Pets {
+		for i, id := range parents {
+			if p.ID == id {
+				kinds[i] = p.Kind
+			}
+		}
+	}
+	cost := tuning.Scale(content.RecipePrice(kinds), tuning.Current().MixPercent)
+	if old.MixMiss[content.RecipeDirections[kinds]] > 0 {
+		cost = tuning.Scale(cost, 25)
+	}
+	bound := old.BoundGold
+	if int64(bound) > balance {
+		bound -= min(bound, cost)
+	}
+	return cost > 0 && wallet-balance == int64(cost) && next.BoundGold == bound
 }

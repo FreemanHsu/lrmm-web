@@ -40,6 +40,17 @@ function shareBanks(catalog){
  return {...catalog,...aliases};
 }
 if(root.LRMM_AVATARS)root.LRMM_AVATARS=shareBanks(root.LRMM_AVATARS);
+// The publisher compares every clip, anchor and tile with the default bank
+// before signing a variant. Resolve only the color actually being displayed.
+function dyed(pack,type,bank,color){
+ const preset=heroes[type]?.colors[0];
+ if(![8569,23017,22176].includes(color)||color===preset||pack?.color!==preset||
+    pack.character_type!==type||pack.color_rendering?.layer!==4||
+    pack.color_rendering.mode!=='hair_tint'||pack.clips?.length!==72||
+    (pack.equipment?.weapon?.image_number??0)!==bank)return;
+ return {...pack,color,atlas:`appearance/dye-${type}-${bank}-${color}.png`,
+  key:pack.key.replace(`-c${preset}-hair-layer4`,`-c${color}-hair-layer4`)};
+}
 // Several full-size atlases in one view can make even idle frames expensive.
 // Keep only the current remote clip in a small, unscaled transparent strip.
 function compactClip(image,pack,clip){
@@ -74,12 +85,12 @@ function extraBank({type,head,weapon,armor}){
  if(!Number.isInteger(weapon)||entry?.[0]!==type||![2,3,4,9].includes(entry[1])||
     armor&&!map.armor?.includes(armor))return;
  const stem=type+'-'+entry[1],pack=map.packs?.[stem];
- if(pack?.character_type!==type||pack.color!==head||pack.atlas!=='appearance/gear-'+stem+'.png'||
+ if(pack?.character_type!==type||pack.color!==heroes[type]?.colors[0]||pack.atlas!=='appearance/gear-'+stem+'.png'||
     pack.equipment?.weapon?.image_number!==entry[1]||pack.equipment?.armor?.item!==0||
     pack.color_rendering?.layer!==4||pack.color_rendering?.mode!=='hair_tint'||
     !Array.isArray(pack.clips)||!Array.isArray(pack.anchor)||!pack.atlas_columns||
     !pack.tile_width||!pack.tile_height)return;
- return pack;
+ return pack.color===head?pack:dyed(pack,type,entry[1],head);
 }
 class AvatarRenderer {
  constructor(catalog){this.catalog=catalog||{};this.current=null;this.image=null;this.reason='外观尚未同步';this.cache=new Map();this.selectionRevision=0;this.selectionKey=null}
@@ -135,7 +146,7 @@ class AvatarRenderer {
   const key=bank?bank.atlas:`${type}:${weapon}:${armor}:${color}`;
   const revision=this.selectionRevision;this.selectionKey=key;
   const selected=()=>this.selectionRevision===revision&&this.selectionKey===key&&valid();
-  const pack=bank||this.catalog[key];
+  const pack=bank||this.catalog[key]||dyed(this.catalog[`${type}:${weapon}:${armor}:${heroes[type]?.colors[0]}`],type,weapon?1:0,color);
   if(!pack?.supported||pack.render_profile!=='hair-layer4-v2'){if(selected())this.reason='此角色装备与颜色组合尚未导出';return}
   try{
    let image=this.cache.get(key);

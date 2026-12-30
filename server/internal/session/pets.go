@@ -16,7 +16,8 @@ const coreBase = 100000
 
 type petMotion struct {
 	sim.Motion
-	alone bool
+	alone   bool
+	chasing bool // moving toward the current combat target, never a manual destination
 }
 
 type publicPet struct {
@@ -149,14 +150,23 @@ func (l *lease) directPets(ids []string, dst maps.Cell) error {
 			return err
 		}
 		plans[i].alone = true
+		plans[i].chasing = false
 	}
 	for i, id := range ids {
 		*l.trails[id] = plans[i]
-		if l.solo == id || slices.Contains(l.members, id) {
+		if l.petInAttack(id) {
 			l.solo, l.target, l.members = "", "", nil
 		}
 	}
 	return nil
+}
+
+// An ordinary attack includes all living pets. Cancel that shared order
+// on an accepted manual move or recall, otherwise follow() immediately
+// overrides the new destination. Commands outside the picked group do not
+// interrupt its attack.
+func (l *lease) petInAttack(id string) bool {
+	return l.target != "" && (l.solo == "" || l.solo == id || slices.Contains(l.members, id))
 }
 
 // A hero-only order leaves live companions where they are. The regular
@@ -202,16 +212,27 @@ func (l *lease) follow() {
 		if m.alone && !sim.Visible(position(l.actor), m.Pos) {
 			m.alone = false
 		}
-		if l.target != "" && (l.solo == "" || slices.Contains(l.members, v.ID)) && l.service.arena != nil {
+		if l.petInAttack(v.ID) && l.service.arena != nil {
 			if dst, ok := l.service.arena.Approach(l.actor, m.Pos.Cell, l.target, v.Kind); ok {
-				if m.Target != dst && m.Move(a, dst) == nil {
+				if m.Target != dst {
+					if m.Move(a, dst) != nil {
+						m.Stop()
+					}
 					l.dirty = true
 				}
+				m.chasing = m.Moving
 				if m.Step(a) {
 					l.dirty = true
 				}
 				continue
 			}
+		}
+		// A target can die or leave sight while the pet is en route.
+		// Do not finish a stale pursuit after stop, recall, or a new order.
+		if m.chasing {
+			m.Stop()
+			m.chasing = false
+			l.dirty = true
 		}
 		if !m.alone {
 			dst := l.actor.Cell
@@ -237,7 +258,7 @@ func (l *lease) petCommand(ch *store.Change, r Request) string {
 	if r.Slot != nil {
 		slot = *r.Slot
 	}
-	return pets.Apply(l.service.atlas, ch, pets.Command{Action: r.Action, Target: r.Target, Other: r.Other, Slot: slot, Confirm: r.Confirm, Terms: &pets.MixTerms{Price: r.Price, RateBP: r.Amount}}, l.service.roll)
+	return pets.Apply(l.service.atlas, ch, pets.Command{Action: r.Action, Service: l.townServiceFor(r), Book: r.Key, Target: r.Target, Other: r.Other, Slot: slot, Confirm: r.Confirm, Terms: &pets.MixTerms{Price: r.Price, RateBP: r.Amount}}, l.service.roll)
 }
 
 // Cast against effective mana without ever replacing the persistent pet.

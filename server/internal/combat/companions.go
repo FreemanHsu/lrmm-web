@@ -38,6 +38,9 @@ func ally(p Companion) attributes {
 	case "运":
 		s.luck += n
 	}
+	if p.Gear.Kind == store.Glasses {
+		s.aim += 7
+	}
 	return s
 }
 func PetReach(kind int) int {

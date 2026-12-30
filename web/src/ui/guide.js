@@ -2,6 +2,7 @@
    task progression, automatic item grants, gameplay requests or travel. */
 (function(root){
 'use strict';
+const book=typeof module==='object'&&module.exports?require('../gameplay/journal.js'):root.RemakeJournal;
 const starter=[2,85];
 // Patrol areas are search hints, not promises of a live spawn at a tile.
 const areas={2:'城门外或湖边（47,210）一带',85:'（74,43）附近'};
@@ -12,7 +13,15 @@ function best(rows){
  return rows.reduce((best,p)=>!best||score(p)>score(best)?p:best,null);
 }
 function task(w,map){
- const tasks=(w.game.quests?.rows||[]).filter(q=>(!map||q.map===map)&&q.state!==2);
+ // Only the two errands with an intermediate leg leave the journal's
+ // issuer behind. Never alter the row that authorizes the old counter.
+ const tasks=[];
+ for(const q of w.game.quests?.rows||[]){
+  if(q.state===2)continue;
+  const goal=q.origin==='story'&&q.state===1&&book.goal(q,w);
+  const row=goal&&goal.map!==q.map?{...q,map:goal.map,npc:goal.name,cell:goal.cell}:q;
+  if(!map||row.map===map)tasks.push(row);
+ }
  return tasks.find(q=>q.state===1)||tasks.find(q=>q.allowed&&q.near)||tasks.find(q=>q.allowed);
 }
 function next(w){
@@ -193,7 +202,7 @@ class Guide{
   text(this.toggle,this.quiet?'恢复常驻提示':'跳过常驻提示');
   const q=task(w),amount=k=>(w.game.bag||[]).reduce((n,i)=>n+(i.kind===k?i.qty:0),0);
   text(this.daily,'出发前 · 小红 ×'+amount(8344)+'，小蓝 ×'+amount(8345)+'。物品窗可整理背包。'+
-   (q?'下次可'+(q.state===1?'继续':'查看')+'「'+q.title+'」 · '+q.map+' ('+q.cell+')。':'查看图鉴里已发现的配方。'));
+   (q?'下次可'+(q.state===1?'继续':'查看')+'「'+q.title+'」 · '+q.map+' '+(q.cell?'('+q.cell+')':q.npc)+'。':'查看图鉴里已发现的配方。'));
  }
 }
 root.RemakeGuide=Guide;

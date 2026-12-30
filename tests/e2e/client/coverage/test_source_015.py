@@ -11,7 +11,7 @@ class CompanionCoverage(unittest.TestCase):
     def test_published_directions(self):
         book = source_catalog()['catalog']['companions']
         recipes = book['recipes']
-        self.assertEqual(len(recipes), 128)
+        self.assertEqual(len(recipes), 130)
         self.assertEqual(set(book['pets']) - book['cores'].keys(), {'53', '137', '302', '312', '315'})
         with (ROOT / 'server/content/inventory/mix.tsv').open(encoding='utf-8') as file:
             reviewed = {tuple(map(int, row['key'].split('+'))): [

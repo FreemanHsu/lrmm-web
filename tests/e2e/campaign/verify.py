@@ -7,7 +7,47 @@ ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 from tests.e2e.campaign.itinerary import MAPS, GATES
 from tests.e2e.campaign.maps import ROUTES,ZONES
+from tests.e2e.campaign.travel_audit import verify_reentry_events, verify_travel
+from tests.e2e.campaign.revivals import verify_revivals
 from tests.integration import audit
+
+def identical(a,b):
+    """Python's equality alone also accepts False as 0 and 3.0 as 3."""
+    if type(a) is not type(b):return False
+    if isinstance(a,dict):return a.keys()==b.keys() and all(identical(a[k],b[k]) for k in a)
+    if isinstance(a,list):return len(a)==len(b) and all(identical(x,y) for x,y in zip(a,b))
+    return a==b
+
+def verify_revival_events(revivals,events):
+    assert type(revivals) is list
+    observations=[e for e in events if e['event']=='field revival']
+    assert len(revivals)==len(observations)
+    required={'seat','version','origin','dest','fee','gold','xp','result'}
+    for row,event in zip(revivals,observations):
+        # The fare is added to the report only after the later station trip.
+        # All other fields, including rest_version and resume, belong to both.
+        assert required<=row.keys()<=(required|{'rest_version','resume','fare_version'})
+        observed={k:v for k,v in event.items() if k not in ('event','wall','active','excluded','samples')}
+        assert identical(observed,{k:v for k,v in row.items() if k!='fare_version'})
+        assert all(type(row[k]) is int and row[k]>=0 for k in ('seat','version','fee','gold','xp'))
+        assert row['seat'] in (0,1) and row['version']>0 and row['fee']<=30
+        assert type(row['result']) is str and row['result']
+        assert all(type(row[k]) is str and row[k] in ZONES for k in ('origin','dest','resume') if k in row)
+        for key in ('rest_version','fare_version'):
+            if key in row:assert type(row[key]) is int and row[key]==row['version']+1
+    for event in events:
+        if event['event']=='island reentry':
+            assert all(type(event[k]) is int for k in ('seat','revival','version','cost'))
+    verify_reentry_events(revivals,events)
+
+def verify_actor(uid,saved,r,book):
+    assert type(uid) is str and uid.isascii() and uid.isdecimal() and int(uid)>0
+    assert uid==saved['hero']['id']==r['id']==book['id']
+    assert all(type(v) is int for v in (saved['version'],r['state']['version'],r['receipts']))
+    assert saved['version']==r['state']['version']==r['receipts']
+    for name,key in [('gold','wallet'),('experience','experience')]:
+        value=saved['hero'][name]
+        assert type(value) is str and value.isascii() and value.isdecimal() and value==r[key]
 
 def routes(events):
     visits={e['zone']:e for e in events if e['event']=='new map'}
@@ -56,15 +96,17 @@ def check(folder):
     events=list(lines('events'))
     assert events[0]['event']=='fresh pair'
     ids=events[0]['ids']
-    assert len(set(ids))==2
+    assert type(ids) is list and len(ids)==len(set(ids))==2
     summary=read('report')
     timing=read('duration')
     assert timing['end_epoch_seconds']-timing['start_epoch_seconds']>=7200
     active=0
     docs=set()
     prev=None
+    used=0
     for i,row in enumerate(lines('activity'),1):
         if i>timing['samples']:break
+        used=i
         v=row['sample']
         if v:
             docs.add(row['doc'])
@@ -82,6 +124,7 @@ def check(folder):
         active+=credit
         assert abs(active-row['active'])<0.02
         prev=row
+    assert used==timing['samples']
     assert len(docs)>=2 and active>=7200 and abs(active-timing['active'])<0.02
     assert not summary['errors']
     assert set(summary['visited'])==MAPS
@@ -106,10 +149,20 @@ def check(folder):
     assert any(e['event']=='advanced product stored' for e in events)
     assert {e['zone'] for e in events if e['event']=='field merchant'}=={'059','063'}
     assert any(e['event']=='recovered fare' and e['before']-e['after']==40 for e in events)
-    assert read('before')==read('after')==summary['saved']
+    assert type(summary['saved']) is list and len(summary['saved'])==2
+    assert identical(read('before'),summary['saved']) and identical(read('after'),summary['saved'])
     ledger=read('ledger-after')
-    assert ledger==read('ledger-before')
+    assert identical(ledger,read('ledger-before'))
     audit.check(ledger)
+    books=read('revival-after')
+    assert identical(books,read('revival-before')) and set(books)==set(ledger)==set(ids)
+    revivals=summary['road_revivals']
+    verify_revival_events(revivals,events)
+    for i,uid in enumerate(ids):
+        verify_actor(uid,summary['saved'][i],ledger[uid],books[uid])
+        observed=[r for r in revivals if r['seat']==i]
+        verify_revivals(ledger[uid],observed,books[uid])
+        verify_travel(ledger[uid],i==0,observed)
     walks(folder,visits,paths)
     print(json.dumps(dict(active=round(active,3),wall=timing['wall'],documents=len(docs),gates=len(paths),
         maps=len(MAPS),atlas_maps=len(ZONES),accounts=len(ledger),receipts=[r['receipts'] for r in ledger.values()],paused=summary['paused'])))

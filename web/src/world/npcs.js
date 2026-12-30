@@ -53,13 +53,17 @@ function pixels(cache,image,t){
 }
 function highlight(source,t){
  const paint=surface(t.w+2,t.h+2);
- const draw=(x,y)=>paint.drawImage(source,t.sx,t.sy,t.w,t.h,x,y,t.w,t.h);
- for(const [x,y] of [[0,1],[1,0],[2,1],[1,2]])draw(x,y);
+ // R14/R16 show red one pixel to either side only. Tint the sprite
+ // separately so the white wash never turns the outline pink.
+ for(const x of [0,2])paint.drawImage(source,t.sx,t.sy,t.w,t.h,x,1,t.w,t.h);
  paint.globalCompositeOperation='source-in';
- paint.fillStyle='#ec1727';paint.fillRect(0,0,t.w+2,t.h+2);
- paint.globalCompositeOperation='source-over';draw(1,1);
- paint.globalCompositeOperation='source-atop';
- paint.fillStyle='#ffffff52';paint.fillRect(1,1,t.w,t.h);
+ paint.fillStyle='#ff0000';paint.fillRect(0,0,t.w+2,t.h+2);
+ const actor=surface(t.w,t.h);
+ actor.drawImage(source,t.sx,t.sy,t.w,t.h,0,0,t.w,t.h);
+ actor.globalCompositeOperation='source-atop';
+ actor.fillStyle='#ffffff55';actor.fillRect(0,0,t.w,t.h);
+ paint.globalCompositeOperation='source-over';paint.drawImage(actor.canvas,1,1);
+ actor.canvas.width=actor.canvas.height=0;
  return paint.canvas;
 }
 function spriteHit(cache,image,t,x,y,depth,frame){
@@ -104,7 +108,10 @@ class Layer {
   const elapsed=view.reducedMotion?.matches?0:now-this.start;
   for(const person of this.actors){
    const clip=this.pack.clips[person.sprite],image=this.images.get(clip.sheet);
-   const pos=root.WorldNavigation.gridToWorld(...person.cell),t=texture(this.pack,person,elapsed);
+   // In both C10 and C11 the clothes merchant starts about 1.35 s
+   // after the pet counter. The other observed pair (#33/#80) agrees.
+   const lag=this.map==='057'&&person.resource===32?1350:0;
+   const pos=root.WorldNavigation.gridToWorld(...person.cell),t=texture(this.pack,person,elapsed-lag);
    const x=Math.round(pos.x+t.dx-camera.x),y=Math.round(pos.y+t.dy-camera.y);
    if(x>=ctx.canvas.width||y>=ctx.canvas.height||x+t.w<=0||y+t.h<=0)continue;
    frame.queue.push({y:pos.y,draw:()=>{

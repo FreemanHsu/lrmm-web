@@ -7,6 +7,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"lrmm/internal/maps"
+
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
 )
@@ -105,6 +107,7 @@ type Pet struct {
 	Petrified bool   `json:"petrified,omitempty"`
 	IV        int    `json:"iv,omitempty"`
 	Bound     bool   `json:"bound,omitempty"`
+	Protected bool   `json:"protected,omitempty"`
 	ID        string `json:"id"`
 	Kind      int    `json:"kind"`
 	Place     string `json:"place"`
@@ -120,6 +123,8 @@ type Pet struct {
 }
 
 type Assets struct {
+	// The empty value is the original 057 checkpoint, including legacy saves.
+	Home         string          `json:"home,omitempty"`
 	PetDex       map[int]bool    `json:"pet_dex,omitempty"`
 	RecipeDex    map[string]bool `json:"recipe_dex,omitempty"`
 	MixMiss      map[string]int  `json:"mix_miss,omitempty"`
@@ -143,8 +148,16 @@ type Assets struct {
 	Vault        []Item          `json:"vault"`
 	Bank         string          `json:"bank"`
 	Grants       map[string]bool `json:"grants"`
+
+	// The cooldown belongs to the character across stacks and recipients.
+	MedicineReady map[int]int64 `json:"medicine_ready,omitempty"`
 }
 type Item struct {
+	// Absolute server time in milliseconds. Only a ruins pass has this field.
+	ExpiresAt int64 `json:"expires_at,omitempty"`
+	// WornMS is cumulative online time for timed pet equipment. No clock
+	// timestamp is persisted, so time in storage or offline never counts.
+	WornMS  int    `json:"worn_ms,omitempty"`
 	Upgrade int    `json:"upgrade,omitempty"`
 	Misses  int    `json:"misses,omitempty"`
 	Bound   bool   `json:"bound,omitempty"`
@@ -164,8 +177,30 @@ type Drop struct {
 	Expires   int64  `json:"expires"`
 }
 
+// StoryExchange is the offer resolved by the server, never an HTTP payload.
+// Preserve a server draw, when one was needed, for the locked second check.
+type StoryExchange struct {
+	HeroNext    func(int) int
+	Site        string
+	Choice      string
+	Slot        *int
+	Confirmed   bool
+	Range, Draw int
+}
+
 // Change describes one character's post-step state with its pre-step asset version.
 type Change struct {
+	Story      *StoryExchange `json:"-"`
+	TownOrigin maps.Position  `json:"-"`
+	TownTarget string         `json:"-"` // resolved guide or checkpoint attendant
+	TownPass   string         `json:"-"` // exact instance presented, never consumed
+	// Resolved instance proved to the NPC. No client-selected expiry or charge.
+	PassageID    string `json:"-"`
+	ScrollTarget string `json:"-"`
+	// Milliseconds of active duty since the last checkpoint, by gear ID.
+	PetWear map[string]int `json:"-"`
+	// Resolved owner instance, never deserialized from a request.
+	ProtectionTarget string `json:"-"`
 	// Ephemeral ordered inputs for the durable pity transition. Never client data.
 	MixParents  [2]string    `json:"-"`
 	ReviveFee   int          `json:"revive_fee,omitempty"`

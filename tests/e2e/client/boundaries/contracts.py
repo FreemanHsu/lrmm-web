@@ -48,13 +48,21 @@ def contracts(root=ROOT, *, head=False):
         assert routes.count('"contact_revision"') == 2
         assert '"contact_revision"' in section(routes, '"/api/game":', '}')
         actions = source('server/internal/session/actions.go')
-        assert 'return l.npc(r)' in section(actions, 'if path == "/api/npc" {', '}')
+        dispatch = section(actions, 'if path == "/api/npc" {', 'if path == "/api/game" {')
+        assert dispatch.index('result := l.npc(r)') < dispatch.index('l.contactSeq != seq')
+        assert dispatch.index('l.contactSeq != seq') < dispatch.index('l.project("world", "")') < dispatch.index('return result')
         dialog = source('server/internal/session/npc.go')
         assert 'case "open":' in dialog and 'case "choose", "close":' in dialog
         assert 'n.Target != target || n.Branch != branch' in dialog
         assert 'n.Revision != revision' in dialog and 'case !n.Near:' in dialog
         projection = source('server/internal/session/projection.go')
-        assert 'l.contact = nil' in section(projection, 'func (l *lease) drop(', 'func (l *lease) disconnect(')
+        drop = section(projection, 'func (l *lease) drop(', 'func (l *lease) disconnect(')
+        assert 'l.clearContact()' in section(drop, 'if len(l.streams) == 0 {', '}')
+        clear = section(dialog, 'func (l *lease) clearContact()', 'func (l *lease) refreshContact()')
+        assert 'l.replaceContact(nil)' in clear
+        replace = section(dialog, 'func (l *lease) replaceContact(', 'func (l *lease) clearContact()')
+        assert all(k in replace for k in ('l.townPasses = nil', 'l.service.contactSeq.Add(1)',
+                                         'l.contact = next', 'l.dirty = true'))
     retired = section(api, 'var retired =', 'func decode(')
     for key in ('npc300-guidance', 'tree-handoff'):
         assert '"/api/quests/'+key+'": true' in retired

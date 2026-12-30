@@ -9,6 +9,7 @@ import (
 	"lrmm/content"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
+	"lrmm/internal/tuning"
 )
 
 // The published rule table is also the source for preview and execution.
@@ -125,7 +126,22 @@ func (s supply) check(p Preview) Preview {
 // Workshop is fetched only when opening / refreshing the authenticated
 // player's workshop panel. Never include the full list in every world step.
 func Workshop(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[string]any {
-	out := shopAt(c.Map).view(a, c, b.Version, now)
+	return WorkshopAt(a, c, b, now, "shop", 0)
+}
+
+func WorkshopAt(a *maps.Atlas, c store.Character, b store.Assets, now int64, target string, revision int64) map[string]any {
+	var out map[string]any
+	if target == "shop" {
+		out = shopAt(c.Map).view(a, c, b.Version, now)
+		if revision > 0 {
+			out["revision"] = revision
+		}
+	} else {
+		out, _ = townView(a, c, b.Version, now, target, "workshop", revision)
+		if out == nil {
+			return nil
+		}
+	}
 	out["version"] = b.Version
 	if out["near"] != true {
 		return out
@@ -135,9 +151,11 @@ func Workshop(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[s
 	for k, g := range content.Gear {
 		craft[k] = supply.check(recipe(g))
 	}
-	for _, x := range b.Bag {
-		if items[x.Kind].Part != "" {
-			enhance[x.ID] = supply.check(enhancement(x))
+	if !strings.HasPrefix(target, "maker:") {
+		for _, x := range b.Bag {
+			if items[x.Kind].Part != "" {
+				enhance[x.ID] = supply.check(enhancement(x))
+			}
 		}
 	}
 	out["craft"], out["enhance"], out["available"] = craft, enhance, supply.stock
@@ -174,7 +192,7 @@ func consume(b *store.Assets, needs [][2]int) bool {
 // Called on a private candidate after session receipt lookup. Admission
 // failures never consume a roll. A failed enhancement is a committed result.
 func work(a *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int) string {
-	if code := checkQuote(a, ch, cmd); code != "" {
+	if code := checkQuote(a, ch, cmd, tuning.Current().MarketPercent); code != "" {
 		return code
 	}
 	if !cmd.Confirm {

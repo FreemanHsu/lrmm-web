@@ -1,6 +1,9 @@
 package pets
 
 import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
 	"slices"
 	"strconv"
 	"testing"
@@ -12,7 +15,7 @@ import (
 // a customer at the assistant. The failures are injected, not sampled rates.
 func TestPublishedMixProtection(t *testing.T) {
 	f := setup(t)
-	if len(costs) != 128 || costs[[2]int{193, 197}] != 0 {
+	if len(costs) != 130 || costs[[2]int{193, 197}] != 0 {
 		t.Fatal("review the published direction set")
 	}
 	for pair, cost := range costs {
@@ -75,6 +78,50 @@ func TestPublishedMixProtection(t *testing.T) {
 		if p.Origin != "合成" || !p.ValidIdentity() || !p.Alive() || p.ID == main.ID || p.ID == sub.ID ||
 			!p.Bound || p.MixCount != 1 || len(f.Assets.MixXP) != 1 || f.Assets.MixXP[(species[r.result].level+19)/20] != 4 || p.Bonus != 4 || p.Kind != r.result || p.Slot != main.Slot {
 			t.Fatal(key, p)
+		}
+	}
+}
+
+func TestPrevious128AndNewRoutes(t *testing.T) {
+	pub, err := Publication()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var prior [][6]int
+	for _, row := range pub["recipes"].([][6]int) {
+		switch row {
+		case [6]int{208, 21, 269, 0, 0, 260}, [6]int{257, 216, 259, 0, 0, 300}:
+			continue
+		}
+		prior = append(prior, row)
+	}
+	raw, err := json.Marshal(prior)
+	// The reviewed 23b7c319 sorted recipe rows include both grades and price.
+	if err != nil || len(prior) != 128 || fmt.Sprintf("%x", sha256.Sum256(raw)) != "5c8d7d2df5b428aa986ac05b06e9a8126897cf793d6210cc170ceb75cf62e7c2" {
+		t.Fatal("previous directions changed", err)
+	}
+	for _, tc := range []struct{ a, b, x, y, product, level, cost, retry, tier, rate int }{
+		{208, 21, 16, 9, 269, 26, 260, 65, 2, 3000},
+		{257, 216, 13, 13, 259, 25, 300, 75, 2, 3000},
+		{1912, 1905, 186, 178, 1268, 200, 2300, 575, 10, 166},
+	} {
+		main, sub := newborn(tc.a, 0, tc.x, 0), newborn(tc.b, 1, tc.y, 0)
+		main.Sex, sub.Sex = "雌", "雌"
+		a := store.Assets{Pets: []store.Pet{main, sub}}
+		Discover(&a)
+		v := quoteMix(main, sub, true, "9000", a)
+		if !v.Allowed || !a.RecipeDex[direction(tc.a, tc.b)] || a.RecipeDex[direction(tc.b, tc.a)] || v.Kind != tc.product || v.Level != tc.level || v.Cost != tc.cost || v.RetryCost != tc.retry || v.Tier != tc.tier || v.RateBP != tc.rate {
+			t.Fatal(tc, v)
+		}
+		g := trainingFor(main, sub, v)
+		if tc.tier == 10 && (g.OwnerRequired != 198 || g.Rank != 7 || g.NextRank != (trainingSteps{}) || g.NextLevel != (trainingSteps{}) || v.TrainBoth != 200) {
+			t.Fatal("cap or owner threshold", g, v)
+		}
+		if tc.tier == 2 && (g.Rank != 2 || g.NextMP != 16 || g.NextRank.Both == 0) {
+			t.Fatal("training benefit", g)
+		}
+		if r, p := CoreOdds(tc.product); r == 0 || p == 0 {
+			t.Fatal("wild alternative lost")
 		}
 	}
 }

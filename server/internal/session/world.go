@@ -267,6 +267,11 @@ func (s *Service) step() {
 			if l.pending == nil && l.actor.PositionRevision != l.savedRevision {
 				l.queue(l.motion)
 			}
+			if l.pending == nil && len(l.wear) > 0 {
+				if err := l.saveWear(); err != nil {
+					log.Printf("gear checkpoint rolled back (%s)", store.Code(err))
+				}
+			}
 			l.syncPeers(map[string]publicActor{})
 			l.mu.Unlock()
 			continue
@@ -445,6 +450,10 @@ func (l *lease) flush() {
 	}
 	if l.pending != nil && !l.finish(true) {
 		log.Print("shutdown with unconfirmed position checkpoint")
+		return
+	}
+	if err := l.saveWear(); err != nil {
+		log.Printf("shutdown with unconfirmed gear checkpoint (%s)", store.Code(err))
 	}
 }
 

@@ -143,5 +143,7 @@ def build(client, base):
             clips[number] = compile_sprite(number, files, frames)
         sheets[filename] = pack(frames, base/filename)
     data = dict(version=1, maps=placement, people=people, clips=clips, sheets=sheets)
+    from town_assets import attach
+    attach(data)
     js = json.dumps(data, ensure_ascii=True, separators=(',', ':')).replace('<', '\\u003c')
     (base/'npc-assets.js').write_text('window.NPC_ASSETS='+js+';\n')

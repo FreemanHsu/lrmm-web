@@ -162,3 +162,44 @@ func TestCadenceLimits(t *testing.T) {
 		}
 	}
 }
+
+func TestOrderedPetPursuitNeverGrantsAnEarlySwing(t *testing.T) {
+	a, p := fixture(t)
+	m := &a.mobs[0]
+	p.Target, p.Solo, p.Pursuing = m.ID, "lead", true
+	p.Team = []Companion{{Pet: store.Pet{ID: p.Solo, Kind: 213, HP: 50, Level: 1}, Cell: p.Hero.Cell}}
+	if got := a.Step([]Player{p}); len(got) != 0 || len(a.ready) != 0 || m.victim != "" || len(a.fights) != 0 {
+		t.Fatal("premature pursuit", got)
+	}
+	p.Team[0].Cell = m.Cell
+	a.Step([]Player{p})
+	until := a.ready["pet:lead"]
+	if until == 0 || a.ready[p.Hero.ID] != 0 || m.victimPet != "lead" {
+		t.Fatal("first legal swing", a.ready, m.victimPet)
+	}
+	p.Team[0].Cell = p.Hero.Cell
+	a.Step([]Player{p})
+	if a.ready["pet:lead"] != until {
+		t.Fatal("pursuit altered cooldown")
+	}
+	for _, mode := range []string{"no path", "dead pet", "lost target", "hero", "outside leash"} {
+		q := p
+		q.Team = append([]Companion(nil), p.Team...)
+		switch mode {
+		case "no path":
+			q.Pursuing = false
+		case "dead pet":
+			q.Team[0].HP = 0
+		case "lost target":
+			q.Target = "replaced"
+		case "hero":
+			q.Solo = HeroOnly
+			q.Hero.Cell = maps.Cell{}
+		case "outside leash":
+			q.Hero.Cell = maps.Cell{}
+		}
+		if got := a.Step([]Player{q}); len(got) != 1 || !got[0].Stop {
+			t.Fatal(mode, got)
+		}
+	}
+}

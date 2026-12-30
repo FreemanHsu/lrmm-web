@@ -11,7 +11,7 @@ var frozen []byte
 
 // RecipeDirections includes only the published base recipes and the reviewed
 // extension. Trade settlement and pet actions must teach the same directions.
-var RecipeDirections, recipeProducts = func() (map[[2]int]string, map[[2]int]int) {
+var RecipeDirections, recipeProducts, recipePrices = func() (map[[2]int]string, map[[2]int]int, map[[2]int]int) {
 	var b struct {
 		ID      string
 		Catalog struct{ Companions struct{ Recipes [][6]int } }
@@ -20,13 +20,17 @@ var RecipeDirections, recipeProducts = func() (map[[2]int]string, map[[2]int]int
 		panic("invalid base publication")
 	}
 	out := map[[2]int]string{}
-	products := map[[2]int]int{}
+	products, prices := map[[2]int]int{}, map[[2]int]int{}
 	for _, r := range append(b.Catalog.Companions.Recipes, Current.Recipes...) {
 		products[[2]int{r[0], r[1]}] = r[2]
+		prices[[2]int{r[0], r[1]}] = r[5]
 		out[[2]int{r[0], r[1]}] = fmt.Sprintf("%d+%d", r[0], r[1])
 	}
-	return out, products
+	return out, products, prices
 }()
 
 // RecipeProduct returns zero for an unpublished direction.
 func RecipeProduct(kinds [2]int) int { return recipeProducts[kinds] }
+
+// RecipePrice is the base fee before scaling and any retry discount.
+func RecipePrice(kinds [2]int) int { return recipePrices[kinds] }

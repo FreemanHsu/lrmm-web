@@ -210,13 +210,19 @@ func validLine(raw json.RawMessage) bool {
 	for d.More() {
 		token, err := d.Token()
 		key, ok := token.(string)
-		if err != nil || !ok || seen[key] || !slices.Contains([]string{"id", "slot", "qty", "price"}, key) {
+		if err != nil || !ok || seen[key] || !slices.Contains([]string{"id", "slot", "qty", "price", "kind"}, key) {
 			return false
 		}
 		seen[key] = true
 		var value json.RawMessage
 		if d.Decode(&value) != nil || string(value) == "null" {
 			return false
+		}
+		if key == "kind" {
+			var kind int
+			if json.Unmarshal(value, &kind) != nil || kind <= 0 {
+				return false
+			}
 		}
 	}
 	return seen["slot"] && seen["qty"] && seen["price"]

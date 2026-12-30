@@ -25,6 +25,23 @@ func TestSaveCompatibility(t *testing.T) {
 	if ix.drop(376, 100) || ix.drop(100005, 2) || !ix.drop(100005, 1) {
 		t.Fatal("invalid drop limits")
 	}
+	// A target may list the icon but lack the timer, including on a
+	// previously unclaimed world drop. It must not reset the lifetime.
+	lens := store.Item{ID: "lens", Kind: store.Glasses, Qty: 1, WornMS: 200}
+	pet := good.Pets[0]
+	pet.Origin, pet.Sex, pet.Focus, pet.HP, pet.Gear = "合成", "雌", "运", 5, lens
+	pet.Gear.Slot = -1
+	timed := ix.timedGear
+	for _, a := range []store.Assets{{Bag: []store.Item{lens}}, {Vault: []store.Item{lens}}, {Pets: []store.Pet{pet}}} {
+		if err := ix.canRead(a); err != nil || !ix.drop(store.Glasses, 1) {
+			t.Fatalf("valid lens rejected: %v", err)
+		}
+		ix.timedGear = nil
+		if ix.canRead(a) == nil || ix.drop(store.Glasses, 1) {
+			t.Fatal("accepted timed gear without a lifetime")
+		}
+		ix.timedGear = timed
+	}
 	for _, bad := range []store.Assets{
 		{Pets: []store.Pet{{ID: "p", Place: "pocket", Slot: 20, Kind: 5, Level: 1, MaxHP: 50, MaxMP: 20}}},
 		{Bag: []store.Item{{ID: "gear", Kind: 230, Qty: 1, Upgrade: 9}}, Vault: []store.Item{{ID: "gear", Kind: 230, Qty: 1, Upgrade: 9}}},

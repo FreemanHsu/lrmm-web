@@ -17,26 +17,42 @@ chatoutline chatinput chatallchat chatguildchat chatguildicon chatwhisper outdow
 npcwin npcselect shopwin_ shopwin_button_buy shopwin_button_sell selltext
 storewin_ storewin_title_warehouse guild_store_tab_item_down guild_store_tab_core_down
 A_button_x A_button_comfirm_up7522 A_button_cancle_up7522 A_select_box A_scroll_bar1
-A_button_plus A_button_minus A_button_scrolldown A_button_scrollup
+A_button_plus A_button_minus A_button_scrolldown A_button_scrollup A_check2
 statuswin invenwin monsterinfo skillwin_New QuestLogMain system_window_main MsgBox
 MixSkillWindow MixSkillWindow_status MixSkillMasterIcon
 """.split()
 SOURCES = [f'interface/{name}.an' for name in WINDOWS] + [
     'sprite/et009.an', 'sprite/fi000.an', 'sprite/fi001.an', 'sprite/skill.an', 'script/monster.sct'
 ]
-SOURCE = 'fc90f65866b89eef360735fb55563e4f39b5a826bb0d8f7464a11dc4277b0e01'
+SOURCE = '106f03785e865cc4bff8a8377384307820fc903284114a66149c851587ee890c'
+QUEST_CARDS = (*range(1, 8), 104, 105, 106, 109, 132, 133, *range(138, 146))
+QUEST_SOURCE = '01e8c47ad38ecfd8285496a2e2ae17c3ca5de675f3e6b5e9d8102c37858762ee'
 
 
-def verified(client):
+def _verified(client, sources, expected):
     root = Path(client) / 'data'
     fingerprint, inputs = hashlib.sha256(), {}
-    for name in sorted(SOURCES):
+    for name in sorted(sources):
         path = root / name
         require(path.is_file() and not path.is_symlink(), 'Missing interface source ' + name)
         raw = inputs[path.stem] = path.read_bytes()
         fingerprint.update(name.encode('ascii') + hashlib.sha256(raw).digest())
-    require(fingerprint.hexdigest() == SOURCE, 'Interface source set changed')
+    require(fingerprint.hexdigest() == expected, 'Interface source set changed')
     return inputs
+
+
+def verified(client):
+    return _verified(client, SOURCES, SOURCE)
+
+
+def quest_art(client):
+    """Original reference cards and tab overlays. Quest text stays server-owned."""
+    sizes = {f'qu{number:04d}': (305, 252) for number in QUEST_CARDS}
+    sizes.update(QTabBarGQHighLight=(315, 23), QTabBarWQHighLight=(315, 23))
+    sources = [f'interface/{name}.an' for name in sizes]
+    for name, raw in _verified(client, sources, QUEST_SOURCE).items():
+        frame, = an_frames(raw)
+        yield name + '.png', png(rgba(frame, sizes[name]))
 
 
 def portraits(heroes, pets, catalog):
@@ -79,3 +95,5 @@ def build(client, base):
         frame, = an_frames(raw)
         data = png(rgba(frame, (frame['w'], frame['h'])))
         (folder / (name + '.png')).write_bytes(data)
+    for name, data in quest_art(client):
+        (folder / name).write_bytes(data)

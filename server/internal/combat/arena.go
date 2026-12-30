@@ -30,6 +30,7 @@ type Player struct {
 	Hero                   store.Character
 	Target                 string
 	Rest                   bool
+	Pursuing               bool // lead pet has a live, server-planned route
 	Paused                 bool // transient position checkpoint, still online
 }
 
@@ -301,6 +302,16 @@ func (a *Arena) Step(players []Player) []Outcome {
 			reach := p.reach()
 			pursuit = max(pursuit, reach)
 			m = a.inRange(p.origin(), p.Target, reach)
+			// Only an accepted solo/group order with an actual path can wait
+			// for its lead pet. No free swing, credit, cooldown reset or
+			// retaliation while closing the distance to a moving patrol.
+			if m == nil && p.Pursuing && p.Solo != "" && p.Solo != HeroOnly {
+				if _, ok := p.activePet(p.Solo); ok {
+					if prey := a.inRange(p.Hero, p.Target, 12); prey != nil && p.present(prey) {
+						continue
+					}
+				}
+			}
 			if m == nil || !p.present(m) {
 				o.Stop = true
 				o.say("目标无效或超出射程")

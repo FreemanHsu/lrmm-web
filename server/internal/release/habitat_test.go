@@ -155,7 +155,7 @@ func TestHabitatObjectives(t *testing.T) {
 			}
 		}
 	}
-	for _, k := range []int{178, 179, 180, 354, 355, 356, 357, 4418, 8624, 8627, 8630, 8633} {
+	for _, k := range []int{178, 179, 180, 354, 355, 356, 357, 4418, 8624, 8627, 8630, 8633, 363, 365, 367, 4410, 4411, 4436} {
 		if !materials[k] {
 			t.Fatal("missing personal material", k)
 		}

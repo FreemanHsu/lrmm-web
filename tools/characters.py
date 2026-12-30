@@ -179,13 +179,10 @@ def collect_catalog(folder):
         catalog[key] = runtime
     return catalog
 
-def build(client, out):
-    (out/'native-entry').mkdir(exist_ok=True)
-    for name, data in backgrounds(client).items():
-        (out/name).write_bytes(data)
+def build_portraits(client, out, colors):
     portraits = out/'character-creation'
     portraits.mkdir(exist_ok=True)
-    for t, tint in enumerate(HEADS):
+    for t, tint in colors:
         ina = parse_ina_bytes((client/f'data/sprite/hg{t}00.ina').read_bytes())
         _, refs = creation_mapping(ina, t)
         parts = []
@@ -199,6 +196,13 @@ def build(client, out):
         image = Image.new('RGBA', (right-left, bottom-top))
         image.putdata([pixel(w, 'RGB565') for w in compose(parts, bounds, tint, 'RGB565')])
         image.save(portraits/f'type{t}-head{tint}-rgb565.png')
+
+
+def build(client, out):
+    (out/'native-entry').mkdir(exist_ok=True)
+    for name, data in backgrounds(client).items():
+        (out/name).write_bytes(data)
+    build_portraits(client, out, enumerate(HEADS))
     folder = out/'appearance'
     folder.mkdir(exist_ok=True)
     compile_packs(client, folder, [(t, w, 0, tint, 'starter') for t,tint in enumerate(HEADS) for w in (0,5911+t)])

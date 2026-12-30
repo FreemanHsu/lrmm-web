@@ -6,15 +6,39 @@ const parts={weapon:'武器',armor:'防具',gloves:'手套',helmet:'头盔',boot
 const qualities=['','普通','优秀','稀有','史诗','传说'];
 const stats=values=>(values||[]).map((n,i)=>n?['力','敏','准','幸','HP','MP'][i]+' +'+n:'').filter(Boolean).join('  ');
 const why={UPGRADE_MAX:'已达到 +10',MATERIAL_REQUIRED:'材料不足，绑定的任务补发不能用于加工',INSUFFICIENT_GOLD:'随身金币不足',FULL:'背包已满，请先腾出空格'};
-const detail=i=>(i.upgrade?' +'+i.upgrade:'')+(i.misses?' · 连败 '+i.misses:'');
+const glassesKind=3306,glassesLife=54_000_000;
+// Worn time comes from the inventory snapshot. Paused, offline and stored
+// pets never spend duration just because this window remains open.
+function glassesLeft(item){
+ const used=item?.worn_ms??0;
+ if(item?.kind!==glassesKind||!Number.isSafeInteger(used)||used<0)return null;
+ return Math.max(0,glassesLife-used);
+}
+function glassesTime(item){
+ const left=glassesLeft(item);
+ if(left==null)return '';
+ if(left>0&&left<1000)return left+' 毫秒';
+ const s=Math.ceil(left/1000);
+ return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+const timedDetail=i=>i.kind===glassesKind?' · 剩余 '+(glassesTime(i)||'未知'):'';
+const detail=i=>(i.upgrade?' +'+i.upgrade:'')+(i.misses?' · 连败 '+i.misses:'')+timedDetail(i);
+function workshopCounter(game){
+ const e=game.w?.game?.economy,c=game.net.contact;
+ if(!e)return;
+ if(c?.target?.startsWith('maker:')||c?.target?.startsWith('merchant:')){
+  if(e.counter?.npc===c.target&&e.counter.revision===c.revision&&c.branch==='workshop'&&
+     game.npcs.authorized(c.target,'workshop'))return e.counter;
+ }else if(!game.npcs||game.npcs.authorized('shop','workshop'))return e.shop;
+}
 function current(q,game){
- const w=game.w;
- return !!(q?.quote&&q.near&&w?.game?.version===q.version&&w.game.economy?.shop?.near&&
-  w.game.economy.shop.npc===q.npc&&q.expires>Date.now()+game.clockOffset&&game.net.connected);
+ const n=workshopCounter(game);
+ return !!(q?.quote&&q.near&&game.w?.game?.version===q.version&&n?.near&&n.npc===q.npc&&
+  (n.revision===undefined||n.revision===q.revision)&&q.expires>Date.now()+game.clockOffset&&game.net.connected);
 }
 function command(q,mode,key){
  const p=q?.[mode]?.[key];
- if(!p||p.code||!['craft','enhance'].includes(mode))return;
+ if(!p||p.code||!['craft','enhance'].includes(mode)||mode==='enhance'&&q.npc.startsWith('maker:'))return;
  return {target:key,npc:q.npc,quote:q.quote,price:String(p.fee),amount:p.next,confirm:true};
 }
 function options(n,rows){
@@ -48,7 +72,8 @@ class Workshop {
   this.yes=button('work-confirm','确认扣费',()=>this.pay());
   this.no=button('work-cancel','取消',()=>{this.approved=null;this.show()});
   this.note=make('small','work-note');this.note.setAttribute('role','status');
-  panel.append(make('summary','','工坊 · 制作与强化'),line(this.reload,this.mode),line(this.part,this.search),label,
+  this.title=make('summary','','工坊 · 制作与强化');
+  panel.append(this.title,line(this.reload,this.mode),line(this.part,this.search),label,
    line(this.choice),this.preview,this.note,line(this.first,this.no,this.yes));
   panel.ontoggle=()=>{this.approved=null;this.show()};
   parent.append(panel);this.clear();
@@ -59,13 +84,14 @@ class Workshop {
   this.choice.replaceChildren();this.preview.textContent='';this.note.textContent='';this.show();
  }
  async load(){
-  if(this.loading||!this.game.npcs.authorized('shop','workshop')||!this.game.w?.game?.economy?.shop?.near)return;
+  if(this.loading||!this.panel.open||!workshopCounter(this.game)?.near)return;
   const seq=++this.seq;
+  const revision=this.game.net.contact?.revision;
   this.loading=true;this.approved=this.q=null;this.show();
   try{
    const q=await this.game.net.request('workshop');
    if(seq!==this.seq)return;
-   if(current(q,this.game))this.q=q;
+   if(revision===this.game.net.contact?.revision&&current(q,this.game))this.q=q;
   }catch{/* A stale request must never re-enable the previous preview. */}
   if(seq===this.seq){this.loading=false;this.filter()}
  }
@@ -97,7 +123,14 @@ class Workshop {
   this.show();
  }
  show(){
-  const {game,q}=this,near=game.w?.game?.economy?.shop?.near,busy=!!game.net.gameOp?.id;
+  const {game,q}=this,near=workshopCounter(game)?.near,busy=!!game.net.gameOp?.id;
+  const maker=!!game.net.contact?.target?.startsWith('maker:');
+  if(this.mode.disabled!==maker){
+   this.mode.disabled=maker;
+   this.mode.options[1].hidden=this.mode.options[1].disabled=maker;
+   if(maker)this.mode.value='craft';
+   this.title.textContent=maker?'工坊 · 制作装备':'工坊 · 制作与强化';
+  }
   const ok=current(q,game),mode=this.mode.value,p=q?.[mode]?.[this.choice.value];
   if(!ok||busy||!this.panel.open)this.approved=null;
   this.reload.disabled=this.loading||!near||busy;
@@ -107,9 +140,9 @@ class Workshop {
   if(!this.panel.open)return;
   let note='';
   if(this.loading)note='正在读取当前报价…';
-  else if(!near)note='请先靠近补给商人。';
+  else if(!near)note='请先走近工坊并停稳。';
   else if(!ok)note=q?'库存或报价已变化，请重新查看。':'点击查看报价，读取配方和背包库存。';
-  else if(!p)note='没有符合条件的装备。强化前请先卸下装备。';
+  else if(!p)note=maker?'没有符合条件的装备。':'没有符合条件的装备。强化前请先卸下装备。';
   else if(p.code)note=why[p.code]||'暂不可加工';
   else if(this.approved)note='确认后扣除所列金币和材料。'+(p.chance<100?'失败保留原强化等级，材料和费用不退。':'');
   else note='报价还剩 '+Math.ceil((q.expires-Date.now()-game.clockOffset)/1000)+' 秒。';
@@ -151,7 +184,8 @@ function lineage(data,kind){
  lines.push('当前持有 '+pets.length+' 只');
  for(const p of pets){
   lines.push(({team:'出战',pocket:'口袋',vault:'仓库'})[p.place]+(p.slot+1)+' · Lv.'+p.level+
-   (p.focus?' · ['+p.focus+'] '+p.sex+' '+p.state:'')+' · 成长 '+(p.iv>0?'+':'')+(p.iv||0)+'% · 额外力量 +'+p.bonus+(p.bound?' · 绑定':''));
+   (p.focus?' · ['+p.focus+'] '+p.sex+' '+p.state:'')+' · 成长 '+(p.iv>0?'+':'')+(p.iv||0)+'% · 额外力量 +'+p.bonus+
+   (p.bound?' · 绑定':'')+(p.protected?' · 已保护':''));
  }
  return lines.join('\n');
 }
@@ -192,7 +226,7 @@ function recipeDetail(data,key){
  const parent=(role,kind,required)=>{
   const owned=(data.list||[]).filter(p=>p.kind===kind);
   const status=owned.map(p=>({team:'出战',vault:'仓库',pocket:'口袋'})[p.place]+(p.slot+1)+' Lv.'+p.level+
-   (p.petrified||!p.hp?' 待复活':p.level<required?' 待培养':p.gear?.kind?' 待卸装':''));
+   (p.protected?' 已保护':'')+(p.petrified||!p.hp?' 待复活':p.level<required?' 待培养':p.gear?.kind?' 待卸装':''));
   return role+' '+name(kind)+' Lv.'+required+' · '+(status.join('、')||'未持有');
  };
  const lines=[parent('主',r.main,r.main_level),parent('副',r.sub,r.sub_level),'→ '+name(r.kind)+' · '+r.cost+' GP'];
@@ -210,7 +244,7 @@ const pct=bp=>bp/100+'%';
 const pairKey=r=>r.main+'+'+r.sub;
 function eligiblePair(data,r){
  const good=(kind,level)=>data.list.filter(p=>p.kind===kind&&p.level>=level&&p.place==='pocket'&&
-  p.hp&&!p.petrified&&!p.gear?.kind).sort((x,y)=>x.slot-y.slot);
+  p.hp&&!p.petrified&&!p.protected&&!p.gear?.kind).sort((x,y)=>x.slot-y.slot);
  const a=good(r.main,r.main_level)[0],b=good(r.sub,r.sub_level).find(p=>p!==a);
  if(a&&b)return [a.id,b.id];
 }
@@ -354,12 +388,13 @@ class Collection {
   this.shelf=make('strong','','配方书架 · 057 合成助手或阿澜');
   this.progress=make('small','dex-skill');
   panel.append(this.title,this.progress,line(kind,filter),this.lineage,this.tools,this.follow,this.list,this.shelf,
-   make('small','','可免费读寻龙记、森林手记和年兽后篇。点选已知配方查双亲来源。'),line(volumes,this.read),this.hint);
+   make('small','','寻龙记、森林手记、年兽后篇和林海拾遗可免费读。选配方查双亲来源。'),line(volumes,this.read),this.hint);
   parent.append(panel);
  }
  clear(){
   this.follow?.replaceChildren();this.nextKey=null;
   this.journal.reset();this.focusKey=this.guide=this.loading=null;this.lineage.textContent='';
+  this.publicNames=null;this.observed=false;
   this.panel.open=false;this.filter.value='';this.data=null;this.list.replaceChildren();
   this.volumes.replaceChildren();this.hint.textContent='';this.title.textContent='宠物与合成图鉴';
   this.read.disabled=true;this.key=null;this.progress.textContent='';
@@ -386,22 +421,32 @@ class Collection {
   this.draw();
   this.panel.scrollIntoView({block:'start'});
  }
+ // Other players show a public species, never their research or inventory.
+ // One background attempt per character shares the ordinary guide request.
+ observe(pets){
+  if(!this.data||this.guide||this.loading||this.observed)return;
+  if(pets.some(m=>!m.mine&&m.hp&&!this.data.names?.[m.kind]))return this.load();
+ }
  async load(){
+  this.observed=true;
   const request=this.loading=this.game.net.request('pet-guide');
   try{
    const result=await request;
    if(this.loading!==request)return;
+   this.publicNames=new Map(result.pets.map(p=>[p.kind,p.name]));
    this.guide=result.pets;
   }catch{
    if(this.loading!==request)return;
-   this.list.replaceChildren(this.ui.make('li','','读取失败，请重新打开图鉴。'));
+   if(this.panel?.open&&this.kind.value==='sources')
+    this.list.replaceChildren(this.ui.make('li','','读取失败，请重新打开图鉴。'));
   }finally{
    if(this.loading===request)this.loading=null;
   }
-  if(this.guide)this.draw();
+  if(this.guide&&this.panel?.open&&this.kind.value==='sources')this.draw();
  }
  allow(){
   const p=this.data?.books.find(b=>String(b.quest)===this.volumes.value);
+  this.read.hidden=this.game.net.contact?.target==='mixer:42';
   this.read.disabled=!(p?.ready&&!p.read&&this.data.near&&this.game.npcs.authorized('pet','pet')&&this.game.net.connected&&!this.game.net.gameOp?.id);
  }
  update(data){
@@ -462,7 +507,7 @@ class Collection {
   if(!lines.length)this.list.append(this.ui.make('li','','暂无符合条件的记录。'));
  }
 }
-const api={eligiblePair,directions,tierNote,races,Workshop,Collection,detail,parts,command,current,bookRows,lineage,sources,sourceDetail,recipeDetail};
+const api={glassesKind,glassesTime,glassesLeft,timedDetail,eligiblePair,directions,tierNote,races,Workshop,Collection,detail,parts,command,current,bookRows,lineage,sources,sourceDetail,recipeDetail};
 if(typeof module==='object'&&module.exports)module.exports=api;
 else root.RemakeCollection=api;
 })(globalThis);

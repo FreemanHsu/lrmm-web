@@ -38,11 +38,11 @@ function world(id='1'){
   economy:{bound_gold:40,items:{8344:{name:'药水',description:'恢复 HP'},5917:{name:'银铃手套',rare:true}}},
   bag:[item('pot'),item('bound',1,{bound:true}),item('quest',2,{kind:354}),item('glove',3,{qty:1,kind:5917})],
   pets:{names:{2:'黑球球'},list:[pet('core',0,{petrified:true}),pet('alive',1),pet('geared',2,{gear:{id:'belt'}}),
-   pet('starter',3,{bound:true}),pet('team',0,{place:'team'}),pet('stored',0,{place:'vault'})]}}};
+   pet('starter',3,{bound:true}),pet('kept',4,{protected:true}),pet('team',0,{place:'team'}),pet('stored',0,{place:'vault'})]}}};
 }
 function fixture(initial=trade(),w=world()){
  const doc={createElement:tag=>new Node(doc,tag)},root=doc.createElement('div'),calls=[],dialogs=[];
- const ctx={confirm:q=>{dialogs.push(q);return true}};
+ const ctx={RemakeCollection:require('../../web/src/gameplay/collection.js'),confirm:q=>{dialogs.push(q);return true}};
  vm.runInNewContext(source,ctx);
  const ui=ctx.RemakeTrade(root,body=>new Promise((resolve,reject)=>calls.push({body:JSON.parse(JSON.stringify(body)),resolve,reject})));
  const show=(t,scene=w)=>ui.show(t&&{trade:t,world:scene,nearby:[{id:'2',name:'玩家2'},{id:'3',name:'玩家3'}]});
@@ -75,14 +75,15 @@ test('multi-asset draft sends only free funds and valid inventory, without chang
  const f=fixture(trade(),w);
  assert.match(f.text(),/可交易 60 GP/);assert.match(f.text(),/核心 · 黑球球/);
  assert.match(f.text(),/★ 银铃手套/);
- for(const id of ['bound','quest','geared','starter'])assert.ok(f.input(id).disabled);
+ for(const id of ['bound','quest','geared','starter','kept'])assert.ok(f.input(id).disabled);
  for(const id of ['stored','team'])assert.equal(f.input(id),undefined);
  for(const value of ['61','1.25','-1','1e1',' 5','9999999999999999999999']){
   f.get('gp').input(value);assert.ok(f.get('offer').disabled);
  }
  f.get('gp').input('60');f.input('pot').input('6');assert.ok(f.get('offer').disabled);
  f.input('pot').input('2');f.input('glove').input('1');f.input('core').check(true);f.input('alive').check(true);
- f.input('bound').input('1');f.input('starter').check(true);
+ f.input('bound').input('1');f.input('starter').check(true);f.input('kept').check(true);
+ assert.match(f.text(),/已保护/);
  assert.ok(f.get('lock').disabled);assert.ok(f.get('confirm').disabled);
  const p=f.click('offer');f.click('offer');assert.equal(f.calls.length,1);
  assert.deepEqual(f.calls[0].body,{action:'offer',key:'deal-1',trade_version:3,
@@ -91,6 +92,29 @@ test('multi-asset draft sends only free funds and valid inventory, without chang
  assert.match(f.text(),/资产已变化/);assert.equal(f.get('gp').value,'60');assert.equal(JSON.stringify(w),before);
  w.game.economy.bound_gold=100;f.show(trade());assert.equal(f.get('gp').value,'');
  f.get('gp').input('1');assert.ok(f.get('offer').disabled);
+});
+
+test('personal materials and restricted supplies stay out of an offer even if unbound',async()=>{
+ const w=world(),restricted=[358,359,360,362,3704,3705,8178,3316,8115];
+ for(const kind of restricted){
+  w.game.economy.items[kind]={name:'专用物品 '+kind,no_trade:true};
+  w.game.bag.push(item(String(kind),w.game.bag.length,{kind,qty:1}));
+ }
+ w.game.bag.push(item('ring',15,{kind:170,qty:1}),item('bound-ring',16,{kind:170,qty:1,bound:true}));
+ const f=fixture(trade(),w);
+ for(const id of [...restricted.map(String),'bound-ring']){
+  assert.ok(f.input(id).disabled);
+  f.input(id).input('1');
+ }
+ assert.match(f.text(),/禁止交易/);
+ assert.match(f.text(),/任务专属/);
+ assert.ok(!f.input('ring').disabled);
+ f.input('ring').input('1');
+ const p=f.click('offer');
+ assert.deepEqual(f.calls[0].body.offer.items,[{id:'ring',qty:1}]);
+ f.calls[0].resolve();await p;
+ w.game.economy.items[170]={no_trade:true};f.show(trade());
+ assert.equal(f.input('ring').disabled,true);
 });
 
 test('changed quote invalidates old buttons and local edits cannot accidentally confirm submitted terms',async()=>{
@@ -126,6 +150,26 @@ test('capacity is computed after whole transfers, not partial stacks or presumed
  assert.equal(f.get('lock').disabled,false);assert.match(f.text(),/剩 0 个背包格、0 个口袋格/);
  w.player.gold='4294967295';f.show(trade({revision:5,sides:[side('1'),side('2',{gp:1})]}));
  assert.ok(f.get('lock').disabled);assert.match(f.text(),/容量不足/);
+});
+
+test('timed item identity and remaining life are visible in the offer, confirmation and receipt',async()=>{
+ const w=world();
+ w.game.economy.items[3306]={name:'精确护镜(1阶)',description:'准确 +7'};
+ const fresh=item('fresh',4,{kind:3306,qty:1});
+ const used=item('used',7,{kind:3306,qty:1,worn_ms:53999900});
+ w.game.bag.push(fresh,{...fresh,id:'bound-lens',slot:6,bound:true});
+ const sides=[side('1',{locked:true,items:[fresh]}),side('2',{locked:true,items:[used]})];
+ const f=fixture(trade({sides}),w);
+ const check=text=>{
+  assert.match(text,/精确护镜\(1阶\) · 剩余 15:00:00/);
+  assert.match(text,/精确护镜\(1阶\) · 剩余 100 毫秒/);
+  assert.doesNotMatch(text,/剩余 00:00:01/);
+ };
+ check(f.text());assert.ok(f.input('bound-lens').disabled);
+ const sent=f.click('confirm');
+ check(f.dialogs[0]);f.calls[0].resolve();await sent;
+ f.show(idle({history:[{id:'deal-1',revision:5,at:1000,sides}]}));
+ check(f.text());
 });
 
 test('private receipts, old requests, closed trades and character switches stay isolated',async()=>{

@@ -99,7 +99,7 @@ def _editions(folder, extra=None):
             diff = json.loads(go(*flags,str(folder/'new.catalog')))
             assert diff['from']==output['new']['id'] and diff['to']==pub['id']
             assert diff['changed']==['companions','extension']
-            assert pub['counts']==dict(output['new']['counts'],recipes=129 if extra else 121)
+            assert pub['counts']==dict(output['new']['counts'],recipes=131 if extra else 121)
             companions = pub['catalog']['companions']
             assert '232' not in companions['cores'] and '232' in companions['pets']
             assert [5,113,232,0,0,200] in companions['recipes']

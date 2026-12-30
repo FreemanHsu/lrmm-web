@@ -6,7 +6,11 @@ import json
 from .lab import CONTENT, ROOT
 
 CATALOG = ROOT/'server/content/v010.json'
-HEAD_CONTENT = '2442f5ffd93d1dd0daf2b493aded5780f19a36db5badf27272c98f6d2a8d6808'
+HEAD_CONTENT = 'ddeebb3b4fdb719959468209278cff4227d11a095e444aa4c0ae5a9ce7a22854'
+PHASE_19 = 'c2ffc4308d8c6bc1a328c7b558ed888266b0eb903ba778598f0c8f28d1492022'
+PHASE_18 = 'e7626c9c721f11eac13c7f6776cec1f3d45f901a8c7149e81e6ff8378c466556'
+PHASE_17 = '7d411868069c0a0991daeaef81d24acf0ba6e6bed81a3258e357ff1f909117cd'
+PHASE_16 = '2442f5ffd93d1dd0daf2b493aded5780f19a36db5badf27272c98f6d2a8d6808'
 PHASE_16_AB = '9b6b7a552fa8a33c5506d397fc8b9cdbee737dfc37ab90289b9f318e016183be'
 PHASE_15 = '2ab45d5647b2383ccc7d5f13995e83347e2747b5264a3595fbca6a5fa5129563'
 PHASE_14 = '81b85b12e8f5e88ae924b6ffd4d370671a4d8807a512c3f703e70a6d585238b1'
@@ -18,6 +22,86 @@ def fingerprint(catalog):
     return sha256(json.dumps(catalog, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
 
 
+ITEMS_18 = {170, 358, 359, 360, 362, 806, 807, 808, 3316, 3704, 3705,
+            4366, 4367, 4368, 4370, 4374, 4375, 4376, 4379, 4381,
+            5910, 5921, 8115, 8178, 8593, 8617, 8618, 8620}
+
+
+QUESTS_20 = [3, 4, 5, 6, 7, 109, 132, 133, 140, 141, 142, 143, 144, 145]
+ITEMS_20 = {361, 363, 364, 365, 366, 367, 875, 876, 4410, 4411,
+            4419, 4420, 4421, 4422, 4423, 4435, 4436}
+
+
+def strip_story(prior):
+    cat = prior['catalog']
+    assert cat['save_profile'] == 'story20-v1'
+    cat['save_profile'] = 'town19-v1'
+    story = cat.pop('story')
+    assert fingerprint(story) == '1a73ad9e31710d5fdb67d9bfa8dac668cd09f13fbeb435697b0292383dac8d38'
+    assert len(story['stations']) == 20
+    assert [q['id'] for q in cat['quests'][-14:]] == QUESTS_20
+    del cat['quests'][-14:]
+    assert not {q['id'] for q in cat['quests']}.intersection(QUESTS_20)
+    prior['counts']['quests'] -= 14
+    for k in ITEMS_20:
+        del cat['market']['items'][str(k)], cat['market']['effects'][str(k)]
+    prior['counts']['items'] -= len(ITEMS_20)
+    seen = {}
+    for row in cat['encounters']:
+        drops = row['Drops']
+        if drops and drops[-1][0] in ITEMS_20:
+            k, pct = drops.pop()
+            key = row['Zone'], row['Kind'], k, pct
+            seen[key] = seen.get(key, 0) + 1
+            row['Drops'] = drops or None
+        assert not any(k in ITEMS_20 for k, _ in drops or ())
+    assert seen == {('002',272,363,20):45, ('052',259,365,20):40, ('050',77,367,20):80,
+                    ('161',254,4410,30):25, ('050',327,4411,20):5, ('015',497,4436,20):5}
+
+
+def strip_town(prior):
+    cat = prior['catalog']
+    assert cat['save_profile'] == 'town19-v1'
+    cat['save_profile'] = 'items18-v1'
+    assert len(cat.pop('town')) == 85
+    assert set(cat.pop('homes')) == {'057','059','060','063','067','111'}
+    scroll = cat['market']['items']['8593']
+    assert scroll['description'] == '返回已设置的复活位置，在村内也可使用'
+    scroll['description'] = '返回马吉利塔出生点，在村内也可使用'
+
+
+def strip_items(prior):
+    cat = prior['catalog']
+    assert cat.pop('save_profile') == 'items18-v1'
+    passages = cat.pop('passages')
+    assert len(passages) == 11 and sum(len(p['choices']) for p in passages.values()) == 56
+    assert cat['companions'].pop('mix_book') == {'item':3316, 'percent':130, 'attempt':1}
+    market = cat['market']
+    assert {k:len(v) for k,v in market.pop('regional').items()} == {
+        '057':17, '059':4, '060':4, '063':4, '111':3}
+    assert market.pop('expedition') == {'3316':1, '8115':10, '8593':99}
+    assert market.pop('absolute_lifetime_ms') == {'8178':86400000}
+    for kind in ITEMS_18:
+        del market['items'][str(kind)], market['effects'][str(kind)]
+    for kind in ('5910', '5921'):
+        del market['enhancement']['steps'][kind]
+    prior['counts']['items'] -= len(ITEMS_18)
+    changed = 0
+    for row in cat['encounters']:
+        drops = row['Drops']
+        if not drops:
+            continue
+        # Both blessing items have earlier independent sources on the same maps.
+        extra = {('017', 93):178, ('002', 29):180}.get((row['Zone'], row['Kind']))
+        cut = len(drops)
+        while cut and (drops[cut-1][0] in ITEMS_18 or drops[cut-1][0] == extra):
+            cut -= 1
+        if cut != len(drops):
+            changed += 1
+            row['Drops'] = drops[:cut] or None
+    assert changed == 979
+
+
 def prior_edition(publication):
     """Restore reviewed 015 deltas on a copy, including for extension fixtures."""
     assert publication['id'] == fingerprint(publication['catalog'])
@@ -25,6 +109,33 @@ def prior_edition(publication):
     catalog = prior['catalog']
     companions = catalog['companions']
     extension = catalog['extension']
+    strip_story(prior)
+    if publication['id'] == HEAD_CONTENT:
+        assert fingerprint(catalog) == PHASE_19
+        assert prior['counts']['items'] == 430 and prior['counts']['quests'] == 80
+    strip_town(prior)
+    if publication['id'] == HEAD_CONTENT:
+        assert fingerprint(catalog) == PHASE_18
+    strip_items(prior)
+    if publication['id'] == HEAD_CONTENT:
+        assert fingerprint(catalog) == PHASE_17
+    assert companions.pop('individual_protection') is True
+    assert companions.pop('timed_gear') == {'3306': 54000000}
+    assert [v['quest'] for v in companions['books'][-2:]] == [-10, -11]
+    del companions['books'][-2:]
+    for row in ([208, 21, 269, 0, 0, 260], [257, 216, 259, 0, 0, 300]):
+        assert extension['Recipes'].count(row) == companions['recipes'].count(row) == 1
+        extension['Recipes'].remove(row)
+        companions['recipes'].remove(row)
+    assert catalog['market']['items'].pop('3306')['limit'] == 1
+    assert catalog['market']['effects'].pop('3306') == [dict(str=0,dex=0,aim=0,luck=0,hp=0,mp=0),0]
+    prior['counts']['items'] -= 1
+    sites = [e for e in catalog['encounters'] if (e['Zone'], e['Kind']) == ('015', 231)]
+    assert len(sites) == 20
+    for e in sites:
+        assert e['Drops'].pop() == [3306, 5]
+    if publication['id'] == HEAD_CONTENT:
+        assert len(companions['recipes']) == 128 and fingerprint(catalog) == PHASE_16
     assert [v['quest'] for v in companions['books'][-7:]] == list(range(-3,-10,-1))
     del companions['books'][-7:]
     assert len(companions.pop('techniques')) == 10

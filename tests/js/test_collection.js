@@ -80,11 +80,83 @@ test('a late directory reply cannot replace a newer one',async()=>{
  assert.deepEqual(dex.guide,[2]);
 });
 
+test('unknown peer labels share one public directory without collecting the species',async()=>{
+ const {RemakePets}=require('../../web/src/gameplay/pets.js');
+ const dex=Object.create(Collection.prototype),replies=[];
+ const data={names:{2:'黑球球'},dex:{pets:[2],recipes:[]}};
+ const pets=Object.assign(Object.create(RemakePets.prototype),{data,dex});
+ Object.assign(dex,{game:{net:{request(key){
+  assert.equal(key,'pet-guide');return new Promise(done=>replies.push(done));
+ }}},data,panel:{open:false},draw(){assert.fail('closed guide changed')}});
+ const peer={mine:false,owner:'同伴',kind:53,hp:12};
+ const own={...peer,mine:true,slot:1};
+ const dead={...peer,hp:0};
+ dex.observe([own,dead,{...peer,kind:2}]);
+ assert.equal(replies.length,0);
+ const pending=dex.observe([peer]);
+ dex.observe([peer]);dex.observe([{...peer,kind:101}]);
+ assert.equal(replies.length,1);
+ assert.equal(pets.tag(peer),'同伴的宠物 · 宠物 #53');
+ replies[0]({pets:[{kind:53,name:'奶嘴鹰'},{kind:101,name:'拳击兔'}]});await pending;
+ assert.equal(pets.tag(peer),'同伴的宠物 · 奶嘴鹰');
+ assert.equal(pets.tag({...peer,kind:101}),'同伴的宠物 · 拳击兔');
+ assert.equal(pets.tag({...peer,kind:2}),'同伴的宠物 · 黑球球');
+ assert.equal(pets.tag(own),'宠2 · 宠物 #53');
+ assert.equal(pets.tag(dead),'同伴的宠物 · 待复活');
+ dex.observe([peer]);assert.equal(replies.length,1);
+ assert.deepEqual(data,{names:{2:'黑球球'},dex:{pets:[2],recipes:[]}});
+});
+test('a failed background lookup stays quiet and the directory can retry manually',async()=>{
+ const dex=Object.create(Collection.prototype),replies=[];
+ Object.assign(dex,{game:{net:{request(){return new Promise((resolve,reject)=>replies.push({resolve,reject}))}}},
+  data:{names:{}},panel:{open:true},kind:{value:'recipes'},list:{replaceChildren(){assert.fail('recipe view changed')}}});
+ const peer={kind:101,hp:8};
+ const pending=dex.observe([peer]);
+ replies[0].reject(new Error('offline'));await pending;
+ dex.observe([peer]);assert.equal(replies.length,1);
+ let draws=0;
+ dex.kind.value='sources';dex.draw=()=>draws++;
+ const manual=dex.load();
+ replies[1].resolve({pets:[{kind:101,name:'拳击兔'}]});await manual;
+ assert.equal(draws,1);
+ assert.equal(dex.publicNames.get(101),'拳击兔');
+});
+test('switching characters invalidates an unresolved peer lookup and its cache',async()=>{
+ const dex=Object.create(Collection.prototype),replies=[];
+ const field={replaceChildren(){}};
+ Object.assign(dex,{game:{net:{request(){return new Promise(done=>replies.push(done))}}},
+  journal:{reset(){}},lineage:{},panel:{open:false},filter:{},list:field,volumes:field,hint:{},title:{},read:{},progress:{},data:{names:{}}});
+ const peer={kind:53,hp:12};
+ const old=dex.observe([peer]);
+ dex.clear();dex.data={names:{}};
+ const next=dex.observe([peer]);
+ replies[0]({pets:[{kind:53,name:'旧'}]});await old;
+ assert.equal(dex.publicNames,null);
+ replies[1]({pets:[{kind:53,name:'奶嘴鹰'}]});await next;
+ assert.equal(dex.publicNames.get(53),'奶嘴鹰');
+ dex.clear();assert.equal(dex.publicNames,null);
+});
 test('the field guide distinguishes a companion interval from XP earned by hunting its species',()=>{
  const row={kind:208,name:'变异邦迪',race:1,level:16,pet_reach:2,pet_interval_ms:1200,practice_xp:182,
   core_rate:40,core_pity:25,sites:[{map:'006',cell:[58,41],count:10}]};
  assert.match(sourceDetail(row,0),/作为宠物 · 普攻 2 格 · 基础间隔 1.2 秒[\s\S]*至少得 182 经验/);
  assert.doesNotMatch(sourceDetail({...row,core_pity:0,sites:[]},0),/至少得/);
+});
+
+test('the 145 + 145 direction needs two different unprotected eagles at level 50',()=>{
+ const {directions,eligiblePair}=require('../../web/src/gameplay/collection.js');
+ const recipe={kind:271,race:3,main:145,sub:145,main_level:50,sub_level:50};
+ const a={kind:145,id:'a',level:50,place:'pocket',slot:0,hp:10};
+ const b={...a,id:'b',slot:1};
+ const data={dex:{recipes:[recipe]},list:[a]};
+ assert.deepEqual(directions(data,9),[]);
+ for(const unavailable of [{level:49},{protected:true},{petrified:true},{gear:{kind:1330}},{place:'team'}]){
+  data.list=[{...b,...unavailable},a];
+  assert.deepEqual(directions(data,9),[]);
+ }
+ data.list=[b,a];
+ assert.deepEqual(eligiblePair(data,recipe),['a','b']);
+ assert.deepEqual(directions(data,9),[recipe]);
 });
 
 test('status filters never infer a recipe or suggest the same individual twice',()=>{
@@ -97,6 +169,13 @@ test('status filters never infer a recipe or suggest the same individual twice',
  assert.deepEqual(directions(data,2),[]);
  assert.deepEqual(eligiblePair(data,match),['a','b']);
  assert.equal(eligiblePair(data,{...match,sub:197}),undefined);
+ const spare={...p,id:'spare',slot:8,bound:true};
+ data.names={197:'大头鹰',193:'绿叶宝宝',137:'博士鹰'};
+ data.list=[{...p,protected:true},q,spare];
+ assert.deepEqual(eligiblePair(data,match),['spare','b']);
+ assert.match(recipeDetail(data,'197+193'),/口袋3 Lv.11 已保护、口袋9/);
+ data.list=[p,{...q,protected:true}];
+ assert.deepEqual(directions(data,9),[]);
  for(const patch of [{petrified:true},{level:10},{gear:{kind:1330}},{hp:0},{place:'team'}]){
   data.list=[p,{...q,...patch}];assert.deepEqual(directions(data,9),[]);
  }

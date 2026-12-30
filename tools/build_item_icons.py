@@ -40,4 +40,6 @@ def build(client, base):
     out = base / 'ui'
     out.mkdir(exist_ok=True)
     (out / 'items.png').write_bytes(png(atlas))
+    from town_assets import shelf_icons
+    css.extend(shelf_icons(out, data, frames))
     (out / 'items.css').write_text('\n'.join(css) + '\n')

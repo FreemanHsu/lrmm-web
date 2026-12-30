@@ -11,16 +11,11 @@ import (
 
 func direction(main, sub int) string { return fmt.Sprintf("%d+%d", main, sub) }
 
-// Discovery follows possession, not speculative client combinations. Pair
-// knowledge survives consuming, selling, or storing either parent.
+// Only possession and earned progress can trigger automatic discovery.
+// Pair knowledge survives consuming, selling, or storing either parent.
 func Discover(a *store.Assets) {
 	a.RememberRoster()
-	if a.MixSkill > 0 {
-		learn(a, 25, 121)
-	}
-	if a.Grants["quest:2"] {
-		learn(a, 193, 177)
-	}
+	a.RememberProgressRecipes()
 }
 
 type discovery struct {

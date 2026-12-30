@@ -103,4 +103,28 @@ func TestGroupMoveInputAndOwnership(t *testing.T) {
 	if !l.pet(mine).Moving || l.motion.Moving || s.leases[second].pet(foreign).Moving {
 		t.Fatal("incorrect team")
 	}
+	// Set the normal all-party order, then submit real movement and
+	// follow requests. Only accepted orders may override it.
+	l.target = "previous"
+	r.Action, r.Members, r.Target = "pet_move", nil, foreign
+	r.InputSeq++
+	check(t, send(), 422, "BLOCKED")
+	if l.target != "previous" {
+		t.Fatal("foreign move cancelled attack")
+	}
+	x = 93
+	r.InputSeq++
+	r.Target = mine
+	check(t, send(), 200, "")
+	l.follow()
+	if l.target != "" || l.trails[mine].Target != (maps.Cell{x, y}) {
+		t.Fatal("attack overrode manual destination")
+	}
+	l.target = "next"
+	v := l.assets.Version
+	follow := Request{Epoch: l.state.Epoch, Version: l.state.Version, EntryGeneration: l.state.EntryGeneration, AssetVersion: &v, RequestID: nonce(), Action: "pet_follow", Target: mine}
+	check(t, s.Action(ctx, token, "/api/game", follow), 200, "")
+	if l.target != "" || l.trails[mine].alone {
+		t.Fatal("recall did not cancel full-party pursuit")
+	}
 }

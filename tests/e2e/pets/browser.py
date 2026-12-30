@@ -134,9 +134,11 @@ def hunt(p,kind,limit=15):
             battle.rest(p)
         find_patrol(p,kind,route)
         before=battle.xp(p)
+        ground=p.locator('#drop-list option').evaluate_all('rows => rows.map(o => o.value)')
         battle.victory(p,battle.attack(p,kind))
         assert battle.xp(p)>before,('uncredited fight',kind,n)
         p.wait_for_timeout(300)
+        battle.wait_for_auto(p, ground)
         for r in roster(p):
             if int(r['kind'])==kind and r['id'] not in prior:
                 assert r['place']=='pocket' and r['state']=='石化' and r['hp']==r['maxHp']
@@ -181,6 +183,82 @@ def mix(p,x,y,lose=False):
         assert after==before
     record('mix',preview=preview,recovered=lose,result=receipt['result'],before=balance,after=market.gold(p))
     return product
+
+
+def peer_label(p,owner,name):
+    """Compare the blue pixels of the displayed label with Chrome's own glyphs.
+
+    The reference stays offscreen. Score the species separately so the long
+    shared owner prefix alone cannot pass for another pet or a numeric fallback.
+    """
+    return p.wait_for_function("""([owner,name])=>{
+        const c=document.querySelector('#world'),w=c.width,h=c.height;
+        const scene=c.getContext('2d').getImageData(0,0,w,h).data;
+        const ref=new OffscreenCanvas(320,32).getContext('2d');
+        const label=owner+'的宠物 · '+name;
+        ref.font='bold 16px system-ui';ref.textAlign='center';
+        ref.fillText(label,160,23);
+        const ink=ref.getImageData(0,0,320,32).data;
+        const split=160+ref.measureText(label).width/2-ref.measureText(name).width;
+        const prefix=[],species=[];
+        for(let i=0;i<ink.length;i+=4){
+            if(ink[i+3]<235)continue;
+            const x=i/4%320,y=Math.floor(i/1280);
+            (x<split?prefix:species).push(4*(y*w+x));
+        }
+        if(!prefix.length||!species.length)return false;
+        // Nearly opaque interiors of the #90dcff strokes, excluding the outline.
+        const blue=i=>Math.abs(scene[i]-144)<24&&Math.abs(scene[i+1]-220)<24&&scene[i+2]>231;
+        const score=(start,mask)=>mask.filter(offset=>blue(start+offset)).length/mask.length;
+        const anchor=species[Math.floor(species.length/2)];
+        for(let i=0;i<scene.length;i+=4){
+            if(!blue(i))continue;
+            const start=i-anchor,tail=score(start,species);
+            if(tail<.9)continue;
+            const head=score(start,prefix);
+            if(head>=.9)return {owner:head,species:tail};
+        }
+        return false;
+    }""",arg=[owner,name],polling=200).json_value()
+
+
+def summon_unknown(a,b,owner_id,product):
+    # The first three pets use default names (2 and 85). Only the newly
+    # mixed kind 53 is absent from B's private book when A summons it.
+    walk_to(b,(96,110))
+    world.wait(b,peers=1,**{'peer-pets':1})
+    before=world.reset(b)['world']
+    world.wait(b,peers=1,**{'peer-pets':1})
+    private=before['game']['pets']
+    assert not private['list'] and not private['dex']['pets'] and '53' not in private['names']
+    owner=before['entities'][owner_id]
+    assert [r['kind'] for r in owner['pets']]==[2]
+    calls=[]
+
+    def observe(req):
+        if req.url in (ui.BASE+'/api/pet-guide',ui.BASE+'/api/game'):
+            calls.append((req.method,req.url))
+
+    b.on('request',observe)
+    try:
+        with b.expect_response(ui.BASE+'/api/pet-guide') as guide:
+            pet(a,product['id'],'team',0)
+        world.wait(b,peers=1,**{'peer-pets':2})
+        assert guide.value.status==200 and guide.value.request.method=='GET'
+        assert [r['name'] for r in guide.value.json()['pets'] if r['kind']==53]==['奶嘴鹰']
+        pixels=peer_label(b,owner['name'],'奶嘴鹰')
+        ui.shot(b,'peer-undiscovered-53')
+        assert calls==[('GET',ui.BASE+'/api/pet-guide')],calls
+    finally:
+        b.remove_listener('request',observe)
+    after=world.reset(b)
+    world.check_public(after,owner_id)
+    others=after['world']['entities'][owner_id]['pets']
+    assert len(others)==2 and all(set(r)=={'id','kind','slot','level','hp','max_hp','cell','target','moving'} for r in others)
+    assert [r['id'] for r in others if r['kind']==53 and r['hp']>0]==[product['id']]
+    current=after['world']['game']['pets']
+    assert all(current[k]==private[k] for k in ('list','dex','names','pity')) and not roster(b)
+    record('undiscovered peer pet',kind=53,name='奶嘴鹰',pixels=pixels,guide_gets=len(calls),private_unchanged=True)
 
 
 def restart(pages,ids,art):
@@ -287,9 +365,9 @@ def run(browser):
         if product:break
         product=mix(a,ball,rabbit)
     assert product
-    pet(a,product['id'],'team',0)
     world.nav(b,'057')
     world.wait(b,map='057',moving='false')
+    summon_unknown(a,b,ids[0],product)
     restart(pages,ids,ART)
 
 

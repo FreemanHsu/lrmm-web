@@ -134,6 +134,16 @@ func TestStaticScope(t *testing.T) {
 	if err := json.Unmarshal(classicFiles, &classic); err != nil || len(classic["npc-assets.js"]) != 64 || len(classic["ui/npcwin.png"]) != 64 {
 		t.Fatal("missing NPC or interface assets")
 	}
+	for _, id := range []int{1, 2, 3, 4, 5, 6, 7, 104, 105, 106, 109, 132, 133, 138, 139, 140, 141, 142, 143, 144, 145} {
+		if len(classic[fmt.Sprintf("ui/qu%04d.png", id)]) != 64 {
+			t.Fatalf("missing quest log card %d", id)
+		}
+	}
+	for _, name := range []string{"QTabBarGQHighLight", "QTabBarWQHighLight"} {
+		if len(classic["ui/"+name+".png"]) != 64 {
+			t.Fatalf("missing quest log tab %s", name)
+		}
+	}
 	if len(s.grids) != 81 || len(s.digests) != 245+318+2+2+len(classic) || len(s.digests["map-bgm/0.mp3"]) != 64 || len(s.digests["map-bgm/6.mp3"]) != 64 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
 		t.Fatal("incomplete movement or asset manifest")
 	}
@@ -149,6 +159,18 @@ func TestStaticScope(t *testing.T) {
 		}
 	}
 	site := s
+	for path, want := range map[string]int{
+		"appearance/dye-1-9-23017.png": 200, "appearance/dye-2-0-22176.png": 200,
+		"character-creation/type3-head8569-rgb565.png": 200,
+		"appearance/dye-1-5-23017.png":                 404, "appearance/dye-0-1-8569.png": 404,
+		"character-creation/type3-head23016-rgb565.png": 404,
+	} {
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, httptest.NewRequest("GET", "/"+path, nil))
+		if w.Code != want || (len(s.digests[path]) == 64) != (want == 200) {
+			t.Errorf("unexpected dye scope %s: %d", path, w.Code)
+		}
+	}
 	files := site.Files()
 	if !slices.Contains(files, "src/main.js") || !slices.Contains(files, "styles/game.css") ||
 		!slices.Contains(files, "assets/map-bgm/0.mp3") || slices.Contains(files, "map-bgm/0.mp3") {
@@ -260,7 +282,7 @@ func TestPostgresBrowserContract(t *testing.T) {
 		t.Fatal("missing stream")
 	}
 	rd.ReadString('\n')
-	event := func(id string, kind string) {
+	event := func(id string, kind string) session.Event {
 		t.Helper()
 		frame, _ := rd.ReadString('\n')
 		line, _ := rd.ReadString('\n')
@@ -269,6 +291,7 @@ func TestPostgresBrowserContract(t *testing.T) {
 		if frame != "id: "+id+"\n" || end != "\n" || json.Unmarshal([]byte(strings.TrimPrefix(line, "data: ")), &e) != nil || e.ID != e.State.LastEventID || e.Type != kind || e.Version != e.ID {
 			t.Fatalf("bad event %s", id)
 		}
+		return e
 	}
 	call("state", nil, 200)
 	create := map[string]any{"epoch": epoch, "version": version, "selection_id": list, "request_id": "lost", "slot": 0, "template": "1", "name": randomID()}
@@ -309,11 +332,26 @@ func TestPostgresBrowserContract(t *testing.T) {
 	if menu["near"] != false || menu["target"] != "shop" || menu["branch"] != "" || menu["revision"] == nil || len(menu) != 5 {
 		t.Fatal("invalid NPC menu", menu)
 	}
+	checkContact := func(id string, acknowledged map[string]any) {
+		t.Helper()
+		game := event(id, "world").State.World["game"].(map[string]any)
+		c := game["contact"].(map[string]any)
+		if game["contact_seq"] != acknowledged["revision"] || len(c) != len(acknowledged) {
+			t.Fatal("unmatched contact projection")
+		}
+		for k, v := range acknowledged {
+			if c[k] != v {
+				t.Fatal("contact projection", k)
+			}
+		}
+	}
+	checkContact("5", menu)
 	dialog["action"], dialog["branch"], dialog["contact_revision"] = "choose", "buy", menu["revision"]
 	selected := call("npc", dialog, 200)
 	if selected["revision"] == menu["revision"] || selected["branch"] != "buy" {
 		t.Fatal("unconfirmed selection", selected)
 	}
+	checkContact("6", selected)
 	order := map[string]any{"epoch": epoch, "entry_generation": 1, "version": 4, "asset_version": 0,
 		"action": "buy", "request_id": "remote", "contact_revision": selected["revision"]}
 	if call("game", order, 409)["code"] != "TOO_FAR" {
@@ -322,6 +360,11 @@ func TestPostgresBrowserContract(t *testing.T) {
 	dialog["action"], dialog["branch"], dialog["contact_revision"] = "close", "", selected["revision"]
 	if call("npc", dialog, 200)["closed"] != true || call("game", order, 409)["code"] != "STALE_NPC" {
 		t.Fatal("NPC selection not retired")
+	}
+	closed := event("7", "world").State.World["game"].(map[string]any)
+	if closed["contact"] != nil || closed["contact_seq"].(float64) <= selected["revision"].(float64) ||
+		closed["economy"].(map[string]any)["counter"] != nil {
+		t.Fatal("contact or personal quote retained after closure")
 	}
 	logout := map[string]any{"epoch": epoch, "version": 4, "entry_generation": 1, "request_id": "leave"}
 	if call("logout", logout, 200)["revoked"] != true {

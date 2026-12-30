@@ -8,7 +8,7 @@ const errors={
  GUILD_DENIED:'当前职务无此权限。', GUILD_STATE:'公会关系已变化。', STALE_GUILD:'名单已更新，请重新选择。', GUILD_NAME_TAKEN:'已有同名公会。',
  GUILD_NAME:'公会名称须为 2 至 12 个字母、汉字或数字。', GUILD_TARGET:'未找到符合条件的角色。', TRADE_STALE:'交易已结束或报价已变化，请重新核对。', TRADE_BUSY:'一方已在交易中。', TRADE_RANGE:'请在同一地图三格内停下再交易。',
  INVALID_TRADE:'请核对双方报价，至少一方需提供资产。', BOUND_MISMATCH:'绑定与可交易物品不能合堆。', BOUND_ASSET:'绑定资产仅限本人使用。',
- PET_EQUIPPED:'请先卸下宠物装备。', NOT_IN_POCKET:'请先收回口袋。', PARTY_STALE:'队伍已变化，请重新选择。', PARTY_FULL:'队伍已满，包括离线保留席位。',
+ NO_GLASSES_SLOT:'精确护镜需要由口袋中存活的合成宠穿戴。', PET_PROTECTED:'已保护，不能用于合成或交易。可在 T 窗解除保护。', CONFIRM_UNPROTECT:'请先确认解除个体保护。', PARTY_STALE:'队伍已变化，请重新选择。', PARTY_FULL:'队伍已满，包括离线保留席位。',
  PARTY_BUSY:'对方已在队伍中或有待处理的邀请。', PARTY_RANGE:'只能邀请同图玩家或在线好友。',
  PARTY_INVITE:'邀请已失效，请重新邀请。',
  SOCIAL_TARGET:'请核对对方的完整角色名。',SOCIAL_DENIED:'对方拒收消息或你没有该频道的权限。',
@@ -18,11 +18,20 @@ const errors={
  INVALID_SKILL:'未知技能。', SKILL_MAX:'技能已满级。', NO_SKILL_POINTS:'技能点不足。', SKILL_UNLEARNED:'请先学习该技能。',
  CAST_BUSY:'正在施法。', SKILL_COOLDOWN:'技能还在冷却。', INVALID_PET:'请选择出战宠物。', INSUFFICIENT_MP:'魔法不足。',
  QUEST_STATE:'任务阶段已变化，请核对任务簿。', QUEST_PREREQUISITE:'请先完成前置任务。', QUEST_MATERIAL:'任务材料不足。',
+ CONFIRM_QUEST:'请核对任务详情，确认后再办理。', QUEST_CLASS:'仅限波伊接取这项任务。',
+ QUEST_PET:'请选择口袋中未保护、未装备的指定石化核心。', QUEST_PET_COUNT:'口袋中只能有一只飞天龙，请先将其余同种宠物存入仓库。',
  TOO_FAR:'距离太远，请靠近至 5 格内。', DROP_GONE:'物品已被拾取或消失。', PROTECTED:'物品仍在归属保护期。',
  NO_POINTS:'没有可用属性点。', ALREADY_CLAIMED:'这份奖励已领取。', STALE_ASSETS:'资产已变更，请核对最新数值。',
  INVALID_ACTION:'无法执行此操作。', INVALID_AMOUNT:'请核对数量与可用余额。', INVALID_SLOT:'目标格不合适，请重新选择。',
  VAULT_FULL:'仓库已满。', WRONG_TEMPLATE:'角色无法使用这件装备。', LEVEL_LOW:'等级不足。', ALREADY_FULL:'当前已满，无需补充。',
- ALREADY_HOME:'你已经在城内。', STALE_QUOTE:'报价已过期，请重新查看。', PRICE_CHANGED:'单价或总价已变，请重新核对。',
+ ALREADY_HOME:'已在回城地点，无需使用回城卷。', STALE_QUOTE:'报价已过期，请重新查看。', PRICE_CHANGED:'单价或总价已变，请重新核对。',
+ CONFIRM_FULL:'已经补满。如仍要消耗一瓶，请先确认。', ITEM_COOLDOWN:'该药还在冷却，主人与出战宠物共用同种药的间隔。',
+ CONFIRM_RETURN:'请先确认回城地点与卷轴。', CONFIRM_DYE:'请先核对发色与消耗。', CONFIRM_EXPIRE:'请先确认清除过期物品。',
+ PASS_HELD:'背包或仓库中已有有效的废墟通行证。',
+ PASS_EXPIRED:'废墟通行证已过期，请核对背包。', PASS_REQUIRED:'请将有效的废墟通行证放在背包中。',
+ RING_REQUIRED:'背包中缺少传送戒指。', CONFIRM_PASSAGE:'请先向传送人确认目的地。',
+ NOT_EXPIRED:'物品仍在有效期内。', MIX_BOOK_UNAVAILABLE:'仅首次合成且成功率未达 100% 时可用合成之书。',
+ PET_NOT_TEAM:'请选择一只存活的出战宠物。', NOT_PETRIFIED:'请选择口袋里的石化宠物。',
  CONFIRM_RARE:'出售稀有或强化物品须再次确认。', INSUFFICIENT_GOLD:'金币不足。', GOLD_OVERFLOW:'余额将超出上限。',
  PET_DEAD:'宠物待复活。', PET_ALIVE:'宠物仍然存活。', PET_EQUIPPED:'请先卸下宠物装备。', PET_STORED:'请先从仓库取出宠物。',
  NO_ITEM:'背包中缺少所需物品。', NO_RECIPE:'该方向没有开放的配方。', CONFIRM_MIX:'请核对素材与费用后确认。',
@@ -57,12 +66,25 @@ function validWorld(w){
 }
 const natural=n=>Number.isSafeInteger(n)&&n>=0;
 const decimal=n=>typeof n==='string'&&/^(0|[1-9]\d*)$/.test(n);
+function validSupplies(e){
+ if(e.now_ms!==undefined&&!natural(e.now_ms))return false;
+ const timers=e.medicine_ready;
+ if(timers!==undefined&&(!timers||typeof timers!=='object'||Array.isArray(timers)||
+    !Object.entries(timers).every(([k,t])=>e.items[k]?.medicine&&natural(t))))return false;
+ return Object.values(e.items).every(d=>{
+  if(!d||d.no_trade!==undefined&&typeof d.no_trade!=='boolean')return false;
+  if(d.dye_color!==undefined&&(!natural(d.dye_color)||!d.dye_color||d.dye_color>65535))return false;
+  const m=d.medicine;
+  return m===undefined||['hp','mp'].includes(m?.stat)&&natural(m.amount)&&m.amount>0&&natural(m.delay_ms);
+ });
+}
 function validEconomy(g){
  const e=g.economy;
  if(!e)return true;
- if(!decimal(e.bank)||!e.effective||!Array.isArray(e.vault)||!e.gear||!e.items)return false;
+ if(!decimal(e.bank)||!e.effective||!Array.isArray(e.vault)||!e.gear||!e.items||!validSupplies(e))return false;
  const item=i=>i&&typeof i.id==='string'&&i.id&&natural(i.kind)&&natural(i.qty)&&i.qty>0&&
   decimal(e.items[i.kind]?.sell)&&i.qty<=e.items[i.kind].limit&&
+  (i.kind===8178?i.qty===1&&natural(i.expires_at)&&i.expires_at>0:i.expires_at===undefined)&&
   natural(i.upgrade??0)&&(i.upgrade??0)<=10&&natural(i.misses??0)&&
   (!i.upgrade||e.items[i.kind].part&&i.qty===1)&&(!i.misses||i.upgrade>=7&&i.upgrade<10&&i.misses<5);
  const container=items=>items.length<=80&&items.every(i=>item(i)&&natural(i.slot)&&i.slot<80)&&
@@ -73,9 +95,24 @@ function validEconomy(g){
  if(new Set(owned.map(i=>i.id)).size!==owned.length)return false;
  const counter=n=>cell(n?.cell)&&typeof n.npc==='string'&&typeof n.near==='boolean'&&
   typeof n.quote==='string'&&natural(n.expires);
- return counter(e.storage)&&counter(e.shop)&&Array.isArray(e.shop.lines)&&
-  e.shop.lines.every(i=>natural(i.slot)&&e.items[i.kind]&&decimal(i.price))&&
-  new Set(e.shop.lines.map(i=>i.slot)).size===e.shop.lines.length;
+ const shelf=n=>Array.isArray(n.lines)&&n.lines.every(i=>natural(i?.slot)&&natural(i.kind)&&
+  e.items[i.kind]&&decimal(i.price)&&i.price!=='0')&&new Set(n.lines.map(i=>i.slot)).size===n.lines.length;
+ const t=e.counter;
+ return counter(e.storage)&&counter(e.shop)&&shelf(e.shop)&&
+  (t==null||counter(t)&&/^(merchant|clerk|maker):[1-9]\d*$/.test(t.npc)&&shelf(t)&&
+   t.npc===g.contact?.target&&t.revision===g.contact.revision&&t.near===g.contact.near);
+}
+function validContact(g){
+ const n=g.contact;
+ if(g.contact_seq===undefined)return n==null;
+ return natural(g.contact_seq)&&(n==null||
+  n.revision===g.contact_seq&&n.revision>0&&typeof n.target==='string'&&!!n.target&&
+  typeof n.branch==='string'&&typeof n.near==='boolean'&&natural(n.expires));
+}
+function validTraining(v){
+ const steps=s=>['main','sub','both'].every(k=>natural(s?.[k])&&s[k]<200);
+ return v===undefined||natural(v?.owner_required)&&v.owner_required>=1&&v.owner_required<=200&&
+  natural(v.rank)&&v.rank>=1&&v.rank<=7&&natural(v.mp)&&natural(v.next_mp)&&steps(v.next_level)&&steps(v.next_rank);
 }
 function validPets({game:g,pets=[],entities}){
  const d=g.pets;
@@ -86,7 +123,7 @@ function validPets({game:g,pets=[],entities}){
  for(const p of d.list){
   const slot=p.place+'-'+p.slot;
   if(!p.id||typeof p.id!=='string'||ids.has(p.id)||slots.has(slot)||!natural(p.slot)||!(p.slot<capacity[p.place])||
-     !natural(p.mix_count??0)||(p.mix_count??0)>65535||!natural(p.kind)||!natural(p.level)||!natural(p.xp)||!natural(p.bonus)||!natural(p.hp)||!natural(p.mp)||
+     (p.protected!==undefined&&typeof p.protected!=='boolean')||!natural(p.mix_count??0)||(p.mix_count??0)>65535||!natural(p.kind)||!natural(p.level)||!natural(p.xp)||!natural(p.bonus)||!natural(p.hp)||!natural(p.mp)||
      !Number.isInteger(p.iv??0)||Math.abs(p.iv??0)>8||!natural(p.max_hp)||!natural(p.max_mp)||p.hp>p.max_hp||p.mp>p.max_mp||!p.max_hp)return false;
   ids.add(p.id);slots.add(slot);
  }
@@ -100,14 +137,37 @@ function validPets({game:g,pets=[],entities}){
  });
  return visible(pets)&&pets.every(p=>d.list.some(q=>q.id===p.id&&q.place==='team'&&q.slot===p.slot&&q.kind===p.kind))&&
   Object.values(entities||{}).every(peer=>visible(peer.pets||[]))&&
-  d.previews.every(r=>ids.has(r.main)&&ids.has(r.sub)&&r.main!==r.sub&&natural(r.cost)&&natural(r.chance)&&r.chance<=100&&
+  d.previews.every(r=>validTraining(r.training)&&ids.has(r.main)&&ids.has(r.sub)&&r.main!==r.sub&&natural(r.cost)&&natural(r.chance)&&r.chance<=100&&
+   (r.book_rate_bp===undefined||natural(r.book_rate_bp)&&r.book_rate_bp<=10000)&&
    (!d.techniques||natural(r.rate_bp)&&r.rate_bp<=10000&&Math.floor(r.rate_bp/100)===r.chance&&
     Number.isInteger(r.tier)&&r.tier>=1&&r.tier<=10&&r.heritage?.level===r.level)&&typeof r.allowed==='boolean');
 }
-function validGame({game:g,player:p,monsters,drops}){
+function validStory(sites,map){
+ // Releases before the story projection omitted it. A present projection
+ // must be safe to iterate and index before any world or NPC code sees it.
+ if(sites===undefined)return true;
+ if(!Array.isArray(sites))return false;
+ const seen=new Set(),text=s=>typeof s==='string'&&!!s.trim();
+ for(const s of sites){
+  if(!s||!natural(s.person)||!s.person||seen.has(s.person)||!natural(s.id)||
+    s.key!=='story:'+s.id+':'+s.person||s.map!==undefined&&s.map!==map||
+    !cell(s.cell)||!cell(s.stand)||!text(s.name)||!text(s.label)||typeof s.near!=='boolean'||
+    !['look','start','finish','step'].includes(s.mode)||!s.id&&s.mode!=='look'||
+    s.mode==='step'&&!['ask','pick','read'].includes(s.step)||
+    !Array.isArray(s.pages)||!s.pages.length||!s.pages.every(p=>text(p?.text)&&text(p?.answer)))return false;
+  seen.add(s.person);
+ }
+ return true;
+}
+function storyVersion(body){
+ if(typeof body?.npc==='string'&&body.npc.startsWith('story:')){
+  return natural(body.asset_version)?body.asset_version+1:null;
+ }
+}
+function validGame({game:g,player:p,map,monsters,drops}){
  const list=(items,valid)=>Array.isArray(items)&&new Set(items.map(i=>i.id)).size===items.length&&
   items.every(i=>typeof i.id==='string'&&i.id&&natural(i.kind)&&valid(i));
- return g&&natural(g.version)&&natural(g.points)&&decimal(p.gold)&&decimal(p.experience)&&
+ return g&&validContact(g)&&validStory(g.story,map)&&natural(g.version)&&natural(g.points)&&decimal(p.gold)&&decimal(p.experience)&&
   natural(p.stats?.hp)&&natural(p.stats.mp)&&natural(g.max_hp)&&natural(g.max_mp)&&
   list(g.bag??[],i=>natural(i.slot)&&natural(i.qty)&&i.qty>0)&&validEconomy(g)&&
   list(monsters??[],i=>cell(i.cell)&&natural(i.hp)&&natural(i.max_hp))&&
@@ -140,7 +200,8 @@ function advance(s,message){
  if(s.ready&&e.state.ready&&s.world.game&&!(e.state.world?.game?.version>=s.world.game.version))throw Error('assets');
  if(s.ready&&e.state.ready&&s.entry_generation===e.entry_generation&&
     (e.state.world?.map!==s.world.map||e.state.world.player?.id!==s.world.player.id||
-     e.state.world.motion?.input_seq<s.world.motion?.input_seq))throw Error('entry');
+     e.state.world.motion?.input_seq<s.world.motion?.input_seq||
+     e.state.world.game?.contact_seq<s.world.game?.contact_seq))throw Error('entry');
  return checkState(e.state);
 }
 // Acknowledgement, applied effects and durable assets advance independently.
@@ -180,19 +241,56 @@ function combatFeedback(previous,next){
 }
 // A branch is selected explicitly. Opening a panel or receiving a quote
 // never sends an order or grants permission to write.
-function serviceFor(action,target,g,contact){
+function serviceFor(action,target,g,contact,npc,fields){
+ const selected=contact?.target;
+ const vault=[selected?.startsWith('clerk:')?selected:'storage','storage'];
  switch(action){
-  case 'buy': case 'sell':return ['shop',action];
-  case 'craft': case 'enhance':return ['shop','workshop'];
+  case 'buy': case 'sell':return [/^merchant:/.test(npc)?npc:'shop',action];
+  case 'craft': case 'enhance':
+   return [/^merchant:/.test(npc)||action==='craft'&&/^maker:/.test(npc)?npc:'shop','workshop'];
+  case 'expire_item':return g.economy?.vault?.some(i=>i.id===target)?vault:null;
   case 'pet_pocket': case 'pet_team':
-   return g.pets?.list?.some(p=>p.id===target&&p.place==='vault')?['storage','storage']:null;
-  case 'deposit': case 'withdraw': case 'bank_in': case 'bank_out': case 'pet_vault':return ['storage','storage'];
-  case 'pet_mix': case 'pet_revive': case 'pet_read':return [contact?.target==='assistant'?'assistant':'pet','pet'];
-  case 'quest_start': case 'quest_finish':return ['quest:'+target,'quest'];
+   return g.pets?.list?.some(p=>p.id===target&&p.place==='vault')?vault:null;
+  case 'pet_vault':return vault;
+  case 'deposit': case 'withdraw': case 'bank_in': case 'bank_out':
+   return [/^clerk:/.test(npc)?npc:'storage','storage'];
+  case 'pet_mix': case 'pet_revive': case 'pet_read':
+   if(selected?.startsWith('mixer:')&&(selected!=='mixer:42'||action==='pet_revive'))return [selected,'pet'];
+   return [selected==='assistant'?'assistant':'pet','pet'];
+  case 'quest_start': case 'quest_finish': case 'quest_step':{
+   if(action!=='quest_step'&&npc===undefined)return ['quest:'+target,'quest'];
+   const mode=action.slice(6);
+   const site=g.story?.find(s=>s.key===npc&&String(s.id)===target);
+   // A quest number alone cannot authorize a different branch at the same
+   // actor. The fruit return is the one alternative to picking on that page.
+   if(!site||site.mode!==mode||fields.confirm!==true||
+      mode==='step'&&site.step!==fields.key&&
+       !(site.step==='pick'&&npc==='story:140:320'&&fields.key==='return'))return [null,mode];
+   return [site.key,mode];
+  }
   case 'travel':return ['travel','travel'];
+  case 'passage':return [/^passage:/.test(npc)?npc:null,'to:'+target];
+  case 'journey':return [/^guide:/.test(npc)?npc:null,'to:'+target];
+  case 'set_home':return [/^home:/.test(npc)?npc:null,'home'];
  }
 }
+// The HTTP reply selects a revision. A stream snapshot can invalidate it,
+// but never opens a window on its own, even for the very same actor/branch.
+function activeContact(w,n){
+ if(!n||n.expires<=w.clock?.server_tick||w.player?.stats?.hp===0)return null;
+ const projected=w.game?.contact;
+ if(w.game?.contact_seq!==undefined){
+  if(projected?.revision!==n.revision||projected.target!==n.target||
+     projected.branch!==n.branch||projected.expires!==n.expires)return null;
+  return n.near&&!projected.near?null:projected;
+ }
+ const near=contactNear(w,n.target);
+ if(n.near&&near===false)return null;
+ return near&&!n.near?{...n,near:true}:n;
+}
 function contactNear(w,target){
+ if(target.startsWith('story:'))return !!w.game.story?.find(s=>s.key===target)?.near;
+ if(target.startsWith('passage:'))return w.game.passage?.target===target&&w.game.passage.near;
  if(target==='pet'||target==='assistant')return w.game.pets?.near;
  if(target==='travel')return w.travel?.near;
  if(target.startsWith('quest:'))return w.game.quests?.rows?.find(q=>'quest:'+q.id===target)?.near;
@@ -244,12 +342,16 @@ class RemakeConnection {
    }
   }
   const data=await response.json();
-  if(!response.ok)throw Object.assign(Error(errors[data.code]||'请求未完成，请核对状态。'),{status:response.status,code:data.code});
+  if(!response.ok){
+   const note=path==='trade'&&data.code==='FULL'?'一方背包已满，请腾出空格或调整双方报价。':errors[data.code];
+   throw Object.assign(Error(note||'请求未完成，请核对状态。'),{status:response.status,code:data.code});
+  }
   return data;
  }
  stop(){
   this.generation++;
   this.npcSequence++;
+  this.waitingContact?.finish();
   this.contact=null;
   try{root.CombatFeedback?.reset?.()}catch{}
   this.gameOp=null;
@@ -337,13 +439,12 @@ class RemakeConnection {
    this.npcSequence++;
    this.contact=null;
   }else if(this.contact){
-   const n=this.contact,near=contactNear(next.world,n.target);
-   if(n.expires<=next.world.clock?.server_tick||n.near&&near===false||next.world.player.stats?.hp===0){
-    this.npcSequence++;
-    this.contact=null;
-   }else if(near&&!n.near)this.contact={...n,near:true};
+   this.contact=activeContact(next.world,this.contact);
+   if(!this.contact)this.npcSequence++;
   }
   this.state=next;
+  const wait=this.waitingContact;
+  if(wait&&(wait.sequence!==this.npcSequence||next.world?.game?.contact_seq>=wait.revision))wait.finish();
   if(this.pending&&!this.busy){
    const found=next.receipts?.some(r=>r.request_id===this.pending);
    note=found?'已核对操作回执。':'未找到操作回执，请先核对当前角色列表。';
@@ -365,6 +466,7 @@ class RemakeConnection {
      op.id=body.request_id;
      op.source=source;
      op.readOnly=!!installation&&(source===legacy||!this.contentID||record.content!==this.contentID||record.schema!==this.schema);
+     if(op.readOnly)op.expectedStory=storyVersion(body);
      op.body=op.readOnly?null:body;
      break;
     }catch{}
@@ -381,7 +483,8 @@ class RemakeConnection {
   if(!this.connected||!s?.ready||this.busy)throw stale();
   if(action!=='open'&&(!this.contact||this.contact.target!==target||this.contact.revision!==revision))throw stale();
   const {epoch,entry_generation}=s,sequence=++this.npcSequence;
-  const contact_revision=action==='open'?0:revision;
+  this.waitingContact?.finish();
+  const prior=this.contact,contact_revision=action==='open'?0:revision;
   // Retire the old selection immediately, even when the response is lost.
   this.contact=null;
   let n;
@@ -389,6 +492,19 @@ class RemakeConnection {
    n=await this.request('npc',{epoch,entry_generation,action,target,branch,contact_revision});
   }catch(error){
    if(sequence!==this.npcSequence)throw stale();
+   // The sentry leaves the initial prompt open on a failed ticket check.
+   // Our dialog ends here. Retire only that exact unchosen prompt, without
+   // ever putting its authority back into the local selection.
+   if(action==='choose'&&target==='guide:1149'&&branch==='to:096'&&prior?.branch===''&&
+      error.status===409&&(error.code==='PASS_REQUIRED'||error.code==='PASS_EXPIRED')&&
+      this.state?.world?.game?.contact_seq===contact_revision&&activeContact(this.state.world,prior)){
+    try{
+     await this.request('npc',{epoch,entry_generation,action:'close',target,branch:'',contact_revision});
+    }catch(closeError){
+     if(sequence===this.npcSequence&&closeError.status===401)this.offline(closeError.message);
+    }
+    if(sequence!==this.npcSequence)throw stale();
+   }
    if(error.status===401)this.offline(error.message);
    if(error.code==='TOO_FAR')throw Object.assign(Error('请走近 NPC 再交谈。'),{code:error.code});
    throw error;
@@ -400,10 +516,19 @@ class RemakeConnection {
   }
   if(!n||n.target!==target||n.branch!==branch||!natural(n.revision)||n.revision<=contact_revision||
      !natural(n.expires)||n.expires<=this.state.world.clock?.server_tick||typeof n.near!=='boolean')throw stale();
-  // The final walking frame can arrive before the HTTP selection reply.
-  if(!n.near&&this.state!==s&&contactNear(this.state.world,target))n={...n,near:true};
-  this.contact=n;
-  return n;
+  // Wait for the corresponding stream publication (including a counter's
+  // actual lines). A newer selection or expiry may skip this revision.
+  if(this.state.world.game?.contact_seq<n.revision){
+   await new Promise(resolve=>{
+    const finish=()=>{clearTimeout(timer);this.waitingContact=null;resolve()};
+    const timer=setTimeout(finish,12000);
+    this.waitingContact={revision:n.revision,sequence,finish};
+   });
+  }
+  if(sequence!==this.npcSequence)throw stale();
+  this.contact=activeContact(this.state.world,n);
+  if(!this.contact)throw stale();
+  return this.contact;
  }
  // sessionStorage is scoped to this origin and tab. Keep only a credential-free
  // action for this character. On reload always query before offering a retry.
@@ -413,10 +538,10 @@ class RemakeConnection {
   const {epoch,version,entry_generation}=s,request_id=crypto.randomUUID();
   const body={...fields,epoch,version,entry_generation,asset_version:s.world.game.version,request_id,action};
   delete body.contact_revision;
-  const service=serviceFor(action,fields.target,s.world.game,this.contact);
+  const service=serviceFor(action,fields.target,s.world.game,this.contact,fields.npc,fields);
   if(service){
    const n=this.contact;
-   if(!n||n.target!==service[0]||n.branch!==service[1])return this.gameNote(errors.NPC_REQUIRED);
+   if(!activeContact(s.world,n)||n.target!==service[0]||n.branch!==service[1])return this.gameNote(errors.NPC_REQUIRED);
    if(!n.near||s.world.motion?.moving)return this.gameNote('请靠近至 NPC 3 格内，并停稳后再试。');
    body.contact_revision=n.revision;
   }
@@ -438,6 +563,7 @@ class RemakeConnection {
   const op=this.gameOp;
   if(!keep)try{sessionStorage.removeItem(op.source||op.key)}catch{}
   op.waiting=false;op.id=null;op.absent=false;op.body=null;op.readOnly=false;op.source=null;
+  delete op.expectedStory;
   this.gameNote(note);
  }
  async checkGame(submit=false){
@@ -450,8 +576,13 @@ class RemakeConnection {
   try{
    const r=body?await this.request('game',body):await this.request('operations/'+encodeURIComponent(op.id));
    if(this.gameOp!==op)return;
-   if(r.request_id!==op.id||!natural(r.version)||typeof r.result!=='string')throw Error('receipt');
+   // A newer stream snapshot can precede this reply. Compare with the
+   // submitted asset revision even on lookup or a read-only migration.
+   const expected=op.readOnly?op.expectedStory:storyVersion(op.body);
+   if(r.request_id!==op.id||!natural(r.version)||typeof r.result!=='string'||
+      expected!==undefined&&(r.version!==expected||!r.result.trim()))throw Error('receipt');
    this.finishGame(op.body?.action==='cast'?'':(body?'':'已核对 · ')+r.result);
+   return r;
   }catch(error){
    if(this.gameOp!==op)return;
    op.waiting=false;
@@ -460,8 +591,11 @@ class RemakeConnection {
     if(error.status>=400&&error.status<500){
      if((error.code==='STALE_NPC'||error.code==='NPC_REQUIRED')&&this.contact?.revision===body.contact_revision)this.contact=null;
      const message=error.code==='TOO_FAR'&&(body.npc||body.action.startsWith('pet_')||body.action.startsWith('quest_')||body.action==='travel')?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':
+      error.code==='PET_PROTECTED'&&body.action==='quest_finish'?'这只宠物已保护，不能交付。':
+      error.code==='DEAD'&&body.action.startsWith('quest_')?'请先复活角色，再与任务人物交谈。':
       error.code==='TOO_FAR'&&body.action==='pickup'?'请走到掉落物旁再拾取。':
-      error.code==='INVALID_TARGET'&&['attack','hero_attack','pet_attack','group_attack'].includes(body.action)?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
+      error.code==='INVALID_TARGET'&&(body.action==='pet_attack'||body.action==='group_attack'&&body.members?.[0]!=='hero')?'目标太远、有遮挡或已失效。按 T 核对首位宠物的射程，靠近后再试或重选目标。':
+      error.code==='INVALID_TARGET'&&['attack','hero_attack','group_attack'].includes(body.action)?'目标太远、有遮挡或已失效。点「靠近」至 5 格内再试，或重选目标。':
       error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
      this.finishGame(message);
      return;
@@ -544,6 +678,6 @@ class RemakeConnection {
   }
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={advance,checkState,RemakeConnection,validPets,combatFeedback};
+if(typeof module==='object'&&module.exports)module.exports={advance,checkState,RemakeConnection,validPets,validEconomy,combatFeedback};
 else root.RemakeConnection=RemakeConnection;
 })(globalThis);
