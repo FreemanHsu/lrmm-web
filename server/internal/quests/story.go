@@ -98,19 +98,28 @@ func ApplyStoryWithRoll(atlas *maps.Atlas, ch *store.Change, action, target stri
 		q = q.recipient()
 	}
 	q, person := q.meeting()
-	if person != cmd.Person || cmd.Slot != nil {
+	if person != cmd.Person {
 		return "INVALID_TARGET"
 	}
 	if !cmd.Confirm {
 		return "CONFIRM_QUEST"
 	}
-	if cmd.Key != "" || (action != "quest_start" && action != "quest_finish") {
+	if action != "quest_start" && action != "quest_finish" {
+		return "INVALID_TARGET"
+	}
+	var offer *coreOffer
+	if action == "quest_finish" && q.offer != 0 {
+		if cmd.Key == "" || cmd.Slot == nil || *cmd.Slot < 0 || *cmd.Slot >= 20 {
+			return "QUEST_PET"
+		}
+		offer = &coreOffer{id: cmd.Key, slot: *cmd.Slot, roll: roll}
+	} else if cmd.Key != "" || cmd.Slot != nil {
 		return "INVALID_TARGET"
 	}
 	if q.id == 138 && action == "quest_start" {
 		q.level = 0 // Only the original counter allows early enrollment.
 	}
-	return apply(atlas, ch, action, target, q)
+	return apply(atlas, ch, action, target, q, offer)
 }
 
 // A full bag can accept an award if the actual lowest-slot deductions
@@ -131,6 +140,17 @@ func (q quest) freesSlot(a store.Assets) bool {
 }
 
 func (q quest) checkStory(a store.Assets, state int) (string, string) {
+	if state == 1 && q.offer != 0 {
+		stock := q.coreStock(a.Pets)
+		switch {
+		case q.id == 109 && stock.pocket > 1:
+			return "QUEST_PET_COUNT", "口袋中有多只飞天龙，请先寄存到只剩一只"
+		case stock.eligible == 0 && stock.protected:
+			return "PET_PROTECTED", "宠物受保护，不能交付"
+		case stock.eligible == 0:
+			return "QUEST_PET", "口袋中没有符合条件的石化核心"
+		}
+	}
 	if q.parcel != 0 {
 		n := count(a, q.parcel) + stored(a, q.parcel)
 		if n > state {

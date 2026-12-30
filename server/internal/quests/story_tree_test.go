@@ -33,7 +33,8 @@ func TestLegacyPublicationAndRouteIsolation(t *testing.T) {
 		t.Fatal("legacy 80 changed", err, fmt.Sprintf("%x", sha256.Sum256(old)))
 	}
 	journal := View(f.atlas, f.ch.Hero, f.ch.Assets)["rows"].([]map[string]any)
-	if len(journal) != 80+len(storyCatalog) || len(rows) != len(journal) {
+	suffix := []int{3, 4, 5, 6, 7, 109, 132, 133, 140, 141, 142, 143, 144, 145}
+	if len(journal) != 94 || len(rows) != len(journal) {
 		t.Fatal(len(journal), len(rows))
 	}
 	for i, q := range rows {
@@ -50,6 +51,9 @@ func TestLegacyPublicationAndRouteIsolation(t *testing.T) {
 				t.Fatal(i, journal[i])
 			}
 			continue
+		}
+		if journal[i]["id"] != suffix[i-80] {
+			t.Fatal("wrong story order", i)
 		}
 		if _, ok := Contact(q["map"].(string), id); ok || journal[i]["origin"] != "story" {
 			t.Fatal("legacy contact accepted new quest", id)
