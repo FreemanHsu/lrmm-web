@@ -74,6 +74,38 @@ class CoreStory(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 ledger.audit_drop(row, share, dict(drop, **bad), fight, None)
 
+    def test_other_wild_cores_are_ground_only_even_alongside_materials(self):
+        for kind in (101, 497):
+            zone, material = rules.FIELDS[kind][0], rules.GOODS[kind]
+            k = 100000 + kind
+            drop = dict(kind=k, drop_id='core', kill_id='foe', owner_id=1, qty=1, x=164, y=180,
+                        zone=zone, expires=121000, protected_until=121000, picked=None)
+            core = dict(owner='1', kind=k, qty=1, cell=[164, 180], protected=121000, expires=121000)
+            fight = dict(kind=kind, zone=zone, kill='foe', ground={'core': core, 'item': dict(core, kind=material)})
+            row, share = dict(id='1'), dict(settled_at=1000)
+            ledger.audit_drop(row, share, drop, fight, None)
+            tampered = dict(fight, ground=dict(fight['ground'], core=dict(core, kind=100061)))
+            with self.assertRaises(AssertionError):
+                ledger.audit_drop(row, share, dict(drop, kind=100061), tampered, None)
+            for sample, claim in [(dict(drop, picked=True), None), (drop, {'kind': k}),
+                                  (dict(drop, protected_until=31000), None)]:
+                with self.subTest(kind=kind, drop=sample, claim=claim):
+                    with self.assertRaises(AssertionError):
+                        ledger.audit_drop(row, share, sample, fight, claim)
+
+    def test_core_pity_is_per_species_and_resets_on_spawn_not_pickup(self):
+        for kind, limit in [(29, 25), (61, 25), (101, 25), (497, 30)]:
+            misses = {}
+            other = 497 if kind != 497 else 101
+            ledger.track_core(misses, other, set())
+            for _ in range(limit-1):
+                ledger.track_core(misses, kind, set())
+            self.assertEqual(misses, {str(kind): limit-1, str(other): 1})
+            with self.assertRaises(AssertionError):
+                ledger.track_core(misses, kind, set())
+            ledger.track_core(misses, kind, {100000 + kind})
+            self.assertEqual(misses, {str(other): 1})
+
     def test_delivery_must_consume_the_only_sample_and_issue_one_bound_dragon(self):
         sample = dict(id='sample', kind=4436, qty=1, place='bag', bound=True)
         dragon = dict(id='dragon', kind=29, origin='核心', place='pocket', slot=1,

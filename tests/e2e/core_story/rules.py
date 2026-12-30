@@ -40,6 +40,7 @@ FIELDS = {
     497: ('015', 5, 24, 835, 38, [[262, 2], [242, 1], [8624, 45], [4436, 20]]),
 }
 GOODS = {101: 4418, 61: 100061, 497: 4436}
+CORE_ODDS = {101: [40, 25], 61: [40, 25], 29: [40, 25], 497: [35, 30]}
 LIMIT = {101: 50, 61: 25, 29: 240, 497: 5}
 CAMP = (164, 180)
 LEGS = [
@@ -113,8 +114,9 @@ def sources(root=ROOT):
     assert quests[109]['level'] == quests[144]['level'] == 20
     assert quests[144]['core'] == 29 and quests[139]['core'] == 101
     assert quests[144]['materials'][1] == [[4436, 1]] and quests[139]['materials'][1] == [[4418, 10]]
-    for k in ('29', '61'):
-        assert c['companions']['cores'][k] == [40, 25]
+    assert CORE_ODDS.keys() == FIELDS.keys()
+    for kind, odds in CORE_ODDS.items():
+        same(c['companions']['cores'][str(kind)], odds)
     assert all(c['companions']['pets'][str(k)][0] == name for k, name in RANDOM.items())
     sites = {}
     for k, (zone, n, lev, xp, gp, drops) in FIELDS.items():

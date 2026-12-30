@@ -15,8 +15,9 @@ def audit_drop(row, entry, drop, fight, claim):
     k, key = drop['kind'], drop['drop_id']
     species = fight['kind']
     allowed = set(dict(rules.FIELDS[species][-1]))
-    if species != 497:
-        allowed.add(100000 + species)
+    # Core rolls are independent of the material table, including the 015 sample.
+    assert rules.CORE_ODDS[species][0] > 0
+    allowed.add(100000 + species)
     assert k in allowed and drop['kill_id'] == fight['kill']
     assert drop['zone'] == fight['zone'] and drop['qty'] == 1 and str(drop['owner_id']) == row['id']
     private = k > 100000 or k in (180, 4418, 4436, 8624)
@@ -53,6 +54,16 @@ def audit_drop(row, entry, drop, fight, claim):
             assert new['qty'] == 1
 
 
+def track_core(misses, kind, drops):
+    key = str(kind)
+    if 100000 + kind in drops:
+        misses.pop(key, None)
+    else:
+        count = misses.get(key, 0) + 1
+        assert count < rules.CORE_ODDS[kind][1]
+        misses[key] = count
+
+
 def hunts(events, row, deaths):
     observed = active(events, 'story hunt')
     claims = active(events, 'claimed')
@@ -64,6 +75,7 @@ def hunts(events, row, deaths):
     by_id = {d['id']: d for d in deaths}
     assert len(observed) == len(deaths) == len(by_id) == len({e['kill'] for e in observed}) == row['kills']
     seen, totals, since = set(), Counter(), Counter()
+    misses = {}
     for f in observed:
         zone, kind = f['zone'], f['kind']
         totals[kind] += 1
@@ -94,10 +106,8 @@ def hunts(events, row, deaths):
         rules.ensure_limit(kind, totals[kind], since[kind], obtained)
         if obtained:
             since[kind] = totals[kind]
-        if kind == 29:
-            if 100029 in kinds:
-                since[29] = totals[29]
-            assert totals[29] - since[29] < 25
+        track_core(misses, kind, kinds)
+    same(row['state']['pity'] or {}, misses)
     assert picks.keys() <= seen and set(totals) == set(rules.FIELDS)
     assert all(since[k] == totals[k] for k in rules.GOODS)
     same([e['kind'] for e in observed], [k for k in rules.FIELDS for _ in range(totals[k])])
