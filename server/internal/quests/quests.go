@@ -4,7 +4,6 @@ package quests
 
 import (
 	"fmt"
-	"lrmm/internal/tuning"
 	stdmaps "maps"
 	"slices"
 	"strconv"
@@ -15,6 +14,7 @@ import (
 	"lrmm/internal/maps"
 	"lrmm/internal/pets"
 	"lrmm/internal/store"
+	"lrmm/internal/tuning"
 )
 
 const RulesVersion = "quests-v2"
@@ -156,11 +156,22 @@ func (q quest) objective(a store.Assets) string {
 		for _, m := range s.needs {
 			n := fmt.Sprintf("%s ×%d", economy.Name(m.kind), m.count)
 			if a.Quests[q.id] <= i {
-				n += fmt.Sprintf("（持有 %d）", count(a, m.kind))
+				held := count(a, m.kind)
+				n += fmt.Sprintf("（持有 %d）", held)
+				if q.origin() != "local" {
+					n += fmt.Sprintf("（仓库 %d，背包还缺 %d）", stored(a, m.kind), max(0, m.count-held))
+				}
 			}
 			list = append(list, n)
 		}
 		parts = append(parts, label+strings.Join(list, "、"))
+	}
+	if q.id == 2 && a.Quests[2] == 2 {
+		if a.Flags[10] == 1 {
+			parts = append(parts, "已听完神树的嘱托，可回 057 找德比代递三果。")
+		} else {
+			parts = append(parts, "已交叶。请到 017 (125,87) 再问神树，听完嘱托。")
+		}
 	}
 	return strings.Join(append(parts, q.route), " · ")
 }
@@ -254,7 +265,7 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 		}
 		near := economy.Near(atlas, c, q.zone, q.cell)
 		code, reason := q.check(c, a, near)
-		rows = append(rows, map[string]any{"category": q.group(), "repeat": q.repeat, "title_reward": q.titleReward, "rounds": a.Flags[3000+q.id], "id": q.id, "npc": q.npc, "map": q.zone, "cell": q.cell, "near": near, "title": q.title, "dialog": q.dialog, "objective": q.objective(a), "reward": q.reward(), "state": a.Quests[q.id], "allowed": code == "", "reason": reason})
+		rows = append(rows, map[string]any{"origin": q.origin(), "category": q.group(), "repeat": q.repeat, "title_reward": q.titleReward, "rounds": a.Flags[3000+q.id], "id": q.id, "npc": q.npc, "map": q.zone, "cell": q.cell, "near": near, "title": q.title, "dialog": q.dialog, "objective": q.objective(a), "reward": q.reward(), "state": a.Quests[q.id], "allowed": code == "", "reason": reason})
 	}
 	return map[string]any{"titles": titles, "version": RulesVersion, "states": a.Quests, "flags": a.Flags, "rows": rows}
 }
@@ -264,7 +275,10 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 	if i < 0 || (action != "quest_start" && action != "quest_finish") {
 		return "INVALID_TARGET"
 	}
-	q := catalog[i]
+	return apply(atlas, ch, action, target, catalog[i])
+}
+
+func apply(atlas *maps.Atlas, ch *store.Change, action, target string, q quest) string {
 	next := *ch
 	a := &next.Assets
 	state := a.Quests[q.id]
