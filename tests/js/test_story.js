@@ -151,6 +151,8 @@ test('the messenger reopens the exact key at Derby, walks all pages and can decl
  assert.deepEqual(calls.slice(1),[
   ['open',s.key,''],['choose',s.key,'page1'],['choose',s.key,'page2'],['choose',s.key,'start']]);
  const stale=control('submit');
+ assert.equal(d.options.children[0],control('warning'));
+ assert.equal(d.options.children[1],stale);
  control('cancel').click();
  await stale.click();
  assert.equal(calls.at(-1)[0],'close');assert.equal(orders.length,0);
@@ -217,6 +219,9 @@ test('fruit picks wait for both receipt and projection; backpack plus vault stop
  assert.ok(f.control('submit').disabled);
  assert.deepEqual(story.fruit(f.w),{ripe:{bag:8,vault:2},other:[4,0],full:true,text:'熟的香柚 #4421 ×8（仓 2） · 需要 10 · 交付前请从仓库取出\n未熟 ×4　熟透 ×0'});
  f.control('return').click();assert.equal(f.orders.length,1);
+ assert.equal(f.d.options.children[1],f.control('warning'));
+ assert.equal(f.control('warning').textContent.split('\n').length,2);
+ assert.equal(f.d.options.children[2],f.control('confirm'));
  f.control('back').click();f.control('return').click();
  await f.control('confirm').click();
  assert.deepEqual(f.orders.map(([a,o])=>[a,o.key]),[['quest_step','pick'],['quest_step','return']]);

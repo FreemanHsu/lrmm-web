@@ -10,6 +10,9 @@
  color:#8c260c;font-weight:bold;
 }
 .classic #battle-panel #npc-options button[id^="story-"]:disabled{color:#786955;opacity:1}
+.classic #battle-panel #npc-options #story-warning{
+ display:block;width:235px;font:12px/17px sans-serif;color:#6e452d;white-space:pre-line;
+}
 .classic #battle-panel #story-pet{
  width:100%;max-width:100%;font:12px/18px sans-serif;min-height:22px;
  padding:0;margin:0 0 3px;color:#34270e;background:#fffbea;border:1px solid #887251;

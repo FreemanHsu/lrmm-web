@@ -194,12 +194,17 @@ class Review{
   d.text.replaceChildren(box);
   d.options.replaceChildren();
   if(last){
-   // The second action is deliberately in a different row from the first.
+   // The two non-interactive rows occupy both possible trigger positions.
+   // A double click on the initial choice must never confirm a hand-in.
    d.option('返回核对',()=>this.show(choice.returning?{}:choice)).id='story-back';
+   d.options.append(node('small','story-warning',choice.returning?
+    '请核对背包内两种香柚的数量。\n归还后没有补偿。':'请核对口袋格和核心个体。\n交出后无法取回。'));
    const confirm=d.option(choice.returning?'确认归还错果':'确认交出这只核心',()=>this.commit(choice,plan,confirm));
    confirm.disabled=!!plan.blocked;
    confirm.id='story-confirm';
   }else{
+   // The final answer on the preceding page was in the first row.
+   d.options.append(node('small','story-warning','请核对上方说明，再选择。'));
    const submit=d.option(plan.title,()=>{
     if(this.pending||submit.disabled||!this.current())return;
     if(plan.cores)return this.show(choice,true);
