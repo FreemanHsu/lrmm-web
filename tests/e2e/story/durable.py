@@ -45,8 +45,7 @@ class Run:
         self.pending = {}
 
     def commit(self, p, w, *, lost=False, denied='', legacy=False):
-        unchanged = dialogue.unchanged
-        unchanged(w, state(p))
+        dialogue.unchanged(w, state(p))
         c = w['game']['contact']
         assert c['near'] and c['revision'] == w['game']['contact_seq']
         if legacy:
@@ -79,7 +78,7 @@ class Run:
             assert not legacy
             p.locator('#story-result').wait_for()
             assert p.locator('#story-result').inner_text().strip()
-            unchanged(w, state(p))
+            dialogue.unchanged(w, state(p))
             ui.shot(p, 'story-refusal-' + denied + '-' + q)
             event('story refused', **details, version=body['asset_version'], code=denied)
             dialogue.cancel(p, w)
@@ -105,7 +104,7 @@ class Run:
         orders = self.pending.pop(cid)
         assert orders
         for body, expected in orders:
-            same(social.probe(p, 'game', body), expected)
+            assert social.probe(p, 'game', body) == expected
             conflict = dict(body, target='146' if body['target'] == '145' else '145')
             same(social.probe(p, 'game', conflict, 409), dict(code='ID_CONFLICT', committed=False))
             event('story replay', cid=cid, phase=phase, version=expected['version'],

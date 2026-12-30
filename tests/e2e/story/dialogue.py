@@ -87,8 +87,12 @@ def prompt(p, q, who, mode):
         c = w['game']['contact']
         assert c['revision'] > revisions[-1]
         revisions.append(c['revision'])
-        p.locator('#story-review').wait_for()
-        p.locator('#story-submit:enabled').wait_for()
+        if mode == 'look':
+            p.locator('#story-cancel').wait_for()
+            assert p.locator('#story-submit').count() == 0
+        else:
+            p.locator(f'#story-review[data-target="{target}"][data-branch="{mode}"]').wait_for()
+            p.locator('#story-submit:enabled').wait_for()
     unchanged(old, w)
     cid = w['player']['id']
     event('story review', cid=cid, number=q, speaker=target, mode=mode,
@@ -114,8 +118,8 @@ def refuse(p, code, case, **change):
     unchanged(w, state(p))
     c = w['game']['contact']
     event('story probe', cid=w['player']['id'], case=case, code=code,
-          version=w['game']['version'], sender=c['target'], revision=c['revision'], **{
-              'sent': f['contact_revision'], 'speaker': f['npc'], 'operation': f['action']})
+          version=w['game']['version'], sender=c['target'], revision=c['revision'],
+          sent=f['contact_revision'], speaker=f['npc'], operation=f['action'])
 
 
 def cancel(p, w):
@@ -127,7 +131,11 @@ def cancel(p, w):
         assert response.value.status == 200 and response.value.json()['closed']
         p.locator('#window-npc').wait_for(state='hidden')
         scene.ended(p, revision)
-    reject(p, 'STALE_NPC', **fields(w))
+    attempted = fields(w)
+    if c['branch'] == 'look':
+        assert c['target'] == 'story:2:251'
+        attempted.update(action='quest_step', key='ask')
+    reject(p, 'STALE_NPC', **attempted)
     unchanged(w, state(p))
     event('story cancelled', cid=w['player']['id'], speaker=target, revision=revision,
           version=w['game']['version'], stale=True)
