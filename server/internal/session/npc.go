@@ -22,6 +22,7 @@ type npcContact struct {
 
 	actor, zone  string
 	epoch, entry int64
+	storyMode    string
 }
 
 const (
@@ -53,6 +54,10 @@ func (l *lease) servicePoint(target string) (foot maps.Cell, near, found bool) {
 			return p.Foot, p.Near, true
 		}
 	}
+	if strings.HasPrefix(target, "story:") {
+		m, ok := l.meeting(target)
+		return m.Cell, ok && economy.Near(a, c, m.Map, m.Cell), ok
+	}
 	if id, ok := strings.CutPrefix(target, "quest:"); ok {
 		if point, ok := quests.Contact(c.Map, id); ok {
 			return point, economy.Near(a, c, c.Map, point), true
@@ -63,6 +68,10 @@ func (l *lease) servicePoint(target string) (foot maps.Cell, near, found bool) {
 
 func (l *lease) branchAllowed(branch string) bool {
 	target := l.contact.Target
+	if strings.HasPrefix(target, "story:") {
+		m, ok := l.meeting(target)
+		return ok && m.Allows(l.contact.Branch, branch)
+	}
 	switch target {
 	case "shop":
 		return branch == "buy" || branch == "sell" || branch == "workshop"
@@ -124,6 +133,12 @@ func (l *lease) refreshContact() {
 		l.clearContact()
 		return
 	}
+	if n.storyMode != "" {
+		if m, ok := l.meeting(n.Target); !ok || m.Mode != n.storyMode {
+			l.clearContact()
+			return
+		}
+	}
 	foot, near, ok := l.servicePoint(n.Target)
 	if !ok || !economy.Within(l.actor.Cell, foot, dialogRange) || n.Near && !near {
 		l.clearContact()
@@ -161,6 +176,10 @@ func (l *lease) npc(r Request) Result {
 		}
 		next = npcContact{Target: r.Target, Near: near, Expires: l.service.now().Add(contactTTL).UnixMilli(),
 			actor: l.actor.ID, zone: l.actor.Map, epoch: r.Epoch, entry: r.EntryGeneration}
+		if strings.HasPrefix(r.Target, "story:") {
+			m, _ := l.meeting(r.Target)
+			next.storyMode = m.Mode
+		}
 	case "choose", "close":
 		l.refreshContact()
 		if l.contact == nil || r.ContactRevision != l.contact.Revision || r.Target != l.contact.Target {
@@ -288,7 +307,12 @@ func (l *lease) checkService(r Request) string {
 		}
 		return l.requireContact("pet", "pet", r.ContactRevision)
 	case "quest_start", "quest_finish":
+		if r.NPC != "" {
+			return l.requireStory(r)
+		}
 		return l.requireContact("quest:"+r.Target, "quest", r.ContactRevision)
+	case "quest_step":
+		return l.requireStory(r)
 	case "set_home":
 		if !strings.HasPrefix(r.NPC, "home:") {
 			return "NPC_REQUIRED"

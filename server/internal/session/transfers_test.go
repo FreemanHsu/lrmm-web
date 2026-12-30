@@ -8,6 +8,7 @@ import (
 	"lrmm/internal/maps"
 	"lrmm/internal/quests"
 	"lrmm/internal/store"
+	"lrmm/internal/story"
 	sim "lrmm/internal/world"
 )
 
@@ -99,8 +100,14 @@ func TestTransferRoutes(t *testing.T) {
 		}
 	}
 	rows, e := quests.Publication(a)
-	if e != nil || len(rows) != 80 {
+	if e != nil || len(rows) != 80+14 {
 		t.Fatal(len(rows), e)
+	}
+	newIDs := []int{3, 4, 5, 6, 7, 109, 132, 133, 140, 141, 142, 143, 144, 145}
+	for i, id := range newIDs {
+		if rows[80+i]["id"] != id {
+			t.Fatal("misplaced extension", id)
+		}
 	}
 	for _, q := range rows {
 		m := sim.Motion{Pos: arrivals[q["map"].(string)]}
@@ -110,5 +117,16 @@ func TestTransferRoutes(t *testing.T) {
 			t.Fatal(q["id"], m.Pos)
 		}
 	}
-	t.Logf("%d ordered pairs, %d NPC routes, at most %d extra bytes at stations", len(zones)*len(zones), len(rows), maxBytes)
+	stations, e := story.Publication(a)
+	if e != nil || len(stations) != 20 {
+		t.Fatal(len(stations), e)
+	}
+	for _, s := range stations {
+		m := sim.Motion{Pos: arrivals[s.Map]}
+		advance(&m, m.Move(a, s.Stand))
+		if m.Pos.Cell != s.Stand || m.Pos.Map != s.Map {
+			t.Fatal(s.Person, m.Pos)
+		}
+	}
+	t.Logf("%d ordered pairs, %d NPC routes plus %d meetings, at most %d extra bytes at stations", len(zones)*len(zones), len(rows), len(stations), maxBytes)
 }

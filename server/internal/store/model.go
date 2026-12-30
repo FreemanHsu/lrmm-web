@@ -178,10 +178,21 @@ type Drop struct {
 }
 
 // Change describes one character's post-step state with its pre-step asset version.
+// StoryExchange is the offer resolved by the server, never an HTTP payload.
+// Preserve a server draw, when one was needed, for the locked second check.
+type StoryExchange struct {
+	Site        string
+	Choice      string
+	Slot        *int
+	Confirmed   bool
+	Range, Draw int
+}
+
 type Change struct {
-	TownOrigin maps.Position `json:"-"`
-	TownTarget string        `json:"-"` // resolved guide or checkpoint attendant
-	TownPass   string        `json:"-"` // exact instance presented, never consumed
+	Story      *StoryExchange `json:"-"`
+	TownOrigin maps.Position  `json:"-"`
+	TownTarget string         `json:"-"` // resolved guide or checkpoint attendant
+	TownPass   string         `json:"-"` // exact instance presented, never consumed
 	// Resolved instance proved to the NPC. No client-selected expiry or charge.
 	PassageID    string `json:"-"`
 	ScrollTarget string `json:"-"`

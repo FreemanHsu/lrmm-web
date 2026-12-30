@@ -98,6 +98,7 @@ func TestNoTransferFromReading(t *testing.T) {
 		{"017", "story:2:251", 2, 1, 0, "finish", ""},
 		{"017", "story:2:251", 2, 2, 0, "step", "ask"},
 		{"017", "story:2:251", 2, 2, 10, "look", ""},
+		{"017", "story:2:251", 2, 2, 61, "look", ""},
 		{"084", "story:141:268", 141, 0, 0, "look", ""},
 		{"084", "story:141:268", 141, 1, 0, "step", "read"},
 		{"084", "story:141:268", 141, 1, 299, "look", ""},

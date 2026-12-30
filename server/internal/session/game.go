@@ -102,7 +102,7 @@ func (l *lease) gameView() map[string]any {
 	}
 	return map[string]any{
 		"contact": contact, "contact_seq": l.contactSeq, "home": maps.Home(a.Home),
-		"skills": l.skills, "quests": quests.View(l.service.atlas, c, a),
+		"skills": l.skills, "quests": quests.View(l.service.atlas, c, a), "story": l.storyView(),
 		"pets":    pets.ViewAt(l.service.atlas, c, a, current.townService()),
 		"economy": economy.ViewAt(l.service.atlas, c, a, l.service.now().UnixMilli(), current.Target, current.Branch, current.Revision),
 		"weapon":  a.Gear["weapon"].Kind, "armor": a.Gear["armor"].Kind,
@@ -380,7 +380,15 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 			rest, solo = false, ""
 		}
 	case "quest_start", "quest_finish":
-		if code := quests.Apply(s.atlas, &ch, r.Action, r.Target); code != "" {
+		if r.NPC != "" {
+			if code := l.applyStory(&ch, r); code != "" {
+				return failure(409, code)
+			}
+		} else if code := quests.Apply(s.atlas, &ch, r.Action, r.Target); code != "" {
+			return failure(409, code)
+		}
+	case "quest_step":
+		if code := l.applyStory(&ch, r); code != "" {
 			return failure(409, code)
 		}
 	case "group_attack":
@@ -570,7 +578,8 @@ func (l *lease) acceptGame(ch store.Change) {
 		delete(l.wear, id)
 	}
 	l.settlementEffects(ch)
-	if ch.Reason == "revival" || ch.Reason == "set_home" || position(l.actor) != position(ch.Hero) || ch.Hero.Stats.HP <= 0 {
+	if ch.Reason == "revival" || ch.Reason == "set_home" || position(l.actor) != position(ch.Hero) || ch.Hero.Stats.HP <= 0 ||
+		ch.Story != nil && ch.Story.Site != "story:140:320" {
 		l.clearContact()
 	}
 	l.endTrade()

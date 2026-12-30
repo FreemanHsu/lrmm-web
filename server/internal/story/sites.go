@@ -90,7 +90,7 @@ func (s Station) current(q, f map[int]int) Meeting {
 	state := q[t.ID]
 	m := Meeting{Speaker: s.Speaker, ID: t.ID, Label: t.Label, Key: "story:" + strconv.Itoa(t.ID) + ":" + strconv.Itoa(s.Person)}
 	switch {
-	case t.Step == "ask" && state == 2 && f[10] == 0,
+	case t.Step == "ask" && state == 2 && f[10] == 0 && f[61] == 0,
 		t.Step == "read" && state == 1 && f[299] == 0,
 		t.Step == "pick" && (state == 1 || state == 2):
 		m.Mode, m.Pages, m.Step = "step", t.Extra, t.Step
