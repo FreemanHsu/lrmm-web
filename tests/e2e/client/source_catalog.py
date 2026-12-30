@@ -6,7 +6,8 @@ import json
 from .lab import CONTENT, ROOT
 
 CATALOG = ROOT/'server/content/v010.json'
-HEAD_CONTENT = 'c2ffc4308d8c6bc1a328c7b558ed888266b0eb903ba778598f0c8f28d1492022'
+HEAD_CONTENT = 'ddeebb3b4fdb719959468209278cff4227d11a095e444aa4c0ae5a9ce7a22854'
+PHASE_19 = 'c2ffc4308d8c6bc1a328c7b558ed888266b0eb903ba778598f0c8f28d1492022'
 PHASE_18 = 'e7626c9c721f11eac13c7f6776cec1f3d45f901a8c7149e81e6ff8378c466556'
 PHASE_17 = '7d411868069c0a0991daeaef81d24acf0ba6e6bed81a3258e357ff1f909117cd'
 PHASE_16 = '2442f5ffd93d1dd0daf2b493aded5780f19a36db5badf27272c98f6d2a8d6808'
@@ -24,6 +25,38 @@ def fingerprint(catalog):
 ITEMS_18 = {170, 358, 359, 360, 362, 806, 807, 808, 3316, 3704, 3705,
             4366, 4367, 4368, 4370, 4374, 4375, 4376, 4379, 4381,
             5910, 5921, 8115, 8178, 8593, 8617, 8618, 8620}
+
+
+QUESTS_20 = [3, 4, 5, 6, 7, 109, 132, 133, 140, 141, 142, 143, 144, 145]
+ITEMS_20 = {361, 363, 364, 365, 366, 367, 875, 876, 4410, 4411,
+            4419, 4420, 4421, 4422, 4423, 4435, 4436}
+
+
+def strip_story(prior):
+    cat = prior['catalog']
+    assert cat['save_profile'] == 'story20-v1'
+    cat['save_profile'] = 'town19-v1'
+    story = cat.pop('story')
+    assert fingerprint(story) == '1a73ad9e31710d5fdb67d9bfa8dac668cd09f13fbeb435697b0292383dac8d38'
+    assert len(story['stations']) == 20
+    assert [q['id'] for q in cat['quests'][-14:]] == QUESTS_20
+    del cat['quests'][-14:]
+    assert not {q['id'] for q in cat['quests']}.intersection(QUESTS_20)
+    prior['counts']['quests'] -= 14
+    for k in ITEMS_20:
+        del cat['market']['items'][str(k)], cat['market']['effects'][str(k)]
+    prior['counts']['items'] -= len(ITEMS_20)
+    seen = {}
+    for row in cat['encounters']:
+        drops = row['Drops']
+        if drops and drops[-1][0] in ITEMS_20:
+            k, pct = drops.pop()
+            key = row['Zone'], row['Kind'], k, pct
+            seen[key] = seen.get(key, 0) + 1
+            row['Drops'] = drops or None
+        assert not any(k in ITEMS_20 for k, _ in drops or ())
+    assert seen == {('002',272,363,20):45, ('052',259,365,20):40, ('050',77,367,20):80,
+                    ('161',254,4410,30):25, ('050',327,4411,20):5, ('015',497,4436,20):5}
 
 
 def strip_town(prior):
@@ -76,6 +109,10 @@ def prior_edition(publication):
     catalog = prior['catalog']
     companions = catalog['companions']
     extension = catalog['extension']
+    strip_story(prior)
+    if publication['id'] == HEAD_CONTENT:
+        assert fingerprint(catalog) == PHASE_19
+        assert prior['counts']['items'] == 430 and prior['counts']['quests'] == 80
     strip_town(prior)
     if publication['id'] == HEAD_CONTENT:
         assert fingerprint(catalog) == PHASE_18

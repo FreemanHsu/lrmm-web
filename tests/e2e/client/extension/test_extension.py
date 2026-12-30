@@ -8,10 +8,15 @@ from unittest.mock import patch
 import os
 
 from . import build, deploy, evidence
-from ..source_catalog import prior_edition, fingerprint, strip_items, strip_town
+from ..source_catalog import prior_edition, fingerprint, strip_items, strip_town, strip_story
 
 
 HEAD_EDITIONS = {
+    'old': '919395291ba650d4a70faadf4e38bacf59f32b281cfa80561718fcfaf3ac19eb',
+    'new': '7bc192b6814568e3c3a01c0c7d184dddfe959755be2e1091bd935e0a825d4828',
+    'read': 'd8246a1806b7fbd42302f3b42a314302b799b9e14c069a9680daaf5f3b4e089a',
+}
+EDITION_19 = {
     'old': '12230874021223c3607c06d1cf74222892514df5e8c9e371a3bf5e7dc7f8093b',
     'new': '9e8ca5e3ddbaa12b0afb058a739341b09f7599aa503d74b66ef6824363b661c4',
     'read': '413fc8e4e5ab662230c6b75b34035901f2aa486783962d81d351777ca18df949',
@@ -111,6 +116,8 @@ class EditionTest(unittest.TestCase):
             editions = build.source_catalogs(folder)
             self.assertEqual({tag:pub['id'] for tag,pub in editions.items()}, HEAD_EDITIONS)
             for tag, copy18 in copy.deepcopy(editions).items():
+                strip_story(copy18)
+                self.assertEqual(fingerprint(copy18['catalog']), EDITION_19[tag])
                 strip_town(copy18)
                 self.assertEqual(fingerprint(copy18['catalog']), EDITION_18[tag])
                 strip_items(copy18)

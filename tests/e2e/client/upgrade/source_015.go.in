@@ -103,6 +103,27 @@ func TestSourceUpgrade015(t *testing.T) {
 		t.Fatal("lost main lineage on downgrade")
 	}
 	after.techniques = false
+	if after.profile != storyProfile || !after.position(maps.Home("059")) ||
+		after.canRead(store.Assets{Home: "059"}) != nil || len(after.quests) != 94 {
+		t.Fatal("story profile lost the current catalog or a town")
+	}
+	for _, k := range []int{361, 363, 364, 365, 366, 367, 875, 876, 4410, 4411, 4419, 4420, 4421, 4422, 4423, 4435, 4436} {
+		if !after.supportsItem(k) || before.items[k].Limit != 0 {
+			t.Fatal("story item", k)
+		}
+		delete(after.items, k)
+	}
+	for _, id := range []int{3, 4, 5, 6, 7, 109, 132, 133, 140, 141, 142, 143, 144, 145} {
+		if after.quests[id].ID != id || before.quests[id].ID != 0 {
+			t.Fatal("story quest", id)
+		}
+		delete(after.quests, id)
+	}
+	after.profile = townProfile
+	// The timed pet lens was already stripped in the earlier downgrade probe.
+	if len(after.quests) != 80 || len(after.items) != 430-1 || after.canRead(store.Assets{Flags: map[int]int{10: 1}}) == nil {
+		t.Fatal("story save boundary")
+	}
 	if after.profile != townProfile || !after.position(maps.Home("059")) || before.position(maps.Home("059")) ||
 		after.canRead(store.Assets{Home: "059"}) != nil || before.canRead(store.Assets{Home: "059"}) == nil {
 		t.Fatal("town save boundary")

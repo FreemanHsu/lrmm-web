@@ -55,7 +55,8 @@ class CalendarTests(TestCase):
                 path.write_bytes((json.dumps(prior, ensure_ascii=False, indent=2)+'\n').encode())
                 with self.assertRaises(AssertionError):
                     rules.book()
-        self.assertEqual(archived.keys(), current.keys())
+        self.assertEqual(list(archived), list(current)[:80])
+        self.assertEqual(list(current)[80:], [3, 4, 5, 6, 7, 109, 132, 133, 140, 141, 142, 143, 144, 145])
         moves = {1: [163, 89], 138: [70, 151], 139: [70, 151]}
         fixture = Path(__file__).parents[1]/'upgrade/field_prior.json'
         edits = json.loads(fixture.read_bytes())['routes']
