@@ -176,6 +176,31 @@ test('a 111 draft cannot open the map on a new 057 to 015 walk or an old local a
  legacy.map='111';el('quest-go').onclick();
  assert.deepEqual(calls.splice(0),[['approach',undefined],['map','quest-go']]);
 });
+test('journey hint and map search follow active intermediate steps without mutating the issuer',t=>{
+ const guide=require('../../web/src/ui/guide.js'),saved=global.NPC_ASSETS;
+ global.NPC_ASSETS={maps:{'015':[[320,86,79]],'084':[[268,119,124]]},
+  people:{320:{name:'香气之树'},268:{name:'久远的石碑'}}};
+ t.after(()=>{if(saved)global.NPC_ASSETS=saved;else delete global.NPC_ASSETS});
+ const w=world(),g=w.game;
+ g.pets={mix_skill:1};g.quests.rows=[quest(140,1)];
+ assert.equal(guide.task(w,'057'),undefined);
+ assert.deepEqual(guide.task(w,'015').cell,[86,79]);
+ assert.match(guide.next(w).hint,/015 的香气之树/);
+ assert.equal(g.quests.rows[0].map,'057');
+ g.economy.vault.push({kind:4421,qty:10});
+ assert.equal(guide.task(w,'015'),undefined);
+ assert.equal(guide.task(w,'057').id,140);
+ g.quests.rows=[quest(141,1)];
+ assert.match(guide.next(w).hint,/084 的久远的石碑/);
+ assert.deepEqual(guide.task(w,'084').cell,[119,124]);
+ g.quests.flags[299]=1;
+ assert.equal(guide.task(w,'084'),undefined);
+ assert.equal(guide.task(w,'057').id,141);
+ for(const id of shared){
+  g.quests.rows=[quest(id,1)];
+  assert.equal(guide.task(w,'057'),g.quests.rows[0]);
+ }
+});
 test('reordering or replacing rows retains a valid selection without stale options',t=>{
  const previous=globalThis.Option;
  t.after(()=>{if(previous)globalThis.Option=previous;else delete globalThis.Option});

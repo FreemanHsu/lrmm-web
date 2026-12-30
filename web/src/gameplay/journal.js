@@ -39,7 +39,7 @@ function goal(q,w,pack=root.NPC_ASSETS){
  const station=map===w.map&&g.story?.find(s=>s.id===q.id&&s.person===person&&s.key===key);
  const cell=station?.cell||pack?.maps?.[map]?.find(r=>r[0]===person)?.slice(1,3);
  const name=station?.name||pack?.people?.[person]?.name||q.npc;
- return {map,person,station,name,description:map+' '+name+(cell?' ('+cell+')':'')};
+ return {map,person,cell,station,name,description:map+' '+name+(cell?' ('+cell+')':'')};
 }
 function compare(q){
  return [exceptions[q.id],'本服目标 · '+q.objective,'本服奖励 · '+(q.reward||'无额外奖励')].filter(Boolean).join('\n');
@@ -247,5 +247,5 @@ class Journal{
  }
 }
 if(typeof module==='object'&&module.exports)module.exports={Journal,syncOptions,goal,page,compare};
-root.RemakeJournal={Journal,syncOptions};
+root.RemakeJournal={Journal,syncOptions,goal};
 })(globalThis);
