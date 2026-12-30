@@ -146,6 +146,47 @@ def prepare(p, kind):
     dismiss(p)
 
 
+def wait_for_camp(p, n, defeated):
+    """A single 015 spawn can take a full minute plus the corpse and interval."""
+    field.walk([p], rules.CAMP)
+    before = state(p)
+    hero, game = before['player'], before['game']
+    assert before['map'] == '015' and hero['entry_layer'] == 103
+    assert tuple(hero['cell']) == rules.CAMP and not before['motion']['moving']
+    assert hero['stats']['hp'] > 0 and not game['auto'] and not game['rest'] and not game['target']
+    assert not petmap(before) and not game['quests']['states'].get('144') and not count(before, 4436)
+    started = time.monotonic()
+    while True:
+        elapsed = time.monotonic() - started
+        assert elapsed < 120, ('no live #497 at camp', n, rules.CAMP, elapsed)
+        screen = world.state(p)
+        assert screen['map'] == '015' and screen['layer'] == '103' and screen['player'] == hero['id']
+        assert screen['moving'] == 'false' and tuple(map(int, screen['cell'].split(','))) == rules.CAMP
+        assert battle.health(p)[0] == hero['stats']['hp']
+        assert p.locator('#game-auto').get_attribute('aria-pressed') == 'false'
+        assert not p.locator('#battle-panel').get_attribute('data-target')
+        live = field.patrol(p, 497)
+        if live:
+            break
+        p.wait_for_timeout(500)
+    elapsed = time.monotonic() - started
+    assert elapsed <= 120
+    enemy, = live
+    assert enemy not in defeated and field.distance(live[enemy], rules.CAMP) <= 8
+    now = state(p)
+    assert now['map'] == '015' and not now['motion']['moving']
+    rules.same(now['player'], hero)
+    assert now['game']['version'] == game['version'] and not now['game']['auto']
+    assert not now['game']['target'] and not now['game']['rest']
+    monster, = [m for m in now['monsters'] if m['kind'] == 497 and m['hp'] > 0]
+    assert monster['id'] == enemy and monster['state'] == 'patrol'
+    assert field.distance(monster['cell'], rules.CAMP) <= 8
+    event('story camp', cid=hero['id'], zone='015', kind=497, n=n, anchor=list(rules.CAMP),
+          cell=hero['cell'], layer=hero['entry_layer'], enemy=enemy, roam=monster['cell'],
+          wait_ms=round(elapsed * 1000), version=game['version'], hp=hero['stats']['hp'])
+    return enemy
+
+
 def finish(p, kind, enemy, zone):
     if kind != 497:
         field.watch([p], kind, enemy, zone, 'all', [p])
@@ -203,6 +244,7 @@ class Hunts:
     def __init__(self, sites):
         self.sites, self.seen = sites, set()
         self.trials, self.last = Counter(), Counter()
+        self.defeated = set()
 
     def fight(self, p, kind):
         zone, _, _, _, gp, _ = rules.FIELDS[kind]
@@ -210,17 +252,25 @@ class Hunts:
         n = self.trials[kind]
         assert n <= rules.LIMIT[kind]
         start = time.monotonic()
+        # Confirm the replacement before spending the short-lived focus buff.
+        expected = wait_for_camp(p, n, self.defeated) if kind == 497 else None
         prepare(p, kind)
         camps = self.sites if kind != 497 else {(zone, kind): [rules.CAMP]}
         enemy = field.locate([p], camps, zone, kind)
         approach = player_cell(p)
         if kind == 497:
+            assert enemy == expected and enemy not in self.defeated
             assert field.distance(approach, rules.CAMP) <= 8
         field.lock(p, kind, enemy, 'all')
         before = state(p)
         assert not {v['id'] for v in before['drops']}-self.seen
         assert not before['game']['rest'] and not before['game']['auto'] and not petmap(before)
         assert before['map'] == zone and p.locator('#game-auto').get_attribute('aria-pressed') == 'false'
+        if kind == 497:
+            assert before['player']['stats']['hp'] == before['game']['max_hp']
+            assert tuple(before['player']['cell']) == approach and not before['motion']['moving']
+            assert before['player']['entry_layer'] == 103
+            assert field.distance(field.patrol(p, kind)[enemy], rules.CAMP) <= 8
         lvl = before['player']['level']
         xp = int(before['player']['experience'])
         gain = rules.gain(kind, lvl)
@@ -228,6 +278,7 @@ class Hunts:
             ui.shot(p, f'hunt-{kind}-{n}')
         version = field.attack(p, kind, enemy, 'all')
         finish(p, kind, enemy, zone)
+        self.defeated.add(enemy)
         w = state(p)
         assert w['map'] == zone and w['player']['stats']['hp'] > 0 and not w['game']['auto']
         assert not petmap(w) and cash(w) == (cash(before)[0] + gp, cash(before)[1])
