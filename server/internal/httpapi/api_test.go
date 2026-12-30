@@ -134,6 +134,16 @@ func TestStaticScope(t *testing.T) {
 	if err := json.Unmarshal(classicFiles, &classic); err != nil || len(classic["npc-assets.js"]) != 64 || len(classic["ui/npcwin.png"]) != 64 {
 		t.Fatal("missing NPC or interface assets")
 	}
+	for _, id := range []int{1, 2, 3, 4, 5, 6, 7, 104, 105, 106, 109, 132, 133, 138, 139, 140, 141, 142, 143, 144, 145} {
+		if len(classic[fmt.Sprintf("ui/qu%04d.png", id)]) != 64 {
+			t.Fatalf("missing quest log card %d", id)
+		}
+	}
+	for _, name := range []string{"QTabBarGQHighLight", "QTabBarWQHighLight"} {
+		if len(classic["ui/"+name+".png"]) != 64 {
+			t.Fatalf("missing quest log tab %s", name)
+		}
+	}
 	if len(s.grids) != 81 || len(s.digests) != 245+318+2+2+len(classic) || len(s.digests["map-bgm/0.mp3"]) != 64 || len(s.digests["map-bgm/6.mp3"]) != 64 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
 		t.Fatal("incomplete movement or asset manifest")
 	}
