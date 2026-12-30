@@ -156,7 +156,7 @@ def direction(p, old, row):
         text = follow.inner_text()
         assert row['title'] in text and row['map'] in text and row['npc'] in text
         if step == 0:
-            ui.shot(p, f"story-follow-{row['state']}-{p.viewport_size['width']}")
+            layout.measure(p, old['player']['id'], 'follow', state=row['state'])
         follow.click()
         p.locator('#window-quest').wait_for()
         p.locator(key).wait_for()

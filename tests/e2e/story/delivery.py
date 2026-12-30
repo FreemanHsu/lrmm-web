@@ -134,7 +134,7 @@ def verify(events, saved, ledger, deaths, phase, *, cold):
     restarts(events, phases, 2)
     ids = [s['hero']['id'] for s in saved]
     assert set(ids) == set(ledger) and len(ids) == len(ledger) == 2
-    layout.verify(events, ids[0])
+    layout.verify(events, ids[0], done)
     layout.directions(events, ids[0], done)
     checks.verify_money(events, ledger, [])
     same(checks.verify_contacts(events, ledger), {'deposit': 1, **({'withdraw': 1} if done else {})})

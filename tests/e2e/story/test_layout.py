@@ -22,30 +22,65 @@ class Geometry(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(AssertionError):
                 layout.directions(rows[:-1]+[dict(rows[-1], **change)], '7', True)
 
-    def test_all_controls(self):
-        sizes = [(part, *size) for size in layout.SIZES for part in ('index', 'card')]
-        sizes += [('confirm', *size) for size in layout.SIZES]
-        rows = [
+    @staticmethod
+    def sample():
+        sizes = [(part, *size) for size in layout.SIZES for part in ('index', 'follow', 'card')]
+        sizes += [('confirm', *size) for size in layout.SIZES] + [('follow', 1360, 920)]
+        return [
             dict(action='story viewport', cid='7', part=part, width=w, height=h,
-                 controls=[dict(id=name, rect=[7, 9, 43, 25], hit=True, enabled=True)
-                           for name in layout.BUTTONS[part]],
+                 controls=[dict(id=name, rect=[7, 9+20*i, 43, 25+20*i], hit=True, enabled=name!='#quest-submit')
+                           for i, name in enumerate(layout.BUTTONS[part])],
+                 neighbors=[dict(id='other-1', rect=[43, 9, 77, 25])] if part == 'follow' else [],
                  blocks=[dict(id=name, client=171, scroll=171, height=68, readable=True)
                          for name in layout.BLOCKS[part]]) for part, w, h in sizes]
-        layout.verify(rows, '7')
+
+    def test_all_controls(self):
+        rows = self.sample()
+        layout.verify(rows, '7', True)
+        layout.verify(rows[:-1], '7', False)
         covered = deepcopy(rows)
         locate, = [v for v in covered[0]['controls'] if v['id'] == '#quest-locate']
         locate['hit'] = False
         with self.assertRaises(AssertionError):
-            layout.verify(covered, '7')
-        with self.assertRaises(AssertionError):
-            layout.verify(rows[1:], '7')
-        for i, section, patch in [(0, 'controls', dict(hit=False)), (1, 'blocks', dict(readable=False)),
-                                  (2, 'controls', dict(enabled=False)), (6, 'controls', dict(rect=[0, 3, 450, 12])),
-                                  (8, 'blocks', dict(scroll=199))]:
+            layout.verify(covered, '7', True)
+        for missing in (rows[1:], rows[:-1]):
+            with self.assertRaises(AssertionError):
+                layout.verify(missing, '7', True)
+        for i, section, patch in [(0, 'controls', dict(hit=False)), (2, 'blocks', dict(readable=False)),
+                                  (2, 'controls', dict(enabled=False)), (9, 'controls', dict(rect=[0, 3, 450, 12])),
+                                  (11, 'blocks', dict(scroll=199)), (1, 'controls', dict(hit=False)),
+                                  (1, 'neighbors', dict(rect=[42, 9, 77, 25]))]:
             broken = deepcopy(rows)
             broken[i][section][0].update(patch)
             with self.subTest(index=i), self.assertRaises(AssertionError):
-                layout.verify(broken, '7')
+                layout.verify(broken, '7', True)
+        for i, row in enumerate(rows):
+            for j, control in enumerate(row['controls']):
+                with self.subTest(name=control['id'], part=i), self.assertRaises(AssertionError):
+                    changed = deepcopy(row)
+                    changed['controls'][j]['hit'] = False
+                    layout.check(changed)
+
+    def test_disjoint_centers_still_overlap(self):
+        row = self.sample()[0]
+        controls = {v['id']: v for v in row['controls']}
+        left, right = controls['#quest-story'], controls['#quest-locate']
+        # The 375px failure. Even if a future hit report claimed both centers
+        # succeeded, a geometric overlap or a one-pixel sliver must fail.
+        right['rect'] = [264, 451, 324, 474]
+        for edge in [323.984375, 265]:
+            with self.subTest(edge=edge), self.assertRaises(AssertionError):
+                left['rect'] = [229.328125, 451, edge, 474]
+                layout.check(row)
+        left['rect'] = [229.328125, 451, 264, 474]
+        layout.check(row)
+        controls['#quest-submit']['enabled'] = True
+        with self.assertRaises(AssertionError):
+            layout.check(row)
+        controls['#quest-submit']['enabled'] = False
+        row['neighbors'] = [dict(id='unexpected', rect=[15, 604, 65, 632])]
+        with self.assertRaises(AssertionError):
+            layout.check(row)
 
 
 if __name__ == '__main__':
