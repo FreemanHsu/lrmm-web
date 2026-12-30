@@ -41,6 +41,16 @@ class Field(unittest.TestCase):
         self.assertEqual(wild.earned(197, 54), (3, 50))
         self.assertEqual(wild.earned(249, 139), (4, 8))
 
+    def test_patrol(self):
+        homes = wild.sites()['006', 194]
+        self.assertEqual(len(homes), 8)
+        visible = dict(north=(100, 89), east=(166, 90), coast=(79, 90), far=(89, 121))
+        self.assertEqual(wild.closest((100, 90), visible), 'coast')
+        visible['coast'] = (79, 89)
+        self.assertEqual(wild.closest((100, 90), visible), 'far')
+        del visible['far']
+        self.assertIsNone(wild.closest((100, 90), visible))
+
     def test_receipts(self):
         base = pearls()
         self.assertEqual(wild.verify_hunts(*base, True), {354: 'item-0', 355: 'item-1', 356: 'item-2'})

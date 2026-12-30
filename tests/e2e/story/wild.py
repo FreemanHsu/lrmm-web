@@ -45,6 +45,15 @@ def passage():
     return steps
 
 
+def southern(cell):
+    return cell[1] >= 90 and cell[0] <= 165
+
+
+def closest(origin, seen):
+    return min((k for k, cell in seen.items() if southern(cell)),
+               key=lambda k: safe_walk.distance(origin, seen[k]), default=None)
+
+
 def sites():
     catalog = json.loads((ROOT/'server/content/v010.json').read_bytes())['catalog']
     homes = {}
@@ -57,7 +66,7 @@ def sites():
         if zone == '006':
             # The north is inhabited by aggressive #208. Keep both fights
             # on the south coast, even if a different instance is nearer.
-            points = [(x, y) for x, y in points if y >= 90 and x <= 165]
+            points = [cell for cell in points if southern(cell)]
             assert points
         homes[zone, kind] = points
     return homes
@@ -110,6 +119,8 @@ def verify_hunts(events, row, deaths, early):
     for f in fights:
         kind, kill = f['kind'], f['kill']
         zone, _, _, _, gp, drops = SITES[kind]
+        if zone == '006':
+            assert f['approach'][1] >= 75 and southern(f['approach'])
         totals[kind] += 1
         assert f['n'] == totals[kind] <= (8 if kind == 244 else 5)
         d = by_death[kill]

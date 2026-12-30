@@ -55,6 +55,32 @@ def finish_fight(p, kind, enemy, zone):
     world.wait(p, map=zone, moving='false')
 
 
+def harmonica(p, homes):
+    """Keep the #194 search in the same southern area as #249, including live patrols."""
+    assert homes and all(map(wild.southern, homes))
+    todo = set(homes)
+    for attempt in range(2*len(homes)+1):
+        origin = player_cell(p)
+        uid = wild.closest(origin, field.patrol(p, 194))
+        if uid is None:
+            if not todo:
+                todo = set(homes)
+                p.wait_for_timeout(7000)
+            dest = min(todo, key=lambda cell: (field.distance(origin, cell), cell))
+            todo.remove(dest)
+            field.walk([p], dest)
+            continue
+        for _ in range(6):
+            cell = field.patrol(p, 194).get(uid)
+            if not cell or not wild.southern(cell):
+                break
+            field.walk([p], cell)
+            live = field.patrol(p, 194).get(uid)
+            if live and wild.southern(live) and field.distance(player_cell(p), live) <= 1:
+                return uid
+    raise AssertionError(('no live southern harmonica patrol', player_cell(p)))
+
+
 class Field:
     def __init__(self, sites):
         self.sites = sites
@@ -71,9 +97,11 @@ class Field:
         strength(p)
         dismiss(p)
         battle.rest(p)
-        enemy = field.locate([p], self.sites, zone, kind)
+        enemy = (harmonica(p, self.sites[zone, kind]) if kind == 194
+                 else field.locate([p], self.sites, zone, kind))
+        approach = player_cell(p)
         if zone == '006':
-            assert player_cell(p)[1] >= 75
+            assert player_cell(p)[1] >= 75 and wild.southern(approach)
         field.lock(p, kind, enemy, 'all')
         before = state(p)
         cid = before['player']['id']
@@ -89,7 +117,7 @@ class Field:
         level, reward = wild.earned(kind, xp)
         assert before['player']['level'] == level and int(after['player']['experience']) == xp + reward
         ground = field.new_drops([p], {p: after}, self.seen)
-        event('story hunt', cid=cid, zone=zone, kind=kind, n=n, kill=enemy, order=order,
+        event('story hunt', cid=cid, zone=zone, kind=kind, n=n, kill=enemy, order=order, approach=list(approach),
               level=level, xp=reward, gp=gp, ground=ground, version=after['game']['version'])
         fight = world.events[-1]
         for item in wild.MATERIALS.get(kind, ()):
