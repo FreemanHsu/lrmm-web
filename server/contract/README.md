@@ -4,7 +4,7 @@
 
 ## 请求与响应
 
-默认试玩地址为 `http://[::1]:19044/`，浏览器验收使用 `http://[::1]:19040/`。其他地址见[本机配置](../README.md#本机开发与旧档)。服务接受同源 JSON 和 text/event-stream。登录请求在正文中传递 account、password 和 request_id。样例中的尖括号字段均为打码占位。凭据不得写入 URL 或 Web Storage。
+各运行环境的地址见[本机配置](../README.md#本机开发与旧档)。服务接受同源 JSON 和 text/event-stream。登录请求在正文中传递 account、password 和 request_id。样例中的尖括号字段均为打码占位。凭据不得写入 URL 或 Web Storage。
 
 每次同步先读 config。所有 POST 均需精确 Origin、application/json、X-CSRF-Token 等于 config.csrf 和独立防伪 Cookie。登录成功随机轮换防伪值，须重新读 config。会话及防伪 Cookie 均为 HttpOnly、SameSite=Strict、host-only、Path=/api/，名字含端口。同一 IPv6 主机的两个测试端口须使用隔离的浏览器上下文。S1 本机 HTTP 未启用 TLS。请求体最多 8192 字节，重复键、未知字段、null 与尾随数据均拒绝。请求号只允许 1–80 位 ASCII 字母、数字、下划线和连字符。
 
@@ -73,9 +73,16 @@ world.game 仅发给自己，含 version、points、grants、auto、bag、target
 |assistant|pet|057 合成助手，办理下列三项宠物服务|
 |pet|pet|pet_revive、pet_mix、pet_read。卷轴复活和随身操作保持独立|
 |quest:任务号|quest|quest_start、quest_finish，须对应同一任务号|
+|story:任务号:人物号|page1 至末页，再选 start、finish、step 或 look|quest_start、quest_finish 或 quest_step。look 只读|
 |travel|travel|travel，按当前站点核目的地和价格|
 
-057 德比的 `quest:1` 首次接取沿历史记录 T558 的顺序交谈。任务状态为 0 时，`open` 后连续五次 `choose`，分支依次为 `intro2`、`intro3`、`intro4`、`intro5`、`quest`。每次使用前一步的新序号。跳步或倒退返回 422 `INVALID_TARGET`，保留当前页。直到进入 `quest` 才能另外确认接取，交谈本身不改变任务。接取前关闭或过期后须从头交谈。已接取或已完成时直接选择 `quest`。其他任务沿用单次选择。
+057 德比的 `quest:1` 首次接取沿历史记录 T558 的顺序交谈。任务状态为 0 时，`open` 后连续五次 `choose`，分支依次为 `intro2`、`intro3`、`intro4`、`intro5`、`quest`。每次使用前一步的新序号。跳步或倒退返回 422 `INVALID_TARGET`，保留当前页。直到进入 `quest` 才能另外确认接取，交谈本身不改变任务。接取前关闭或过期后须从头交谈。已接取或已完成时直接选择 `quest`。其他旧任务沿用单次选择。
+
+原位谈话使用 `world.game.story` 在本图提供的完整键、`pages` 和 `mode`。翻页须逐个使用新序号。共用脚点时可在菜单中选择对应话题，不能拿旧任务的谈话序号去交另一份委托。原位交单的 `npc` 必须等于当前谈话键，`target` 为同一任务号的十进制字符串，还须提供 `confirm=true`。旧任务入口保留原请求格式。
+
+- `quest_step` 的 `key` 分别为 `ask`（交叶复问）、`pick`（采一枚）、`return`（退回背包里的错果）和 `read`（确认碑文）。同一段采摘可以逐次发起新订单，各用最新资产版本及新请求号。
+- 交付 143、109 时，`key` 和 `slot` 是确认的宠物实例与从零起算的口袋格。任一不符均拒绝。保护、装具、是否石化以及 109 同种只留一只的条件由服务端复核。
+- 所有回执都须匹配原请求号。原位订单还须核对回执版本恰为提交时的资产版本加一，且结算摘要非空。有疑义时只查原号。详见[人物与收付条件](../internal/quests/README.md)。
 
 每个租约只有一项选择。序号只用于区分先后，不包含身份凭据。开启另一对话、达到两分钟期限、走出交谈范围、进入服务区后再离开、死亡、切图、最后一个事件流断开或会话结束都会使原选择失效。缺失或选错分支返回 `NPC_REQUIRED`，过期或序号不符返回 `STALE_NPC`，尚未靠近返回 `TOO_FAR`，移动中返回 `INVALID_STATE`。同账号、同请求号、同正文的已提交回执优先于上述校验。原请求含序号时，不能用新序号重写旧请求。面对面玩家交易仍使用 `/api/trade`。
 

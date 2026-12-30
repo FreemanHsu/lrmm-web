@@ -26,6 +26,7 @@
 | 浏览器页面、绘制、会话状态 | [web/src](../web/src/) 与 [web/styles](../web/styles/)，生成资源单独存放于 `web/assets/` |
 | 请求、事件与版本规则 | [服务契约](../server/contract/README.md) |
 | 游戏规则、会话协调、事务 | [Go 内部包](../server/internal/) |
+| 任务簿、原卡和原位对话 | [任务簿](../web/src/gameplay/journal.js)、[确认窗](../web/src/gameplay/story.js)、[人物与话题](../server/internal/story/sites.go)、[进度和奖励](../server/internal/quests/README.md) |
 | 内容数据与发布 | [发布流程](../server/content/PUBLISH.md) |
 | 素材解析与生成 | [tools](../tools/) 实现格式与转换，[scripts](../scripts/) 提供命令 |
 | 回归用例和验收数据 | [测试导航](../tests/README.md) |

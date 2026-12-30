@@ -63,6 +63,12 @@ server/s1 stop e2e
 |`server/s1 s18b`|双人同格争夺、满包、同号分堆、卷轴复活、独立和组队归属、票期、双方交易、变价重锁与重启，见 var/items/party|
 |`server/s1 s18c`|两端穿脱、走动和换色，按发色图集分开比对身体与头发，重放和冷重登核同屏，见 var/items/dye|
 |`server/s1 s18d`|两端自然打戒指、通行证和野生双亲，核 057 往返 060、113 至 116、两次复活与用书合成，见 var/items/s18d|
+|`server/s1 s19`|057 场景双人交易、合成和仓管的流程与反例，见 var/items/s19|
+|`server/s1 s19b`|新角色走五地仓储、重生点和向导，见 var/items/s19b|
+|`server/s1 s19c`|票据存取、入口确认、拒单与重放，见 var/items/s19c|
+|`server/s1 s19d`|实地巡访六座城镇并逐人核对柜台，见 var/items/s19d|
+|`server/s1 s20`|两名角色从 057 去 059 领箱再到 063 交付，核三宽界面、满包、两次冷启与回执，见 var/items/s20|
+|`server/s1 s20b`|三珠、交叶复问、代交三果、031 交口琴，核同一件材料的寄存和取回，见 var/items/s20b|
 |`server/s1 s6`|双人完整旅程，要求至少 7,200 秒有效时间，见 var/s6/browser。诊断期间不累计，修复后在独立副本重走受影响路径|
 
 `tests/e2e/windows.py` 把格点换算为页面中画布的 CSS 坐标。起点、菜单、量价和回执取自可见界面及响应。对话前、切换角色后和走离时的拒绝路径见 `tests/js/test_npc_dialog.js` 及 `server/internal/session/npc_test.go`。旧安装包的指纹校验独立保留，不能用旧版安装记录代替这里的新回归。
