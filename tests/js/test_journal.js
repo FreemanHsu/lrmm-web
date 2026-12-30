@@ -142,6 +142,18 @@ test('walk targets distinguish ripe fruit, stored pieces, inscription and both r
  const pack={maps:{'014':[[220,37,61]]},people:{220:{name:'凌柏林'}}};
  assert.equal(goal(quest(105),w,pack).description,'014 凌柏林 (37,61)');
 });
+test('all four controls share a row and map location opens from its own button without navigating',()=>{
+ const {el,session,journal,calls}=fixture();
+ const row=el('quest-tools'),map=el('quest-locate');
+ assert.deepEqual(row.children.map(n=>n.id),['quest-track','quest-card','quest-story','quest-locate']);
+ session.quest.value='145';
+ session.paint();
+ assert.equal(el('quest-story').hidden,false);
+ journal.onMap=from=>calls.push(['map',from.id]);
+ map.onclick();
+ assert.equal(session.destination.value,'059');
+ assert.deepEqual(calls,[['map','quest-locate']]);
+});
 test('map location for new errands follows intermediate stops, keeping shared quest positions',()=>{
  const {journal:j,w}=fixture(),g=w.game;
  assert.equal(j.destination(quest(140,1)),'015');

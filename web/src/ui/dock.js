@@ -181,17 +181,9 @@ class Dock{
   for(let node=travel;node&&node!==limit;node=node.nextElementSibling)mapContent.push(node);
   const map=add('map','世界地图与路线',mapContent,true,show=>{if(show)this.markRoute()});
   launch(map,'地图');
-  const locate=control(quest.body,'quest-locate','地图定位',()=>{
-   const task=game.adventure.task();
-   if(!task)return;
-   el('guide-map').value=game.adventure.journal.destination(task);
-   game.adventure.paint();
-   desk.open(map,locate);
-  });
-  quest.body.prepend(locate);
   control(map.body,'map-mini','小地图',()=>{if(el('minimap-panel').hidden)el('minimap-toggle').click()});
   control(map.body,'map-stop','停止寻路',()=>el('walk-stop').click());
-  game.adventure.journal.onRide=from=>desk.open(map,from);
+  game.adventure.journal.onMap=game.adventure.journal.onRide=from=>desk.open(map,from);
   const visit=game.adventure.visit;
   game.adventure.visit=id=>{visit(id);desk.open(quest,el('jump-quest-panel'))};
   const battle=add('battle','目标与拾取',[

@@ -104,14 +104,13 @@
  display:flex;align-items:center;gap:4px;flex-wrap:nowrap;height:23px;
 }
 .classic #battle-panel #window-quest #quest-actions{top:273px}
-.classic #battle-panel #window-quest #quest-tools{top:300px;width:calc(82.02% - 64px)}
-/* Dock prepends this control before the positioned paper. Keep the full
-   hit target above the opaque sheet, including after a narrow resize. */
-.classic #battle-panel #window-quest #quest-locate{position:absolute;z-index:1;top:300px;right:8.99%;width:60px}
+/* All four controls share one flex row. Hidden actions give their space
+   to the remaining controls without an overlaid hit box. */
+.classic #battle-panel #window-quest #quest-tools{top:300px}
 .classic #battle-panel #window-quest :is(#quest-actions,#quest-tools,#quest-path-label+.game-line) button{
  flex:1 1 auto;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;
 }
-.classic #battle-panel #window-quest :is(#quest-panel>.game-line button,#quest-tools button,#quest-locate){
+.classic #battle-panel #window-quest :is(#quest-panel>.game-line button,#quest-tools button){
  padding:1px 3px;height:23px;
 }
 .classic #battle-panel #window-quest #quest-path-label{display:none}

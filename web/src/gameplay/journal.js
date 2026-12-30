@@ -92,7 +92,14 @@ class Journal{
   a.game.panel.append(this.follow);
   this.old=button('quest-card','原卡对照',()=>this.openCard());
   this.find=button('quest-story','找原位',()=>this.locate());
-  const tools=make('div','quest-tools');tools.append(this.track,this.old,this.find);
+  const map=button('quest-locate','地图定位',()=>{
+   const task=a.task();
+   if(!task)return;
+   a.destination.value=this.destination(task);
+   a.paint();
+   this.onMap?.(map);
+  });
+  const tools=make('div','quest-tools');tools.append(this.track,this.old,this.find,map);
   const go=button('quest-go','前往',()=>{
    const q=a.task();
    if(!q)return;
