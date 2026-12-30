@@ -32,7 +32,8 @@ type sampleMarket struct {
 	Shop  struct{ Lines []sampleLine }
 }
 type stageSample struct {
-	kills, ticks, coins, sale, supplies, equipment, skills, casts, hp, mp, cores, crystals, gearDrops, rare, bosses int
+	kills, ticks, coins, sale, supplies, equipment, skills          int
+	casts, hp, mp, rescue, cores, crystals, gearDrops, rare, bosses int
 }
 type campaign struct {
 	*testing.T
@@ -150,6 +151,7 @@ func (s *campaign) heal(r *stageSample, full bool) {
 }
 func (s *campaign) fight(r *stageSample, m combat.Encounter) {
 	s.heal(r, m.Boss)
+	reserve := s.packDose(r, m.Boss)
 	h, b := &s.Hero, &s.Assets
 	h.Map, h.Cell, h.EntryLayer = m.Zone, m.Cell, m.Layer
 	p := combat.Player{Hero: economy.Effective(*h, *b), Target: s.arena.CampaignTarget(m)}
@@ -181,8 +183,9 @@ func (s *campaign) fight(r *stageSample, m combat.Encounter) {
 			s.Fatal("failed", h.Level, m.Kind, r.kills, o)
 		}
 		h.Stats.HP, h.Stats.MP = o.HP, o.MP
-		p.Hero.Stats.HP, p.Hero.Stats.MP = o.HP, o.MP
 		if o.Kill == "" {
+			reserve.drink(s, r)
+			p.Hero.Stats.HP, p.Hero.Stats.MP = h.Stats.HP, h.Stats.MP
 			continue
 		}
 		if len(o.Eligible) != 1 || o.Eligible[0] != h.ID {
@@ -321,6 +324,10 @@ func (s *campaign) route() {
 			levels = append(levels, p.Level)
 		}
 		s.Logf("type=%d team=%d end=%d kills=%d sec=%.1f gp=%d sale=%d gear=%d supplies=%d skills=%d balance=%d hp=%d mp=%d crystals=%d drops=%d rare=%d cores=%d cast=%d rank=%d pets=%v boss=%d", s.Hero.Type, s.team, end, r.kills, float64(r.ticks)/world.TickRate, r.coins, r.sale, r.equipment, r.supplies, r.skills, s.coins(), r.hp, r.mp, r.crystals, r.gearDrops, r.rare, r.cores, r.casts, s.Assets.Skills[store.CareerKey(s.Hero.Type)], levels, r.bosses)
+		if r.rescue > r.bosses || r.rescue > r.hp {
+			s.Fatal("extra boss potion", r)
+		}
+		s.Logf("stage %d: %d emergency doses included in HP total", end, r.rescue)
 		last = end
 	}
 	if s.Hero.Level != 200 || len(s.Assets.Pets) != s.team || s.team == 3 && len(done) != 15 || s.Assets.Skills[store.CareerKey(s.Hero.Type)] != 3 {
