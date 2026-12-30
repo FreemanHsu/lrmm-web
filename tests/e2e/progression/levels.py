@@ -215,7 +215,7 @@ def main():
     if not __debug__ or len(sys.argv)!=2:
         raise SystemExit('s8b requires one private fixture path and Python assertions')
     assert ROOT==Path('/Users/jun/.codex/worktrees/server-v0-10/lrmm-web')
-    assert ui.BASE=='http://[::1]:19390' and audit.SOCKET==ROOT/'var/s1/e2e/socket'
+    assert ui.BASE=='http://[::1]:19400' and audit.SOCKET==ROOT/'var/s1/e2e/socket'
     path = Path(sys.argv[1])
     accounts = private_accounts(path)
     ui.ART = path.parent/'browser'

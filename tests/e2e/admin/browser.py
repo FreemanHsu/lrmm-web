@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 from playwright.sync_api import sync_playwright
 from tests.e2e.social.browser import battle, player, seen, send, ui, world
 
-ORIGIN = 'http://127.0.0.1:19395'
+ORIGIN = 'http://127.0.0.1:19405'
 OPS = ORIGIN + '/ops/'
 ART = ROOT / 'var/s7/ops'
 ROLES = ('viewer', 'operator', 'maintainer')
@@ -23,7 +23,7 @@ issues = []
 
 
 def guard():
-    assert ui.BASE == 'http://[::1]:19390'
+    assert ui.BASE == 'http://[::1]:19400'
     assert ui.URL == ui.BASE + '/?mode=remake'
     profile = ROOT / 'var/s1/e2e'
     for part in ('server.pid', 'socket', 'data'):
