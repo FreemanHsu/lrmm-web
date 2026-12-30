@@ -1,7 +1,6 @@
 package quests
 
 import (
-	stdmaps "maps"
 	"math/rand/v2"
 	"slices"
 	"strconv"
@@ -64,6 +63,20 @@ func (q quest) origin() string {
 	return "local"
 }
 
+// A parcel changes the journal destination and the permitted counter.
+// Work on a copy so another player's unopened quest keeps its issuer.
+func (q quest) recipient() quest {
+	switch q.id {
+	case 142:
+		q.person, q.npc, q.zone, q.cell = 311, "媞特", "059", maps.Cell{173, 192}
+		q.dialog = "啊~我一直在等你..你带来箱子了吗？"
+	case 145:
+		q.person, q.npc, q.zone, q.cell = 205, "水果商贩", "063", maps.Cell{189, 80}
+		q.dialog = "我订购的水果送来了吗？"
+	}
+	return q
+}
+
 // ApplyStory resolves one confirmed story choice with a server-side roll.
 func ApplyStory(atlas *maps.Atlas, ch *store.Change, action, target string, cmd StoryCommand) string {
 	return ApplyStoryWithRoll(atlas, ch, action, target, cmd, rand.IntN)
@@ -77,34 +90,19 @@ func ApplyStoryWithRoll(atlas *maps.Atlas, ch *store.Change, action, target stri
 	if i < 0 || cmd.Person <= 0 {
 		return "INVALID_TARGET"
 	}
-	q, person := allQuests[i].meeting()
+	q := allQuests[i]
+	if action == "quest_step" {
+		return q.step(atlas, ch, cmd, roll)
+	}
+	if action == "quest_finish" && q.parcel != 0 {
+		q = q.recipient()
+	}
+	q, person := q.meeting()
 	if person != cmd.Person || cmd.Slot != nil {
 		return "INVALID_TARGET"
 	}
 	if !cmd.Confirm {
 		return "CONFIRM_QUEST"
-	}
-	if action == "quest_step" {
-		if q.id != 2 || cmd.Key != "ask" {
-			return "INVALID_TARGET"
-		}
-		if ch.Hero.Stats.HP <= 0 {
-			return "DEAD"
-		}
-		if !economy.Near(atlas, ch.Hero, q.zone, q.cell) {
-			return "TOO_FAR"
-		}
-		a := &ch.Assets
-		if a.Quests[2] != 2 || !a.Grants["quest:2"] || a.Flags[1001] != 1 || a.Flags[9] != 1 {
-			return "QUEST_STATE"
-		}
-		if a.Flags[10] != 0 {
-			return "ALREADY_CLAIMED"
-		}
-		a.Flags = stdmaps.Clone(a.Flags)
-		a.Flags[10] = 1
-		ch.Op.Result = "已听完神树的嘱托。去 057 (163,89) 找德比代递三果。"
-		return ""
 	}
 	if cmd.Key != "" || (action != "quest_start" && action != "quest_finish") {
 		return "INVALID_TARGET"
@@ -133,6 +131,18 @@ func (q quest) freesSlot(a store.Assets) bool {
 }
 
 func (q quest) checkStory(a store.Assets, state int) (string, string) {
+	if q.parcel != 0 {
+		n := count(a, q.parcel) + stored(a, q.parcel)
+		if n > state {
+			return "QUEST_STATE", "已有委托箱，请核对背包和仓库"
+		}
+		if state == 0 && len(a.Bag) >= 80 {
+			return "FULL", "请留出一个背包空位领取箱子"
+		}
+	}
+	if q.id == 141 && state == 0 && a.Flags[299] != 0 {
+		return "QUEST_STATE", "石碑记录异常"
+	}
 	if state == 1 && q.handoff != 0 && a.Flags[q.handoff] != 1 {
 		switch q.handoff {
 		case 10:
@@ -141,6 +151,8 @@ func (q quest) checkStory(a store.Assets, state int) (string, string) {
 			return "QUEST_PREREQUISITE", "先回 057 找德比交三果"
 		case 12:
 			return "QUEST_PREREQUISITE", "先去 031 找艾娃换金梳子"
+		case 299:
+			return "QUEST_PREREQUISITE", "请到 084 (119,124) 读完石碑并确认"
 		default:
 			return "QUEST_STATE", "任务记录异常"
 		}

@@ -39,6 +39,7 @@ type quest struct {
 	item, core, xp, boss  int
 	person                int // Nonzero only for story-only issuers.
 	handoff               int // Required on delivery, not on enrollment.
+	parcel                int // Issued exactly once at the start.
 }
 
 var pearls = []material{{354, 1}, {355, 1}, {356, 1}}
@@ -168,6 +169,19 @@ func (q quest) objective(a store.Assets) string {
 		}
 		parts = append(parts, label+strings.Join(list, "、"))
 	}
+	if q.parcel != 0 {
+		parts = append(parts, "接取时领取"+economy.Name(q.parcel)+" ×1（绑定）")
+	}
+	if q.id == 140 && a.Quests[140] != 0 {
+		parts = append(parts, fmt.Sprintf("可归还的错果，背包 %d，仓库 %d", count(a, 4419)+count(a, 4420), stored(a, 4419)+stored(a, 4420)))
+	}
+	if q.id == 141 && a.Quests[141] != 0 {
+		if a.Flags[299] == 1 {
+			parts = append(parts, "已读碑，回贝乐处复命")
+		} else {
+			parts = append(parts, "未确认石碑内容")
+		}
+	}
 	if q.id == 2 && a.Quests[2] == 2 {
 		if a.Flags[10] == 1 {
 			parts = append(parts, "已听完神树的嘱托，可回 057 找德比代递三果。")
@@ -270,6 +284,9 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 		if q.titleReward != "" && a.Quests[q.id] == 2 {
 			titles = append(titles, q.titleReward)
 		}
+		if q.parcel != 0 && a.Quests[q.id] > 0 {
+			q = q.recipient()
+		}
 		near := economy.Near(atlas, c, q.zone, q.cell)
 		code, reason := q.check(c, a, near)
 		rows = append(rows, map[string]any{"origin": q.origin(), "category": q.group(), "repeat": q.repeat, "title_reward": q.titleReward, "rounds": a.Flags[3000+q.id], "id": q.id, "npc": q.npc, "map": q.zone, "cell": q.cell, "near": near, "title": q.title, "dialog": q.dialog, "objective": q.objective(a), "reward": q.reward(), "state": a.Quests[q.id], "allowed": code == "", "reason": reason})
@@ -330,6 +347,12 @@ func apply(atlas *maps.Atlas, ch *store.Change, action, target string, q quest) 
 	}
 	a.Quests[q.id] = state + 1
 	next.Op.Result = "已接取「" + q.title + "」"
+	if state == 0 && q.parcel != 0 {
+		if !economy.AddBound(a, q.parcel, 1) {
+			return "FULL"
+		}
+		next.Op.Result += " · 已领取" + economy.Name(q.parcel) + " ×1（绑定）"
+	}
 	if state == 1 {
 		if q.item != 0 && !economy.AddBound(a, q.item, 1) {
 			return "FULL"
