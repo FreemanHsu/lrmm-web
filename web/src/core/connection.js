@@ -142,10 +142,32 @@ function validPets({game:g,pets=[],entities}){
    (!d.techniques||natural(r.rate_bp)&&r.rate_bp<=10000&&Math.floor(r.rate_bp/100)===r.chance&&
     Number.isInteger(r.tier)&&r.tier>=1&&r.tier<=10&&r.heritage?.level===r.level)&&typeof r.allowed==='boolean');
 }
-function validGame({game:g,player:p,monsters,drops}){
+function validStory(sites,map){
+ // Releases before the story projection omitted it. A present projection
+ // must be safe to iterate and index before any world or NPC code sees it.
+ if(sites===undefined)return true;
+ if(!Array.isArray(sites))return false;
+ const seen=new Set(),text=s=>typeof s==='string'&&!!s.trim();
+ for(const s of sites){
+  if(!s||!natural(s.person)||!s.person||seen.has(s.person)||!natural(s.id)||
+    s.key!=='story:'+s.id+':'+s.person||s.map!==undefined&&s.map!==map||
+    !cell(s.cell)||!cell(s.stand)||!text(s.name)||!text(s.label)||typeof s.near!=='boolean'||
+    !['look','start','finish','step'].includes(s.mode)||!s.id&&s.mode!=='look'||
+    s.mode==='step'&&!['ask','pick','read'].includes(s.step)||
+    !Array.isArray(s.pages)||!s.pages.length||!s.pages.every(p=>text(p?.text)&&text(p?.answer)))return false;
+  seen.add(s.person);
+ }
+ return true;
+}
+function storyVersion(body){
+ if(typeof body?.npc==='string'&&body.npc.startsWith('story:')){
+  return natural(body.asset_version)?body.asset_version+1:null;
+ }
+}
+function validGame({game:g,player:p,map,monsters,drops}){
  const list=(items,valid)=>Array.isArray(items)&&new Set(items.map(i=>i.id)).size===items.length&&
   items.every(i=>typeof i.id==='string'&&i.id&&natural(i.kind)&&valid(i));
- return g&&validContact(g)&&natural(g.version)&&natural(g.points)&&decimal(p.gold)&&decimal(p.experience)&&
+ return g&&validContact(g)&&validStory(g.story,map)&&natural(g.version)&&natural(g.points)&&decimal(p.gold)&&decimal(p.experience)&&
   natural(p.stats?.hp)&&natural(p.stats.mp)&&natural(g.max_hp)&&natural(g.max_mp)&&
   list(g.bag??[],i=>natural(i.slot)&&natural(i.qty)&&i.qty>0)&&validEconomy(g)&&
   list(monsters??[],i=>cell(i.cell)&&natural(i.hp)&&natural(i.max_hp))&&
@@ -444,6 +466,7 @@ class RemakeConnection {
      op.id=body.request_id;
      op.source=source;
      op.readOnly=!!installation&&(source===legacy||!this.contentID||record.content!==this.contentID||record.schema!==this.schema);
+     if(op.readOnly)op.expectedStory=storyVersion(body);
      op.body=op.readOnly?null:body;
      break;
     }catch{}
@@ -540,6 +563,7 @@ class RemakeConnection {
   const op=this.gameOp;
   if(!keep)try{sessionStorage.removeItem(op.source||op.key)}catch{}
   op.waiting=false;op.id=null;op.absent=false;op.body=null;op.readOnly=false;op.source=null;
+  delete op.expectedStory;
   this.gameNote(note);
  }
  async checkGame(submit=false){
@@ -552,7 +576,11 @@ class RemakeConnection {
   try{
    const r=body?await this.request('game',body):await this.request('operations/'+encodeURIComponent(op.id));
    if(this.gameOp!==op)return;
-   if(r.request_id!==op.id||!natural(r.version)||typeof r.result!=='string')throw Error('receipt');
+   // A newer stream snapshot can precede this reply. Compare with the
+   // submitted asset revision even on lookup or a read-only migration.
+   const expected=op.readOnly?op.expectedStory:storyVersion(op.body);
+   if(r.request_id!==op.id||!natural(r.version)||typeof r.result!=='string'||
+      expected!==undefined&&(r.version!==expected||!r.result.trim()))throw Error('receipt');
    this.finishGame(op.body?.action==='cast'?'':(body?'':'已核对 · ')+r.result);
    return r;
   }catch(error){
