@@ -191,11 +191,18 @@ def two_customers(a, b):
     assert current['quote'] != newest['quote']
     reject(a, 'STALE_QUOTE', **dict(newest, quote=current['quote']), **purchase)
     wallet = stable(again)
-    world.offline(a, 1800)
+    recovered = world.offline(a, 1800)
     assert stable(state(a)) == wallet
     scene.ended(a, newest['contact_revision'])
     reject(a, 'STALE_NPC', **newest, **purchase)
     event('renewed stream', revision=newest['contact_revision'])
+    # The stream can recover before the canvas has finished reloading its map.
+    # Check both the returned state and the visible scene before the next click.
+    assert recovered['world']['map'] == '057'
+    assert recovered['world']['player']['id'] == w['player']['id']
+    assert recovered['world']['player']['cell'] == list(STAND)
+    world.wait(a, player=w['player']['id'], map='057', cell=','.join(map(str, STAND)),
+               entry=recovered['entry_generation'], moving='false', peers=1)
     scene.visit(a, PINK, 'buy')
     counter.buy(a, {5: 1}, lost=True)
     assert stack(state(a), 4368, True)['qty'] == 2
