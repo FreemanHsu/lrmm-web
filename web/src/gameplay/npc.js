@@ -31,10 +31,16 @@ function roster(w,pack=root.NPC_ASSETS){
  const p=w.game.passage;
  if(p)add(p.target,p.item===170?'莫纳斯':'卡勒尼',p.foot,p.item===170?28:73,p.id,p.point);
  for(const q of w.game.quests?.rows||[]){
-  if(q.map!==w.map)continue;
+  if(q.map!==w.map||q.origin==='story')continue;
   const id=town?({1:210,138:250,139:250}[q.id]||0):0;
   add('quest:'+q.id,q.npc,town&&q.id===401?[91,108]:q.cell,
    id===210?5:id===250?24:1,id,q.cell);
+ }
+ // Original positions have their own dialogue, even when a legacy journal
+ // entry points at another person on this map. Use the actual sprite.
+ for(const s of w.game.story||[]){
+  const person=pack?.people?.[s.person];
+  if(person)add(s.key,s.name,s.cell,person.sprite,s.person,s.stand);
  }
  for(const [key,n] of Object.entries(pack?.town||{})){
   if(n.map!==w.map)continue;
@@ -55,7 +61,10 @@ function lines(person,w){
  const options=[];
  for(const {key,station} of person.services||[]){
   const add=(branch,label)=>options.push({key,branch,label});
-  if(station){
+  if(key.startsWith('story:')){
+   const s=w.game.story?.find(s=>s.key===key);
+   if(s)add('page1',s.label);
+  }else if(station){
    const {id,branches,choices}=station,kind=key.split(':')[0];
    if(kind==='guide'){
     for(const d of choices||[])if(branches.includes('to:'+d.map))add('to:'+d.map,d.label+' ('+d.map+')');
@@ -102,6 +111,8 @@ function greeting(p,w,index=0){
   if(task.id===1&&task.state===0)return speech?.[0]||'怪物们通过生命之树的能量使它们的种族日益壮大。如果我们不去阻止，那后果将不堪设想，你们谁能解决这个问题吗？';
   return task.dialog;
  }
+ if(p.key.startsWith('story:'))return p.name+'\n\n'+
+  (p.services.length>1?'想问哪一件事？':'请在下方选择要谈的事。');
  if(speech?.length)return speech[(index+(p.resource===90?1:0))%speech.length];
  if(p.key==='shop')return '如果有没用的东西就给我吧！给你丰厚的价格。';
  if(p.key==='storage')return '你好！我是仓库管理员。\n这里是保管宠物和道具的地方。';
@@ -203,7 +214,7 @@ class Conversations {
   this.end();
   this.selected=p.key;this.map=w.map;
   const {point,station}=p.services.find(s=>s.key===key);
-  if(distance(point,w.player.cell)>(station?0:1))g.approach({cell:point});
+  if(distance(point,w.player.cell)>(station||key.startsWith('story:')?0:1))g.approach({cell:point});
   this.tell('请点击'+p.name+' ('+p.cell+') 交谈');
  }
  tell(message){
@@ -231,6 +242,7 @@ class Conversations {
  }
  end(close=true){
   ++this.serial;
+  this.story=null;
   const active=this.owner;
   const row=this.desk?.all.get(this.owner);
   this.owner=this.selected=this.person=this.revision=null;
@@ -253,12 +265,15 @@ class Conversations {
   const c=net.contact;
   const target=c?.target;
   const entry=this.person.services?.find(s=>s.key===target);
-  const anchor=target==='shop'||target==='storage'||target==='assistant'||target?.startsWith('passage:')||entry?.station?
+  const anchor=target==='shop'||target==='storage'||target==='assistant'||target?.startsWith('passage:')||target?.startsWith('story:')||entry?.station?
    this.person.cell:entry?.point;
   if(this.map!==w.map||this.revision&&anchor&&distance(w.player.cell,anchor)>16||
     this.revision&&(!c||c.revision!==this.revision||c.expires<=Date.now()+clockOffset)){
-   this.end();this.tell('交谈已结束，请重新点击人物。');
-  }
+   const pending=this.story?.pending&&this.map===w.map&&this.story;
+   this.end();
+   if(pending)pending.closed=this.serial;
+   else this.tell('交谈已结束，请重新点击人物。');
+  }else this.story?.sync();
  }
  async request(action,target,branch){
   const serial=++this.serial,{net}=this.game;
@@ -350,6 +365,7 @@ class Conversations {
    return;
   }
   if(key.startsWith('passage:'))return this.confirmTrip(person,key,branch);
+  if(key.startsWith('story:'))return root.RemakeStory.show(this,person,key,branch);
   if(key.startsWith('home:')||key.startsWith('guide:'))return root.RemakeItinerary.show(this,person,key,branch);
   if(key==='quest:1'&&derby[branch]){
    const [text,next,label]=derby[branch];
