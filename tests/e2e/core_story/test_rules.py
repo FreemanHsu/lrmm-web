@@ -27,7 +27,7 @@ class CoreStory(unittest.TestCase):
                 while xp < rules.TARGET:
                     xp += rules.gain(29, rules.level(xp))
                     n += 1
-                self.assertTrue(217 <= n <= 236)
+                self.assertTrue(218 <= n <= 236)
                 self.assertEqual(rules.level(xp), 19)
                 self.assertEqual(rules.level(xp+8000), 20)
                 self.assertEqual(rules.level(xp+8000+8100+5*33), 20)
@@ -61,6 +61,48 @@ class CoreStory(unittest.TestCase):
                        dict(origin='合成'), dict(protected=True), dict(gear={'id': 'belt'})]:
             with self.assertRaises(AssertionError):
                 ledger.core(dict(v, **change), 'blue', 29, 1)
+
+    def test_a_dropped_dragon_can_never_be_picked(self):
+        row, share = dict(id='1'), dict(settled_at=1000)
+        drop = dict(kind=100029, drop_id='ground', kill_id='enemy', owner_id=1, qty=1, x=220, y=84,
+                    zone='002', expires=121000, protected_until=121000, picked=None)
+        ground = dict(owner='1', kind=100029, qty=1, cell=[220, 84], protected=121000, expires=121000)
+        fight = dict(kind=29, zone='002', kill='enemy', ground={'ground': ground})
+        ledger.audit_drop(row, share, drop, fight, None)
+        for bad in [dict(picked={'picked_by': 1}), dict(kind=100061),
+                    dict(protected_until=31000), dict(zone='015'), dict(owner_id=2)]:
+            with self.assertRaises(AssertionError):
+                ledger.audit_drop(row, share, dict(drop, **bad), fight, None)
+
+    def test_delivery_must_consume_the_only_sample_and_issue_one_bound_dragon(self):
+        sample = dict(id='sample', kind=4436, qty=1, place='bag', bound=True)
+        dragon = dict(id='dragon', kind=29, origin='核心', place='pocket', slot=1,
+                      bound=True, petrified=True, gear={})
+        out = dict(version=10, item_id='sample', prior=sample, current_state=None)
+        incoming = dict(version=10, pet_id='dragon', prior=None, current_state=dragon)
+        row = dict(items=[out], pets=[incoming])
+        e = dict(number=144, mode='finish', version=10, spent=None, item='sample',
+                 received='dragon', kind=29, slot=1)
+        ledger.goods(row, e)
+        for bad in [dict(items=[]), dict(items=[out, out]), dict(pets=[]), dict(pets=[incoming, incoming]),
+                    dict(items=[dict(out, prior=dict(sample, kind=4418))]),
+                    dict(pets=[dict(incoming, current_state=dict(dragon, bound=False))])]:
+            with self.assertRaises(AssertionError):
+                ledger.goods(dict(row, **bad), e)
+
+    def test_lottery_must_not_recycle_the_input_id(self):
+        spent = dict(id='dragon', kind=29, place='pocket', slot=1, origin='核心',
+                     bound=True, petrified=True, gear={})
+        out = dict(version=14, pet_id='dragon', prior=spent, current_state=None)
+        for kind in rules.RANDOM:
+            v = dict(spent, id='award', kind=kind)
+            incoming = dict(version=14, pet_id='award', prior=None, current_state=v)
+            e = dict(number=109, mode='finish', version=14, spent='dragon', label='story-confirm',
+                     item=None, received='award', kind=kind, slot=1)
+            ledger.goods(dict(items=[], pets=[out, incoming]), e)
+            recycled = dict(incoming, pet_id='dragon', current_state=dict(v, id='dragon'))
+            with self.assertRaises(AssertionError):
+                ledger.goods(dict(items=[], pets=[out, recycled]), dict(e, received='dragon'))
 
 
 if __name__ == '__main__':

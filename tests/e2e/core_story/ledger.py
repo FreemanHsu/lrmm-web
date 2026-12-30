@@ -120,6 +120,7 @@ def goods(row, e):
     changeset = changes(row['items'], version)
     delta = rules.ITEMS.get((q, mode))
     if delta:
+        assert len(changeset) == 1
         m, = changeset
         kind, diff = delta
         old, new = m['prior'], m['current_state']
@@ -140,6 +141,7 @@ def goods(row, e):
     if received:
         m, = [x for x in pets if x['current_state']]
         assert m['prior'] is None and m['pet_id'] == e['received'] and e['kind'] in received
+        assert e['received'] != e['spent']
         assert e['slot'] == (0 if q == 139 else 1)
         core(m['current_state'], e['received'], e['kind'], e['slot'])
 
